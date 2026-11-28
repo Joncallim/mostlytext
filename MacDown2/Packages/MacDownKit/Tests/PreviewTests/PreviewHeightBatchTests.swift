@@ -64,6 +64,8 @@ struct PreviewHeightBatchTests {
         batch.flush(to: controller)
 
         #expect(controller.blockHeights == [0: 20])
+        batch.reconcile(with: [replacement], controller: controller)
+        #expect(controller.blockHeights == [0: 20])
     }
 
     @Test func newHeightPublishesBeforeMeasuredBlockReanchor() {
@@ -93,5 +95,20 @@ struct PreviewHeightBatchTests {
         #expect(controller.blockHeights[1] == 1000)
         #expect(controller.targetPreviewBlock?.blockIndex == 1)
         #expect(controller.targetPreviewFraction == 10.0 / 1010.0)
+    }
+
+    @Test func newChildMeasurementBeforeParentReconcileIsRetained() {
+        let old = PreviewBlock(kind: .paragraph, source: "old", lineRange: 1 ... 1)
+        let replacement = PreviewBlock(kind: .paragraph, source: "new", lineRange: 1 ... 1)
+        let controller = ScrollSyncController(map: ScrollSyncMap(blocks: [old]))
+        let batch = PreviewHeightBatch()
+        batch.reconcile(with: [old], controller: controller)
+        batch.record(10, for: old.id, at: 0, controller: controller)
+        batch.flush(to: controller)
+
+        batch.record(20, for: replacement.id, at: 0, controller: controller)
+        #expect(controller.blockHeights == [0: 10], "The new child cannot steal the old frame")
+        batch.reconcile(with: [replacement], controller: controller)
+        #expect(controller.blockHeights == [0: 20], "The matching early measurement must survive reconciliation")
     }
 }

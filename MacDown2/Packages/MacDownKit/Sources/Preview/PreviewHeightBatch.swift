@@ -9,6 +9,7 @@ final class PreviewHeightBatch {
     private var heightsByID: [UUID: Double] = [:]
     private var idsByIndex: [Int: UUID] = [:]
     private var hasReconciledFrame = false
+    private var earlyMeasurements: [UUID: (index: Int, height: Double)] = [:]
     private var publishTask: Task<Void, Never>?
 
     deinit {
@@ -26,7 +27,14 @@ final class PreviewHeightBatch {
         // reconciled this index. Its old ID must not replace the new owner's
         // measurement or trigger a stale reanchor.
         if hasReconciledFrame {
-            guard idsByIndex[index] == id else { return }
+            guard idsByIndex[index] == id else {
+                // A new child's first geometry may precede the parent's
+                // block-list onChange. Hold it by ID, without publishing it
+                // into the old index; reconcile admits it only if that ID
+                // actually belongs to the incoming frame at this index.
+                earlyMeasurements[id] = (index, height)
+                return
+            }
         } else if let currentID = idsByIndex[index], currentID != id {
             return
         }
@@ -45,6 +53,10 @@ final class PreviewHeightBatch {
         let validIDs = Set(blocks.map(\.id))
         heightsByID = heightsByID.filter { validIDs.contains($0.key) }
         idsByIndex = Dictionary(uniqueKeysWithValues: blocks.enumerated().map { ($0.offset, $0.element.id) })
+        for (id, measurement) in earlyMeasurements where idsByIndex[measurement.index] == id {
+            heightsByID[id] = measurement.height
+        }
+        earlyMeasurements.removeAll()
         flush(to: controller)
     }
 
@@ -52,6 +64,7 @@ final class PreviewHeightBatch {
         let retainedIDs = Set(idsByIndex.filter { $0.key < count }.map(\.value))
         heightsByID = heightsByID.filter { retainedIDs.contains($0.key) }
         idsByIndex = idsByIndex.filter { $0.key < count }
+        earlyMeasurements = earlyMeasurements.filter { $0.value.index < count }
         flush(to: controller)
     }
 
