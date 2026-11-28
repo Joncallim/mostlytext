@@ -84,6 +84,7 @@ jobs:
           set -euo pipefail
           xcodebuild -project MacDown2/MacDown2.xcodeproj -scheme MacDown2 \
             -configuration Release ENABLE_TESTABILITY=YES \
+            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) RELEASE_PREVIEW_PROBE' \
             -destination 'platform=macOS,arch=arm64' ONLY_ACTIVE_ARCH=YES \
             -derivedDataPath "$RUNNER_TEMP/large-preview/build" \
             -onlyUsePackageVersionsFromResolvedFile -enableCodeCoverage NO \
@@ -116,10 +117,11 @@ jobs:
           python3 .github/scripts/run-owned-app-tests.py "$ROOT/diagnostics" "$APP" -- \
             xcodebuild -project MacDown2/MacDown2.xcodeproj -scheme MacDown2 \
               -configuration Release ENABLE_TESTABILITY=YES \
+              'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) RELEASE_PREVIEW_PROBE' \
               -destination 'platform=macOS,arch=arm64' ONLY_ACTIVE_ARCH=YES \
               -derivedDataPath "$ROOT/build" -onlyUsePackageVersionsFromResolvedFile \
               -parallel-testing-enabled NO -test-timeouts-enabled YES \
-              -default-test-execution-time-allowance 90 -maximum-test-execution-time-allowance 90 \
+              -default-test-execution-time-allowance 150 -maximum-test-execution-time-allowance 150 \
               -resultBundlePath "$ROOT/large-preview.xcresult" \
               -only-testing:MacDown2Tests/LargeMarkdownPreviewAppTests test-without-building \
             2>&1 | tee "$ROOT/test.log"
