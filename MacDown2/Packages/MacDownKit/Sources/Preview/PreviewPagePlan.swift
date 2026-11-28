@@ -5,7 +5,9 @@ import Foundation
 struct PreviewPagePlan: Equatable {
     struct Page: Identifiable, Equatable {
         let range: Range<Int>
-        var id: Int { range.lowerBound }
+        var id: Int {
+            range.lowerBound
+        }
     }
 
     static let eagerBlockLimit = 512

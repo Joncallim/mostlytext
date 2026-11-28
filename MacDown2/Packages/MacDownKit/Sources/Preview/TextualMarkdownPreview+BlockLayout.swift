@@ -14,7 +14,6 @@ struct PreviewPagedNavigation {
 }
 
 extension TextualMarkdownPreview {
-    @ViewBuilder
     var previewBlockStack: some View {
         Group {
             if usesPages {
@@ -58,7 +57,7 @@ extension TextualMarkdownPreview {
     func renderedBlock(
         at index: Int, block: PreviewBlock, onMeasured: @escaping (CGFloat) -> Void
     ) -> some View {
-        let paged = PreviewPagePlan.usesPages(blockCount: blocks?.count ?? document?.blocks.count ?? 0)
+        let paged = usesPages
         BlockView(
             block: block,
             theme: theme,
@@ -80,30 +79,45 @@ extension TextualMarkdownPreview {
                 minY: paged ? geometry.frame(in: .named("previewScrollViewport")).minY : 0
             )
         } action: { geometry in
-            let gap = index == 0 ? 0 : PreviewTypography.gapAbove(block.kind)
-            let contentHeight = max(0, geometry.height - gap)
-            heightBatch.record(Double(geometry.height), for: block.id, at: index, controller: controller)
-            onMeasured(contentHeight)
-            if paged, contentHeight > 0 {
-                visibleBlockTracker.record(
-                    .init(index: index, minY: Double(geometry.minY), height: Double(geometry.height)),
-                    for: block.id, sourceIdentity: sourceIdentity
-                )
-                if pendingPagedNavigation?.blockID == block.id,
-                   pendingPagedNavigation?.sourceIdentity == sourceIdentity {
-                    Task { @MainActor in pagedReadyTarget = block.id }
-                }
-            }
-            if reanchorSchedule.measured(id: block.id, height: paged ? contentHeight : geometry.height) {
-                heightBatch.flush(to: controller)
-                Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
-            }
+            recordBlockGeometry(geometry, at: index, block: block, paged: paged, onMeasured: onMeasured)
         }
         .onAppear {
-            if paged { PreviewPagingProbe.shared.appeared(block.id, sourceIdentity: sourceIdentity) }
+            if paged {
+                PreviewPagingProbe.shared.appeared(block.id, sourceIdentity: sourceIdentity)
+            }
         }
         .onDisappear {
-            if paged { PreviewPagingProbe.shared.disappeared(block.id, sourceIdentity: sourceIdentity) }
+            if paged {
+                PreviewPagingProbe.shared.disappeared(block.id, sourceIdentity: sourceIdentity)
+            }
+        }
+    }
+
+    private func recordBlockGeometry(
+        _ geometry: PreviewBlockGeometry, at index: Int, block: PreviewBlock, paged: Bool,
+        onMeasured: @escaping (CGFloat) -> Void
+    ) {
+        let gap = index == 0 ? 0 : PreviewTypography.gapAbove(block.kind)
+        let contentHeight = max(0, geometry.height - gap)
+        heightBatch.record(Double(geometry.height), for: block.id, at: index, controller: controller)
+        onMeasured(contentHeight)
+        if paged, contentHeight > 0 {
+            visibleBlockTracker.record(
+                .init(index: index, minY: Double(geometry.minY), height: Double(geometry.height)),
+                for: block.id, sourceIdentity: sourceIdentity
+            )
+            if pendingPagedNavigation?.blockID == block.id,
+               pendingPagedNavigation?.sourceIdentity == sourceIdentity {
+                // The second jump needs the measured height to preserve a
+                // position inside a tall block. Publish it before the ready
+                // signal can consume and clear the pending target.
+                heightBatch.flush(to: controller)
+                Task { @MainActor in pagedReadyTarget = block.id }
+            }
+        }
+        if reanchorSchedule.measured(id: block.id, height: paged ? contentHeight : geometry.height) {
+            heightBatch.flush(to: controller)
+            Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
         }
     }
 }

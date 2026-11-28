@@ -11,11 +11,9 @@ public extension ScrollSyncController {
         let progress = height > 0 ? min(max(offsetWithinBlock / height, 0), 1) : 0
         let offset = Int((Double(entry.lineRange.count) * progress).rounded(.down))
         let line = min(entry.lineRange.lowerBound + offset, entry.lineRange.upperBound)
-        if isSuppressedEcho(
-            blockIndex: index,
-            latchedBlockIndex: lastEditorDrivenBlockIndex,
-            recentlyRequested: recentEditorRequestedBlocks
-        ) { return }
+        // The paged view calls this only during a direct Preview gesture.
+        // A block-only editor echo latch would also suppress genuine reading
+        // within the same tall block after an editor-driven jump.
         lastEditorDrivenBlockIndex = nil
         lastPreviewDrivenBlockIndex = index
         recordRequest(index, into: &recentPreviewRequestedBlocks)

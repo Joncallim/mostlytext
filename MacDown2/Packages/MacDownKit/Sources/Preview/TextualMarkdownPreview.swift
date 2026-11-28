@@ -163,14 +163,14 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                             )
 
                         previewBlockStack
-                        .padding(16)
-                        .frame(
-                            minWidth: 0,
-                            maxWidth: .infinity,
-                            minHeight: viewportGeometry.size.height,
-                            alignment: .topLeading
-                        )
-                        .background(theme.background.swiftUIColor)
+                            .padding(16)
+                            .frame(
+                                minWidth: 0,
+                                maxWidth: .infinity,
+                                minHeight: viewportGeometry.size.height,
+                                alignment: .topLeading
+                            )
+                            .background(theme.background.swiftUIColor)
                     }
                 }
                 .coordinateSpace(name: "previewScrollViewport")
@@ -198,7 +198,9 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                         Task { @MainActor in
                             await Task.yield()
                             guard geometryAuthority.allowsGeometry(for: identity),
-                                  let visible = visibleBlockTracker.topVisibleBlock(sourceIdentity: identity)
+                                  let visible = visibleBlockTracker.topVisibleBlock(
+                                      sourceIdentity: identity, viewportHeight: Double(viewportGeometry.size.height)
+                                  )
                             else { return }
                             controller.previewVisibleBlockDidChange(
                                 index: visible.index, offsetWithinBlock: visible.offset

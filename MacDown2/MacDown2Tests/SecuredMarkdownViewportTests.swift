@@ -249,8 +249,13 @@ struct SecuredMarkdownViewportTests {
 
 extension SecuredMarkdownViewportTests {
     @Test func replacingTallVisibleBlockKeepsItsWithinBlockPositionAfterEditorEcho() async throws {
-        let lines = (0 ..< 80).map { "line-\(String(format: "%03d", $0))\n" }.joined()
-        let source = "# TOP\n\n```text\n" + lines + "```\n\n# TAIL-END\n"
+        // A fenced code block has its own compact Textual viewport on this
+        // host, so it does not exercise an overflowing Preview block. Soft
+        // lines in one paragraph make the measured block itself tall.
+        let lines = (0 ..< 80).map {
+            "paragraph line-\(String(format: "%03d", $0)) has enough ordinary words to wrap in Preview\n"
+        }.joined()
+        let source = "# TOP\n\n" + lines + "\n# TAIL-END\n"
         let newerSource = source.replacingOccurrences(of: "line-040", with: "line-NEW")
         let engine = ParseEngine()
         let firstParse = try await engine.parse(source, revision: 1)

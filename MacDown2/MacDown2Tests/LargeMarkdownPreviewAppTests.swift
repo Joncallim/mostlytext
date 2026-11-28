@@ -24,19 +24,20 @@ struct LargeMarkdownPreviewAppTests {
             parse.document != nil && parse.publishedText == source && !parse.isParsing
         }
         let parsedBlocks = try #require(parse.document?.blocks.count)
-        #expect(parsedBlocks == 24_962)
+        #expect(parsedBlocks == 24962)
         let parsed = try #require(parse.document)
         let sourceIdentity = "\(parsed.revision):\(parsed.sourceSHA256 ?? "unbound")"
         PreviewPagingProbe.shared.begin(sourceIdentity: sourceIdentity)
         defer { PreviewPagingProbe.shared.stop() }
+        let system = try #require(mounted.fixture.controller.editorStore.existingSystem(for: identity))
 
         let start = ProcessInfo.processInfo.systemUptime
         mounted.fixture.controller.model.tabStore.setPreviewLayout(.previewOnly, for: mounted.fixture.tabID)
         try await wait(upTo: 10, in: mounted) {
-            Self.hasAuthoredText("Section 00000", in: mounted.content)
+            guard let preview = Self.previewScrollIfPresent(in: mounted, editor: system) else { return false }
+            return Self.hasAuthoredText("Section 00000", in: preview.documentView)
         }
         let firstAccessibleTextSeconds = ProcessInfo.processInfo.systemUptime - start
-        let system = try #require(mounted.fixture.controller.editorStore.existingSystem(for: identity))
         let preview = try HeadingNativeHarness.previewScroll(in: mounted, editor: system)
         #expect(preview.documentView?.bounds.height ?? 0 > preview.contentView.bounds.height)
         #expect(PreviewPagingProbe.shared.activeBlockCount > 0)
@@ -51,24 +52,24 @@ struct LargeMarkdownPreviewAppTests {
         mounted.fixture.controller.model.tabStore.updateActiveDocument { $0.updatingText(editedSource) }
         try await wait(upTo: 10, in: mounted) {
             parse.publishedText == editedSource &&
-                Self.hasAuthoredText("verified words to render", in: mounted.content)
+                Self.hasAuthoredText("verified words to render", in: preview.documentView)
         }
         let replacementAccessibleTextSeconds = ProcessInfo.processInfo.systemUptime - editStart
         #expect(mounted.fixture.controller.model.activeDocument?.text == editedSource)
         #expect(PreviewPagingProbe.shared.peakActiveBlocks <= 512)
         print("large Preview source: \(source.utf8.count) UTF-8 bytes, \((source as NSString).length) UTF-16 units, " +
-              "\(parsedBlocks) parsed blocks, sha256 \(sha256); firstAccessibleText " +
-              "and overflowing Preview after \(firstAccessibleTextSeconds)s; far and return offsets " +
-              "\(farOffset), \(preview.contentView.bounds.origin.y); " +
-              "replacementAccessibleText \(replacementAccessibleTextSeconds)s; mounted blocks peak " +
-              "\(PreviewPagingProbe.shared.peakActiveBlocks), distinct " +
-              "\(PreviewPagingProbe.shared.realizedBlockCount)")
+            "\(parsedBlocks) parsed blocks, sha256 \(sha256); firstAccessibleText " +
+            "and overflowing Preview after \(firstAccessibleTextSeconds)s; far and return offsets " +
+            "\(farOffset), \(preview.contentView.bounds.origin.y); " +
+            "replacementAccessibleText \(replacementAccessibleTextSeconds)s; mounted blocks peak " +
+            "\(PreviewPagingProbe.shared.peakActiveBlocks), distinct " +
+            "\(PreviewPagingProbe.shared.realizedBlockCount)")
     }
 
     nonisolated static func source() -> String {
         var result = String()
         result.reserveCapacity(1_048_576)
-        for index in 0 ..< 12_480 {
+        for index in 0 ..< 12480 {
             let number = String(format: "%05d", index)
             result += "## Section \(number)\n\nParagraph for section \(number) with enough ordinary words to render\n\n"
         }
@@ -90,19 +91,19 @@ struct LargeMarkdownPreviewAppTests {
         system: EditorTextSystem, preview: NSScrollView
     ) async throws -> CGFloat {
         let firstOffset = preview.contentView.bounds.origin.y
-        mounted.fixture.controller.outlineController.pendingJumpLineRange = 49_917 ... 49_917
+        mounted.fixture.controller.outlineController.pendingJumpLineRange = 49917 ... 49917
         let farSelection = (source as NSString).range(of: "## Section 12479", options: .literal)
         try #require(farSelection.location != NSNotFound)
         try await wait(upTo: 10, in: mounted) {
-            preview.contentView.bounds.origin.y > firstOffset + 10_000 &&
-                Self.hasAuthoredText("Section 12479", in: mounted.content) &&
+            preview.contentView.bounds.origin.y > firstOffset + 10000 &&
+                Self.hasAuthoredText("Section 12479", in: preview.documentView) &&
                 system.selectedRange.location == farSelection.location
         }
         let farOffset = preview.contentView.bounds.origin.y
         mounted.fixture.controller.outlineController.pendingJumpLineRange = 1 ... 1
         try await wait(upTo: 10, in: mounted) {
-            preview.contentView.bounds.origin.y < farOffset - 10_000 &&
-                Self.hasAuthoredText("Section 00000", in: mounted.content)
+            preview.contentView.bounds.origin.y < farOffset - 10000 &&
+                Self.hasAuthoredText("Section 00000", in: preview.documentView)
         }
         return farOffset
     }
@@ -116,14 +117,38 @@ struct LargeMarkdownPreviewAppTests {
         while ProcessInfo.processInfo.systemUptime < deadline {
             mounted.content.layoutSubtreeIfNeeded()
             mounted.window.displayIfNeeded()
-            if condition() { return }
+            if condition() {
+                return
+            }
             try await Task.sleep(for: .milliseconds(10))
         }
         try #require(condition(), "No authored Preview accessibility text appeared by the bounded deadline")
     }
 
-    private static func hasAuthoredText(_ text: String, in content: NSView) -> Bool {
-        HeadingNativeHarness.nodes(in: content).contains { node in
+    private static func previewScrollIfPresent(
+        in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem
+    ) -> NSScrollView? {
+        var result: [NSScrollView] = []
+        func visit(_ view: NSView, depth: Int) {
+            guard depth < 30 else { return }
+            if let scroll = view as? NSScrollView,
+               scroll !== editor.textView.enclosingScrollView,
+               scroll.window === mounted.window,
+               let document = scroll.documentView,
+               document.bounds.height > scroll.contentView.bounds.height + 50 {
+                result.append(scroll)
+            }
+            for child in view.subviews {
+                visit(child, depth: depth + 1)
+            }
+        }
+        visit(mounted.content, depth: 0)
+        return result.count == 1 ? result[0] : nil
+    }
+
+    private static func hasAuthoredText(_ text: String, in content: NSView?) -> Bool {
+        guard let content else { return false }
+        return HeadingNativeHarness.nodes(in: content).contains { node in
             guard let accessible = node as? any NSAccessibilityProtocol else { return false }
             return accessible.accessibilityLabel()?.contains(text) == true ||
                 (accessible.accessibilityValue() as? String)?.contains(text) == true

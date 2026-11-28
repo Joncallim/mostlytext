@@ -53,14 +53,15 @@ final class PreviewVisibleBlockTracker {
 
     /// A frame crossing the viewport top is exact. When top padding is visible,
     /// use the nearest rendered block below it, never a missing offscreen one.
-    func topVisibleBlock(sourceIdentity identity: String) -> (index: Int, offset: Double)? {
-        guard sourceIdentity == identity else { return nil }
+    func topVisibleBlock(sourceIdentity identity: String, viewportHeight: Double) -> (index: Int, offset: Double)? {
+        guard sourceIdentity == identity, viewportHeight > 0 else { return nil }
         let crossing = frames.values.filter { $0.minY <= 0 && $0.minY + $0.height > 0 }
             .max { $0.minY < $1.minY }
         if let crossing {
             return (crossing.index, max(0, -crossing.minY))
         }
-        guard let below = frames.values.filter({ $0.minY >= 0 }).min(by: { $0.minY < $1.minY }) else {
+        guard let below = frames.values.filter({ $0.minY >= 0 && $0.minY < viewportHeight })
+            .min(by: { $0.minY < $1.minY }) else {
             return nil
         }
         return (below.index, 0)

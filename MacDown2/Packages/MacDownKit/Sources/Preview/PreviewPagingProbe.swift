@@ -25,8 +25,13 @@ public final class PreviewPagingProbe {
         activeIDs.removeAll()
     }
 
-    public var activeBlockCount: Int { activeIDs.count }
-    public var realizedBlockCount: Int { seenIDs.count }
+    public var activeBlockCount: Int {
+        activeIDs.count
+    }
+
+    public var realizedBlockCount: Int {
+        seenIDs.count
+    }
 
     func appeared(_ id: UUID, sourceIdentity identity: String) {
         guard sourceIdentity == identity else { return }

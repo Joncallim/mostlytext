@@ -33,6 +33,12 @@ struct PreviewPageView<Content: View>: View {
                alignment: .topLeading)
         .id(page.id)
         .onChange(of: pageIDs) { _, newIDs in positiveIDs.formIntersection(newIDs) }
-        .onDisappear { onDisappear(page.range) }
+        .onDisappear {
+            // Lazy children can return with Textual's initial zero-height
+            // layout even when this page's state survives virtualization.
+            // Restore the provisional floor for that next realization.
+            positiveIDs.removeAll()
+            onDisappear(page.range)
+        }
     }
 }

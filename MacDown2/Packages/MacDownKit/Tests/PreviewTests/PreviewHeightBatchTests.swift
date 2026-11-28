@@ -111,4 +111,23 @@ struct PreviewHeightBatchTests {
         batch.reconcile(with: [replacement], controller: controller)
         #expect(controller.blockHeights == [0: 20], "The matching early measurement must survive reconciliation")
     }
+
+    @Test func farTallBlockNeedsPublishedHeightBeforeSecondPagedScroll() {
+        let heading = PreviewBlock(kind: .heading(level: 1), source: "# Far", lineRange: 1 ... 1)
+        let tall = PreviewBlock(kind: .paragraph, source: "tall", lineRange: 3 ... 80)
+        let controller = ScrollSyncController(map: ScrollSyncMap(blocks: [heading, tall]))
+        let batch = PreviewHeightBatch()
+        batch.reconcile(with: [heading, tall], controller: controller)
+        let target = PreviewBlockTarget(blockIndex: 1, localProgress: 0, offsetWithinBlock: 500)
+        batch.record(1000, for: tall.id, at: 1, controller: controller)
+        #expect(controller.previewScrollTarget(
+            forFraction: 0, viewportHeight: 350, preciseBlock: target
+        )?.anchorY == 0)
+
+        // `renderedBlock` must flush before publishing `pagedReadyTarget`.
+        batch.flush(to: controller)
+        let ready = controller.previewScrollTarget(forFraction: 0, viewportHeight: 350, preciseBlock: target)
+        #expect(ready?.blockIndex == 1)
+        #expect(abs((ready?.anchorY ?? 0) - (500.0 / 650.0)) < 0.0001)
+    }
 }
