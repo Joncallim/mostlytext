@@ -36,4 +36,34 @@ struct PreviewReanchorScheduleTests {
         #expect(!staleMeasurement)
         #expect(currentMeasurement)
     }
+
+    @Test func tallBlockRetriesAsItsReportedHeightGrowsUntilReadingOffsetFits() {
+        let schedule = PreviewReanchorSchedule()
+        let blockID = UUID()
+        #expect(!schedule.begin(blockID: blockID, requiredHeight: 900))
+        let firstToken = schedule.generation
+        #expect(schedule.measured(id: blockID, height: 30))
+        #expect(!schedule.measured(id: blockID, height: 30))
+        #expect(schedule.measured(id: blockID, height: 400))
+        #expect(schedule.viewportHeightDidChange(1200, localOffset: 500))
+        #expect(schedule.measured(id: blockID, height: 950))
+        #expect(schedule.measured(id: blockID, height: 1750))
+        #expect(!schedule.measured(id: blockID, height: 1800))
+        #expect(!schedule.isCurrent(firstToken))
+
+        #expect(!schedule.begin(blockID: blockID, requiredHeight: 900))
+        #expect(schedule.measured(id: blockID, height: 950))
+        let settledToken = schedule.generation
+        #expect(schedule.viewportHeightDidChange(1200, localOffset: 500))
+        #expect(!schedule.isCurrent(settledToken))
+        #expect(schedule.measured(id: blockID, height: 1750))
+
+        #expect(!schedule.begin(blockID: blockID, requiredHeight: 900))
+        #expect(!schedule.isCurrent(firstToken))
+        let secondToken = schedule.generation
+        #expect(schedule.measured(id: blockID, height: 30))
+        schedule.cancel()
+        #expect(!schedule.isCurrent(secondToken))
+        #expect(!schedule.measured(id: blockID, height: 950))
+    }
 }

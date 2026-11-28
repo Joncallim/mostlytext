@@ -33,7 +33,7 @@ struct LargeMarkdownPreviewAppTests {
 
         let start = ProcessInfo.processInfo.systemUptime
         mounted.fixture.controller.model.tabStore.setPreviewLayout(.previewOnly, for: mounted.fixture.tabID)
-        try await wait(upTo: 10, in: mounted) {
+        try await wait(upTo: 10, in: mounted, stage: "first-paged-preview") {
             guard let preview = Self.previewScrollIfPresent(in: mounted, editor: system) else { return false }
             return Self.hasAuthoredText("Section 00000", in: preview.documentView)
         }
@@ -111,6 +111,7 @@ struct LargeMarkdownPreviewAppTests {
     private func wait(
         upTo seconds: TimeInterval,
         in mounted: HeadingNativeHarness.Mounted,
+        stage: String = "follow-up",
         condition: @MainActor () -> Bool
     ) async throws {
         let deadline = ProcessInfo.processInfo.systemUptime + seconds
@@ -122,6 +123,18 @@ struct LargeMarkdownPreviewAppTests {
             }
             try await Task.sleep(for: .milliseconds(10))
         }
+        let identity = mounted.fixture.tabID.uuidString
+        let parse = mounted.fixture.controller.parseStore.existingSession(for: identity)
+        let scrolls = HeadingNativeHarness.nodes(in: mounted.content).compactMap { $0 as? NSScrollView }
+            .map { "clip=\($0.contentView.bounds.height) content=\($0.documentView?.bounds.height ?? -1)" }
+        let labels = HeadingNativeHarness.nodes(in: mounted.content).compactMap { node -> String? in
+            guard let accessible = node as? any NSAccessibilityProtocol else { return nil }
+            return accessible.accessibilityLabel() ?? accessible.accessibilityValue() as? String
+        }.prefix(20).map { String($0.prefix(100)) }
+        let active = PreviewPagingProbe.shared.activeBlockCount
+        print("Large Preview timeout \(stage): parsed=\(parse?.document?.blocks.count ?? -1) " +
+            "published=\(parse?.publishedText?.utf8.count ?? -1) active=\(active) " +
+            "peak=\(PreviewPagingProbe.shared.peakActiveBlocks) scrolls=\(scrolls) labels=\(labels)")
         try #require(condition(), "No authored Preview accessibility text appeared by the bounded deadline")
     }
 

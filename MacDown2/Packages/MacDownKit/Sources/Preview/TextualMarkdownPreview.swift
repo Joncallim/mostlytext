@@ -97,7 +97,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     /// Fed to ``ScrollSyncController`` so it can map editor lines to preview
     /// scroll offsets. Cleared whenever the block list changes.
     @State var heightBatch = PreviewHeightBatch()
-    @State private var geometryAuthority = PreviewGeometryAuthority()
+    @State var geometryAuthority = PreviewGeometryAuthority()
     @State var reanchorSchedule = PreviewReanchorSchedule()
     @State var visibleBlockTracker = PreviewVisibleBlockTracker()
     @State private var previousBlockIDs: Set<UUID> = []
@@ -175,9 +175,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 }
                 .coordinateSpace(name: "previewScrollViewport")
                 .background(theme.background.swiftUIColor)
-                .onScrollPhaseChange { _, newPhase in
-                    geometryAuthority.phaseDidChange(to: newPhase, sourceIdentity: sourceIdentity)
-                }
+                .onScrollPhaseChange { _, newPhase in previewPhaseDidChange(newPhase) }
                 .onScrollGeometryChange(for: Double.self) { geometry in
                     geometry.contentOffset.y
                 } action: { _, newOffset in
@@ -186,7 +184,12 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     // Restore after that geometry turn, before another pane
                     // can treat its transient zero offset as user input.
                     if geometryAuthority.ownsFrame(sourceIdentity), reanchorSchedule.geometryChanged() {
-                        Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
+                        let token = reanchorSchedule.generation
+                        Task { @MainActor in
+                            guard reanchorSchedule.isCurrent(token), geometryAuthority.ownsFrame(sourceIdentity)
+                            else { return }
+                            controller.reanchorPreviewAfterContentChange()
+                        }
                     }
                     // Source replacement, first layout and scrollTo all emit
                     // geometry. Only an actual Preview interaction may drive
@@ -218,7 +221,8 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
                     heightBatch.reconcile(with: currentBlocks, controller: controller)
                     controller.update(map: ScrollSyncMap(blocks: currentBlocks))
-                    reanchorAfterLayout(of: currentBlocks.first?.id)
+                    reanchorAfterLayout(of: currentBlocks.first?.id,
+                                        viewportHeight: viewportGeometry.size.height)
                 }
                 .onChange(of: frameKey) { _, _ in
                     let newBlocks = displayBlocks
@@ -242,10 +246,16 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     let anchorID = newBlocks.first { !previousBlockIDs.contains($0.id) }?.id ??
                         newBlocks.first?.id
                     previousBlockIDs = Set(newBlocks.map(\.id))
-                    reanchorAfterLayout(of: anchorID)
+                    reanchorAfterLayout(of: anchorID, viewportHeight: viewportGeometry.size.height)
                 }
                 .onChange(of: viewportGeometry.size.height) { _, height in
                     visibleBlockTracker.setViewportHeight(Double(height))
+                    if reanchorSchedule.viewportHeightDidChange(
+                        height,
+                        localOffset: controller.lastPreviewLocalOffset ?? 0
+                    ) {
+                        scheduleOwnedReanchor()
+                    }
                 }
                 .onChange(of: controller.targetPreviewFraction) { _, fraction in
                     guard !usesPages else { return }
@@ -295,22 +305,11 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     }
                 }
                 .onDisappear {
+                    previewDidDisappear()
                     pendingPagedNavigation = nil
                     pagedReadyTarget = nil
                 }
             }
-        }
-    }
-
-    private func reanchorAfterLayout(of changedBlockID: UUID?) {
-        guard !reanchorSchedule.begin(blockID: changedBlockID) else {
-            controller.reanchorPreviewAfterContentChange()
-            return
-        }
-        guard let changedBlockID else { return }
-        if heightBatch.hasMeasuredPositiveHeight(for: changedBlockID),
-           reanchorSchedule.measured(id: changedBlockID, height: 1) {
-            Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
         }
     }
 

@@ -89,20 +89,19 @@ struct SecuredMarkdownViewportTests {
         let original = try await readyScroll(
             in: host, recorder: recorder, after: nil, lastMarker: "ROW-169-END", rowCount: 1
         )
-        let priorOffset = try await anchorDeepInPreview(
-            original, host: host, recorder: recorder, source: source, parsed: firstParse
-        )
+        let priorFrame = try await anchorDeepInPreview(original, host: host, recorder: recorder)
+        let priorOffset = original.contentView.bounds.origin.y
         let firstID = try #require(recorder.loadID)
 
         host.rootView = view(document, (secondParse, newerSource), tabID, owner, recorder)
         let replacement = try await readyScroll(
             in: host, recorder: recorder, after: firstID, lastMarker: "ROW-150-NEW", rowCount: 1
         )
-        let settledOffset = try await settledViewportOffset(replacement, host: host, near: priorOffset)
+        let afterFrame = try await visibleMarkerFrame("ROW-150-NEW", in: replacement, host: host)
         #expect(replacement === original)
-        let afterOffset = settledOffset
-        #expect(abs(afterOffset - priorOffset) < 100,
-                "prior=\(priorOffset) after=\(afterOffset) measured=\(recorder.controller.blockHeights.count)")
+        let afterOffset = replacement.contentView.bounds.origin.y
+        #expect(abs(afterFrame.midY - priorFrame.midY) < 100,
+                "row moved: y \(priorFrame.midY) -> \(afterFrame.midY); offset \(priorOffset) -> \(afterOffset)")
         #expect(recorder.controller.targetSourceLine != 1,
                 "Preview layout must not ask the editor to scroll to the first source line")
     }
@@ -124,33 +123,68 @@ struct SecuredMarkdownViewportTests {
     }
 
     private func anchorDeepInPreview(
-        _ scroll: NSScrollView, host: NSView, recorder: ViewportResourceRecorder,
-        source: String, parsed: MarkdownDocument
-    ) async throws -> CGFloat {
-        recorder.controller.update(map: ScrollSyncMap(blocks: PreviewBlock.blocks(from: parsed, text: source)))
+        _ scroll: NSScrollView, host: NSView, recorder: ViewportResourceRecorder
+    ) async throws -> CGRect {
         let measurementDeadline = ContinuousClock.now.advanced(by: .seconds(5))
         while recorder.controller.blockHeights.count < 170, ContinuousClock.now < measurementDeadline {
             host.layoutSubtreeIfNeeded()
             try await Task.sleep(for: .milliseconds(20))
         }
         #expect(recorder.controller.blockHeights.count == 170, "Anchor against measured Preview blocks")
-        let changedBlockStart = (0 ..< 150).reduce(0.0) { $0 + recorder.controller.blockHeights[$1, default: 0] }
-        let changedBlockHeight = recorder.controller.blockHeights[150, default: 0]
-        let viewportHeight = Double(scroll.contentView.bounds.height)
-        scroll.contentView.scroll(to: NSPoint(x: 0, y: CGFloat(changedBlockStart - viewportHeight / 2)))
-        scroll.reflectScrolledClipView(scroll.contentView)
-        let priorOffset = scroll.contentView.bounds.origin.y
-        #expect(priorOffset > 1000, "The visible replacement must begin below the top of Preview")
-        #expect(changedBlockStart < Double(priorOffset) + viewportHeight &&
-            changedBlockStart + changedBlockHeight > Double(priorOffset),
-            "The changed row must intersect the actual native viewport")
-        recorder.controller.previewContentOffsetDidChange(Double(priorOffset))
-        let topLine = try #require(recorder.controller.targetSourceLine)
-        #expect(topLine > 200, "The mounted scroll offset must resolve near the changed block")
-        recorder.controller.targetSourceLine = nil
-        recorder.controller.editorDidScroll(toLine: topLine)
-        recorder.controller.targetPreviewFraction = nil
-        return priorOffset
+        // Scroll through the production controller, then require the actual
+        // changed row's AX frame to intersect the native viewport. A pixel
+        // offset computed from first-positive Textual heights is not proof
+        // that row 150 is visible: later Textual layout can change all rows.
+        recorder.controller.jump(toLine: 301)
+        let frame = try await visibleMarkerFrame("ROW-150-END", in: scroll, host: host)
+        #expect(scroll.contentView.bounds.origin.y > 1000)
+        return frame
+    }
+
+    private func visibleMarkerFrame(_ marker: String, in scroll: NSScrollView, host: NSView) async throws -> CGRect {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        var stableFrame: CGRect?
+        var stableCount = 0
+        while ContinuousClock.now < deadline {
+            host.layoutSubtreeIfNeeded()
+            host.window?.displayIfNeeded()
+            if let frame = markerFrame(marker, in: scroll) {
+                stableCount = stableFrame.map { abs($0.midY - frame.midY) < 3 } == true ? stableCount + 1 : 1
+                stableFrame = frame
+                if stableCount >= 12 {
+                    return frame
+                }
+            } else {
+                stableFrame = nil
+                stableCount = 0
+            }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        let candidates = markerCandidates(marker, in: scroll.documentView ?? host)
+        print("No stable visible heading \(marker); AX candidates: \(candidates)")
+        throw CocoaError(.coderInvalidValue)
+    }
+
+    private func markerFrame(_ marker: String, in scroll: NSScrollView) -> CGRect? {
+        guard let document = scroll.documentView, let window = scroll.window else { return nil }
+        let clipInWindow = scroll.contentView.convert(scroll.contentView.bounds, to: nil)
+        let clipOnScreen = window.convertToScreen(clipInWindow)
+        for node in HeadingNativeHarness.nodes(in: document) {
+            guard let accessible = node as? any NSAccessibilityProtocol,
+                  accessible.accessibilityLabel()?.contains(marker) == true ||
+                  (accessible.accessibilityValue() as? String)?.contains(marker) == true
+            else { continue }
+            let frame = accessible.accessibilityFrame()
+            let role = accessible.accessibilityRole()?.rawValue
+            // The document's aggregate AX node can contain every row while
+            // intersecting the clip. Require the small rendered heading node.
+            if role == "AXStaticText" || role == "AXHeading",
+               frame.height > 0, frame.height < min(100, clipOnScreen.height / 2),
+               frame.intersects(clipOnScreen) {
+                return frame
+            }
+        }
+        return nil
     }
 
     @ViewBuilder
@@ -248,18 +282,31 @@ struct SecuredMarkdownViewportTests {
 }
 
 extension SecuredMarkdownViewportTests {
+    private func markerCandidates(_ marker: String, in view: NSView) -> [String] {
+        HeadingNativeHarness.nodes(in: view).compactMap { node -> String? in
+            guard let accessible = node as? any NSAccessibilityProtocol,
+                  accessible.accessibilityLabel()?.contains(marker) == true ||
+                  (accessible.accessibilityValue() as? String)?.contains(marker) == true
+            else { return nil }
+            return "\(accessible.accessibilityRole()?.rawValue ?? "nil") \(accessible.accessibilityFrame())"
+        }
+    }
+
     @Test func replacingTallVisibleBlockKeepsItsWithinBlockPositionAfterEditorEcho() async throws {
         // A fenced code block has its own compact Textual viewport on this
-        // host, so it does not exercise an overflowing Preview block. Soft
-        // lines in one paragraph make the measured block itself tall.
+        // host, and a soft-line paragraph initially measures as one line.
+        // One block quote with many child paragraphs must make the outer
+        // Preview block itself taller than the native viewport.
         let lines = (0 ..< 80).map {
-            "paragraph line-\(String(format: "%03d", $0)) has enough ordinary words to wrap in Preview\n"
+            "> paragraph line-\(String(format: "%03d", $0)) has ordinary words to render\n>\n"
         }.joined()
         let source = "# TOP\n\n" + lines + "\n# TAIL-END\n"
         let newerSource = source.replacingOccurrences(of: "line-040", with: "line-NEW")
         let engine = ParseEngine()
         let firstParse = try await engine.parse(source, revision: 1)
         let secondParse = try await engine.parse(newerSource, revision: 2)
+        #expect(firstParse.blocks.count == 3)
+        #expect(secondParse.blocks.count == 3)
         let document = FileDocument(text: newerSource)
         let tabID = UUID()
         let owner = PreviewResourceWindowState()
@@ -277,8 +324,8 @@ extension SecuredMarkdownViewportTests {
         let original = try await readyScroll(
             in: host, recorder: recorder, after: nil, lastMarker: "TAIL-END", rowCount: 1
         )
-        let tallHeight = try await measuredHeight(at: 1, recorder: recorder, host: host)
         let viewportHeight = Double(original.contentView.bounds.height)
+        let tallHeight = try await measuredHeight(at: 1, above: viewportHeight, recorder: recorder, host: host)
         #expect(tallHeight > viewportHeight)
         let withinBlockOffset = (tallHeight - viewportHeight) / 2
         let desiredOffset = recorder.controller.blockHeights[0, default: 0] + withinBlockOffset
@@ -297,7 +344,7 @@ extension SecuredMarkdownViewportTests {
         let replacement = try await readyScroll(
             in: host, recorder: recorder, after: firstID, lastMarker: "line-NEW", rowCount: 1
         )
-        _ = try await measuredHeight(at: 1, recorder: recorder, host: host)
+        _ = try await measuredHeight(at: 1, above: viewportHeight, recorder: recorder, host: host)
         let settledOffset = try await settledViewportOffset(replacement, host: host, near: priorOffset)
         #expect(replacement === original)
         #expect(abs(settledOffset - priorOffset) < 100,
@@ -319,15 +366,19 @@ extension SecuredMarkdownViewportTests {
         return window
     }
 
-    private func measuredHeight(at index: Int, recorder: ViewportResourceRecorder, host: NSView) async throws
+    private func measuredHeight(
+        at index: Int, above minimum: Double, recorder: ViewportResourceRecorder, host: NSView
+    ) async throws
         -> Double {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-        while recorder.controller.blockHeights[index, default: 0] <= 0,
+        while recorder.controller.blockHeights[index, default: 0] <= minimum,
               ContinuousClock.now < deadline {
             host.layoutSubtreeIfNeeded()
             try await Task.sleep(for: .milliseconds(20))
         }
-        return try #require(recorder.controller.blockHeights[index])
+        let height = try #require(recorder.controller.blockHeights[index])
+        #expect(height > minimum, "A tall-block fixture must exceed the real native viewport")
+        return height
     }
 }
 

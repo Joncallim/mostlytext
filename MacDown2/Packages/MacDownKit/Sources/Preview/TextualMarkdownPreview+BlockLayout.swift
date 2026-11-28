@@ -117,7 +117,42 @@ extension TextualMarkdownPreview {
         }
         if reanchorSchedule.measured(id: block.id, height: paged ? contentHeight : geometry.height) {
             heightBatch.flush(to: controller)
-            Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
+            scheduleOwnedReanchor()
         }
+    }
+
+    func reanchorAfterLayout(of changedBlockID: UUID?, viewportHeight: CGFloat) {
+        let localOffset = controller.lastPreviewLocalOffset ?? 0
+        let requiredHeight = localOffset > 0 ? CGFloat(localOffset) + viewportHeight : nil
+        guard !reanchorSchedule.begin(blockID: changedBlockID, requiredHeight: requiredHeight) else {
+            controller.reanchorPreviewAfterContentChange()
+            return
+        }
+        guard let changedBlockID else { return }
+        if heightBatch.hasMeasuredPositiveHeight(for: changedBlockID),
+           reanchorSchedule.measured(id: changedBlockID, height: 1) {
+            scheduleOwnedReanchor()
+        }
+    }
+
+    func scheduleOwnedReanchor() {
+        let token = reanchorSchedule.generation
+        let identity = sourceIdentity
+        Task { @MainActor in
+            guard reanchorSchedule.isCurrent(token), identity == sourceIdentity else { return }
+            controller.reanchorPreviewAfterContentChange()
+        }
+    }
+
+    func previewPhaseDidChange(_ phase: ScrollPhase) {
+        geometryAuthority.phaseDidChange(to: phase, sourceIdentity: sourceIdentity)
+        if geometryAuthority.allowsGeometry(for: sourceIdentity) {
+            reanchorSchedule.cancel()
+        }
+    }
+
+    func previewDidDisappear() {
+        guard geometryAuthority.ownsFrame(sourceIdentity) else { return }
+        reanchorSchedule.cancel()
     }
 }
