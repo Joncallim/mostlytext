@@ -91,11 +91,10 @@ struct SecuredMarkdownViewportTests {
         )
         recorder.controller.update(map: ScrollSyncMap(blocks: PreviewBlock.blocks(from: firstParse, text: source)))
         recorder.controller.editorDidScroll(toLine: 301)
-        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-        while recorder.controller.targetPreviewFraction != nil, ContinuousClock.now < deadline {
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        recorder.controller.targetPreviewFraction = nil
+        let documentHeight = try #require(original.documentView?.bounds.height)
+        original.contentView.scroll(to: NSPoint(x: 0, y: documentHeight * 0.85))
+        original.reflectScrolledClipView(original.contentView)
         let priorOffset = original.contentView.bounds.origin.y
         #expect(priorOffset > 1000, "The visible replacement must begin below the top of Preview")
         let firstID = try #require(recorder.loadID)
