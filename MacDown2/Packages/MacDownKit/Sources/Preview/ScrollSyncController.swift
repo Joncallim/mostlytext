@@ -66,7 +66,7 @@ public final class ScrollSyncController {
     /// retaining a source line lets the replacement content regain the same
     /// reading position without treating its layout callbacks as user input.
     @ObservationIgnored var lastVisibleSourceLine: Int?
-    @ObservationIgnored var lastPreviewLocalProgress: Double?
+    @ObservationIgnored var lastPreviewLocalOffset: Double?
 
     public internal(set) var headingJumpID: UUID?
     @ObservationIgnored var pendingHeadingJump: PendingHeadingJump?
@@ -133,7 +133,6 @@ public final class ScrollSyncController {
         guard !isJumping else { return }
         guard let blockIndex = blockIndex(forLine: line) else { return }
         lastVisibleSourceLine = line
-        lastPreviewLocalProgress = nil
 
         // Sticky-plus-recent-history: see `isSuppressedEcho` for why an exact
         // match against the latch alone is not enough.
@@ -145,6 +144,7 @@ public final class ScrollSyncController {
             return
         }
 
+        lastPreviewLocalOffset = nil
         lastPreviewDrivenBlockIndex = nil
         lastEditorDrivenBlockIndex = blockIndex
         recordRequest(blockIndex, into: &recentEditorRequestedBlocks)

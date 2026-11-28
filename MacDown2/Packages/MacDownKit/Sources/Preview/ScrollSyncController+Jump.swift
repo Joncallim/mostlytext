@@ -7,6 +7,15 @@ import Foundation
 public struct PreviewBlockTarget: Equatable {
     public let blockIndex: Int
     public let localProgress: Double
+    /// A Preview-driven reading position, in points after this block's top.
+    /// Unlike `localProgress`, it must account for viewport height at scroll time.
+    public let offsetWithinBlock: Double?
+
+    public init(blockIndex: Int, localProgress: Double, offsetWithinBlock: Double? = nil) {
+        self.blockIndex = blockIndex
+        self.localProgress = localProgress
+        self.offsetWithinBlock = offsetWithinBlock
+    }
 }
 
 // MARK: - Outline "reveal heading" jump
@@ -14,8 +23,8 @@ public struct PreviewBlockTarget: Equatable {
 public extension ScrollSyncController {
     internal func rememberPreviewProgress(offset: Double, blockIndex: Int) {
         let blockHeight = height(for: blockIndex)
-        lastPreviewLocalProgress = blockHeight > 0
-            ? min(max((offset - offsetUpTo(blockIndex: blockIndex)) / blockHeight, 0), 1)
+        lastPreviewLocalOffset = blockHeight > 0
+            ? min(max(offset - offsetUpTo(blockIndex: blockIndex), 0), blockHeight)
             : nil
     }
 
@@ -73,7 +82,7 @@ public extension ScrollSyncController {
         jumpSettleDeadline = now() + Self.jumpSettleWindow
         guard let blockIndex = blockIndex(forLine: line) else { return }
         lastVisibleSourceLine = line
-        lastPreviewLocalProgress = nil
+        lastPreviewLocalOffset = nil
 
         lastPreviewDrivenBlockIndex = nil
         lastEditorDrivenBlockIndex = blockIndex
@@ -94,8 +103,10 @@ public extension ScrollSyncController {
         lastEditorDrivenBlockIndex = blockIndex
         recordRequest(blockIndex, into: &recentEditorRequestedBlocks)
         animatesNextPreviewScroll = false
-        if let progress = lastPreviewLocalProgress {
-            targetPreviewBlock = PreviewBlockTarget(blockIndex: blockIndex, localProgress: progress)
+        if let offset = lastPreviewLocalOffset {
+            targetPreviewBlock = PreviewBlockTarget(
+                blockIndex: blockIndex, localProgress: 0, offsetWithinBlock: offset
+            )
         } else {
             targetPreviewBlock = blockTarget(forLine: line)
         }
@@ -103,8 +114,8 @@ public extension ScrollSyncController {
         // exact block target remains usable without a total-height fraction.
         let total = totalHeight
         targetPreviewFraction = total > 0
-            ? (offsetUpTo(blockIndex: blockIndex) + height(for: blockIndex) *
-                (lastPreviewLocalProgress ?? targetPreviewBlock?.localProgress ?? 0)) / total
+            ? (offsetUpTo(blockIndex: blockIndex) +
+                (lastPreviewLocalOffset ?? height(for: blockIndex) * (targetPreviewBlock?.localProgress ?? 0))) / total
             : 0
     }
 
@@ -167,7 +178,11 @@ public extension ScrollSyncController {
             guard let derived = blockIndexAndLocalProgress(forFraction: fraction) else { return nil }
             resolved = derived
         }
-        let overflowsViewport = height(for: resolved.blockIndex) > viewportHeight
-        return (resolved.blockIndex, overflowsViewport ? resolved.localProgress : 0)
+        let scrollableHeight = height(for: resolved.blockIndex) - viewportHeight
+        guard scrollableHeight > 0 else { return (resolved.blockIndex, 0) }
+        if let offsetWithinBlock = preciseBlock?.offsetWithinBlock {
+            return (resolved.blockIndex, min(max(offsetWithinBlock / scrollableHeight, 0), 1))
+        }
+        return (resolved.blockIndex, resolved.localProgress)
     }
 }

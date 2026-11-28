@@ -91,7 +91,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     /// scroll offsets. Cleared whenever the block list changes.
     @State private var heightBatch = PreviewHeightBatch()
     @State private var geometryAuthority = PreviewGeometryAuthority()
-    @State private var pendingReanchorBlockID: UUID?
+    @State private var reanchorSchedule = PreviewReanchorSchedule()
 
     private var sourceIdentity: String {
         "\(document?.revision ?? -1):\(document?.sourceSHA256 ?? "unbound")"
@@ -188,8 +188,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                                         at: index,
                                         controller: controller
                                     )
-                                    if pendingReanchorBlockID == block.id, newHeight > 0 {
-                                        pendingReanchorBlockID = nil
+                                    if reanchorSchedule.measured(id: block.id, height: newHeight) {
                                         Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
                                     }
                                 }
@@ -232,9 +231,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     // signal when the changed block is outside the viewport.
                     // Restore after that geometry turn, before another pane
                     // can treat its transient zero offset as user input.
-                    if pendingReanchorBlockID != nil,
-                       geometryAuthority.ownsFrame(sourceIdentity) {
-                        pendingReanchorBlockID = nil
+                    if geometryAuthority.ownsFrame(sourceIdentity), reanchorSchedule.geometryChanged() {
                         Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
                     }
                     // Source replacement, first layout and scrollTo all emit
@@ -298,15 +295,14 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     }
 
     private func reanchorAfterLayout(of changedBlockID: UUID?) {
-        guard let changedBlockID else {
+        guard !reanchorSchedule.begin(blockID: changedBlockID) else {
             controller.reanchorPreviewAfterContentChange()
             return
         }
-        if heightBatch.hasMeasuredPositiveHeight(for: changedBlockID) {
-            pendingReanchorBlockID = nil
+        guard let changedBlockID else { return }
+        if heightBatch.hasMeasuredPositiveHeight(for: changedBlockID),
+           reanchorSchedule.measured(id: changedBlockID, height: 1) {
             Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
-        } else {
-            pendingReanchorBlockID = changedBlockID
         }
     }
 

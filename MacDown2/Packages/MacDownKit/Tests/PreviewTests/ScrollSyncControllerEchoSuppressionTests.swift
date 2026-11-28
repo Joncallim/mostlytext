@@ -10,17 +10,23 @@ struct ScrollSyncControllerEchoSuppressionTests {
             PreviewBlock(kind: .paragraph, source: "long content", lineRange: 3 ... 3),
         ]
         let controller = ScrollSyncController(
-            map: ScrollSyncMap(blocks: blocks), blockHeights: [0: 10, 1: 100]
+            map: ScrollSyncMap(blocks: blocks), blockHeights: [0: 10, 1: 1000]
         )
 
-        controller.previewContentOffsetDidChange(80)
+        controller.previewContentOffsetDidChange(310)
         #expect(controller.targetSourceLine == 3)
         controller.targetSourceLine = nil
+        controller.editorDidScroll(toLine: 3) // Split view's confirming editor echo.
         controller.update(map: ScrollSyncMap(blocks: blocks))
         controller.reanchorPreviewAfterContentChange()
 
-        #expect(controller.targetPreviewBlock == PreviewBlockTarget(blockIndex: 1, localProgress: 0.7))
-        #expect(controller.targetPreviewFraction == 80.0 / 110.0)
+        let target = PreviewBlockTarget(blockIndex: 1, localProgress: 0, offsetWithinBlock: 300)
+        #expect(controller.targetPreviewBlock == target)
+        #expect(controller.targetPreviewFraction == 310.0 / 1010.0)
+        let scroll = controller.previewScrollTarget(
+            forFraction: 310.0 / 1010.0, viewportHeight: 400, preciseBlock: target
+        )
+        #expect(scroll?.anchorY == 0.5, "300 points into a 600-point scrollable block")
     }
 
     @Test func contentReplacementReanchorsTheLastVisibleSourceLine() {

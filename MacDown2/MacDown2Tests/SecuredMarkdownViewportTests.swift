@@ -247,6 +247,78 @@ struct SecuredMarkdownViewportTests {
     }
 }
 
+extension SecuredMarkdownViewportTests {
+    @Test func replacingTallVisibleBlockKeepsItsWithinBlockPositionAfterEditorEcho() async throws {
+        let lines = (0 ..< 80).map { "line-\(String(format: "%03d", $0))\n" }.joined()
+        let source = "# TOP\n\n```text\n" + lines + "```\n\n# TAIL-END\n"
+        let newerSource = source.replacingOccurrences(of: "line-040", with: "line-NEW")
+        let engine = ParseEngine()
+        let firstParse = try await engine.parse(source, revision: 1)
+        let secondParse = try await engine.parse(newerSource, revision: 2)
+        let document = FileDocument(text: newerSource)
+        let tabID = UUID()
+        let owner = PreviewResourceWindowState()
+        owner.setCurrentPreviewDocument { (tabID, document) }
+        let recorder = ViewportResourceRecorder()
+        let host = NSHostingView(rootView: view(document, (firstParse, source), tabID, owner, recorder))
+        let window = makeTallBlockWindow(host: host)
+        try await HeadingNativeHarness.requireOwnAccessibilityRole()
+        defer {
+            owner.close()
+            window.orderOut(nil)
+            window.close()
+        }
+
+        let original = try await readyScroll(
+            in: host, recorder: recorder, after: nil, lastMarker: "TAIL-END", rowCount: 1
+        )
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while recorder.controller.blockHeights.count < 3, ContinuousClock.now < deadline {
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let tallHeight = try #require(recorder.controller.blockHeights[1])
+        let viewportHeight = Double(original.contentView.bounds.height)
+        #expect(tallHeight > viewportHeight)
+        let withinBlockOffset = (tallHeight - viewportHeight) / 2
+        let desiredOffset = recorder.controller.blockHeights[0, default: 0] + withinBlockOffset
+        original.contentView.scroll(to: NSPoint(x: 0, y: CGFloat(desiredOffset)))
+        original.reflectScrolledClipView(original.contentView)
+        let priorOffset = original.contentView.bounds.origin.y
+        #expect(abs(Double(priorOffset) - desiredOffset) < 20)
+        recorder.controller.previewContentOffsetDidChange(Double(priorOffset))
+        let echoLine = try #require(recorder.controller.targetSourceLine)
+        recorder.controller.targetSourceLine = nil
+        recorder.controller.editorDidScroll(toLine: echoLine)
+        recorder.controller.targetPreviewFraction = nil
+        let firstID = try #require(recorder.loadID)
+
+        host.rootView = view(document, (secondParse, newerSource), tabID, owner, recorder)
+        let replacement = try await readyScroll(
+            in: host, recorder: recorder, after: firstID, lastMarker: "TAIL-END", rowCount: 1
+        )
+        let settledOffset = try await settledViewportOffset(replacement, host: host, near: priorOffset)
+        #expect(replacement === original)
+        #expect(abs(settledOffset - priorOffset) < 100,
+                "tall block prior=\(priorOffset) after=\(settledOffset)")
+    }
+
+    private func makeTallBlockWindow(host: NSView) -> NSWindow {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 500, height: 350),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        window.contentView = host
+        let application = NSApplication.shared
+        if !NSRunningApplication.current.isFinishedLaunching {
+            application.finishLaunching()
+        }
+        application.activate()
+        window.makeKeyAndOrderFront(nil)
+        return window
+    }
+}
+
 @MainActor
 private final class ViewportResourceRecorder {
     let controller = ScrollSyncController()
