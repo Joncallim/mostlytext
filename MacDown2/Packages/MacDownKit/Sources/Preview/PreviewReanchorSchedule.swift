@@ -9,15 +9,13 @@ final class PreviewReanchorSchedule {
     private var pendingBlockID: UUID?
     private var attemptedGeometry = false
     private var lastMeasuredHeight: CGFloat?
-    private var requiredHeight: CGFloat?
 
-    func begin(blockID: UUID?, requiredHeight: CGFloat? = nil) -> Bool {
+    func begin(blockID: UUID?) -> Bool {
         generation &+= 1
         frameBlockID = blockID
         pendingBlockID = blockID
         attemptedGeometry = false
         lastMeasuredHeight = nil
-        self.requiredHeight = requiredHeight
         return blockID == nil
     }
 
@@ -25,6 +23,7 @@ final class PreviewReanchorSchedule {
         generation &+= 1
         frameBlockID = nil
         pendingBlockID = nil
+        lastMeasuredHeight = nil
     }
 
     func isCurrent(_ token: UInt64) -> Bool {
@@ -32,13 +31,9 @@ final class PreviewReanchorSchedule {
     }
 
     func viewportHeightDidChange(_ height: CGFloat, localOffset: Double) -> Bool {
-        guard let frameBlockID, localOffset > 0 else { return false }
+        guard let frameBlockID, localOffset > 0, height > 0 else { return false }
         generation &+= 1
-        let updatedRequirement = CGFloat(localOffset) + height
-        requiredHeight = updatedRequirement
-        if let lastMeasuredHeight {
-            pendingBlockID = lastMeasuredHeight < updatedRequirement ? frameBlockID : nil
-        }
+        pendingBlockID = frameBlockID
         return lastMeasuredHeight != nil
     }
 
@@ -51,12 +46,9 @@ final class PreviewReanchorSchedule {
     func measured(id: UUID, height: CGFloat) -> Bool {
         guard pendingBlockID == id, height > 0, height != lastMeasuredHeight else { return false }
         lastMeasuredHeight = height
-        // Textual can report a short first layout and grow the same block
-        // later. Keep restoring its within-block reading position as it grows;
-        // a direct gesture cancels this frame's pending restoration.
-        if requiredHeight.map({ height >= $0 }) ?? true {
-            pendingBlockID = nil
-        }
+        // A positive height above the viewport can still be provisional.
+        // Retry only on a changed measurement; a new frame or direct gesture
+        // cancels this owner's remaining eligibility.
         return true
     }
 }

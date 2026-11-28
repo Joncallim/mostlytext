@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import CryptoKit
 import EditorCore
 import Foundation
 @testable import MacDown2
@@ -110,11 +111,11 @@ enum HeadingNativeHarness {
         throw PresentationUnavailable()
     }
 
-    static func nodes(in view: NSView, maximum: Int = 2048) -> [NSObject] {
+    static func nodes(in view: NSView) -> [NSObject] {
         var result: [NSObject] = []
         var seen: Set<ObjectIdentifier> = []
         func visit(_ object: NSObject, depth: Int) {
-            guard depth <= 25, seen.count < maximum, seen.insert(ObjectIdentifier(object)).inserted else { return }
+            guard depth <= 25, seen.count < 2048, seen.insert(ObjectIdentifier(object)).inserted else { return }
             result.append(object)
             let selector = NSSelectorFromString("accessibilityChildren")
             if object.responds(to: selector),
@@ -134,5 +135,22 @@ enum HeadingNativeHarness {
             visit(root, depth: 0)
         }
         return result
+    }
+
+    static func captureVisiblePreview(_ scroll: NSScrollView, name: String) {
+        guard let directory = ProcessInfo.processInfo.environment["MOSTLYTEXT_PREVIEW_CAPTURE_DIR"] else { return }
+        let clip = scroll.contentView
+        guard let bitmap = clip.bitmapImageRepForCachingDisplay(in: clip.bounds) else { return }
+        clip.cacheDisplay(in: clip.bounds, to: bitmap)
+        guard let data = bitmap.representation(using: .png, properties: [:]) else { return }
+        let path = URL(fileURLWithPath: directory, isDirectory: true).appendingPathComponent("\(name).png")
+        do {
+            try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+            try data.write(to: path)
+            let sha256 = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+            print("Preview visible capture: \(path.path) bytes=\(data.count) sha256=\(sha256)")
+        } catch {
+            print("Preview visible capture failed: \(error)")
+        }
     }
 }

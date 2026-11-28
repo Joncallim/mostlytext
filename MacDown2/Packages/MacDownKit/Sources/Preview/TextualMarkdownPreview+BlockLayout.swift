@@ -121,10 +121,8 @@ extension TextualMarkdownPreview {
         }
     }
 
-    func reanchorAfterLayout(of changedBlockID: UUID?, viewportHeight: CGFloat) {
-        let localOffset = controller.lastPreviewLocalOffset ?? 0
-        let requiredHeight = localOffset > 0 ? CGFloat(localOffset) + viewportHeight : nil
-        guard !reanchorSchedule.begin(blockID: changedBlockID, requiredHeight: requiredHeight) else {
+    func reanchorAfterLayout(of changedBlockID: UUID?) {
+        guard !reanchorSchedule.begin(blockID: changedBlockID) else {
             controller.reanchorPreviewAfterContentChange()
             return
         }

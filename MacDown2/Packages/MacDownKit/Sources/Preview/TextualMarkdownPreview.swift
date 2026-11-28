@@ -221,8 +221,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
                     heightBatch.reconcile(with: currentBlocks, controller: controller)
                     controller.update(map: ScrollSyncMap(blocks: currentBlocks))
-                    reanchorAfterLayout(of: currentBlocks.first?.id,
-                                        viewportHeight: viewportGeometry.size.height)
+                    reanchorAfterLayout(of: currentBlocks.first?.id)
                 }
                 .onChange(of: frameKey) { _, _ in
                     let newBlocks = displayBlocks
@@ -246,7 +245,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     let anchorID = newBlocks.first { !previousBlockIDs.contains($0.id) }?.id ??
                         newBlocks.first?.id
                     previousBlockIDs = Set(newBlocks.map(\.id))
-                    reanchorAfterLayout(of: anchorID, viewportHeight: viewportGeometry.size.height)
+                    reanchorAfterLayout(of: anchorID)
                 }
                 .onChange(of: viewportGeometry.size.height) { _, height in
                     visibleBlockTracker.setViewportHeight(Double(height))

@@ -37,10 +37,10 @@ struct PreviewReanchorScheduleTests {
         #expect(currentMeasurement)
     }
 
-    @Test func tallBlockRetriesAsItsReportedHeightGrowsUntilReadingOffsetFits() {
+    @Test func tallBlockRetriesAsItsReportedHeightGrowsUntilTheFrameChanges() {
         let schedule = PreviewReanchorSchedule()
         let blockID = UUID()
-        #expect(!schedule.begin(blockID: blockID, requiredHeight: 900))
+        #expect(!schedule.begin(blockID: blockID))
         let firstToken = schedule.generation
         #expect(schedule.measured(id: blockID, height: 30))
         #expect(!schedule.measured(id: blockID, height: 30))
@@ -48,22 +48,31 @@ struct PreviewReanchorScheduleTests {
         #expect(schedule.viewportHeightDidChange(1200, localOffset: 500))
         #expect(schedule.measured(id: blockID, height: 950))
         #expect(schedule.measured(id: blockID, height: 1750))
-        #expect(!schedule.measured(id: blockID, height: 1800))
+        #expect(schedule.measured(id: blockID, height: 1800))
         #expect(!schedule.isCurrent(firstToken))
 
-        #expect(!schedule.begin(blockID: blockID, requiredHeight: 900))
+        #expect(!schedule.begin(blockID: blockID))
         #expect(schedule.measured(id: blockID, height: 950))
         let settledToken = schedule.generation
         #expect(schedule.viewportHeightDidChange(1200, localOffset: 500))
         #expect(!schedule.isCurrent(settledToken))
         #expect(schedule.measured(id: blockID, height: 1750))
 
-        #expect(!schedule.begin(blockID: blockID, requiredHeight: 900))
+        #expect(!schedule.begin(blockID: blockID))
         #expect(!schedule.isCurrent(firstToken))
         let secondToken = schedule.generation
         #expect(schedule.measured(id: blockID, height: 30))
         schedule.cancel()
         #expect(!schedule.isCurrent(secondToken))
         #expect(!schedule.measured(id: blockID, height: 950))
+    }
+
+    @Test func aProvisionalHeightAboveTheViewportStillRetriesWhenTextualGrows() {
+        let schedule = PreviewReanchorSchedule()
+        let blockID = UUID()
+        #expect(!schedule.begin(blockID: blockID))
+        #expect(schedule.measured(id: blockID, height: 1163.896))
+        #expect(schedule.measured(id: blockID, height: 1563.896),
+                "A first height that fits the viewport can still be provisional")
     }
 }

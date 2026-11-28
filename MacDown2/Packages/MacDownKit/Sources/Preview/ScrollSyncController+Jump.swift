@@ -117,12 +117,6 @@ public extension ScrollSyncController {
             ? (offsetUpTo(blockIndex: blockIndex) +
                 (lastPreviewLocalOffset ?? height(for: blockIndex) * (targetPreviewBlock?.localProgress ?? 0))) / total
             : 0
-        #if RELEASE_PREVIEW_PROBE
-            if let localOffset = lastPreviewLocalOffset {
-                print("PREVIEW_REANCHOR block=\(blockIndex) local=\(localOffset) " +
-                    "height=\(height(for: blockIndex)) total=\(total)")
-            }
-        #endif
     }
 
     /// The preview block containing `fraction` of the total document height,
@@ -187,12 +181,7 @@ public extension ScrollSyncController {
         let scrollableHeight = height(for: resolved.blockIndex) - viewportHeight
         guard scrollableHeight > 0 else { return (resolved.blockIndex, 0) }
         if let offsetWithinBlock = preciseBlock?.offsetWithinBlock {
-            let anchor = min(max(offsetWithinBlock / scrollableHeight, 0), 1)
-            #if RELEASE_PREVIEW_PROBE
-                print("PREVIEW_SCROLL_TARGET block=\(resolved.blockIndex) local=\(offsetWithinBlock) " +
-                    "anchor=\(anchor) viewport=\(viewportHeight) height=\(height(for: resolved.blockIndex))")
-            #endif
-            return (resolved.blockIndex, anchor)
+            return (resolved.blockIndex, min(max(offsetWithinBlock / scrollableHeight, 0), 1))
         }
         return (resolved.blockIndex, resolved.localProgress)
     }

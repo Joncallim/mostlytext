@@ -114,6 +114,7 @@ jobs:
           set -euo pipefail
           ROOT="$RUNNER_TEMP/large-preview"
           APP="$ROOT/build/Build/Products/Release/MacDown2.app/Contents/MacOS/MacDown2"
+          export MOSTLYTEXT_PREVIEW_CAPTURE_DIR="$ROOT"
           python3 .github/scripts/run-owned-app-tests.py "$ROOT/diagnostics" "$APP" -- \
             xcodebuild -project MacDown2/MacDown2.xcodeproj -scheme MacDown2 \
               -configuration Release ENABLE_TESTABILITY=YES \
@@ -168,6 +169,7 @@ jobs:
             ${{ runner.temp }}/large-preview/*.json
             ${{ runner.temp }}/large-preview/*.txt
             ${{ runner.temp }}/large-preview/*.log
+            ${{ runner.temp }}/large-preview/*.png
             ${{ runner.temp }}/large-preview/diagnostics/*.json
             ${{ runner.temp }}/large-preview/diagnostics/*.log
             ${{ runner.temp }}/large-preview/diagnostics/*.sample.txt

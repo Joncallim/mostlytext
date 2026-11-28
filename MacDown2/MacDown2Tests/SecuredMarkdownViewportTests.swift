@@ -160,9 +160,7 @@ struct SecuredMarkdownViewportTests {
             }
             try await Task.sleep(for: .milliseconds(25))
         }
-        let candidates = markerCandidates(marker, in: host)
-        print("No visible heading \(marker): \(candidates); " +
-            "offset=\(scroll.contentView.bounds.origin.y)")
+        reportMissingMarker(marker, scroll: scroll, host: host)
         throw CocoaError(.coderInvalidValue)
     }
 
@@ -170,7 +168,7 @@ struct SecuredMarkdownViewportTests {
         guard let window = scroll.window else { return nil }
         let clipInWindow = scroll.contentView.convert(scroll.contentView.bounds, to: nil)
         let clipOnScreen = window.convertToScreen(clipInWindow)
-        for node in HeadingNativeHarness.nodes(in: host, maximum: 8192) {
+        for node in HeadingNativeHarness.nodes(in: host) {
             guard let accessible = node as? any NSAccessibilityProtocol,
                   accessible.accessibilityLabel()?.contains(marker) == true ||
                   (accessible.accessibilityValue() as? String)?.contains(marker) == true
@@ -283,8 +281,15 @@ struct SecuredMarkdownViewportTests {
 }
 
 extension SecuredMarkdownViewportTests {
+    private func reportMissingMarker(_ marker: String, scroll: NSScrollView, host: NSView) {
+        let candidates = markerCandidates(marker, in: host)
+        print("No visible heading \(marker): \(candidates); " +
+            "offset=\(scroll.contentView.bounds.origin.y)")
+        HeadingNativeHarness.captureVisiblePreview(scroll, name: "missing-\(marker)")
+    }
+
     private func markerCandidates(_ marker: String, in view: NSView) -> [String] {
-        let nodes = HeadingNativeHarness.nodes(in: view, maximum: 8192)
+        let nodes = HeadingNativeHarness.nodes(in: view)
         let matches = nodes.compactMap { node -> String? in
             guard let accessible = node as? any NSAccessibilityProtocol,
                   accessible.accessibilityLabel()?.contains(marker) == true ||

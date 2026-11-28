@@ -41,6 +41,7 @@ jobs:
     env:
       MOSTLYTEXT_PREVIEW_RESOURCE_TRACE: "1"
       TEST_RUNNER_MOSTLYTEXT_PREVIEW_RESOURCE_TRACE: "1"
+      MOSTLYTEXT_PREVIEW_CAPTURE_DIR: ${{ runner.temp }}/preview-grant-probe
     steps:
       - uses: actions/checkout@v4
         with:
@@ -163,6 +164,7 @@ jobs:
             ${{ runner.temp }}/preview-grant-probe/native-architecture.json
             ${{ runner.temp }}/preview-grant-probe/network.json
             ${{ runner.temp }}/preview-grant-probe/parsed-frame*.log
+            ${{ runner.temp }}/preview-grant-probe/*.png
             ${{ runner.temp }}/preview-grant-probe/parsed-frame*.json
             ${{ runner.temp }}/preview-grant-probe/parsed-frame*-diagnostics/*.json
             ${{ runner.temp }}/preview-grant-probe/parsed-frame*-diagnostics/*.sample.txt

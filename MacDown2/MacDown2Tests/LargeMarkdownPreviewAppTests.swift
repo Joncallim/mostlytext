@@ -139,6 +139,9 @@ struct LargeMarkdownPreviewAppTests {
             let value = accessible.accessibilityLabel() ?? accessible.accessibilityValue() as? String
             return value.map { "\(accessible.accessibilityRole()?.rawValue ?? "nil"):\(String($0.prefix(80)))" }
         }.prefix(20)
+        if stage == "first-paged-preview", let preview {
+            HeadingNativeHarness.captureVisiblePreview(preview, name: "first-preview")
+        }
         var nativeScrolls: [String] = []
         func describeScrolls(_ view: NSView, depth: Int) {
             guard depth < 60 else { return }
