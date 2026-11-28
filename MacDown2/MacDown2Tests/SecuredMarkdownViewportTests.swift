@@ -161,7 +161,8 @@ struct SecuredMarkdownViewportTests {
             try await Task.sleep(for: .milliseconds(25))
         }
         let candidates = markerCandidates(marker, in: host)
-        print("No stable visible heading \(marker); AX candidates: \(candidates)")
+        print("No visible heading \(marker): \(candidates); " +
+            "offset=\(scroll.contentView.bounds.origin.y)")
         throw CocoaError(.coderInvalidValue)
     }
 
@@ -338,6 +339,11 @@ extension SecuredMarkdownViewportTests {
             at: 1, above: viewportHeight, recorder: recorder, host: host, scroll: replacement
         )
         let settledOffset = try await settledViewportOffset(replacement, host: host, near: priorOffset)
+        print("Tall replacement geometry: prior=\(priorOffset) after=\(settledOffset) " +
+            "first=\(recorder.controller.blockHeights[0, default: 0]) " +
+            "block=\(recorder.controller.blockHeights[1, default: 0]) " +
+            "clip=\(replacement.contentView.bounds.height) document=\(replacement.documentView?.bounds.height ?? -1) " +
+            "target=\(String(describing: recorder.controller.targetPreviewBlock))")
         #expect(replacement === original)
         #expect(abs(settledOffset - priorOffset) < 100,
                 "prior=\(priorOffset) after=\(settledOffset) heights=\(tallHeight),\(replacementHeight)")

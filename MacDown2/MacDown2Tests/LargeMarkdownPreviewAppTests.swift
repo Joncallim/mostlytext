@@ -139,12 +139,25 @@ struct LargeMarkdownPreviewAppTests {
             let value = accessible.accessibilityLabel() ?? accessible.accessibilityValue() as? String
             return value.map { "\(accessible.accessibilityRole()?.rawValue ?? "nil"):\(String($0.prefix(80)))" }
         }.prefix(20)
+        var nativeScrolls: [String] = []
+        func describeScrolls(_ view: NSView, depth: Int) {
+            guard depth < 60 else { return }
+            if let scroll = view as? NSScrollView {
+                nativeScrolls.append(
+                    "depth=\(depth) editor=\(scroll === editor?.textView.enclosingScrollView) " +
+                        "ownedWindow=\(scroll.window === mounted.window) " +
+                        "clip=\(scroll.contentView.bounds) document=\(String(describing: scroll.documentView?.bounds))"
+                )
+            }
+            view.subviews.forEach { describeScrolls($0, depth: depth + 1) }
+        }
+        describeScrolls(mounted.content, depth: 0)
         let active = PreviewPagingProbe.shared.activeBlockCount
         print("Large Preview timeout \(stage): parsed=\(parse?.document?.blocks.count ?? -1) " +
             "published=\(parse?.publishedText?.utf8.count ?? -1) active=\(active) " +
             "peak=\(PreviewPagingProbe.shared.peakActiveBlocks) scrolls=\(scrolls) labels=\(labels) " +
             "previewOffset=\(preview?.contentView.bounds.origin.y ?? -1) " +
-            "previewNodes=\(previewNodes.count) previewLabels=\(previewLabels)")
+            "previewNodes=\(previewNodes.count) previewLabels=\(previewLabels) nativeScrolls=\(nativeScrolls)")
         try #require(condition(), "No authored Preview accessibility text appeared by the bounded deadline")
     }
 
@@ -153,7 +166,7 @@ struct LargeMarkdownPreviewAppTests {
     ) -> NSScrollView? {
         var result: [NSScrollView] = []
         func visit(_ view: NSView, depth: Int) {
-            guard depth < 30 else { return }
+            guard depth < 60 else { return }
             if let scroll = view as? NSScrollView,
                scroll !== editor.textView.enclosingScrollView,
                scroll.window === mounted.window,
