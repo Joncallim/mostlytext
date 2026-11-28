@@ -170,6 +170,9 @@ struct LargeMarkdownPreviewAppTests {
             if let scroll = view as? NSScrollView,
                scroll !== editor.textView.enclosingScrollView,
                scroll.window === mounted.window,
+               // The 1 MiB outline can itself overflow vertically. Preview
+               // Only occupies the document pane, not the narrow sidebar.
+               scroll.contentView.bounds.width > mounted.content.bounds.width / 2,
                let document = scroll.documentView,
                document.bounds.height > scroll.contentView.bounds.height + 50 {
                 result.append(scroll)
