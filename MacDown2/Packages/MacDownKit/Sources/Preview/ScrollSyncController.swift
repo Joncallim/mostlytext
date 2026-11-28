@@ -98,7 +98,7 @@ public final class ScrollSyncController {
 
     /// Blocks we asked the editor to scroll to, each paired with when we
     /// asked. Symmetric counterpart to `recentEditorRequestedBlocks`.
-    private var recentPreviewRequestedBlocks: [(index: Int, at: ContinuousClock.Instant)] = []
+    var recentPreviewRequestedBlocks: [(index: Int, at: ContinuousClock.Instant)] = []
 
     /// How long a superseded request's block index is still recognized as
     /// "one we asked for" once a newer request has replaced it as the sticky
@@ -301,7 +301,7 @@ public final class ScrollSyncController {
     /// block we never asked for can legitimately arrive moments after an
     /// echo of an unrelated request, and must not be swallowed just because
     /// it happened to land inside the same window.
-    private func isSuppressedEcho(
+    func isSuppressedEcho(
         blockIndex: Int,
         latchedBlockIndex: Int?,
         recentlyRequested: [(index: Int, at: ContinuousClock.Instant)]

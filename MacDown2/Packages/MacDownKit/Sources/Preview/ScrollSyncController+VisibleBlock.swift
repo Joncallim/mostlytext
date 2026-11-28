@@ -1,0 +1,26 @@
+import Foundation
+
+@MainActor
+public extension ScrollSyncController {
+    /// Paged Preview reports an actually realized block at the viewport top.
+    /// A global pixel offset cannot be inverted while preceding pages still
+    /// have provisional heights.
+    func previewVisibleBlockDidChange(index: Int, offsetWithinBlock: Double) {
+        guard !isJumping, let entry = entry(forBlockIndex: index) else { return }
+        let height = height(for: index)
+        let progress = height > 0 ? min(max(offsetWithinBlock / height, 0), 1) : 0
+        let offset = Int((Double(entry.lineRange.count) * progress).rounded(.down))
+        let line = min(entry.lineRange.lowerBound + offset, entry.lineRange.upperBound)
+        if isSuppressedEcho(
+            blockIndex: index,
+            latchedBlockIndex: lastEditorDrivenBlockIndex,
+            recentlyRequested: recentEditorRequestedBlocks
+        ) { return }
+        lastEditorDrivenBlockIndex = nil
+        lastPreviewDrivenBlockIndex = index
+        recordRequest(index, into: &recentPreviewRequestedBlocks)
+        lastVisibleSourceLine = line
+        lastPreviewLocalOffset = max(0, offsetWithinBlock)
+        targetSourceLine = line
+    }
+}

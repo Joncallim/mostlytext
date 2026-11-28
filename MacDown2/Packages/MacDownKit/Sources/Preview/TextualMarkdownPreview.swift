@@ -24,6 +24,11 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     /// Pre-computed preview blocks, if the caller caches them. When `nil`
     /// (the default) blocks are sliced lazily from `document`/`text`.
     public let blocks: [PreviewBlock]?
+    /// Supplied by a caller that retains an immutable block frame. It changes
+    /// only when that frame changes, avoiding 25k-block equality work on each
+    /// geometry-driven body evaluation. Callers without an owner retain the
+    /// structural array comparison.
+    public let blocksFrameID: UUID?
 
     /// Retained initializer input for existing callers. Live source references
     /// now come from the parser-bound math content, never a line extractor.
@@ -61,6 +66,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
         resourceImageLoader: PreviewResourceImageLoader? = nil,
         resourceLoadID: UUID? = nil,
         blocks: [PreviewBlock]? = nil,
+        blocksFrameID: UUID? = nil,
         linkDefinitions: [String]? = nil,
         mermaidFenceView: ((String) -> AnyView)? = nil,
         d2FenceView: ((String) -> AnyView)? = nil,
@@ -77,6 +83,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
         self.resourceImageLoader = resourceImageLoader
         self.resourceLoadID = resourceLoadID
         self.blocks = blocks
+        self.blocksFrameID = blocksFrameID
         self.linkDefinitions = linkDefinitions
         self.mathContent = mathContent
         self.onMathSourceAction = onMathSourceAction
@@ -89,16 +96,34 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     /// Per-block measured heights, keyed by position in ``displayBlocks``.
     /// Fed to ``ScrollSyncController`` so it can map editor lines to preview
     /// scroll offsets. Cleared whenever the block list changes.
-    @State private var heightBatch = PreviewHeightBatch()
+    @State var heightBatch = PreviewHeightBatch()
     @State private var geometryAuthority = PreviewGeometryAuthority()
-    @State private var reanchorSchedule = PreviewReanchorSchedule()
+    @State var reanchorSchedule = PreviewReanchorSchedule()
+    @State var visibleBlockTracker = PreviewVisibleBlockTracker()
+    @State private var previousBlockIDs: Set<UUID> = []
+    @State var pendingPagedNavigation: PreviewPagedNavigation?
+    @State var pagedReadyTarget: UUID?
 
-    private var sourceIdentity: String {
+    var sourceIdentity: String {
         "\(document?.revision ?? -1):\(document?.sourceSHA256 ?? "unbound")"
     }
 
-    private var displayBlocks: [PreviewBlock] {
+    var displayBlocks: [PreviewBlock] {
         blocks ?? computedBlocks
+    }
+
+    private var frameKey: PreviewBlockFrameKey {
+        if let blocksFrameID {
+            return PreviewBlockFrameKey(ownerID: blocksFrameID, boundSourceIdentity: nil, fallbackBlocks: nil)
+        }
+        if blocks == nil, document?.sourceSHA256 != nil {
+            return PreviewBlockFrameKey(ownerID: nil, boundSourceIdentity: sourceIdentity, fallbackBlocks: nil)
+        }
+        return PreviewBlockFrameKey(ownerID: nil, boundSourceIdentity: nil, fallbackBlocks: displayBlocks)
+    }
+
+    var usesPages: Bool {
+        PreviewPagePlan.usesPages(blockCount: displayBlocks.count)
     }
 
     private var computedBlocks: [PreviewBlock] {
@@ -106,19 +131,10 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
         return PreviewBlock.blocks(from: document, text: text)
     }
 
-    /// The stack must be eager (`VStack`), not `LazyVStack`, for two
-    /// independent reasons:
-    ///
-    /// 1. Textual's `StructuredText` populates its content asynchronously
-    ///    after first layout, and lazy stacks never realize those zero-height
-    ///    children, so the preview renders blank.
-    /// 2. Scroll sync (``ScrollSyncController``) sums measured heights across
-    ///    every block in the document to convert between editor lines and
-    ///    preview scroll position — a block a `LazyVStack` never realized
-    ///    because it was off-screen would report a height of zero, silently
-    ///    corrupting that math for every block after it. Eager rendering is
-    ///    what guarantees every block reports a real frame, not just the
-    ///    visible ones.
+    /// Small documents retain eager layout. Large documents use lazy pages,
+    /// each with a positive provisional extent and at most 64 eager Textual
+    /// children; their Preview-driven source position comes from actual
+    /// visible block frames rather than a sum of unloaded block heights.
     public var body: some View {
         // `GeometryReader` measures the viewport OUTSIDE the `ScrollView`,
         // not as its direct child. A `GeometryReader` placed directly inside
@@ -146,73 +162,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                                 minHeight: viewportGeometry.size.height
                             )
 
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(Array(displayBlocks.enumerated()), id: \.element.id) { index, block in
-                                BlockView(
-                                    block: block,
-                                    theme: theme,
-                                    linkResolver: linkResolver,
-                                    resourceImageLoader: resourceImageLoader,
-                                    resourceLoadID: resourceLoadID,
-                                    mathContent: mathContent,
-                                    onMathSourceAction: onMathSourceAction,
-                                    onHeadingAction: onHeadingAction,
-                                    mermaidFenceView: mermaidFenceView,
-                                    d2FenceView: d2FenceView,
-                                    graphvizFenceView: graphvizFenceView
-                                )
-                                .id(block.id)
-                                // Inter-block spacing. Applied here, above the
-                                // measurement below, so the gap is part of the
-                                // frame the scroll-sync map sees. The first
-                                // block gets none — the container's own padding
-                                // already provides the top margin.
-                                .padding(.top, index == 0 ? 0 : PreviewTypography.gapAbove(block.kind))
-                                // Measured with `onGeometryChange` rather than a
-                                // `GeometryReader` writing a `PreferenceKey`.
-                                // Every block wrote its own entry into one
-                                // dictionary-valued preference, all reduced
-                                // together, so SwiftUI logged "Bound preference
-                                // BlockFramePreferenceKey tried to update
-                                // multiple times per frame" on every layout pass
-                                // — a preference write that itself triggers the
-                                // re-layout that writes it again. This reports
-                                // per block, outside the preference system, and
-                                // only the height is needed.
-                                .onGeometryChange(for: CGFloat.self) { proxy in
-                                    proxy.size.height
-                                } action: { newHeight in
-                                    heightBatch.record(
-                                        Double(newHeight),
-                                        for: block.id,
-                                        at: index,
-                                        controller: controller
-                                    )
-                                    if reanchorSchedule.measured(id: block.id, height: newHeight) {
-                                        // The queued batch may otherwise publish after
-                                        // the reanchor and leave it using stale heights.
-                                        heightBatch.flush(to: controller)
-                                        Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
-                                    }
-                                }
-                            }
-                        }
-                        // Textual reads the ambient `.font` as its "1x" scale for
-                        // headings/code/etc., so setting a comfortable base size
-                        // here (SwiftUI's `.body` default is ~13pt — cramped for
-                        // an article-reading pane) scales the whole hierarchy
-                        // proportionally rather than just the paragraph text.
-                        .font(.system(size: PreviewTypography.baseFontSize))
-                        // Textual's own default paragraph line-spacing (0.23x
-                        // font size) is a noticeable outlier next to its other
-                        // block styles — block quotes use 0.471x, code blocks
-                        // 0.39x — and paragraphs are most of a typical document,
-                        // so that mismatch reads as "the whole preview is
-                        // cramped." Bring it in line with the rest of the scale.
-                        .textual.paragraphStyle(PreviewTypography.ParagraphStyle())
-                        // Same reasoning, for the gap below a heading and
-                        // above the body text that follows it.
-                        .textual.headingStyle(PreviewTypography.HeadingStyle())
+                        previewBlockStack
                         .padding(16)
                         .frame(
                             minWidth: 0,
@@ -223,6 +173,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                         .background(theme.background.swiftUIColor)
                     }
                 }
+                .coordinateSpace(name: "previewScrollViewport")
                 .background(theme.background.swiftUIColor)
                 .onScrollPhaseChange { _, newPhase in
                     geometryAuthority.phaseDidChange(to: newPhase, sourceIdentity: sourceIdentity)
@@ -242,17 +193,38 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     // the editor; otherwise a transient zero offset sends
                     // both panes to the start of the document.
                     guard geometryAuthority.allowsGeometry(for: sourceIdentity) else { return }
-                    controller.previewContentOffsetDidChange(newOffset)
+                    if usesPages {
+                        let identity = sourceIdentity
+                        Task { @MainActor in
+                            await Task.yield()
+                            guard geometryAuthority.allowsGeometry(for: identity),
+                                  let visible = visibleBlockTracker.topVisibleBlock(sourceIdentity: identity)
+                            else { return }
+                            controller.previewVisibleBlockDidChange(
+                                index: visible.index, offsetWithinBlock: visible.offset
+                            )
+                        }
+                    } else {
+                        controller.previewContentOffsetDidChange(newOffset)
+                    }
                 }
                 .onAppear {
                     geometryAuthority.beginFrame(sourceIdentity)
                     let currentBlocks = displayBlocks
+                    previousBlockIDs = Set(currentBlocks.map(\.id))
+                    visibleBlockTracker.beginFrame(sourceIdentity, blocks: currentBlocks)
+                    visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
                     heightBatch.reconcile(with: currentBlocks, controller: controller)
                     controller.update(map: ScrollSyncMap(blocks: currentBlocks))
                     reanchorAfterLayout(of: currentBlocks.first?.id)
                 }
-                .onChange(of: displayBlocks) { oldBlocks, newBlocks in
+                .onChange(of: frameKey) { _, _ in
+                    let newBlocks = displayBlocks
                     geometryAuthority.beginFrame(sourceIdentity)
+                    visibleBlockTracker.beginFrame(sourceIdentity, blocks: newBlocks)
+                    visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
+                    pendingPagedNavigation = nil
+                    pagedReadyTarget = nil
                     // Drop only the stale *tail* — entries past the new block
                     // count would otherwise inflate the scroll map's totals
                     // once the document gets shorter. Surviving entries are
@@ -265,11 +237,16 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     // document on every sync.
                     heightBatch.reconcile(with: newBlocks, controller: controller)
                     controller.update(map: ScrollSyncMap(blocks: newBlocks))
-                    let oldIDs = Set(oldBlocks.map(\.id))
-                    let anchorID = newBlocks.first { !oldIDs.contains($0.id) }?.id ?? newBlocks.first?.id
+                    let anchorID = newBlocks.first { !previousBlockIDs.contains($0.id) }?.id ??
+                        newBlocks.first?.id
+                    previousBlockIDs = Set(newBlocks.map(\.id))
                     reanchorAfterLayout(of: anchorID)
                 }
+                .onChange(of: viewportGeometry.size.height) { _, height in
+                    visibleBlockTracker.setViewportHeight(Double(height))
+                }
                 .onChange(of: controller.targetPreviewFraction) { _, fraction in
+                    guard !usesPages else { return }
                     guard let fraction else { return }
                     let animated = controller.animatesNextPreviewScroll
                     let preciseBlock = controller.targetPreviewBlock
@@ -284,14 +261,40 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     controller.targetPreviewFraction = nil
                     controller.targetPreviewBlock = nil
                 }
+                .onChange(of: controller.targetPreviewBlock) { _, target in
+                    guard usesPages, let target else { return }
+                    navigatePaged(to: target, animated: controller.animatesNextPreviewScroll, using: proxy)
+                    controller.animatesNextPreviewScroll = false
+                    controller.targetPreviewFraction = nil
+                    controller.targetPreviewBlock = nil
+                }
+                .onChange(of: pagedReadyTarget) { _, blockID in
+                    guard let blockID, let pending = pendingPagedNavigation,
+                          pending.blockID == blockID, pending.sourceIdentity == sourceIdentity
+                    else { return }
+                    scroll(
+                        to: 0, preciseBlock: pending.target, animated: pending.animated,
+                        using: proxy, viewportHeight: Double(viewportGeometry.size.height)
+                    )
+                    pendingPagedNavigation = nil
+                    pagedReadyTarget = nil
+                }
                 .onChange(of: controller.headingJumpID) { _, id in
                     guard id != nil, let target = controller.consumeHeadingJump() else { return }
                     // The precise source block is authoritative. Its fraction
                     // fallback is unused, including before heights are measured.
-                    scroll(
-                        to: 0, preciseBlock: target.block, animated: target.animated,
-                        using: proxy, viewportHeight: Double(viewportGeometry.size.height)
-                    )
+                    if usesPages {
+                        navigatePaged(to: target.block, animated: target.animated, using: proxy)
+                    } else {
+                        scroll(
+                            to: 0, preciseBlock: target.block, animated: target.animated,
+                            using: proxy, viewportHeight: Double(viewportGeometry.size.height)
+                        )
+                    }
+                }
+                .onDisappear {
+                    pendingPagedNavigation = nil
+                    pagedReadyTarget = nil
                 }
             }
         }

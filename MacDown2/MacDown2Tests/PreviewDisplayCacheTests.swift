@@ -34,14 +34,17 @@ struct PreviewDisplayCacheTests {
 
         cache.update(revision: 7, blocks: [block], preprocess: preprocess)
         let firstOutput = cache.output
+        let firstFrameID = cache.frameID
         cache.update(revision: 7, blocks: [block], preprocess: preprocess)
 
         #expect(calls == 1)
         #expect(cache.output == firstOutput)
+        #expect(firstFrameID != nil && cache.frameID == firstFrameID)
         #expect(cache.revision == 7)
         cache.reset()
         cache.update(revision: 7, blocks: [block], preprocess: preprocess)
         #expect(calls == 2)
+        #expect(cache.frameID != firstFrameID)
     }
 
     @Test func revisionChangePreservesAuthoredMalformedAndMultilineMath() {
@@ -64,10 +67,12 @@ struct PreviewDisplayCacheTests {
         var cache = PreviewDisplayCache()
 
         cache.update(revision: 3, blocks: [first])
+        let firstFrameID = cache.frameID
         cache.update(revision: 3, blocks: [second])
 
         #expect(cache.input == [second])
         #expect(cache.output == [second])
+        #expect(cache.frameID != firstFrameID)
     }
 
     @Test func nilDisplayInvalidatesTheCache() {
