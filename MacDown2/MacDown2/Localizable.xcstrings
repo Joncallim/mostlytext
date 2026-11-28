@@ -3162,7 +3162,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Editor"
+            "value": "Éditeur"
           }
         },
         "ja": {
@@ -3923,7 +3923,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder"
+            "value": "Dossier"
           }
         },
         "ja": {
@@ -3952,7 +3952,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder Browser"
+            "value": "Navigateur de dossiers"
           }
         },
         "ja": {
@@ -4322,7 +4322,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "General"
+            "value": "Général"
           }
         },
         "ja": {
@@ -5306,7 +5306,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Launch behavior"
+            "value": "Comportement au lancement"
           }
         },
         "ja": {
@@ -6203,7 +6203,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move %@ Down"
+            "value": "Déplacer %@ vers le bas"
           }
         },
         "ja": {
@@ -6232,7 +6232,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move %@ Up"
+            "value": "Déplacer %@ vers le haut"
           }
         },
         "ja": {
@@ -6851,7 +6851,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On launch:"
+            "value": "Au lancement :"
           }
         },
         "ja": {
@@ -7034,7 +7034,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open Folder…"
+            "value": "Ouvrir un dossier…"
           }
         },
         "ja": {
@@ -7277,7 +7277,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open items with a single click"
+            "value": "Ouvrir les éléments d’un seul clic"
           }
         },
         "ja": {
@@ -7426,7 +7426,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Outline"
+            "value": "Plan"
           }
         },
         "ja": {
@@ -7627,7 +7627,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preview & Export"
+            "value": "Aperçu et exportation"
           }
         },
         "ja": {
@@ -9279,7 +9279,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Search"
+            "value": "Recherche"
           }
         },
         "ja": {
@@ -9337,7 +9337,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Search in Folder…"
+            "value": "Rechercher dans le dossier…"
           }
         },
         "ja": {
@@ -9746,7 +9746,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show hidden files"
+            "value": "Afficher les fichiers masqués"
           }
         },
         "ja": {
@@ -11856,7 +11856,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Toggle Sidebar"
+            "value": "Afficher/masquer la barre latérale"
           }
         },
         "ja": {
