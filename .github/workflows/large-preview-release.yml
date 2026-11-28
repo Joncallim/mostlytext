@@ -9,6 +9,10 @@ on:
     paths:
       - '.github/workflows/large-preview-release.yml'
       - 'MacDown2/MacDown2Tests/LargeMarkdownPreviewAppTests.swift'
+      - 'MacDown2/MacDown2Tests/HeadingNativeHarness.swift'
+      - 'MacDown2/MacDown2/ContentAreaView.swift'
+      - 'MacDown2/MacDown2/DocumentEditorSplitView*.swift'
+      - 'MacDown2/MacDown2/*Preview*.swift'
       - 'MacDown2/Packages/MacDownKit/Sources/Preview/**'
       - 'MacDown2/Packages/MacDownKit/Package.resolved'
       - 'MacDown2/project.yml'
@@ -53,6 +57,16 @@ jobs:
           assert receipt['sha256'] == 'ab324bbbd9e042518abac16949cd8258ef3b6ca3b33c1fc2aeea057935216173'
           path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'large-preview/fixture.json'
           path.write_text(json.dumps(receipt, indent=2) + '\n')
+          contract = {
+              'success_condition': 'mounted authored accessibility text and overflowing native Preview',
+              'pixel_paint_proved': False,
+              'in_test_wait_seconds': 10,
+              'in_test_wait_limit': 'cooperative; synchronous main-thread layout can prevent it from returning',
+              'owned_runner_limit_seconds': 600,
+              'owned_runner_samples_at_seconds': [120, 240],
+              'workflow_job_limit_minutes': 45,
+          }
+          (path.parent / 'probe-contract.json').write_text(json.dumps(contract, indent=2) + '\n')
           print(json.dumps(receipt, sort_keys=True))
           PY
       - name: Generate and pin the app project
@@ -94,6 +108,7 @@ jobs:
           print(json.dumps(receipt, sort_keys=True))
           PY
       - name: Run only the mounted full-size Release case
+        id: mounted
         run: |
           set -euo pipefail
           ROOT="$RUNNER_TEMP/large-preview"
@@ -108,6 +123,40 @@ jobs:
               -resultBundlePath "$ROOT/large-preview.xcresult" \
               -only-testing:MacDown2Tests/LargeMarkdownPreviewAppTests test-without-building \
             2>&1 | tee "$ROOT/test.log"
+      - name: Verify the selected case actually executed
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'large-preview'
+          bundle = root / 'large-preview.xcresult'
+          if not bundle.exists():
+              raise SystemExit('Mounted Release result bundle is absent; no executed-test claim is possible')
+          def read(kind):
+              return json.loads(subprocess.check_output([
+                  'xcrun', 'xcresulttool', 'get', 'test-results', kind,
+                  '--path', str(bundle), '--format', 'json'
+              ]))
+          summary = read('summary')
+          cases = []
+          def visit(node):
+              if node.get('nodeType') == 'Test Case':
+                  cases.append((node['nodeIdentifier'], node['result']))
+              for child in node.get('children', []):
+                  visit(child)
+          for node in read('tests')['testNodes']:
+              visit(node)
+          receipt = {'summary': summary, 'cases': cases,
+                     'mounted_step_outcome': '${{ steps.mounted.outcome }}'}
+          (root / 'test-summary.json').write_text(json.dumps(receipt, indent=2) + '\n')
+          expected = 'LargeMarkdownPreviewAppTests/fullSizeEditorOnlyDocumentActivatesActualPreviewContent()'
+          assert len(cases) == 1 and cases[0][0] == expected, cases
+          assert summary['totalTestCount'] == 1, summary
+          assert summary['skippedTests'] == summary['expectedFailures'] == 0, summary
+          if receipt['mounted_step_outcome'] == 'success':
+              assert (summary['passedTests'], summary['failedTests'], cases[0][1]) == (1, 0, 'Passed'), receipt
+          PY
       - name: Preserve first result, build identity and logs
         if: always()
         uses: actions/upload-artifact@v4
