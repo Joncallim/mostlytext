@@ -210,7 +210,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                             )
                         }
                     } else {
-                        controller.previewContentOffsetDidChange(newOffset)
+                        controller.previewDirectContentOffsetDidChange(newOffset)
                     }
                 }
                 .onAppear {

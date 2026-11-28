@@ -131,10 +131,20 @@ struct LargeMarkdownPreviewAppTests {
             guard let accessible = node as? any NSAccessibilityProtocol else { return nil }
             return accessible.accessibilityLabel() ?? accessible.accessibilityValue() as? String
         }.prefix(20).map { String($0.prefix(100)) }
+        let editor = mounted.fixture.controller.editorStore.existingSystem(for: identity)
+        let preview = editor.flatMap { Self.previewScrollIfPresent(in: mounted, editor: $0) }
+        let previewNodes = preview?.documentView.map { HeadingNativeHarness.nodes(in: $0) } ?? []
+        let previewLabels = previewNodes.compactMap { node -> String? in
+            guard let accessible = node as? any NSAccessibilityProtocol else { return nil }
+            let value = accessible.accessibilityLabel() ?? accessible.accessibilityValue() as? String
+            return value.map { "\(accessible.accessibilityRole()?.rawValue ?? "nil"):\(String($0.prefix(80)))" }
+        }.prefix(20)
         let active = PreviewPagingProbe.shared.activeBlockCount
         print("Large Preview timeout \(stage): parsed=\(parse?.document?.blocks.count ?? -1) " +
             "published=\(parse?.publishedText?.utf8.count ?? -1) active=\(active) " +
-            "peak=\(PreviewPagingProbe.shared.peakActiveBlocks) scrolls=\(scrolls) labels=\(labels)")
+            "peak=\(PreviewPagingProbe.shared.peakActiveBlocks) scrolls=\(scrolls) labels=\(labels) " +
+            "previewOffset=\(preview?.contentView.bounds.origin.y ?? -1) " +
+            "previewNodes=\(previewNodes.count) previewLabels=\(previewLabels)")
         try #require(condition(), "No authored Preview accessibility text appeared by the bounded deadline")
     }
 

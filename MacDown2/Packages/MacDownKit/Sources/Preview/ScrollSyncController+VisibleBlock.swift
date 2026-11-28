@@ -2,6 +2,17 @@ import Foundation
 
 @MainActor
 public extension ScrollSyncController {
+    /// Eager Preview has measured global heights, unlike paged Preview. Its
+    /// geometry callback is already admitted only during a direct gesture;
+    /// resolve that offset and bypass an earlier editor-to-Preview echo latch.
+    func previewDirectContentOffsetDidChange(_ offset: Double) {
+        guard let index = blockIndex(forContentOffset: offset) else { return }
+        let measuredHeight = height(for: index)
+        guard measuredHeight > 0 else { return }
+        let localOffset = min(max(offset - offsetUpTo(blockIndex: index), 0), measuredHeight)
+        previewVisibleBlockDidChange(index: index, offsetWithinBlock: localOffset)
+    }
+
     /// Paged Preview reports an actually realized block at the viewport top.
     /// A global pixel offset cannot be inverted while preceding pages still
     /// have provisional heights.

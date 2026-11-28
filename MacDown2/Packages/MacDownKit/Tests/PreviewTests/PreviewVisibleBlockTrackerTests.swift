@@ -42,6 +42,36 @@ struct PreviewVisibleBlockTrackerTests {
         #expect(controller.targetSourceLine == 1)
     }
 
+    @Test func directEagerScrollWithinEditorJumpedTallBlockRetainsPixelProgress() {
+        let map = ScrollSyncMap(entries: [.init(lineRange: 1 ... 20, blockIndex: 0)])
+        let controller = ScrollSyncController(map: map, blockHeights: [0: 1000])
+        controller.editorDidScroll(toLine: 2)
+        controller.targetPreviewFraction = nil
+        controller.targetPreviewBlock = nil
+
+        controller.previewContentOffsetDidChange(500)
+        #expect(controller.targetSourceLine == nil, "The echo handler suppresses this same-block gesture")
+        controller.previewDirectContentOffsetDidChange(500)
+        let echoedLine = controller.targetSourceLine
+        #expect(echoedLine == 11)
+        #expect(controller.lastPreviewLocalOffset == 500)
+        controller.targetSourceLine = nil
+        controller.editorDidScroll(toLine: 11)
+        controller.reanchorPreviewAfterContentChange()
+        #expect(controller.targetPreviewBlock?.offsetWithinBlock == 500)
+    }
+
+    @Test func eagerDirectScrollDoesNotInventProgressForUnmeasuredBlock() {
+        let map = ScrollSyncMap(entries: [
+            .init(lineRange: 1 ... 2, blockIndex: 0),
+            .init(lineRange: 3 ... 20, blockIndex: 1),
+        ])
+        let controller = ScrollSyncController(map: map, blockHeights: [0: 100])
+        controller.previewDirectContentOffsetDidChange(500)
+        #expect(controller.targetSourceLine == nil)
+        #expect(controller.lastPreviewLocalOffset == nil)
+    }
+
     @Test func directPreviewGestureWithinEditorJumpedTallBlockReplacesEchoLatch() {
         let map = ScrollSyncMap(entries: [.init(lineRange: 1 ... 20, blockIndex: 0)])
         let controller = ScrollSyncController(map: map, blockHeights: [0: 1000])
