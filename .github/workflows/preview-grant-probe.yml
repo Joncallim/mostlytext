@@ -41,7 +41,6 @@ jobs:
     env:
       MOSTLYTEXT_PREVIEW_RESOURCE_TRACE: "1"
       TEST_RUNNER_MOSTLYTEXT_PREVIEW_RESOURCE_TRACE: "1"
-      MOSTLYTEXT_PREVIEW_CAPTURE_DIR: ${{ runner.temp }}/preview-grant-probe
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,6 +89,7 @@ jobs:
       - name: Execute the actual three consumer paths and independent network control
         run: |
           set -euo pipefail
+          export MOSTLYTEXT_PREVIEW_CAPTURE_DIR="$RUNNER_TEMP/preview-grant-probe"
           PREVIEW_PHASE_SELECTION="-skip-testing:MacDown2Tests/SecuredPreviewReleaseProbeTests"
           if [ "${{ matrix.configuration }}" = Release ]; then
             PREVIEW_PHASE_SELECTION="-only-testing:MacDown2Tests/SecuredPreviewReleaseProbeTests"
