@@ -98,10 +98,29 @@ struct SecuredMarkdownViewportTests {
         let replacement = try await readyScroll(
             in: host, recorder: recorder, after: firstID, lastMarker: "ROW-150-NEW", rowCount: 1
         )
+        let settledOffset = try await settledViewportOffset(replacement, host: host, near: priorOffset)
         #expect(replacement === original)
-        #expect(abs(replacement.contentView.bounds.origin.y - priorOffset) < 100)
+        let afterOffset = settledOffset
+        #expect(abs(afterOffset - priorOffset) < 100,
+                "prior=\(priorOffset) after=\(afterOffset) measured=\(recorder.controller.blockHeights.count)")
         #expect(recorder.controller.targetSourceLine != 1,
                 "Preview layout must not ask the editor to scroll to the first source line")
+    }
+
+    private func settledViewportOffset(_ scroll: NSScrollView, host: NSView, near expected: CGFloat) async throws
+        -> CGFloat {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        var consecutiveMatches = 0
+        while ContinuousClock.now < deadline {
+            host.layoutSubtreeIfNeeded()
+            let offset = scroll.contentView.bounds.origin.y
+            consecutiveMatches = abs(offset - expected) < 100 ? consecutiveMatches + 1 : 0
+            if consecutiveMatches >= 12 {
+                return offset
+            }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        return scroll.contentView.bounds.origin.y
     }
 
     private func anchorDeepInPreview(
@@ -115,11 +134,16 @@ struct SecuredMarkdownViewportTests {
             try await Task.sleep(for: .milliseconds(20))
         }
         #expect(recorder.controller.blockHeights.count == 170, "Anchor against measured Preview blocks")
-        let documentHeight = try #require(scroll.documentView?.bounds.height)
-        scroll.contentView.scroll(to: NSPoint(x: 0, y: documentHeight * 0.85))
+        let changedBlockStart = (0 ..< 150).reduce(0.0) { $0 + recorder.controller.blockHeights[$1, default: 0] }
+        let changedBlockHeight = recorder.controller.blockHeights[150, default: 0]
+        let viewportHeight = Double(scroll.contentView.bounds.height)
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: CGFloat(changedBlockStart - viewportHeight / 2)))
         scroll.reflectScrolledClipView(scroll.contentView)
         let priorOffset = scroll.contentView.bounds.origin.y
         #expect(priorOffset > 1000, "The visible replacement must begin below the top of Preview")
+        #expect(changedBlockStart < Double(priorOffset) + viewportHeight &&
+            changedBlockStart + changedBlockHeight > Double(priorOffset),
+            "The changed row must intersect the actual native viewport")
         recorder.controller.previewContentOffsetDidChange(Double(priorOffset))
         let topLine = try #require(recorder.controller.targetSourceLine)
         #expect(topLine > 200, "The mounted scroll offset must resolve near the changed block")

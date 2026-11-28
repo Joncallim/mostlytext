@@ -90,8 +90,12 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     /// Fed to ``ScrollSyncController`` so it can map editor lines to preview
     /// scroll offsets. Cleared whenever the block list changes.
     @State private var heightBatch = PreviewHeightBatch()
-    @State private var previewScrollPhase: ScrollPhase = .idle
+    @State private var geometryAuthority = PreviewGeometryAuthority()
     @State private var pendingReanchorBlockID: UUID?
+
+    private var sourceIdentity: String {
+        "\(document?.revision ?? -1):\(document?.sourceSHA256 ?? "unbound")"
+    }
 
     private var displayBlocks: [PreviewBlock] {
         blocks ?? computedBlocks
@@ -219,27 +223,36 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 }
                 .background(theme.background.swiftUIColor)
                 .onScrollPhaseChange { _, newPhase in
-                    previewScrollPhase = newPhase
+                    geometryAuthority.phaseDidChange(to: newPhase, sourceIdentity: sourceIdentity)
                 }
                 .onScrollGeometryChange(for: Double.self) { geometry in
                     geometry.contentOffset.y
                 } action: { _, newOffset in
+                    // The reset itself is the first reliable post-layout
+                    // signal when the changed block is outside the viewport.
+                    // Restore after that geometry turn, before another pane
+                    // can treat its transient zero offset as user input.
+                    if pendingReanchorBlockID != nil,
+                       geometryAuthority.ownsFrame(sourceIdentity) {
+                        pendingReanchorBlockID = nil
+                        Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
+                    }
                     // Source replacement, first layout and scrollTo all emit
                     // geometry. Only an actual Preview interaction may drive
                     // the editor; otherwise a transient zero offset sends
                     // both panes to the start of the document.
-                    guard previewScrollPhase == .tracking ||
-                        previewScrollPhase == .interacting ||
-                        previewScrollPhase == .decelerating else { return }
+                    guard geometryAuthority.allowsGeometry(for: sourceIdentity) else { return }
                     controller.previewContentOffsetDidChange(newOffset)
                 }
                 .onAppear {
+                    geometryAuthority.beginFrame(sourceIdentity)
                     let currentBlocks = displayBlocks
                     heightBatch.reconcile(with: currentBlocks, controller: controller)
                     controller.update(map: ScrollSyncMap(blocks: currentBlocks))
                     reanchorAfterLayout(of: currentBlocks.first?.id)
                 }
                 .onChange(of: displayBlocks) { oldBlocks, newBlocks in
+                    geometryAuthority.beginFrame(sourceIdentity)
                     // Drop only the stale *tail* — entries past the new block
                     // count would otherwise inflate the scroll map's totals
                     // once the document gets shorter. Surviving entries are

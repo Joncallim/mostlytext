@@ -8,6 +8,7 @@ import Foundation
 final class PreviewHeightBatch {
     private var heightsByID: [UUID: Double] = [:]
     private var idsByIndex: [Int: UUID] = [:]
+    private var hasReconciledFrame = false
     private var publishTask: Task<Void, Never>?
 
     deinit {
@@ -21,6 +22,14 @@ final class PreviewHeightBatch {
     }
 
     func record(_ height: Double, for id: UUID, at index: Int, controller: ScrollSyncController) {
+        // A removed view can report geometry after the next parsed frame has
+        // reconciled this index. Its old ID must not replace the new owner's
+        // measurement or trigger a stale reanchor.
+        if hasReconciledFrame {
+            guard idsByIndex[index] == id else { return }
+        } else if let currentID = idsByIndex[index], currentID != id {
+            return
+        }
         guard heightsByID[id] != height else { return }
         idsByIndex[index] = id
         heightsByID[id] = height
@@ -32,6 +41,7 @@ final class PreviewHeightBatch {
     }
 
     func reconcile(with blocks: [PreviewBlock], controller: ScrollSyncController) {
+        hasReconciledFrame = true
         let validIDs = Set(blocks.map(\.id))
         heightsByID = heightsByID.filter { validIDs.contains($0.key) }
         idsByIndex = Dictionary(uniqueKeysWithValues: blocks.enumerated().map { ($0.offset, $0.element.id) })

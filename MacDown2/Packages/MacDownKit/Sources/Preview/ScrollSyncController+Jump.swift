@@ -12,6 +12,13 @@ public struct PreviewBlockTarget: Equatable {
 // MARK: - Outline "reveal heading" jump
 
 public extension ScrollSyncController {
+    internal func rememberPreviewProgress(offset: Double, blockIndex: Int) {
+        let blockHeight = height(for: blockIndex)
+        lastPreviewLocalProgress = blockHeight > 0
+            ? min(max((offset - offsetUpTo(blockIndex: blockIndex)) / blockHeight, 0), 1)
+            : nil
+    }
+
     /// Returns the preview scroll fraction (0...1) for the given editor line.
     func previewFraction(forLine line: Int) -> Double? {
         guard let target = blockTarget(forLine: line) else { return nil }
@@ -66,6 +73,7 @@ public extension ScrollSyncController {
         jumpSettleDeadline = now() + Self.jumpSettleWindow
         guard let blockIndex = blockIndex(forLine: line) else { return }
         lastVisibleSourceLine = line
+        lastPreviewLocalProgress = nil
 
         lastPreviewDrivenBlockIndex = nil
         lastEditorDrivenBlockIndex = blockIndex
@@ -86,10 +94,18 @@ public extension ScrollSyncController {
         lastEditorDrivenBlockIndex = blockIndex
         recordRequest(blockIndex, into: &recentEditorRequestedBlocks)
         animatesNextPreviewScroll = false
-        targetPreviewBlock = blockTarget(forLine: line)
+        if let progress = lastPreviewLocalProgress {
+            targetPreviewBlock = PreviewBlockTarget(blockIndex: blockIndex, localProgress: progress)
+        } else {
+            targetPreviewBlock = blockTarget(forLine: line)
+        }
         // A newly mounted Preview may not have measured any blocks yet. The
         // exact block target remains usable without a total-height fraction.
-        targetPreviewFraction = previewFraction(forLine: line) ?? 0
+        let total = totalHeight
+        targetPreviewFraction = total > 0
+            ? (offsetUpTo(blockIndex: blockIndex) + height(for: blockIndex) *
+                (lastPreviewLocalProgress ?? targetPreviewBlock?.localProgress ?? 0)) / total
+            : 0
     }
 
     /// The preview block containing `fraction` of the total document height,

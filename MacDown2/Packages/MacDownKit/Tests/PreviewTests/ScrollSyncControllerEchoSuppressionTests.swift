@@ -4,6 +4,25 @@ import Testing
 @Suite("ScrollSyncController echo suppression")
 @MainActor
 struct ScrollSyncControllerEchoSuppressionTests {
+    @Test func previewReadingPositionWithinTallBlockSurvivesReplacement() {
+        let blocks = [
+            PreviewBlock(kind: .heading(level: 1), source: "# Top", lineRange: 1 ... 1),
+            PreviewBlock(kind: .paragraph, source: "long content", lineRange: 3 ... 3),
+        ]
+        let controller = ScrollSyncController(
+            map: ScrollSyncMap(blocks: blocks), blockHeights: [0: 10, 1: 100]
+        )
+
+        controller.previewContentOffsetDidChange(80)
+        #expect(controller.targetSourceLine == 3)
+        controller.targetSourceLine = nil
+        controller.update(map: ScrollSyncMap(blocks: blocks))
+        controller.reanchorPreviewAfterContentChange()
+
+        #expect(controller.targetPreviewBlock == PreviewBlockTarget(blockIndex: 1, localProgress: 0.7))
+        #expect(controller.targetPreviewFraction == 80.0 / 110.0)
+    }
+
     @Test func contentReplacementReanchorsTheLastVisibleSourceLine() {
         let blocks = [
             PreviewBlock(kind: .heading(level: 1), source: "# Top", lineRange: 1 ... 1),

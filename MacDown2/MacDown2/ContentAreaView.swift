@@ -23,8 +23,6 @@ struct ContentAreaView: View {
     let outlineController: OutlineController
     let externalFileController: ExternalFileController
 
-    @State private var scrollController = ScrollSyncController()
-
     var body: some View {
         content(
             for: model.activeDocument,
@@ -90,9 +88,9 @@ struct ContentAreaView: View {
                 parseStore: parseStore,
                 jsonAnalysisStore: jsonAnalysisStore,
                 themeController: themeController,
-                scrollController: scrollController,
                 outlineController: outlineController
             )
+            .id(identity)
         }
     }
 

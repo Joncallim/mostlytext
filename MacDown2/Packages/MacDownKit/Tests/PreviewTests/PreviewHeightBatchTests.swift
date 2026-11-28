@@ -48,4 +48,21 @@ struct PreviewHeightBatchTests {
 
         #expect(controller.blockHeights == [0: 20, 1: 10])
     }
+
+    @Test func retiredBlockCannotPublishHeightAfterReplacement() {
+        let oldID = UUID()
+        let newID = UUID()
+        let replacement = PreviewBlock(id: newID, kind: .paragraph, source: "new", lineRange: 1 ... 1)
+        let controller = ScrollSyncController()
+        let batch = PreviewHeightBatch()
+
+        batch.record(10, for: oldID, at: 0, controller: controller)
+        batch.reconcile(with: [replacement], controller: controller)
+        batch.record(20, for: newID, at: 0, controller: controller)
+        batch.record(99, for: oldID, at: 0, controller: controller)
+        batch.record(88, for: oldID, at: 1, controller: controller)
+        batch.flush(to: controller)
+
+        #expect(controller.blockHeights == [0: 20])
+    }
 }
