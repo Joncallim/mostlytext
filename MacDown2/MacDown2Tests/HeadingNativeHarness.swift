@@ -138,11 +138,30 @@ enum HeadingNativeHarness {
     }
 
     static func captureVisiblePreview(_ scroll: NSScrollView, name: String) {
-        guard let directory = ProcessInfo.processInfo.environment["MOSTLYTEXT_PREVIEW_CAPTURE_DIR"] else { return }
+        let environment = ProcessInfo.processInfo.environment
+        guard let directory = environment["MOSTLYTEXT_PREVIEW_CAPTURE_DIR"] ??
+            environment["TEST_RUNNER_MOSTLYTEXT_PREVIEW_CAPTURE_DIR"]
+        else {
+            print("Preview visible capture unavailable: test-runner directory was not forwarded")
+            return
+        }
         let clip = scroll.contentView
-        guard let bitmap = clip.bitmapImageRepForCachingDisplay(in: clip.bounds) else { return }
+        let width = Int(ceil(clip.bounds.width))
+        let height = Int(ceil(clip.bounds.height))
+        guard width > 0, height > 0,
+              let bitmap = clip.bitmapImageRepForCachingDisplay(in: clip.bounds) ??
+              NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
+                               bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                               colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        else {
+            print("Preview visible capture unavailable: bitmap allocation failed")
+            return
+        }
         clip.cacheDisplay(in: clip.bounds, to: bitmap)
-        guard let data = bitmap.representation(using: .png, properties: [:]) else { return }
+        guard let data = bitmap.representation(using: .png, properties: [:]) else {
+            print("Preview visible capture unavailable: PNG encoding failed")
+            return
+        }
         let path = URL(fileURLWithPath: directory, isDirectory: true).appendingPathComponent("\(name).png")
         do {
             try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)

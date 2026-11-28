@@ -115,6 +115,7 @@ jobs:
           ROOT="$RUNNER_TEMP/large-preview"
           APP="$ROOT/build/Build/Products/Release/MacDown2.app/Contents/MacOS/MacDown2"
           export MOSTLYTEXT_PREVIEW_CAPTURE_DIR="$ROOT"
+          export TEST_RUNNER_MOSTLYTEXT_PREVIEW_CAPTURE_DIR="$ROOT"
           python3 .github/scripts/run-owned-app-tests.py "$ROOT/diagnostics" "$APP" -- \
             xcodebuild -project MacDown2/MacDown2.xcodeproj -scheme MacDown2 \
               -configuration Release ENABLE_TESTABILITY=YES \
