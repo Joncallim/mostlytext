@@ -91,6 +91,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     /// scroll offsets. Cleared whenever the block list changes.
     @State private var heightBatch = PreviewHeightBatch()
     @State private var previewScrollPhase: ScrollPhase = .idle
+    @State private var pendingReanchorBlockID: UUID?
 
     private var displayBlocks: [PreviewBlock] {
         blocks ?? computedBlocks
@@ -183,6 +184,10 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                                         at: index,
                                         controller: controller
                                     )
+                                    if pendingReanchorBlockID == block.id, newHeight > 0 {
+                                        pendingReanchorBlockID = nil
+                                        Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
+                                    }
                                 }
                             }
                         }
@@ -232,9 +237,9 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     let currentBlocks = displayBlocks
                     heightBatch.reconcile(with: currentBlocks, controller: controller)
                     controller.update(map: ScrollSyncMap(blocks: currentBlocks))
-                    controller.reanchorPreviewAfterContentChange()
+                    reanchorAfterLayout(of: currentBlocks.first?.id)
                 }
-                .onChange(of: displayBlocks) { _, newBlocks in
+                .onChange(of: displayBlocks) { oldBlocks, newBlocks in
                     // Drop only the stale *tail* — entries past the new block
                     // count would otherwise inflate the scroll map's totals
                     // once the document gets shorter. Surviving entries are
@@ -247,7 +252,9 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     // document on every sync.
                     heightBatch.reconcile(with: newBlocks, controller: controller)
                     controller.update(map: ScrollSyncMap(blocks: newBlocks))
-                    controller.reanchorPreviewAfterContentChange()
+                    let oldIDs = Set(oldBlocks.map(\.id))
+                    let anchorID = newBlocks.first { !oldIDs.contains($0.id) }?.id ?? newBlocks.first?.id
+                    reanchorAfterLayout(of: anchorID)
                 }
                 .onChange(of: controller.targetPreviewFraction) { _, fraction in
                     guard let fraction else { return }
@@ -274,6 +281,19 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     )
                 }
             }
+        }
+    }
+
+    private func reanchorAfterLayout(of changedBlockID: UUID?) {
+        guard let changedBlockID else {
+            controller.reanchorPreviewAfterContentChange()
+            return
+        }
+        if heightBatch.hasMeasuredPositiveHeight(for: changedBlockID) {
+            pendingReanchorBlockID = nil
+            Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
+        } else {
+            pendingReanchorBlockID = changedBlockID
         }
     }
 

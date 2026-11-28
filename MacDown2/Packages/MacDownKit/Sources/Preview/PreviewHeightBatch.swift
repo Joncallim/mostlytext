@@ -27,6 +27,10 @@ final class PreviewHeightBatch {
         schedulePublish(to: controller)
     }
 
+    func hasMeasuredPositiveHeight(for id: UUID) -> Bool {
+        (heightsByID[id] ?? 0) > 0
+    }
+
     func reconcile(with blocks: [PreviewBlock], controller: ScrollSyncController) {
         let validIDs = Set(blocks.map(\.id))
         heightsByID = heightsByID.filter { validIDs.contains($0.key) }
