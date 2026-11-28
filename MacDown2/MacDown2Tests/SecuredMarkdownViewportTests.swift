@@ -272,12 +272,7 @@ extension SecuredMarkdownViewportTests {
         let original = try await readyScroll(
             in: host, recorder: recorder, after: nil, lastMarker: "TAIL-END", rowCount: 1
         )
-        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-        while recorder.controller.blockHeights.count < 3, ContinuousClock.now < deadline {
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        let tallHeight = try #require(recorder.controller.blockHeights[1])
+        let tallHeight = try await measuredHeight(at: 1, recorder: recorder, host: host)
         let viewportHeight = Double(original.contentView.bounds.height)
         #expect(tallHeight > viewportHeight)
         let withinBlockOffset = (tallHeight - viewportHeight) / 2
@@ -295,8 +290,9 @@ extension SecuredMarkdownViewportTests {
 
         host.rootView = view(document, (secondParse, newerSource), tabID, owner, recorder)
         let replacement = try await readyScroll(
-            in: host, recorder: recorder, after: firstID, lastMarker: "TAIL-END", rowCount: 1
+            in: host, recorder: recorder, after: firstID, lastMarker: "line-NEW", rowCount: 1
         )
+        _ = try await measuredHeight(at: 1, recorder: recorder, host: host)
         let settledOffset = try await settledViewportOffset(replacement, host: host, near: priorOffset)
         #expect(replacement === original)
         #expect(abs(settledOffset - priorOffset) < 100,
@@ -316,6 +312,17 @@ extension SecuredMarkdownViewportTests {
         application.activate()
         window.makeKeyAndOrderFront(nil)
         return window
+    }
+
+    private func measuredHeight(at index: Int, recorder: ViewportResourceRecorder, host: NSView) async throws
+        -> Double {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while recorder.controller.blockHeights[index, default: 0] <= 0,
+              ContinuousClock.now < deadline {
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        return try #require(recorder.controller.blockHeights[index])
     }
 }
 

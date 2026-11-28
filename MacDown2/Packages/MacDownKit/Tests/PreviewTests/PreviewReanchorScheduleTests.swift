@@ -3,9 +3,10 @@ import Foundation
 import Testing
 
 @Suite("Preview reanchor ordering")
+@MainActor
 struct PreviewReanchorScheduleTests {
     @Test func geometryResetBeforeTextualHeightKeepsMeasuredRetry() {
-        var schedule = PreviewReanchorSchedule()
+        let schedule = PreviewReanchorSchedule()
         let oldID = UUID()
         let currentID = UUID()
         let began = schedule.begin(blockID: currentID)
@@ -23,7 +24,7 @@ struct PreviewReanchorScheduleTests {
     }
 
     @Test func newerFrameRejectsPriorHeight() {
-        var schedule = PreviewReanchorSchedule()
+        let schedule = PreviewReanchorSchedule()
         let oldID = UUID()
         let currentID = UUID()
         let oldBegan = schedule.begin(blockID: oldID)

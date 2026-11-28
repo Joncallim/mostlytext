@@ -65,4 +65,33 @@ struct PreviewHeightBatchTests {
 
         #expect(controller.blockHeights == [0: 20])
     }
+
+    @Test func newHeightPublishesBeforeMeasuredBlockReanchor() {
+        let heading = PreviewBlock(kind: .heading(level: 1), source: "# Top", lineRange: 1 ... 1)
+        let old = PreviewBlock(kind: .paragraph, source: "old", lineRange: 3 ... 3)
+        let replacement = PreviewBlock(kind: .paragraph, source: "new", lineRange: 3 ... 3)
+        let controller = ScrollSyncController(map: ScrollSyncMap(blocks: [heading, old]))
+        let batch = PreviewHeightBatch()
+        let schedule = PreviewReanchorSchedule()
+        batch.reconcile(with: [heading, old], controller: controller)
+        batch.record(10, for: heading.id, at: 0, controller: controller)
+        batch.record(100, for: old.id, at: 1, controller: controller)
+        batch.flush(to: controller)
+        controller.editorDidScroll(toLine: 3)
+
+        batch.reconcile(with: [heading, replacement], controller: controller)
+        controller.update(map: ScrollSyncMap(blocks: [heading, replacement]))
+        let needsMeasurement = !schedule.begin(blockID: replacement.id)
+        batch.record(1000, for: replacement.id, at: 1, controller: controller)
+        let measured = schedule.measured(id: replacement.id, height: 1000)
+        if measured {
+            batch.flush(to: controller)
+            controller.reanchorPreviewAfterContentChange()
+        }
+
+        #expect(needsMeasurement && measured)
+        #expect(controller.blockHeights[1] == 1000)
+        #expect(controller.targetPreviewBlock?.blockIndex == 1)
+        #expect(controller.targetPreviewFraction == 10.0 / 1010.0)
+    }
 }

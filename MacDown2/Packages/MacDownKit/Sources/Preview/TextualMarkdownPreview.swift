@@ -189,6 +189,9 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                                         controller: controller
                                     )
                                     if reanchorSchedule.measured(id: block.id, height: newHeight) {
+                                        // The queued batch may otherwise publish after
+                                        // the reanchor and leave it using stale heights.
+                                        heightBatch.flush(to: controller)
                                         Task { @MainActor in controller.reanchorPreviewAfterContentChange() }
                                     }
                                 }
