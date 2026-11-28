@@ -4,6 +4,44 @@ import Testing
 @Suite("ScrollSyncController echo suppression")
 @MainActor
 struct ScrollSyncControllerEchoSuppressionTests {
+    @Test func contentReplacementReanchorsTheLastVisibleSourceLine() {
+        let blocks = [
+            PreviewBlock(kind: .heading(level: 1), source: "# Top", lineRange: 1 ... 1),
+            PreviewBlock(kind: .paragraph, source: "visible", lineRange: 150 ... 150),
+            PreviewBlock(kind: .heading(level: 2), source: "# End", lineRange: 151 ... 151),
+        ]
+        let controller = ScrollSyncController(
+            map: ScrollSyncMap(blocks: blocks), blockHeights: [0: 10, 1: 20, 2: 10]
+        )
+        controller.editorDidScroll(toLine: 150)
+        controller.targetPreviewFraction = nil
+        controller.targetPreviewBlock = nil
+
+        // A same-length replacement changes a block's identity but leaves
+        // the structural map equal. It still needs a new scroll request.
+        controller.update(map: ScrollSyncMap(blocks: blocks))
+        controller.reanchorPreviewAfterContentChange()
+        #expect(controller.targetPreviewBlock == PreviewBlockTarget(blockIndex: 1, localProgress: 0))
+        #expect(controller.targetPreviewFraction != nil)
+        controller.targetPreviewFraction = nil
+
+        // A later structural replacement shifts indices while retaining the
+        // same source line. The new block map, not an old index, owns it.
+        let inserted = [
+            blocks[0],
+            PreviewBlock(kind: .paragraph, source: "inserted", lineRange: 100 ... 100),
+            blocks[1],
+            blocks[2],
+        ]
+        controller.update(map: ScrollSyncMap(blocks: inserted))
+        controller.update(blockHeights: [0: 10, 1: 15, 2: 20, 3: 10])
+        controller.reanchorPreviewAfterContentChange()
+        #expect(controller.targetPreviewBlock == PreviewBlockTarget(blockIndex: 2, localProgress: 0))
+        controller.targetSourceLine = nil
+        controller.previewContentOffsetDidChange(0)
+        #expect(controller.targetSourceLine == 1, "A real later Preview scroll to the top must still work")
+    }
+
     // Regression: without echo suppression, an editor-driven preview scroll
     // gets reported back by the preview's own scroll notification, which
     // would re-target the editor and bounce indefinitely.

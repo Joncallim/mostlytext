@@ -12,6 +12,17 @@ public struct PreviewBlockTarget: Equatable {
 // MARK: - Outline "reveal heading" jump
 
 public extension ScrollSyncController {
+    /// Returns the preview scroll fraction (0...1) for the given editor line.
+    func previewFraction(forLine line: Int) -> Double? {
+        guard let target = blockTarget(forLine: line) else { return nil }
+        let total = totalHeight
+        guard total > 0 else { return nil }
+
+        let offset = offsetUpTo(blockIndex: target.blockIndex)
+        let blockHeight = height(for: target.blockIndex)
+        return (offset + blockHeight * target.localProgress) / total
+    }
+
     /// The block containing `line` and the caller's progress (0...1) through
     /// it, computed straight from line positions with no reference to
     /// `totalHeight`. See ``ScrollSyncController/targetPreviewBlock`` for why
@@ -54,6 +65,7 @@ public extension ScrollSyncController {
     func jump(toLine line: Int) {
         jumpSettleDeadline = now() + Self.jumpSettleWindow
         guard let blockIndex = blockIndex(forLine: line) else { return }
+        lastVisibleSourceLine = line
 
         lastPreviewDrivenBlockIndex = nil
         lastEditorDrivenBlockIndex = blockIndex
@@ -61,6 +73,23 @@ public extension ScrollSyncController {
         animatesNextPreviewScroll = true
         targetPreviewFraction = previewFraction(forLine: line)
         targetPreviewBlock = blockTarget(forLine: line)
+    }
+
+    /// Restore Preview after its rendered blocks change. A new block ID can
+    /// change SwiftUI's scroll geometry even when the source line count is
+    /// unchanged; the editor's retained source line is the stable anchor.
+    func reanchorPreviewAfterContentChange() {
+        guard let line = lastVisibleSourceLine,
+              let blockIndex = blockIndex(forLine: line)
+        else { return }
+        lastPreviewDrivenBlockIndex = nil
+        lastEditorDrivenBlockIndex = blockIndex
+        recordRequest(blockIndex, into: &recentEditorRequestedBlocks)
+        animatesNextPreviewScroll = false
+        targetPreviewBlock = blockTarget(forLine: line)
+        // A newly mounted Preview may not have measured any blocks yet. The
+        // exact block target remains usable without a total-height fraction.
+        targetPreviewFraction = previewFraction(forLine: line) ?? 0
     }
 
     /// The preview block containing `fraction` of the total document height,

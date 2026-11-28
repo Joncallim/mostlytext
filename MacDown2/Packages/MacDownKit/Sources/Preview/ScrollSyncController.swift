@@ -61,6 +61,12 @@ public final class ScrollSyncController {
     /// Consumers should clear this after acting on it.
     public var targetSourceLine: Int?
 
+    /// The source line last established by the visible editor or a genuine
+    /// Preview scroll. Block identities and heights can change on reload;
+    /// retaining a source line lets the replacement content regain the same
+    /// reading position without treating its layout callbacks as user input.
+    @ObservationIgnored var lastVisibleSourceLine: Int?
+
     public internal(set) var headingJumpID: UUID?
     @ObservationIgnored var pendingHeadingJump: PendingHeadingJump?
 
@@ -125,6 +131,7 @@ public final class ScrollSyncController {
     public func editorDidScroll(toLine line: Int) {
         guard !isJumping else { return }
         guard let blockIndex = blockIndex(forLine: line) else { return }
+        lastVisibleSourceLine = line
 
         // Sticky-plus-recent-history: see `isSuppressedEcho` for why an exact
         // match against the latch alone is not enough.
@@ -183,6 +190,7 @@ public final class ScrollSyncController {
         lastEditorDrivenBlockIndex = nil
         lastPreviewDrivenBlockIndex = blockIndex
         recordRequest(blockIndex, into: &recentPreviewRequestedBlocks)
+        lastVisibleSourceLine = line
         targetSourceLine = line
     }
 
@@ -207,17 +215,6 @@ public final class ScrollSyncController {
         guard self.blockHeights != blockHeights else { return }
         self.blockHeights = blockHeights
         rebuildHeightIndex()
-    }
-
-    /// Returns the preview scroll fraction (0...1) for the given editor line.
-    public func previewFraction(forLine line: Int) -> Double? {
-        guard let target = blockTarget(forLine: line) else { return nil }
-        let total = totalHeight
-        guard total > 0 else { return nil }
-
-        let offset = offsetUpTo(blockIndex: target.blockIndex)
-        let blockHeight = height(for: target.blockIndex)
-        return (offset + blockHeight * target.localProgress) / total
     }
 
     /// Returns the editor source line corresponding to a preview scroll fraction.

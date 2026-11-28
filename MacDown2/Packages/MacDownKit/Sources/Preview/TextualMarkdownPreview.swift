@@ -90,6 +90,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     /// Fed to ``ScrollSyncController`` so it can map editor lines to preview
     /// scroll offsets. Cleared whenever the block list changes.
     @State private var heightBatch = PreviewHeightBatch()
+    @State private var previewScrollPhase: ScrollPhase = .idle
 
     private var displayBlocks: [PreviewBlock] {
         blocks ?? computedBlocks
@@ -212,10 +213,26 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     }
                 }
                 .background(theme.background.swiftUIColor)
+                .onScrollPhaseChange { _, newPhase in
+                    previewScrollPhase = newPhase
+                }
                 .onScrollGeometryChange(for: Double.self) { geometry in
                     geometry.contentOffset.y
                 } action: { _, newOffset in
+                    // Source replacement, first layout and scrollTo all emit
+                    // geometry. Only an actual Preview interaction may drive
+                    // the editor; otherwise a transient zero offset sends
+                    // both panes to the start of the document.
+                    guard previewScrollPhase == .tracking ||
+                        previewScrollPhase == .interacting ||
+                        previewScrollPhase == .decelerating else { return }
                     controller.previewContentOffsetDidChange(newOffset)
+                }
+                .onAppear {
+                    let currentBlocks = displayBlocks
+                    heightBatch.reconcile(with: currentBlocks, controller: controller)
+                    controller.update(map: ScrollSyncMap(blocks: currentBlocks))
+                    controller.reanchorPreviewAfterContentChange()
                 }
                 .onChange(of: displayBlocks) { _, newBlocks in
                     // Drop only the stale *tail* — entries past the new block
@@ -230,6 +247,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     // document on every sync.
                     heightBatch.reconcile(with: newBlocks, controller: controller)
                     controller.update(map: ScrollSyncMap(blocks: newBlocks))
+                    controller.reanchorPreviewAfterContentChange()
                 }
                 .onChange(of: controller.targetPreviewFraction) { _, fraction in
                     guard let fraction else { return }
