@@ -56,6 +56,60 @@ struct SecuredMarkdownViewportTests {
         #expect(window.firstResponder === focus)
     }
 
+    @Test func replacingTheVisibleBlockKeepsThePreviewViewport() async throws {
+        let source = (0 ..< 170).map { "## ROW-\($0)-END\n\n" }.joined()
+        let newerSource = source.replacingOccurrences(of: "ROW-150-END", with: "ROW-150-NEW")
+        let engine = ParseEngine()
+        let firstParse = try await engine.parse(source, revision: 1)
+        let secondParse = try await engine.parse(newerSource, revision: 2)
+        let document = FileDocument(text: newerSource)
+        let tabID = UUID()
+        let owner = PreviewResourceWindowState()
+        owner.setCurrentPreviewDocument { (tabID, document) }
+        let recorder = ViewportResourceRecorder()
+        let host = NSHostingView(rootView: view(document, (firstParse, source), tabID, owner, recorder))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 500, height: 350),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        window.contentView = host
+        let application = NSApplication.shared
+        if !NSRunningApplication.current.isFinishedLaunching {
+            application.finishLaunching()
+        }
+        application.activate()
+        window.makeKeyAndOrderFront(nil)
+        try await HeadingNativeHarness.requireOwnAccessibilityRole()
+        defer {
+            owner.close()
+            window.orderOut(nil)
+            window.close()
+        }
+
+        let original = try await readyScroll(
+            in: host, recorder: recorder, after: nil, lastMarker: "ROW-169-END", rowCount: 1
+        )
+        recorder.controller.update(map: ScrollSyncMap(blocks: PreviewBlock.blocks(from: firstParse, text: source)))
+        recorder.controller.editorDidScroll(toLine: 301)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while recorder.controller.targetPreviewFraction != nil, ContinuousClock.now < deadline {
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let priorOffset = original.contentView.bounds.origin.y
+        #expect(priorOffset > 1000, "The visible replacement must begin below the top of Preview")
+        let firstID = try #require(recorder.loadID)
+
+        host.rootView = view(document, (secondParse, newerSource), tabID, owner, recorder)
+        let replacement = try await readyScroll(
+            in: host, recorder: recorder, after: firstID, lastMarker: "ROW-169-END", rowCount: 1
+        )
+        #expect(replacement === original)
+        #expect(abs(replacement.contentView.bounds.origin.y - priorOffset) < 100)
+        #expect(recorder.controller.targetSourceLine != 1,
+                "Preview layout must not ask the editor to scroll to the first source line")
+    }
+
     @ViewBuilder
     private func view(
         _ document: FileCore.FileDocument,
@@ -78,13 +132,13 @@ struct SecuredMarkdownViewportTests {
     }
 
     private func readyScroll(in host: NSView, recorder: ViewportResourceRecorder,
-                             after prior: UUID?, lastMarker: String) async throws -> NSScrollView {
+                             after prior: UUID?, lastMarker: String, rowCount: Int = 29) async throws -> NSScrollView {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
         while ContinuousClock.now < deadline {
             host.layoutSubtreeIfNeeded()
             host.window?.displayIfNeeded()
             if let id = recorder.loadID, id != prior, let scroll = overflowingScroll(in: host),
-               containsAllRows(in: host, lastMarker: lastMarker) {
+               containsAllRows(in: host, lastMarker: lastMarker, rowCount: rowCount) {
                 return scroll
             }
             try await Task.sleep(for: .milliseconds(20))
@@ -124,9 +178,9 @@ struct SecuredMarkdownViewportTests {
         return candidates.count == 1 ? candidates[0] : nil
     }
 
-    private func containsAllRows(in host: NSView, lastMarker: String) -> Bool {
+    private func containsAllRows(in host: NSView, lastMarker: String, rowCount: Int) -> Bool {
         let values = accessibleValues(in: host)
-        let markers = (0 ..< 29).map { "ROW-\($0)-END" } + [lastMarker]
+        let markers = (0 ..< rowCount - 1).map { "ROW-\($0)-END" } + [lastMarker]
         return markers.allSatisfy { marker in values.contains { $0.contains(marker) } }
     }
 
