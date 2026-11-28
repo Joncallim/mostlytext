@@ -28,6 +28,7 @@ struct DocumentEditorSplitView: View {
     let parseStore: MarkdownParseStore
     let jsonAnalysisStore: JSONAnalysisStore
     let themeController: ThemeController
+    @State var scrollController = ScrollSyncController()
     let outlineController: OutlineController
 
     @Environment(\.windowCoordinator) var coordinator
@@ -39,7 +40,6 @@ struct DocumentEditorSplitView: View {
     /// out to stay under the type-body-length lint budget (matches
     /// DocumentEditorSplitView+AppSettings.swift's same reason).
     @State var dragOriginFraction: Double?
-    @State var scrollController = ScrollSyncController()
     /// Drives `EditorStatusBarView`'s line/column and selection-count
     /// display. Updated by `EditorView`'s `onSelectionChange` callback — a
     /// dedicated `@State` because a caret move alone (no text edit) does not
