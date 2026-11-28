@@ -5,6 +5,7 @@ import EditorCore
 import Foundation
 @testable import MacDown2
 import Testing
+import Vision
 import Workspace
 
 /// Actual application window, SwiftUI Preview and native link actions. This
@@ -171,5 +172,32 @@ enum HeadingNativeHarness {
         } catch {
             print("Preview visible capture failed: \(error)")
         }
+    }
+
+    /// Read the actual viewport bitmap when SwiftUI has painted a lazy text
+    /// child but AppKit has not yet published its accessibility node.
+    static func paintedTextFrame(_ text: String, in scroll: NSScrollView) -> CGRect? {
+        guard let window = scroll.window else { return nil }
+        let clip = scroll.contentView
+        guard let bitmap = clip.bitmapImageRepForCachingDisplay(in: clip.bounds) else { return nil }
+        clip.cacheDisplay(in: clip.bounds, to: bitmap)
+        guard let image = bitmap.cgImage else { return nil }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        do {
+            try VNImageRequestHandler(cgImage: image).perform([request])
+        } catch {
+            print("Preview visible text recognition failed: \(error)")
+            return nil
+        }
+        guard let box = request.results?.first(where: {
+            $0.topCandidates(1).first?.string.contains(text) == true
+        })?.boundingBox else { return nil }
+        let clipInWindow = clip.convert(clip.bounds, to: nil)
+        let screen = window.convertToScreen(clipInWindow)
+        return CGRect(x: screen.minX + box.minX * screen.width,
+                      y: screen.minY + box.minY * screen.height,
+                      width: box.width * screen.width, height: box.height * screen.height)
     }
 }

@@ -35,9 +35,9 @@ struct LargeMarkdownPreviewAppTests {
         mounted.fixture.controller.model.tabStore.setPreviewLayout(.previewOnly, for: mounted.fixture.tabID)
         try await wait(upTo: 10, in: mounted, stage: "first-paged-preview") {
             guard let preview = Self.previewScrollIfPresent(in: mounted, editor: system) else { return false }
-            return Self.hasAuthoredText("Section 00000", in: preview.documentView)
+            return Self.hasPaintedText("Section 00000", in: preview)
         }
-        let firstAccessibleTextSeconds = ProcessInfo.processInfo.systemUptime - start
+        let firstPaintedTextSeconds = ProcessInfo.processInfo.systemUptime - start
         let preview = try HeadingNativeHarness.previewScroll(in: mounted, editor: system)
         #expect(preview.documentView?.bounds.height ?? 0 > preview.contentView.bounds.height)
         #expect(PreviewPagingProbe.shared.activeBlockCount > 0)
@@ -52,16 +52,16 @@ struct LargeMarkdownPreviewAppTests {
         mounted.fixture.controller.model.tabStore.updateActiveDocument { $0.updatingText(editedSource) }
         try await wait(upTo: 10, in: mounted) {
             parse.publishedText == editedSource &&
-                Self.hasAuthoredText("verified words to render", in: preview.documentView)
+                Self.hasPaintedText("verified words to render", in: preview)
         }
-        let replacementAccessibleTextSeconds = ProcessInfo.processInfo.systemUptime - editStart
+        let replacementPaintedTextSeconds = ProcessInfo.processInfo.systemUptime - editStart
         #expect(mounted.fixture.controller.model.activeDocument?.text == editedSource)
         #expect(PreviewPagingProbe.shared.peakActiveBlocks <= 512)
         print("large Preview source: \(source.utf8.count) UTF-8 bytes, \((source as NSString).length) UTF-16 units, " +
-            "\(parsedBlocks) parsed blocks, sha256 \(sha256); firstAccessibleText " +
-            "and overflowing Preview after \(firstAccessibleTextSeconds)s; far and return offsets " +
+            "\(parsedBlocks) parsed blocks, sha256 \(sha256); first painted text " +
+            "and overflowing Preview after \(firstPaintedTextSeconds)s; far and return offsets " +
             "\(farOffset), \(preview.contentView.bounds.origin.y); " +
-            "replacementAccessibleText \(replacementAccessibleTextSeconds)s; mounted blocks peak " +
+            "replacement painted text \(replacementPaintedTextSeconds)s; mounted blocks peak " +
             "\(PreviewPagingProbe.shared.peakActiveBlocks), distinct " +
             "\(PreviewPagingProbe.shared.realizedBlockCount)")
     }
@@ -96,14 +96,14 @@ struct LargeMarkdownPreviewAppTests {
         try #require(farSelection.location != NSNotFound)
         try await wait(upTo: 10, in: mounted) {
             preview.contentView.bounds.origin.y > firstOffset + 10000 &&
-                Self.hasAuthoredText("Section 12479", in: preview.documentView) &&
+                Self.hasPaintedText("Section 12479", in: preview) &&
                 system.selectedRange.location == farSelection.location
         }
         let farOffset = preview.contentView.bounds.origin.y
         mounted.fixture.controller.outlineController.pendingJumpLineRange = 1 ... 1
         try await wait(upTo: 10, in: mounted) {
             preview.contentView.bounds.origin.y < farOffset - 10000 &&
-                Self.hasAuthoredText("Section 00000", in: preview.documentView)
+                Self.hasPaintedText("Section 00000", in: preview)
         }
         return farOffset
     }
@@ -161,7 +161,7 @@ struct LargeMarkdownPreviewAppTests {
             "peak=\(PreviewPagingProbe.shared.peakActiveBlocks) scrolls=\(scrolls) labels=\(labels) " +
             "previewOffset=\(preview?.contentView.bounds.origin.y ?? -1) " +
             "previewNodes=\(previewNodes.count) previewLabels=\(previewLabels) nativeScrolls=\(nativeScrolls)")
-        try #require(condition(), "No authored Preview accessibility text appeared by the bounded deadline")
+        try #require(condition(), "No authored Preview text was painted by the bounded deadline")
     }
 
     private static func previewScrollIfPresent(
@@ -188,12 +188,7 @@ struct LargeMarkdownPreviewAppTests {
         return result.count == 1 ? result[0] : nil
     }
 
-    private static func hasAuthoredText(_ text: String, in content: NSView?) -> Bool {
-        guard let content else { return false }
-        return HeadingNativeHarness.nodes(in: content).contains { node in
-            guard let accessible = node as? any NSAccessibilityProtocol else { return false }
-            return accessible.accessibilityLabel()?.contains(text) == true ||
-                (accessible.accessibilityValue() as? String)?.contains(text) == true
-        }
+    private static func hasPaintedText(_ text: String, in scroll: NSScrollView) -> Bool {
+        HeadingNativeHarness.paintedTextFrame(text, in: scroll) != nil
     }
 }

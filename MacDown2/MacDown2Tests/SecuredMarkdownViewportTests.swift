@@ -183,7 +183,9 @@ struct SecuredMarkdownViewportTests {
                 return frame
             }
         }
-        return nil
+        // A rendered heading can precede its SwiftUI accessibility node on
+        // this hosted window. Pixels still establish its visible position.
+        return HeadingNativeHarness.paintedTextFrame(marker, in: scroll)
     }
 
     @ViewBuilder
