@@ -170,7 +170,7 @@ struct SecuredMarkdownViewportTests {
         guard let window = scroll.window else { return nil }
         let clipInWindow = scroll.contentView.convert(scroll.contentView.bounds, to: nil)
         let clipOnScreen = window.convertToScreen(clipInWindow)
-        for node in HeadingNativeHarness.nodes(in: host) {
+        for node in HeadingNativeHarness.nodes(in: host, maximum: 8192) {
             guard let accessible = node as? any NSAccessibilityProtocol,
                   accessible.accessibilityLabel()?.contains(marker) == true ||
                   (accessible.accessibilityValue() as? String)?.contains(marker) == true
@@ -284,13 +284,15 @@ struct SecuredMarkdownViewportTests {
 
 extension SecuredMarkdownViewportTests {
     private func markerCandidates(_ marker: String, in view: NSView) -> [String] {
-        HeadingNativeHarness.nodes(in: view).compactMap { node -> String? in
+        let nodes = HeadingNativeHarness.nodes(in: view, maximum: 8192)
+        let matches = nodes.compactMap { node -> String? in
             guard let accessible = node as? any NSAccessibilityProtocol,
                   accessible.accessibilityLabel()?.contains(marker) == true ||
                   (accessible.accessibilityValue() as? String)?.contains(marker) == true
             else { return nil }
             return "\(accessible.accessibilityRole()?.rawValue ?? "nil") \(accessible.accessibilityFrame())"
         }
+        return matches.isEmpty ? ["scanned=\(nodes.count)"] : matches
     }
 
     @Test func replacingTallVisibleBlockKeepsItsWithinBlockPositionAfterEditorEcho() async throws {

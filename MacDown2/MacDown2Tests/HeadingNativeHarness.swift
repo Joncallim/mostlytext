@@ -110,11 +110,11 @@ enum HeadingNativeHarness {
         throw PresentationUnavailable()
     }
 
-    static func nodes(in view: NSView) -> [NSObject] {
+    static func nodes(in view: NSView, maximum: Int = 2048) -> [NSObject] {
         var result: [NSObject] = []
         var seen: Set<ObjectIdentifier> = []
         func visit(_ object: NSObject, depth: Int) {
-            guard depth <= 25, seen.count < 2048, seen.insert(ObjectIdentifier(object)).inserted else { return }
+            guard depth <= 25, seen.count < maximum, seen.insert(ObjectIdentifier(object)).inserted else { return }
             result.append(object)
             let selector = NSSelectorFromString("accessibilityChildren")
             if object.responds(to: selector),
