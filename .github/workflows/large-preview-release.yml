@@ -9,7 +9,9 @@ on:
     paths:
       - '.github/workflows/large-preview-release.yml'
       - 'MacDown2/MacDown2Tests/LargeMarkdownPreviewAppTests.swift'
+      - 'MacDown2/MacDown2Tests/AtomicSplitReloadAppTests.swift'
       - 'MacDown2/MacDown2Tests/HeadingNativeHarness.swift'
+      - 'MacDown2/MacDown2Tests/TextFilterControllerFixture.swift'
       - 'MacDown2/MacDown2/ContentAreaView.swift'
       - 'MacDown2/MacDown2/DocumentEditorSplitView*.swift'
       - 'MacDown2/MacDown2/*Preview*.swift'
@@ -109,7 +111,7 @@ jobs:
           (root / 'build-identity.json').write_text(json.dumps(receipt, indent=2) + '\n')
           print(json.dumps(receipt, sort_keys=True))
           PY
-      - name: Run only the mounted full-size Release case
+      - name: Run the mounted full-size and atomic split-reload Release cases
         id: mounted
         run: |
           set -euo pipefail
@@ -126,7 +128,8 @@ jobs:
               -parallel-testing-enabled NO -test-timeouts-enabled YES \
               -default-test-execution-time-allowance 150 -maximum-test-execution-time-allowance 150 \
               -resultBundlePath "$ROOT/large-preview.xcresult" \
-              -only-testing:MacDown2Tests/LargeMarkdownPreviewAppTests test-without-building \
+              -only-testing:MacDown2Tests/LargeMarkdownPreviewAppTests \
+              -only-testing:MacDown2Tests/AtomicSplitReloadAppTests test-without-building \
             2>&1 | tee "$ROOT/test.log"
       - name: Verify the selected case actually executed
         if: always()
@@ -155,12 +158,16 @@ jobs:
           receipt = {'summary': summary, 'cases': cases,
                      'mounted_step_outcome': '${{ steps.mounted.outcome }}'}
           (root / 'test-summary.json').write_text(json.dumps(receipt, indent=2) + '\n')
-          expected = 'LargeMarkdownPreviewAppTests/fullSizeEditorOnlyDocumentActivatesActualPreviewContent()'
-          assert len(cases) == 1 and cases[0][0] == expected, cases
-          assert summary['totalTestCount'] == 1, summary
+          expected = {
+              'LargeMarkdownPreviewAppTests/fullSizeEditorOnlyDocumentActivatesActualPreviewContent()',
+              'AtomicSplitReloadAppTests/cleanAtomicReplacementRetainsBothSplitViewReadingPositions()',
+          }
+          assert len(cases) == len(expected) and {case[0] for case in cases} == expected, cases
+          assert summary['totalTestCount'] == len(expected), summary
           assert summary['skippedTests'] == summary['expectedFailures'] == 0, summary
           if receipt['mounted_step_outcome'] == 'success':
-              assert (summary['passedTests'], summary['failedTests'], cases[0][1]) == (1, 0, 'Passed'), receipt
+              assert summary['passedTests'] == len(expected) and summary['failedTests'] == 0, receipt
+              assert all(case[1] == 'Passed' for case in cases), receipt
           PY
       - name: Preserve first result, build identity and logs
         if: always()

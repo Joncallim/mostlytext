@@ -28,8 +28,8 @@ enum HeadingNativeHarness {
         return "[TOC]\n\n# First\n\n" + paragraphs + "\n\n## \(lastHeading)\n"
     }
 
-    static func mount(source: String, layout: PreviewLayoutMode) async throws -> Mounted {
-        let fixture = try TextFilterCoordinatorTests.makeController(text: source)
+    static func mount(source: String, layout: PreviewLayoutMode, fileURL: URL? = nil) async throws -> Mounted {
+        let fixture = try TextFilterCoordinatorTests.makeController(text: source, fileURL: fileURL)
         var transferred = false
         defer {
             if !transferred {

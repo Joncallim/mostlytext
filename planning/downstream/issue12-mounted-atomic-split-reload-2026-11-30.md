@@ -1,0 +1,54 @@
+# Mounted split-view atomic reload check — 30 November 2026
+
+## Question and current source
+
+The protected UID 502 stage at `261007dfa` retained a line-150 cursor but reset
+both editor and Preview to the top after a clean atomic file replacement. The
+later Preview frame and scroll-owner repairs in PRs #358 and #363 are merged,
+but neither was a protected pass-after for this exact file-backed sequence.
+Current `main` at the start of this check is `5c009e6a166402acd4288a0692ffd9db4529b3a0`.
+
+The narrow question is whether the **current mounted production controller**
+still loses either pane's reading position when a clean file-backed document
+receives an atomic replacement. This is a pre-implementation check, not a
+presumed new product architecture or a claim about the historical failure's
+cause. Any product change requires a current failing-before result and an
+owning-path explanation first.
+
+## Test boundary
+
+`AtomicSplitReloadAppTests` mounts a real app window, text system and split
+Preview with a file-backed 300-row Markdown document. It selects row 150,
+moves both native scroll views away from the top, replaces the disk file with
+same-length changed bytes at the same path, and feeds the resulting immutable
+disk snapshot to the production external-file controller. It waits for the
+current model, editor and parse session to publish the new text, then checks
+selection, both offsets and clean state. The watcher event transport is held
+to make this a controlled controller/layout comparison; existing FileCore and
+UI tests separately exercise actual atomic-event detection. This does not
+substitute for the protected installed-app pass or the whole #12 matrix.
+
+Original public fixture: 23,099 UTF-8 bytes and UTF-16 units, SHA-256
+`7cd9cb3fd8dbcba5988961c81d4b520d09113c50a6b711bfe08ed2e296c31cb5`.
+The same-length replacement has SHA-256
+`eda099bf74882459b225de2262acd315853ccbda5a7c953637e10e3306ef2a23`.
+
+## Verification and decision rule
+
+Use the existing optimized Release mounted-Preview workflow on a hosted macOS
+26 arm64 runner. Retain its first outcome and exact build/fixture identities.
+If current source passes, this is scoped pass-after evidence only; keep #12's
+full matrix and formal-candidate rows open and do not merge a tests-only PR.
+If it fails, diagnose the observed reset and repair it with a deterministic
+failing-before/passing-after case in the same substantive PR. Preserve all
+earlier outcomes and rerun the affected Release and required hosted gates.
+
+The first local non-launch build used a generic macOS destination and failed
+while compiling x86_64 tests against arm64-only package modules. The second
+explicit arm64 build still failed before test-source compilation because the
+Release package modules were built without `ENABLE_TESTABILITY=YES`. The third
+build reached app tests but lacked `RELEASE_PREVIEW_PROBE`, which the existing
+mounted Preview fixtures require. Those three configuration failures are
+retained under `/tmp/mostlytext-atomic-split-*.log`; none is a product or
+mounted-test outcome. The fourth compile, with arm64, testability and the
+workflow's Preview flag, passed `build-for-testing` without an app launch.
