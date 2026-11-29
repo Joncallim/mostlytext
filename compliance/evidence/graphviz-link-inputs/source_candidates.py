@@ -17,18 +17,14 @@ SOURCES = {
 EXT = {'.c', '.cc', '.cpp', '.cxx', '.S', '.s', '.l', '.y'}
 
 
-def main():
-    import argparse
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--inputs', type=Path, required=True)
-    args = parser.parse_args()
+def generate(inputs):
     source_paths = {}
     source_details = {}
     for family, (name, digest) in SOURCES.items():
-        raw = (args.inputs / name).read_bytes()
+        raw = (inputs / name).read_bytes()
         if hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError(f'{name}: changed source archive')
-        with tarfile.open(args.inputs / name, 'r:gz') as tar:
+        with tarfile.open(inputs / name, 'r:gz') as tar:
             source_details[family] = {}
             for member in tar:
                 if not member.isfile() or '/' not in member.name:
@@ -74,6 +70,15 @@ def main():
               'counts': dict(sorted(Counter('none' if not x['basename_candidates'] else
                                              'unique' if len(x['basename_candidates']) == 1 else 'multiple'
                                              for x in out).items())), 'members': out}
+    return result
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--inputs', type=Path, required=True)
+    args = parser.parse_args()
+    result = generate(args.inputs)
     (ROOT / 'source-candidates.json').write_text(json.dumps(result, indent=2) + '\n')
 
 

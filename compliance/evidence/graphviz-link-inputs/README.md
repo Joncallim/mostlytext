@@ -96,6 +96,24 @@ ambiguities at the **source-route** level. It still does not reproduce object
 bytes, determine compiled variants or final optimized retention, or complete
 per-file/header/JS-glue terms and source-offer approval.
 
+The [selected-source review index](selected-source-review.json), reproduced by
+`select_source_review.py`, joins those two build-rule mappings with the 382
+unique-basename source leads and the existing exact source/header signal index.
+It accounts for all 489 archive/member pairs: 201 Graphviz, four Expat and 284
+Emscripten-side. Every row carries its candidate source archive/path/digest,
+route basis, SPDX text found in the source header (if any), and captured
+copyright/licence signals. It also binds the direct Viz.js `viz.c`, `pre.js`
+and original Dockerfile to the publisher source archive and recorded build
+inputs. The link-map diagnostic Dockerfile differs from the original by its
+capture flag; the index identifies the original recipe.
+The index is a finite **review queue**, not a grant determination: 227 nominated
+sources have no licence/copyright signal in the scanned header, so root texts,
+inline headers, generated glue and independent per-file interpretation remain
+necessary. The 382 unique-basename routes still need build-rule/object
+corroboration. Source routes do not establish compiled object bytes or optimizer
+retention. The unpublished package assembler re-derives the basename leads
+from the pinned source archives and link union, then rechecks this index.
+
 The [compiler-image source comparison](image-source-comparison.json) advances
 that boundary for the Emscripten-side candidates. The replay first verifies
 the complete recorded image graph and all four raw layers, then reads the

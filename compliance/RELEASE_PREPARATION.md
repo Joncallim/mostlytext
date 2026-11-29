@@ -40,6 +40,13 @@ mapping and the three generated-parser source inputs. The 91 Emscripten-side
 ambiguous objects now also have pinned `system_libs.py` source routes, checked
 against the actual compiler image. Object-byte correspondence, per-file/inline
 obligations, independent rights review and source-only publication remain open.
+The 489-row source-route review index now combines all leads with exact
+source/header signals and the three direct Viz.js build inputs in the local
+review package. The 382 unique-basename leads still lack build-rule/object
+corroboration. This is not completed term clearance; 227 nominated rows have no
+header licence/copyright signal and require root or other source-level analysis.
+The index does not identify retained optimized object bytes, inline headers or
+generated JavaScript glue.
 The refreshed local package supersedes the dated
 Graphviz archive hash in the 14 November proposal for local review only;
 neither archive is an authorized public offer.

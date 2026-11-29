@@ -1,5 +1,6 @@
 import io
 import importlib.util
+import json
 from pathlib import Path
 import sys
 import tarfile
@@ -18,6 +19,10 @@ SYSROOT_MAPPING_PATH = Path(__file__).resolve().parents[1] / 'evidence/graphviz-
 SYSROOT_MAPPING_SPEC = importlib.util.spec_from_file_location('emscripten_build_rule_mapping_test', SYSROOT_MAPPING_PATH)
 sysroot_mapping = importlib.util.module_from_spec(SYSROOT_MAPPING_SPEC)
 SYSROOT_MAPPING_SPEC.loader.exec_module(sysroot_mapping)
+SELECTION_PATH = Path(__file__).resolve().parents[1] / 'evidence/graphviz-link-inputs/select_source_review.py'
+SELECTION_SPEC = importlib.util.spec_from_file_location('graphviz_selected_source_test', SELECTION_PATH)
+selection = importlib.util.module_from_spec(SELECTION_SPEC)
+SELECTION_SPEC.loader.exec_module(selection)
 
 
 class GraphvizOfferTests(unittest.TestCase):
@@ -127,6 +132,33 @@ class GraphvizOfferTests(unittest.TestCase):
             with self.subTest(member=member):
                 self.assertIsNotNone(sysroot_mapping.route('libc.a', member, {'path': selected}, ignored, direct))
                 self.assertIsNone(sysroot_mapping.route('libc.a', member, {'path': excluded}, ignored, direct))
+
+    def test_selected_source_review_covers_every_linker_pair_and_direct_build_input(self):
+        recorded = json.loads((selection.HERE / 'selected-source-review.json').read_text())
+        with patch.object(selection, 'direct_inputs', return_value=recorded['direct_build_inputs']):
+            self.assertEqual(selection.select(Path(self.temp.name) / 'unused'), recorded)
+        self.assertEqual(len(recorded['selected_archive_members']), 489)
+        self.assertEqual({row['path'] for row in recorded['direct_build_inputs']},
+                         {'packages/viz/backend/viz.c', 'packages/viz/backend/pre.js',
+                          'packages/viz/backend/Dockerfile'})
+
+    def test_selected_source_review_refuses_missing_route_or_changed_source_header(self):
+        recorded = json.loads((selection.HERE / 'selected-source-review.json').read_text())
+        original_read = selection.read
+        for changed_file, field, error in [
+            ('source-candidates.json', 'members', 'Linker candidate census changed'),
+            ('file-license-signals.json', 'files', 'Selected source header/digest not bound'),
+        ]:
+            def changed(name):
+                data = original_read(name)
+                if name == changed_file:
+                    data[field] = data[field][1:]
+                return data
+            with self.subTest(changed_file=changed_file), \
+                    patch.object(selection, 'read', side_effect=changed), \
+                    patch.object(selection, 'direct_inputs', return_value=recorded['direct_build_inputs']):
+                with self.assertRaisesRegex(ValueError, error):
+                    selection.select(Path(self.temp.name) / 'unused')
 
 
 if __name__ == '__main__':
