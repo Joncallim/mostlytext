@@ -13,7 +13,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "An external change could not be restored; its bytes were kept at %@"
+            "value": "Une modification externe n’a pas pu être restaurée ; ses octets ont été conservés à l’emplacement %@"
           }
         },
         "ja": {
@@ -42,7 +42,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid path"
+            "value": "Chemin non valide"
           }
         },
         "ja": {
@@ -60,12 +60,12 @@
       }
     },
     "The folder cannot be read.": {
-      "comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The folder cannot be read."
+            "value": "Le dossier ne peut pas être lu."
           }
         },
         "ja": {
@@ -83,12 +83,12 @@
       }
     },
     "The folder is no longer available.": {
-      "comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The folder is no longer available."
+            "value": "Le dossier n’est plus disponible."
           }
         },
         "ja": {
@@ -117,7 +117,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The replacement could not be confirmed. Check the file before retrying."
+            "value": "Le remplacement n’a pas pu être confirmé. Vérifiez le fichier avant de réessayer."
           }
         },
         "ja": {

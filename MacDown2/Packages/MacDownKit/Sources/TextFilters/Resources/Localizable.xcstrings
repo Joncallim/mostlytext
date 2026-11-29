@@ -90,7 +90,7 @@
       }
     },
     "The command exited with status %d.": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -101,7 +101,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The command exited with status %d."
+            "value": "La commande s’est terminée avec le code de sortie %d."
           }
         },
         "ja": {
@@ -119,7 +119,7 @@
       }
     },
     "The command exited with status %d: %@": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -130,7 +130,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The command exited with status %d: %@"
+            "value": "La commande s’est terminée avec le code de sortie %d : %@"
           }
         },
         "ja": {

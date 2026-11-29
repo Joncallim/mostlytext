@@ -18,9 +18,15 @@ struct DiagramFailurePresentationTests {
             (.timedOut, "rendering timed out"),
             (.rendererUnavailable, "renderer unavailable"),
         ]
+        let french = [
+            "no preview image was produced": "aucune image d’aperçu n’a été produite",
+            "rendering timed out": "délai de rendu dépassé",
+            "renderer unavailable": "moteur de rendu indisponible",
+        ]
         let resources = try bundle(language)
-        for (failure, expected) in cases {
-            #expect(resources.localizedString(forKey: expected, value: "missing-entry", table: nil) != "missing-entry")
+        for (failure, source) in cases {
+            #expect(resources.localizedString(forKey: source, value: "missing-entry", table: nil) != "missing-entry")
+            let expected = try #require(language == "fr" ? french[source] : source)
             #expect(failure.message(bundle: resources, locale: Locale(identifier: language)) == expected)
         }
     }
