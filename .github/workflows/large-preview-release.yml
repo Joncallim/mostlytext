@@ -58,8 +58,9 @@ jobs:
           path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'large-preview/fixture.json'
           path.write_text(json.dumps(receipt, indent=2) + '\n')
           contract = {
-              'success_condition': 'mounted authored accessibility text and overflowing native Preview',
+              'success_condition': 'authored text recognized in an AppKit-drawn clipped Preview bitmap, far/return/edit controls, and overflowing native Preview',
               'pixel_paint_proved': False,
+              'accessibility_proved': False,
               'in_test_wait_seconds': 10,
               'in_test_wait_limit': 'cooperative; synchronous main-thread layout can prevent it from returning',
               'owned_runner_limit_seconds': 600,
