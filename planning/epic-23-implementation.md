@@ -881,3 +881,42 @@ observations, not a hard peak cap. The first run's default `log show` filter
 omitted the new info-level call durations. The next revision shortens only
 the invalid fixture marker and includes info-level worker logs. This failed
 run remains a failure, not a completed Finder qualification.
+
+At corrected head `86912dd2`, [Finder attempt 1](https://github.com/Joncallim/mostlytext/actions/runs/46268166212/attempts/1)
+passed the short invalid-D2 source assertion and both valid D2 SVG cases,
+then failed the existing `MERMAID_RENDERED_NODE` assertion after 70.182
+seconds of UI execution. The saved Finder tree shows the literal `flowchart
+LR` source fallback. Four D2 render calls completed in 0.043–0.146 seconds;
+invalid D2 returned status 5 and preserved source. The provider and
+worker-parent sampled maxima were 35.02 and 30.44 MiB; sampled source-child
+maximum was 79.28 MiB. One Mermaid child logged a complete 14,059-byte SVG
+reply during Finder selection, but the later visible request showed authored
+source while the sampler observed another child for about 2.5 seconds without
+a logged SVG publication. This matches the [pre-D2 cold
+Mermaid deadline miss](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-7188283357)
+in mechanism class; the current receipt does not by itself prove identical
+inner WebKit timing or exclude added D2-sequence load. The first failure stays
+recorded. A same-head failed-job retry is a discriminator, not an erasure or
+general Mermaid acceptance.
+
+The [same-head Finder attempt 2](https://github.com/Joncallim/mostlytext/actions/runs/46268166212/attempts/2)
+passed its one complete installed-provider UI case in 88.421 seconds, with no
+skips or failures, normal owned runner exit, unchanged provider/worker
+entitlements and no containing-app launch. The retained screenshots show two
+static D2 labels, a visibly authored invalid-D2 fence and a static Mermaid
+diagram. Graphviz, math, source, linked-file, encoding and mixed fallback
+checks also ran. The visible D2 space-key-to-label wall observations were
+5.222 and 4.505 seconds, including Finder automation and accessibility
+polling. Four successful native C calls took 0.059–0.144 seconds; the two
+invalid calls returned status 5 in 0.011–0.015 seconds. The sampler observed
+35.27 MiB provider, 29.95 MiB worker-parent and 78.69 MiB source-child maxima,
+with 143.27 MiB maximum simultaneous sampled RSS for those three roles.
+These are sampled values, not hard peaks or a total including WebKit helpers.
+The owned receipt identifies the installed provider executable as SHA-256
+`27c088958f4807986123e840bba645d661173c8a0fa1f68bb3c8f600915696c6`;
+the uploaded RSS and worker-log bytes have SHA-256
+`63f4adac98a5a5c332ceb5cb85d36680bde36ac70b30ebef6ae83fe3a2f8384d`
+and `af16d9c0d12d67c3aca03b9c3dd31762c370882ada618f1699c07f93b02154a7`.
+The UI pass does not erase attempt 1's cold Mermaid miss, establish a general
+Mermaid latency guarantee or qualify a signed final candidate. The source
+supplement remains local and #14's rights/source-offer gate stays open.
