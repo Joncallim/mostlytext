@@ -117,6 +117,22 @@ the earlier current-source and first-repair failures. Extend only the fixture
 settlement wait to 15 seconds, retaining ten samples and the 5%/source-line
 assertions; this is not a performance-budget change.
 
+The [second trace run](https://github.com/Joncallim/mostlytext/actions/runs/46307724900)
+passes both selected Release cases after that setup correction. On the split
+case, the editor/Preview settled before replacement at 11,543/10,946, and
+after replacement at 11,034/10,946; the editor's top source line remained
+294. Model, editor and Preview held the new bytes; parse revision 3 was idle
+after 5.228 seconds. The first Preview viewport of the independent exact
+1 MiB case rendered after 2.022 seconds and its replacement after 2.577
+seconds. These are hosted mounted results, not protected installed-app proof.
+
+The retained anchor was already line 294 throughout the trace, so the
+uncommitted explicit-restoration callback hypothesis is rejected and removed.
+The first guard's earlier failing run sampled an intermediate layout state;
+the stronger post-layout settlement changes the verdict. A strict A/B run on
+the same fixture and settle rule without that guard is still required before
+crediting the guard as a product repair.
+
 ## Verification and decision rule
 
 Use the existing optimized Release mounted-Preview workflow on a hosted macOS
