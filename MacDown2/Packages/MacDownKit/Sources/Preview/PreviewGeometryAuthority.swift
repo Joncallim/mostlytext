@@ -4,29 +4,29 @@ import SwiftUI
 /// parsed frame is taking ownership. A decelerating gesture may overlap a
 /// reload, so phase alone cannot authorize an offset callback.
 struct PreviewGeometryAuthority {
-    private var acceptedSourceIdentity: String?
+    private var acceptedFrameKey: PreviewBlockFrameKey?
     private var phase: ScrollPhase = .idle
     private var awaitsDirectGesture = true
 
-    mutating func beginFrame(_ sourceIdentity: String) {
-        acceptedSourceIdentity = sourceIdentity
+    mutating func beginFrame(_ frameKey: PreviewBlockFrameKey) {
+        acceptedFrameKey = frameKey
         awaitsDirectGesture = true
     }
 
-    mutating func phaseDidChange(to newPhase: ScrollPhase, sourceIdentity: String) {
+    mutating func phaseDidChange(to newPhase: ScrollPhase, frameKey: PreviewBlockFrameKey) {
+        guard acceptedFrameKey == frameKey else { return }
         phase = newPhase
-        if acceptedSourceIdentity == sourceIdentity,
-           newPhase == .tracking || newPhase == .interacting {
+        if newPhase == .tracking || newPhase == .interacting {
             awaitsDirectGesture = false
         }
     }
 
-    func allowsGeometry(for sourceIdentity: String) -> Bool {
-        acceptedSourceIdentity == sourceIdentity && !awaitsDirectGesture &&
+    func allowsGeometry(for frameKey: PreviewBlockFrameKey) -> Bool {
+        acceptedFrameKey == frameKey && !awaitsDirectGesture &&
             (phase == .tracking || phase == .interacting || phase == .decelerating)
     }
 
-    func ownsFrame(_ sourceIdentity: String) -> Bool {
-        acceptedSourceIdentity == sourceIdentity
+    func ownsFrame(_ frameKey: PreviewBlockFrameKey) -> Bool {
+        acceptedFrameKey == frameKey
     }
 }

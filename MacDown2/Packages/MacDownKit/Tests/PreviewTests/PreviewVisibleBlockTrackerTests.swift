@@ -1,32 +1,54 @@
+import Foundation
 @testable import Preview
 import Testing
 
 @MainActor
 struct PreviewVisibleBlockTrackerTests {
+    @Test func oldContributionFrameCannotRestoreGeometryWhenSourceIsUnchanged() {
+        let block = PreviewBlock(kind: .paragraph, source: "unchanged", lineRange: 1 ... 2)
+        let tracker = PreviewVisibleBlockTracker()
+        let first = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        let replacement = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        tracker.beginFrame(first, blocks: [block])
+        tracker.record(.init(index: 0, minY: -70, height: 100), for: block.id, frameKey: first)
+        #expect(tracker.topVisibleBlock(frameKey: first, viewportHeight: 100)?.offset == 70)
+
+        // An image/math contribution can replace the displayed frame without
+        // changing the parsed Markdown source or this unaffected block's ID.
+        tracker.beginFrame(replacement, blocks: [block])
+        tracker.record(.init(index: 0, minY: -70, height: 100), for: block.id, frameKey: first)
+        #expect(tracker.topVisibleBlock(frameKey: replacement, viewportHeight: 100) == nil)
+        tracker.record(.init(index: 0, minY: -15, height: 100), for: block.id, frameKey: replacement)
+        #expect(tracker.topVisibleBlock(frameKey: replacement, viewportHeight: 100)?.offset == 15)
+    }
+
     @Test func actualFramesWinAndStalePageFramesAreDropped() {
         let first = PreviewBlock(kind: .paragraph, source: "first", lineRange: 1 ... 2)
         let second = PreviewBlock(kind: .paragraph, source: "second", lineRange: 3 ... 4)
         let tracker = PreviewVisibleBlockTracker()
-        tracker.beginFrame("revision-1", blocks: [first, second])
-        tracker.record(.init(index: 0, minY: -30, height: 100), for: first.id, sourceIdentity: "revision-1")
-        tracker.record(.init(index: 1, minY: 70, height: 100), for: second.id, sourceIdentity: "revision-1")
-        #expect(tracker.topVisibleBlock(sourceIdentity: "revision-1", viewportHeight: 100)?.index == 0)
-        #expect(tracker.topVisibleBlock(sourceIdentity: "revision-1", viewportHeight: 100)?.offset == 30)
-        tracker.pageDidDisappear(0 ..< 1, sourceIdentity: "revision-1")
-        #expect(tracker.topVisibleBlock(sourceIdentity: "revision-1", viewportHeight: 100)?.index == 1)
-        tracker.beginFrame("revision-2", blocks: [second])
-        tracker.record(.init(index: 0, minY: -1, height: 100), for: first.id, sourceIdentity: "revision-1")
-        #expect(tracker.topVisibleBlock(sourceIdentity: "revision-2", viewportHeight: 100)?.index == nil)
+        let firstFrame = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        let secondFrame = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        tracker.beginFrame(firstFrame, blocks: [first, second])
+        tracker.record(.init(index: 0, minY: -30, height: 100), for: first.id, frameKey: firstFrame)
+        tracker.record(.init(index: 1, minY: 70, height: 100), for: second.id, frameKey: firstFrame)
+        #expect(tracker.topVisibleBlock(frameKey: firstFrame, viewportHeight: 100)?.index == 0)
+        #expect(tracker.topVisibleBlock(frameKey: firstFrame, viewportHeight: 100)?.offset == 30)
+        tracker.pageDidDisappear(0 ..< 1, frameKey: firstFrame)
+        #expect(tracker.topVisibleBlock(frameKey: firstFrame, viewportHeight: 100)?.index == 1)
+        tracker.beginFrame(secondFrame, blocks: [second])
+        tracker.record(.init(index: 0, minY: -1, height: 100), for: first.id, frameKey: firstFrame)
+        #expect(tracker.topVisibleBlock(frameKey: secondFrame, viewportHeight: 100)?.index == nil)
     }
 
     @Test func offscreenRetainedFrameCannotDriveEditor() {
         let block = PreviewBlock(kind: .paragraph, source: "below", lineRange: 5 ... 6)
         let tracker = PreviewVisibleBlockTracker()
-        tracker.beginFrame("frame", blocks: [block])
-        tracker.record(.init(index: 0, minY: 550, height: 40), for: block.id, sourceIdentity: "frame")
-        #expect(tracker.topVisibleBlock(sourceIdentity: "frame", viewportHeight: 350)?.index == nil)
-        tracker.record(.init(index: 0, minY: 340, height: 40), for: block.id, sourceIdentity: "frame")
-        #expect(tracker.topVisibleBlock(sourceIdentity: "frame", viewportHeight: 350)?.index == 0)
+        let frame = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        tracker.beginFrame(frame, blocks: [block])
+        tracker.record(.init(index: 0, minY: 550, height: 40), for: block.id, frameKey: frame)
+        #expect(tracker.topVisibleBlock(frameKey: frame, viewportHeight: 350)?.index == nil)
+        tracker.record(.init(index: 0, minY: 340, height: 40), for: block.id, frameKey: frame)
+        #expect(tracker.topVisibleBlock(frameKey: frame, viewportHeight: 350)?.index == 0)
     }
 
     @Test func pagedControllerUsesRealBlockAndWithinBlockLines() {

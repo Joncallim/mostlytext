@@ -10,13 +10,13 @@ final class PreviewVisibleBlockTracker {
         let height: Double
     }
 
-    private var sourceIdentity: String?
+    private var frameKey: PreviewBlockFrameKey?
     private var viewportHeight: Double = 0
     private var validIDs: Set<UUID> = []
     private var frames: [UUID: Frame] = [:]
 
-    func beginFrame(_ identity: String, blocks: [PreviewBlock]) {
-        sourceIdentity = identity
+    func beginFrame(_ key: PreviewBlockFrameKey, blocks: [PreviewBlock]) {
+        frameKey = key
         validIDs = Set(blocks.map(\.id))
         frames.removeAll(keepingCapacity: true)
     }
@@ -28,8 +28,8 @@ final class PreviewVisibleBlockTracker {
         }
     }
 
-    func record(_ frame: Frame, for id: UUID, sourceIdentity identity: String) {
-        guard sourceIdentity == identity, validIDs.contains(id), frame.height > 0 else { return }
+    func record(_ frame: Frame, for id: UUID, frameKey key: PreviewBlockFrameKey) {
+        guard frameKey == key, validIDs.contains(id), frame.height > 0 else { return }
         guard isNearViewport(frame) else {
             frames.removeValue(forKey: id)
             return
@@ -37,12 +37,12 @@ final class PreviewVisibleBlockTracker {
         frames[id] = frame
     }
 
-    func hasFrame(for id: UUID, sourceIdentity identity: String) -> Bool {
-        sourceIdentity == identity && frames[id] != nil
+    func hasFrame(for id: UUID, frameKey key: PreviewBlockFrameKey) -> Bool {
+        frameKey == key && frames[id] != nil
     }
 
-    func pageDidDisappear(_ range: Range<Int>, sourceIdentity identity: String) {
-        guard sourceIdentity == identity else { return }
+    func pageDidDisappear(_ range: Range<Int>, frameKey key: PreviewBlockFrameKey) {
+        guard frameKey == key else { return }
         frames = frames.filter { !range.contains($0.value.index) }
     }
 
@@ -53,8 +53,8 @@ final class PreviewVisibleBlockTracker {
 
     /// A frame crossing the viewport top is exact. When top padding is visible,
     /// use the nearest rendered block below it, never a missing offscreen one.
-    func topVisibleBlock(sourceIdentity identity: String, viewportHeight: Double) -> (index: Int, offset: Double)? {
-        guard sourceIdentity == identity, viewportHeight > 0 else { return nil }
+    func topVisibleBlock(frameKey key: PreviewBlockFrameKey, viewportHeight: Double) -> (index: Int, offset: Double)? {
+        guard frameKey == key, viewportHeight > 0 else { return nil }
         let crossing = frames.values.filter { $0.minY <= 0 && $0.minY + $0.height > 0 }
             .max { $0.minY < $1.minY }
         if let crossing {
