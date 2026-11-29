@@ -14,6 +14,10 @@ MAPPING_PATH = Path(__file__).resolve().parents[1] / 'evidence/graphviz-link-inp
 MAPPING_SPEC = importlib.util.spec_from_file_location('graphviz_build_rule_mapping_test', MAPPING_PATH)
 mapping = importlib.util.module_from_spec(MAPPING_SPEC)
 MAPPING_SPEC.loader.exec_module(mapping)
+SYSROOT_MAPPING_PATH = Path(__file__).resolve().parents[1] / 'evidence/graphviz-link-inputs/map_emscripten_build_rules.py'
+SYSROOT_MAPPING_SPEC = importlib.util.spec_from_file_location('emscripten_build_rule_mapping_test', SYSROOT_MAPPING_PATH)
+sysroot_mapping = importlib.util.module_from_spec(SYSROOT_MAPPING_SPEC)
+SYSROOT_MAPPING_SPEC.loader.exec_module(sysroot_mapping)
 
 
 class GraphvizOfferTests(unittest.TestCase):
@@ -103,6 +107,26 @@ class GraphvizOfferTests(unittest.TestCase):
         with patch.object(mapping, 'HERE', here), patch.object(mapping, 'read_source', return_value={}):
             with self.assertRaisesRegex(ValueError, 'linker map differs'):
                 mapping.map_routes(here / 'unused.tar.gz')
+
+    def test_emscripten_build_rule_mapping_refuses_unpinned_archive(self):
+        archive = Path(self.temp.name) / 'emscripten.tar.gz'
+        archive.write_bytes(b'not the pinned Emscripten archive')
+        with self.assertRaisesRegex(ValueError, 'source archive changed'):
+            sysroot_mapping.map_routes(archive)
+
+    def test_emscripten_build_rule_mapping_excludes_same_named_nonselected_source(self):
+        ignored = [set(['time', 'signal', 'thread']), set(['pthread_sigmask.c'])]
+        direct = {'system/lib/libc/mktime.c', 'system/lib/libc/raise.c',
+                  'system/lib/libc/pthread_sigmask.c'}
+        for member, selected, excluded in [
+            ('mktime.o', 'system/lib/libc/mktime.c', 'system/lib/libc/musl/src/time/mktime.c'),
+            ('raise.o', 'system/lib/libc/raise.c', 'system/lib/libc/musl/src/signal/raise.c'),
+            ('pthread_sigmask.o', 'system/lib/libc/pthread_sigmask.c',
+             'system/lib/libc/musl/src/thread/pthread_sigmask.c'),
+        ]:
+            with self.subTest(member=member):
+                self.assertIsNotNone(sysroot_mapping.route('libc.a', member, {'path': selected}, ignored, direct))
+                self.assertIsNone(sysroot_mapping.route('libc.a', member, {'path': excluded}, ignored, direct))
 
 
 if __name__ == '__main__':

@@ -47,12 +47,14 @@ archive basename candidates for each. The original basename scan has 382 unique
 and 107 multiple matches. Pinned Graphviz Automake rules and six unique linker
 symbols now narrow all 16 Graphviz multiple matches to source routes in the
 [build-rule mapping](evidence/graphviz-link-inputs/build-rule-mapping.json).
-The other 91 multiple matches are Emscripten sysroot objects and still need
-object-to-source rule review. The mapping does not reproduce compiler object
-bytes, settle per-file grants, or prove final optimized retention. All 402 candidate Emscripten
+The other 91 multiple matches are Emscripten sysroot objects; their pinned
+`system_libs.py` rules now narrow each to one source route in the
+[Emscripten build-rule mapping](evidence/graphviz-link-inputs/emscripten-build-rule-mapping.json).
+Neither mapping reproduces compiler object bytes, settles per-file grants, or
+proves final optimized retention. All 402 candidate Emscripten
 source files for 284 sysroot archive members now match the verified compiler
 image byte for byte, with exact layer digests. This file correspondence does
-not settle object selection or all per-file terms. Conservative complete
+not by itself settle object selection or all per-file terms. Conservative complete
 LLVM libc, mimalloc, musl qsort and Sun math candidate notices now cover
 specific exceptional inputs without claiming their retention. The one direct
 `viz.o` maps to the pinned `viz.c` context input. Generated parsers,

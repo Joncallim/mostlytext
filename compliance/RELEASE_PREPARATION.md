@@ -37,8 +37,10 @@ A later Graphviz source-route packet binds the 16 multiply named Graphviz
 archive members to pinned Automake source lists and, for six repeated names,
 unique captured linker symbols. Its fresh local review package includes the
 mapping and the three generated-parser source inputs. The 91 Emscripten-side
-ambiguous objects, per-file/inline obligations, independent review and
-source-only publication remain open. This newer package supersedes the dated
+ambiguous objects now also have pinned `system_libs.py` source routes, checked
+against the actual compiler image. Object-byte correspondence, per-file/inline
+obligations, independent rights review and source-only publication remain open.
+The refreshed local package supersedes the dated
 Graphviz archive hash in the 14 November proposal for local review only;
 neither archive is an authorized public offer.
 
