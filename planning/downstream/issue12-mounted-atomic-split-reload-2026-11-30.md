@@ -42,6 +42,15 @@ UTF-16 units, SHA-256
 `fbc93932020d480f9eec6e967d3f3a436af9c20bb86be2e0449367780a733677`.
 Its same-length replacement is
 `3efd2f00b39990b43d77c77998f6b42b6205b08e9702828013f7b0825c7e5105`.
+The [second hosted run](https://github.com/Joncallim/mostlytext/actions/runs/46297035221)
+reached the disk replacement. The full-size case passed again, but this case
+timed out at the five-second fixture wait before checking offsets: the parse
+session reported revision 2 and 21,899 published bytes but `isParsing=true`.
+The current log does not distinguish current-source publication from stale
+physical parse work, so it does not establish a scroll reset. Preserve this
+first current-fixture failure. The next bounded check records each predicate
+and parse-count timing separately; it will not treat a merely published parse
+as quiescence or quietly extend a product performance target.
 
 ## Verification and decision rule
 

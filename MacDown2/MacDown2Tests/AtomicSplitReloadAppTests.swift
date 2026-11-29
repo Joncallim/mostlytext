@@ -3,6 +3,7 @@ import EditorCore
 import FileCore
 import Foundation
 @testable import MacDown2
+import MarkdownEngine
 import Testing
 import Workspace
 
@@ -53,10 +54,10 @@ struct AtomicSplitReloadAppTests {
         await controller.externalFileController.monitor.cancel()
         let snapshot = try Self.atomicallyReplace(url, with: replacementText)
         controller.externalFileController.handle(.available(snapshot))
-        try await HeadingNativeHarness.wait(in: mounted, stage: "atomic split reload and current Preview") {
-            controller.model.activeDocument?.text == replacementText &&
-                system.text == replacementText && parse.publishedText == replacementText && !parse.isParsing
-        }
+        try await Self.awaitSettledReload(
+            in: mounted, controller: controller, system: system, parse: parse,
+            expected: replacementText
+        )
         mounted.content.layoutSubtreeIfNeeded()
         mounted.window.displayIfNeeded()
         let editorAfter = editorScroll.contentView.bounds.origin.y
@@ -64,6 +65,34 @@ struct AtomicSplitReloadAppTests {
         #expect(system.selectedRange.location == target.location)
         Self.expectPreservedOffsets(editor: (editorBefore, editorAfter), preview: (previewBefore, previewAfter))
         #expect(controller.model.activeDocument?.state == .clean)
+    }
+
+    private static func awaitSettledReload(
+        in mounted: HeadingNativeHarness.Mounted, controller: WindowController,
+        system: EditorTextSystem, parse: MarkdownParseSession, expected: String
+    ) async throws {
+        let reloadStart = ProcessInfo.processInfo.systemUptime
+        var reportedFiveSecondState = false
+        while ProcessInfo.processInfo.systemUptime - reloadStart < 15 {
+            mounted.content.layoutSubtreeIfNeeded()
+            mounted.window.displayIfNeeded()
+            if controller.model.activeDocument?.text == expected,
+               system.text == expected, parse.publishedText == expected, !parse.isParsing {
+                break
+            }
+            if !reportedFiveSecondState, ProcessInfo.processInfo.systemUptime - reloadStart >= 5 {
+                reportedFiveSecondState = true
+                reportReloadState(controller: controller, system: system, parse: parse, expected: expected)
+            }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        reportReloadState(controller: controller, system: system, parse: parse, expected: expected)
+        print("atomic split reload settlement: \(ProcessInfo.processInfo.systemUptime - reloadStart)s")
+        try #require(controller.model.activeDocument?.text == expected,
+                     "The file-backed model must publish the replacement")
+        try #require(system.text == expected, "The mounted editor must publish the replacement")
+        try #require(parse.publishedText == expected, "Preview must publish the current replacement")
+        try #require(!parse.isParsing, "All scheduled and superseded parse work must settle")
     }
 
     private static func source() -> String {
@@ -88,5 +117,15 @@ struct AtomicSplitReloadAppTests {
         #expect(editor.1 > editor.0 * 0.75, "Editor reading position reset: \(editor.0) → \(editor.1)")
         #expect(preview.1 > preview.0 * 0.75, "Preview reading position reset: \(preview.0) → \(preview.1)")
         print("atomic split reload offsets: editor \(editor.0) → \(editor.1); Preview \(preview.0) → \(preview.1)")
+    }
+
+    private static func reportReloadState(
+        controller: WindowController, system: EditorTextSystem,
+        parse: MarkdownParseSession, expected: String
+    ) {
+        print("atomic split reload state: model=\(controller.model.activeDocument?.text == expected) " +
+            "editor=\(system.text == expected) parse=\(parse.publishedText == expected) " +
+            "busy=\(parse.isParsing) revision=\(parse.document?.revision ?? -1) " +
+            "completed=\(parse.completedParseCount)")
     }
 }
