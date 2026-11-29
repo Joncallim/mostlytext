@@ -2,7 +2,7 @@
   "sourceLanguage": "en",
   "strings": {
     "Bold": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -31,7 +31,7 @@
       }
     },
     "Capitalize": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -42,7 +42,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mettre une majuscule initiale"
+            "value": "Mettre une majuscule à chaque mot"
           }
         },
         "ja": {
@@ -60,7 +60,7 @@
       }
     },
     "Continue List": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -89,7 +89,7 @@
       }
     },
     "Convert Line Endings": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -118,7 +118,7 @@
       }
     },
     "Decrease Indent": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -147,7 +147,7 @@
       }
     },
     "Dedupe Lines": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -176,7 +176,7 @@
       }
     },
     "Delete": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -205,7 +205,7 @@
       }
     },
     "Delete Line": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -234,7 +234,7 @@
       }
     },
     "Duplicate Line": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -292,7 +292,7 @@
       }
     },
     "Heading": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -350,7 +350,7 @@
       }
     },
     "Increase Indent": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -379,7 +379,7 @@
       }
     },
     "Indent": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -408,7 +408,7 @@
       }
     },
     "Inline Code": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -437,7 +437,7 @@
       }
     },
     "Insert": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -466,7 +466,7 @@
       }
     },
     "Insert Snippet": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -495,7 +495,7 @@
       }
     },
     "Italic": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -524,7 +524,7 @@
       }
     },
     "Join Lines": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -633,7 +633,7 @@
       }
     },
     "Lowercase": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -662,7 +662,7 @@
       }
     },
     "Move Line Down": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -691,7 +691,7 @@
       }
     },
     "Move Line Up": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -720,7 +720,7 @@
       }
     },
     "Paragraph": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -749,7 +749,7 @@
       }
     },
     "Redo": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are unreviewed drafts; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -778,7 +778,7 @@
       }
     },
     "Replace": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -807,7 +807,7 @@
       }
     },
     "Replace All": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -836,7 +836,7 @@
       }
     },
     "Sort Lines": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -923,7 +923,7 @@
       }
     },
     "Toggle Comment": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -952,7 +952,7 @@
       }
     },
     "Trim Trailing Whitespace": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -981,7 +981,7 @@
       }
     },
     "Typing": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1010,7 +1010,7 @@
       }
     },
     "Undo": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are unreviewed drafts; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1039,7 +1039,7 @@
       }
     },
     "Unindent": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1068,7 +1068,7 @@
       }
     },
     "Uppercase": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {

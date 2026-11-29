@@ -18223,7 +18223,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Bold",
       "source_default_value": "Bold",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18258,7 +18258,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Capitalize",
       "source_default_value": "Capitalize",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18293,7 +18293,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Continue List",
       "source_default_value": "Continue List",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18329,7 +18329,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Convert Line Endings",
       "source_default_value": "Convert Line Endings",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18364,7 +18364,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Decrease Indent",
       "source_default_value": "Decrease Indent",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18399,7 +18399,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Dedupe Lines",
       "source_default_value": "Dedupe Lines",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18434,7 +18434,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Delete",
       "source_default_value": "Delete",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18469,7 +18469,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Delete Line",
       "source_default_value": "Delete Line",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18504,7 +18504,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Duplicate Line",
       "source_default_value": "Duplicate Line",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18574,7 +18574,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Heading",
       "source_default_value": "Heading",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18644,7 +18644,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Increase Indent",
       "source_default_value": "Increase Indent",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18679,7 +18679,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Indent",
       "source_default_value": "Indent",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18715,7 +18715,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Inline Code",
       "source_default_value": "Inline Code",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18750,7 +18750,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Insert",
       "source_default_value": "Insert",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18789,7 +18789,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Insert Snippet",
       "source_default_value": "Insert Snippet",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18824,7 +18824,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Italic",
       "source_default_value": "Italic",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18861,7 +18861,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Join Lines",
       "source_default_value": "Join Lines",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18999,7 +18999,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Lowercase",
       "source_default_value": "Lowercase",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19034,7 +19034,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Move Line Down",
       "source_default_value": "Move Line Down",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19069,7 +19069,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Move Line Up",
       "source_default_value": "Move Line Up",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19104,7 +19104,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Paragraph",
       "source_default_value": "Paragraph",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19139,7 +19139,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Redo",
       "source_default_value": "Redo",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are unreviewed drafts; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19174,7 +19174,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Replace",
       "source_default_value": "Replace",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19209,7 +19209,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Replace All",
       "source_default_value": "Replace All",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19244,7 +19244,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Sort Lines",
       "source_default_value": "Sort Lines",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19349,7 +19349,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Toggle Comment",
       "source_default_value": "Toggle Comment",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19384,7 +19384,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Trim Trailing Whitespace",
       "source_default_value": "Trim Trailing Whitespace",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19419,7 +19419,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Typing",
       "source_default_value": "Typing",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19454,7 +19454,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Undo",
       "source_default_value": "Undo",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are unreviewed drafts; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19489,7 +19489,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Unindent",
       "source_default_value": "Unindent",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19526,7 +19526,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Uppercase",
       "source_default_value": "Uppercase",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19561,7 +19561,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "%@ is not an image file",
       "source_default_value": "%@ is not an image file",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19597,7 +19597,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "%lld math or diagram fragment(s) sit inside a link, reference definition or HTML construct and cannot be placed there; they are exported as their source text",
       "source_default_value": "%lld math or diagram fragment(s) sit inside a link, reference definition or HTML construct and cannot be placed there; they are exported as their source text",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19667,7 +19667,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Authored raw HTML is rendered best-effort by the print system; it cannot load scripts or remote resources.",
       "source_default_value": "Authored raw HTML is rendered best-effort by the print system; it cannot load scripts or remote resources.",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -19731,7 +19731,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Check the table-of-contents source and nearby HTML, or remove the table-of-contents marker before exporting.",
       "source_default_value": "Check the table-of-contents source and nearby HTML, or remove the table-of-contents marker before exporting.",
-      "translator_comment": "Generated heading navigation failure. Non-English values are English review drafts, not accepted translations.",
+      "translator_comment": "Generated heading navigation failure. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -20027,7 +20027,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Export was stopped because the requested table of contents could not be linked to verified headings.",
       "source_default_value": "Export was stopped because the requested table of contents could not be linked to verified headings.",
-      "translator_comment": "Generated heading navigation failure. Non-English values are English review drafts, not accepted translations.",
+      "translator_comment": "Generated heading navigation failure. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -20332,7 +20332,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Removed the target of \"%@\": that URL scheme is not allowed in an exported document.",
       "source_default_value": "Removed the target of \"%@\": that URL scheme is not allowed in an exported document.",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -20554,7 +20554,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "The front-matter \"title\" is not a single value, so it was not used as the document title.",
       "source_default_value": "The front-matter \"title\" is not a single value, so it was not used as the document title.",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -20585,7 +20585,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "The generated diagram could not be safely included in this export.",
       "source_default_value": "The generated diagram could not be safely included in this export.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are unreviewed drafts; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -20754,7 +20754,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Try exporting the diagram as its authored source.",
       "source_default_value": "Try exporting the diagram as its authored source.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are unreviewed drafts; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -20789,7 +20789,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Unresolved resource \"%@\": %@.",
       "source_default_value": "Unresolved resource \"%@\": %@.",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -20865,7 +20865,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "a diagram inside a list item or block quote is exported as its source text",
       "source_default_value": "a diagram inside a list item or block quote is exported as its source text",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -20898,7 +20898,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "cmark could not create a parser",
       "source_default_value": "cmark could not create a parser",
-      "translator_comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are English review drafts, not accepted translations.",
+      "translator_comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -20933,7 +20933,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "cmark could not render HTML",
       "source_default_value": "cmark could not render HTML",
-      "translator_comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are English review drafts, not accepted translations.",
+      "translator_comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -20968,7 +20968,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "cmark produced no document",
       "source_default_value": "cmark produced no document",
-      "translator_comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are English review drafts, not accepted translations.",
+      "translator_comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21036,7 +21036,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "derived SVG identifiers could not be safely isolated; authored source preserved",
       "source_default_value": "derived SVG identifiers could not be safely isolated; authored source preserved",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21069,7 +21069,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "derived contribution exceeds the %@ total derived HTML limit; authored source preserved",
       "source_default_value": "derived contribution exceeds the %@ total derived HTML limit; authored source preserved",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21105,7 +21105,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "derived contribution exceeds the %lld-fragment export limit; authored source preserved",
       "source_default_value": "derived contribution exceeds the %lld-fragment export limit; authored source preserved",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21141,7 +21141,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "derived contribution failed in its renderer; authored source preserved",
       "source_default_value": "derived contribution failed in its renderer; authored source preserved",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21174,7 +21174,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "derived contribution is stale (source generation %llu != %llu); authored source preserved",
       "source_default_value": "derived contribution is stale (source generation %llu != %llu); authored source preserved",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21214,7 +21214,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "derived contribution produced no HTML; authored source preserved",
       "source_default_value": "derived contribution produced no HTML; authored source preserved",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21247,7 +21247,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "derived contribution range %@ is outside the document body; authored source preserved",
       "source_default_value": "derived contribution range %@ is outside the document body; authored source preserved",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21283,7 +21283,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "derived contribution range exceeds the body; authored source preserved",
       "source_default_value": "derived contribution range exceeds the body; authored source preserved",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21316,7 +21316,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "derived contribution range is empty; authored source preserved",
       "source_default_value": "derived contribution range is empty; authored source preserved",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21349,7 +21349,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "derived contribution range overlaps another contribution; authored source preserved",
       "source_default_value": "derived contribution range overlaps another contribution; authored source preserved",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21413,7 +21413,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "generated diagram could not be safely isolated; authored source preserved",
       "source_default_value": "generated diagram could not be safely isolated; authored source preserved",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21607,7 +21607,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "reference is not a usable file path",
       "source_default_value": "reference is not a usable file path",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21641,7 +21641,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "remote resource is not fetched during offline export",
       "source_default_value": "remote resource is not fetched during offline export",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21705,7 +21705,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "resource is larger than the %@ per-file export limit",
       "source_default_value": "resource is larger than the %@ per-file export limit",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21741,7 +21741,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "resource is outside the document's folder",
       "source_default_value": "resource is outside the document's folder",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21806,7 +21806,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "the composed document is %@, over the %@ export limit",
       "source_default_value": "the composed document is %@, over the %@ export limit",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21846,7 +21846,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "the document contains too much text that expands during export (limit: %@)",
       "source_default_value": "the document contains too much text that expands during export (limit: %@)",
-      "translator_comment": "Export safety refusal routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export safety refusal routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21882,7 +21882,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "the document is %@, over the %@ export limit",
       "source_default_value": "the document is %@, over the %@ export limit",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21922,7 +21922,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "the export already carries its %lld-resource limit",
       "source_default_value": "the export already carries its %lld-resource limit",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -21958,7 +21958,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "the export exceeds its %@ total resource limit",
       "source_default_value": "the export exceeds its %@ total resource limit",
-      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",
         "ja",
@@ -22158,7 +22158,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "…and %lld more.",
       "source_default_value": "…and %lld more.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are unreviewed drafts; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",

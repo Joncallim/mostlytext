@@ -24,7 +24,9 @@ Export text must preserve every `%@`, `%d`, `%lld` and `%llu` argument and must
 not weaken any refusal or recovery choice. CLI syntax, `--`/`-` literals and
 limits remain exact. Finder source keys and registered types remain unchanged.
 All catalog translations are `needs_review` drafts; `InfoPlist.strings` has no
-review-state field, so its header explicitly retains the draft status.
+review-state field, so its header explicitly retains the draft status. Translator
+comments on the changed package catalogs describe unreviewed values without
+incorrectly claiming that every non-English value is English copy.
 
 ## Verification and remaining gates
 

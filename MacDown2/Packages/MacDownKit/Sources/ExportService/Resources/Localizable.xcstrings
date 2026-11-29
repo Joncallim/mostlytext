@@ -2,7 +2,7 @@
   "sourceLanguage": "en",
   "strings": {
     "%@ is not an image file": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -25,7 +25,7 @@
       }
     },
     "%lld math or diagram fragment(s) sit inside a link, reference definition or HTML construct and cannot be placed there; they are exported as their source text": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -64,7 +64,7 @@
       }
     },
     "Authored raw HTML is rendered best-effort by the print system; it cannot load scripts or remote resources.": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -109,7 +109,7 @@
       }
     },
     "Check the table-of-contents source and nearby HTML, or remove the table-of-contents marker before exporting.": {
-      "comment": "Generated heading navigation failure. Non-English values are English review drafts, not accepted translations.",
+      "comment": "Generated heading navigation failure. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -295,7 +295,7 @@
       }
     },
     "Export was stopped because the requested table of contents could not be linked to verified headings.": {
-      "comment": "Generated heading navigation failure. Non-English values are English review drafts, not accepted translations.",
+      "comment": "Generated heading navigation failure. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -487,7 +487,7 @@
       }
     },
     "Removed the target of \"%@\": that URL scheme is not allowed in an exported document.": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -616,7 +616,7 @@
       }
     },
     "The front-matter \"title\" is not a single value, so it was not used as the document title.": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -639,7 +639,7 @@
       }
     },
     "The generated diagram could not be safely included in this export.": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are unreviewed drafts; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -750,7 +750,7 @@
       }
     },
     "Try exporting the diagram as its authored source.": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are unreviewed drafts; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -779,7 +779,7 @@
       }
     },
     "Unresolved resource \"%@\": %@.": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -824,7 +824,7 @@
       }
     },
     "a diagram inside a list item or block quote is exported as its source text": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -847,7 +847,7 @@
       }
     },
     "cmark could not create a parser": {
-      "comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are English review drafts, not accepted translations.",
+      "comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -876,7 +876,7 @@
       }
     },
     "cmark could not render HTML": {
-      "comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are English review drafts, not accepted translations.",
+      "comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -905,7 +905,7 @@
       }
     },
     "cmark produced no document": {
-      "comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are English review drafts, not accepted translations.",
+      "comment": "Editor-owned cmark bridge failure detail in the export alert. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -957,7 +957,7 @@
       }
     },
     "derived SVG identifiers could not be safely isolated; authored source preserved": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -980,7 +980,7 @@
       }
     },
     "derived contribution exceeds the %@ total derived HTML limit; authored source preserved": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1003,7 +1003,7 @@
       }
     },
     "derived contribution exceeds the %lld-fragment export limit; authored source preserved": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1026,7 +1026,7 @@
       }
     },
     "derived contribution failed in its renderer; authored source preserved": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1049,7 +1049,7 @@
       }
     },
     "derived contribution is stale (source generation %llu != %llu); authored source preserved": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1072,7 +1072,7 @@
       }
     },
     "derived contribution produced no HTML; authored source preserved": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1095,7 +1095,7 @@
       }
     },
     "derived contribution range %@ is outside the document body; authored source preserved": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1118,7 +1118,7 @@
       }
     },
     "derived contribution range exceeds the body; authored source preserved": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1141,7 +1141,7 @@
       }
     },
     "derived contribution range is empty; authored source preserved": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1164,7 +1164,7 @@
       }
     },
     "derived contribution range overlaps another contribution; authored source preserved": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1204,7 +1204,7 @@
       }
     },
     "generated diagram could not be safely isolated; authored source preserved": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1336,7 +1336,7 @@
       }
     },
     "reference is not a usable file path": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1359,7 +1359,7 @@
       }
     },
     "remote resource is not fetched during offline export": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1399,7 +1399,7 @@
       }
     },
     "resource is larger than the %@ per-file export limit": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1422,7 +1422,7 @@
       }
     },
     "resource is outside the document's folder": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1461,7 +1461,7 @@
       }
     },
     "the composed document is %@, over the %@ export limit": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1484,7 +1484,7 @@
       }
     },
     "the document contains too much text that expands during export (limit: %@)": {
-      "comment": "Export safety refusal routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export safety refusal routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1507,7 +1507,7 @@
       }
     },
     "the document is %@, over the %@ export limit": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1530,7 +1530,7 @@
       }
     },
     "the export already carries its %lld-resource limit": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1553,7 +1553,7 @@
       }
     },
     "the export exceeds its %@ total resource limit": {
-      "comment": "Export warning/detail routed through the package bundle. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Export warning/detail routed through the package bundle. Non-English values are unreviewed drafts; language review is required.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1676,7 +1676,7 @@
       }
     },
     "…and %lld more.": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are unreviewed drafts; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
