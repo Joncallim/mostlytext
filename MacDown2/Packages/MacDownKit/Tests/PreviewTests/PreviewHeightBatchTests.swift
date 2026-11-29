@@ -48,4 +48,86 @@ struct PreviewHeightBatchTests {
 
         #expect(controller.blockHeights == [0: 20, 1: 10])
     }
+
+    @Test func retiredBlockCannotPublishHeightAfterReplacement() {
+        let oldID = UUID()
+        let newID = UUID()
+        let replacement = PreviewBlock(id: newID, kind: .paragraph, source: "new", lineRange: 1 ... 1)
+        let controller = ScrollSyncController()
+        let batch = PreviewHeightBatch()
+
+        batch.record(10, for: oldID, at: 0, controller: controller)
+        batch.reconcile(with: [replacement], controller: controller)
+        batch.record(20, for: newID, at: 0, controller: controller)
+        batch.record(99, for: oldID, at: 0, controller: controller)
+        batch.record(88, for: oldID, at: 1, controller: controller)
+        batch.flush(to: controller)
+
+        #expect(controller.blockHeights == [0: 20])
+        batch.reconcile(with: [replacement], controller: controller)
+        #expect(controller.blockHeights == [0: 20])
+    }
+
+    @Test func newHeightPublishesBeforeMeasuredBlockReanchor() {
+        let heading = PreviewBlock(kind: .heading(level: 1), source: "# Top", lineRange: 1 ... 1)
+        let old = PreviewBlock(kind: .paragraph, source: "old", lineRange: 3 ... 3)
+        let replacement = PreviewBlock(kind: .paragraph, source: "new", lineRange: 3 ... 3)
+        let controller = ScrollSyncController(map: ScrollSyncMap(blocks: [heading, old]))
+        let batch = PreviewHeightBatch()
+        let schedule = PreviewReanchorSchedule()
+        batch.reconcile(with: [heading, old], controller: controller)
+        batch.record(10, for: heading.id, at: 0, controller: controller)
+        batch.record(100, for: old.id, at: 1, controller: controller)
+        batch.flush(to: controller)
+        controller.editorDidScroll(toLine: 3)
+
+        batch.reconcile(with: [heading, replacement], controller: controller)
+        controller.update(map: ScrollSyncMap(blocks: [heading, replacement]))
+        let needsMeasurement = !schedule.begin(blockID: replacement.id)
+        batch.record(1000, for: replacement.id, at: 1, controller: controller)
+        let measured = schedule.measured(id: replacement.id, height: 1000)
+        if measured {
+            batch.flush(to: controller)
+            controller.reanchorPreviewAfterContentChange()
+        }
+
+        #expect(needsMeasurement && measured)
+        #expect(controller.blockHeights[1] == 1000)
+        #expect(controller.targetPreviewBlock?.blockIndex == 1)
+        #expect(controller.targetPreviewFraction == 10.0 / 1010.0)
+    }
+
+    @Test func newChildMeasurementBeforeParentReconcileIsRetained() {
+        let old = PreviewBlock(kind: .paragraph, source: "old", lineRange: 1 ... 1)
+        let replacement = PreviewBlock(kind: .paragraph, source: "new", lineRange: 1 ... 1)
+        let controller = ScrollSyncController(map: ScrollSyncMap(blocks: [old]))
+        let batch = PreviewHeightBatch()
+        batch.reconcile(with: [old], controller: controller)
+        batch.record(10, for: old.id, at: 0, controller: controller)
+        batch.flush(to: controller)
+
+        batch.record(20, for: replacement.id, at: 0, controller: controller)
+        #expect(controller.blockHeights == [0: 10], "The new child cannot steal the old frame")
+        batch.reconcile(with: [replacement], controller: controller)
+        #expect(controller.blockHeights == [0: 20], "The matching early measurement must survive reconciliation")
+    }
+
+    @Test func farTallBlockNeedsPublishedHeightBeforeSecondPagedScroll() {
+        let heading = PreviewBlock(kind: .heading(level: 1), source: "# Far", lineRange: 1 ... 1)
+        let tall = PreviewBlock(kind: .paragraph, source: "tall", lineRange: 3 ... 80)
+        let controller = ScrollSyncController(map: ScrollSyncMap(blocks: [heading, tall]))
+        let batch = PreviewHeightBatch()
+        batch.reconcile(with: [heading, tall], controller: controller)
+        let target = PreviewBlockTarget(blockIndex: 1, localProgress: 0, offsetWithinBlock: 500)
+        batch.record(1000, for: tall.id, at: 1, controller: controller)
+        #expect(controller.previewScrollTarget(
+            forFraction: 0, viewportHeight: 350, preciseBlock: target
+        )?.anchorY == 0)
+
+        // `renderedBlock` must flush before publishing `pagedReadyTarget`.
+        batch.flush(to: controller)
+        let ready = controller.previewScrollTarget(forFraction: 0, viewportHeight: 350, preciseBlock: target)
+        #expect(ready?.blockIndex == 1)
+        #expect(abs((ready?.anchorY ?? 0) - (500.0 / 650.0)) < 0.0001)
+    }
 }

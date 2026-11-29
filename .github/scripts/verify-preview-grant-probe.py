@@ -94,9 +94,9 @@ if args.verify:
                     or proof['compiled_inputs_unchanged_after'] is not True
                     or proof['actual_owned_app_matches_captured_executable'] is not True):
                 raise SystemExit('Compiled phase was omitted, changed or retargeted')
-            count = ((65 if args.configuration == 'Release' else 64) if phase == 'initial' else
-                     1 if phase == 'selection' or args.pair == 'viewport' else 4)
-            failed = 1 if phase.endswith('-mutant') else 0
+            count = ((67 if args.configuration == 'Release' else 66) if phase == 'initial' else
+                     1 if phase == 'selection' else 3 if args.pair == 'viewport' else 4)
+            failed = (3 if args.pair == 'viewport' else 1) if phase.endswith('-mutant') else 0
             wanted = {'totalTestCount': count, 'passedTests': count - failed, 'failedTests': failed,
                       'skippedTests': 0, 'expectedFailures': 0}
             if any(type(proof['actual_summary'].get(k)) is not int or proof['actual_summary'][k] != v for k, v in wanted.items()):
@@ -129,7 +129,7 @@ if args.verify:
         for suite in suites:
             if not re.search(r'Suite "' + re.escape(suite) + r'" passed' , log):
                 raise SystemExit(suite + " did not execute successfully")
-        count = 65 if args.configuration == "Release" else 64
+        count = 67 if args.configuration == "Release" else 66
         if not re.search(r"Test run with " + str(count) + r" tests in " + str(len(suites)) + r" suites passed", log):
             raise SystemExit("Every selected consumer test must finish; partial restarts are not accepted")
         ownership = re.findall(

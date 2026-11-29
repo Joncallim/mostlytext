@@ -28,7 +28,7 @@ struct DocumentEditorSplitView: View {
     let parseStore: MarkdownParseStore
     let jsonAnalysisStore: JSONAnalysisStore
     let themeController: ThemeController
-    let scrollController: ScrollSyncController
+    @State var scrollController = ScrollSyncController()
     let outlineController: OutlineController
 
     @Environment(\.windowCoordinator) var coordinator

@@ -1,3 +1,4 @@
+import Foundation
 import Preview
 
 /// Caches the last unchanged preview snapshot. The parsed revision is
@@ -6,6 +7,7 @@ import Preview
 /// Keeping this as a small value type makes invalidation explicit and keeps
 /// display composition on the main actor that owns the SwiftUI state.
 struct PreviewDisplayCache {
+    private(set) var frameID: UUID?
     private(set) var revision: Int?
     private(set) var frame: PreviewResourceParsedFrame?
     private(set) var input: [PreviewBlock]?
@@ -26,6 +28,7 @@ struct PreviewDisplayCache {
         self.frame = frame
         input = blocks
         output = preprocess(blocks)
+        frameID = UUID()
     }
 
     mutating func reset() {
@@ -33,5 +36,6 @@ struct PreviewDisplayCache {
         frame = nil
         input = nil
         output = nil
+        frameID = nil
     }
 }

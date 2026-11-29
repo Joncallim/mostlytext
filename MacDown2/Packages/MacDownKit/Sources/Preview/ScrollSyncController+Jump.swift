@@ -7,11 +7,38 @@ import Foundation
 public struct PreviewBlockTarget: Equatable {
     public let blockIndex: Int
     public let localProgress: Double
+    /// A Preview-driven reading position, in points after this block's top.
+    /// Unlike `localProgress`, it must account for viewport height at scroll time.
+    public let offsetWithinBlock: Double?
+
+    public init(blockIndex: Int, localProgress: Double, offsetWithinBlock: Double? = nil) {
+        self.blockIndex = blockIndex
+        self.localProgress = localProgress
+        self.offsetWithinBlock = offsetWithinBlock
+    }
 }
 
 // MARK: - Outline "reveal heading" jump
 
 public extension ScrollSyncController {
+    internal func rememberPreviewProgress(offset: Double, blockIndex: Int) {
+        let blockHeight = height(for: blockIndex)
+        lastPreviewLocalOffset = blockHeight > 0
+            ? min(max(offset - offsetUpTo(blockIndex: blockIndex), 0), blockHeight)
+            : nil
+    }
+
+    /// Returns the preview scroll fraction (0...1) for the given editor line.
+    func previewFraction(forLine line: Int) -> Double? {
+        guard let target = blockTarget(forLine: line) else { return nil }
+        let total = totalHeight
+        guard total > 0 else { return nil }
+
+        let offset = offsetUpTo(blockIndex: target.blockIndex)
+        let blockHeight = height(for: target.blockIndex)
+        return (offset + blockHeight * target.localProgress) / total
+    }
+
     /// The block containing `line` and the caller's progress (0...1) through
     /// it, computed straight from line positions with no reference to
     /// `totalHeight`. See ``ScrollSyncController/targetPreviewBlock`` for why
@@ -54,6 +81,8 @@ public extension ScrollSyncController {
     func jump(toLine line: Int) {
         jumpSettleDeadline = now() + Self.jumpSettleWindow
         guard let blockIndex = blockIndex(forLine: line) else { return }
+        lastVisibleSourceLine = line
+        lastPreviewLocalOffset = nil
 
         lastPreviewDrivenBlockIndex = nil
         lastEditorDrivenBlockIndex = blockIndex
@@ -61,6 +90,33 @@ public extension ScrollSyncController {
         animatesNextPreviewScroll = true
         targetPreviewFraction = previewFraction(forLine: line)
         targetPreviewBlock = blockTarget(forLine: line)
+    }
+
+    /// Restore Preview after its rendered blocks change. A new block ID can
+    /// change SwiftUI's scroll geometry even when the source line count is
+    /// unchanged; the editor's retained source line is the stable anchor.
+    func reanchorPreviewAfterContentChange() {
+        guard let line = lastVisibleSourceLine,
+              let blockIndex = blockIndex(forLine: line)
+        else { return }
+        lastPreviewDrivenBlockIndex = nil
+        lastEditorDrivenBlockIndex = blockIndex
+        recordRequest(blockIndex, into: &recentEditorRequestedBlocks)
+        animatesNextPreviewScroll = false
+        if let offset = lastPreviewLocalOffset {
+            targetPreviewBlock = PreviewBlockTarget(
+                blockIndex: blockIndex, localProgress: 0, offsetWithinBlock: offset
+            )
+        } else {
+            targetPreviewBlock = blockTarget(forLine: line)
+        }
+        // A newly mounted Preview may not have measured any blocks yet. The
+        // exact block target remains usable without a total-height fraction.
+        let total = totalHeight
+        targetPreviewFraction = total > 0
+            ? (offsetUpTo(blockIndex: blockIndex) +
+                (lastPreviewLocalOffset ?? height(for: blockIndex) * (targetPreviewBlock?.localProgress ?? 0))) / total
+            : 0
     }
 
     /// The preview block containing `fraction` of the total document height,
@@ -122,7 +178,11 @@ public extension ScrollSyncController {
             guard let derived = blockIndexAndLocalProgress(forFraction: fraction) else { return nil }
             resolved = derived
         }
-        let overflowsViewport = height(for: resolved.blockIndex) > viewportHeight
-        return (resolved.blockIndex, overflowsViewport ? resolved.localProgress : 0)
+        let scrollableHeight = height(for: resolved.blockIndex) - viewportHeight
+        guard scrollableHeight > 0 else { return (resolved.blockIndex, 0) }
+        if let offsetWithinBlock = preciseBlock?.offsetWithinBlock {
+            return (resolved.blockIndex, min(max(offsetWithinBlock / scrollableHeight, 0), 1))
+        }
+        return (resolved.blockIndex, resolved.localProgress)
     }
 }

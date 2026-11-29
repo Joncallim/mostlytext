@@ -1,9 +1,11 @@
 import AppKit
 import ApplicationServices
+import CryptoKit
 import EditorCore
 import Foundation
 @testable import MacDown2
 import Testing
+import Vision
 import Workspace
 
 /// Actual application window, SwiftUI Preview and native link actions. This
@@ -134,5 +136,89 @@ enum HeadingNativeHarness {
             visit(root, depth: 0)
         }
         return result
+    }
+
+    static func captureVisiblePreview(_ scroll: NSScrollView, name: String) {
+        let environment = ProcessInfo.processInfo.environment
+        guard let directory = environment["MOSTLYTEXT_PREVIEW_CAPTURE_DIR"] ??
+            environment["TEST_RUNNER_MOSTLYTEXT_PREVIEW_CAPTURE_DIR"]
+        else {
+            print("Preview visible capture unavailable: test-runner directory was not forwarded")
+            return
+        }
+        let clip = scroll.contentView
+        let width = Int(ceil(clip.bounds.width))
+        let height = Int(ceil(clip.bounds.height))
+        guard width > 0, height > 0,
+              let bitmap = clip.bitmapImageRepForCachingDisplay(in: clip.bounds) ??
+              NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
+                               bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                               colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        else {
+            print("Preview visible capture unavailable: bitmap allocation failed")
+            return
+        }
+        clip.cacheDisplay(in: clip.bounds, to: bitmap)
+        guard let data = bitmap.representation(using: .png, properties: [:]) else {
+            print("Preview visible capture unavailable: PNG encoding failed")
+            return
+        }
+        let path = URL(fileURLWithPath: directory, isDirectory: true).appendingPathComponent("\(name).png")
+        do {
+            try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+            try data.write(to: path)
+            let sha256 = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+            print("Preview visible capture: \(path.path) bytes=\(data.count) sha256=\(sha256)")
+        } catch {
+            print("Preview visible capture failed: \(error)")
+        }
+    }
+
+    /// Ask AppKit to draw the clipped viewport when SwiftUI has not published
+    /// the lazy child's accessibility node. This is rendered-view evidence,
+    /// not a timestamp for pixels presented by the display compositor.
+    static func renderedViewportTextFrame(_ text: String, in scroll: NSScrollView,
+                                          diagnostic: Bool = false) -> CGRect? {
+        guard let window = scroll.window else {
+            if diagnostic {
+                print("Preview text recognition unavailable: detached window")
+            }
+            return nil
+        }
+        let clip = scroll.contentView
+        guard let bitmap = clip.bitmapImageRepForCachingDisplay(in: clip.bounds) else {
+            if diagnostic {
+                print("Preview text recognition unavailable: bitmap allocation")
+            }
+            return nil
+        }
+        clip.cacheDisplay(in: clip.bounds, to: bitmap)
+        guard let data = bitmap.representation(using: .png, properties: [:]) else {
+            if diagnostic {
+                print("Preview text recognition unavailable: PNG encoding")
+            }
+            return nil
+        }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        do {
+            try VNImageRequestHandler(data: data).perform([request])
+        } catch {
+            print("Preview visible text recognition failed: \(error)")
+            return nil
+        }
+        if diagnostic {
+            let candidates = request.results?.prefix(12).compactMap { $0.topCandidates(1).first?.string } ?? []
+            print("Preview rendered viewport text candidates for \(text): \(candidates)")
+        }
+        guard let box = request.results?.first(where: {
+            $0.topCandidates(1).first?.string.contains(text) == true
+        })?.boundingBox else { return nil }
+        let clipInWindow = clip.convert(clip.bounds, to: nil)
+        let screen = window.convertToScreen(clipInWindow)
+        return CGRect(x: screen.minX + box.minX * screen.width,
+                      y: screen.minY + box.minY * screen.height,
+                      width: box.width * screen.width, height: box.height * screen.height)
     }
 }

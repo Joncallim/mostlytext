@@ -52,7 +52,7 @@ extension DocumentEditorSplitView {
             ),
             controller: scrollController,
             resourceImageLoader: loader, resourceLoadID: loadID,
-            blocks: previewDisplayCache.output,
+            blocks: previewDisplayCache.output, blocksFrameID: previewDisplayCache.frameID,
             mermaidFenceView: mermaidFenceView,
             d2FenceView: d2FenceView,
             graphvizFenceView: graphvizFenceView,
