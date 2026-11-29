@@ -185,7 +185,15 @@
       }
     },
     "%@ is unavailable for this export; authored source preserved": {
-      "extractionState": "manual"
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ n'est pas disponible pour cette exportation ; le contenu source a été conservé"
+          }
+        }
+      }
     },
     "%@ overlaps another placement; authored source preserved": {
       "localizations": {
@@ -1221,7 +1229,15 @@
     },
     "A table of contents requires an explicit [TOC] marker. Migration does not insert or rewrite document text.": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Une table des matières nécessite une balise [TOC] explicite. La migration n'insère ni ne réécrit le texte du document."
+          }
+        }
+      }
     },
     "About MostlyText": {
       "comment": "About and offline license surface. Translation draft requires final native-language review under issue #17.",
@@ -1335,11 +1351,27 @@
     },
     "Allow preview resources": {
       "comment": "Confirmation button in the document-specific folder-selection panel.",
-      "extractionState": "manual"
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autoriser les ressources de l'aperçu"
+          }
+        }
+      }
     },
     "Allow preview resources…": {
       "comment": "Document-window action to choose a folder for local Preview images and styles.",
-      "extractionState": "manual"
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autoriser les ressources de l'aperçu…"
+          }
+        }
+      }
     },
     "An editor descended from MacDown. Free software under the MIT license.": {
       "comment": "About and offline license surface. Translation draft requires final native-language review under issue #17.",
@@ -1503,6 +1535,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automatically increment numbered lists"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Incrémenter automatiquement les listes numérotées"
           }
         }
       }
@@ -1796,7 +1834,15 @@
     },
     "Check that MostlyText can write to the Commands folder, then try again.": {
       "extractionState": "manual",
-      "comment": "Command-folder error. Requires translation and native layout review before the final string freeze."
+      "comment": "Command-folder error. Requires translation and native layout review before the final string freeze.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérifiez que MostlyText peut écrire dans le dossier Commands, puis réessayez."
+          }
+        }
+      }
     },
     "Checking MacDown preferences…": {
       "extractionState": "manual",
@@ -1805,6 +1851,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Checking MacDown preferences…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérification des préférences de MacDown…"
           }
         }
       }
@@ -1869,11 +1921,27 @@
     },
     "Choose a File Again…": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisir de nouveau un fichier…"
+          }
+        }
+      }
     },
     "Choose a Folder Again…": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisir de nouveau un dossier…"
+          }
+        }
+      }
     },
     "Choose how the file's bytes should be read. Nothing is replaced: if the file does not fit the encoding it will not open, and the file is never changed by opening it.": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -1906,7 +1974,15 @@
     },
     "Choose the folder containing this document.": {
       "comment": "Explanation in the document-specific Preview folder-selection panel.",
-      "extractionState": "manual"
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisissez le dossier contenant ce document."
+          }
+        }
+      }
     },
     "Choose where to export this document.": {
       "comment": "Export save-panel guidance. English review drafts in other locales require translation and native layout review.",
@@ -1944,6 +2020,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose which original MacDown preferences to import. Your original preferences remain unchanged."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisissez les préférences d'origine de MacDown à importer. Vos préférences d'origine restent inchangées."
           }
         }
       }
@@ -2153,7 +2235,15 @@
     },
     "Close older installations before retrying. Existing files, preferences and recovery copies are preserved.": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fermez les anciennes versions de l'application avant de réessayer. Les fichiers, les préférences et les copies de récupération existants sont conservés."
+          }
+        }
+      }
     },
     "Collapse": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -2295,7 +2385,15 @@
     },
     "Continue With Existing Installation": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Continuer avec l'installation existante"
+          }
+        }
+      }
     },
     "Continue Without Importing": {
       "extractionState": "manual",
@@ -2304,6 +2402,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continue Without Importing"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Continuer sans importer"
           }
         }
       }
@@ -2402,6 +2506,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Convert tabs to spaces"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Convertir les tabulations en espaces"
           }
         }
       }
@@ -3208,6 +3318,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Editor font"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Police de l'éditeur"
           }
         }
       }
@@ -4486,7 +4602,15 @@
     },
     "Graphviz is a local capability; old scripts and renderer switches are not imported.": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Graphviz est une fonctionnalité locale ; les anciens scripts et réglages du moteur de rendu ne sont pas importés."
+          }
+        }
+      }
     },
     "HTML": {
       "localizations": {
@@ -4767,6 +4891,12 @@
             "state": "translated",
             "value": "Import Selected Preferences"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Importer les préférences sélectionnées"
+          }
         }
       }
     },
@@ -4777,6 +4907,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import this value."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Importer cette valeur."
           }
         }
       }
@@ -4789,6 +4925,12 @@
             "state": "translated",
             "value": "Import value: Off"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Valeur à importer : désactivée"
+          }
         }
       }
     },
@@ -4799,6 +4941,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import value: On"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Valeur à importer : activée"
           }
         }
       }
@@ -5089,7 +5237,15 @@
     },
     "Installation Needs Review": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'installation doit être vérifiée"
+          }
+        }
+      }
     },
     "Invalid JSON": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -5837,7 +5993,15 @@
     },
     "Local preview resources are unavailable.": {
       "comment": "Preview resource notice before the document window has an explicit folder grant.",
-      "extractionState": "manual"
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les ressources locales de l'aperçu ne sont pas disponibles."
+          }
+        }
+      }
     },
     "Lowercase": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -5875,6 +6039,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "MacDown Preferences"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Préférences de MacDown"
           }
         }
       }
@@ -5962,11 +6132,27 @@
     },
     "Math uses the local engine. Old MathJax settings do not disable it or load a remote runtime.": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les formules mathématiques utilisent le moteur local. Les anciens réglages MathJax ne le désactivent pas et ne chargent pas de moteur distant."
+          }
+        }
+      }
     },
     "Mermaid is a local capability; old scripts and renderer switches are not imported.": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mermaid est une fonctionnalité locale ; les anciens scripts et réglages du moteur de rendu ne sont pas importés."
+          }
+        }
+      }
     },
     "Mixed Line Endings": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -6022,7 +6208,15 @@
     },
     "MostlyText Migration": {
       "extractionState": "manual",
-      "comment": "Installation migration source copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Installation migration source copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Migration vers MostlyText"
+          }
+        }
+      }
     },
     "MostlyText cannot access the backing file. Save As to keep this copy.": {
       "comment": "MostlyText file/recovery presentation. Draft translations require native-language review.",
@@ -7248,7 +7442,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open a Sample Document"
+            "value": "Ouvrir un exemple de document"
           }
         },
         "ja": {
@@ -7412,7 +7606,15 @@
     },
     "Other Migration Policies": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autres règles de migration"
+          }
+        }
+      }
     },
     "Outline": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -7525,11 +7727,27 @@
     },
     "Pre-release updates were previously disabled.": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les mises à jour de préversion étaient désactivées."
+          }
+        }
+      }
     },
     "Pre-release updates were previously enabled.": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les mises à jour de préversion étaient activées."
+          }
+        }
+      }
     },
     "Preferences from the original MacDown were found. Importing them isn't supported yet.": {
       "localizations": {
@@ -7584,7 +7802,15 @@
     },
     "Preserving your previous installation…": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conservation de votre installation précédente…"
+          }
+        }
+      }
     },
     "Preview": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -7755,11 +7981,27 @@
     },
     "Previously disabled": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactivé précédemment"
+          }
+        }
+      }
     },
     "Previously enabled": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activé précédemment"
+          }
+        }
+      }
     },
     "Printing PDF (this step cannot be cancelled)…": {
       "comment": "Ordinary export progress or cancellation control. Non-English values are review drafts pending native language and layout acceptance.",
@@ -8602,6 +8844,12 @@
             "state": "translated",
             "value": "Replace the saved MostlyText value."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Remplacer la valeur enregistrée dans MostlyText."
+          }
         }
       }
     },
@@ -9007,7 +9255,15 @@
     },
     "Retry Migration": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Réessayer la migration"
+          }
+        }
+      }
     },
     "Retry loading %@": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -9178,14 +9434,38 @@
       }
     },
     "Save Changes": {
-      "extractionState": "manual"
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistrer les modifications"
+          }
+        }
+      }
     },
     "Save changes to \"%@\"? If the original file is unavailable, you may be asked to choose a location.": {
-      "extractionState": "manual"
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistrer les modifications de « %@ » ? Si le fichier d'origine n'est pas disponible, vous devrez peut-être choisir un emplacement."
+          }
+        }
+      }
     },
     "Save this document to allow local preview resources.": {
       "comment": "Preview resource notice for an untitled document; the action never saves automatically.",
-      "extractionState": "manual"
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistrez ce document pour autoriser les ressources locales de l'aperçu."
+          }
+        }
+      }
     },
     "Save with Encoding": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -9703,7 +9983,15 @@
     },
     "Show Preserved Installation": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Afficher l'installation conservée"
+          }
+        }
+      }
     },
     "Show Previous Tab": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -9887,6 +10175,12 @@
             "state": "translated",
             "value": "Smart Home key"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Touche Début intelligente"
+          }
         }
       }
     },
@@ -9973,7 +10267,15 @@
     },
     "Some previous bookmarks need access again.": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Certains anciens signets nécessitent une nouvelle autorisation d'accès."
+          }
+        }
+      }
     },
     "Some saved settings cannot be read. Changes to those settings last only until you quit; their saved originals are preserved.": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -10125,7 +10427,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Start Writing"
+            "value": "Commencer à écrire"
           }
         },
         "ja": {
@@ -10449,7 +10751,15 @@
     },
     "That folder could not be used. Choose the folder containing this document.": {
       "comment": "Current document-window folder selection failed; local Preview resources remain denied.",
-      "extractionState": "manual"
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce dossier n'a pas pu être utilisé. Choisissez le dossier contenant ce document."
+          }
+        }
+      }
     },
     "The PDF could not be written to a temporary file.": {
       "comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
@@ -11056,6 +11366,12 @@
             "state": "translated",
             "value": "The import could not continue safely. Close the original MacDown if it is running. Existing preferences and recovery records have been preserved. You can continue without importing and review the import on a later launch."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'importation n'a pas pu se poursuivre en toute sécurité. Fermez MacDown s'il est en cours d'exécution. Les préférences et les données de récupération existantes ont été conservées. Vous pouvez continuer sans importer et vérifier l'importation lors d'un prochain lancement."
+          }
         }
       }
     },
@@ -11148,7 +11464,15 @@
     },
     "The old inline-dollar switch is not imported. This version uses its current math parsing rules.": {
       "extractionState": "manual",
-      "comment": "Installation migration source copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Installation migration source copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'ancien réglage des délimiteurs dollar en ligne n'est pas importé. Cette version utilise ses règles actuelles d'analyse des formules."
+          }
+        }
+      }
     },
     "The original editor font cannot be reproduced exactly and will not be imported.": {
       "extractionState": "manual",
@@ -11158,12 +11482,26 @@
             "state": "translated",
             "value": "The original editor font cannot be reproduced exactly and will not be imported."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La police de l'éditeur d'origine ne peut pas être reproduite exactement et ne sera pas importée."
+          }
         }
       }
     },
     "The previous development installation was preserved separately, including its unsaved recovery files.": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'installation de développement précédente a été conservée séparément, y compris ses fichiers de récupération non enregistrés."
+          }
+        }
+      }
     },
     "The printed document was not a readable PDF.": {
       "comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
@@ -12041,6 +12379,12 @@
             "state": "translated",
             "value": "Unavailable fonts, unsupported preferences and legacy themes are kept unchanged. MostlyText theme choices are preserved."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les polices indisponibles, les préférences non prises en charge et les anciens thèmes restent inchangés. Vos choix de thèmes MostlyText sont conservés."
+          }
         }
       }
     },
@@ -12104,7 +12448,15 @@
     },
     "Unsupported or changed state must be reviewed before this version can open it safely.": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un état non pris en charge ou modifié doit être examiné avant que cette version puisse l'ouvrir en toute sécurité."
+          }
+        }
+      }
     },
     "Untitled": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -12166,7 +12518,15 @@
     },
     "Update channels require fresh consent. No old feed, key or pre-release choice is imported.": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les canaux de mise à jour nécessitent un nouveau consentement. Aucun ancien flux, clé ni choix de préversion n'est importé."
+          }
+        }
+      }
     },
     "Uppercase": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
@@ -12505,7 +12865,15 @@
     },
     "Your Existing MostlyText Installation Was Kept": {
       "extractionState": "manual",
-      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17."
+      "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre installation MostlyText existante a été conservée"
+          }
+        }
+      }
     },
     "^[%lld valid placement](inflect: true) exceeded the preview budget and remain as authored source": {
       "localizations": {
