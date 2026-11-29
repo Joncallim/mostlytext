@@ -1,5 +1,6 @@
 """Negative controls for the D2 corresponding-source archive verifier."""
 
+import hashlib
 import io
 import json
 import sys
@@ -16,6 +17,44 @@ import prepare_d2_source_offer as prepare  # noqa: E402
 
 
 class D2OfferVerifierTests(unittest.TestCase):
+    def test_native_supplement_manifest_and_member_boundaries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'native.tar.gz'
+            body = b'pinned module source'
+            manifest = json.dumps({
+                'schema': 1, 'source_head': prepare.NATIVE_SOURCE_HEAD,
+                'files': [{'path': 'modules/goja/source.zip', 'size': len(body),
+                           'sha256': hashlib.sha256(body).hexdigest()}],
+            }).encode()
+
+            def write(members):
+                with tarfile.open(path, 'w:gz') as archive:
+                    for name, payload in members:
+                        info = tarfile.TarInfo(name)
+                        info.size = len(payload)
+                        archive.addfile(info, io.BytesIO(payload))
+                return hashlib.sha256(path.read_bytes()).hexdigest()
+
+            expected = write([('manifest.json', manifest), ('modules/goja/source.zip', body)])
+            self.assertEqual(prepare.read_manifested_supplement(path, expected), {
+                'manifest.json': manifest, 'modules/goja/source.zip': body,
+            })
+            with self.assertRaisesRegex(ValueError, 'size or hash changed'):
+                prepare.read_manifested_supplement(path, '0' * 64)
+
+            mismatched = write([('manifest.json', manifest), ('modules/goja/source.zip', b'changed')])
+            with self.assertRaisesRegex(ValueError, 'manifest size/hash mismatch'):
+                prepare.read_manifested_supplement(path, mismatched)
+
+            duplicate = write([('manifest.json', manifest), ('modules/goja/source.zip', body),
+                               ('modules/goja/source.zip', body)])
+            with self.assertRaisesRegex(ValueError, 'unsafe or duplicate'):
+                prepare.read_manifested_supplement(path, duplicate)
+
+            traversal = write([('manifest.json', manifest), ('../outside', body)])
+            with self.assertRaisesRegex(ValueError, 'unsafe or duplicate'):
+                prepare.read_manifested_supplement(path, traversal)
+
     def test_current_snapshot_verification_rejects_stale_or_duplicate_archive(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'review.tar.gz'
