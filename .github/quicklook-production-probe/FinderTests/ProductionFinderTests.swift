@@ -337,7 +337,7 @@ private extension ProductionFinderTests {
         tree.name = "Invalid D2 Finder accessibility tree"
         tree.lifetime = .keepAlways
         add(tree)
-        XCTAssertTrue(treeText.contains("INVALID_D2_AUTHORED_MARKER"),
+        XCTAssertTrue(treeText.contains("value: D2_BAD_SOURCE"),
                       "Invalid D2 must retain its authored fence")
         let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         image.name = "Invalid D2 source fallback in Finder"

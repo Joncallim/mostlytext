@@ -831,8 +831,8 @@ CSS rule. The complete unsigned Release app build passed for both macOS
 architectures with the pinned package versions. Its universal Quick Look
 worker is 88,367,272 bytes, SHA-256
 `6a55699d268ae6bdc99a994c1e49ec75c93541ea3e5ec7daa30c1c8ceb0d3fb4`.
-This component and compilation evidence does not close the static-D2 or
-whole-E23 criteria; the hosted installed-Finder result is still pending.
+This component and compilation evidence alone does not close static-D2 or
+whole-E23 criteria; installed Finder results are recorded below.
 
 The archive is linked into the service executable used by both the XPC parent
 and its disposable source child. D2 compilation receives document bytes only
@@ -854,3 +854,30 @@ preserved. The review found no other confirmed P0–P2 defect in its inspected
 paths; it is a technical review, not an independent rights opinion or a Finder
 result. The first hosted inventory run failed on the changed project-definition
 hash; the corrected ledger passed its local verifier and hosted rerun.
+
+The first [installed production Finder run](https://github.com/Joncallim/mostlytext/actions/runs/46260837704)
+at PR #364 source `bac81072439915ea1889b710c4ecb39486467d59` passed one
+real UI case with no failures/skips. Its retained accessibility tree contains
+both `STATIC_D2_ALPHA` and `STATIC_D2_BETA` as SVG text, and its screenshot
+shows the rendered diagram rather than the authored fence. The same run
+passed math, Graphviz, Mermaid, source, linked-file, encoding and fallback
+cases while the containing app stayed closed. The UI space-key-to-label wall
+observation was 5.627 seconds; this includes Finder automation/polling and is
+not the source-child call time. The bounded source reply and published SVG
+prove that this fixture was admitted within the unchanged child deadline.
+No process-memory samples were captured in that first run. The following
+`7fa4ab6a` revision adds per-call timing logs, provider/worker RSS samples,
+a second D2 file and an invalid-D2 Finder source-fallback fixture. Its
+first [exact-head Finder run](https://github.com/Joncallim/mostlytext/actions/runs/46265468862)
+failed one new assertion after 61.736 seconds: Finder shortened the long
+invalid-source marker in its accessibility tree, while the test required the
+untruncated string. The saved tree shows the authored code block, and the
+worker explicitly logged `Static D2 unavailable; preserving authored fence`.
+Both valid D2 files showed their SVG nodes; their Finder space-key-to-label
+wall observations were 6.130 and 4.722 seconds. The sampling artifact records
+provider RSS up to 35.25 MiB, long-lived worker-parent RSS up to 29.81 MiB,
+and six source-child samples up to 43.14 MiB; these are sampled process
+observations, not a hard peak cap. The first run's default `log show` filter
+omitted the new info-level call durations. The next revision shortens only
+the invalid fixture marker and includes info-level worker logs. This failed
+run remains a failure, not a completed Finder qualification.
