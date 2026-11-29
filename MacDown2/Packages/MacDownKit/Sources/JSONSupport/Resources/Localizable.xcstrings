@@ -13,7 +13,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Array"
+            "value": "Tableau"
           }
         },
         "ja": {
@@ -64,7 +64,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Document exceeds the maximum nesting depth of %lld."
+            "value": "Le document dépasse la profondeur maximale d’imbrication de %lld."
           }
         },
         "ja": {
@@ -115,7 +115,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Duplicate object key '%@' (first defined at line %lld)."
+            "value": "Clé d’objet « %@ » en double (définie pour la première fois à la ligne %lld)."
           }
         },
         "ja": {
@@ -408,7 +408,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Object"
+            "value": "Objet"
           }
         },
         "ja": {

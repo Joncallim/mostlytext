@@ -35,7 +35,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No headings found."
+            "value": "Aucun titre trouvé."
           }
         },
         "ja": {
@@ -58,7 +58,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Table-of-contents navigation could not be verified; authored source preserved."
+            "value": "La navigation dans la table des matières n’a pas pu être vérifiée ; le texte source a été conservé."
           }
         },
         "ja": {

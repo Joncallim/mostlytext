@@ -35,7 +35,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "\"%@\" is not a valid name."
+            "value": "« %@ » n’est pas un nom valide."
           }
         },
         "ja": {
@@ -130,7 +130,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder operation failed (POSIX error %d)."
+            "value": "Échec de l’opération sur le dossier (erreur POSIX %d)."
           }
         },
         "ja": {
@@ -291,7 +291,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Untrusted folder move."
+            "value": "Déplacement de dossier non fiable."
           }
         },
         "ja": {

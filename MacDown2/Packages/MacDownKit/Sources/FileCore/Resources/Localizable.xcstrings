@@ -7,7 +7,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@ with BOM"
+            "value": "%@ avec marque d’ordre des octets (BOM)"
           }
         },
         "ja": {
@@ -30,7 +30,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid %@ byte sequence."
+            "value": "Séquence d’octets non valide pour %@."
           }
         },
         "ja": {
@@ -53,7 +53,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid UTF-8 byte sequence."
+            "value": "Séquence d’octets UTF-8 non valide."
           }
         },
         "ja": {
@@ -76,7 +76,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid UTF-16 byte sequence."
+            "value": "Séquence d’octets UTF-16 non valide."
           }
         },
         "ja": {

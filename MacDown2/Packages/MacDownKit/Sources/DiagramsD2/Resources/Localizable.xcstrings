@@ -86,7 +86,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "rendered output too large (%lld bytes)"
+            "value": "sortie générée trop volumineuse (%lld octets)"
           }
         },
         "ja": {

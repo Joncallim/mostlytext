@@ -101,7 +101,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The command exited with status %d."
+            "value": "La commande s’est terminée avec le code de sortie %d."
           }
         },
         "ja": {
@@ -130,7 +130,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The command exited with status %d: %@"
+            "value": "La commande s’est terminée avec le code de sortie %d : %@"
           }
         },
         "ja": {
