@@ -307,8 +307,12 @@
         ],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -1309,8 +1313,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -1462,8 +1470,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [
         "MacDown2/MacDown2/NSFilePanelProvider.swift:196"
       ],
@@ -1487,8 +1499,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -1708,10 +1724,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -2109,8 +2127,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [
         "MacDown2/MacDown2/TextFilterCommands.swift:78"
       ],
@@ -2135,10 +2157,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -2229,8 +2253,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -2252,8 +2280,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -2308,8 +2340,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [
         "MacDown2/MacDown2/NSFilePanelProvider.swift:197"
       ],
@@ -2370,10 +2406,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -2633,8 +2671,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -2819,8 +2861,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -2843,10 +2889,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -2969,10 +3017,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -3988,10 +4038,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -5439,8 +5491,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -5807,10 +5863,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -5834,10 +5892,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -5861,10 +5921,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -5888,10 +5950,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -6256,8 +6320,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -7218,8 +7286,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -7275,10 +7347,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -7440,8 +7514,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -7463,8 +7541,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -7552,8 +7634,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [
         "MacDown2/MacDown2/LegacyImportWindowController.swift:12"
       ],
@@ -9314,8 +9400,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -9472,8 +9562,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -9495,8 +9589,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -9584,8 +9682,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -9808,8 +9910,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -9831,8 +9937,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -10740,10 +10850,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -11084,8 +11196,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -11314,8 +11430,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [
         "MacDown2/MacDown2/WindowController+Close.swift:69"
       ],
@@ -11344,8 +11464,12 @@
         ],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -11367,8 +11491,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -12061,8 +12189,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -12288,10 +12420,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -12413,8 +12547,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -13008,8 +13146,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -13766,10 +13908,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -13897,8 +14041,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -13921,10 +14069,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -13947,8 +14097,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -15069,10 +15223,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -15165,8 +15321,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -15263,8 +15423,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -15694,8 +15858,12 @@
         "printf_argument_types": [],
         "contains_inflection_markup": false
       },
-      "variants": {},
-      "locale_states": {},
+      "variants": {
+        "fr": {}
+      },
+      "locale_states": {
+        "fr": "needs_review"
+      },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
