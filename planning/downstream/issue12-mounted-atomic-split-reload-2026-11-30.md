@@ -28,10 +28,20 @@ to make this a controlled controller/layout comparison; existing FileCore and
 UI tests separately exercise actual atomic-event detection. This does not
 substitute for the protected installed-app pass or the whole #12 matrix.
 
-Original public fixture: 23,099 UTF-8 bytes and UTF-16 units, SHA-256
-`7cd9cb3fd8dbcba5988961c81d4b520d09113c50a6b711bfe08ed2e296c31cb5`.
-The same-length replacement has SHA-256
+The first public fixture had 300 headings, 23,099 UTF-8 bytes and UTF-16
+units, SHA-256 `7cd9cb3fd8dbcba5988961c81d4b520d09113c50a6b711bfe08ed2e296c31cb5`.
+Its same-length replacement was
 `eda099bf74882459b225de2262acd315853ccbda5a7c953637e10e3306ef2a23`.
+The [first hosted run](https://github.com/Joncallim/mostlytext/actions/runs/46295431729)
+compiled, then failed before replacement because the heading outline also
+overflowed and the fixture's unique-Preview-scroll precondition found two
+scroll views. The other selected full-size Preview case passed. This is a
+fixture setup failure, not a product reload outcome. The revised fixture uses
+plain numbered paragraphs to leave the outline empty: 21,899 UTF-8 bytes and
+UTF-16 units, SHA-256
+`fbc93932020d480f9eec6e967d3f3a436af9c20bb86be2e0449367780a733677`.
+Its same-length replacement is
+`3efd2f00b39990b43d77c77998f6b42b6205b08e9702828013f7b0825c7e5105`.
 
 ## Verification and decision rule
 

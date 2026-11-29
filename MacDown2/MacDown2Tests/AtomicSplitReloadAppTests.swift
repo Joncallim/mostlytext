@@ -68,8 +68,8 @@ struct AtomicSplitReloadAppTests {
 
     private static func source() -> String {
         (0 ..< 300).map { index in
-            "## ROW-\(String(format: "%03d", index))\n\n" +
-                "Paragraph with ordinary ROW-\(String(format: "%03d", index)) words and visible line content.\n"
+            "ROW-\(String(format: "%03d", index)) Paragraph with ordinary ROW-" +
+                "\(String(format: "%03d", index)) words and visible line content.\n"
         }.joined(separator: "\n")
     }
 
