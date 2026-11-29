@@ -35,12 +35,13 @@ goja's floating-point formatter, are in the bundled third-party notices.
 The linked Go runtime and other module notices remain applicable too.
 
 The minified browser resource and native archive are not by themselves
-sufficient readable corresponding source. The D2 source, Chroma font patch,
-original TTF, WOFF
-conversion record, module sources, ELK and JavaScript Brotli source references,
-build instructions and notices are assembled in a local source-review package
-for the version-matched offer described in compliance/ARCHIVE_PLAN.md. Its
-nested-source review is incomplete, and no public upload is approved.
+sufficient readable corresponding source. The older local source-review
+package covers the browser build inputs, font conversion, ELK and JavaScript
+Brotli references, build instructions and notices. It predates this native
+archive and does not yet include the three new native-only module source ZIPs.
+The complete version-matched package described in compliance/ARCHIVE_PLAN.md
+must add those sources and pass the remaining nested-source and rights review
+before any public upload is approved.
 
 The full bundle also contains ELK JavaScript layout code under EPL-2.0, a
 JavaScript Brotli decoder under MIT and a Go JavaScript/WASM runtime under
