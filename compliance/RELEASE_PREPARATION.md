@@ -33,6 +33,15 @@ clear the ten strict rights/source/publication findings. The exact new local
 package hashes and outstanding questions are in
 [the source-only proposal](evidence/source-offers/proposal-2026-11-14.md).
 
+A later Graphviz source-route packet binds the 16 multiply named Graphviz
+archive members to pinned Automake source lists and, for six repeated names,
+unique captured linker symbols. Its fresh local review package includes the
+mapping and the three generated-parser source inputs. The 91 Emscripten-side
+ambiguous objects, per-file/inline obligations, independent review and
+source-only publication remain open. This newer package supersedes the dated
+Graphviz archive hash in the 14 November proposal for local review only;
+neither archive is an authorized public offer.
+
 A pinned universal Release app compile succeeds locally without signing.
 Its bundled D2 browser resource, D2 notice and generated third-party notices
 match this source tree byte for byte. This is compile/resource evidence; the

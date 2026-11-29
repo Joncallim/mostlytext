@@ -1,0 +1,282 @@
+{
+  "schema": 1,
+  "source_archive_sha256": "36a1de1aaf5a2023b14f95170a5f8f0b12522d1c305b517fc261966597050749",
+  "scope": "pinned Automake source routes; no object-byte or legal conclusion",
+  "mapped": [
+    {
+      "archive": "libcgraph.a",
+      "member": "grammar.o",
+      "source_path": "lib/cgraph/grammar.c",
+      "source_sha256": "cff31863b4dc52caddd4c43c09c3bdd75e18691cb6cc4e0158b2e7399e080a8f",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "generated_from": {
+        "path": "lib/cgraph/grammar.y",
+        "sha256": "6ddf294c6b88096a9fdc2961cda16d19b06a512093af1588ee8bec31bcf3af6b"
+      }
+    },
+    {
+      "archive": "libcgraph.a",
+      "member": "node.o",
+      "source_path": "lib/cgraph/node.c",
+      "source_sha256": "897c4d07da9e5ee9f3b6a6a85036d1ae649308dd341b7c8bb69eb377898ba92b",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ]
+    },
+    {
+      "archive": "libcgraph.a",
+      "member": "scan.o",
+      "source_path": "lib/cgraph/scan.c",
+      "source_sha256": "942cdc4af4067ecca11dc5ac6ff29879799520f989f4296d297e6e27548bba0e",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "generated_from": {
+        "path": "lib/cgraph/scan.l",
+        "sha256": "de8b3b59bded5d246e22d22bd3058a8fa9ad92e79b95ba3eaf40643c13371d42"
+      }
+    },
+    {
+      "archive": "libcgraph.a",
+      "member": "utils.o",
+      "source_path": "lib/cgraph/utils.c",
+      "source_sha256": "bebf79ad035b840e9654fadc80ac598874372ccfe707c1c2eaafc863cba51734",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ]
+    },
+    {
+      "archive": "libgvc.a",
+      "member": "ccomps.o",
+      "source_path": "lib/pack/ccomps.c",
+      "source_sha256": "37360149e54e556482db8f822d82e03006747f059ec90e9e4fcac33dcffac2b4",
+      "build_rules": [
+        {
+          "path": "lib/pack/Makefile.am",
+          "sha256": "10255e5bec7138a4f671b21bf0644568cbe70ef7d6d7ed86d2abe1d57d990015"
+        },
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ]
+    },
+    {
+      "archive": "libgvc.a",
+      "member": "libcommon_C_la-colxlate.o",
+      "source_path": "lib/common/colxlate.c",
+      "source_sha256": "40dd5d5e339e49543ba2daaf997d770ae42a1ec00fe3b497868065296a71de0d",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ]
+    },
+    {
+      "archive": "libgvc.a",
+      "member": "libcommon_C_la-htmlparse.o",
+      "source_path": "lib/common/htmlparse.c",
+      "source_sha256": "3004295044c446ce4c47ea74a457ce1f82c7908b6c9c1d89c8a0b80fe364f183",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "generated_from": {
+        "path": "lib/common/htmlparse.y",
+        "sha256": "97dd193e79ae9a835872bdf1864ae9f8b04eb2006aa28a5e38bb3c7085975f70"
+      }
+    },
+    {
+      "archive": "libgvc.a",
+      "member": "libcommon_C_la-utils.o",
+      "source_path": "lib/common/utils.c",
+      "source_sha256": "48bb6e435bae1f37a4ce7424c12afc85acbe74b7e819db59b11f9e60d2cf0c22",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ]
+    },
+    {
+      "archive": "libgvc.a",
+      "member": "node.o",
+      "source_path": "lib/label/node.c",
+      "source_sha256": "28ad22f16c58090abb937d09b1d826ce7e16fdddbb06d89ca4637a66e0597002",
+      "build_rules": [
+        {
+          "path": "lib/label/Makefile.am",
+          "sha256": "55ce37b157cccf3f28189adac9887dfe3e13cfa9b18b71331c7a10240e44acdc"
+        },
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "symbol_evidence": {
+        "link_map_sha256": "89684e9a68fc2cd8d899116b8ac695d8de19f0f6114611a159a9b0db66bc24f6",
+        "linker_symbol": "RTreeNewNode",
+        "source_marker": "RTreeNewNode"
+      }
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "member": "acyclic.o",
+      "source_path": "lib/dotgen/acyclic.c",
+      "source_sha256": "93470b6b987f6e83248e2294e7df354b364f2801d7502fb95e8fa7e85369e3ba",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "symbol_evidence": {
+        "link_map_sha256": "89684e9a68fc2cd8d899116b8ac695d8de19f0f6114611a159a9b0db66bc24f6",
+        "linker_symbol": "reverse_edge",
+        "source_marker": "reverse_edge"
+      }
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "member": "cluster.o",
+      "source_path": "lib/dotgen/cluster.c",
+      "source_sha256": "e46471231468b0602ed3d8a002c9040800bbf3677cddbc13f6455ef4b51414d9",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ]
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "member": "block.o",
+      "source_path": "lib/circogen/block.c",
+      "source_sha256": "50cbc097fca7b031681956ff59547a793af262bf25f22ffa3d5886a09e57e3f9",
+      "build_rules": [
+        {
+          "path": "lib/circogen/Makefile.am",
+          "sha256": "ce19d4a88b676977e01607ce8386042fd809705587aca0c1fb07ac0688a53cdc"
+        },
+        {
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "symbol_evidence": {
+        "link_map_sha256": "89684e9a68fc2cd8d899116b8ac695d8de19f0f6114611a159a9b0db66bc24f6",
+        "linker_symbol": "initBlocklist",
+        "source_marker": "initBlocklist"
+      }
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "member": "constraint.o",
+      "source_path": "lib/neatogen/constraint.c",
+      "source_sha256": "a1219b7e7c18e4b2362b359e2a6654db96a6ea828a980e8b94ed669ce4ed4156",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "symbol_evidence": {
+        "link_map_sha256": "89684e9a68fc2cd8d899116b8ac695d8de19f0f6114611a159a9b0db66bc24f6",
+        "linker_symbol": "scAdjust",
+        "source_marker": "scAdjust"
+      }
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "member": "dijkstra.o",
+      "source_path": "lib/neatogen/dijkstra.c",
+      "source_sha256": "9f72deba2af1e1c0b8bdb2f8d13677832c2007e2ccbdee6414188ca1d96c128c",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ]
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "member": "lt1-block.o",
+      "source_path": "lib/vpsc/block.cpp",
+      "source_sha256": "04859651a39473898f9e15db2d4c1011f26c393be5fb442415b771d98deb06b8",
+      "build_rules": [
+        {
+          "path": "lib/vpsc/Makefile.am",
+          "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        }
+      ],
+      "symbol_evidence": {
+        "link_map_sha256": "89684e9a68fc2cd8d899116b8ac695d8de19f0f6114611a159a9b0db66bc24f6",
+        "linker_symbol": "_ZN5BlockC2EP8Variable",
+        "source_marker": "Block::Block("
+      }
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "member": "lt2-constraint.o",
+      "source_path": "lib/vpsc/constraint.cpp",
+      "source_sha256": "24f22b902992b95a23c4dfc469571d60e069da84bf716698041dc6121d1b04d0",
+      "build_rules": [
+        {
+          "path": "lib/vpsc/Makefile.am",
+          "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        }
+      ],
+      "symbol_evidence": {
+        "link_map_sha256": "89684e9a68fc2cd8d899116b8ac695d8de19f0f6114611a159a9b0db66bc24f6",
+        "linker_symbol": "_ZN10ConstraintC2EP8VariableS1_d",
+        "source_marker": "Constraint::Constraint("
+      }
+    }
+  ],
+  "unresolved": []
+}

@@ -43,8 +43,13 @@ tree. This technical correspondence does not establish the historical copy.
 
 [The Graphviz link union](evidence/graphviz-link-inputs/README.md) now enumerates
 all 489 pre-optimization candidate archive/member pairs, with pinned source
-archive basename candidates for each. The 382 unique basename matches and 107
-ambiguous matches still need build-rule mapping. All 402 candidate Emscripten
+archive basename candidates for each. The original basename scan has 382 unique
+and 107 multiple matches. Pinned Graphviz Automake rules and six unique linker
+symbols now narrow all 16 Graphviz multiple matches to source routes in the
+[build-rule mapping](evidence/graphviz-link-inputs/build-rule-mapping.json).
+The other 91 multiple matches are Emscripten sysroot objects and still need
+object-to-source rule review. The mapping does not reproduce compiler object
+bytes, settle per-file grants, or prove final optimized retention. All 402 candidate Emscripten
 source files for 284 sysroot archive members now match the verified compiler
 image byte for byte, with exact layer digests. This file correspondence does
 not settle object selection or all per-file terms. Conservative complete

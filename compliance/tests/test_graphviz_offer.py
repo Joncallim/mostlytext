@@ -1,4 +1,5 @@
 import io
+import importlib.util
 from pathlib import Path
 import sys
 import tarfile
@@ -8,6 +9,11 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import prepare_graphviz_offer as offer
+
+MAPPING_PATH = Path(__file__).resolve().parents[1] / 'evidence/graphviz-link-inputs/map_graphviz_build_rules.py'
+MAPPING_SPEC = importlib.util.spec_from_file_location('graphviz_build_rule_mapping_test', MAPPING_PATH)
+mapping = importlib.util.module_from_spec(MAPPING_SPEC)
+MAPPING_SPEC.loader.exec_module(mapping)
 
 
 class GraphvizOfferTests(unittest.TestCase):
@@ -84,6 +90,19 @@ class GraphvizOfferTests(unittest.TestCase):
             with self.subTest(path=path):
                 with self.assertRaisesRegex(ValueError, 'Private build path remains'):
                     offer.require_no_private_paths({'evidence/new.json': path})
+
+    def test_graphviz_build_rule_mapping_refuses_unpinned_archive(self):
+        archive = Path(self.temp.name) / 'graphviz.tar.gz'
+        archive.write_bytes(b'not the pinned Graphviz archive')
+        with self.assertRaisesRegex(ValueError, 'differs from the pinned input'):
+            mapping.map_routes(archive)
+
+    def test_graphviz_build_rule_mapping_refuses_changed_link_map(self):
+        here = Path(self.temp.name)
+        (here / 'backend.map').write_text('substituted linker map')
+        with patch.object(mapping, 'HERE', here), patch.object(mapping, 'read_source', return_value={}):
+            with self.assertRaisesRegex(ValueError, 'linker map differs'):
+                mapping.map_routes(here / 'unused.tar.gz')
 
 
 if __name__ == '__main__':
