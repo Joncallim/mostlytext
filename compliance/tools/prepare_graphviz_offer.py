@@ -51,7 +51,8 @@ REPRODUCTION_FILES = {
                              'image-source-comparison.json', 'prepare_candidate_notices.py',
                              'candidate-notices.json', 'audit_source_license_signals.py',
                              'file-license-signals.json', 'prepare_additional_notices.py',
-                             'additional-notices.json'),
+                             'additional-notices.json', 'select_source_review.py',
+                             'selected-source-review.json'),
     'libcxx-image-notices': ('README.md', 'manifest.json'),
 }
 
@@ -141,6 +142,31 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     recorded_signals = json.loads((root / 'compliance/evidence/graphviz-link-inputs/file-license-signals.json').read_text())
     if fresh_signals != recorded_signals:
         raise ValueError('Graphviz candidate source licence signals differ from committed index')
+    candidates_path = root / 'compliance/evidence/graphviz-link-inputs/source_candidates.py'
+    candidates_spec = importlib.util.spec_from_file_location('graphviz_source_candidates', candidates_path)
+    candidates_module = importlib.util.module_from_spec(candidates_spec)
+    candidates_spec.loader.exec_module(candidates_module)
+    # The 382 basename-only leads must be derived again from the pinned
+    # archives and link union, not merely joined against committed JSON.
+    candidate_inputs = {'graphviz-16.0.0.tar.gz': inputs / 'graphviz-16.0.0.tar.gz',
+                        'expat-2.8.4.tar.gz': inputs / 'expat-2.8.4.tar.gz',
+                        'emscripten-263db4cf.tar.gz': emscripten_source}
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory() as candidate_dir:
+        for name, source in candidate_inputs.items():
+            (Path(candidate_dir) / name).symlink_to(source.resolve())
+        fresh_candidates = candidates_module.generate(Path(candidate_dir))
+    recorded_candidates = json.loads((root / 'compliance/evidence/graphviz-link-inputs/source-candidates.json').read_text())
+    if fresh_candidates != recorded_candidates:
+        raise ValueError('Graphviz basename source candidates differ from pinned archives')
+    selection_path = root / 'compliance/evidence/graphviz-link-inputs/select_source_review.py'
+    selection_spec = importlib.util.spec_from_file_location('graphviz_selected_source_review', selection_path)
+    selection_module = importlib.util.module_from_spec(selection_spec)
+    selection_spec.loader.exec_module(selection_module)
+    selected_review = selection_module.select(inputs / 'viz-source-99da545.tar.gz')
+    recorded_review = json.loads((root / 'compliance/evidence/graphviz-link-inputs/selected-source-review.json').read_text())
+    if selected_review != recorded_review:
+        raise ValueError('Graphviz selected-source review differs from pinned inputs')
     if emscripten_source is None:
         raise ValueError('Pinned Emscripten source is required for scoped notices')
     additional_path = root / 'compliance/evidence/graphviz-link-inputs/prepare_additional_notices.py'
