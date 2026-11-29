@@ -8,6 +8,12 @@
             "state": "translated",
             "value": "At most 32 file paths may be opened in one request."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Une requête peut ouvrir au maximum 32 chemins de fichiers."
+          }
         }
       }
     },
@@ -17,6 +23,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "File paths; - reads stdin. Use -- before option-like paths."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chemins des fichiers ; - lit l'entrée standard. Utilisez -- avant les chemins qui ressemblent à des options."
           }
         }
       }
@@ -28,6 +40,12 @@
             "state": "translated",
             "value": "Invalid command-line arguments. Use --help for usage."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arguments de ligne de commande invalides. Utilisez --help pour afficher l'aide."
+          }
         }
       }
     },
@@ -37,6 +55,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "List supported file formats."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Afficher les formats de fichiers pris en charge."
           }
         }
       }
@@ -48,6 +72,12 @@
             "state": "translated",
             "value": "MostlyText is unavailable. Use the command embedded in the installed app."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "MostlyText n'est pas disponible. Utilisez la commande intégrée à l'application installée."
+          }
         }
       }
     },
@@ -57,6 +87,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "One or more request targets could not be opened."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Une ou plusieurs cibles de la requête n'ont pas pu être ouvertes."
           }
         }
       }
@@ -68,6 +104,12 @@
             "state": "translated",
             "value": "Only one stdin stream may be requested."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Une seule entrée standard peut être demandée."
+          }
         }
       }
     },
@@ -77,6 +119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open documents in MostlyText."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir des documents dans MostlyText."
           }
         }
       }
@@ -88,6 +136,12 @@
             "state": "translated",
             "value": "Open files or UTF-8 stdin."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir des fichiers ou lire l'entrée standard en UTF-8."
+          }
         }
       }
     },
@@ -97,6 +151,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show the enclosing app version."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Afficher la version de l'application hôte."
           }
         }
       }
@@ -108,6 +168,12 @@
             "state": "translated",
             "value": "Unable to read bounded UTF-8 stdin."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de lire l'entrée standard UTF-8 dans la limite autorisée."
+          }
         }
       }
     },
@@ -117,6 +183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Use --version on its own."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Utilisez --version seul."
           }
         }
       }
@@ -128,6 +200,12 @@
             "state": "translated",
             "value": "Use --version to show the enclosing app version."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Utilisez --version pour afficher la version de l'application hôte."
+          }
         }
       }
     },
@@ -138,6 +216,12 @@
             "state": "translated",
             "value": "Wait until the opened documents close."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Attendre la fermeture des documents ouverts."
+          }
         }
       }
     },
@@ -147,6 +231,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "mostlytext (unbundled development build)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "mostlytext (version de développement hors application)"
           }
         }
       }
