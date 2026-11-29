@@ -28,11 +28,15 @@ x86_64. Its narrow C entry point accepts only in-memory D2 fence text and
 returns an SVG buffer. This is a new controlled build, not an upstream binary
 or a byte reproduction of the browser WebAssembly. The exact bridge source,
 module sums, build recipe and binary hashes are in
-compliance/evidence/d2-native-quicklook/. The linked Go runtime and module
-notices remain applicable to this native binary.
+compliance/evidence/d2-native-quicklook/. The native dependency closure adds
+goja, go-sourcemap/sourcemap and google/pprof to the earlier D2 source-build
+inventory. Their licences, including the retained Lucent and V8 notices within
+goja's floating-point formatter, are in the bundled third-party notices.
+The linked Go runtime and other module notices remain applicable too.
 
 The minified browser resource and native archive are not by themselves
-sufficient readable corresponding source. The D2 source, Chroma font patch, original TTF, WOFF
+sufficient readable corresponding source. The D2 source, Chroma font patch,
+original TTF, WOFF
 conversion record, module sources, ELK and JavaScript Brotli source references,
 build instructions and notices are assembled in a local source-review package
 for the version-matched offer described in compliance/ARCHIVE_PLAN.md. Its

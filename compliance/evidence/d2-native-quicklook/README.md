@@ -27,6 +27,20 @@ the compiler runs. A failed or slow compile cannot edit the selected file.
   The module sums pin Go dependencies. Their root licence texts and remaining
   per-file questions are tracked in the D2 source-review packet and issue #14.
 
+The exact native `go list -deps` closure contains 18 external Go modules. It
+shares 15 with the historical browser source graph and adds
+`github.com/dop251/goja`, `github.com/go-sourcemap/sourcemap` and
+`github.com/google/pprof`; the historical browser graph separately includes
+Go Brotli. `native-module-closure.json` records each module version, sum,
+source ZIP digest and source-package disposition. The three new root licences
+are copied into `compliance/licenses/`. Goja's retained floating-point
+formatter also uses `ftoa/LICENSE_LUCENE` and
+`ftoa/internal/fast/LICENSE_V8`, both copied verbatim. Only `pprof/profile`
+appears in the linked Go package closure, so `pprof/third_party/svgpan` is not
+claimed as retained; its source ZIP retains the separate licence. The current
+local browser source package predates this native closure and is not a
+complete corresponding-source offer for the new archive.
+
 ## Rebuild
 
 From the repository root, supply the extracted official Go toolchain, an exact

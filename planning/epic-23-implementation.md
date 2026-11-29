@@ -841,3 +841,16 @@ to the parent. Hosted installed-Finder measurements must account for the
 whole provider and parent process, not just the timed C call. Issue #14 keeps
 the complete native corresponding-source and rights review open; the ordinary
 inventory/notice update does not authorize publication.
+
+A targeted read-only review of the integrated bridge, Swift ownership,
+deadline/snapshot path, passive SVG admission, source inputs and notices found
+one concrete pre-merge gap: the native Go closure adds `goja`,
+`go-sourcemap/sourcemap` and `google/pprof` beyond the historical browser
+source graph. Goja's retained floating-point formatter has separate Lucent and
+V8 notices. The branch now records all 18 native external modules, exact new
+source ZIP digests, the five applicable root/nested texts, generated app
+notices and a closure regression. The old 16-module browser review record is
+preserved. The review found no other confirmed P0–P2 defect in its inspected
+paths; it is a technical review, not an independent rights opinion or a Finder
+result. The first hosted inventory run failed on the changed project-definition
+hash; the corrected ledger passed its local verifier and hosted rerun.

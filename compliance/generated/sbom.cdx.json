@@ -947,6 +947,99 @@
       "version": "Official Liberation Mono 2.00.5 regular TTF, deterministic WOFF1 wrap via Chroma v2.14.0"
     },
     {
+      "bom-ref": "d2-native-github.com-dop251-goja",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/dop251/goja"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND BSD-3-Clause AND LicenseRef-Lucent-Permissive"
+        }
+      ],
+      "name": "github.com/dop251/goja (D2 native Quick Look attribution)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "native Quick Look Go package closure; complete per-file source review remains open"
+        }
+      ],
+      "type": "library",
+      "version": "v0.0.0-20240927123429-241b342198c2"
+    },
+    {
+      "bom-ref": "d2-native-github.com-go-sourcemap-sourcemap",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/go-sourcemap/sourcemap"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/go-sourcemap/sourcemap (D2 native Quick Look attribution)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "native Quick Look Go package closure; complete per-file source review remains open"
+        }
+      ],
+      "type": "library",
+      "version": "v2.1.4+incompatible"
+    },
+    {
+      "bom-ref": "d2-native-github.com-google-pprof",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/google/pprof"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/google/pprof (D2 native Quick Look attribution)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "native Quick Look Go package closure; complete per-file source review remains open"
+        }
+      ],
+      "type": "library",
+      "version": "v0.0.0-20240927180334-d43a67379298"
+    },
+    {
       "bom-ref": "esbuild-parser-runtime",
       "externalReferences": [
         {
@@ -5511,6 +5604,9 @@
         "d2-go-stdlib-source-notices",
         "d2-js-brotli",
         "d2-liberation-mono",
+        "d2-native-github.com-dop251-goja",
+        "d2-native-github.com-go-sourcemap-sourcemap",
+        "d2-native-github.com-google-pprof",
         "esbuild-parser-runtime",
         "expat",
         "graphviz-ellipse-maisonobe",
@@ -5668,7 +5764,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:7c05260f-01ab-5c80-af0e-b1fd1961ee11",
+  "serialNumber": "urn:uuid:271d9b0e-7037-51a9-bf53-ebbd185420d3",
   "specVersion": "1.5",
   "version": 1
 }
