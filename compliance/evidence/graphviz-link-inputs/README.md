@@ -82,6 +82,20 @@ does not reproduce compiler object bytes, prove post-optimization retention,
 settle inline/header terms, or clear any per-file obligation. The source-review
 package checks the mapping against the pinned archive before copying it.
 
+The [pinned Emscripten source-route mapping](emscripten-build-rule-mapping.json),
+reproduced by `map_emscripten_build_rules.py`, narrows the remaining 91
+multiply named sysroot archive members. Its input is the exact Emscripten
+`263db4cf` source archive. The selected `tools/system_libs.py` is byte-identical
+to the file in the verified compiler image; source candidates are also bound
+to that image by the comparison below. The rule selects 82 musl sources from
+`libc`'s source walk, five explicit `libc` sources, two compatibility sources,
+one `libc_optz` source and one `libdlmalloc` source. The direct `mktime`,
+`pthread_sigmask`, `raise` and `sigaction` sources are selected instead of
+same-named musl files excluded by the rule. This resolves the 107 basename
+ambiguities at the **source-route** level. It still does not reproduce object
+bytes, determine compiled variants or final optimized retention, or complete
+per-file/header/JS-glue terms and source-offer approval.
+
 The [compiler-image source comparison](image-source-comparison.json) advances
 that boundary for the Emscripten-side candidates. The replay first verifies
 the complete recorded image graph and all four raw layers, then reads the
@@ -92,9 +106,10 @@ Emscripten source reference; there are no selected-file overlay events. Each
 comparison records the image layer and complete file digest. Reproduce with
 `compare_image_source.py --inputs /path/to/viz-compiler-image --emscripten-source /path/to/emscripten-263db4cf.tar.gz --output /tmp/image-source-comparison.json`
 and compare the output to the committed JSON. This binds candidate *files* to
-that image/source revision. Object-to-source build rules, multiple candidates
-for one object, inline/template headers and per-file licence terms still need
-review. Graphviz/Expat source files are outside the compiler-image comparison.
+that image/source revision. The source-route mappings above narrow the 107
+multiple candidates; compiled object bytes and build variants, final retained
+code, inline/template headers and per-file licence terms still need review.
+Graphviz/Expat source files are outside the compiler-image comparison.
 
 The [candidate notice packet](candidate-notices.json), reproduced by
 `prepare_candidate_notices.py` from the pinned Emscripten source archive,

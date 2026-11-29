@@ -46,7 +46,8 @@ REPRODUCTION_FILES = {
     'graphviz-link-inputs': ('README.md', 'result.json', 'backend.map', 'why-extract.tsv',
                              'audit_union.py', 'union-review.json', 'source_candidates.py',
                              'source-candidates.json', 'map_graphviz_build_rules.py',
-                             'build-rule-mapping.json', 'compare_image_source.py',
+                             'build-rule-mapping.json', 'map_emscripten_build_rules.py',
+                             'emscripten-build-rule-mapping.json', 'compare_image_source.py',
                              'image-source-comparison.json', 'prepare_candidate_notices.py',
                              'candidate-notices.json', 'audit_source_license_signals.py',
                              'file-license-signals.json', 'prepare_additional_notices.py',
@@ -122,6 +123,16 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     recorded_mapping = json.loads((root / 'compliance/evidence/graphviz-link-inputs/build-rule-mapping.json').read_text())
     if mapped != recorded_mapping:
         raise ValueError('Graphviz build-rule source mapping differs from the pinned archive')
+    if emscripten_source is None:
+        raise ValueError('Pinned Emscripten source is required for build-rule mapping')
+    sysroot_mapping_path = root / 'compliance/evidence/graphviz-link-inputs/map_emscripten_build_rules.py'
+    sysroot_spec = importlib.util.spec_from_file_location('emscripten_build_rule_mapping', sysroot_mapping_path)
+    sysroot_module = importlib.util.module_from_spec(sysroot_spec)
+    sysroot_spec.loader.exec_module(sysroot_module)
+    mapped_sysroot = sysroot_module.map_routes(emscripten_source)
+    recorded_sysroot = json.loads((root / 'compliance/evidence/graphviz-link-inputs/emscripten-build-rule-mapping.json').read_text())
+    if mapped_sysroot != recorded_sysroot:
+        raise ValueError('Emscripten build-rule source mapping differs from pinned source')
     signal_path = root / 'compliance/evidence/graphviz-link-inputs/audit_source_license_signals.py'
     signal_spec = importlib.util.spec_from_file_location('graphviz_source_license_signals', signal_path)
     signal_audit = importlib.util.module_from_spec(signal_spec)

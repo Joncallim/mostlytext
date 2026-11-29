@@ -1,0 +1,741 @@
+{
+  "schema": 1,
+  "source_archive_sha256": "d34ff1cb0ab99f74c0aefd4641f7a514754f2f6218d540d135ef1cf8467b08ba",
+  "build_rule": {
+    "path": "tools/system_libs.py",
+    "sha256": "9fb182d4f5aa9d74a321e1ba9697178aeaf8d7f642717b67ed566bcb05a48f0b",
+    "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  "scope": "pinned Emscripten source routes; no object-byte, optimized-retention or legal conclusion",
+  "mapped": [
+    {
+      "archive": "libc.a",
+      "member": "_Exit__1.o",
+      "source_path": "system/lib/libc/musl/src/exit/_Exit.c",
+      "source_sha256": "7a3f141fb48d3e8dec67380d7da86eac0b97cd224ec7c060d6fe15b161b4d4c9",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "abort.o",
+      "source_path": "system/lib/libc/musl/src/exit/abort.c",
+      "source_sha256": "dab1cb2741a6890a8d16591457969c6c0d6e7b5fc34d0bf0d663593dee0ee627",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "acos.o",
+      "source_path": "system/lib/libc/musl/src/math/acos.c",
+      "source_sha256": "cc6f9017e7e2e0ef01516fa12c68aa63865e6415c90dc039dfce9abffae09a4c",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "aligned_alloc.o",
+      "source_path": "system/lib/libc/compat/aligned_alloc.c",
+      "source_sha256": "938c70afbda3db3843a721e45d484f6c2ea25ac92b975fbe2c884c36cf3e7a3a",
+      "rule": "libc.get_files: compatibility glob",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "asin.o",
+      "source_path": "system/lib/libc/musl/src/math/asin.c",
+      "source_sha256": "9302dd0b2f302f7b7decce82e737ed250bae1bcc65c19eaf3d7ec19010892e63",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "atan.o",
+      "source_path": "system/lib/libc/musl/src/math/atan.c",
+      "source_sha256": "1cffb67a65456ae0bc5f07a94df04a4f18ebc1ac0bffe3219250c4e0555ee01d",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "atan2.o",
+      "source_path": "system/lib/libc/musl/src/math/atan2.c",
+      "source_sha256": "a5f94b09b10b4e72bb15d94ae403c9dfd27d7ad881ecd729000004429acfca63",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "atof.o",
+      "source_path": "system/lib/libc/musl/src/stdlib/atof.c",
+      "source_sha256": "2d5733fbc1ae1b50b0b0b5bd6533551a6e69dae5491b0150f3b4c459dd722e45",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "atoi.o",
+      "source_path": "system/lib/libc/musl/src/stdlib/atoi.c",
+      "source_sha256": "76cf48cf82b18f7f5350209e453e5ad003d7a75c60a64b9c5c5d6db0f4e9db27",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "bsearch.o",
+      "source_path": "system/lib/libc/musl/src/stdlib/bsearch.c",
+      "source_sha256": "91d170a3505dff3d9605e241122ba60d0c4e98b0d0fd6b30ee6a726f70045189",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "btowc.o",
+      "source_path": "system/lib/libc/musl/src/multibyte/btowc.c",
+      "source_sha256": "6596721b682c74b58e6f43538012dd38ad796cd70f986cdb488b368383085aba",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "cbrt.o",
+      "source_path": "system/lib/libc/musl/src/math/cbrt.c",
+      "source_sha256": "af442893d4048c0eb485b93b5628792fb796d45ffc0f88c682041366c7da611d",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "clock_gettime.o",
+      "source_path": "system/lib/libc/musl/src/time/clock_gettime.c",
+      "source_sha256": "7180a627b02bd8152d1fbafa8fde98960eb1dd06d63d263a0820163e6f12f01d",
+      "rule": "libc.get_files: explicit source",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "copysignl.o",
+      "source_path": "system/lib/libc/musl/src/math/copysignl.c",
+      "source_sha256": "17851a8156e37d0c412e9347a48739b0c33b92ad7eb868a9825b865984b9534c",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "cos.o",
+      "source_path": "system/lib/libc/musl/src/math/cos.c",
+      "source_sha256": "3a74e054057d636fa494bdd76a53a40db5cee618264f6ab31cb0538ba63c6bda",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "exp.o",
+      "source_path": "system/lib/libc/musl/src/math/exp.c",
+      "source_sha256": "7db56f21ca9b8915d36dd5099b707aafeb6a736eae798e19b76b074764e75f34",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "fabs.o",
+      "source_path": "system/lib/libc/musl/src/math/fabs.c",
+      "source_sha256": "f6387612e1f879cac47fa71a808b584c76d78c23df4e44274ed9c7b1ddf24eff",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "fabsl.o",
+      "source_path": "system/lib/libc/musl/src/math/fabsl.c",
+      "source_sha256": "5837d6f134333ec433c14f46b09e0ebafbd86b7d2febce244bf6507ffa4c8c18",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "floor.o",
+      "source_path": "system/lib/libc/musl/src/math/floor.c",
+      "source_sha256": "c72285ce3c43df30ccc737a1a91d65144f28c7777cae23f1b526806fb1b1188a",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "fmax.o",
+      "source_path": "system/lib/libc/musl/src/math/fmax.c",
+      "source_sha256": "c05d0925886dcf156e36f91859c25d9990a25c32633b15e2a3dc695386416af7",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "fmaxf.o",
+      "source_path": "system/lib/libc/musl/src/math/fmaxf.c",
+      "source_sha256": "5465375657a294c7db3c2010db54d037afc464b06cca017e49dcbf8aef38393e",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "fmin.o",
+      "source_path": "system/lib/libc/musl/src/math/fmin.c",
+      "source_sha256": "a3500c2e89748ebfa6b1dc2d901f2e4c49e87566590031c494e82d888e94312e",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "fminf.o",
+      "source_path": "system/lib/libc/musl/src/math/fminf.c",
+      "source_sha256": "07c3e7202556218656c39cb006f49235ef39c07ef749b4a5b0e656e5aebc1313",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "fmod.o",
+      "source_path": "system/lib/libc/musl/src/math/fmod.c",
+      "source_sha256": "33fb61093e04783081b9e8f8a8a303456b2f919c215cd0c378c1ed0acf41934c",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "fmodl.o",
+      "source_path": "system/lib/libc/musl/src/math/fmodl.c",
+      "source_sha256": "2e0331976ad4414bae10293befdb06a36b89cb8a7fcd66522cdb48c8485b97cb",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "frexp.o",
+      "source_path": "system/lib/libc/musl/src/math/frexp.c",
+      "source_sha256": "58a2973f80f9def7940708850e97f8080da38be2496cd473f7cb9023e9d59e94",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "getenv.o",
+      "source_path": "system/lib/libc/musl/src/env/getenv.c",
+      "source_sha256": "40d803615b9ef1e1f59cfd0a8fc025ff50d5308b56d4b76ecaec7a596bc92ec9",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "hypot.o",
+      "source_path": "system/lib/libc/musl/src/math/hypot.c",
+      "source_sha256": "a5532b3328310bb3ac9f7cd9074fd26c5fe7288c719c907c5c03a615442f9e7e",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "libc.o",
+      "source_path": "system/lib/libc/musl/src/internal/libc.c",
+      "source_sha256": "bae9969eb415ba23bdae8ae7f80e346f6a2c1e5c9d17dc373fd3bba04bc03fa5",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "log10.o",
+      "source_path": "system/lib/libc/musl/src/math/log10.c",
+      "source_sha256": "ef9b4b1f0918cf1fcb797f9fa4d4ffe177bfa27f668d74a41d613bfbcd83850a",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "mbrtowc.o",
+      "source_path": "system/lib/libc/musl/src/multibyte/mbrtowc.c",
+      "source_sha256": "5e54562b56d55cee9ffafd42bc37bee9428610f657e001c0905153ed698fe43d",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "mbsnrtowcs.o",
+      "source_path": "system/lib/libc/musl/src/multibyte/mbsnrtowcs.c",
+      "source_sha256": "e4d2c443f55abc5eb73ce5317da115e46496689466cb23f62ab401cfd47d9501",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "mbtowc.o",
+      "source_path": "system/lib/libc/musl/src/multibyte/mbtowc.c",
+      "source_sha256": "ae0d9e5879735862a5c2cf65c32af8e6c4a4bb695bfcd269fef1cd3ab0be2656",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "memchr.o",
+      "source_path": "system/lib/libc/musl/src/string/memchr.c",
+      "source_sha256": "67bfc48f1d29368c9d0ba806112eab32b7a4c1376a7de42e64761a170d7c2dfc",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "memrchr.o",
+      "source_path": "system/lib/libc/musl/src/string/memrchr.c",
+      "source_sha256": "3926a6c6ef783c440c65f762a1693cc83a53035abfe80059586b7bc7b1e8a97f",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "mktime.o",
+      "source_path": "system/lib/libc/mktime.c",
+      "source_sha256": "432b2b857210e487240f4e6826b8e31710bb1b26d9741ecd470d406d02268281",
+      "rule": "libc.get_files: explicit source",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "pthread_sigmask.o",
+      "source_path": "system/lib/libc/pthread_sigmask.c",
+      "source_sha256": "90f597346d8655727e23164338702bea9497a0eabf348f0d1842ebd11b73016f",
+      "rule": "libc.get_files: explicit source",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "qsort.o",
+      "source_path": "system/lib/libc/musl/src/stdlib/qsort.c",
+      "source_sha256": "3a838cc7f83f4746df6063f567be1ebb2f7d204243342122acd43f44d2434ec6",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "raise.o",
+      "source_path": "system/lib/libc/raise.c",
+      "source_sha256": "abef26efb040b66d5350ff91060025711835451a6361b731dd9e66a264f36fa5",
+      "rule": "libc.get_files: explicit source",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "rand.o",
+      "source_path": "system/lib/libc/musl/src/prng/rand.c",
+      "source_sha256": "83ac507f40f71ce90477290ca255dffb91e4256226616e46fa044ad1b136c24d",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "round.o",
+      "source_path": "system/lib/libc/musl/src/math/round.c",
+      "source_sha256": "2349e599e99052603794087193725d28180b5d3466d43d6e6e1b254627bf37ae",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "scalbn.o",
+      "source_path": "system/lib/libc/musl/src/math/scalbn.c",
+      "source_sha256": "a2e766283ed30c2b30c71e01dbdabef58faf92cc9aa84a01c1ce1069b6625696",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "scalbnl.o",
+      "source_path": "system/lib/libc/musl/src/math/scalbnl.c",
+      "source_sha256": "f4da2cc8aa06122ce93867a80516abf3f4002abb9fdaf2da826c2c1986759345",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "sigaction.o",
+      "source_path": "system/lib/libc/sigaction.c",
+      "source_sha256": "5033f83e68fe8514fef2a35287bca69c87459f998ee7deb10273eda5203b8bee",
+      "rule": "libc.get_files: explicit source",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "sin.o",
+      "source_path": "system/lib/libc/musl/src/math/sin.c",
+      "source_sha256": "24e53a9d85f196f66919cc19247be5480bb607ef38844b1a24bc47c4fe4974ef",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "sqrt.o",
+      "source_path": "system/lib/libc/musl/src/math/sqrt.c",
+      "source_sha256": "320a4405c11e39024193c279f41d7c43d892a58ece2e0917343f40cd977279e0",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "stderr.o",
+      "source_path": "system/lib/libc/musl/src/stdio/stderr.c",
+      "source_sha256": "328cd28a186bec37f37df12aac17c68e08f6aa75bce3c08509b5982dbe66d14b",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "stdin.o",
+      "source_path": "system/lib/libc/musl/src/stdio/stdin.c",
+      "source_sha256": "3965d3b597369fa6fdf3819511bd3cd5a7b13967d5fa85054ab2904d5343d729",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "stdout.o",
+      "source_path": "system/lib/libc/musl/src/stdio/stdout.c",
+      "source_sha256": "66452680f8fa8cac1ad8899aeda0b1eb1fab0756ccef9528b9ef717346674661",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "stpcpy.o",
+      "source_path": "system/lib/libc/musl/src/string/stpcpy.c",
+      "source_sha256": "58244549e75540cdc8b5f2d9c0ea7916180962c290fa36b425ba872652df8cd0",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strcasecmp.o",
+      "source_path": "system/lib/libc/musl/src/string/strcasecmp.c",
+      "source_sha256": "825849aa29c5844b47bc932041606189d9fee51fe17d78baaa4ae8e7c7257ed6",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strchr.o",
+      "source_path": "system/lib/libc/musl/src/string/strchr.c",
+      "source_sha256": "629d401b95d07ddff9560eb5a9cfbda1652caaec273dc6a79013a56b1790af53",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strchrnul.o",
+      "source_path": "system/lib/libc/musl/src/string/strchrnul.c",
+      "source_sha256": "4282311b1e837ac63df0b091a30bc912e3dc25293f19169ca878bd8d4c329e7c",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strcmp.o",
+      "source_path": "system/lib/libc/musl/src/string/strcmp.c",
+      "source_sha256": "3e1793ea2dd358e5c884c4dd232083605d0f6775f7ebe19d03d64fe97068a78f",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strcoll.o",
+      "source_path": "system/lib/libc/musl/src/locale/strcoll.c",
+      "source_sha256": "31f4b8eca018511427ad85809327d2a6f850f72cb92d4c391684712ebc771d11",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strcpy.o",
+      "source_path": "system/lib/libc/musl/src/string/strcpy.c",
+      "source_sha256": "3785cd5bc3e08049617db754a3677f7485e5e7bc4a7901102af1604cee290b71",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strcspn.o",
+      "source_path": "system/lib/libc/musl/src/string/strcspn.c",
+      "source_sha256": "b66dc7ead73fadbae54dcf2d4a913bf13b5d05dc9ee49961994c2e185692868d",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strdup.o",
+      "source_path": "system/lib/libc/musl/src/string/strdup.c",
+      "source_sha256": "1d6181f9220e7189a48900e5f603f113e8e5c3cba2eeccbabf36cf9c4c54eeb1",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strerror.o",
+      "source_path": "system/lib/libc/musl/src/errno/strerror.c",
+      "source_sha256": "f449116b4a268861571b8f1c5e40d3cda09006d49c91ea84007e9be43cfb09d9",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strerror_r.o",
+      "source_path": "system/lib/libc/musl/src/string/strerror_r.c",
+      "source_sha256": "74c82a1394b092f0626286168947768733736db53b5882a74225cc295eb65354",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strlen.o",
+      "source_path": "system/lib/libc/musl/src/string/strlen.c",
+      "source_sha256": "152cbbb4bf1b99ea4853a0e244e895e2a9c4446cf52b4d6a0c1d4bad5f0106b2",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strncasecmp.o",
+      "source_path": "system/lib/libc/musl/src/string/strncasecmp.c",
+      "source_sha256": "eccc4ea3f7776772f6234eea193ccbf97040518372e317abe482c025639be195",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strncmp.o",
+      "source_path": "system/lib/libc/musl/src/string/strncmp.c",
+      "source_sha256": "df801c43304b27dcda67f219a7a3ca34a8fb06f4e63d21e8a6bcb36b03c3c012",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strndup.o",
+      "source_path": "system/lib/libc/musl/src/string/strndup.c",
+      "source_sha256": "4f3cf1652551ceef6ba415b7123f9de4ef5e39d8a007b7e4262f92249161f77d",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strnlen.o",
+      "source_path": "system/lib/libc/musl/src/string/strnlen.c",
+      "source_sha256": "3a72ef5250b314ca0d8ff0fed2f6aa10c8b2b26605806c759faf0d1a9b835a9e",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strpbrk.o",
+      "source_path": "system/lib/libc/musl/src/string/strpbrk.c",
+      "source_sha256": "4ad60f73e32e0b01b2829dbd734daaf59c7dcd190e1d14a6f4dc2159701c8dc7",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strrchr.o",
+      "source_path": "system/lib/libc/musl/src/string/strrchr.c",
+      "source_sha256": "a39143d07d79906d370d268bb7934a203918d7b7b54bae0a81da277a41bb9960",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strspn.o",
+      "source_path": "system/lib/libc/musl/src/string/strspn.c",
+      "source_sha256": "906d82e1ffe26848e99bcc8b3179812f00a8717c44b409c1fdfd24beae2566ef",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strstr.o",
+      "source_path": "system/lib/libc/musl/src/string/strstr.c",
+      "source_sha256": "11158e28318076b70bbaa40c04294b01d02cae475ff72385087c9b966aa14d44",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strtod.o",
+      "source_path": "system/lib/libc/musl/src/stdlib/strtod.c",
+      "source_sha256": "4b1945084cb6bf53a6d5684ca3bfd0c824eab9cbdb2b2fdfc9811fb526dd67ab",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strtod_l.o",
+      "source_path": "system/lib/libc/musl/src/locale/strtod_l.c",
+      "source_sha256": "6ae181b5012b78ac483d14f132c6be5d55258c50c278354babb90a8b7d4ec1c3",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strtok.o",
+      "source_path": "system/lib/libc/musl/src/string/strtok.c",
+      "source_sha256": "0662e8030cc9371ad91d9520875a0c66e505f80ed0b81f00e8d6b339121bc440",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strtok_r.o",
+      "source_path": "system/lib/libc/musl/src/string/strtok_r.c",
+      "source_sha256": "5e0f79b18865f2b79cb4cf0b530d011adb21fb6a780ced952d8be11416d8e7a7",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strtol.o",
+      "source_path": "system/lib/libc/musl/src/stdlib/strtol.c",
+      "source_sha256": "a14ecc3dad64193662ed80d66e209013b483e17230eae1d091f33c1cb5aedec2",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strtol_l.o",
+      "source_path": "system/lib/libc/compat/strtol_l.c",
+      "source_sha256": "289ea2e024dd7e5581192679661c94d632b24831caee743d0b85249223f19e1c",
+      "rule": "libc.get_files: compatibility glob",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "strxfrm.o",
+      "source_path": "system/lib/libc/musl/src/locale/strxfrm.c",
+      "source_sha256": "6ef828cfecd93527eec6cb476abfb69d7b8b7b149b157f9cb42d0d9a9db2db85",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "tan.o",
+      "source_path": "system/lib/libc/musl/src/math/tan.c",
+      "source_sha256": "422d411bac962a1077ae394d14e54313012a6faa3476c20b2a66d3fb3f7a923f",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wcrtomb.o",
+      "source_path": "system/lib/libc/musl/src/multibyte/wcrtomb.c",
+      "source_sha256": "a8f5bfa624c88f1e3214bcd46d909fb9c5b172ac9b634fb32a101161ab680693",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wcschr.o",
+      "source_path": "system/lib/libc/musl/src/string/wcschr.c",
+      "source_sha256": "c9ac14e131c281bef6ab9228ae4e0aea824b3b96c32ed4c2b1a573d7529e7194",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wcscmp.o",
+      "source_path": "system/lib/libc/musl/src/string/wcscmp.c",
+      "source_sha256": "29dafcdbf28bfbb0a7bbabd890dbb1e51f7f9a6158df8cab2c0ba9a8c81a6753",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wcslen.o",
+      "source_path": "system/lib/libc/musl/src/string/wcslen.c",
+      "source_sha256": "4baada75103e9906fa85dd6650c07752c1803b36cbdfc1b5e0678c5e3f3223a6",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wcsnlen.o",
+      "source_path": "system/lib/libc/musl/src/string/wcsnlen.c",
+      "source_sha256": "d566a44cd36402f1b0d04fcf33fed64fa84bb75c2ff5d80fb77da1b70f9589b7",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wcsnrtombs.o",
+      "source_path": "system/lib/libc/musl/src/multibyte/wcsnrtombs.c",
+      "source_sha256": "692b0daf62c9db77c6b67a35f10481be16841df458e7041df643e94a154f5796",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wcstol.o",
+      "source_path": "system/lib/libc/musl/src/stdlib/wcstol.c",
+      "source_sha256": "ff9bdb00a80a11494d96617ee22774b433c2bfe1a7b4a8c44c120f4fbc82ac7f",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wctob.o",
+      "source_path": "system/lib/libc/musl/src/multibyte/wctob.c",
+      "source_sha256": "9a78877b06efdaec3f031a9e6f40ce89f7919a86c40a71ec09cf1cf20ae39aeb",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wctomb.o",
+      "source_path": "system/lib/libc/musl/src/multibyte/wctomb.c",
+      "source_sha256": "046e38f206c7203d0b1295dcdcd3080e3b1c335ff2e1433f0626066a73e8befc",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wmemchr.o",
+      "source_path": "system/lib/libc/musl/src/string/wmemchr.c",
+      "source_sha256": "19179fce3e85b1af3a798454e8f6d3b9c6336031ac2c74d51e6e8800f07512b8",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wmemcmp.o",
+      "source_path": "system/lib/libc/musl/src/string/wmemcmp.c",
+      "source_sha256": "0f8b415fd2559918ad4a3a4676d4bdf07609d6dce3d5865147d7ba1cf7cdbbd4",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc.a",
+      "member": "wmemcpy.o",
+      "source_path": "system/lib/libc/musl/src/string/wmemcpy.c",
+      "source_sha256": "22e0f68711d744027f09a24a108c6531d7f1fb7542fab9dded62b059fd6b7dc8",
+      "rule": "libc.get_files: musl source walk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libc_optz.a",
+      "member": "memcmp.o",
+      "source_path": "system/lib/libc/musl/src/string/memcmp.c",
+      "source_sha256": "2514492fc7e9249713857dfd12c1a3630661aa163f16bc40a6f59f8cd8e76aeb",
+      "rule": "libc_optz.get_files: explicit memcmp",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    },
+    {
+      "archive": "libdlmalloc.a",
+      "member": "sbrk.o",
+      "source_path": "system/lib/libc/sbrk.c",
+      "source_sha256": "c5240534df9773b524c3385452e9ec7d45eb1d6c7c37c441cfbea156f0f7fa0e",
+      "rule": "libmalloc.get_files: explicit sbrk",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+    }
+  ],
+  "unresolved": []
+}
