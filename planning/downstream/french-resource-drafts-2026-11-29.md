@@ -6,7 +6,8 @@ The installed French settings check found English app copy. Earlier batches
 filled missing keys and selected package resources; this batch replaces the
 remaining English review drafts in app and package catalogs where the text is
 ordinary user-facing language. It changes no Swift behavior, source-English
-keys, other languages, or localization ownership. The values remain marked
+keys, other languages, or localization ownership. Translator comments that
+still called French an English draft are corrected. The values remain marked
 `needs_review` until a French-speaking reviewer and the protected native UI
 check can assess wording, layout, VoiceOver, and first-run behavior.
 
@@ -25,11 +26,12 @@ several ordinary French words (`Format`, `Source`, `Style`, `Version`) also
 correctly match their English spelling. An isolated `W` label is left pending
 contextual/native review rather than guessed.
 
-The deterministic 15-catalog inventory remains unchanged because the keys,
-locale states, and placeholder signatures are unchanged. No English,
-Japanese, or Polish compiled resources change. The French compiled resources
-change at exactly 305 keys, with no added or removed key. Structural checks
-validate placeholder signatures but do not judge translation quality.
+The deterministic 15-catalog inventory is regenerated for 277 corrected
+translator comments; its keys, locale states, and placeholder signatures are
+unchanged. No English, Japanese, or Polish compiled resources change. The
+French compiled resources change at exactly 305 keys, with no keys added or
+removed. Structural checks validate placeholder signatures but do not judge
+translation quality.
 
 ## Verification and remaining acceptance
 

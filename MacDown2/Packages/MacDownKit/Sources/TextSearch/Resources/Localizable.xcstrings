@@ -60,7 +60,7 @@
       }
     },
     "The folder cannot be read.": {
-      "comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -83,7 +83,7 @@
       }
     },
     "The folder is no longer available.": {
-      "comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "localizations": {
         "fr": {
           "stringUnit": {

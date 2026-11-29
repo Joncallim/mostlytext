@@ -2,7 +2,7 @@
   "sourceLanguage": "en",
   "strings": {
     "%@ is open in another window. Close it there, or choose a different name.": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -273,7 +273,7 @@
       }
     },
     "This text cannot be saved as %@ without losing characters. Nothing was changed; choose another encoding, or delete an invisible byte-order-mark character (U+FEFF or U+FFFE) at the very start of the text.": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {

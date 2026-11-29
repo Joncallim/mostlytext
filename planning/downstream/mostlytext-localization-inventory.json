@@ -105,7 +105,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "\"%@\" Failed",
       "source_default_value": "\"%@\" Failed",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -545,7 +545,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "%@, user command",
       "source_default_value": "%@, user command",
-      "translator_comment": "App-owned accessibility or fallback label; authored titles and names remain verbatim. Non-English entries are English review drafts.",
+      "translator_comment": "App-owned accessibility or fallback label; authored titles and names remain verbatim. French entries are review drafts; other locale entries retain their review states.",
       "required_locales": [
         "fr",
         "ja",
@@ -701,7 +701,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "%lld entries in snippets.json were skipped.",
       "source_default_value": "%lld entries in snippets.json were skipped.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -1143,7 +1143,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "A competing version was preserved separately.",
       "source_default_value": "A competing version was preserved separately.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -1360,7 +1360,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Add Cursor Above",
       "source_default_value": "Add Cursor Above",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -1393,7 +1393,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Add Cursor Below",
       "source_default_value": "Add Cursor Below",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -1426,7 +1426,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Add Example Scripts",
       "source_default_value": "Add Example Scripts",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -1608,7 +1608,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Auto-detect (%@)",
       "source_default_value": "Auto-detect (%@)",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -1646,7 +1646,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Auto-increment ordered list numbers",
       "source_default_value": "Auto-increment ordered list numbers",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -1679,7 +1679,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Auto-pair brackets and Markdown delimiters",
       "source_default_value": "Auto-pair brackets and Markdown delimiters",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -1741,7 +1741,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Bold",
       "source_default_value": "Bold",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -1805,7 +1805,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "CR (Classic Mac OS)",
       "source_default_value": "CR (Classic Mac OS)",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -1875,7 +1875,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Can't Reopen with This Encoding",
       "source_default_value": "Can't Reopen with This Encoding",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2015,7 +2015,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Capitalize",
       "source_default_value": "Capitalize",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2048,7 +2048,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Case Sensitive",
       "source_default_value": "Case Sensitive",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. French values are review drafts, not accepted translations; other locale values retain their review states.",
       "required_locales": [
         "fr",
         "ja",
@@ -2209,7 +2209,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Choose Another Folder…",
       "source_default_value": "Choose Another Folder…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2296,7 +2296,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Choose how the file's bytes should be read. Nothing is replaced: if the file does not fit the encoding it will not open, and the file is never changed by opening it.",
       "source_default_value": "Choose how the file's bytes should be read. Nothing is replaced: if the file does not fit the encoding it will not open, and the file is never changed by opening it.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2458,7 +2458,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Clear Filters",
       "source_default_value": "Clear Filters",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2491,7 +2491,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Clear Menu",
       "source_default_value": "Clear Menu",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2557,7 +2557,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Close (Esc)",
       "source_default_value": "Close (Esc)",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2590,7 +2590,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Close Tab",
       "source_default_value": "Close Tab",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2625,7 +2625,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Close Without Saving",
       "source_default_value": "Close Without Saving",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2687,7 +2687,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Collapse",
       "source_default_value": "Collapse",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2751,7 +2751,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Command Palette…",
       "source_default_value": "Command Palette…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2784,7 +2784,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Command palette search",
       "source_default_value": "Command palette search",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2817,7 +2817,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Commands",
       "source_default_value": "Commands",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2906,7 +2906,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Continue lists, quotes, and indentation on Return",
       "source_default_value": "Continue lists, quotes, and indentation on Return",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2939,7 +2939,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Convert Case",
       "source_default_value": "Convert Case",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -2972,7 +2972,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Convert Line Endings",
       "source_default_value": "Convert Line Endings",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3067,7 +3067,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Copy as SVG",
       "source_default_value": "Copy as SVG",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3100,7 +3100,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Could not load folder: %@. Retry",
       "source_default_value": "Could not load folder: %@. Retry",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3138,7 +3138,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Couldn't Add Example Scripts",
       "source_default_value": "Couldn't Add Example Scripts",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3173,7 +3173,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Couldn't Open \"%@\"",
       "source_default_value": "Couldn't Open \"%@\"",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3370,7 +3370,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Dark",
       "source_default_value": "Dark",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3436,7 +3436,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Decrease Indent",
       "source_default_value": "Decrease Indent",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3469,7 +3469,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Default encoding for new documents",
       "source_default_value": "Default encoding for new documents",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3502,7 +3502,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Default format",
       "source_default_value": "Default format",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3535,7 +3535,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Default layout for new tabs",
       "source_default_value": "Default layout for new tabs",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3568,7 +3568,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Default stylesheet delivery",
       "source_default_value": "Default stylesheet delivery",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3601,7 +3601,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Delete Line",
       "source_default_value": "Delete Line",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3727,7 +3727,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Discard Changes",
       "source_default_value": "Discard Changes",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3762,7 +3762,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Discard Unsaved Changes?",
       "source_default_value": "Discard Unsaved Changes?",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3797,7 +3797,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Dismiss",
       "source_default_value": "Dismiss",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3861,7 +3861,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Duplicate Line",
       "source_default_value": "Duplicate Line",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3894,7 +3894,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Edit Snippets…",
       "source_default_value": "Edit Snippets…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -3929,7 +3929,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Editing Assists",
       "source_default_value": "Editing Assists",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4086,7 +4086,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Embeds every image and prints through the macOS render system.",
       "source_default_value": "Embeds every image and prints through the macOS render system.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4121,7 +4121,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Embeds the stylesheet and every image into one file that opens anywhere.",
       "source_default_value": "Embeds the stylesheet and every image into one file that opens anywhere.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4187,7 +4187,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Enable editing assists",
       "source_default_value": "Enable editing assists",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4220,7 +4220,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Example Scripts Already Installed",
       "source_default_value": "Example Scripts Already Installed",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4255,7 +4255,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Expand",
       "source_default_value": "Expand",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4322,7 +4322,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Export Failed",
       "source_default_value": "Export Failed",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4357,7 +4357,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Export format",
       "source_default_value": "Export format",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4515,7 +4515,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "External File Change",
       "source_default_value": "External File Change",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4550,7 +4550,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Family",
       "source_default_value": "Family",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4583,7 +4583,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "File Is Outside the Open Folder",
       "source_default_value": "File Is Outside the Open Folder",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4618,7 +4618,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "File Moved to Trash",
       "source_default_value": "File Moved to Trash",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4653,7 +4653,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Find",
       "source_default_value": "Find",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4686,7 +4686,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Find Next",
       "source_default_value": "Find Next",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4719,7 +4719,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Find Previous",
       "source_default_value": "Find Previous",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4783,7 +4783,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Focus Outline",
       "source_default_value": "Focus Outline",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4884,7 +4884,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Folder Operation Failed",
       "source_default_value": "Folder Operation Failed",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4917,7 +4917,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Folder Options",
       "source_default_value": "Folder Options",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -4950,7 +4950,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Folder Unavailable",
       "source_default_value": "Folder Unavailable",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5014,7 +5014,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Folder search",
       "source_default_value": "Folder search",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5047,7 +5047,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Folders First",
       "source_default_value": "Folders First",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5080,7 +5080,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Follow System",
       "source_default_value": "Follow System",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5113,7 +5113,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Font",
       "source_default_value": "Font",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5179,7 +5179,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Format JSON",
       "source_default_value": "Format JSON",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5214,7 +5214,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Format JSON with Sorted Keys",
       "source_default_value": "Format JSON with Sorted Keys",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5315,7 +5315,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Go",
       "source_default_value": "Go",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5348,7 +5348,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Go to Line",
       "source_default_value": "Go to Line",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5381,7 +5381,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Go to Line/Column",
       "source_default_value": "Go to Line/Column",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5414,7 +5414,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Go to Line/Column…",
       "source_default_value": "Go to Line/Column…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5447,7 +5447,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Go to file…",
       "source_default_value": "Go to file…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5540,7 +5540,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "HTML preview unavailable for this document. Switch to Source to read it.",
       "source_default_value": "HTML preview unavailable for this document. Switch to Source to read it.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5575,7 +5575,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Heading",
       "source_default_value": "Heading",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5608,7 +5608,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Heading %lld",
       "source_default_value": "Heading %lld",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5716,7 +5716,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Highlighting is limited to visible text in this large document. Colour may update after editing or scrolling. The text, editing and search are unaffected. Full highlighting returns automatically once the document is at or below %@ UTF-16 units.",
       "source_default_value": "Highlighting is limited to visible text in this large document. Colour may update after editing or scrolling. The text, editing and search are unaffected. Full highlighting returns automatically once the document is at or below %@ UTF-16 units.",
-      "translator_comment": "Visible-only large Markdown status. Non-English values are English review drafts; native language and layout review remains required.",
+      "translator_comment": "Visible-only large Markdown status. French values are review drafts; other locale values retain their review states; native language and layout review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5754,7 +5754,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Highlighting reduced",
       "source_default_value": "Highlighting reduced",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -5998,7 +5998,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "In Selection",
       "source_default_value": "In Selection",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. French values are review drafts, not accepted translations; other locale values retain their review states.",
       "required_locales": [
         "fr",
         "ja",
@@ -6033,7 +6033,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Include %@ in Replace",
       "source_default_value": "Include %@ in Replace",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6071,7 +6071,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Increase Indent",
       "source_default_value": "Increase Indent",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6104,7 +6104,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Indent width: %lld spaces",
       "source_default_value": "Indent width: %lld spaces",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6142,7 +6142,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Inline Code",
       "source_default_value": "Inline Code",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6175,7 +6175,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Insert Snippet search",
       "source_default_value": "Insert Snippet search",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6208,7 +6208,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Insert Snippet…",
       "source_default_value": "Insert Snippet…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6243,7 +6243,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Insert snippet…",
       "source_default_value": "Insert snippet…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6276,7 +6276,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Insert spaces for Tab",
       "source_default_value": "Insert spaces for Tab",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6336,7 +6336,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Invalid JSON",
       "source_default_value": "Invalid JSON",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6369,7 +6369,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Italic",
       "source_default_value": "Italic",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6402,7 +6402,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Join Lines",
       "source_default_value": "Join Lines",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6435,7 +6435,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Keep My Changes",
       "source_default_value": "Keep My Changes",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6468,7 +6468,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Keep My Changes and Save",
       "source_default_value": "Keep My Changes and Save",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6503,7 +6503,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Keep Open",
       "source_default_value": "Keep Open",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6606,7 +6606,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Laying the document out for printing took too long.",
       "source_default_value": "Laying the document out for printing took too long.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -6641,7 +6641,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Layout",
       "source_default_value": "Layout",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6736,7 +6736,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Light",
       "source_default_value": "Light",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6848,7 +6848,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Line %lld, column %lld: %@",
       "source_default_value": "Line %lld, column %lld: %@",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6894,7 +6894,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Line %lld: %@ becomes %@",
       "source_default_value": "Line %lld: %@ becomes %@",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6940,7 +6940,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Line Endings",
       "source_default_value": "Line Endings",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -6973,7 +6973,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Line, or Line:Column",
       "source_default_value": "Line, or Line:Column",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -7006,7 +7006,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Lines",
       "source_default_value": "Lines",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -7101,7 +7101,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Ln %lld, Col %lld",
       "source_default_value": "Ln %lld, Col %lld",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -7178,7 +7178,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Loading folder…",
       "source_default_value": "Loading folder…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -7211,7 +7211,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Loading preview…",
       "source_default_value": "Loading preview…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -7302,7 +7302,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Lowercase",
       "source_default_value": "Lowercase",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -7428,7 +7428,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Markdown-aware assists below. Applies to Markdown documents only.",
       "source_default_value": "Markdown-aware assists below. Applies to Markdown documents only.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -7557,7 +7557,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Mixed Line Endings",
       "source_default_value": "Mixed Line Endings",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -7924,7 +7924,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Move Line Down",
       "source_default_value": "Move Line Down",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -7957,7 +7957,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Move Line Up",
       "source_default_value": "Move Line Up",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -7990,7 +7990,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Name",
       "source_default_value": "Name",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8087,7 +8087,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "New Tab",
       "source_default_value": "New Tab",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8184,7 +8184,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "No Line Endings",
       "source_default_value": "No Line Endings",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8250,7 +8250,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "No Matching Files",
       "source_default_value": "No Matching Files",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8283,7 +8283,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "No Matching Snippets",
       "source_default_value": "No Matching Snippets",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8316,7 +8316,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "No Results",
       "source_default_value": "No Results",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8349,7 +8349,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "No Snippets Available",
       "source_default_value": "No Snippets Available",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8547,7 +8547,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Not Now",
       "source_default_value": "Not Now",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8580,7 +8580,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Nothing new to add — see \"Show Commands Folder\" for what's there.",
       "source_default_value": "Nothing new to add — see \"Show Commands Folder\" for what's there.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8720,7 +8720,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Open",
       "source_default_value": "Open",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8755,7 +8755,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Open \"%@\" With Encoding",
       "source_default_value": "Open \"%@\" With Encoding",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8855,7 +8855,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Open Files on Single Click",
       "source_default_value": "Open Files on Single Click",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8956,7 +8956,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Open Parent Folder",
       "source_default_value": "Open Parent Folder",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -8991,7 +8991,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Open Recent File",
       "source_default_value": "Open Recent File",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9024,7 +9024,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Open Recent Folder",
       "source_default_value": "Open Recent Folder",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9150,7 +9150,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Open With Encoding…",
       "source_default_value": "Open With Encoding…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9251,7 +9251,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Open its parent folder to reveal it in the sidebar?",
       "source_default_value": "Open its parent folder to reveal it in the sidebar?",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9286,7 +9286,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Open with Encoding…",
       "source_default_value": "Open with Encoding…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9321,7 +9321,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Open…",
       "source_default_value": "Open…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9356,7 +9356,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Other",
       "source_default_value": "Other",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9485,7 +9485,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Paragraph",
       "source_default_value": "Paragraph",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9518,7 +9518,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Parse block directives (`@Name { … }`)",
       "source_default_value": "Parse block directives (`@Name { … }`)",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9698,7 +9698,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Preview",
       "source_default_value": "Preview",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9764,7 +9764,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Preview Mode",
       "source_default_value": "Preview Mode",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9828,7 +9828,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Preview replacements",
       "source_default_value": "Preview replacements",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -9861,7 +9861,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Preview replacements in %@",
       "source_default_value": "Preview replacements in %@",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10019,7 +10019,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Quick Open search",
       "source_default_value": "Quick Open search",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10052,7 +10052,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Quick Open…",
       "source_default_value": "Quick Open…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10085,7 +10085,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Quit",
       "source_default_value": "Quit",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10256,7 +10256,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Regular Expression",
       "source_default_value": "Regular Expression",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. French values are review drafts, not accepted translations; other locale values retain their review states.",
       "required_locales": [
         "fr",
         "ja",
@@ -10322,7 +10322,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Remove Duplicate Lines",
       "source_default_value": "Remove Duplicate Lines",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10355,7 +10355,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Rename",
       "source_default_value": "Rename",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10388,7 +10388,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Rendered",
       "source_default_value": "Rendered",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10423,7 +10423,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Reopen and Discard Changes",
       "source_default_value": "Reopen and Discard Changes",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10489,7 +10489,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Reopen with Encoding",
       "source_default_value": "Reopen with Encoding",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10522,7 +10522,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Reopening \"%@\" as %@ replaces the text in the editor with the file on disk. Your unsaved changes and undo history will be lost.",
       "source_default_value": "Reopening \"%@\" as %@ replaces the text in the editor with the file on disk. Your unsaved changes and undo history will be lost.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10564,7 +10564,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Replace",
       "source_default_value": "Replace",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10677,7 +10677,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Replace All",
       "source_default_value": "Replace All",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10741,7 +10741,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Replace is unavailable while results are truncated.",
       "source_default_value": "Replace is unavailable while results are truncated.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10774,7 +10774,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Replace is unavailable while search results are incomplete.",
       "source_default_value": "Replace is unavailable while search results are incomplete.",
-      "translator_comment": "First-party search timeout copy. Non-English values are English review drafts pending native language review.",
+      "translator_comment": "First-party search timeout copy. French values are review drafts; other locale values retain their review states pending native language review.",
       "required_locales": [
         "fr",
         "ja",
@@ -10867,7 +10867,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Replace with…",
       "source_default_value": "Replace with…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -10980,7 +10980,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Replacement text",
       "source_default_value": "Replacement text",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11086,7 +11086,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Resize editor and preview",
       "source_default_value": "Resize editor and preview",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11119,7 +11119,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Results truncated — refine your search",
       "source_default_value": "Results truncated — refine your search",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11212,7 +11212,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Retry loading %@",
       "source_default_value": "Retry loading %@",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11250,7 +11250,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Reveal",
       "source_default_value": "Reveal",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11283,7 +11283,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Reveal Active File",
       "source_default_value": "Reveal Active File",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11316,7 +11316,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Reveal in Finder",
       "source_default_value": "Reveal in Finder",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11349,7 +11349,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Save",
       "source_default_value": "Save",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11507,7 +11507,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Save with Encoding",
       "source_default_value": "Save with Encoding",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11641,7 +11641,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Search cancelled",
       "source_default_value": "Search cancelled",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11709,7 +11709,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Search took too long — refine your query",
       "source_default_value": "Search took too long — refine your query",
-      "translator_comment": "First-party search timeout copy. Non-English values are English review drafts pending native language review.",
+      "translator_comment": "First-party search timeout copy. French values are review drafts; other locale values retain their review states pending native language review.",
       "required_locales": [
         "fr",
         "ja",
@@ -11744,7 +11744,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Search took too long — results are incomplete",
       "source_default_value": "Search took too long — results are incomplete",
-      "translator_comment": "First-party search timeout copy. Non-English values are English review drafts pending native language review.",
+      "translator_comment": "First-party search timeout copy. French values are review drafts; other locale values retain their review states pending native language review.",
       "required_locales": [
         "fr",
         "ja",
@@ -11777,7 +11777,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Searching…",
       "source_default_value": "Searching…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11810,7 +11810,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Sel",
       "source_default_value": "Sel",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. French values are review drafts, not accepted translations; other locale values retain their review states.",
       "required_locales": [
         "fr",
         "ja",
@@ -11845,7 +11845,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Select All Matches",
       "source_default_value": "Select All Matches",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11878,7 +11878,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Select All Occurrences",
       "source_default_value": "Select All Occurrences",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11911,7 +11911,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Select Next Occurrence",
       "source_default_value": "Select Next Occurrence",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -11944,7 +11944,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Select Tab %lld",
       "source_default_value": "Select Tab %lld",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12077,7 +12077,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Show Commands Folder",
       "source_default_value": "Show Commands Folder",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12112,7 +12112,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Show Hidden Files",
       "source_default_value": "Show Hidden Files",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12145,7 +12145,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Show Next Tab",
       "source_default_value": "Show Next Tab",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12205,7 +12205,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Show Previous Tab",
       "source_default_value": "Show Previous Tab",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12271,7 +12271,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Show invisible characters",
       "source_default_value": "Show invisible characters",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12304,7 +12304,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Show or hide Replace",
       "source_default_value": "Show or hide Replace",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12337,7 +12337,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Show status bar",
       "source_default_value": "Show status bar",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12370,7 +12370,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Size: %lldpt",
       "source_default_value": "Size: %lldpt",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12437,7 +12437,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Snippets",
       "source_default_value": "Snippets",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12470,7 +12470,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Some Example Scripts Couldn't Be Added",
       "source_default_value": "Some Example Scripts Couldn't Be Added",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12563,7 +12563,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Some saved settings cannot be read. Changes to those settings last only until you quit; their saved originals are preserved.",
       "source_default_value": "Some saved settings cannot be read. Changes to those settings last only until you quit; their saved originals are preserved.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12596,7 +12596,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Sort Lines",
       "source_default_value": "Sort Lines",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12664,7 +12664,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Spaces: %lld",
       "source_default_value": "Spaces: %lld",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12797,7 +12797,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Stop",
       "source_default_value": "Stop",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12863,7 +12863,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Stylesheet delivery",
       "source_default_value": "Stylesheet delivery",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12896,7 +12896,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Supported Files Only",
       "source_default_value": "Supported Files Only",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12929,7 +12929,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Supported Formats",
       "source_default_value": "Supported Formats",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12962,7 +12962,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Syntax Mode",
       "source_default_value": "Syntax Mode",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -12995,7 +12995,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Syntax highlighting is off for this large document to keep typing responsive. The text, editing and search are unaffected. Highlighting returns automatically once the document is at or below %@ UTF-16 units (roughly that many characters of ordinary text).",
       "source_default_value": "Syntax highlighting is off for this large document to keep typing responsive. The text, editing and search are unaffected. Highlighting returns automatically once the document is at or below %@ UTF-16 units (roughly that many characters of ordinary text).",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13064,7 +13064,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Tabs: %lld",
       "source_default_value": "Tabs: %lld",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13102,7 +13102,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Text Encoding",
       "source_default_value": "Text Encoding",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13162,7 +13162,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The PDF could not be written to a temporary file.",
       "source_default_value": "The PDF could not be written to a temporary file.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -13197,7 +13197,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The PDF exceeds the current export size limit.",
       "source_default_value": "The PDF exceeds the current export size limit.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -13232,7 +13232,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The PDF would exceed the current export size limit.",
       "source_default_value": "The PDF would exceed the current export size limit.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -13333,7 +13333,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The backing file could not be read safely. Save As to keep this copy.",
       "source_default_value": "The backing file could not be read safely. Save As to keep this copy.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13368,7 +13368,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The backing file is unavailable. Save As to keep this copy.",
       "source_default_value": "The backing file is unavailable. Save As to keep this copy.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13403,7 +13403,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The backing path is no longer a regular file. Save As to keep this copy.",
       "source_default_value": "The backing path is no longer a regular file. Save As to keep this copy.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13438,7 +13438,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The document needs more PDF pages than this export can safely create.",
       "source_default_value": "The document needs more PDF pages than this export can safely create.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -13473,7 +13473,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file changed on disk while saving. Try again.",
       "source_default_value": "The file changed on disk while saving. Try again.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13508,7 +13508,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file changed on disk while this window has local edits. Choose which version to close.",
       "source_default_value": "The file changed on disk while this window has local edits. Choose which version to close.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13543,7 +13543,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file changed while it was being read. Try again.",
       "source_default_value": "The file changed while it was being read. Try again.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13578,7 +13578,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file could not be found.",
       "source_default_value": "The file could not be found.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13613,7 +13613,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file could not be found. It may have been moved, renamed, or deleted.",
       "source_default_value": "The file could not be found. It may have been moved, renamed, or deleted.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13648,7 +13648,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file could not be read.",
       "source_default_value": "The file could not be read.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13683,7 +13683,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file could not be verified after saving.",
       "source_default_value": "The file could not be verified after saving.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13718,7 +13718,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file could not be written.",
       "source_default_value": "The file could not be written.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13753,7 +13753,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file is not valid %@ text. Nothing was changed; choose another encoding.",
       "source_default_value": "The file is not valid %@ text. Nothing was changed; choose another encoding.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13791,7 +13791,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file's contents could not be decoded.",
       "source_default_value": "The file's contents could not be decoded.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13826,7 +13826,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file's contents could not be verified after saving.",
       "source_default_value": "The file's contents could not be verified after saving.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13861,7 +13861,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The file's text encoding could not be determined.",
       "source_default_value": "The file's text encoding could not be determined.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -13925,7 +13925,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The macOS print system could not produce the PDF.",
       "source_default_value": "The macOS print system could not produce the PDF.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -13960,7 +13960,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The macOS print system did not accept the PDF destination.",
       "source_default_value": "The macOS print system did not accept the PDF destination.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -13995,7 +13995,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The macOS print system did not write a PDF.",
       "source_default_value": "The macOS print system did not write a PDF.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -14113,7 +14113,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The printed document was not a readable PDF.",
       "source_default_value": "The printed document was not a readable PDF.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -14148,7 +14148,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The prior output was left unchanged. Try a shorter document or export as HTML.",
       "source_default_value": "The prior output was left unchanged. Try a shorter document or export as HTML.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -14183,7 +14183,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "The text could not be written in the file's text encoding.",
       "source_default_value": "The text could not be written in the file's text encoding.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -14445,7 +14445,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "They're now listed in the Commands menu.",
       "source_default_value": "They're now listed in the Commands menu.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -14544,7 +14544,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "This document has unsaved changes.",
       "source_default_value": "This document has unsaved changes.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -14610,7 +14610,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "This file changed since the search; it will be skipped.",
       "source_default_value": "This file changed since the search; it will be skipped.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -14643,7 +14643,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "This file could not be read; it will be skipped.",
       "source_default_value": "This file could not be read; it will be skipped.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -14676,7 +14676,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "This file is a symbolic link; it will be skipped.",
       "source_default_value": "This file is a symbolic link; it will be skipped.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -14709,7 +14709,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "This is not a regular file.",
       "source_default_value": "This is not a regular file.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -14745,7 +14745,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "This is not a valid file location.",
       "source_default_value": "This is not a valid file location.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -14780,7 +14780,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "This is not a valid save location.",
       "source_default_value": "This is not a valid save location.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -14815,7 +14815,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "This rewrites the files on disk and cannot be undone. Files open with unsaved changes are skipped.",
       "source_default_value": "This rewrites the files on disk and cannot be undone. Files open with unsaved changes are skipped.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -14912,7 +14912,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Toggle Comment",
       "source_default_value": "Toggle Comment",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -14945,7 +14945,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Toggle Replace in Folder",
       "source_default_value": "Toggle Replace in Folder",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15013,7 +15013,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Trim Trailing Whitespace",
       "source_default_value": "Trim Trailing Whitespace",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15046,7 +15046,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Try again, or split very large documents before exporting.",
       "source_default_value": "Try again, or split very large documents before exporting.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -15081,7 +15081,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Try exporting as HTML, or print the document from the preview.",
       "source_default_value": "Try exporting as HTML, or print the document from the preview.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -15116,7 +15116,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Type a command…",
       "source_default_value": "Type a command…",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15240,7 +15240,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Unknown error",
       "source_default_value": "Unknown error",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15275,7 +15275,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Unsaved Changes",
       "source_default_value": "Unsaved Changes",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15337,7 +15337,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Untitled",
       "source_default_value": "Untitled",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15377,7 +15377,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Untitled section",
       "source_default_value": "Untitled section",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15439,7 +15439,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Uppercase",
       "source_default_value": "Uppercase",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15472,7 +15472,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Use Disk Version",
       "source_default_value": "Use Disk Version",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15505,7 +15505,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Use Disk Version and Close",
       "source_default_value": "Use Disk Version and Close",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15571,7 +15571,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Visible highlighting only",
       "source_default_value": "Visible highlighting only",
-      "translator_comment": "Visible-only large Markdown status. Non-English values are English review drafts; native language and layout review remains required.",
+      "translator_comment": "Visible-only large Markdown status. French values are review drafts; other locale values retain their review states; native language and layout review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15641,7 +15641,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "WebKit did not produce a readable PDF snapshot.",
       "source_default_value": "WebKit did not produce a readable PDF snapshot.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -15676,7 +15676,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "WebKit produced a PDF with unsupported page dimensions.",
       "source_default_value": "WebKit produced a PDF with unsupported page dimensions.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -15711,7 +15711,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "WebKit took too long to prepare the PDF.",
       "source_default_value": "WebKit took too long to prepare the PDF.",
-      "translator_comment": "App-owned PDF failure/recovery detail. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned PDF failure/recovery detail. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -15779,7 +15779,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Whole Word",
       "source_default_value": "Whole Word",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. French values are review drafts, not accepted translations; other locale values retain their review states.",
       "required_locales": [
         "fr",
         "ja",
@@ -15814,7 +15814,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "Wrap lines",
       "source_default_value": "Wrap lines",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -15926,7 +15926,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "^[Added %lld Example Script](inflect: true)",
       "source_default_value": "^[Added %lld Example Script](inflect: true)",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -16092,7 +16092,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "cannot be rewritten safely; not modified",
       "source_default_value": "cannot be rewritten safely; not modified",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -16127,7 +16127,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "changed since the search; not modified",
       "source_default_value": "changed since the search; not modified",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -16162,7 +16162,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "could not be read; not modified",
       "source_default_value": "could not be read; not modified",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -16362,7 +16362,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "is a symbolic link; not modified",
       "source_default_value": "is a symbolic link; not modified",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -16397,7 +16397,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "no preview image was produced",
       "source_default_value": "no preview image was produced",
-      "translator_comment": "App-owned diagram failure detail shared by Mermaid, D2 and Graphviz. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned diagram failure detail shared by Mermaid, D2 and Graphviz. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -16432,7 +16432,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "open with unsaved changes; not modified",
       "source_default_value": "open with unsaved changes; not modified",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -16593,7 +16593,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "renderer unavailable",
       "source_default_value": "renderer unavailable",
-      "translator_comment": "App-owned diagram failure detail shared by Mermaid, D2 and Graphviz. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned diagram failure detail shared by Mermaid, D2 and Graphviz. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -16628,7 +16628,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "rendering timed out",
       "source_default_value": "rendering timed out",
-      "translator_comment": "App-owned diagram failure detail shared by Mermaid, D2 and Graphviz. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "App-owned diagram failure detail shared by Mermaid, D2 and Graphviz. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -16663,7 +16663,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "snippets.json could not be read; showing built-in snippets only.",
       "source_default_value": "snippets.json could not be read; showing built-in snippets only.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -16698,7 +16698,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "snippets.json is from a newer version; showing built-in snippets only.",
       "source_default_value": "snippets.json is from a newer version; showing built-in snippets only.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -16733,7 +16733,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "stopped before this file",
       "source_default_value": "stopped before this file",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -17522,7 +17522,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "No headings found.",
       "source_default_value": "No headings found.",
-      "translator_comment": "Plain-text empty TOC message. CommonMark punctuation is escaped by the caller before embedding. Non-English entries are English review drafts.",
+      "translator_comment": "Plain-text empty TOC message. CommonMark punctuation is escaped by the caller before embedding. French entries are review drafts; other locale entries retain their review states.",
       "required_locales": [
         "fr",
         "ja",
@@ -17557,7 +17557,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Table-of-contents navigation could not be verified; authored source preserved.",
       "source_default_value": "Table-of-contents navigation could not be verified; authored source preserved.",
-      "translator_comment": "Generated heading navigation diagnostic. Non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "Generated heading navigation diagnostic. French values are review drafts; other locale values retain their review states, not accepted translations.",
       "required_locales": [
         "fr",
         "ja",
@@ -17697,7 +17697,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "rendered output too large (%lld bytes)",
       "source_default_value": "rendered output too large (%lld bytes)",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -17908,7 +17908,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "rendered output too large (%lld bytes)",
       "source_default_value": "rendered output too large (%lld bytes)",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -18119,7 +18119,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "rendered output too large (%lld bytes)",
       "source_default_value": "rendered output too large (%lld bytes)",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -22196,7 +22196,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "%@ with BOM",
       "source_default_value": "%@ with BOM",
-      "translator_comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -22232,7 +22232,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Invalid %@ byte sequence.",
       "source_default_value": "Invalid %@ byte sequence.",
-      "translator_comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -22268,7 +22268,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Invalid UTF-16 byte sequence.",
       "source_default_value": "Invalid UTF-16 byte sequence.",
-      "translator_comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -22301,7 +22301,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Invalid UTF-8 byte sequence.",
       "source_default_value": "Invalid UTF-8 byte sequence.",
-      "translator_comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -22405,7 +22405,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "\"%@\" is not a valid name.",
       "source_default_value": "\"%@\" is not a valid name.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -22545,7 +22545,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Folder operation failed (POSIX error %d).",
       "source_default_value": "Folder operation failed (POSIX error %d).",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -22880,7 +22880,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Array",
       "source_default_value": "Array",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. French values are review drafts, not accepted translations; other locale values retain their review states.",
       "required_locales": [
         "fr",
         "ja",
@@ -22951,7 +22951,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Document exceeds the maximum nesting depth of %lld.",
       "source_default_value": "Document exceeds the maximum nesting depth of %lld.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -23029,7 +23029,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Duplicate object key '%@' (first defined at line %lld).",
       "source_default_value": "Duplicate object key '%@' (first defined at line %lld).",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -23450,7 +23450,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Object",
       "source_default_value": "Object",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "translator_comment": "First-party command, undo-action or structural label. French values are review drafts, not accepted translations; other locale values retain their review states.",
       "required_locales": [
         "fr",
         "ja",
@@ -24527,7 +24527,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "The command exited with status %d.",
       "source_default_value": "The command exited with status %d.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -24565,7 +24565,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "The command exited with status %d: %@",
       "source_default_value": "The command exited with status %d: %@",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -24845,7 +24845,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "The folder cannot be read.",
       "source_default_value": "The folder cannot be read.",
-      "translator_comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -24879,7 +24879,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "The folder is no longer available.",
       "source_default_value": "The folder is no longer available.",
-      "translator_comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "translator_comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -24947,7 +24947,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "%@ is open in another window. Close it there, or choose a different name.",
       "source_default_value": "%@ is open in another window. Close it there, or choose a different name.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",
@@ -25354,7 +25354,7 @@
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "This text cannot be saved as %@ without losing characters. Nothing was changed; choose another encoding, or delete an invisible byte-order-mark character (U+FEFF or U+FFFE) at the very start of the text.",
       "source_default_value": "This text cannot be saved as %@ without losing characters. Nothing was changed; choose another encoding, or delete an invisible byte-order-mark character (U+FEFF or U+FFFE) at the very start of the text.",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "required_locales": [
         "fr",
         "ja",

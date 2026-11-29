@@ -2,7 +2,7 @@
   "sourceLanguage": "en",
   "strings": {
     "%@ with BOM": {
-      "comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -25,7 +25,7 @@
       }
     },
     "Invalid %@ byte sequence.": {
-      "comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -48,7 +48,7 @@
       }
     },
     "Invalid UTF-8 byte sequence.": {
-      "comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -71,7 +71,7 @@
       }
     },
     "Invalid UTF-16 byte sequence.": {
-      "comment": "Package-owned user-facing error/status copy. Non-English values are English review drafts requiring final translation/native review.",
+      "comment": "Package-owned user-facing error/status copy. French values are review drafts; other locale values retain their review states requiring final translation/native review.",
       "localizations": {
         "fr": {
           "stringUnit": {

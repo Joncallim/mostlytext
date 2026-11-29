@@ -24,7 +24,7 @@
       }
     },
     "No headings found.": {
-      "comment": "Plain-text empty TOC message. CommonMark punctuation is escaped by the caller before embedding. Non-English entries are English review drafts.",
+      "comment": "Plain-text empty TOC message. CommonMark punctuation is escaped by the caller before embedding. French entries are review drafts; other locale entries retain their review states.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -53,7 +53,7 @@
       }
     },
     "Table-of-contents navigation could not be verified; authored source preserved.": {
-      "comment": "Generated heading navigation diagnostic. Non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "Generated heading navigation diagnostic. French values are review drafts; other locale values retain their review states, not accepted translations.",
       "localizations": {
         "fr": {
           "stringUnit": {
