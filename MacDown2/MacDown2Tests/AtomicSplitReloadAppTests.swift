@@ -37,8 +37,10 @@ struct AtomicSplitReloadAppTests {
         system.textView.setSelectedRange(NSRange(location: target.location, length: 0))
         system.textView.scrollRangeToVisible(target)
         let (editorBefore, previewBefore) = try await Self.stableSplitOffsets(
-            in: mounted, editor: editorScroll, preview: preview
+            in: mounted, editor: editorScroll, preview: preview, stage: "before replacement"
         )
+        let sourceLineBefore = try #require(parse.document?.sourceMap)
+            .line(atUTF16Offset: system.topVisibleUTF16Offset)
 
         // Keep the line-150 position and total geometry stable while changing
         // real disk bytes and the file object identity at the same URL.
@@ -51,11 +53,15 @@ struct AtomicSplitReloadAppTests {
             in: mounted, controller: controller, system: system, parse: parse,
             expected: replacementText
         )
-        mounted.content.layoutSubtreeIfNeeded()
-        mounted.window.displayIfNeeded()
-        let editorAfter = editorScroll.contentView.bounds.origin.y
-        let previewAfter = preview.contentView.bounds.origin.y
+        let (editorAfter, previewAfter) = try await Self.stableSplitOffsets(
+            in: mounted, editor: editorScroll, preview: preview, stage: "after replacement"
+        )
+        let sourceLineAfter = try #require(parse.document?.sourceMap)
+            .line(atUTF16Offset: system.topVisibleUTF16Offset)
         #expect(system.selectedRange.location == target.location)
+        #expect(abs(sourceLineAfter - sourceLineBefore) <= 2,
+                "Editor visible source line shifted: \(sourceLineBefore) → \(sourceLineAfter)")
+        print("atomic split source top lines: \(sourceLineBefore) → \(sourceLineAfter)")
         Self.expectPreservedOffsets(editor: (editorBefore, editorAfter), preview: (previewBefore, previewAfter))
         #expect(controller.model.activeDocument?.state == .clean)
     }
@@ -96,7 +102,8 @@ struct AtomicSplitReloadAppTests {
     }
 
     private static func stableSplitOffsets(
-        in mounted: HeadingNativeHarness.Mounted, editor: NSScrollView, preview: NSScrollView
+        in mounted: HeadingNativeHarness.Mounted, editor: NSScrollView,
+        preview: NSScrollView, stage: String
     ) async throws -> (CGFloat, CGFloat) {
         let start = ProcessInfo.processInfo.systemUptime
         var previous: (CGFloat, CGFloat)?
@@ -112,15 +119,15 @@ struct AtomicSplitReloadAppTests {
             } else {
                 stableSamples = 0
             }
-            if stableSamples >= 5 {
+            if stableSamples >= 10 {
                 break
             }
             previous = offsets
             try await Task.sleep(for: .milliseconds(50))
         }
-        print("atomic split initial synced offsets: editor \(offsets.0); Preview \(offsets.1); " +
+        print("atomic split \(stage) offsets: editor \(offsets.0); Preview \(offsets.1); " +
             "stable samples \(stableSamples)")
-        try #require(stableSamples >= 5, "Editor navigation must settle both panes away from the top")
+        try #require(stableSamples >= 10, "Both panes must settle away from the top \(stage)")
         return offsets
     }
 
@@ -136,8 +143,10 @@ struct AtomicSplitReloadAppTests {
     }
 
     private static func expectPreservedOffsets(editor: (CGFloat, CGFloat), preview: (CGFloat, CGFloat)) {
-        #expect(editor.1 > editor.0 * 0.75, "Editor reading position reset: \(editor.0) → \(editor.1)")
-        #expect(preview.1 > preview.0 * 0.75, "Preview reading position reset: \(preview.0) → \(preview.1)")
+        #expect(abs(editor.1 - editor.0) <= max(100, editor.0 * 0.05),
+                "Editor reading position shifted: \(editor.0) → \(editor.1)")
+        #expect(abs(preview.1 - preview.0) <= max(100, preview.0 * 0.05),
+                "Preview reading position shifted: \(preview.0) → \(preview.1)")
         print("atomic split reload offsets: editor \(editor.0) → \(editor.1); Preview \(preview.0) → \(preview.1)")
     }
 

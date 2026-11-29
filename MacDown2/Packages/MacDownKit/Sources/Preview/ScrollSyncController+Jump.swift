@@ -99,6 +99,18 @@ public extension ScrollSyncController {
         guard let line = lastVisibleSourceLine,
               let blockIndex = blockIndex(forLine: line)
         else { return }
+        #if RELEASE_PREVIEW_PROBE
+            if map.entries.count == 300 {
+                print(
+                    "atomic anchor reanchor",
+                    line,
+                    blockIndex,
+                    lastPreviewLocalOffset as Any,
+                    totalHeight,
+                    height(for: blockIndex)
+                )
+            }
+        #endif
         lastPreviewDrivenBlockIndex = nil
         lastEditorDrivenBlockIndex = blockIndex
         recordRequest(blockIndex, into: &recentEditorRequestedBlocks)

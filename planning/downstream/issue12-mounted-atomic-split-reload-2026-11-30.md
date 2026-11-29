@@ -87,6 +87,24 @@ that pending restoration when the user takes over, so real gestures continue
 to forward. The same mounted case must pass after this change; no numeric
 threshold, source fixture, timeout or Preview fallback is altered.
 
+The [first PR #369 pass-after](https://github.com/Joncallim/mostlytext/actions/runs/46302871780)
+failed: the editor settled 11,543 → 11,034 while Preview moved 10,946 →
+4,181. The callback guard alone therefore does not fix the mounted drift.
+A local follow-up experiment moved `lastVisibleSourceLine` below the
+echo-suppression check and made a narrow package test pass. Independent review
+rejected that change: same-block suppression is a sticky latch, so it would
+also discard a real later editor movement within a tall block. Both
+experimental changes were removed. The next comparison must observe the
+actual source-line anchor, target block and Preview geometry before changing
+that ownership contract.
+
+Independent review of the first PR head found the 75% single-sample viewport
+assertion too weak. The subsequent test revision waits for ten stable
+post-reload samples, permits at most 5% pixel drift on this same-length
+fixture, and compares the editor's visible source line within two lines.
+This review correction strengthens the original criterion without changing
+the disk fixture or render implementation.
+
 ## Verification and decision rule
 
 Use the existing optimized Release mounted-Preview workflow on a hosted macOS

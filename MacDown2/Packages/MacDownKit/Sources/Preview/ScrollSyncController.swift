@@ -1,5 +1,7 @@
 import Foundation
 
+// swiftlint:disable file_length
+
 /// Coordinates editor ↔ preview scroll positions using a structural map and
 /// measured preview block heights.
 ///
@@ -132,6 +134,17 @@ public final class ScrollSyncController {
     public func editorDidScroll(toLine line: Int) {
         guard !isJumping else { return }
         guard let blockIndex = blockIndex(forLine: line) else { return }
+        #if RELEASE_PREVIEW_PROBE
+            if map.entries.count == 300 {
+                print(
+                    "atomic anchor editor",
+                    line,
+                    blockIndex,
+                    lastVisibleSourceLine as Any,
+                    lastPreviewDrivenBlockIndex as Any
+                )
+            }
+        #endif
         lastVisibleSourceLine = line
 
         // Sticky-plus-recent-history: see `isSuppressedEcho` for why an exact

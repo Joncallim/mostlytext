@@ -4,6 +4,7 @@ import SwiftUI
 import Textual
 import Themes
 
+// swiftlint:disable type_body_length
 /// A block-sliced Markdown preview backed by Textual.
 ///
 /// The document is rendered one top-level block at a time so that scroll sync
@@ -365,6 +366,18 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
             return
         }
         let anchor = UnitPoint(x: 0, y: target.anchorY)
+        #if RELEASE_PREVIEW_PROBE
+            if displayBlocks.count == 300 {
+                print(
+                    "atomic anchor scroll",
+                    target.blockIndex,
+                    target.anchorY,
+                    fraction,
+                    preciseBlock as Any,
+                    controller.totalHeight
+                )
+            }
+        #endif
         if animated {
             withAnimation(.easeInOut(duration: ScrollSyncController.jumpAnimationDuration)) {
                 proxy.scrollTo(blockID, anchor: anchor)
@@ -374,3 +387,5 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
         }
     }
 }
+
+// swiftlint:enable type_body_length
