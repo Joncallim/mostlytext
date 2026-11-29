@@ -21,8 +21,18 @@ MostlyText makes three changes to the published browser resource:
    that serves only named D2 resources. The deterministic extraction and
    byte hashes are in compliance/evidence/d2-runtime-resource/.
 
-The minified browser resource is not by itself sufficient readable
-corresponding source. The D2 source, Chroma font patch, original TTF, WOFF
+MostlyText also statically links a separate native D2 renderer into the
+deadline-bound Quick Look worker. It is built from the same pinned D2 source
+commit and patched Chroma font input, with Go 1.24.6 for macOS arm64 and
+x86_64. Its narrow C entry point accepts only in-memory D2 fence text and
+returns an SVG buffer. This is a new controlled build, not an upstream binary
+or a byte reproduction of the browser WebAssembly. The exact bridge source,
+module sums, build recipe and binary hashes are in
+compliance/evidence/d2-native-quicklook/. The linked Go runtime and module
+notices remain applicable to this native binary.
+
+The minified browser resource and native archive are not by themselves
+sufficient readable corresponding source. The D2 source, Chroma font patch, original TTF, WOFF
 conversion record, module sources, ELK and JavaScript Brotli source references,
 build instructions and notices are assembled in a local source-review package
 for the version-matched offer described in compliance/ARCHIVE_PLAN.md. Its

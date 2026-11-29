@@ -309,6 +309,8 @@ targets:
     - package: MacDownKit
       product: Diagrams
     - package: MacDownKit
+      product: QuickLookD2Native
+    - package: MacDownKit
       product: DiagramRendering
     settings:
       base:

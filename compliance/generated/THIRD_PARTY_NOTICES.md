@@ -3105,7 +3105,7 @@ SOFTWARE.
 - Upstream: https://github.com/terrastruct/d2
 - Licence: MPL-2.0
 - Copyright Terrastruct, Inc.
-- Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. See NOTICE.txt, compliance/evidence/d2-font-replacement/ and compliance/evidence/d2-runtime-resource/.
+- Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/.
 - Source code: https://mostlytext.app/opensource/1.0.0/d2/
 
 ### D2-LICENSE.txt
@@ -3514,8 +3514,18 @@ MostlyText makes three changes to the published browser resource:
    that serves only named D2 resources. The deterministic extraction and
    byte hashes are in compliance/evidence/d2-runtime-resource/.
 
-The minified browser resource is not by itself sufficient readable
-corresponding source. The D2 source, Chroma font patch, original TTF, WOFF
+MostlyText also statically links a separate native D2 renderer into the
+deadline-bound Quick Look worker. It is built from the same pinned D2 source
+commit and patched Chroma font input, with Go 1.24.6 for macOS arm64 and
+x86_64. Its narrow C entry point accepts only in-memory D2 fence text and
+returns an SVG buffer. This is a new controlled build, not an upstream binary
+or a byte reproduction of the browser WebAssembly. The exact bridge source,
+module sums, build recipe and binary hashes are in
+compliance/evidence/d2-native-quicklook/. The linked Go runtime and module
+notices remain applicable to this native binary.
+
+The minified browser resource and native archive are not by themselves
+sufficient readable corresponding source. The D2 source, Chroma font patch, original TTF, WOFF
 conversion record, module sources, ELK and JavaScript Brotli source references,
 build instructions and notices are assembled in a local source-review package
 for the version-matched offer described in compliance/ARCHIVE_PLAN.md. Its

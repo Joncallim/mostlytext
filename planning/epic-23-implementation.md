@@ -729,3 +729,115 @@ and dormant-CSS repair remain as independently tested app/Export changes.
 Static D2 in production Quick Look and its broader E23 checkbox remain open;
 the three-second source-process bound is unchanged. Any later attempt needs a
 new latency or architecture result on the installed provider before activation.
+
+## Native D2 in the bounded Quick Look child — proposed architecture revision
+
+**Owner summary.** A D2 fence should appear as a static diagram in Finder when it
+can be rendered promptly. The current WebKit/WASM path missed the fixed Quick
+Look publication window; the earlier isolated JavaScriptCore Finder fixture
+rendered D2 but took 12.167 seconds. Keep the existing source fallback and
+three-second child deadline. Link a pinned, source-built D2 library into the
+already disposable Quick Look worker, so the parent can kill the entire render
+on timeout without creating another process. This does not change Preview or
+Export, grant document-directory access, or authorize release publication.
+
+The implementation baseline is `main` `2421d7ab2c0683fa7437f4c76f7566050fd5061e`.
+The worker already publishes immutable GFM/math/Graphviz/Mermaid snapshots and
+falls back to escaped authored source. The new path runs only for `d2` fences
+selected by `DiagramsD2.D2FenceScanner`. A locally built, stripped Go 1.24.6
+`c-archive` from D2 source `581c91096b62d644fb5168313142c836b7e68e74`
+and the existing Chroma 2.14.0 font patch produced byte-identical SVG to the
+prior pinned native helper for `a -> b`. Three fresh-copy cold harness runs
+took 0.57–0.61 seconds and peaked at 43.6–47.0 MB resident; one separate
+denied-network/home execution returned SVG. These are feasibility measurements, not installed
+provider or full Quick Look budget proof. The first output and all command,
+input, toolchain and archive hashes must be retained in the branch evidence.
+
+**Data and ownership.** The worker owns a single synchronous C call on its
+existing main thread; no app document path, root capability or user-authored
+script enters the Go runtime. The `DiagramsD2` scanner supplies an exact
+source range and decoded source. The bridge accepts at most 65,536 UTF-8
+source bytes and returns either a C-owned SVG buffer of at most 2 MiB or a
+typed refusal. Swift copies the result and frees the C allocation on every
+path. The pinned Go code uses an in-memory file map, one ruler, the existing
+Dagre/ELK layout choices, and the current D2 renderer. The Swift adapter
+accepts only an SVG root with a finite bounded viewBox, removes only the
+already reviewed dormant sketch rules when no matching class is used, and
+hands the fragment to the existing passive sanitizer/ID ownership validator.
+Unknown or active sketch references still fail closed.
+
+**Order and cancellation.** Publish GFM and any completed math/Graphviz
+snapshots before starting D2. After each admitted D2 fence, publish a complete
+new snapshot; a later malformed or slow fence cannot erase the earlier one.
+Check the monotonic publication deadline before each call. The synchronous
+render cannot be cooperatively preempted, so the unchanged parent kills and
+reaps its one child at three seconds; no nested helper or orphan exists. A
+failed compile, unavailable archive, invalid SVG, oversized source/output,
+composition refusal, timeout or cancellation leaves the authored fence and
+any earlier completed derived content. Mermaid remains independently eligible
+only while time remains. Do not relax the child deadline, output limit, source
+cap, sandbox entitlements, passive HTML rules or offline behavior to obtain a
+pass.
+
+**Build, rights and evidence.** The archive is linked into the worker binary,
+not embedded as separately executable code. Its build recipe must pin the Go
+toolchain, D2 source commit, module sums, Chroma font patch and compiler flags;
+record the generated archive and final worker hashes. Add the linked Go/D2
+runtime to the exact distribution inventory, notices and corresponding-source
+review under issue #14 without marking that rights/publication gate complete.
+No new user-facing string or accessibility label is planned. The Quick Look
+reply remains static SVG, with the original Markdown fence as fallback.
+
+**Verification and stop conditions.** First demonstrate a source-only failure
+on current main and a passing-after mounted composition for ordinary,
+malformed, oversized and mixed D2/Graphviz/math fences. Check exact SVG
+ownership, bounded dimensions/output, complete snapshot ordering, normal
+Debug/Release package and app gates, ordinary compliance and strict-gate
+status. Then run a same-source ad hoc installed Finder provider on hosted
+macOS 26: actual D2 SVG, source fallback under failure/deadline, preceding
+math/Graphviz preservation, unchanged entitlements, no containing-app launch,
+no orphan, and measured cold/warm latency and memory. Require independent
+review of the integrated diff, source/build correspondence and lifecycle.
+If linking or actual Finder timing misses the fixed budget, retain the source
+fallback and do not merge this candidate. Protected private acceptance and
+the final signed artifact remain downstream gates.
+
+### Native D2 implementation and local qualification — 29 November 2026
+
+The branch uses a local SwiftPM binary target containing the pinned Go D2
+archive for both macOS architectures. Only `QuickLookD2Native` and the Quick
+Look worker import it; the app's ordinary Preview/Export path remains on its
+existing WebKit/WASM renderer. The source recipe is
+`MacDown2/scripts/build-d2-native-quicklook.sh`, with the bridge and exact
+inputs recorded in `compliance/evidence/d2-native-quicklook/`. Two independent
+offline recipe runs produced byte-identical XCFramework trees. The universal
+archive is 66,803,320 bytes, SHA-256 `98300dac2cad67f107e871eef4836a7e7ceeff2c40aa57661afe53707e97b35c`.
+The first scratch archive was rejected after it inadvertently included the
+C harness's `main` object; the checked recipe copies only the three Go bridge
+files. A first app build exposed an arm64-only archive against the existing
+universal worker; the final package includes arm64 and x86_64. Headless C
+harnesses on both architectures returned byte-identical 10,029-byte SVG for
+`a -> b`, SHA-256 `bbc2bf28bd2fae25ee5cd0f47ab2fee8acfd86fc9f29ddb5b36167dfc071dd02`.
+
+The first mounted package composition test correctly retained the authored
+fence: the native output contained four additional dormant sketch paint rules
+that the initial adapter had not removed. The corrected adapter removes only
+known unused rules inside generated `<style>` blocks, then reuses Export's
+passive sanitizer and SVG identifier ownership check. Four focused Debug and
+four optimized Release package tests now pass: real D2 SVG through passive
+composition, malformed and over-budget fallback, two completed diagrams before
+a later invalid fence, and preservation of label text identical to a dormant
+CSS rule. The complete unsigned Release app build passed for both macOS
+architectures with the pinned package versions. Its universal Quick Look
+worker is 88,367,272 bytes, SHA-256
+`6a55699d268ae6bdc99a994c1e49ec75c93541ea3e5ec7daa30c1c8ceb0d3fb4`.
+This component and compilation evidence does not close the static-D2 or
+whole-E23 criteria; the hosted installed-Finder result is still pending.
+
+The archive is linked into the service executable used by both the XPC parent
+and its disposable source child. D2 compilation receives document bytes only
+in the child, but Go runtime initialization may add cold-start and idle cost
+to the parent. Hosted installed-Finder measurements must account for the
+whole provider and parent process, not just the timed C call. Issue #14 keeps
+the complete native corresponding-source and rights review open; the ordinary
+inventory/notice update does not authorize publication.

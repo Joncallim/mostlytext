@@ -31,6 +31,8 @@ let package = Package(
         .library(name: "DiagramWebKitPool", targets: ["DiagramWebKitPool"]),
         .library(name: "DiagramsD2", targets: ["DiagramsD2"]),
         .library(name: "D2Rendering", targets: ["D2Rendering"]),
+        .library(name: "D2NativeQuickLook", targets: ["D2NativeQuickLook"]),
+        .library(name: "QuickLookD2Native", targets: ["QuickLookD2Native"]),
         .library(name: "DiagramsGraphviz", targets: ["DiagramsGraphviz"]),
         .library(name: "GraphvizRendering", targets: ["GraphvizRendering"]),
         .library(name: "TextSearch", targets: ["TextSearch"]),
@@ -98,6 +100,10 @@ let package = Package(
         ),
     ],
     targets: [
+        .binaryTarget(name: "D2NativeQuickLook", path: "Binaries/D2NativeQuickLook.xcframework"),
+        .target(name: "QuickLookD2Native", dependencies: [
+            "D2NativeQuickLook", "DiagramsD2", "Contributions", "MarkdownEngine",
+        ]),
         .target(name: "FileCore", dependencies: ["JSONSupport"], resources: [.process("Resources")]),
         .target(name: "QuickLookBoundary"),
         .target(name: "QuickLookSource", dependencies: ["FileCore", "ExportService", "QuickLookBoundary"]),
@@ -264,6 +270,10 @@ let package = Package(
         .testTarget(name: "DiagramRenderingTests", dependencies: ["DiagramRendering", "DiagramWebKitPool"]),
         .testTarget(name: "DiagramsD2Tests", dependencies: ["DiagramsD2", "MarkdownEngine", "Themes"]),
         .testTarget(name: "D2RenderingTests", dependencies: ["D2Rendering"]),
+        .testTarget(
+            name: "QuickLookD2NativeTests",
+            dependencies: ["QuickLookD2Native", "ExportService", "MarkdownEngine", "Contributions"]
+        ),
         .testTarget(name: "DiagramsGraphvizTests", dependencies: ["DiagramsGraphviz", "MarkdownEngine"]),
         .testTarget(name: "GraphvizRenderingTests", dependencies: ["GraphvizRendering"]),
         .testTarget(

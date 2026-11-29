@@ -97,14 +97,15 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "f03a5336260f2881bc5d04fe05ec0b87049a2f552e5a0d5d0c3c56ff2f2c4e3b"
+          "sha256": "f045af42296cfc1d9ce708a061fa9b2b4d61a818dc11c76f5afaa93a652e7435"
         }
       ],
       "owns": [
         "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2-browser.js",
         "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
         "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/D2-LICENSE.txt",
-        "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt"
+        "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
+        "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/**"
       ],
       "files": [
         {
@@ -114,12 +115,28 @@
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
           "sha256": "175e672a9a6c939a65363c50e4092c7c217add5f9a0fb91364e906a9b137586e"
+        },
+        {
+          "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/Info.plist",
+          "sha256": "ce15fe0973c76c7f8c9551c18c6fee5a5d894a1cae5d7379e56f0b55750cc058"
+        },
+        {
+          "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a",
+          "sha256": "98300dac2cad67f107e871eef4836a7e7ceeff2c40aa57661afe53707e97b35c"
+        },
+        {
+          "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/D2NativeQuickLook.h",
+          "sha256": "9b450c7ed42620703986ca3ef029e2358d1067722696184cf754b924a6d48153"
+        },
+        {
+          "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/module.modulemap",
+          "sha256": "a9f7dbcd416432f17b77d237fae8707d9f47bc1138fd9b69fb159d61c89d78be"
         }
       ],
       "npm_file_sha256": "9898965444a940cdbedda3b039f717e96a86ffe9b3170bf30f8fea94ffb66e8a",
-      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. See NOTICE.txt, compliance/evidence/d2-font-replacement/ and compliance/evidence/d2-runtime-resource/.",
+      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/.",
       "provenance": "review-required",
-      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The browser bytes preserve the publisher JavaScript except for the one-statement export patch, replacement of the compressed WASM literal, and deterministic extraction of that same replacement WASM to a separate file. The replacement is compiled from pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74 with a patched Chroma v2.14.0 source and official Liberation Mono 2.00.5 TTF. See compliance/evidence/d2-font-replacement/ and compliance/evidence/d2-runtime-resource/ for the build and comparison. This is a controlled new build, not a reproduction of the publisher optimizer or a completed source offer.",
+      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The browser bytes preserve the publisher JavaScript except for the one-statement export patch, replacement of the compressed WASM literal, and deterministic extraction of that same replacement WASM to a separate file. The replacement is compiled from pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74 with a patched Chroma v2.14.0 source and official Liberation Mono 2.00.5 TTF. The independent native archive uses the same reviewed source inputs and an offline dual-architecture build recipe at compliance/evidence/d2-native-quicklook/. The browser and native outputs are controlled new builds, not publisher optimizer reproductions or completed source offers.",
       "lc": [
         "LC-01",
         "LC-03",
@@ -132,7 +149,7 @@
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM source graph, ELK Java/GWT preferred source and modifications, JavaScript Brotli decoder origin, Go JavaScript runtime revision, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The official Liberation Mono 2.00.5 TTF has been wrapped without altering any table bytes, but final RFN and functional treatment remains an independent rights judgement. The new Go build does not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, ELK Java/GWT preferred source and modifications, JavaScript Brotli decoder origin, Go JavaScript and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The official Liberation Mono 2.00.5 TTF has been wrapped without altering any table bytes, but final RFN and functional treatment remains an independent rights judgement. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence."
       ],
       "runtime_resources": [
         {

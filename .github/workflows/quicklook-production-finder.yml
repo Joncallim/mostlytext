@@ -101,6 +101,15 @@ jobs:
           digraph G { ALPHA -> BETA; }
           ```
           MARKDOWN
+          cat > "$RUNNER_TEMP/mostlytext-production-d2.md" <<'MARKDOWN'
+          # MOSTLYTEXT_D2_QUICKLOOK
+
+          ```d2
+          alpha: STATIC_D2_ALPHA
+          beta: STATIC_D2_BETA
+          alpha -> beta
+          ```
+          MARKDOWN
           cat > "$RUNNER_TEMP/mostlytext-production-mermaid.md" <<'MARKDOWN'
           # MOSTLYTEXT_MERMAID_QUICKLOOK
 

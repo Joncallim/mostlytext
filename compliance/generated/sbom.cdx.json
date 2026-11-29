@@ -230,7 +230,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5097f80fb8b8cb584c615b0c4a0c97e557558165bf1de3917355c247c26afcc6"
+          "content": "80e2a100c97dc09417eb5d19660b2c30db203434f732234ea97e84e220da3703"
         }
       ],
       "licenses": [
@@ -240,7 +240,7 @@
       ],
       "name": "D2 (@terrastruct/d2)",
       "pedigree": {
-        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. See NOTICE.txt, compliance/evidence/d2-font-replacement/ and compliance/evidence/d2-runtime-resource/."
+        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/."
       },
       "properties": [
         {
@@ -257,7 +257,7 @@
         },
         {
           "name": "mostlytext:file-count",
-          "value": "2"
+          "value": "6"
         }
       ],
       "purl": "pkg:npm/%40terrastruct/d2@0.1.33",
@@ -5668,7 +5668,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:20e33b64-df08-50d5-8e59-27f7513b926b",
+  "serialNumber": "urn:uuid:7c05260f-01ab-5c80-af0e-b1fd1961ee11",
   "specVersion": "1.5",
   "version": 1
 }
