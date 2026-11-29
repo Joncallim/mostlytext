@@ -174,22 +174,43 @@ enum HeadingNativeHarness {
         }
     }
 
-    /// Read the actual viewport bitmap when SwiftUI has painted a lazy text
-    /// child but AppKit has not yet published its accessibility node.
-    static func paintedTextFrame(_ text: String, in scroll: NSScrollView) -> CGRect? {
-        guard let window = scroll.window else { return nil }
+    /// Ask AppKit to draw the clipped viewport when SwiftUI has not published
+    /// the lazy child's accessibility node. This is rendered-view evidence,
+    /// not a timestamp for pixels presented by the display compositor.
+    static func renderedViewportTextFrame(_ text: String, in scroll: NSScrollView,
+                                          diagnostic: Bool = false) -> CGRect? {
+        guard let window = scroll.window else {
+            if diagnostic {
+                print("Preview text recognition unavailable: detached window")
+            }
+            return nil
+        }
         let clip = scroll.contentView
-        guard let bitmap = clip.bitmapImageRepForCachingDisplay(in: clip.bounds) else { return nil }
+        guard let bitmap = clip.bitmapImageRepForCachingDisplay(in: clip.bounds) else {
+            if diagnostic {
+                print("Preview text recognition unavailable: bitmap allocation")
+            }
+            return nil
+        }
         clip.cacheDisplay(in: clip.bounds, to: bitmap)
-        guard let image = bitmap.cgImage else { return nil }
+        guard let data = bitmap.representation(using: .png, properties: [:]) else {
+            if diagnostic {
+                print("Preview text recognition unavailable: PNG encoding")
+            }
+            return nil
+        }
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = false
         do {
-            try VNImageRequestHandler(cgImage: image).perform([request])
+            try VNImageRequestHandler(data: data).perform([request])
         } catch {
             print("Preview visible text recognition failed: \(error)")
             return nil
+        }
+        if diagnostic {
+            let candidates = request.results?.prefix(12).compactMap { $0.topCandidates(1).first?.string } ?? []
+            print("Preview rendered viewport text candidates for \(text): \(candidates)")
         }
         guard let box = request.results?.first(where: {
             $0.topCandidates(1).first?.string.contains(text) == true

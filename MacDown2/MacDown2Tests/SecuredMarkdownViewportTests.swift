@@ -184,8 +184,8 @@ struct SecuredMarkdownViewportTests {
             }
         }
         // A rendered heading can precede its SwiftUI accessibility node on
-        // this hosted window. Pixels still establish its visible position.
-        return HeadingNativeHarness.paintedTextFrame(marker, in: scroll)
+        // this hosted window. The clipped bitmap locates the rendered row.
+        return HeadingNativeHarness.renderedViewportTextFrame(marker, in: scroll)
     }
 
     @ViewBuilder
@@ -288,6 +288,7 @@ extension SecuredMarkdownViewportTests {
         print("No visible heading \(marker): \(candidates); " +
             "offset=\(scroll.contentView.bounds.origin.y)")
         HeadingNativeHarness.captureVisiblePreview(scroll, name: "missing-\(marker)")
+        _ = HeadingNativeHarness.renderedViewportTextFrame(marker, in: scroll, diagnostic: true)
     }
 
     private func markerCandidates(_ marker: String, in view: NSView) -> [String] {

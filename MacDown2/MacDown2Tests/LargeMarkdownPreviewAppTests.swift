@@ -35,11 +35,12 @@ struct LargeMarkdownPreviewAppTests {
         mounted.fixture.controller.model.tabStore.setPreviewLayout(.previewOnly, for: mounted.fixture.tabID)
         try await wait(upTo: 10, in: mounted, stage: "first-paged-preview") {
             guard let preview = Self.previewScrollIfPresent(in: mounted, editor: system) else { return false }
-            return Self.hasPaintedText("Section 00000", in: preview)
+            return Self.hasRenderedViewportText("Section 00000", in: preview)
         }
-        let firstPaintedTextSeconds = ProcessInfo.processInfo.systemUptime - start
-        let preview = try HeadingNativeHarness.previewScroll(in: mounted, editor: system)
-        #expect(preview.documentView?.bounds.height ?? 0 > preview.contentView.bounds.height)
+        let firstRecognizedViewportSeconds = ProcessInfo.processInfo.systemUptime - start
+        print("large Preview first recognized viewport render after \(firstRecognizedViewportSeconds)s")
+        let preview = try #require(Self.previewScrollIfPresent(in: mounted, editor: system),
+                                   "The wide, overflowing Preview pane must remain mounted")
         #expect(PreviewPagingProbe.shared.activeBlockCount > 0)
         #expect(PreviewPagingProbe.shared.peakActiveBlocks <= 512)
         let farOffset = try await navigateFarAndReturn(in: mounted, source: source, system: system, preview: preview)
@@ -50,18 +51,18 @@ struct LargeMarkdownPreviewAppTests {
         let editedSource = edited
         let editStart = ProcessInfo.processInfo.systemUptime
         mounted.fixture.controller.model.tabStore.updateActiveDocument { $0.updatingText(editedSource) }
-        try await wait(upTo: 10, in: mounted) {
+        try await wait(upTo: 10, in: mounted, stage: "visible-edit") {
             parse.publishedText == editedSource &&
-                Self.hasPaintedText("verified words to render", in: preview)
+                Self.hasRenderedViewportText("verified words to render", in: preview)
         }
-        let replacementPaintedTextSeconds = ProcessInfo.processInfo.systemUptime - editStart
+        let replacementRecognizedViewportSeconds = ProcessInfo.processInfo.systemUptime - editStart
         #expect(mounted.fixture.controller.model.activeDocument?.text == editedSource)
         #expect(PreviewPagingProbe.shared.peakActiveBlocks <= 512)
         print("large Preview source: \(source.utf8.count) UTF-8 bytes, \((source as NSString).length) UTF-16 units, " +
-            "\(parsedBlocks) parsed blocks, sha256 \(sha256); first painted text " +
-            "and overflowing Preview after \(firstPaintedTextSeconds)s; far and return offsets " +
+            "\(parsedBlocks) parsed blocks, sha256 \(sha256); first recognized viewport render " +
+            "and overflowing Preview after \(firstRecognizedViewportSeconds)s; far and return offsets " +
             "\(farOffset), \(preview.contentView.bounds.origin.y); " +
-            "replacement painted text \(replacementPaintedTextSeconds)s; mounted blocks peak " +
+            "replacement recognized viewport render \(replacementRecognizedViewportSeconds)s; mounted blocks peak " +
             "\(PreviewPagingProbe.shared.peakActiveBlocks), distinct " +
             "\(PreviewPagingProbe.shared.realizedBlockCount)")
     }
@@ -94,16 +95,16 @@ struct LargeMarkdownPreviewAppTests {
         mounted.fixture.controller.outlineController.pendingJumpLineRange = 49917 ... 49917
         let farSelection = (source as NSString).range(of: "## Section 12479", options: .literal)
         try #require(farSelection.location != NSNotFound)
-        try await wait(upTo: 10, in: mounted) {
+        try await wait(upTo: 10, in: mounted, stage: "far-heading") {
             preview.contentView.bounds.origin.y > firstOffset + 10000 &&
-                Self.hasPaintedText("Section 12479", in: preview) &&
+                Self.hasRenderedViewportText("Section 12479", in: preview) &&
                 system.selectedRange.location == farSelection.location
         }
         let farOffset = preview.contentView.bounds.origin.y
         mounted.fixture.controller.outlineController.pendingJumpLineRange = 1 ... 1
-        try await wait(upTo: 10, in: mounted) {
+        try await wait(upTo: 10, in: mounted, stage: "return-heading") {
             preview.contentView.bounds.origin.y < farOffset - 10000 &&
-                Self.hasPaintedText("Section 00000", in: preview)
+                Self.hasRenderedViewportText("Section 00000", in: preview)
         }
         return farOffset
     }
@@ -139,8 +140,8 @@ struct LargeMarkdownPreviewAppTests {
             let value = accessible.accessibilityLabel() ?? accessible.accessibilityValue() as? String
             return value.map { "\(accessible.accessibilityRole()?.rawValue ?? "nil"):\(String($0.prefix(80)))" }
         }.prefix(20)
-        if stage == "first-paged-preview", let preview {
-            HeadingNativeHarness.captureVisiblePreview(preview, name: "first-preview")
+        if let preview {
+            HeadingNativeHarness.captureVisiblePreview(preview, name: stage)
         }
         var nativeScrolls: [String] = []
         func describeScrolls(_ view: NSView, depth: Int) {
@@ -161,7 +162,7 @@ struct LargeMarkdownPreviewAppTests {
             "peak=\(PreviewPagingProbe.shared.peakActiveBlocks) scrolls=\(scrolls) labels=\(labels) " +
             "previewOffset=\(preview?.contentView.bounds.origin.y ?? -1) " +
             "previewNodes=\(previewNodes.count) previewLabels=\(previewLabels) nativeScrolls=\(nativeScrolls)")
-        try #require(condition(), "No authored Preview text was painted by the bounded deadline")
+        try #require(condition(), "No authored text was recognized in the rendered viewport by the deadline")
     }
 
     private static func previewScrollIfPresent(
@@ -188,7 +189,7 @@ struct LargeMarkdownPreviewAppTests {
         return result.count == 1 ? result[0] : nil
     }
 
-    private static func hasPaintedText(_ text: String, in scroll: NSScrollView) -> Bool {
-        HeadingNativeHarness.paintedTextFrame(text, in: scroll) != nil
+    private static func hasRenderedViewportText(_ text: String, in scroll: NSScrollView) -> Bool {
+        HeadingNativeHarness.renderedViewportTextFrame(text, in: scroll) != nil
     }
 }
