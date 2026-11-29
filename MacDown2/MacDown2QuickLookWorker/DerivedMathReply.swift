@@ -8,11 +8,12 @@ import MarkdownEngine
 import Math
 import MathRendering
 import OSLog
+import QuickLookD2Native
 import QuickLookSource
 
 private let derivedLogger = Logger(subsystem: "app.mostlytext.quicklook.worker", category: "derived")
 
-/// Selected-source formatted Markdown, math, Graphviz and Mermaid. The parent
+/// Selected-source formatted Markdown, math, Graphviz, D2 and Mermaid. The parent
 /// already owns an escaped source fallback; each accepted snapshot is complete
 /// before a later renderer runs.
 @MainActor
@@ -54,23 +55,39 @@ enum DerivedMathReply {
                 // A killed child may still return this immutable snapshot.
                 publishSnapshot(source: source, results: mathResults, onSnapshot: onSnapshot)
             }
-            let completedMath = mathResults
-            var graphvizResults: [ContributionResult] = []
-            if !GraphvizFenceScanner.scan(document, sourceText: source).isEmpty {
-                graphvizResults = QuickLookGraphvizJSC.render(
-                    document: document, sourceText: source, generation: 1, publishDeadline: publishDeadline,
-                    onAccepted: { diagrams in
-                        publishSnapshot(source: source, results: completedMath + diagrams, onSnapshot: onSnapshot)
-                    }
-                )
-            }
-            await renderMermaid(
-                document: document, source: source, priorResults: completedMath + graphvizResults,
+            await renderDiagrams(
+                document: document, source: source, mathResults: mathResults,
                 publishDeadline: publishDeadline, onSnapshot: onSnapshot
             )
         } catch {
             return
         }
+    }
+
+    private static func renderDiagrams(
+        document: MarkdownDocument, source: String, mathResults: [ContributionResult],
+        publishDeadline: Double, onSnapshot: @MainActor (Data) -> Bool
+    ) async {
+        var graphvizResults: [ContributionResult] = []
+        if !GraphvizFenceScanner.scan(document, sourceText: source).isEmpty {
+            graphvizResults = QuickLookGraphvizJSC.render(
+                document: document, sourceText: source, generation: 1, publishDeadline: publishDeadline,
+                onAccepted: { diagrams in
+                    publishSnapshot(source: source, results: mathResults + diagrams, onSnapshot: onSnapshot)
+                }
+            )
+        }
+        let completedBeforeD2 = mathResults + graphvizResults
+        let d2Results = QuickLookD2Native.render(
+            document: document, sourceText: source, generation: 1, publishDeadline: publishDeadline,
+            onAccepted: { diagrams in
+                publishSnapshot(source: source, results: completedBeforeD2 + diagrams, onSnapshot: onSnapshot)
+            }
+        )
+        await renderMermaid(
+            document: document, source: source, priorResults: completedBeforeD2 + d2Results,
+            publishDeadline: publishDeadline, onSnapshot: onSnapshot
+        )
     }
 
     private static func renderMermaid(

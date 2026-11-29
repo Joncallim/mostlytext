@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "archive_sha256": "98300dac2cad67f107e871eef4836a7e7ceeff2c40aa57661afe53707e97b35c",
+  "bridge_go_mod_sha256": "76b76fbac72a4a1b140b732a2de5b8ac1daf4013457c4cc862b4446fe232e3f2",
+  "method": "go list -deps -mod=readonly on the pinned bridge and D2 source, with Go 1.24.6 and GOPROXY=off; conservative module closure, not post-link per-file retention",
+  "historical_browser_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+  "modules": [
+    {
+      "path": "github.com/PuerkitoBio/goquery",
+      "version": "v1.10.0",
+      "go_sum": "h1:6fiXdLuUvYs2OJSvNRqlNPoBm6YABE226xrbavY5Wv4=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/01",
+        "zip_sha256": "0bd7e0e8b5d3c82484b2e144502399f8387a9eaf00acb0c92f6d195c7f4cb4cc"
+      }
+    },
+    {
+      "path": "github.com/alecthomas/chroma/v2",
+      "version": "v2.14.0",
+      "go_sum": "h1:R3+wzpnUArGcQz7fCETQBzO5n9IMNi13iIs46aU4V9E=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/02",
+        "zip_sha256": "1fc346b3317079b8c8ab6927cd3f3da494561116f0e9613a08a714bd9cfbd76a"
+      }
+    },
+    {
+      "path": "github.com/andybalholm/cascadia",
+      "version": "v1.3.2",
+      "go_sum": "h1:3Xi6Dw5lHF15JtdcmAHD3i1+T8plmv7BQ/nsViSLyss=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/04",
+        "zip_sha256": "dec535cccf58418de6a38909010cfcea9e46475f79aab9f53cd80d133abcdd3a"
+      }
+    },
+    {
+      "path": "github.com/dlclark/regexp2",
+      "version": "v1.11.4",
+      "go_sum": "h1:rPYF9/LECdNymJufQKmri9gV604RvvABwgOA8un7yAo=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/05",
+        "zip_sha256": "29613e60dfc18d0f94c6382522b2496716e01dce8bd660fe68c83d3e9acd7386"
+      }
+    },
+    {
+      "path": "github.com/dop251/goja",
+      "version": "v0.0.0-20240927123429-241b342198c2",
+      "go_sum": "h1:Ux9RXuPQmTB4C1MKagNLme0krvq8ulewfor+ORO/QL4=",
+      "source": {
+        "status": "native-only module; add to complete version-matched source package",
+        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20240927123429-241b342198c2.zip",
+        "zip_sha256": "1316e282035720e89430850d5e273d87ed4f3a48e9756b01a98290f753e1d37f",
+        "licence_paths": [
+          "LICENSE",
+          "ftoa/LICENSE_LUCENE",
+          "ftoa/internal/fast/LICENSE_V8"
+        ]
+      }
+    },
+    {
+      "path": "github.com/go-sourcemap/sourcemap",
+      "version": "v2.1.4+incompatible",
+      "go_sum": "h1:a+iTbH5auLKxaNwQFg0B+TCYl6lbukKPc7b5x0n1s6Q=",
+      "source": {
+        "status": "native-only module; add to complete version-matched source package",
+        "url": "https://proxy.golang.org/github.com/go-sourcemap/sourcemap/@v/v2.1.4+incompatible.zip",
+        "zip_sha256": "600a00841ed0876868cccaf84ed625d9c6d492b36953848d45f00a565ffeb573",
+        "licence_paths": [
+          "LICENSE"
+        ]
+      }
+    },
+    {
+      "path": "github.com/golang/freetype",
+      "version": "v0.0.0-20170609003504-e2365dfdc4a0",
+      "go_sum": "h1:DACJavvAHhabrF08vX0COfcOBJRhZ8lUbR+ZWIs0Y5g=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/06",
+        "zip_sha256": "cdcb9e6a14933dcbf167b44dcd5083fc6a2e52c4fae8fb79747c691efeb7d84e"
+      }
+    },
+    {
+      "path": "github.com/google/pprof",
+      "version": "v0.0.0-20240927180334-d43a67379298",
+      "go_sum": "h1:dMHbguTqGtorivvHTaOnbYp+tFzrw5M9gjkU4lCplgg=",
+      "source": {
+        "status": "native-only module; add to complete version-matched source package",
+        "url": "https://proxy.golang.org/github.com/google/pprof/@v/v0.0.0-20240927180334-d43a67379298.zip",
+        "zip_sha256": "bd08fa1f0ddf40ed2d439819467432810ac672b33524e24d03c640ddf7a02655",
+        "licence_paths": [
+          "LICENSE"
+        ]
+      }
+    },
+    {
+      "path": "github.com/lucasb-eyer/go-colorful",
+      "version": "v1.2.0",
+      "go_sum": "h1:1nnpGOrhyZZuNyfu1QjKiUICQ74+3FNCN69Aj6K7nkY=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/07",
+        "zip_sha256": "78d5d0e0737f0f54bbed77b6dfa847d8c871bed2668a9dc44328c7c3411ada10"
+      }
+    },
+    {
+      "path": "github.com/mazznoer/csscolorparser",
+      "version": "v0.1.5",
+      "go_sum": "h1:Wr4uNIE+pHWN3TqZn2SGpA2nLRG064gB7WdSfSS5cz4=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/08",
+        "zip_sha256": "c6ae8b1878b632a894e47df22a070d0cf270f3547800647eb1d48667c579baea"
+      }
+    },
+    {
+      "path": "github.com/rivo/uniseg",
+      "version": "v0.4.7",
+      "go_sum": "h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/09",
+        "zip_sha256": "b995e4aa0cc1e5779cc61138ac925cb8c1e963e40c80e4b93ee8553812ebb792"
+      }
+    },
+    {
+      "path": "github.com/yuin/goldmark",
+      "version": "v1.7.4",
+      "go_sum": "h1:BDXOHExt+A7gwPCJgPIIq7ENvceR7we7rOS9TNoLZeg=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/10",
+        "zip_sha256": "7e0a308bb016a245a6e20ed44f088b0a17b46ccac70e454735ae1575703a4816"
+      }
+    },
+    {
+      "path": "golang.org/x/exp",
+      "version": "v0.0.0-20240909161429-701f63a606c0",
+      "go_sum": "h1:e66Fs6Z+fZTbFBAxKfP3PALWBtpfqks2bwGcexMxgtk=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/11",
+        "zip_sha256": "447a436882177a2a9fc281116f1858d6e0533c790a90f55cf3a64f1cafb752c6"
+      }
+    },
+    {
+      "path": "golang.org/x/image",
+      "version": "v0.20.0",
+      "go_sum": "h1:7cVCUjQwfL18gyBJOmYvptfSHS8Fb3YUDtfLIZ7Nbpw=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/12",
+        "zip_sha256": "1f0f48daa679986db28876cef4074ff192fb705fcdc537627903270375bf6971"
+      }
+    },
+    {
+      "path": "golang.org/x/net",
+      "version": "v0.35.0",
+      "go_sum": "h1:T5GQRQb2y08kTAByq9L4/bz8cipCdA8FbRTXewonqY8=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/13",
+        "zip_sha256": "9c746c215d695e80d6f4d1b1f1d55deaae5e451b4c031223af25f2b2f0757215"
+      }
+    },
+    {
+      "path": "golang.org/x/text",
+      "version": "v0.22.0",
+      "go_sum": "h1:bofq7m3/HAFvbF51jz3Q9wLg3jkvSPuiZu/pD1XwgtM=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/14",
+        "zip_sha256": "939cb4c202aa8fa302f2ba6f9d29165ce82fce9c665d9a1a0bb0d9e51b79e6f5"
+      }
+    },
+    {
+      "path": "golang.org/x/xerrors",
+      "version": "v0.0.0-20240903120638-7835f813f4da",
+      "go_sum": "h1:noIWHXmPHxILtqtCOPIhSt0ABwskkZKjD3bXGnZGpNY=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/15",
+        "zip_sha256": "07ee9f680118861ee732ce0df4553b834383b87e0519fb9a0990c51d7abd6885"
+      }
+    },
+    {
+      "path": "oss.terrastruct.com/util-go",
+      "version": "v0.0.0-20250213174338-243d8661088a",
+      "go_sum": "h1:UXF/Z9i9tOx/wqGUOn/T12wZeez1Gg0sAVKKl7YUDwM=",
+      "source": {
+        "status": "retained historical browser source package input",
+        "offer_manifest": "compliance/evidence/d2-0.1.33/offer-manifest.json",
+        "directory": "modules/16",
+        "zip_sha256": "850c470a3055d03061536e1341fc8d87237613612743637bdaeebff3cdfab239"
+      }
+    }
+  ],
+  "linked_goja_packages": [
+    "github.com/dop251/goja/ftoa",
+    "github.com/dop251/goja/ftoa/internal/fast"
+  ],
+  "linked_pprof_packages": [
+    "github.com/google/pprof/profile"
+  ],
+  "excluded_nested_notice": "github.com/google/pprof/third_party/svgpan is not in the Go package closure; its source ZIP retains its own LICENSE",
+  "source_package_status": "planned; complete native/browser source and rights review remains issue #14"
+}

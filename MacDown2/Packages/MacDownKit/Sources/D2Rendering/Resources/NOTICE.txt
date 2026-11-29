@@ -21,12 +21,27 @@ MostlyText makes three changes to the published browser resource:
    that serves only named D2 resources. The deterministic extraction and
    byte hashes are in compliance/evidence/d2-runtime-resource/.
 
-The minified browser resource is not by itself sufficient readable
-corresponding source. The D2 source, Chroma font patch, original TTF, WOFF
-conversion record, module sources, ELK and JavaScript Brotli source references,
-build instructions and notices are assembled in a local source-review package
-for the version-matched offer described in compliance/ARCHIVE_PLAN.md. Its
-nested-source review is incomplete, and no public upload is approved.
+MostlyText also statically links a separate native D2 renderer into the
+deadline-bound Quick Look worker. It is built from the same pinned D2 source
+commit and patched Chroma font input, with Go 1.24.6 for macOS arm64 and
+x86_64. Its narrow C entry point accepts only in-memory D2 fence text and
+returns an SVG buffer. This is a new controlled build, not an upstream binary
+or a byte reproduction of the browser WebAssembly. The exact bridge source,
+module sums, build recipe and binary hashes are in
+compliance/evidence/d2-native-quicklook/. The native dependency closure adds
+goja, go-sourcemap/sourcemap and google/pprof to the earlier D2 source-build
+inventory. Their licences, including the retained Lucent and V8 notices within
+goja's floating-point formatter, are in the bundled third-party notices.
+The linked Go runtime and other module notices remain applicable too.
+
+The minified browser resource and native archive are not by themselves
+sufficient readable corresponding source. The older local source-review
+package covers the browser build inputs, font conversion, ELK and JavaScript
+Brotli references, build instructions and notices. It predates this native
+archive and does not yet include the three new native-only module source ZIPs.
+The complete version-matched package described in compliance/ARCHIVE_PLAN.md
+must add those sources and pass the remaining nested-source and rights review
+before any public upload is approved.
 
 The full bundle also contains ELK JavaScript layout code under EPL-2.0, a
 JavaScript Brotli decoder under MIT and a Go JavaScript/WASM runtime under

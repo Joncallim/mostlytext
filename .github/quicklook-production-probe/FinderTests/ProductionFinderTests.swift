@@ -61,6 +61,9 @@ final class ProductionFinderTests: XCTestCase {
         assertSelectedSymlink(in: finder, source: source)
         assertEncodedUnicodeSource(in: finder, beside: source)
         assertStaticGraphviz(in: finder, beside: source)
+        assertStaticD2(in: finder, beside: source)
+        assertStaticD2(in: finder, beside: source, fileName: "mostlytext-production-d2-warm.md")
+        assertInvalidD2Fallback(in: finder, beside: source)
         assertStaticMermaid(in: finder, beside: source)
         assertTwoGraphvizFences(in: finder, beside: source)
         assertMixedGraphvizFailure(in: finder, beside: source)
@@ -272,6 +275,74 @@ private extension ProductionFinderTests {
         image.lifetime = .keepAlways
         add(image)
         XCTAssertTrue(visible, "The sandboxed worker must return static Mermaid SVG")
+        XCTAssertTrue(NSRunningApplication.runningApplications(withBundleIdentifier: "app.mostlytext.MostlyText")
+            .isEmpty)
+        finder.typeKey(.escape, modifierFlags: [])
+    }
+}
+
+private extension ProductionFinderTests {
+    private func assertStaticD2(
+        in finder: XCUIApplication, beside source: URL,
+        fileName: String = "mostlytext-production-d2.md"
+    ) {
+        let diagram = source.deletingLastPathComponent()
+            .appendingPathComponent(fileName)
+        NSWorkspace.shared.activateFileViewerSelecting([diagram])
+        let item = finder.descendants(matching: .any)
+            .matching(identifier: diagram.lastPathComponent).firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "Finder must select the D2 fixture")
+        item.click()
+        let started = ProcessInfo.processInfo.systemUptime
+        finder.typeKey(.space, modifierFlags: [])
+        let heading = finder.staticTexts["MOSTLYTEXT_D2_QUICKLOOK"].firstMatch
+        let first = finder.staticTexts["STATIC_D2_ALPHA"].firstMatch
+        let second = finder.staticTexts["STATIC_D2_BETA"].firstMatch
+        let visible = heading.waitForExistence(timeout: 15)
+            && first.waitForExistence(timeout: 5)
+            && second.waitForExistence(timeout: 5)
+        let elapsed = ProcessInfo.processInfo.systemUptime - started
+        let timing = XCTAttachment(string: "Finder space key to both D2 labels: \(elapsed) seconds")
+        timing.name = "D2 Finder visible result timing — \(fileName)"
+        timing.lifetime = .keepAlways
+        add(timing)
+        print("D2 Finder space key to both labels: \(elapsed) seconds; visible=\(visible)")
+        let tree = XCTAttachment(string: String(finder.debugDescription.prefix(65536)))
+        tree.name = "D2 Finder accessibility tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+        let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        image.name = "D2 Finder Quick Look window"
+        image.lifetime = .keepAlways
+        add(image)
+        XCTAssertTrue(visible, "The installed worker must render both D2 nodes as static SVG")
+        XCTAssertTrue(NSRunningApplication.runningApplications(withBundleIdentifier: "app.mostlytext.MostlyText")
+            .isEmpty)
+        finder.typeKey(.escape, modifierFlags: [])
+    }
+
+    private func assertInvalidD2Fallback(in finder: XCUIApplication, beside source: URL) {
+        let diagram = source.deletingLastPathComponent()
+            .appendingPathComponent("mostlytext-production-d2-invalid.md")
+        NSWorkspace.shared.activateFileViewerSelecting([diagram])
+        let item = finder.descendants(matching: .any)
+            .matching(identifier: diagram.lastPathComponent).firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "Finder must select the invalid D2 fixture")
+        item.click()
+        finder.typeKey(.space, modifierFlags: [])
+        let heading = finder.staticTexts["MOSTLYTEXT_D2_INVALID_QUICKLOOK"].firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 15))
+        let treeText = String(finder.debugDescription.prefix(65536))
+        let tree = XCTAttachment(string: treeText)
+        tree.name = "Invalid D2 Finder accessibility tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+        XCTAssertTrue(treeText.contains("value: D2_BAD_SOURCE"),
+                      "Invalid D2 must retain its authored fence")
+        let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        image.name = "Invalid D2 source fallback in Finder"
+        image.lifetime = .keepAlways
+        add(image)
         XCTAssertTrue(NSRunningApplication.runningApplications(withBundleIdentifier: "app.mostlytext.MostlyText")
             .isEmpty)
         finder.typeKey(.escape, modifierFlags: [])

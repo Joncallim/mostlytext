@@ -230,7 +230,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5097f80fb8b8cb584c615b0c4a0c97e557558165bf1de3917355c247c26afcc6"
+          "content": "80e2a100c97dc09417eb5d19660b2c30db203434f732234ea97e84e220da3703"
         }
       ],
       "licenses": [
@@ -240,7 +240,7 @@
       ],
       "name": "D2 (@terrastruct/d2)",
       "pedigree": {
-        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. See NOTICE.txt, compliance/evidence/d2-font-replacement/ and compliance/evidence/d2-runtime-resource/."
+        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/."
       },
       "properties": [
         {
@@ -257,7 +257,7 @@
         },
         {
           "name": "mostlytext:file-count",
-          "value": "2"
+          "value": "6"
         }
       ],
       "purl": "pkg:npm/%40terrastruct/d2@0.1.33",
@@ -945,6 +945,99 @@
       ],
       "type": "library",
       "version": "Official Liberation Mono 2.00.5 regular TTF, deterministic WOFF1 wrap via Chroma v2.14.0"
+    },
+    {
+      "bom-ref": "d2-native-github.com-dop251-goja",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/dop251/goja"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND BSD-3-Clause AND LicenseRef-Lucent-Permissive"
+        }
+      ],
+      "name": "github.com/dop251/goja (D2 native Quick Look attribution)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "native Quick Look Go package closure; complete per-file source review remains open"
+        }
+      ],
+      "type": "library",
+      "version": "v0.0.0-20240927123429-241b342198c2"
+    },
+    {
+      "bom-ref": "d2-native-github.com-go-sourcemap-sourcemap",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/go-sourcemap/sourcemap"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/go-sourcemap/sourcemap (D2 native Quick Look attribution)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "native Quick Look Go package closure; complete per-file source review remains open"
+        }
+      ],
+      "type": "library",
+      "version": "v2.1.4+incompatible"
+    },
+    {
+      "bom-ref": "d2-native-github.com-google-pprof",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/google/pprof"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/google/pprof (D2 native Quick Look attribution)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "native Quick Look Go package closure; complete per-file source review remains open"
+        }
+      ],
+      "type": "library",
+      "version": "v0.0.0-20240927180334-d43a67379298"
     },
     {
       "bom-ref": "esbuild-parser-runtime",
@@ -5511,6 +5604,9 @@
         "d2-go-stdlib-source-notices",
         "d2-js-brotli",
         "d2-liberation-mono",
+        "d2-native-github.com-dop251-goja",
+        "d2-native-github.com-go-sourcemap-sourcemap",
+        "d2-native-github.com-google-pprof",
         "esbuild-parser-runtime",
         "expat",
         "graphviz-ellipse-maisonobe",
@@ -5668,7 +5764,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:20e33b64-df08-50d5-8e59-27f7513b926b",
+  "serialNumber": "urn:uuid:271d9b0e-7037-51a9-bf53-ebbd185420d3",
   "specVersion": "1.5",
   "version": 1
 }

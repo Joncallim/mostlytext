@@ -97,14 +97,15 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "f03a5336260f2881bc5d04fe05ec0b87049a2f552e5a0d5d0c3c56ff2f2c4e3b"
+          "sha256": "2b8b3db90f237d58182190e4449b30ddfef1608c44b5370d52c623f490475871"
         }
       ],
       "owns": [
         "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2-browser.js",
         "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
         "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/D2-LICENSE.txt",
-        "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt"
+        "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
+        "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/**"
       ],
       "files": [
         {
@@ -114,12 +115,28 @@
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
           "sha256": "175e672a9a6c939a65363c50e4092c7c217add5f9a0fb91364e906a9b137586e"
+        },
+        {
+          "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/Info.plist",
+          "sha256": "ce15fe0973c76c7f8c9551c18c6fee5a5d894a1cae5d7379e56f0b55750cc058"
+        },
+        {
+          "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a",
+          "sha256": "98300dac2cad67f107e871eef4836a7e7ceeff2c40aa57661afe53707e97b35c"
+        },
+        {
+          "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/D2NativeQuickLook.h",
+          "sha256": "9b450c7ed42620703986ca3ef029e2358d1067722696184cf754b924a6d48153"
+        },
+        {
+          "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/module.modulemap",
+          "sha256": "a9f7dbcd416432f17b77d237fae8707d9f47bc1138fd9b69fb159d61c89d78be"
         }
       ],
       "npm_file_sha256": "9898965444a940cdbedda3b039f717e96a86ffe9b3170bf30f8fea94ffb66e8a",
-      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. See NOTICE.txt, compliance/evidence/d2-font-replacement/ and compliance/evidence/d2-runtime-resource/.",
+      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/.",
       "provenance": "review-required",
-      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The browser bytes preserve the publisher JavaScript except for the one-statement export patch, replacement of the compressed WASM literal, and deterministic extraction of that same replacement WASM to a separate file. The replacement is compiled from pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74 with a patched Chroma v2.14.0 source and official Liberation Mono 2.00.5 TTF. See compliance/evidence/d2-font-replacement/ and compliance/evidence/d2-runtime-resource/ for the build and comparison. This is a controlled new build, not a reproduction of the publisher optimizer or a completed source offer.",
+      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The browser bytes preserve the publisher JavaScript except for the one-statement export patch, replacement of the compressed WASM literal, and deterministic extraction of that same replacement WASM to a separate file. The replacement is compiled from pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74 with a patched Chroma v2.14.0 source and official Liberation Mono 2.00.5 TTF. The independent native archive uses the same reviewed source inputs and an offline dual-architecture build recipe at compliance/evidence/d2-native-quicklook/. The browser and native outputs are controlled new builds, not publisher optimizer reproductions or completed source offers.",
       "lc": [
         "LC-01",
         "LC-03",
@@ -132,7 +149,7 @@
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM source graph, ELK Java/GWT preferred source and modifications, JavaScript Brotli decoder origin, Go JavaScript runtime revision, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The official Liberation Mono 2.00.5 TTF has been wrapped without altering any table bytes, but final RFN and functional treatment remains an independent rights judgement. The new Go build does not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, ELK Java/GWT preferred source and modifications, JavaScript Brotli decoder origin, Go JavaScript and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The official Liberation Mono 2.00.5 TTF has been wrapped without altering any table bytes, but final RFN and functional treatment remains an independent rights judgement. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the new manifest and nested goja notices must enter the complete source package."
       ],
       "runtime_resources": [
         {
@@ -711,10 +728,7 @@
         }
       ],
       "provenance": "verified",
-      "lc": [
-        "LC-01",
-        "LC-07"
-      ],
+      "lc": ["LC-01", "LC-07"],
       "manifest_requirement": {
         "revision": "e0d2f7fb506e07d55133a319b04ee3e79ee013a8"
       },
@@ -2643,7 +2657,10 @@
         }
       ],
       "provenance": "verified",
-      "lc": ["LC-01", "LC-07"],
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
       "manifest_requirement": {
         "revision": "ab7d71291238df6e0492143b120c9b696a35f603"
       },
@@ -5402,6 +5419,107 @@
       ],
       "evidence": "compliance/evidence/nested-build-attribution/manifest.json",
       "notes": "Conservative source-build attribution. Not an independent rebuild, proof that every package file was emitted, or exhaustive nested-code review."
+    },
+    {
+      "id": "d2-native-github.com-dop251-goja",
+      "name": "github.com/dop251/goja (D2 native Quick Look attribution)",
+      "kind": "attribution",
+      "version": "v0.0.0-20240927123429-241b342198c2",
+      "upstream": "https://github.com/dop251/goja",
+      "licence": "MIT AND BSD-3-Clause AND LicenseRef-Lucent-Permissive",
+      "copyright": [
+        "Copyright holders and original notices are reproduced verbatim in the complete licence texts below."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-goja--LICENSE.txt",
+          "sha256": "8a1266c1dd7d22027455bea83b92087f606c8d5fc701b269a8411f008ed49a99",
+          "upstream": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20240927123429-241b342198c2.zip",
+          "upstream_path": "LICENSE",
+          "upstream_archive_sha256": "1316e282035720e89430850d5e273d87ed4f3a48e9756b01a98290f753e1d37f"
+        },
+        {
+          "path": "compliance/licenses/d2-native-goja--LICENSE_LUCENE.txt",
+          "sha256": "eb4df27f95a096a23d88e567331a4bee5590d22185942a1b0456197e29d03e59",
+          "upstream": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20240927123429-241b342198c2.zip",
+          "upstream_path": "ftoa/LICENSE_LUCENE",
+          "upstream_archive_sha256": "1316e282035720e89430850d5e273d87ed4f3a48e9756b01a98290f753e1d37f"
+        },
+        {
+          "path": "compliance/licenses/d2-native-goja--LICENSE_V8.txt",
+          "sha256": "a1ecb1a1e1d57c90ccb2455259db836c68942d83a885091bd4375a52e74bec9d",
+          "upstream": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20240927123429-241b342198c2.zip",
+          "upstream_path": "ftoa/internal/fast/LICENSE_V8",
+          "upstream_archive_sha256": "1316e282035720e89430850d5e273d87ed4f3a48e9756b01a98290f753e1d37f"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "native Quick Look Go package closure; complete per-file source review remains open",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-native-quicklook/native-module-closure.json",
+      "notes": "Exact root and retained nested licence texts are included. The full module ZIP belongs in the version-matched source package; this does not complete the rights or source-offer gate."
+    },
+    {
+      "id": "d2-native-github.com-go-sourcemap-sourcemap",
+      "name": "github.com/go-sourcemap/sourcemap (D2 native Quick Look attribution)",
+      "kind": "attribution",
+      "version": "v2.1.4+incompatible",
+      "upstream": "https://github.com/go-sourcemap/sourcemap",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright holders and original notices are reproduced verbatim in the complete licence texts below."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-sourcemap--LICENSE.txt",
+          "sha256": "92e002c4f78b8f80445cf72c4bd33d78e4998371a5eff80886c5648a7974a19f",
+          "upstream": "https://proxy.golang.org/github.com/go-sourcemap/sourcemap/@v/v2.1.4+incompatible.zip",
+          "upstream_path": "LICENSE",
+          "upstream_archive_sha256": "600a00841ed0876868cccaf84ed625d9c6d492b36953848d45f00a565ffeb573"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "native Quick Look Go package closure; complete per-file source review remains open",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-native-quicklook/native-module-closure.json",
+      "notes": "Exact root and retained nested licence texts are included. The full module ZIP belongs in the version-matched source package; this does not complete the rights or source-offer gate."
+    },
+    {
+      "id": "d2-native-github.com-google-pprof",
+      "name": "github.com/google/pprof (D2 native Quick Look attribution)",
+      "kind": "attribution",
+      "version": "v0.0.0-20240927180334-d43a67379298",
+      "upstream": "https://github.com/google/pprof",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Copyright holders and original notices are reproduced verbatim in the complete licence texts below."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-pprof--LICENSE.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "upstream": "https://proxy.golang.org/github.com/google/pprof/@v/v0.0.0-20240927180334-d43a67379298.zip",
+          "upstream_path": "LICENSE",
+          "upstream_archive_sha256": "bd08fa1f0ddf40ed2d439819467432810ac672b33524e24d03c640ddf7a02655"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "native Quick Look Go package closure; complete per-file source review remains open",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-native-quicklook/native-module-closure.json",
+      "notes": "Exact root and retained nested licence texts are included. The full module ZIP belongs in the version-matched source package; this does not complete the rights or source-offer gate."
     },
     {
       "id": "renderer-build-bison-skeleton",

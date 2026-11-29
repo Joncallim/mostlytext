@@ -1,0 +1,4 @@
+module D2NativeQuickLook {
+  header "D2NativeQuickLook.h"
+  export *
+}
