@@ -10,7 +10,7 @@ struct PreviewPagedNavigation {
     let id: UUID
     let blockID: UUID
     let target: PreviewBlockTarget
-    let sourceIdentity: String
+    let frameKey: PreviewBlockFrameKey
     let animated: Bool
 }
 
@@ -38,7 +38,7 @@ extension TextualMarkdownPreview {
 
     func coarsePagedNavigation(to blockID: UUID?, using proxy: ScrollViewProxy) {
         guard let blockID, let pending = pendingPagedNavigation,
-              pending.blockID == blockID, pending.sourceIdentity == sourceIdentity
+              pending.blockID == blockID, pending.frameKey == frameKey
         else { return }
         // A target near the bottom of an eager page can have no Textual height
         // during its first layout. Make it visible, then refine the offset.
@@ -57,7 +57,7 @@ extension TextualMarkdownPreview {
                         PreviewPageView(page: page, blocks: displayBlocks) { index, block, measured in
                             renderedBlock(at: index, block: block, onMeasured: measured)
                         } onDisappear: { range in
-                            visibleBlockTracker.pageDidDisappear(range, sourceIdentity: sourceIdentity)
+                            visibleBlockTracker.pageDidDisappear(range, frameKey: frameKey)
                         }
                     }
                 }
@@ -78,7 +78,7 @@ extension TextualMarkdownPreview {
     func navigatePaged(to target: PreviewBlockTarget, animated: Bool, using proxy: ScrollViewProxy) {
         guard let block = displayBlocks[safe: target.blockIndex] else { return }
         let pending = PreviewPagedNavigation(
-            id: UUID(), blockID: block.id, target: target, sourceIdentity: sourceIdentity, animated: animated
+            id: UUID(), blockID: block.id, target: target, frameKey: frameKey, animated: animated
         )
         pendingPagedNavigation = pending
         pagedCoarseTarget = nil
@@ -90,7 +90,7 @@ extension TextualMarkdownPreview {
         // available after the page jump.
         pagedCoarseTarget = block.id
         if heightBatch.hasMeasuredPositiveHeight(for: block.id),
-           visibleBlockTracker.hasFrame(for: block.id, sourceIdentity: sourceIdentity) {
+           visibleBlockTracker.hasFrame(for: block.id, frameKey: frameKey) {
             schedulePagedReady(pending)
         }
     }
@@ -127,7 +127,7 @@ extension TextualMarkdownPreview {
             if paged {
                 PreviewPagingProbe.shared.appeared(block.id, sourceIdentity: sourceIdentity)
                 if pendingPagedNavigation?.blockID == block.id,
-                   pendingPagedNavigation?.sourceIdentity == sourceIdentity {
+                   pendingPagedNavigation?.frameKey == frameKey {
                     pagedCoarseTarget = block.id
                 }
             }
@@ -145,15 +145,19 @@ extension TextualMarkdownPreview {
     ) {
         let gap = index == 0 ? 0 : PreviewTypography.gapAbove(block.kind)
         let contentHeight = max(0, geometry.height - gap)
-        heightBatch.record(Double(geometry.height), for: block.id, at: index, controller: controller)
+        heightBatch.record(
+            Double(geometry.height), for: block.id, at: index,
+            frameKey: frameKey, controller: controller
+        )
         onMeasured(contentHeight)
+        guard geometryAuthority.ownsFrame(frameKey) else { return }
         if paged, contentHeight > 0 {
             visibleBlockTracker.record(
                 .init(index: index, minY: Double(geometry.minY), height: Double(geometry.height)),
-                for: block.id, sourceIdentity: sourceIdentity
+                for: block.id, frameKey: frameKey
             )
             if let pending = pendingPagedNavigation,
-               pending.blockID == block.id, pending.sourceIdentity == sourceIdentity,
+               pending.blockID == block.id, pending.frameKey == frameKey,
                pagedLastMeasuredTargetHeight != contentHeight {
                 // The first positive Textual height may be provisional.
                 // Refine once per distinct height until this owner ends.
@@ -190,15 +194,15 @@ extension TextualMarkdownPreview {
     }
 
     func previewPhaseDidChange(_ phase: ScrollPhase) {
-        geometryAuthority.phaseDidChange(to: phase, sourceIdentity: sourceIdentity)
-        if geometryAuthority.allowsGeometry(for: sourceIdentity) {
+        geometryAuthority.phaseDidChange(to: phase, frameKey: frameKey)
+        if geometryAuthority.allowsGeometry(for: frameKey) {
             reanchorSchedule.cancel()
             clearPagedNavigation()
         }
     }
 
     func previewDidDisappear() {
-        guard geometryAuthority.ownsFrame(sourceIdentity) else { return }
+        guard geometryAuthority.ownsFrame(frameKey) else { return }
         reanchorSchedule.cancel()
     }
 }

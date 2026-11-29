@@ -5,6 +5,46 @@ import Testing
 @Suite("Preview height batching")
 @MainActor
 struct PreviewHeightBatchTests {
+    @Test func retiredSameIDGeometryCannotOverwriteNewFrameHeight() {
+        let block = PreviewBlock(kind: .paragraph, source: "unchanged", lineRange: 1 ... 1)
+        let controller = ScrollSyncController()
+        let batch = PreviewHeightBatch()
+        let first = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        let replacement = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        batch.reconcile(with: [block], frameKey: first, controller: controller)
+        batch.record(100, for: block.id, at: 0, frameKey: first, controller: controller)
+        batch.flush(to: controller)
+        #expect(controller.blockHeights == [0: 100])
+
+        // A new contribution frame can retain an unchanged block ID. A late
+        // zero-height callback from its retired view must not clear the new
+        // frame's scroll geometry.
+        batch.reconcile(with: [block], frameKey: replacement, controller: controller)
+        batch.record(0, for: block.id, at: 0, frameKey: first, controller: controller)
+        batch.flush(to: controller)
+        #expect(controller.blockHeights == [0: 100])
+        batch.record(110, for: block.id, at: 0, frameKey: replacement, controller: controller)
+        batch.flush(to: controller)
+        #expect(controller.blockHeights == [0: 110])
+    }
+
+    @Test func newSameIDGeometryBeforeParentReconcileIsRetained() {
+        let block = PreviewBlock(kind: .paragraph, source: "unchanged", lineRange: 1 ... 1)
+        let controller = ScrollSyncController()
+        let batch = PreviewHeightBatch()
+        let first = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        let replacement = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        batch.reconcile(with: [block], frameKey: first, controller: controller)
+        batch.record(100, for: block.id, at: 0, frameKey: first, controller: controller)
+        batch.flush(to: controller)
+
+        batch.record(120, for: block.id, at: 0, frameKey: replacement, controller: controller)
+        #expect(controller.blockHeights == [0: 100])
+        batch.record(105, for: block.id, at: 0, frameKey: first, controller: controller)
+        batch.reconcile(with: [block], frameKey: replacement, controller: controller)
+        #expect(controller.blockHeights == [0: 120])
+    }
+
     @Test func publishesOneLatestSnapshotForManyGeometryCallbacks() {
         let controller = ScrollSyncController()
         let batch = PreviewHeightBatch()
@@ -102,13 +142,15 @@ struct PreviewHeightBatchTests {
         let replacement = PreviewBlock(kind: .paragraph, source: "new", lineRange: 1 ... 1)
         let controller = ScrollSyncController(map: ScrollSyncMap(blocks: [old]))
         let batch = PreviewHeightBatch()
-        batch.reconcile(with: [old], controller: controller)
-        batch.record(10, for: old.id, at: 0, controller: controller)
+        let firstFrame = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        let replacementFrame = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        batch.reconcile(with: [old], frameKey: firstFrame, controller: controller)
+        batch.record(10, for: old.id, at: 0, frameKey: firstFrame, controller: controller)
         batch.flush(to: controller)
 
-        batch.record(20, for: replacement.id, at: 0, controller: controller)
+        batch.record(20, for: replacement.id, at: 0, frameKey: replacementFrame, controller: controller)
         #expect(controller.blockHeights == [0: 10], "The new child cannot steal the old frame")
-        batch.reconcile(with: [replacement], controller: controller)
+        batch.reconcile(with: [replacement], frameKey: replacementFrame, controller: controller)
         #expect(controller.blockHeights == [0: 20], "The matching early measurement must survive reconciliation")
     }
 

@@ -114,7 +114,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
         blocks ?? computedBlocks
     }
 
-    private var frameKey: PreviewBlockFrameKey {
+    var frameKey: PreviewBlockFrameKey {
         if let blocksFrameID {
             return PreviewBlockFrameKey(ownerID: blocksFrameID, boundSourceIdentity: nil, fallbackBlocks: nil)
         }
@@ -185,10 +185,10 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     // signal when the changed block is outside the viewport.
                     // Restore after that geometry turn, before another pane
                     // can treat its transient zero offset as user input.
-                    if geometryAuthority.ownsFrame(sourceIdentity), reanchorSchedule.geometryChanged() {
+                    if geometryAuthority.ownsFrame(frameKey), reanchorSchedule.geometryChanged() {
                         let token = reanchorSchedule.generation
                         Task { @MainActor in
-                            guard reanchorSchedule.isCurrent(token), geometryAuthority.ownsFrame(sourceIdentity)
+                            guard reanchorSchedule.isCurrent(token), geometryAuthority.ownsFrame(frameKey)
                             else { return }
                             controller.reanchorPreviewAfterContentChange()
                         }
@@ -197,14 +197,14 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     // geometry. Only an actual Preview interaction may drive
                     // the editor; otherwise a transient zero offset sends
                     // both panes to the start of the document.
-                    guard geometryAuthority.allowsGeometry(for: sourceIdentity) else { return }
+                    guard geometryAuthority.allowsGeometry(for: frameKey) else { return }
                     if usesPages {
-                        let identity = sourceIdentity
+                        let key = frameKey
                         Task { @MainActor in
                             await Task.yield()
-                            guard geometryAuthority.allowsGeometry(for: identity),
+                            guard geometryAuthority.allowsGeometry(for: key),
                                   let visible = visibleBlockTracker.topVisibleBlock(
-                                      sourceIdentity: identity, viewportHeight: Double(viewportGeometry.size.height)
+                                      frameKey: key, viewportHeight: Double(viewportGeometry.size.height)
                                   )
                             else { return }
                             controller.previewVisibleBlockDidChange(
@@ -216,19 +216,19 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     }
                 }
                 .onAppear {
-                    geometryAuthority.beginFrame(sourceIdentity)
+                    geometryAuthority.beginFrame(frameKey)
                     let currentBlocks = displayBlocks
                     previousBlockIDs = Set(currentBlocks.map(\.id))
-                    visibleBlockTracker.beginFrame(sourceIdentity, blocks: currentBlocks)
+                    visibleBlockTracker.beginFrame(frameKey, blocks: currentBlocks)
                     visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
-                    heightBatch.reconcile(with: currentBlocks, controller: controller)
+                    heightBatch.reconcile(with: currentBlocks, frameKey: frameKey, controller: controller)
                     controller.update(map: ScrollSyncMap(blocks: currentBlocks))
                     reanchorAfterLayout(of: currentBlocks.first?.id)
                 }
                 .onChange(of: frameKey) { _, _ in
                     let newBlocks = displayBlocks
-                    geometryAuthority.beginFrame(sourceIdentity)
-                    visibleBlockTracker.beginFrame(sourceIdentity, blocks: newBlocks)
+                    geometryAuthority.beginFrame(frameKey)
+                    visibleBlockTracker.beginFrame(frameKey, blocks: newBlocks)
                     visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
                     clearPagedNavigation()
                     // Drop only the stale *tail* — entries past the new block
@@ -241,7 +241,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     // map makes every preview scroll resolve to the last
                     // block — which drags the editor to the end of the
                     // document on every sync.
-                    heightBatch.reconcile(with: newBlocks, controller: controller)
+                    heightBatch.reconcile(with: newBlocks, frameKey: frameKey, controller: controller)
                     controller.update(map: ScrollSyncMap(blocks: newBlocks))
                     let anchorID = newBlocks.first { !previousBlockIDs.contains($0.id) }?.id ??
                         newBlocks.first?.id
@@ -283,7 +283,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 .onChange(of: pagedReadyTarget) { _, signal in
                     guard let signal, let pending = pendingPagedNavigation,
                           pending.id == signal.requestID, pending.blockID == signal.blockID,
-                          pending.sourceIdentity == sourceIdentity
+                          pending.frameKey == frameKey
                     else { return }
                     scroll(
                         to: 0, preciseBlock: pending.target, animated: pending.animated,
