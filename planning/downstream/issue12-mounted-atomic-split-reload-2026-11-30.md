@@ -105,6 +105,18 @@ fixture, and compares the editor's visible source line within two lines.
 This review correction strengthens the original criterion without changing
 the disk fixture or render implementation.
 
+The [first trace run](https://github.com/Joncallim/mostlytext/actions/runs/46305493873)
+failed the stronger *pre-replacement* settlement requirement: the Preview
+reanchored to the same block three times before the five-second fixture wait
+ended, leaving five rather than ten consecutive stable samples. Its last
+pre-replacement editor/Preview offsets were still 11,543/10,946; it did not
+reach disk replacement and supplies no repair verdict. The independent 1 MiB
+Preview case passed, recognizing the first viewport after 2.611 seconds and
+the replacement after 5.078 seconds. Keep this setup failure distinct from
+the earlier current-source and first-repair failures. Extend only the fixture
+settlement wait to 15 seconds, retaining ten samples and the 5%/source-line
+assertions; this is not a performance-budget change.
+
 ## Verification and decision rule
 
 Use the existing optimized Release mounted-Preview workflow on a hosted macOS

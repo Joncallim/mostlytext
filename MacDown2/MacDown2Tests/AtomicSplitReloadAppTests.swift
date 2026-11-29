@@ -109,7 +109,7 @@ struct AtomicSplitReloadAppTests {
         var previous: (CGFloat, CGFloat)?
         var stableSamples = 0
         var offsets: (CGFloat, CGFloat) = (0, 0)
-        while ProcessInfo.processInfo.systemUptime - start < 5 {
+        while ProcessInfo.processInfo.systemUptime - start < 15 {
             mounted.content.layoutSubtreeIfNeeded()
             mounted.window.displayIfNeeded()
             offsets = (editor.contentView.bounds.origin.y, preview.contentView.bounds.origin.y)
