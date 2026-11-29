@@ -65,6 +65,28 @@ setup, not yet evidence of the protected bug. The final bounded comparison
 lets the mounted editor navigation drive Preview through production scroll
 sync and waits for both offsets to settle before replacing the disk file.
 
+The [fourth run](https://github.com/Joncallim/mostlytext/actions/runs/46300774222)
+is the current-source failing-before case. Editor navigation settled both
+panes away from the top with five stable samples: editor 11,543 and Preview
+10,946. The real same-path atomic disk replacement published the expected
+text in model, editor and Preview; the parse was idle at revision 3 with two
+completions after 6.089 seconds. The editor settled at 11,034, but Preview
+shifted to 8,126, failing the 75% preservation floor. The separate full-size
+Preview case passed. This demonstrates a present mounted split-view drift;
+the protected old-stage reset to zero remains a distinct observation.
+
+The ownership hypothesis is specific: `EditorTextSystem.replaceTextFromExternal`
+sets a pending viewport and restores it in two deferred TextKit passes, while
+`EditorView.Coordinator.scrollViewDidScroll` forwards *every* bounds change to
+`DocumentEditorSplitView.handleEditorScroll`. A transient top line from the
+replacement can overwrite `ScrollSyncController.lastVisibleSourceLine`, which
+`reanchorPreviewAfterContentChange` then treats as the reader's anchor. The
+repair suppresses those callbacks only during the programmatic replacement
+and pending viewport restoration. The existing live-scroll observer cancels
+that pending restoration when the user takes over, so real gestures continue
+to forward. The same mounted case must pass after this change; no numeric
+threshold, source fixture, timeout or Preview fallback is altered.
+
 ## Verification and decision rule
 
 Use the existing optimized Release mounted-Preview workflow on a hosted macOS

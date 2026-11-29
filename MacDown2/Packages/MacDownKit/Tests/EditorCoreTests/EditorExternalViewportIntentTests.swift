@@ -72,10 +72,13 @@ struct EditorExternalViewportIntentTests {
     func userScrollSupersedesReload() throws {
         let (system, scroll) = try pendingReload()
         let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+        var publishedOffsets: [Int] = []
+        coordinator.onScrollChange = { publishedOffsets.append($0) }
         coordinator.scrollViewDidScroll(Notification(
             name: NSView.boundsDidChangeNotification,
             object: scroll.contentView
         ))
+        #expect(publishedOffsets.isEmpty, "An intermediate reload scroll is not a reader position")
         coordinator.editorLayoutDidChange(Notification(
             name: NSView.frameDidChangeNotification,
             object: system.textView
@@ -83,6 +86,11 @@ struct EditorExternalViewportIntentTests {
         coordinator.userDidScroll(Notification(name: NSScrollView.didLiveScrollNotification, object: NSScrollView()))
         #expect(system.pendingExternalViewport != nil)
         coordinator.userDidScroll(Notification(name: NSScrollView.didLiveScrollNotification, object: scroll))
+        coordinator.scrollViewDidScroll(Notification(
+            name: NSView.boundsDidChangeNotification,
+            object: scroll.contentView
+        ))
+        #expect(publishedOffsets.count == 1, "A real user scroll resumes source-position forwarding")
         #expect(!system.applyPendingExternalViewport())
         #expect(system.pendingScrollOffset == nil)
     }

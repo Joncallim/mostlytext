@@ -13,6 +13,13 @@ extension EditorView.Coordinator {
 
     @objc @MainActor func scrollViewDidScroll(_: Notification) {
         guard let system else { return }
+        // Whole-document external replacement temporarily changes TextKit's
+        // scroll geometry before its captured viewport has been restored.
+        // Publishing that intermediate top line makes split Preview reanchor
+        // to a location the reader never chose. A direct user scroll cancels
+        // the pending restore in userDidScroll and resumes normal forwarding.
+        guard !system.isPerformingProgrammaticTextUpdate,
+              system.pendingExternalViewport == nil else { return }
         onScrollChange?(system.topVisibleUTF16Offset)
     }
 
