@@ -17029,10 +17029,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:107"
@@ -17058,10 +17060,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:88"
@@ -17087,10 +17091,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineDiagnostics.swift:5"
@@ -17116,10 +17122,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:115"
@@ -17145,10 +17153,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineDiagnostics.swift:16"
@@ -17174,10 +17184,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineDiagnostics.swift:23"
@@ -17203,10 +17215,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:95"
@@ -17232,10 +17246,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:65"
@@ -17261,10 +17277,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:75"
@@ -17290,10 +17308,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:83"
@@ -17319,10 +17339,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineDiagnostics.swift:12"
@@ -17348,10 +17370,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:101"
@@ -17377,10 +17401,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:67"
@@ -17406,10 +17432,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:79"
@@ -17435,10 +17463,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineDiagnostics.swift:27"
@@ -19620,10 +19650,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -19775,10 +19807,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:88"
@@ -19804,10 +19838,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:158"
@@ -19938,10 +19974,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -20032,10 +20070,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -20240,10 +20280,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:156"
@@ -20371,10 +20413,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:83"
@@ -20400,10 +20444,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:81"
@@ -20429,10 +20475,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:93"
@@ -20458,10 +20506,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:95"
@@ -20487,10 +20537,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -20683,10 +20735,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:163"
@@ -21340,10 +21394,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/BoundedExportHTML.swift:17"
@@ -21466,10 +21522,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportResourceResolver.swift:140"
@@ -21628,10 +21686,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportResourceResolver.swift:191"
@@ -21727,10 +21787,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportPublicationRetention.swift:40"
@@ -21944,10 +22006,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportResourceResolver.swift:183"
@@ -21973,10 +22037,12 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "en": {}
+        "en": {},
+        "fr": {}
       },
       "locale_states": {
-        "en": "translated"
+        "en": "translated",
+        "fr": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportResourceSlots.swift:65"

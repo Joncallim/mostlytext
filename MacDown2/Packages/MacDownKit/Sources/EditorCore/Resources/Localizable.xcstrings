@@ -13,7 +13,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bold"
+            "value": "Gras"
           }
         },
         "ja": {
@@ -42,7 +42,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Capitalize"
+            "value": "Mettre une majuscule initiale"
           }
         },
         "ja": {
@@ -71,7 +71,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Continue List"
+            "value": "Continuer la liste"
           }
         },
         "ja": {
@@ -100,7 +100,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Convert Line Endings"
+            "value": "Convertir les fins de ligne"
           }
         },
         "ja": {
@@ -129,7 +129,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Decrease Indent"
+            "value": "Réduire le retrait"
           }
         },
         "ja": {
@@ -158,7 +158,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dedupe Lines"
+            "value": "Supprimer les lignes en double"
           }
         },
         "ja": {
@@ -187,7 +187,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Delete"
+            "value": "Supprimer"
           }
         },
         "ja": {
@@ -216,7 +216,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Delete Line"
+            "value": "Supprimer la ligne"
           }
         },
         "ja": {
@@ -245,7 +245,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Duplicate Line"
+            "value": "Dupliquer la ligne"
           }
         },
         "ja": {
@@ -274,7 +274,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Fenced Code Block"
+            "value": "Bloc de code délimité"
           }
         },
         "ja": {
@@ -303,7 +303,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Heading"
+            "value": "Titre"
           }
         },
         "ja": {
@@ -361,7 +361,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Increase Indent"
+            "value": "Augmenter le retrait"
           }
         },
         "ja": {
@@ -390,7 +390,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Indent"
+            "value": "Retrait"
           }
         },
         "ja": {
@@ -419,7 +419,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Inline Code"
+            "value": "Code en ligne"
           }
         },
         "ja": {
@@ -448,7 +448,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Insert"
+            "value": "Insérer"
           }
         },
         "ja": {
@@ -477,7 +477,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Insert Snippet"
+            "value": "Insérer un extrait"
           }
         },
         "ja": {
@@ -506,7 +506,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Italic"
+            "value": "Italique"
           }
         },
         "ja": {
@@ -535,7 +535,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Join Lines"
+            "value": "Fusionner les lignes"
           }
         },
         "ja": {
@@ -586,7 +586,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Link"
+            "value": "Lien"
           }
         },
         "ja": {
@@ -615,7 +615,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Link from Clipboard"
+            "value": "Lien depuis le presse-papiers"
           }
         },
         "ja": {
@@ -644,7 +644,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Lowercase"
+            "value": "Minuscules"
           }
         },
         "ja": {
@@ -673,7 +673,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move Line Down"
+            "value": "Déplacer la ligne vers le bas"
           }
         },
         "ja": {
@@ -702,7 +702,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move Line Up"
+            "value": "Déplacer la ligne vers le haut"
           }
         },
         "ja": {
@@ -731,7 +731,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Paragraph"
+            "value": "Paragraphe"
           }
         },
         "ja": {
@@ -760,7 +760,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Redo"
+            "value": "Rétablir"
           }
         },
         "ja": {
@@ -789,7 +789,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replace"
+            "value": "Remplacer"
           }
         },
         "ja": {
@@ -818,7 +818,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replace All"
+            "value": "Tout remplacer"
           }
         },
         "ja": {
@@ -847,7 +847,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sort Lines"
+            "value": "Trier les lignes"
           }
         },
         "ja": {
@@ -876,7 +876,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Table"
+            "value": "Tableau"
           }
         },
         "ja": {
@@ -905,7 +905,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Task"
+            "value": "Tâche"
           }
         },
         "ja": {
@@ -934,7 +934,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Toggle Comment"
+            "value": "Activer ou désactiver le commentaire"
           }
         },
         "ja": {
@@ -963,7 +963,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Trim Trailing Whitespace"
+            "value": "Supprimer les espaces de fin de ligne"
           }
         },
         "ja": {
@@ -992,7 +992,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Typing"
+            "value": "Saisie"
           }
         },
         "ja": {
@@ -1021,7 +1021,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Undo"
+            "value": "Annuler"
           }
         },
         "ja": {
@@ -1050,7 +1050,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Unindent"
+            "value": "Supprimer le retrait"
           }
         },
         "ja": {
@@ -1079,7 +1079,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Uppercase"
+            "value": "Majuscules"
           }
         },
         "ja": {
