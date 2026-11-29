@@ -14,6 +14,29 @@ from pathlib import Path, PurePosixPath
 PINNED_BASE_SHA = '07de46d856b3e7bbc1d455651fe7045be73083e1d072530e8a1cca99a7b65c02'
 PRE_SPLIT_BROWSER_REVISION = '2f349bd6e28dd50b6921cadd41945912d6466768'
 RESOURCE_PATH = 'MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/'
+NATIVE_SUPPLEMENT_SHA = '964f19394e03ee66eaa5e6199728e516dca2ad558410897b1441c178081fe855'
+NATIVE_SOURCE_HEAD = 'bac81072439915ea1889b710c4ecb39486467d59'
+NATIVE_ARCHIVE_PATH = 'MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a'
+NATIVE_REPO_FILES = {
+    'bridge/go.mod': 'compliance/evidence/d2-native-quicklook/bridge/go.mod',
+    'bridge/go.sum': 'compliance/evidence/d2-native-quicklook/bridge/go.sum',
+    'bridge/main.go': 'compliance/evidence/d2-native-quicklook/bridge/main.go',
+    'build/build-d2-native-quicklook.sh': 'MacDown2/scripts/build-d2-native-quicklook.sh',
+    'evidence/native-module-closure.json': 'compliance/evidence/d2-native-quicklook/native-module-closure.json',
+    'notices/D2-NOTICE.txt': RESOURCE_PATH + 'NOTICE.txt',
+    'notices/THIRD_PARTY_NOTICES.md': 'compliance/generated/THIRD_PARTY_NOTICES.md',
+    'notices/sbom.cdx.json': 'compliance/generated/sbom.cdx.json',
+    'notices/goja-LICENSE.txt': 'compliance/licenses/d2-native-goja--LICENSE.txt',
+    'notices/goja-LICENSE_LUCENE.txt': 'compliance/licenses/d2-native-goja--LICENSE_LUCENE.txt',
+    'notices/goja-LICENSE_V8.txt': 'compliance/licenses/d2-native-goja--LICENSE_V8.txt',
+    'notices/pprof-LICENSE.txt': 'compliance/licenses/d2-native-pprof--LICENSE.txt',
+    'notices/sourcemap-LICENSE.txt': 'compliance/licenses/d2-native-sourcemap--LICENSE.txt',
+}
+NATIVE_MODULES = {
+    'modules/goja/source.zip': 'github.com/dop251/goja',
+    'modules/pprof/source.zip': 'github.com/google/pprof',
+    'modules/sourcemap/source.zip': 'github.com/go-sourcemap/sourcemap',
+}
 EXTRA_INPUTS = {
     'elkjs-0.8.2-source.tar.gz': ('upstream/elkjs-0.8.2-source.tar.gz', 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'),
     'elk-java-v0.8.1-source.tar.gz': ('upstream/elk-java-v0.8.1-source.tar.gz', '248af2867977e08eb9d91ebb90fbb7b0a1b71f4e8ec020bfc04fe81e44f5dcdd'),
@@ -79,7 +102,69 @@ def read_members(base):
     return result
 
 
-def members(root, inputs, base, publisher_browser):
+def read_manifested_supplement(path, expected_sha):
+    if path.stat().st_size > 16 * 1024 * 1024 or sha(path.read_bytes()) != expected_sha:
+        raise ValueError('native supplement size or hash changed')
+    members = {}
+    with tarfile.open(path, 'r:gz') as archive:
+        for member in archive:
+            name = PurePosixPath(member.name)
+            if (not member.isfile() or member.name.startswith('/') or '..' in name.parts
+                    or member.name in members or member.size > 16 * 1024 * 1024):
+                raise ValueError('unsafe or duplicate native supplement member')
+            members[member.name] = archive.extractfile(member).read()
+    if 'manifest.json' not in members:
+        raise ValueError('native supplement manifest missing')
+    manifest_bytes = members.pop('manifest.json')
+    manifest = json.loads(manifest_bytes)
+    if manifest.get('schema') != 1 or manifest.get('source_head') != NATIVE_SOURCE_HEAD:
+        raise ValueError('native supplement manifest identity changed')
+    listed = manifest.get('files')
+    if not isinstance(listed, list) or len(listed) != len(members):
+        raise ValueError('native supplement manifest count changed')
+    expected = {row['path']: (row['size'], row['sha256']) for row in listed}
+    if len(expected) != len(listed) or set(expected) != set(members):
+        raise ValueError('native supplement manifest paths changed')
+    if any((len(body), sha(body)) != expected[name] for name, body in members.items()):
+        raise ValueError('native supplement manifest size/hash mismatch')
+    members['manifest.json'] = manifest_bytes
+    return members
+
+
+def add_native_source(root, supplement, result):
+    native = read_manifested_supplement(supplement, NATIVE_SUPPLEMENT_SHA)
+    required = {'README.txt', 'manifest.json', *NATIVE_REPO_FILES, *NATIVE_MODULES}
+    if set(native) != required:
+        raise ValueError('native supplement file set changed')
+    for member, source in NATIVE_REPO_FILES.items():
+        if native[member] != (root / source).read_bytes():
+            raise ValueError(f'native source or notice differs from current repository: {member}')
+    closure = json.loads(native['evidence/native-module-closure.json'])
+    if (closure.get('schema') != 1 or len(closure.get('modules', [])) != 18
+            or closure['bridge_go_mod_sha256'] != sha(native['bridge/go.mod'])
+            or closure['archive_sha256'] != sha((root / NATIVE_ARCHIVE_PATH).read_bytes())):
+        raise ValueError('native bridge or distributed archive correspondence changed')
+    native_by_path = {row['path']: row for row in closure['modules']}
+    if len(native_by_path) != 18:
+        raise ValueError('native module closure has duplicate paths')
+    native_only = set(NATIVE_MODULES.values())
+    for module, row in native_by_path.items():
+        source = row['source']
+        if module in native_only:
+            member = next(name for name, path in NATIVE_MODULES.items() if path == module)
+            if (source['status'] != 'native-only module; add to complete version-matched source package'
+                    or sha(native[member]) != source['zip_sha256']):
+                raise ValueError(f'native-only module source differs: {module}')
+        else:
+            member = 'original-review/' + source['directory'] + '/source.zip'
+            if source['status'] != 'retained historical browser source package input' or (
+                    member not in result or sha(result[member]) != source['zip_sha256']):
+                raise ValueError(f'shared native/browser module source differs: {module}')
+    for name, body in native.items():
+        result['native-source/' + name] = body
+
+
+def members(root, inputs, base, publisher_browser, native_supplement):
     if sha(base.read_bytes()) != PINNED_BASE_SHA:
         raise ValueError('D2 base review archive changed')
     subprocess.run(['python3', str(root / 'compliance/tools/verify_d2_offer.py'), str(base),
@@ -183,6 +268,7 @@ def members(root, inputs, base, publisher_browser):
     result['distribution-snapshot/d2-browser-pre-split.js'] = reviewed
     result['distribution-snapshot/d2-browser.js'] = current_browser
     result['distribution-snapshot/d2.wasm'] = current_wasm
+    add_native_source(root, native_supplement, result)
     result['README.txt'] = (
         'MostlyText D2 local source-review package.\n'
         'This package contains the pinned D2 source, npm input, 16 Go module ZIPs,\n'
@@ -191,9 +277,13 @@ def members(root, inputs, base, publisher_browser):
         'reference source, including full v1.1.0 and June 2025 Git trees, notices,\n'
         'a reproducible Go JavaScript runtime AST comparison,\n'
         'a reproducible Brotli decoder AST comparison,\n'
-        'and pinned D2 ELK JavaScript modification history,\n'
-        'and exact resource/build digests. The GitHub export tar is preserved\n'
-        'separately: its export rules omit js/ and it is not sufficient alone.\n'
+        'pinned D2 ELK JavaScript modification history and exact resource/build\n'
+        'digests. The native-source directory adds\n'
+        'the Quick Look bridge, three native-only module ZIPs, pinned build\n'
+        'recipe, nested notices and a bound module-closure manifest. The\n'
+        'current linked archive hash is in the outer manifest.\n'
+        'The GitHub export tar is preserved separately: its export rules omit\n'
+        'js/ and it is not sufficient alone.\n'
         'The distribution snapshot includes the reviewed pre-split browser,\n'
         'the exact split browser and WASM, and build/repack_d2_browser.mjs.\n'
         'The split is a packaging transform, not a new D2 source build.\n'
@@ -201,8 +291,9 @@ def members(root, inputs, base, publisher_browser):
         'fresh output files and compare with the two distribution snapshots.\n'
         'ELK Java/GWT historical correspondence, Brotli historical copy, Go JS\n'
         'runtime historical copy/behavior and further per-file rights review remain open.\n'
-        'This is not an approved complete corresponding-source offer and is not\n'
-        'authorized for public upload. No MostlyText app binary is included.\n'
+        'Native per-file/runtime rights and final signed-worker correspondence\n'
+        'remain open. This is not an approved complete corresponding-source\n'
+        'offer. Public upload is not authorized. No MostlyText app binary is included.\n'
         'Rebuild: unpack upstream D2 source and original-review module ZIPs;\n'
         'apply patches/chroma-liberation-mono.patch to Chroma v2.14.0; place it\n'
         'beside the D2 source as chroma-v2.14.0 and use relative go.mod replace\n'
@@ -231,12 +322,15 @@ def members(root, inputs, base, publisher_browser):
 def package_contents(bodies):
     entries = [{'path': name, 'sha256': sha(data), 'size': len(data)} for name, data in sorted(bodies.items())]
     report = json.loads(bodies['evidence/browser-payload-replacement.json'])
+    native_closure = json.loads(bodies['native-source/evidence/native-module-closure.json'])
     manifest = json.dumps({'schema': 1, 'status': 'local-review-only; source and rights approval pending',
                            'distribution_resource_sha256': sha(bodies['distribution-snapshot/d2-browser.js']),
                            'distribution_pre_split_browser_sha256': report['output_browser_sha256'],
                            'distribution_wasm_sha256': sha(bodies['distribution-snapshot/d2.wasm']),
                            'replacement_wasm_sha256': report['replacement_wasm_sha256'],
                            'official_ttf_sha256': '816a2a46416a2d3550b401ff8d0c084ba7e8138782f7057b1e537446012f769a',
+                           'native_archive_sha256': native_closure['archive_sha256'],
+                           'native_supplement_sha256': NATIVE_SUPPLEMENT_SHA,
                            'files': entries}, indent=2).encode() + b'\n'
     return dict(bodies, **{'manifest.json': manifest})
 
@@ -274,7 +368,9 @@ def main():
     parser.add_argument('--inputs', type=Path, required=True)
     parser.add_argument('--base', type=Path, required=True)
     parser.add_argument('--publisher-browser', type=Path, required=True,
-                        help='The original reviewed resource before the new WASM payload')
+                        help='Original publisher browser resource bound by the base archive graph')
+    parser.add_argument('--native-supplement', type=Path, required=True,
+                        help='Pinned local source supplement for the linked native D2 archive')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--verify-only', action='store_true',
                         help='compare an existing archive with current selected inputs without rewriting it')
@@ -282,7 +378,8 @@ def main():
     if args.verify_only:
         if not args.output.is_file():
             raise ValueError('source-review archive is missing')
-        bodies = members(args.root, args.inputs, args.base, args.publisher_browser)
+        bodies = members(args.root, args.inputs, args.base, args.publisher_browser,
+                         args.native_supplement)
         contents = package_contents(bodies)
         verify_archive(args.output, contents)
         print(json.dumps({'archive_sha256': sha(args.output.read_bytes()),
@@ -293,7 +390,7 @@ def main():
     if args.output.exists():
         raise ValueError('refusing to overwrite an existing source package')
     print(json.dumps(encode(args.output, members(args.root, args.inputs, args.base,
-                                                 args.publisher_browser)), indent=2))
+                                                 args.publisher_browser, args.native_supplement)), indent=2))
 
 
 if __name__ == '__main__':

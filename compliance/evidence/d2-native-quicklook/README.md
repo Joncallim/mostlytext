@@ -37,9 +37,11 @@ are copied into `compliance/licenses/`. Goja's retained floating-point
 formatter also uses `ftoa/LICENSE_LUCENE` and
 `ftoa/internal/fast/LICENSE_V8`, both copied verbatim. Only `pprof/profile`
 appears in the linked Go package closure, so `pprof/third_party/svgpan` is not
-claimed as retained; its source ZIP retains the separate licence. The current
-local browser source package predates this native closure and is not a
-complete corresponding-source offer for the new archive.
+claimed as retained; its source ZIP retains the separate licence. The
+[combined local review package](source-package-2026-11-30.md) includes the native
+closure and its three additional source ZIPs. It still needs independent
+per-file and rights review before it can become an approved corresponding-source
+offer for the new archive.
 
 ## Rebuild
 
@@ -94,7 +96,8 @@ not call the D2 compiler, but complete cold-start, idle and Finder costs still
 need installed-provider measurement. A local component run does not establish
 that deadline or final signed-provider behavior.
 
-This build record does not complete issue #14's corresponding-source review,
+This build record and local package do not complete issue #14's corresponding-source review,
 font Reserved Font Name judgement, source publication authorization, anonymous
-download receipt or final signed-artifact checks. The new native archive must
-be included in the complete version-matched source package before a release.
+download receipt or final signed-artifact checks. The final version-matched
+source offer must bind this native archive and the exact signed worker before a
+release.
