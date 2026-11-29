@@ -148,10 +148,17 @@ struct SecuredMarkdownViewportTests {
         while ContinuousClock.now < deadline {
             host.layoutSubtreeIfNeeded()
             host.window?.displayIfNeeded()
-            if let frame = markerFrame(marker, in: scroll, host: host) {
+            if let observed = markerFrame(marker, in: scroll, host: host) {
+                let frame = observed.frame
                 stableCount = stableFrame.map { abs($0.midY - frame.midY) < 3 } == true ? stableCount + 1 : 1
                 stableFrame = frame
-                if stableCount >= 12 {
+                // Vision reads a complete clipped bitmap and costs much more
+                // than one AX lookup; require repeated agreement within the
+                // same deadline without demanding twelve OCR passes.
+                if stableCount >= (observed.bitmap ? 3 : 12) {
+                    if observed.bitmap {
+                        print("Preview rendered marker \(marker) at \(frame)")
+                    }
                     return frame
                 }
             } else {
@@ -162,30 +169,6 @@ struct SecuredMarkdownViewportTests {
         }
         reportMissingMarker(marker, scroll: scroll, host: host)
         throw CocoaError(.coderInvalidValue)
-    }
-
-    private func markerFrame(_ marker: String, in scroll: NSScrollView, host: NSView) -> CGRect? {
-        guard let window = scroll.window else { return nil }
-        let clipInWindow = scroll.contentView.convert(scroll.contentView.bounds, to: nil)
-        let clipOnScreen = window.convertToScreen(clipInWindow)
-        for node in HeadingNativeHarness.nodes(in: host) {
-            guard let accessible = node as? any NSAccessibilityProtocol,
-                  accessible.accessibilityLabel()?.contains(marker) == true ||
-                  (accessible.accessibilityValue() as? String)?.contains(marker) == true
-            else { continue }
-            let frame = accessible.accessibilityFrame()
-            let role = accessible.accessibilityRole()?.rawValue
-            // The document's aggregate AX node can contain every row while
-            // intersecting the clip. Require the small rendered heading node.
-            if role == "AXStaticText" || role == "AXHeading",
-               frame.height > 0, frame.height < min(100, clipOnScreen.height / 2),
-               frame.intersects(clipOnScreen) {
-                return frame
-            }
-        }
-        // A rendered heading can precede its SwiftUI accessibility node on
-        // this hosted window. The clipped bitmap locates the rendered row.
-        return HeadingNativeHarness.renderedViewportTextFrame(marker, in: scroll)
     }
 
     @ViewBuilder
@@ -283,6 +266,32 @@ struct SecuredMarkdownViewportTests {
 }
 
 extension SecuredMarkdownViewportTests {
+    private func markerFrame(_ marker: String, in scroll: NSScrollView, host: NSView)
+        -> (frame: CGRect, bitmap: Bool)? {
+        guard let window = scroll.window else { return nil }
+        let clipInWindow = scroll.contentView.convert(scroll.contentView.bounds, to: nil)
+        let clipOnScreen = window.convertToScreen(clipInWindow)
+        for node in HeadingNativeHarness.nodes(in: host) {
+            guard let accessible = node as? any NSAccessibilityProtocol,
+                  accessible.accessibilityLabel()?.contains(marker) == true ||
+                  (accessible.accessibilityValue() as? String)?.contains(marker) == true
+            else { continue }
+            let frame = accessible.accessibilityFrame()
+            let role = accessible.accessibilityRole()?.rawValue
+            // The document's aggregate AX node can contain every row while
+            // intersecting the clip. Require the small rendered heading node.
+            if role == "AXStaticText" || role == "AXHeading",
+               frame.height > 0, frame.height < min(100, clipOnScreen.height / 2),
+               frame.intersects(clipOnScreen) {
+                return (frame, false)
+            }
+        }
+        // A rendered heading can precede its SwiftUI accessibility node on
+        // this hosted window. The clipped bitmap locates the rendered row.
+        guard let frame = HeadingNativeHarness.renderedViewportTextFrame(marker, in: scroll) else { return nil }
+        return (frame, true)
+    }
+
     private func reportMissingMarker(_ marker: String, scroll: NSScrollView, host: NSView) {
         let candidates = markerCandidates(marker, in: host)
         print("No visible heading \(marker): \(candidates); " +

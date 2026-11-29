@@ -102,7 +102,9 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     @State var visibleBlockTracker = PreviewVisibleBlockTracker()
     @State private var previousBlockIDs: Set<UUID> = []
     @State var pendingPagedNavigation: PreviewPagedNavigation?
-    @State var pagedReadyTarget: UUID?
+    @State var pagedCoarseTarget: UUID?
+    @State var pagedReadyTarget: PreviewPagedReadySignal?
+    @State var pagedLastMeasuredTargetHeight: CGFloat?
 
     var sourceIdentity: String {
         "\(document?.revision ?? -1):\(document?.sourceSHA256 ?? "unbound")"
@@ -228,8 +230,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     geometryAuthority.beginFrame(sourceIdentity)
                     visibleBlockTracker.beginFrame(sourceIdentity, blocks: newBlocks)
                     visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
-                    pendingPagedNavigation = nil
-                    pagedReadyTarget = nil
+                    clearPagedNavigation()
                     // Drop only the stale *tail* — entries past the new block
                     // count would otherwise inflate the scroll map's totals
                     // once the document gets shorter. Surviving entries are
@@ -279,16 +280,19 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     controller.targetPreviewFraction = nil
                     controller.targetPreviewBlock = nil
                 }
-                .onChange(of: pagedReadyTarget) { _, blockID in
-                    guard let blockID, let pending = pendingPagedNavigation,
-                          pending.blockID == blockID, pending.sourceIdentity == sourceIdentity
+                .onChange(of: pagedReadyTarget) { _, signal in
+                    guard let signal, let pending = pendingPagedNavigation,
+                          pending.id == signal.requestID, pending.blockID == signal.blockID,
+                          pending.sourceIdentity == sourceIdentity
                     else { return }
                     scroll(
                         to: 0, preciseBlock: pending.target, animated: pending.animated,
                         using: proxy, viewportHeight: Double(viewportGeometry.size.height)
                     )
-                    pendingPagedNavigation = nil
                     pagedReadyTarget = nil
+                }
+                .onChange(of: pagedCoarseTarget) { _, blockID in
+                    coarsePagedNavigation(to: blockID, using: proxy)
                 }
                 .onChange(of: controller.headingJumpID) { _, id in
                     guard id != nil, let target = controller.consumeHeadingJump() else { return }
@@ -305,8 +309,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 }
                 .onDisappear {
                     previewDidDisappear()
-                    pendingPagedNavigation = nil
-                    pagedReadyTarget = nil
+                    clearPagedNavigation()
                 }
             }
         }

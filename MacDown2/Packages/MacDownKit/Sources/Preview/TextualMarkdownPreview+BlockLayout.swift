@@ -7,13 +7,48 @@ struct PreviewBlockGeometry: Equatable {
 }
 
 struct PreviewPagedNavigation {
+    let id: UUID
     let blockID: UUID
     let target: PreviewBlockTarget
     let sourceIdentity: String
     let animated: Bool
 }
 
+struct PreviewPagedReadySignal: Equatable {
+    let requestID: UUID
+    let blockID: UUID
+}
+
 extension TextualMarkdownPreview {
+    func clearPagedNavigation() {
+        pendingPagedNavigation = nil
+        pagedCoarseTarget = nil
+        pagedReadyTarget = nil
+        pagedLastMeasuredTargetHeight = nil
+    }
+
+    func schedulePagedReady(_ pending: PreviewPagedNavigation) {
+        let requestID = pending.id
+        let blockID = pending.blockID
+        Task { @MainActor in
+            guard pendingPagedNavigation?.id == requestID else { return }
+            pagedReadyTarget = PreviewPagedReadySignal(requestID: requestID, blockID: blockID)
+        }
+    }
+
+    func coarsePagedNavigation(to blockID: UUID?, using proxy: ScrollViewProxy) {
+        guard let blockID, let pending = pendingPagedNavigation,
+              pending.blockID == blockID, pending.sourceIdentity == sourceIdentity
+        else { return }
+        // A target near the bottom of an eager page can have no Textual height
+        // during its first layout. Make it visible, then refine the offset.
+        proxy.scrollTo(blockID, anchor: .top)
+        pagedCoarseTarget = nil
+        if heightBatch.hasMeasuredPositiveHeight(for: blockID) {
+            schedulePagedReady(pending)
+        }
+    }
+
     var previewBlockStack: some View {
         Group {
             if usesPages {
@@ -42,14 +77,21 @@ extension TextualMarkdownPreview {
 
     func navigatePaged(to target: PreviewBlockTarget, animated: Bool, using proxy: ScrollViewProxy) {
         guard let block = displayBlocks[safe: target.blockIndex] else { return }
-        pendingPagedNavigation = PreviewPagedNavigation(
-            blockID: block.id, target: target, sourceIdentity: sourceIdentity, animated: animated
+        let pending = PreviewPagedNavigation(
+            id: UUID(), blockID: block.id, target: target, sourceIdentity: sourceIdentity, animated: animated
         )
+        pendingPagedNavigation = pending
+        pagedCoarseTarget = nil
         pagedReadyTarget = nil
+        pagedLastMeasuredTargetHeight = nil
         proxy.scrollTo(PreviewPagePlan.pageID(forBlockIndex: target.blockIndex), anchor: .top)
+        // The target may already be mounted in this page and emit no new
+        // onAppear. Try the block jump now; onAppear retries if it is not yet
+        // available after the page jump.
+        pagedCoarseTarget = block.id
         if heightBatch.hasMeasuredPositiveHeight(for: block.id),
            visibleBlockTracker.hasFrame(for: block.id, sourceIdentity: sourceIdentity) {
-            Task { @MainActor in pagedReadyTarget = block.id }
+            schedulePagedReady(pending)
         }
     }
 
@@ -84,6 +126,10 @@ extension TextualMarkdownPreview {
         .onAppear {
             if paged {
                 PreviewPagingProbe.shared.appeared(block.id, sourceIdentity: sourceIdentity)
+                if pendingPagedNavigation?.blockID == block.id,
+                   pendingPagedNavigation?.sourceIdentity == sourceIdentity {
+                    pagedCoarseTarget = block.id
+                }
             }
         }
         .onDisappear {
@@ -106,13 +152,14 @@ extension TextualMarkdownPreview {
                 .init(index: index, minY: Double(geometry.minY), height: Double(geometry.height)),
                 for: block.id, sourceIdentity: sourceIdentity
             )
-            if pendingPagedNavigation?.blockID == block.id,
-               pendingPagedNavigation?.sourceIdentity == sourceIdentity {
-                // The second jump needs the measured height to preserve a
-                // position inside a tall block. Publish it before the ready
-                // signal can consume and clear the pending target.
+            if let pending = pendingPagedNavigation,
+               pending.blockID == block.id, pending.sourceIdentity == sourceIdentity,
+               pagedLastMeasuredTargetHeight != contentHeight {
+                // The first positive Textual height may be provisional.
+                // Refine once per distinct height until this owner ends.
+                pagedLastMeasuredTargetHeight = contentHeight
                 heightBatch.flush(to: controller)
-                Task { @MainActor in pagedReadyTarget = block.id }
+                schedulePagedReady(pending)
             }
         }
         if reanchorSchedule.measured(id: block.id, height: paged ? contentHeight : geometry.height) {
@@ -146,6 +193,7 @@ extension TextualMarkdownPreview {
         geometryAuthority.phaseDidChange(to: phase, sourceIdentity: sourceIdentity)
         if geometryAuthority.allowsGeometry(for: sourceIdentity) {
             reanchorSchedule.cancel()
+            clearPagedNavigation()
         }
     }
 
