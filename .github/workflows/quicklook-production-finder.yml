@@ -110,6 +110,14 @@ jobs:
           alpha -> beta
           ```
           MARKDOWN
+          cp "$RUNNER_TEMP/mostlytext-production-d2.md" "$RUNNER_TEMP/mostlytext-production-d2-warm.md"
+          cat > "$RUNNER_TEMP/mostlytext-production-d2-invalid.md" <<'MARKDOWN'
+          # MOSTLYTEXT_D2_INVALID_QUICKLOOK
+
+          ```d2
+          INVALID_D2_AUTHORED_MARKER: {
+          ```
+          MARKDOWN
           cat > "$RUNNER_TEMP/mostlytext-production-mermaid.md" <<'MARKDOWN'
           # MOSTLYTEXT_MERMAID_QUICKLOOK
 
@@ -172,6 +180,10 @@ jobs:
           pluginkit -m -A -D -vv -i app.mostlytext.MostlyText.QuickLook | tee "$RUNNER_TEMP/production-quicklook-discovery.log"
           grep -Fq "Parent Bundle = $app" "$RUNNER_TEMP/production-quicklook-discovery.log"
           ! grep -Fq "Parent Bundle = $built" "$RUNNER_TEMP/production-quicklook-discovery.log"
+          python3 .github/scripts/sample-quicklook-processes.py \
+            "$RUNNER_TEMP/production-quicklook-process-rss.tsv" &
+          sampler=$!
+          trap 'kill "$sampler" 2>/dev/null || true' EXIT
           open -R "$RUNNER_TEMP/mostlytext-production-quicklook.md"
           python3 .github/scripts/run-owned-app-tests.py "$RUNNER_TEMP/production-quicklook/owned" \
             "$provider/Contents/MacOS/MostlyTextQuickLook" -- \
@@ -182,6 +194,9 @@ jobs:
             -parallel-testing-enabled NO -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120 \
             test-without-building 2>&1 | tee "$RUNNER_TEMP/production-quicklook-finder.log"
+          kill "$sampler" 2>/dev/null || true
+          wait "$sampler" 2>/dev/null || true
+          trap - EXIT
       - name: Preserve first Finder outcome
         if: always()
         run: |
@@ -197,6 +212,7 @@ jobs:
           name: production-quicklook-finder
           path: |
             ${{ runner.temp }}/production-quicklook-*.log
+            ${{ runner.temp }}/production-quicklook-process-rss.tsv
             ${{ runner.temp }}/provider-entitlements.plist
             ${{ runner.temp }}/worker-entitlements.plist
             ${{ runner.temp }}/production-quicklook/owned/**

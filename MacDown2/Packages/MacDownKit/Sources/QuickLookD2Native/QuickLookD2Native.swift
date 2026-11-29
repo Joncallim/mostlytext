@@ -44,9 +44,12 @@ public enum QuickLookD2Native {
         var bytes = source.utf8.map { CChar(bitPattern: $0) }
         var output: UnsafeMutablePointer<CChar>?
         var outputLength: CInt = 0
+        let started = ProcessInfo.processInfo.systemUptime
         let status = bytes.withUnsafeMutableBufferPointer { buffer in
             MostlyTextD2Render(buffer.baseAddress, CInt(buffer.count), &output, &outputLength)
         }
+        let elapsed = ProcessInfo.processInfo.systemUptime - started
+        logger.info("Native D2 call: \(elapsed, privacy: .public) seconds; status: \(status, privacy: .public)")
         defer {
             if let output {
                 free(output)
