@@ -69,6 +69,19 @@ approved. The Emscripten source reference is separately retained with SHA-256
 `d34ff1cb0ab99f74c0aefd4641f7a514754f2f6218d540d135ef1cf8467b08ba`;
 it is not assumed to equal every file in the tagged compiler image.
 
+The [pinned Automake source-route mapping](build-rule-mapping.json), reproduced
+by `map_graphviz_build_rules.py`, narrows all 16 multiply named Graphviz objects
+using source-library lists and plugin/aggregate link rules in the exact
+Graphviz 16.0.0 archive. Six repeated names, including the neato/VPSC `block`
+and `constraint` objects and two aggregate-library collisions, have additional
+unique-symbol corroboration from the captured linker map and source bodies.
+Three are generated C files; their `.y` or `.l`
+inputs and build-rule digests are recorded alongside the distributed C source.
+This reduces the overall same-basename candidate ambiguity from 107 to 91; it
+does not reproduce compiler object bytes, prove post-optimization retention,
+settle inline/header terms, or clear any per-file obligation. The source-review
+package checks the mapping against the pinned archive before copying it.
+
 The [compiler-image source comparison](image-source-comparison.json) advances
 that boundary for the Emscripten-side candidates. The replay first verifies
 the complete recorded image graph and all four raw layers, then reads the
