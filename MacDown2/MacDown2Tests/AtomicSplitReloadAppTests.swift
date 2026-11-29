@@ -36,16 +36,9 @@ struct AtomicSplitReloadAppTests {
         try #require(target.location != NSNotFound)
         system.textView.setSelectedRange(NSRange(location: target.location, length: 0))
         system.textView.scrollRangeToVisible(target)
-        editorScroll.layoutSubtreeIfNeeded()
-        let editorBefore = editorScroll.contentView.bounds.origin.y
-        let previewMax = (preview.documentView?.bounds.height ?? 0) - preview.contentView.bounds.height
-        try #require(previewMax > 1000)
-        preview.contentView.scroll(to: NSPoint(x: 0, y: previewMax / 2))
-        preview.reflectScrolledClipView(preview.contentView)
-        preview.layoutSubtreeIfNeeded()
-        let previewBefore = preview.contentView.bounds.origin.y
-        try #require(editorBefore > 100 && previewBefore > 100,
-                     "Both panes must be away from the top before replacement")
+        let (editorBefore, previewBefore) = try await Self.stableSplitOffsets(
+            in: mounted, editor: editorScroll, preview: preview
+        )
 
         // Keep the line-150 position and total geometry stable while changing
         // real disk bytes and the file object identity at the same URL.
@@ -100,6 +93,35 @@ struct AtomicSplitReloadAppTests {
             "ROW-\(String(format: "%03d", index)) Paragraph with ordinary ROW-" +
                 "\(String(format: "%03d", index)) words and visible line content.\n"
         }.joined(separator: "\n")
+    }
+
+    private static func stableSplitOffsets(
+        in mounted: HeadingNativeHarness.Mounted, editor: NSScrollView, preview: NSScrollView
+    ) async throws -> (CGFloat, CGFloat) {
+        let start = ProcessInfo.processInfo.systemUptime
+        var previous: (CGFloat, CGFloat)?
+        var stableSamples = 0
+        var offsets: (CGFloat, CGFloat) = (0, 0)
+        while ProcessInfo.processInfo.systemUptime - start < 5 {
+            mounted.content.layoutSubtreeIfNeeded()
+            mounted.window.displayIfNeeded()
+            offsets = (editor.contentView.bounds.origin.y, preview.contentView.bounds.origin.y)
+            if let previous, offsets.0 > 100, offsets.1 > 100,
+               abs(offsets.0 - previous.0) < 1, abs(offsets.1 - previous.1) < 1 {
+                stableSamples += 1
+            } else {
+                stableSamples = 0
+            }
+            if stableSamples >= 5 {
+                break
+            }
+            previous = offsets
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        print("atomic split initial synced offsets: editor \(offsets.0); Preview \(offsets.1); " +
+            "stable samples \(stableSamples)")
+        try #require(stableSamples >= 5, "Editor navigation must settle both panes away from the top")
+        return offsets
     }
 
     private static func atomicallyReplace(_ url: URL, with text: String) throws -> FileSnapshot {

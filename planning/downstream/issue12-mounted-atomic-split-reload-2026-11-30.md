@@ -52,6 +52,19 @@ first current-fixture failure. The next bounded check records each predicate
 and parse-count timing separately; it will not treat a merely published parse
 as quiescence or quietly extend a product performance target.
 
+The [third run](https://github.com/Joncallim/mostlytext/actions/runs/46298951866)
+showed the model, editor and Preview all publishing the replacement, parse
+idle at revision 3 with two completions after 4.494 seconds, and editor offset
+11,543 → 11,034. Its Preview offset shifted 10,880.5 → 8,140, failing the
+75% floor by 20.375 points. This setup manually placed Preview at the
+document midpoint *after* editor navigation, without going through a user
+Preview gesture or the editor-to-Preview scroll-sync target. The reanchor
+contract intentionally uses the editor's visible top source line, which may
+not match that manually imposed Preview offset. This is a mismatched test
+setup, not yet evidence of the protected bug. The final bounded comparison
+lets the mounted editor navigation drive Preview through production scroll
+sync and waits for both offsets to settle before replacing the disk file.
+
 ## Verification and decision rule
 
 Use the existing optimized Release mounted-Preview workflow on a hosted macOS
