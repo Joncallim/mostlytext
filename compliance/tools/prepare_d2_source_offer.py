@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 PINNED_BASE_SHA = '07de46d856b3e7bbc1d455651fe7045be73083e1d072530e8a1cca99a7b65c02'
 PRE_SPLIT_BROWSER_REVISION = '2f349bd6e28dd50b6921cadd41945912d6466768'
 RESOURCE_PATH = 'MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/'
+NATIVE_HISTORICAL_NOTICES = {'notices/THIRD_PARTY_NOTICES.md', 'notices/sbom.cdx.json'}
 NATIVE_SUPPLEMENT_SHA = '964f19394e03ee66eaa5e6199728e516dca2ad558410897b1441c178081fe855'
 NATIVE_SOURCE_HEAD = 'bac81072439915ea1889b710c4ecb39486467d59'
 NATIVE_ARCHIVE_PATH = 'MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a'
@@ -61,12 +62,16 @@ REPO_FILES = {
     'compliance/evidence/d2-go-js-runtime-review/extract_inputs.py': 'evidence/d2-go-js-runtime-review/extract_inputs.py',
     'compliance/evidence/d2-go-js-runtime-review/compare-go-runtime.js': 'evidence/d2-go-js-runtime-review/compare-go-runtime.js',
     'compliance/evidence/d2-go-js-runtime-review/go-runtime-ast-report.json': 'evidence/d2-go-js-runtime-review/go-runtime-ast-report.json',
+    'compliance/evidence/d2-go-js-runtime-review/verify-embedded-runtime.cjs': 'evidence/d2-go-js-runtime-review/verify-embedded-runtime.cjs',
+    'compliance/evidence/d2-go-js-runtime-review/embedded-runtime.json': 'evidence/d2-go-js-runtime-review/embedded-runtime.json',
     'compliance/evidence/d2-go-js-runtime-review/js-tokenizer/package.json': 'evidence/d2-go-js-runtime-review/js-tokenizer/package.json',
     'compliance/evidence/d2-go-js-runtime-review/js-tokenizer/package-lock.json': 'evidence/d2-go-js-runtime-review/js-tokenizer/package-lock.json',
     'compliance/evidence/d2-js-brotli-source/README.md': 'evidence/d2-js-brotli-source/README.md',
     'compliance/evidence/d2-js-brotli-source/extract_inputs.py': 'evidence/d2-js-brotli-source/extract_inputs.py',
     'compliance/evidence/d2-js-brotli-source/compare-brotli-source.js': 'evidence/d2-js-brotli-source/compare-brotli-source.js',
     'compliance/evidence/d2-js-brotli-source/brotli-ast-report.json': 'evidence/d2-js-brotli-source/brotli-ast-report.json',
+    'compliance/evidence/d2-js-brotli-source/verify-emitted-decoder.cjs': 'evidence/d2-js-brotli-source/verify-emitted-decoder.cjs',
+    'compliance/evidence/d2-js-brotli-source/emitted-decoder.json': 'evidence/d2-js-brotli-source/emitted-decoder.json',
     'compliance/evidence/d2-elk-history/README.md': 'evidence/d2-elk-history/README.md',
     'compliance/evidence/d2-elk-history/history.json': 'evidence/d2-elk-history/history.json',
     'compliance/evidence/d2-elk-history/verify.py': 'evidence/d2-elk-history/verify.py',
@@ -137,8 +142,17 @@ def add_native_source(root, supplement, result):
     if set(native) != required:
         raise ValueError('native supplement file set changed')
     for member, source in NATIVE_REPO_FILES.items():
-        if native[member] != (root / source).read_bytes():
-            raise ValueError(f'native source or notice differs from current repository: {member}')
+        if member in NATIVE_HISTORICAL_NOTICES:
+            # The pinned supplement preserves the notices of the native build.
+            # The current global notices are copied into distribution-snapshot/.
+            expected = subprocess.run(
+                ['git', 'show', f'{NATIVE_SOURCE_HEAD}:{source}'],
+                cwd=root, check=True, stdout=subprocess.PIPE,
+            ).stdout
+        else:
+            expected = (root / source).read_bytes()
+        if native[member] != expected:
+            raise ValueError(f'native source or notice differs from its repository revision: {member}')
     closure = json.loads(native['evidence/native-module-closure.json'])
     if (closure.get('schema') != 1 or len(closure.get('modules', [])) != 18
             or closure['bridge_go_mod_sha256'] != sha(native['bridge/go.mod'])
@@ -251,6 +265,19 @@ def members(root, inputs, base, publisher_browser, native_supplement):
     if sha(reviewed) != report['output_browser_sha256']:
         raise ValueError('reviewed pre-split D2 browser does not match source-review build report')
     current_browser = (root / (RESOURCE_PATH + 'd2-browser.js')).read_bytes()
+    embedded_runtime = json.loads(result[runtime_path + 'embedded-runtime.json'])
+    if (embedded_runtime['schema'] != 1 or embedded_runtime['parser'] != parser['version']
+            or sha(current_browser) != embedded_runtime['browser_sha256']
+            or embedded_runtime['go_runtime']['sha256'] != runtime_report['d2']['sha256']
+            or embedded_runtime['go_runtime']['bytes'] != runtime_report['d2']['bytes']):
+        raise ValueError('embedded Go runtime does not match the browser resource and pinned source')
+    emitted_decoder = json.loads(result['evidence/d2-js-brotli-source/emitted-decoder.json'])
+    if (emitted_decoder['schema'] != 1 or emitted_decoder['parser'] != parser['version']
+            or emitted_decoder['scope_analyzer'] != runtime_lock['packages']['node_modules/eslint-scope']['version']
+            or emitted_decoder['browser_sha256'] != sha(current_browser)
+            or emitted_decoder['pre_split_browser_sha256'] != sha(reviewed)
+            or emitted_decoder['worker_decoder_sha256'] != decoder_report['d2']['sha256']):
+        raise ValueError('emitted Brotli decoder receipt does not match the browser and pinned source')
     current_wasm = (root / (RESOURCE_PATH + 'd2.wasm')).read_bytes()
     if sha(current_wasm) != report['replacement_wasm_sha256']:
         raise ValueError('split D2 WASM does not match the reviewed replacement build')
@@ -287,10 +314,11 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         'The distribution snapshot includes the reviewed pre-split browser,\n'
         'the exact split browser and WASM, and build/repack_d2_browser.mjs.\n'
         'The split is a packaging transform, not a new D2 source build.\n'
+        'The global notices in native-source/ record the native build revision.\n'
+        'Use distribution-snapshot/ for the current global notices and SBOM.\n'
         'Run node build/repack_d2_browser.mjs on the pre-split browser into\n'
         'fresh output files and compare with the two distribution snapshots.\n'
-        'ELK Java/GWT historical correspondence, Brotli historical copy, Go JS\n'
-        'runtime historical copy/behavior and further per-file rights review remain open.\n'
+        'ELK Java/GWT correspondence and further per-file rights review remain open.\n'
         'Native per-file/runtime rights and final signed-worker correspondence\n'
         'remain open. This is not an approved complete corresponding-source\n'
         'offer. Public upload is not authorized. No MostlyText app binary is included.\n'

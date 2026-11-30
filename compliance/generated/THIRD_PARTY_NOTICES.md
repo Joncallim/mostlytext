@@ -74,6 +74,7 @@ This file is generated from `compliance/inventory.json` by
 | dagre-d3-es (via Mermaid) | 7.0.14 | MIT |
 | dayjs (via Mermaid) | 1.11.21 | MIT |
 | dompurify (via Mermaid) | 3.4.12 | Apache-2.0 |
+| Doug Lea allocator declaration in the Graphviz WebAssembly build | dlmalloc 2.8.6 in Emscripten 263db4cf | LicenseRef-dlmalloc-Public-Domain |
 | Editor theme “Daybreak” | 1.0.0 | MIT |
 | Editor theme “GitHub Light” (legacy tomorrow-light identifier) | n/a | MIT |
 | Editor theme “High Contrast Dark” | 1.0.0 | MIT |
@@ -101,7 +102,7 @@ This file is generated from `compliance/inventory.json` by
 | github.com/PuerkitoBio/goquery (D2 publisher-build attribution) | publisher source-build input v1.10.0 | BSD-3-Clause |
 | github.com/rivo/uniseg (D2 publisher-build attribution) | publisher source-build input v0.4.7 | MIT |
 | github.com/yuin/goldmark (D2 publisher-build attribution) | publisher source-build input v1.7.4 | MIT |
-| Go JavaScript WASM runtime embedded in D2 browser loader | D2 pinned source commit 581c9109; structurally matches Go 1.24.6 reference | BSD-3-Clause |
+| Go JavaScript WASM runtime embedded in D2 browser loader | Go 1.24.6 BSD source reference and exact D2 vendored runtime at 581c9109 | BSD-3-Clause |
 | Go runtime and standard library (embedded in D2 WebAssembly) | go1.24.6 | BSD-3-Clause |
 | Go standard-library supplemental source-build notices | go1.24.6 selected source inputs | LicenseRef-Go-Standard-Library-Source-Notices |
 | golang.org/x/exp (D2 publisher-build attribution) | publisher source-build input v0.0.0-20240909161429-701f63a606c0 | BSD-3-Clause |
@@ -113,7 +114,7 @@ This file is generated from `compliance/inventory.json` by
 | hachure-fill (Rough.js publisher-build attribution) | publisher source-build input 0.5.2 | MIT |
 | internmap (via Mermaid) | 2.0.3 | ISC |
 | JamaJS singular value decomposition and hypot adaptation (via layout-base/Mermaid) | layout-base 2.0.1 adaptation; JamaJS source reference 6d24a590 | Apache-2.0 |
-| JavaScript Brotli decoder embedded in D2 browser loader | D2 vendored decoder at source commit 581c9109; structurally matching google/brotli commit 3efb30f | MIT |
+| JavaScript Brotli decoder embedded in D2 browser loader | Google Brotli 3efb30f and D2 vendored decoder at 581c9109 | MIT |
 | jQuery-derived event object (via Cytoscape/Mermaid) | Cytoscape 3.34.0; licensed reference jQuery 1.11.0 | MIT |
 | js-yaml (via Mermaid) | 4.3.0 | MIT |
 | katex (via Mermaid) | 0.16.47 | MIT |
@@ -4889,6 +4890,24 @@ SOFTWARE.
 
 ---
 
+## Doug Lea allocator declaration in the Graphviz WebAssembly build
+
+- Version: dlmalloc 2.8.6 in Emscripten 263db4cf
+- Upstream: https://github.com/emscripten-core/emscripten
+- Licence: LicenseRef-dlmalloc-Public-Domain
+- Doug Lea
+
+### graphviz-dlmalloc--PUBLIC-DOMAIN.txt
+
+```text
+ This is a version (aka dlmalloc) of malloc/free/realloc written by
+ Doug Lea and released to the public domain, as explained at
+ http://creativecommons.org/publicdomain/zero/1.0/ Send questions,
+ comments, complaints, performance data, etc to dl@cs.oswego.edu
+```
+
+---
+
 ## Editor theme “Daybreak”
 
 - Version: 1.0.0
@@ -7623,7 +7642,7 @@ SOFTWARE.
 
 ## Go JavaScript WASM runtime embedded in D2 browser loader
 
-- Version: D2 pinned source commit 581c9109; structurally matches Go 1.24.6 reference
+- Version: Go 1.24.6 BSD source reference and exact D2 vendored runtime at 581c9109
 - Upstream: https://go.dev
 - Licence: BSD-3-Clause
 - Copyright 2018 The Go Authors. All rights reserved.
@@ -8433,7 +8452,7 @@ THIS SOFTWARE.
 
 ## JavaScript Brotli decoder embedded in D2 browser loader
 
-- Version: D2 vendored decoder at source commit 581c9109; structurally matching google/brotli commit 3efb30f
+- Version: Google Brotli 3efb30f and D2 vendored decoder at 581c9109
 - Upstream: https://github.com/google/brotli
 - Licence: MIT
 - Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.

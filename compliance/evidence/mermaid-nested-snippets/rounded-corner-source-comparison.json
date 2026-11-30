@@ -1,0 +1,69 @@
+{
+  "status": "source-expression comparison only; distribution terms unresolved",
+  "cytoscape_introduction": "6514eb33585b995507d87fe32271042014095d64",
+  "cytoscape_current_package": "3.34.0",
+  "cytoscape_current_member": "package/src/round.mjs",
+  "answer": 44856925,
+  "normalization": "Acorn AST without source positions or raw literal spelling, distinct expression nodes at least 400 JSON characters",
+  "same_expression_sets_rev_1_and_6": {
+    "first": {
+      "count": 27,
+      "sorted_normalized_set_sha256": "ca1d554c8a5ac280d8ab6a9e1b9148fbdb64b60cc2256e3523df658e152eabc5"
+    },
+    "current": {
+      "count": 25,
+      "sorted_normalized_set_sha256": "0aeefd9aecc86c51f36202a295d17ecd4269b94b63af14702e34cd5b0d9efe47"
+    }
+  },
+  "rows": [
+    {
+      "revision_guid": "79458673-6DE6-43CF-8A2D-8DBD60573A88",
+      "revision_number": 6,
+      "content_license": "CC BY-SA 4.0",
+      "astSha": "59c1ce14f7c5870721bd3dd2572528e2ed09e0c3d7d653b889fc32fc19d99e06",
+      "exactNontrivialExpressionsInFirst": 27,
+      "exactNontrivialExpressionsInCurrent": 25
+    },
+    {
+      "revision_guid": "653DBF74-4330-444B-BF6B-B6B78ED7EB65",
+      "revision_number": 5,
+      "content_license": "CC BY-SA 4.0",
+      "astSha": "59c1ce14f7c5870721bd3dd2572528e2ed09e0c3d7d653b889fc32fc19d99e06",
+      "exactNontrivialExpressionsInFirst": 27,
+      "exactNontrivialExpressionsInCurrent": 25
+    },
+    {
+      "revision_guid": "1A90673A-74FF-48D8-8E01-B3883828664B",
+      "revision_number": 4,
+      "content_license": "CC BY-SA 4.0",
+      "astSha": "3b38fbbf0637da7e48b66233f4c3965b993d2507f76b1f37c37dc055b6c6eacc",
+      "exactNontrivialExpressionsInFirst": 26,
+      "exactNontrivialExpressionsInCurrent": 24
+    },
+    {
+      "revision_guid": "420FDEBE-F06B-4A65-A2A1-A451E4EC90BC",
+      "revision_number": 3,
+      "content_license": null,
+      "astSha": "41bf6e75e29e5d73238d53c67984db47983b2e23436672332ad7f4cde349551b",
+      "exactNontrivialExpressionsInFirst": 27,
+      "exactNontrivialExpressionsInCurrent": 25
+    },
+    {
+      "revision_guid": "5D165B59-7713-4A30-ABD9-0AD8094CBD4B",
+      "revision_number": 2,
+      "content_license": "CC BY-SA 3.0",
+      "astSha": "41bf6e75e29e5d73238d53c67984db47983b2e23436672332ad7f4cde349551b",
+      "exactNontrivialExpressionsInFirst": 27,
+      "exactNontrivialExpressionsInCurrent": 25
+    },
+    {
+      "revision_guid": "061DB78B-54BD-4B4F-888F-B69BF2ACB954",
+      "revision_number": 1,
+      "content_license": "CC BY-SA 3.0",
+      "astSha": "41bf6e75e29e5d73238d53c67984db47983b2e23436672332ad7f4cde349551b",
+      "exactNontrivialExpressionsInFirst": 27,
+      "exactNontrivialExpressionsInCurrent": 25
+    }
+  ],
+  "acorn": "8.14.0"
+}

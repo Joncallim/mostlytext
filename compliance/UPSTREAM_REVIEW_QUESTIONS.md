@@ -30,16 +30,17 @@ commit's complete 377-file Git tree. The older v1.1.0 export and its
 does not match in AST. No exact copied revision is claimed. The
 precise outstanding source questions are: the ELK Java/GWT input and D2's
 generated `elk.js` correspondence (the [four later D2 edits](evidence/d2-elk-history/README.md)
-and exact final Git blob are now identified); the decoder's historical copied revision,
-generated transformation and per-file obligations; D2's historical
-`wasm_exec.js` copied revision and any
-behavioral implications of its formatting/key spelling; per-file Go/runtime
-obligations; and source package approval. The old publisher optimizer remains
+and exact final Git blob are now identified); per-file Go WASM and native runtime obligations, and source package approval.
+Both distributed copies of the JavaScript decoder now trace to the pinned D2 decoder
+and the Google Brotli MIT reference. The JavaScript loader's
+Go runtime is now bound byte for byte to the vendored D2 source and traced
+to the Go 1.24.6 BSD reference.
+The old publisher optimizer remains
 unreproduced. Final source URLs remain planned, not verified.
 The [Go runtime comparison](evidence/d2-go-js-runtime-review/README.md)
 extracts the exact pinned D2/Go 1.24.6 scripts. Their location-free ASTs differ
 only in the spelling of one noncomputed object key, and normalize to the same
-tree. This technical correspondence does not establish the historical copy.
+tree. The package retains the exact vendored source and the official Go reference.
 
 [The Graphviz link union](evidence/graphviz-link-inputs/README.md) now enumerates
 all 489 pre-optimization candidate archive/member pairs, with pinned source

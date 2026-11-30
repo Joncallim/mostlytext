@@ -22,3 +22,23 @@ cmp /path/to/owned-report.json go-runtime-ast-report.json
 ```
 
 Acorn's package lock records its exact tarball URL and integrity. The parser package is a review tool, not a retained app runtime. Do not execute the extracted Go or D2 script during this comparison.
+
+## Shipped loader byte binding
+
+On MostlyText main `82fa7c53`, the split `d2-browser.js` resource contains
+one plain template literal beginning with the Go copyright header. Reading
+the decoded JavaScript string through the pinned parser yields exactly the
+19,885 bytes from the D2 source archive. The loader sends those bytes for
+`./wasm_exec.js`. This binds the Go reference and scoped BSD notice to
+the actual browser resource. It leaves the separate native and WASM runtime
+requirements open.
+
+```sh
+node compliance/evidence/d2-go-js-runtime-review/verify-embedded-runtime.cjs \
+  MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2-browser.js \
+  compliance/evidence/d2-go-js-runtime-review/go-runtime-ast-report.json
+```
+
+Compare the output with `embedded-runtime.json`. The verifier reads syntax
+without evaluating the bundle. The source packager requires that the receipt
+bind the exact browser resource, pinned source and Acorn version.

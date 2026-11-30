@@ -222,7 +222,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
            'compiler-rt-publisher-root-notices', 'libcxx-recorded-image-root-notices', 'libcxxabi-recorded-image-root-notices',
            'graphviz-vpsc-cpl-candidate-notice', 'graphviz-emscripten-newer-header-candidate-notice',
            'graphviz-musl-arm-math-candidate-notice', 'graphviz-llvm-libc-candidate-notice',
-           'graphviz-mimalloc-candidate-notice',
+           'graphviz-mimalloc-candidate-notice', 'graphviz-dlmalloc-public-domain-notice',
            'graphviz-musl-qsort-candidate-notice', 'graphviz-musl-sun-math-candidate-notices'}
     selected = [r for r in inv['components'] if r['id'] in ids]
     if {r['id'] for r in selected} != ids:
@@ -234,6 +234,17 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
             if sha(body) != text['sha256']:
                 raise ValueError('Source-review notice digest changed')
             add_body(bodies, 'notices/' + Path(text['path']).name, body)
+    allocator = next(row for row in selected if row['id'] == 'graphviz-dlmalloc-public-domain-notice')
+    text = allocator['licence_texts'][0]
+    source_name = 'emscripten-' + text['upstream_revision'] + '/' + text['upstream_path']
+    with tarfile.open(emscripten_source, 'r:gz') as archive:
+        source_member = archive.getmember(source_name)
+        if not source_member.isfile() or source_member.size > 512 * 1024:
+            raise ValueError('dlmalloc source is not a bounded regular file')
+        source = archive.extractfile(source_member).read()
+    upstream_notice = source[text['byte_start']:text['byte_end_exclusive']]
+    if upstream_notice != bodies['notices/' + Path(text['path']).name]:
+        raise ValueError('dlmalloc notice differs from its exact source declaration')
     require_no_private_paths(bodies)
     manifest = {'schema': 1, 'status': 'local-review-only; incomplete approval/publication gates',
                 'graphviz_revision': audit.GRAPHVIZ_REVISION, 'viz_revision': audit.VIZ_REVISION,

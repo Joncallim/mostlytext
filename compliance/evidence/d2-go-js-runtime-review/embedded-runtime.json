@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "parser": "8.14.0",
+  "browser_sha256": "10d9bd5f664ee131783df6c39fc864452758ba8b7e39e05998fec81658426a1c",
+  "go_runtime": {
+    "binding": "pf",
+    "bytes": 19885,
+    "sha256": "42c92bf26a564050862e648642f9dc529673fb257d8d96139122da317ac46274"
+  }
+}
