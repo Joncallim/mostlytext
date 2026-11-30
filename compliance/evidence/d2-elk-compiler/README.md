@@ -28,9 +28,11 @@ The controlled PRETTY build and publisher PRETTY worker have identical sets of 1
 
 The initial separate Xtend invocation stopped because its inputs lacked the newly generated CoreOptions class. The next direct javac run hit a toolchain assertion after selecting Java source from dependency jars. Both failures are retained. Adding the generated MELK sources to the Xtend input and bounding javac's source path repaired those issues. As expected with the non-strict upstream entry point, GWT reported 26 ignored units with first-pass errors before successfully compiling and linking one permutation. Further source correspondence, verified source publication, and exact installed D2 verification remain open.
 
-The exact [embedded ELK receipt](current-embedded-elk.json) matches the
+The [embedded ELK receipt](current-embedded-elk.json) preserves the earlier
 browser's decoded ELK payload and one occurrence in each native architecture
-to the pinned D2 source. [The class-label comparison](minified-class-identities.json)
+by matching them to the pinned D2 source. The
+[controlled replacement](../d2-elk-replacement/README.md) records the
+subsequent browser and native artifacts. [The class-label comparison](minified-class-identities.json)
 finds 1,738 identical literal class identities across that source, the first
 D2 import and the elkjs minified worker, including fifteen nested classes
 from the Apache-1.1 RegEx source. DataValue is identified in the controlled

@@ -9,16 +9,22 @@ in the [ELK history](../d2-elk-history/README.md) and the
 ## Build from source
 
 The input versions remain ELK 0.8.1, elkjs 0.8.2, GWT 2.9.0 and Corretto
-11.0.33.1.1. Follow the linked compiler recipe through MELK and Xtend
-generation using the pinned source archives and Maven cache. The executable
-compiler and code-generation tools are build inputs. The prepared Java/XML
-sources and the emulation/client code identified below contribute to the
-worker. Use `prepare-source-roots.py` to verify and copy the prepared source
-roots and `build-gwt.py` to compile from them. Both scripts provide argument
-help. The Java toolchain runs directly and offline. The ordered final
-compiler/runtime JARs are pinned by hash in `gradle-receipt.json`. The included
-Gradle files record how the final classpath was resolved separately from the
-Maven source-generation inputs.
+11.0.33.1.1. Follow the [historical compiler setup](../d2-elk-compiler/README.md#replay)
+in an empty scratch directory. With the two source archives extracted there
+as `elk-0.8.1` and `elkjs-0.8.2`, run `python3 prepare-source-roots.py`
+from that directory in place of the historical `prepare.py` step. It copies
+the pinned inputs into `work/src`, `work/elk` and `work/wrap`. Run the same
+Maven steps through MELK and Xtend generation to create `work/melk` and
+`work/xtend-gen`. Then run `build-gwt.py JDK_HOME work JAR_ROOT OUTPUT_WORKER`.
+That script verifies the complete prepared source tree and the selected JAR
+hashes before invoking the compiler directly and offline. Use
+`--report-directory` for a compile report.
+
+The executable compiler and code-generation tools are build inputs. The
+prepared Java/XML sources and the identified emulation/client code contribute
+to the worker. The final ordered compiler/runtime JARs have canonical URLs
+and hashes in `gradle-receipt.json`. The included Gradle files record how the
+classpath was resolved separately from the Maven source-generation inputs.
 
 The compiled worker matches the compressed copy in `elk-worker.js.gz`.
 The compile report records 501 ELK, 95 EMF, 81 Guava, 161 GWT/JRE and three
