@@ -1,0 +1,38 @@
+Emscripten 5.0.7 JavaScript library source headers
+Source revision 263db4cffa6f9fc2ec514a70abac81362ea41849
+The accompanying Emscripten LICENSE contains the complete MIT grant.
+
+src/lib/libcore.js
+/**
+ * @license
+ * Copyright 2010 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libexceptions.js
+/**
+ * @license
+ * Copyright 2010 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libsyscall.js
+/**
+ * @license
+ * Copyright 2015 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libtime.js
+/**
+ * @license
+ * Copyright 2024 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libwasi.js
+/**
+ * @license
+ * Copyright 2019 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */

@@ -9,6 +9,7 @@ The report deliberately remains incomplete for embedded-attribution closure.
 from __future__ import annotations
 
 import argparse
+from patch_mermaid_remedies import ROOT as REMEDY_ROOT, historical_bundle
 from collections import Counter, defaultdict
 import hashlib
 import json
@@ -73,6 +74,7 @@ def audit(root: Path, shipped_path: Path) -> dict:
         raise ValueError("this audit is for Mermaid 11.17.2")
     mermaid_files = verified_package_files(root / "mermaid-11.17.2.tgz", mermaid_metadata)
     shipped = shipped_path.read_bytes()
+    shipped = historical_bundle(REMEDY_ROOT, shipped, mermaid_files['dist/mermaid.min.js'])
     outer = verified_bundle_map(shipped, mermaid_files, "dist/mermaid.min.js")
     parser_metadata = json.loads((root / "parser-1.2.1-registry.json").read_text())
     if (parser_metadata["name"], parser_metadata["version"]) != ("@mermaid-js/parser", "1.2.1"):

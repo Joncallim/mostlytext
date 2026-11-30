@@ -34,6 +34,8 @@ import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import patch_mermaid_remedies
+
 INVENTORY = "compliance/inventory.json"
 GENERATED = "compliance/generated"
 NOTICES = f"{GENERATED}/THIRD_PARTY_NOTICES.md"
@@ -479,6 +481,18 @@ def check(root: Path, release: bool = False, artifact: Path | None = None) -> Re
             elif sha256_file(path) != text.get("sha256"):
                 report.error(f"{cid}: licence/notice text changed (digest mismatch): {text['path']}")
 
+        if cid == "mermaid":
+            try:
+                resource = patch_mermaid_remedies.RESOURCE
+                runtime = (root / resource).read_bytes()
+                patch_mermaid_remedies.verify(root, runtime)
+                required = {"name": resource.name, "path": resource.as_posix(),
+                            "sha256": patch_mermaid_remedies.sha(runtime)}
+                if required not in component.get("runtime_resources", []):
+                    report.error("mermaid: verified replacement is missing from the artifact contract")
+            except (OSError, ValueError) as error:
+                report.error(f"mermaid: scoped replacement verification failed: {error}")
+
         for entry in component.get("files", []):
             path = root / entry["path"]
             if not path.is_file():
@@ -842,6 +856,7 @@ def render_notices(root: Path, inventory: dict) -> str:
         lines.append("")
         for text in component["licence_texts"]:
             body = (root / text["path"]).read_text(encoding="utf-8", errors="replace").rstrip()
+            body = re.sub(r"(?m)[ \t]+$", "", body)
             lines += [f"### {Path(text['path']).name}", "", "```text", body.replace("```", "``​`"), "```", ""]
     return "\n".join(lines).rstrip() + "\n"
 

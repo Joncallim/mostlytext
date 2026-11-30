@@ -6,6 +6,7 @@ or turn a technical reproduction into independent IP/native/release acceptance.
 """
 import hashlib
 import json
+from patch_mermaid_remedies import verify_link
 from pathlib import Path
 import re
 
@@ -90,8 +91,10 @@ def verify_installed(root=ROOT):
     # complete reproduced outputs, not just an unrelated successful JS build.
     report = json.loads(raw_map)
     shipped = root / 'MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js'
-    if sha(shipped.read_bytes()) != report['bundle']['sha256']:
-        raise ValueError('Current shipped Mermaid differs from reproduced linkage')
+    try:
+        verify_link(root, shipped.read_bytes(), report['bundle']['sha256'])
+    except (OSError, ValueError) as error:
+        raise ValueError('Current shipped Mermaid differs from reproduced linkage') from error
     linked = report['parser_chunk_links']
     if len(linked) != 32:
         raise ValueError('Expected complete shipped parser linkage')

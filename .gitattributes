@@ -8,3 +8,8 @@ MacDown2/Packages/TreeSitterMarkdown/**/src/** linguist-generated
 # Legacy ObjC MacDown tree (read-only porting source). Not tracked today, but
 # if any of it is committed it must not count toward language stats either.
 legacy-reference/** linguist-vendored
+
+# Preserve the exact whitespace of the byte-pinned official font licence.
+compliance/licenses/d2--LIBERATION-MONO-2.00.5-OFL.txt whitespace=-blank-at-eol,-blank-at-eof
+# Keep the publisher bytes of the diagram font licences, including CRLF.
+compliance/licenses/d2-font--*-OFL.txt -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof

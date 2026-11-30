@@ -2,6 +2,7 @@
 """Verify the React-derived KaTeX helpers mapped into shipped Mermaid output."""
 
 import argparse
+from patch_mermaid_remedies import ROOT as REMEDY_ROOT, historical_bundle
 from collections import Counter
 import hashlib
 import json
@@ -33,6 +34,7 @@ def audit(evidence, shipped_path, licence_path):
         raise ValueError("Unexpected Mermaid registry identity")
     mermaid = verified_package_files(evidence / "mermaid-11.17.2.tgz", mermaid_meta)
     shipped = shipped_path.read_bytes()
+    shipped = historical_bundle(REMEDY_ROOT, shipped, mermaid['dist/mermaid.min.js'])
     source_map = verified_bundle_map(shipped, mermaid, "dist/mermaid.min.js")
 
     katex_dir = evidence / "npm-packages/katex@0.16.47"

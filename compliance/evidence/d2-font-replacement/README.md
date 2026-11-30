@@ -92,10 +92,19 @@ Binaryen comparison timed out without output and is not silently retried.
 The repository notice describes the two bundle modifications. The local
 D2 source-review archive preserves original source/build receipts and this
 new patch and conversion, but its nested ELK, decoder and per-file review is
-not yet complete or approved for publication. [OFL webfont guidance](https://openfontlicense.org/webfonts-and-reserved-font-names/)
-allows unchanged table data to retain Reserved Font Names in some format
-conversions; the final case-specific RFN judgement remains for independent
-rights review. A technical table comparison is not a legal opinion.
+not yet complete or approved for publication.
+
+[SIL's OFL FAQ §2.2.1](https://openfontlicense.org/ofl-faq/) identifies two
+conditions for retaining the name through WOFF conversion: unchanged font data
+apart from compression, and omitted or faithfully retained equivalent WOFF
+metadata. This wrap keeps all 18 tables unchanged and omits the optional
+WOFF metadata and private-data blocks. The current browser WASM contains the
+exact encoded WOFF once; the native two-architecture D2 archive contains it
+twice. The archive builder verifies these bytes and the complete original
+licence from the official font archive. The copy included in the app notices
+now comes from that release. These observations support retaining the name
+on the exact format conversion. Installed rendering, metrics, and underline
+behavior remain signed-candidate checks.
 
 The final relative-path resource passes 36/36 selected package tests across
 the D2 renderer, real SVG namespace, preview/export source parity and SVG

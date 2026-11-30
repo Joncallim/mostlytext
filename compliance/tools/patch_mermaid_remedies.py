@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Apply or verify the exact, local Mermaid remediation splices."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+EVIDENCE = Path('compliance/evidence/mermaid-remedies')
+RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
+BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
+PLAN_SHA = '551fe7785752ca4088e7b99a3594c35bb1eec9e182892e949f73f80723abe3e6'
+EXPECTED = {
+    'rough_flatness': 'flatness',
+    'rounded_wrappers': 'round',
+    'rounded_scratch': 'remove',
+    'rounded_initializer': 'remove',
+    'seed_1': 'seed',
+    'seed_2': 'seed',
+}
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def recipe(root, name):
+    if name == 'remove':
+        return b''
+    body = (root / EVIDENCE / (name + '.js')).read_bytes().strip()
+    if name == 'seed':
+        return b'n.nextDouble=' + body.replace(b'function nextDouble(', b'function(').replace(b'seedState.', b'n.')
+    if name == 'flatness':
+        return body.replace(b'function cubicChordError(', b'function(')
+    return body.replace(b'function drawPreparedCorner(', b'function gTe(').replace(
+        b'function prepareCorner(', b'function qF(') + b'\n'
+
+
+def read_manifest(root):
+    encoded = (root / EVIDENCE / 'spans.json').read_bytes()
+    if sha(encoded) != PLAN_SHA:
+        raise ValueError('Mermaid reviewed splice manifest changed')
+    manifest = json.loads(encoded)
+    if manifest['schema'] != 1 or manifest['base_sha256'] != BASE_SHA:
+        raise ValueError('Mermaid patch baseline changed')
+    rows = manifest['splices']
+    if [(row['id'], row['recipe']) for row in rows] != list(EXPECTED.items()):
+        raise ValueError('Mermaid patch scope or order changed')
+    previous = 0
+    for row in rows:
+        if not previous < row['start'] < row['end'] < manifest['base_size']:
+            raise ValueError('Invalid Mermaid splice geometry')
+        previous = row['end']
+    return manifest
+
+
+def apply(root, upstream):
+    manifest = read_manifest(root)
+    if len(upstream) != manifest['base_size'] or sha(upstream) != BASE_SHA:
+        raise ValueError('Mermaid input is not the pinned npm bundle')
+    result = []
+    end = 0
+    for row in manifest['splices']:
+        start = row['start']
+        leading = upstream[end:start]
+        end = row['end']
+        if sha(leading) != row['leading_sha256'] or sha(upstream[start:end]) != row['original_sha256']:
+            raise ValueError('Mermaid splice differs from pinned input: ' + row['id'])
+        result.extend((leading, recipe(root, row['recipe'])))
+    tail = upstream[end:]
+    if sha(tail) != manifest['tail_sha256']:
+        raise ValueError('Mermaid upstream tail differs')
+    return b''.join((*result, tail))
+
+
+def verify(root, shipped):
+    """Verify the replacement bytes and preserve all unmodified upstream ranges."""
+    manifest = read_manifest(root)
+    original_end = current_end = 0
+    for row in manifest['splices']:
+        current_start = current_end + row['start'] - original_end
+        if sha(shipped[current_end:current_start]) != row['leading_sha256']:
+            raise ValueError('Mermaid unchanged bytes differ: ' + row['id'])
+        replacement = recipe(root, row['recipe'])
+        current_end = current_start + len(replacement)
+        if shipped[current_start:current_end] != replacement:
+            raise ValueError('Mermaid replacement differs: ' + row['id'])
+        original_end = row['end']
+    if sha(shipped[current_end:]) != manifest['tail_sha256']:
+        raise ValueError('Mermaid unchanged tail differs')
+
+
+def verify_link(root, shipped, historical_sha):
+    """Accept the original for historical fixture replays, or prove its exact splices."""
+    if historical_sha != BASE_SHA:
+        raise ValueError('Mermaid historical pin differs')
+    if sha(shipped) != historical_sha:
+        verify(root, shipped)
+
+
+def historical_bundle(root, shipped, upstream):
+    if sha(upstream) != BASE_SHA:
+        raise ValueError('Mermaid historical bundle differs')
+    if shipped != upstream and shipped != apply(root, upstream):
+        raise ValueError('Mermaid distribution differs from the scoped source replay')
+    return upstream
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--upstream', type=Path, help='exact npm bundle to replay')
+    parser.add_argument('--output', type=Path, help='new output path for replay')
+    args = parser.parse_args()
+    if args.output:
+        if not args.upstream:
+            parser.error('--output requires --upstream')
+        expected = apply(ROOT, args.upstream.read_bytes())
+        verify(ROOT, expected)
+        with args.output.open('xb') as stream:
+            stream.write(expected)
+    else:
+        shipped = (ROOT / RESOURCE).read_bytes()
+        verify(ROOT, shipped)
+        if args.upstream and shipped != apply(ROOT, args.upstream.read_bytes()):
+            raise ValueError('Mermaid checked-in output is not the replay result')
+        print('Mermaid exact remediation splices verified')
+
+
+if __name__ == '__main__':
+    main()

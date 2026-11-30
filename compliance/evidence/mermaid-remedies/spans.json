@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "base_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "base_size": 3572661,
+  "splices": [
+    {
+      "id": "rough_flatness",
+      "start": 811863,
+      "end": 812066,
+      "recipe": "flatness",
+      "original_sha256": "09073cf0979535a3f9191780a7c06977ace4ffb4bbb5864ab8d55c7c6b872599",
+      "leading_sha256": "85aa05361f0fcff0b09a3e008eac5f9cf010c9b56fa94266f1a562fcb55a2132"
+    },
+    {
+      "id": "rounded_wrappers",
+      "start": 1306842,
+      "end": 1307360,
+      "recipe": "round",
+      "original_sha256": "dce59906f8eec9b7a7fccb0871628ad6bbc140392c418b0be9eb95339fe65be2",
+      "leading_sha256": "495c44413286ec516862b07ceff8907344e52b17df8e25d83a9e950c52db9f58"
+    },
+    {
+      "id": "rounded_scratch",
+      "start": 1331555,
+      "end": 1331629,
+      "recipe": "remove",
+      "original_sha256": "b42aef09195a220bfbfe5132adbabb63880db03e19a5317c5efc8c982e9482cf",
+      "leading_sha256": "6db08cb45b2cec061345b0d62e05833ad94c968377c548dc1b2a17a94732d99a"
+    },
+    {
+      "id": "rounded_initializer",
+      "start": 1579289,
+      "end": 1580250,
+      "recipe": "remove",
+      "original_sha256": "90335b4831340c6116186ef3c3364877086dc333f6918d109d50f434bd3cdaea",
+      "leading_sha256": "8856deb9e52751a849f546049b5dec1d705036f4338cd40a4db9177d316c4fe2"
+    },
+    {
+      "id": "seed_1",
+      "start": 1784530,
+      "end": 1784608,
+      "recipe": "seed",
+      "original_sha256": "cc915bec3da30aced1cdd209fba3821a971168bfe4a915f39247b7db5d0f3d1a",
+      "leading_sha256": "623e979184c1c803630a185f16a11965091052895dd2d18dc47bdf7013765a46"
+    },
+    {
+      "id": "seed_2",
+      "start": 3289105,
+      "end": 3289183,
+      "recipe": "seed",
+      "original_sha256": "cc915bec3da30aced1cdd209fba3821a971168bfe4a915f39247b7db5d0f3d1a",
+      "leading_sha256": "93af89b0c245f3d1dfd2398bfe51ba7afb302f1cc6b92e17c11d118e5cb0b0af"
+    }
+  ],
+  "tail_sha256": "38c00a4cd2985734f046e38cf5185aa909134261f45c053d62c01a202f26bdc7"
+}

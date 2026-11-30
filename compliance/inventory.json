@@ -149,7 +149,7 @@
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, ELK Java/GWT preferred source and modifications, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The official Liberation Mono 2.00.5 TTF has been wrapped without altering any table bytes, but final RFN and functional treatment remains an independent rights judgement. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the new manifest and nested goja notices must enter the complete source package."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, ELK Java/GWT preferred source and modifications, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. Five Adobe Source faces differ from the selected publisher files and retain the Reserved Font Name; complete those origin/name checks or replace the faces, with a separate disposition for exported per-document font subsets."
       ],
       "runtime_resources": [
         {
@@ -166,10 +166,10 @@
     },
     {
       "id": "d2-liberation-mono",
-      "name": "Liberation Mono WOFF (embedded in D2 WebAssembly via Chroma)",
+      "name": "Liberation Mono WOFF (embedded in D2 via Chroma)",
       "kind": "embedded",
       "version": "Official Liberation Mono 2.00.5 regular TTF, deterministic WOFF1 wrap via Chroma v2.14.0",
-      "upstream": "https://github.com/alecthomas/chroma",
+      "upstream": "https://github.com/liberationfonts/liberation-fonts",
       "resolution": "exact",
       "licence": "OFL-1.1",
       "copyright": [
@@ -178,11 +178,11 @@
       ],
       "licence_texts": [
         {
-          "path": "compliance/licenses/d2--LIBERATION-MONO-OFL.txt",
-          "sha256": "985e76906c34ca203039d0d0aa47237d059de14d7c70c891e7f75171d0258753",
-          "upstream": "https://github.com/alecthomas/chroma",
-          "upstream_revision": "v2.14.0",
-          "upstream_path": "formatters/svg/font_liberation_mono.go"
+          "path": "compliance/licenses/d2--LIBERATION-MONO-2.00.5-OFL.txt",
+          "sha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b",
+          "upstream": "https://github.com/liberationfonts/liberation-fonts",
+          "upstream_revision": "2.00.5",
+          "upstream_path": "liberation-fonts-ttf-2.00.5/LICENSE"
         }
       ],
       "embedded_in": "d2",
@@ -192,7 +192,140 @@
         "LC-03",
         "LC-07"
       ],
-      "notes": "The new embedded WOFF is generated from the official Liberation Mono 2.00.5 regular TTF, preserving all 18 sfnt table bytes, including names and post underline/fixed-pitch fields. Input/output digests and converter options are in compliance/evidence/d2-font-replacement/. The publisher WOFF and its 15/18 table comparison remain historical evidence. A model-source technical review is not a legal RFN determination."
+      "notes": "The embedded WOFF preserves all 18 original sfnt tables with no WOFF-specific metadata or private data. It matches the SIL OFL FAQ 2.2.1 conditions for retaining the reserved name in this conversion. The official 2.00.5 release licence accompanies the font. The earlier Chroma text and 15/18 table comparison remain historical evidence. Verify final signed-app font and render behavior separately."
+    },
+    {
+      "id": "d2-font-fuzzy-bubbles",
+      "name": "Fuzzy Bubbles (D2 diagram renderer)",
+      "kind": "font",
+      "version": "1.010, ttfautohint v1.8.3",
+      "upstream": "https://github.com/google/fonts",
+      "licence": "OFL-1.1",
+      "copyright": [
+        "Copyright 2005 The Fuzzy Bubbles Project Authors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-font--fuzzy-bubbles-OFL.txt",
+          "sha256": "373164fa83991434f3fcfb9ef3cd0d8d4ffc44407841c08d9d6a43c07ffab978",
+          "upstream": "https://github.com/google/fonts",
+          "upstream_revision": "19311a025d3069c8882a130bce378178e45dac9f",
+          "upstream_path": "ofl/fuzzybubbles/OFL.txt"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "d2",
+      "fonts": [
+        {
+          "name": "FuzzyBubbles-Bold.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "FuzzyBubbles-Regular.ttf",
+          "licence": "OFL-1.1"
+        }
+      ],
+      "evidence": "compliance/evidence/d2-default-fonts/fonts.json",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The two exact shipped faces have OFL metadata and differ from the original Google Fonts references; the published family licence declares no Reserved Font Name."
+    },
+    {
+      "id": "d2-font-source-code",
+      "name": "Source Code Pro (D2 diagram renderer)",
+      "kind": "font",
+      "version": "Adobe 2.038R / 1.058R / 1.018R reference",
+      "upstream": "https://github.com/adobe-fonts/source-code-pro",
+      "licence": "OFL-1.1",
+      "copyright": [
+        "© 2010–2020 Adobe Systems Incorporated, Reserved Font Name Source (bundled font metadata)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-font--source-code-OFL.txt",
+          "sha256": "1036668c56392d012c81aa1c84cd8aacea3e767c52190f789d14857b3d0a5765",
+          "upstream": "https://github.com/adobe-fonts/source-code-pro",
+          "upstream_revision": "678cc31cf24d2f8fa431e3a8473783c763058031",
+          "upstream_path": "LICENSE.md"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "d2",
+      "fonts": [
+        {
+          "name": "SourceCodePro-Bold.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceCodePro-Italic.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceCodePro-Regular.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceCodePro-Semibold.ttf",
+          "licence": "OFL-1.1"
+        }
+      ],
+      "evidence": "compliance/evidence/d2-default-fonts/fonts.json",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Source font metadata and runtime inclusion are verified. The published reference and installed face identities are recorded independently. Adobe Reserved Font Name treatment and preferred-source scope are tracked in the D2 aggregate entry."
+    },
+    {
+      "id": "d2-font-source-sans",
+      "name": "Source Sans Pro (D2 diagram renderer)",
+      "kind": "font",
+      "version": "Adobe font reference 2.045R / 1.095R",
+      "upstream": "https://github.com/adobe-fonts/source-sans",
+      "licence": "OFL-1.1",
+      "copyright": [
+        "© 2010–2018 Adobe Systems Incorporated, Reserved Font Name Source"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-font--source-sans-OFL.txt",
+          "sha256": "e1d1fdcefb57985226c06fa9500d29caacfa2b1f8b8c74db911f13c6cad186a1",
+          "upstream": "https://github.com/adobe-fonts/source-sans",
+          "upstream_revision": "ce77773581f4d454f0fa985c073bb25c721bfcf5",
+          "upstream_path": "LICENSE.txt"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "d2",
+      "fonts": [
+        {
+          "name": "SourceSansPro-Bold.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceSansPro-Italic.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceSansPro-Regular.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceSansPro-Semibold.ttf",
+          "licence": "OFL-1.1"
+        }
+      ],
+      "evidence": "compliance/evidence/d2-default-fonts/fonts.json",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Source font metadata and runtime inclusion are verified. The published reference and installed face identities are recorded independently. Adobe Reserved Font Name treatment and preferred-source scope are tracked in the D2 aggregate entry."
     },
     {
       "id": "d2-elkjs",
@@ -222,7 +355,37 @@
         "LC-07"
       ],
       "evidence": "compliance/evidence/d2-browser-nested-inputs/reproduction.json",
-      "notes": "The shipped browser resource contains a Brotli payload that decodes byte-for-byte to the pinned D2 elk.js. D2 identifies elkjs 0.8.2. The D2 source member is the exact Git blob after its August 2025 race fix; four intervening D2 commits identify changes to global/worker selection, synchronous layout exposure, wrapper formatting and worker reuse. The tagged elkjs archive includes generated JS and additional source, but its build.gradle requires separate ELK Java source and GWT dependencies; complete preferred-source correspondence, generated-runtime inputs and per-file obligations remain under review. See compliance/evidence/d2-elk-history/README.md. The shipped browser resource has been rebuilt with a replacement WASM literal; this attribution remains applicable to the unchanged JavaScript inputs."
+      "notes": "The shipped browser resource contains a Brotli payload that decodes byte-for-byte to the pinned D2 elk.js. D2 identifies elkjs 0.8.2. The D2 source member is the exact Git blob after its August 2025 race fix; four intervening D2 commits identify changes to global/worker selection, synchronous layout exposure, wrapper formatting and worker reuse. The tagged elkjs archive includes generated JS and additional source, but its build.gradle requires separate ELK Java source and GWT dependencies; complete preferred-source correspondence, generated-runtime inputs and per-file obligations remain under review. See compliance/evidence/d2-elk-history/README.md. The shipped browser resource has been rebuilt with a replacement WASM literal; this attribution remains applicable to the unchanged JavaScript inputs. A declaration comparison identifies the same generated-function family and links the single residual stack-trace routine to exact Apache-licensed GWT source."
+    },
+    {
+      "id": "d2-elk-gwt-stacktrace",
+      "name": "GWT stack-trace routine in D2 ELK",
+      "kind": "attribution",
+      "version": "GWT 2.9.0",
+      "upstream": "https://github.com/gwtproject/gwt",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Copyright 2009 Google Inc."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-elk-gwt-stacktrace--APACHE-2.0.txt",
+          "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
+          "upstream": "https://github.com/gwtproject/gwt",
+          "upstream_revision": "8188fd9f8e1b70396ba02ce01b1d73a467225a64",
+          "upstream_path": "user/src/com/google/gwt/core/COPYING"
+        }
+      ],
+      "embedded_in": "d2-elkjs",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-elk-history/declaration-comparison.json",
+      "modifications": "The D2 runtime omits the assignment to Error.stackTraceLimit in the generated routine.",
+      "notes": "Exact Apache-licensed Java source member matches the pinned GWT tag. The normalized remainder matches the runtime in the pinned D2 source. This record covers the named routine."
     },
     {
       "id": "d2-js-brotli",
@@ -467,7 +630,7 @@
       "version": "11.17.2",
       "upstream": "https://github.com/mermaid-js/mermaid",
       "npm": "mermaid@11.17.2",
-      "resolution": "exact",
+      "resolution": "pinned npm base with verified source replacements",
       "licence": "MIT",
       "copyright": [
         "Copyright (c) 2014 - 2022 Knut Sveidqvist"
@@ -485,13 +648,13 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8"
+          "sha256": "6f9dae57229f1817929c00948f90c765a70f2abfa032924f1adc5c162cd34345"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": null,
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation.",
       "provenance": "verified",
-      "evidence": "SHA-256 equals dist/mermaid.min.js in the npm tarball mermaid@11.17.2 (2026-09-28).",
+      "evidence": "compliance/evidence/mermaid-remedies/spans.json",
       "lc": [
         "LC-01",
         "LC-07"
@@ -583,12 +746,12 @@
         }
       ],
       "open_items": [
-        "Complete remaining embedded/generated Mermaid attribution and independent IP/runtime review. All 74 mapped package records have complete selected texts distributed; the signed publisher source and complete 192-file parser JS/map reproduction identify the outer esbuild 0.25.12 and vscode-uri 3.1.0 input. The complete tagged vscode-uri 3.1.0 npm archive reproduces byte for byte from frozen Webpack 5.94.0 and path-browserify 1.0.1 inputs; this establishes a technical reconstruction, not the publisher's historical execution or a unique origin for equivalent helper bytes. Four retained Webpack runtime bodies have a qualified 5.88.2 reference/full MIT notice with 125 mapped references and 42 body-operation probes; that older comparison reference does not replace the frozen 5.94.0 build input. Framer/Koen spring grant/origin, grant review for the traced points-on-curve source chain, other nested helpers, independent IP/rights review of the original parser positions and exact final artifact proof remain open. Technical syntax dispositions now account for every position left by the initial scoped runtime packet, including the final 100; they do not clear any original independent-review requirement. The original content-only reports are preserved. Root notices, a matching reference and technical reproduction do not complete independent nested-code review or publication/native acceptance."
+        "Complete remaining embedded/generated Mermaid attribution and independent IP/runtime review. All 74 mapped package records have complete selected texts distributed; the signed publisher source and complete 192-file parser JS/map reproduction identify the outer esbuild 0.25.12 and vscode-uri 3.1.0 input. The complete tagged vscode-uri 3.1.0 npm archive reproduces byte for byte from frozen Webpack 5.94.0 and path-browserify 1.0.1 inputs; this establishes a technical reconstruction, not the publisher's historical execution or a unique origin for equivalent helper bytes. Four retained Webpack runtime bodies have a qualified 5.88.2 reference/full MIT notice with 125 mapped references and 42 body-operation probes; that older comparison reference does not replace the frozen 5.94.0 build input. Remaining nested-helper obligations, IP/rights review of the original parser positions and exact final artifact proof remain open. Technical syntax dispositions now account for every position left by the initial scoped runtime packet, including the final 100; they do not clear any original independent-review requirement. The original content-only reports are preserved. Root notices, a matching reference and technical reproduction do not complete independent nested-code review or publication/native acceptance."
       ],
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+          "sha256": "6f9dae57229f1817929c00948f90c765a70f2abfa032924f1adc5c162cd34345",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js"
         }
       ]
@@ -728,7 +891,10 @@
         }
       ],
       "provenance": "verified",
-      "lc": ["LC-01", "LC-07"],
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
       "manifest_requirement": {
         "revision": "e0d2f7fb506e07d55133a319b04ee3e79ee013a8"
       },
@@ -5604,6 +5770,35 @@
       ],
       "evidence": "compliance/evidence/nested-build-attribution/manifest.json",
       "notes": "Publisher build record names emscripten/emsdk 5.0.7 and its image digest. Exact tag reference and full root notices/authors are retained. This is conservative build-reference attribution, not proof of all retained runtime or libc/compiler-rt/libc++ subcomponents; their per-file notices and exact build images remain an open audit."
+    },
+    {
+      "id": "graphviz-emscripten-js-imports",
+      "name": "Emscripten JavaScript imports in Viz.js",
+      "kind": "attribution",
+      "version": "5.0.7",
+      "upstream": "https://github.com/emscripten-core/emscripten",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright 2010, 2015, 2019, 2024 The Emscripten Authors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-emscripten-js-imports--MIT-HEADERS.txt",
+          "sha256": "e450f97320fdaf753ea967c5595b9894a1a5e5a54dd06e2c5fe81d309fd85b34",
+          "upstream": "https://github.com/emscripten-core/emscripten",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "src/lib/ (five exact source headers; see evidence)"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "viz-js",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/graphviz-link-inputs/js-import-source-map.json",
+      "notes": "The 24 Emscripten JavaScript imports in the reproduced Viz.js backend map to five MIT-marked source files that match the verified compiler image. The scoped file headers accompany those imports, together with the MIT grant in Emscripten and musl root notices. System-library, generated glue outside the import table and per-file native inputs retain their separate reviews."
     },
     {
       "id": "cytoscape-thenable",

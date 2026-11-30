@@ -1,0 +1,66 @@
+"""Negative controls for scoped Mermaid bundle replacement integrity."""
+
+import hashlib
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'compliance/tools'))
+
+import patch_mermaid_remedies as patch  # noqa: E402
+
+
+class MermaidRemedyTests(unittest.TestCase):
+    def test_production_resource_matches_the_first_party_recipes(self):
+        patch.verify(ROOT, (ROOT / patch.RESOURCE).read_bytes())
+
+    def test_unrelated_byte_and_replacement_byte_are_rejected(self):
+        shipped = (ROOT / patch.RESOURCE).read_bytes()
+        with self.assertRaisesRegex(ValueError, 'unchanged bytes differ'):
+            patch.verify(ROOT, b'!' + shipped[1:])
+        position = shipped.index(b'const chordX')
+        changed = shipped[:position] + b'v' + shipped[position + 1:]
+        with self.assertRaisesRegex(ValueError, 'replacement differs'):
+            patch.verify(ROOT, changed)
+
+    def test_cannot_bless_an_unrelated_change_by_rewriting_the_manifest(self):
+        shipped = (ROOT / patch.RESOURCE).read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shutil.copytree(ROOT / patch.EVIDENCE, root / patch.EVIDENCE)
+            plan_path = root / patch.EVIDENCE / 'spans.json'
+            plan = json.loads(plan_path.read_text())
+            changed = b'!' + shipped[1:]
+            leading = changed[:plan['splices'][0]['start']]
+            plan['splices'][0]['leading_sha256'] = hashlib.sha256(leading).hexdigest()
+            plan_path.write_text(json.dumps(plan))
+            with self.assertRaisesRegex(ValueError, 'reviewed splice manifest changed'):
+                patch.verify(root, changed)
+
+    def test_release_guard_refuses_rebased_inventory_for_changed_resource(self):
+        import compliance
+
+        shipped = (ROOT / patch.RESOURCE).read_bytes()
+        changed = b'!' + shipped[1:]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shutil.copytree(ROOT / patch.EVIDENCE, root / patch.EVIDENCE)
+            runtime = root / patch.RESOURCE
+            runtime.parent.mkdir(parents=True)
+            runtime.write_bytes(changed)
+            inventory_path = root / compliance.INVENTORY
+            inventory = json.loads((ROOT / compliance.INVENTORY).read_text())
+            mermaid = next(row for row in inventory['components'] if row['id'] == 'mermaid')
+            digest = hashlib.sha256(changed).hexdigest()
+            mermaid['runtime_resources'][0]['sha256'] = digest
+            mermaid['files'][0]['sha256'] = digest
+            inventory_path.write_text(json.dumps(inventory))
+            report = compliance.check(root, release=True)
+            self.assertIn(
+                'mermaid: scoped replacement verification failed: Mermaid unchanged bytes differ: rough_flatness',
+                report.errors,
+            )

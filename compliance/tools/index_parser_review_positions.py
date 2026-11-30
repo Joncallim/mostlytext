@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Index every parser source-unassociated position without publishing code text."""
 import argparse
+from patch_mermaid_remedies import historical_bundle
 from collections import defaultdict
 import hashlib
 import json
@@ -20,11 +21,12 @@ def sha(body):
 def index(root, evidence):
     reviewed = checked_map(root)
     bundle = (root / 'MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js').read_bytes()
-    if sha(bundle) != MERMAID_SHA256 or sha((evidence / 'mermaid-11.17.2.tgz').read_bytes()) != reviewed['bundle']['archive_sha256']:
+    if sha((evidence / 'mermaid-11.17.2.tgz').read_bytes()) != reviewed['bundle']['archive_sha256']:
         raise ValueError('Pinned Mermaid input changed')
     files = verified_package_files(evidence / 'mermaid-11.17.2.tgz', json.loads((evidence / 'mermaid-11.17.2-registry.json').read_text()))
     if sha(files['dist/mermaid.min.js.map']) != MERMAID_MAP_SHA256:
         raise ValueError('Pinned Mermaid map changed')
+    bundle = historical_bundle(root, bundle, files['dist/mermaid.min.js'])
     outer = verified_bundle_map(bundle, files, 'dist/mermaid.min.js')
     parser = evidence / 'parser-1.2.1.tgz'
     if sha(parser.read_bytes()) != PARSER_SHA:

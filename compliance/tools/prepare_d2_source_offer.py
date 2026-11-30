@@ -2,6 +2,7 @@
 """Assemble a deterministic, local D2 source-review package; never publish it."""
 
 import argparse
+import base64
 import gzip
 import hashlib
 import io
@@ -9,7 +10,11 @@ import json
 import subprocess
 import tarfile
 import tempfile
+import zipfile
 from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
+
+from convert_lossless_woff import convert
 
 PINNED_BASE_SHA = '07de46d856b3e7bbc1d455651fe7045be73083e1d072530e8a1cca99a7b65c02'
 PRE_SPLIT_BROWSER_REVISION = '2f349bd6e28dd50b6921cadd41945912d6466768'
@@ -51,6 +56,12 @@ EXTRA_INPUTS = {
     'LiberationMono-Regular-2.00.5.ttf': ('source/LiberationMono-Regular-2.00.5.ttf', '816a2a46416a2d3550b401ff8d0c084ba7e8138782f7057b1e537446012f769a'),
 }
 REPO_FILES = {
+    'compliance/evidence/d2-default-fonts/README.md': 'evidence/d2-default-fonts/README.md',
+    'compliance/evidence/d2-default-fonts/fonts.json': 'evidence/d2-default-fonts/fonts.json',
+    'compliance/evidence/d2-default-fonts/verify_fonts.py': 'evidence/d2-default-fonts/verify_fonts.py',
+    'compliance/licenses/d2-font--source-sans-OFL.txt': 'licences/d2-font--source-sans-OFL.txt',
+    'compliance/licenses/d2-font--source-code-OFL.txt': 'licences/d2-font--source-code-OFL.txt',
+    'compliance/licenses/d2-font--fuzzy-bubbles-OFL.txt': 'licences/d2-font--fuzzy-bubbles-OFL.txt',
     'compliance/evidence/d2-font-replacement/README.md': 'evidence/d2-font-replacement.txt',
     'compliance/evidence/d2-font-replacement/chroma-liberation-mono.patch': 'patches/chroma-liberation-mono.patch',
     'compliance/evidence/d2-font-replacement/font-conversion.json': 'evidence/font-conversion.json',
@@ -73,6 +84,11 @@ REPO_FILES = {
     'compliance/evidence/d2-js-brotli-source/verify-emitted-decoder.cjs': 'evidence/d2-js-brotli-source/verify-emitted-decoder.cjs',
     'compliance/evidence/d2-js-brotli-source/emitted-decoder.json': 'evidence/d2-js-brotli-source/emitted-decoder.json',
     'compliance/evidence/d2-elk-history/README.md': 'evidence/d2-elk-history/README.md',
+    'compliance/evidence/d2-elk-history/compare-declarations.cjs': 'evidence/d2-elk-history/compare-declarations.cjs',
+    'compliance/evidence/d2-elk-history/declaration-comparison.json': 'evidence/d2-elk-history/declaration-comparison.json',
+    'compliance/licenses/d2-elk-gwt-stacktrace--APACHE-2.0.txt': 'licences/gwt-core-COPYING.txt',
+    'compliance/evidence/d2-elk-history/declared-source-inputs.json': 'evidence/d2-elk-history/declared-source-inputs.json',
+    'compliance/licenses/d2--LIBERATION-MONO-2.00.5-OFL.txt': 'licences/Liberation-Mono-2.00.5-OFL.txt',
     'compliance/evidence/d2-elk-history/history.json': 'evidence/d2-elk-history/history.json',
     'compliance/evidence/d2-elk-history/verify.py': 'evidence/d2-elk-history/verify.py',
     'compliance/tools/convert_lossless_woff.py': 'build/convert_lossless_woff.py',
@@ -154,10 +170,13 @@ def add_native_source(root, supplement, result):
         if native[member] != expected:
             raise ValueError(f'native source or notice differs from its repository revision: {member}')
     closure = json.loads(native['evidence/native-module-closure.json'])
+    native_archive = (root / NATIVE_ARCHIVE_PATH).read_bytes()
     if (closure.get('schema') != 1 or len(closure.get('modules', [])) != 18
             or closure['bridge_go_mod_sha256'] != sha(native['bridge/go.mod'])
-            or closure['archive_sha256'] != sha((root / NATIVE_ARCHIVE_PATH).read_bytes())):
+            or closure['archive_sha256'] != sha(native_archive)):
         raise ValueError('native bridge or distributed archive correspondence changed')
+    if native_archive.count(base64.b64encode(result['derived/LiberationMono-Regular-2.00.5.woff'])) != 2:
+        raise ValueError('expected the exact attributed WOFF in both native architectures')
     native_by_path = {row['path']: row for row in closure['modules']}
     if len(native_by_path) != 18:
         raise ValueError('native module closure has duplicate paths')
@@ -206,6 +225,42 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         result[destination] = data
     for source, destination in REPO_FILES.items():
         result[destination] = (root / source).read_bytes()
+    font_release = result['upstream/liberation-fonts-ttf-2.00.5.tar.gz']
+    with tarfile.open(fileobj=io.BytesIO(font_release), mode='r:gz') as release:
+        official = 'liberation-fonts-ttf-2.00.5/'
+        ttf = release.extractfile(official + 'LiberationMono-Regular.ttf').read()
+        ofl = release.extractfile(official + 'LICENSE').read()
+    woff, tables = convert(ttf)
+    if (ttf != result['source/LiberationMono-Regular-2.00.5.ttf']
+            or woff != result['derived/LiberationMono-Regular-2.00.5.woff']
+            or tables != json.loads(result['evidence/font-conversion.json'])['tables']
+            or ofl != result['licences/Liberation-Mono-2.00.5-OFL.txt']):
+        raise ValueError('official Liberation Mono font, unchanged WOFF tables or release licence differs')
+
+    elk_inputs = json.loads(result['evidence/d2-elk-history/declared-source-inputs.json'])['files']
+    selected_sources = {}
+    for item in elk_inputs:
+        name = Path(urlsplit(item['url']).path).name
+        data = (inputs / name).read_bytes()
+        if not name.endswith('-sources.jar') or len(data) != item['bytes'] or sha(data) != item['sha256']:
+            raise ValueError(f'Declared ELK source input differs: {name}')
+        selected_sources['upstream/elk-java-replay-candidates/' + name] = data
+    if len(selected_sources) != 8:
+        raise ValueError('ELK source-replay candidate count changed')
+    result.update(selected_sources)
+    declaration_review = json.loads(result['evidence/d2-elk-history/declaration-comparison.json'])
+    gwt = declaration_review['gwtSource']
+    gwt_archive = selected_sources['upstream/elk-java-replay-candidates/gwt-user-2.9.0-sources.jar']
+    with zipfile.ZipFile(io.BytesIO(gwt_archive)) as source_jar:
+        stack_source = source_jar.read(gwt['member'])
+    if (sha(stack_source) != gwt['sha256'] or gwt['copyright'].encode() not in stack_source
+            or b'Licensed under the Apache License, Version 2.0' not in stack_source):
+        raise ValueError('GWT stack-trace source or licence header differs')
+    with tarfile.open(fileobj=io.BytesIO(result['upstream/elkjs-0.8.2-source.tar.gz']), mode='r:gz') as elkjs:
+        reference = elkjs.extractfile('elkjs-0.8.2/lib/elk.bundled.js').read()
+    if sha(reference) != declaration_review['elkjsSha256']:
+        raise ValueError('ELK JavaScript declaration reference differs')
+
     runtime_path = 'evidence/d2-go-js-runtime-review/'
     runtime_report = json.loads(result[runtime_path + 'go-runtime-ast-report.json'])
     runtime_lock = json.loads(result[runtime_path + 'js-tokenizer/package-lock.json'])
@@ -281,6 +336,8 @@ def members(root, inputs, base, publisher_browser, native_supplement):
     current_wasm = (root / (RESOURCE_PATH + 'd2.wasm')).read_bytes()
     if sha(current_wasm) != report['replacement_wasm_sha256']:
         raise ValueError('split D2 WASM does not match the reviewed replacement build')
+    if current_wasm.count(base64.b64encode(woff)) != 1:
+        raise ValueError('split D2 WASM does not contain the exact attributed WOFF')
     with tempfile.TemporaryDirectory() as temporary:
         work = Path(temporary)
         original = work / 'reviewed.js'

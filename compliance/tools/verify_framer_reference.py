@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+from patch_mermaid_remedies import historical_bundle
 from pathlib import Path
 import re
 
@@ -111,8 +112,9 @@ def replay(root, evidence, inputs):
         raise ValueError('Unexpected Mermaid identity')
     files = verified_package_files(evidence / 'mermaid-11.17.2.tgz', metadata)
     bundle = (root / 'MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js').read_bytes()
-    if sha(bundle) != MERMAID_SHA256 or sha(files['dist/mermaid.min.js.map']) != MERMAID_MAP_SHA256:
+    if sha(files['dist/mermaid.min.js.map']) != MERMAID_MAP_SHA256:
         raise ValueError('Pinned Mermaid bundle/map changed')
+    bundle = historical_bundle(root, bundle, files['dist/mermaid.min.js'])
     outer = verified_bundle_map(bundle, files, 'dist/mermaid.min.js')
     if outer['sources'].count(SOURCE_NAME) != 1:
         raise ValueError('Unique mapped Cytoscape source required')

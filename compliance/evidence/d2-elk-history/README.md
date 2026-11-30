@@ -36,3 +36,36 @@ Recheck the pinned source member:
 python3 compliance/evidence/d2-elk-history/verify.py \
   --archive /path/to/d2-source-581c9109.tar.gz
 ```
+
+## Selected Java source material in the review archive
+
+The [declared source record](declared-source-inputs.json) binds eight upstream
+Maven source JARs by URL, size and digest. The D2 archive builder now includes
+and verifies those exact JARs alongside the pinned elkjs wrapper, the candidate
+ELK Java tree and D2's own generated-payload history. GWT client code may be
+emitted into the JavaScript. The record distinguishes candidate runtime sources
+from generators and compiler inputs. The candidate Java/GWT dependency set and
+the historical Java checkout have not reproduced the emitted payload. The JARs
+prepare that comparison and do not establish complete preferred-source coverage.
+
+## Generated declaration comparison
+
+The ELK.js [0.8.2 release](https://github.com/kieler/elkjs/releases/tag/0.8.2)
+identifies ELK 0.8.1 as its base. Acorn 8.14.0 compares the D2 introduction and
+the exact elkjs 0.8.2 bundled file. There are 6,138 named function declarations
+in each. The [comparison](declaration-comparison.json) finds 6,137 identical
+normalized declarations after ignoring source locations, raw literal spelling,
+extra empty statements, quoted static property keys and the recorded GWT global
+qualification. At this normalization boundary the only differing declaration is
+D2's `Xz`. It omits the statement that sets the local and host stack-trace limit
+to 64. The final pinned D2 file preserves this same difference. The actual
+[GWT 2.9.0 Java method](https://github.com/gwtproject/gwt/blob/8188fd9f8e1b70396ba02ce01b1d73a467225a64/user/src/com/google/gwt/core/client/impl/StackTraceCreator.java#L350)
+matches its Maven source member byte for byte and carries Google's Apache 2.0
+notice. The current notices attribute the named retained routine and its change.
+
+Reproduce the declaration comparison with the project-pinned Acorn 8.14.0
+package and three files in order: ELK.js from the pinned D2 introduction, the
+`lib/elk.bundled.js` member of elkjs 0.8.2, and ELK.js from the final D2 source
+commit. See the receipt for exact file hashes. The comparator reads JavaScript
+as data. This declaration-scope result excludes code outside function
+declarations and does not replace the full Java-to-JavaScript build comparison.
