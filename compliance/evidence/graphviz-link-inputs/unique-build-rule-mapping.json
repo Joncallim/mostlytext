@@ -1,0 +1,4434 @@
+{
+  "emscripten_rule_sha256": "9fb182d4f5aa9d74a321e1ba9697178aeaf8d7f642717b67ed566bcb05a48f0b",
+  "mapped": [
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "call_once.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/call_once.cpp",
+      "source_sha256": "0b736a909e2f73fb6fcb1d39118addcc46eeff43dbdcce800d130f92608ec02b"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "error_category.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/error_category.cpp",
+      "source_sha256": "236d878ed42578f1599dae12d0b7b5f44acc146f9f5af2b92f29c5b54008193a"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "exception.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/exception.cpp",
+      "source_sha256": "e41a2b2d0ee0c8a88b082c81f9df2743bb96ac21081dce017f6eba37393646e2"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "functional.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/functional.cpp",
+      "source_sha256": "2b283558da7d4e2e32db8fb3fef9e0c20ad259182cc72561cf318f9d6557b5d8"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "ios.instantiations.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/ios.instantiations.cpp",
+      "source_sha256": "056091dc3a95f5e6a978fb7c0f4f41dce9affe9d84de16597cc90a008a73f597"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "ios.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/ios.cpp",
+      "source_sha256": "1c26a8fe9e565af612953459c6f0f3e4a2a9abde47f76ab5eecff470812c1dfe"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "locale.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/locale.cpp",
+      "source_sha256": "6584d01dbb6016cce99a4aabe80d10443a268e025b52e0f0a4d6c831b9cc0599"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "memory.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/memory.cpp",
+      "source_sha256": "348c84cd8cd885d5eb65433ad652bdedc97440dd042230abef6b1a1533ecb743"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "new.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/new.cpp",
+      "source_sha256": "577f431626811d06993c0b81f9d3042a278573b64bdf6d5ec114dfea21002671"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "new_helpers.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/new_helpers.cpp",
+      "source_sha256": "82b6b57506edc48dcbb13eaa5bf533e680167f983a2a2cf85064c003cb8cdb38"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "stdexcept.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/stdexcept.cpp",
+      "source_sha256": "1ebd64bc015d00799f6373d9b1a47a57e95143a06bbd7e488c7c866d970e4872"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "string.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/string.cpp",
+      "source_sha256": "c3005540d04e444f7f3fe8baab65e8d0ce1bca89794b6387f414c3f90e0a1c55"
+    },
+    {
+      "archive": "libc++-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "system_error.o",
+      "rule": "libcxx: pinned source rule",
+      "source_path": "system/lib/libcxx/src/system_error.cpp",
+      "source_sha256": "82b3bf2367d76f7a5fde7824b53289fd55115794fd01ad1976a02247e50187e2"
+    },
+    {
+      "archive": "libc++abi-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "abort_message.o",
+      "rule": "libcxxabi: pinned source rule",
+      "source_path": "system/lib/libcxxabi/src/abort_message.cpp",
+      "source_sha256": "4f09052dd4352a7792633c632e17e2a42808e471f5d62471bb65b55b95998833"
+    },
+    {
+      "archive": "libc++abi-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "cxa_default_handlers.o",
+      "rule": "libcxxabi: pinned source rule",
+      "source_path": "system/lib/libcxxabi/src/cxa_default_handlers.cpp",
+      "source_sha256": "ada97c5adba6b8a798c2ac4585284cb1c870f9fa49f49d0aed87678f56423894"
+    },
+    {
+      "archive": "libc++abi-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "cxa_handlers.o",
+      "rule": "libcxxabi: pinned source rule",
+      "source_path": "system/lib/libcxxabi/src/cxa_handlers.cpp",
+      "source_sha256": "a9191199f946c45deb136354c4666b301773be9488b5bda5f43237d84f01f064"
+    },
+    {
+      "archive": "libc++abi-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "cxa_noexception.o",
+      "rule": "libcxxabi: pinned source rule",
+      "source_path": "system/lib/libcxxabi/src/cxa_noexception.cpp",
+      "source_sha256": "d7056ce373f76b46a319f40eeb816c669fa6ba98b8e2d5c7cb14bdaab365f477"
+    },
+    {
+      "archive": "libc++abi-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "cxa_virtual.o",
+      "rule": "libcxxabi: pinned source rule",
+      "source_path": "system/lib/libcxxabi/src/cxa_virtual.cpp",
+      "source_sha256": "0862e2a61238ea37d8aea2d5ebb21664df4217b3658f5a81c61813b6ed673949"
+    },
+    {
+      "archive": "libc++abi-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "private_typeinfo.o",
+      "rule": "libcxxabi: pinned source rule",
+      "source_path": "system/lib/libcxxabi/src/private_typeinfo.cpp",
+      "source_sha256": "b643812c79e5660ec59fb0baa1bc7e6e885f99c617f045dd02e7328cfab9f9e2"
+    },
+    {
+      "archive": "libc++abi-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "stdlib_exception.o",
+      "rule": "libcxxabi: pinned source rule",
+      "source_path": "system/lib/libcxxabi/src/stdlib_exception.cpp",
+      "source_sha256": "d609597f8f536fec59f7afa2dbd352c69a9b50ce8aaf85082fd1fbad08c79a25"
+    },
+    {
+      "archive": "libc++abi-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "stdlib_stdexcept.o",
+      "rule": "libcxxabi: pinned source rule",
+      "source_path": "system/lib/libcxxabi/src/stdlib_stdexcept.cpp",
+      "source_sha256": "8539fc8929cd9a166a74fe04ef81472e7a6d507f4422f991963867fbda1f256a"
+    },
+    {
+      "archive": "libc++abi-noexcept.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "stdlib_typeinfo.o",
+      "rule": "libcxxabi: pinned source rule",
+      "source_path": "system/lib/libcxxabi/src/stdlib_typeinfo.cpp",
+      "source_sha256": "5d0b584b9341eb49ea5e640a475dc690d44b0770712222e2667185b1e814367f"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__cos.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/math/__cos.c",
+      "source_sha256": "3f0f774aab60a18d7ef935ffdf121bcda17cbadabff14096c614da22e31a42c1"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__ctype_get_mb_cur_max.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/__ctype_get_mb_cur_max.c",
+      "source_sha256": "015867da303b1abe55f526f7592d66141aea90fbfbc33efaeb18085baf1582c1"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__environ.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/env/__environ.c",
+      "source_sha256": "589b03efa51a1b3eed9db297d24beba09a3df39684b34137f2a78e1803b310f8"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__errno_location.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/errno/__errno_location.c",
+      "source_sha256": "9ffd4bac0f2da08307dd277d9517d9f38c0f939f9b3124e7caa65ada81756c67"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__fdopen.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__fdopen.c",
+      "source_sha256": "dee65159c3639c6541815cdd528c832ebc13cddae4fc6f1e8d5b5faea03a9938"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__fmodeflags.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__fmodeflags.c",
+      "source_sha256": "33b0a1af60462e61663c20180ea0d375a7cd5fb6c1da6d41716ad0046ac03344"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__fpclassifyl.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/math/__fpclassifyl.c",
+      "source_sha256": "79a2f6d1f56dd3c3cc316d6fc5891ec0bd04b69a1b0f6688e028fb29c8f85a84"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__lockfile.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__lockfile.c",
+      "source_sha256": "37f6ff51f09e6a4ba32262d63adda8a93b662dff3fd1f247c5bd8249f31b229f"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__math_oflow.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/math/__math_oflow.c",
+      "source_sha256": "74669de53bc4b250183cfa262a8a03ee8106f33a83e3aca6b217bafc7363b83c"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__math_uflow.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/math/__math_uflow.c",
+      "source_sha256": "9a841197bbe9ade9bbd684f8bc65424a97c481d37dabb9fa1790bafe7959034a"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__math_xflow.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/math/__math_xflow.c",
+      "source_sha256": "5feafe10347636884a071a5096f912d5ca4a0939844804ca09b88241405648ad"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__month_to_secs.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/time/__month_to_secs.c",
+      "source_sha256": "ec626ffe4ac4521d7376b148b74cf6eecfe17142e4a1daefd18f9f68c4b01eae"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__overflow.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__overflow.c",
+      "source_sha256": "1d4606389714e1ccd180cd411cac9d766e087e4efc9ded513c92050969366491"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__rand48_step.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/prng/__rand48_step.c",
+      "source_sha256": "32260343465e08c7bafc5c123b839caba579151ac4356f6956f47de0cea09555"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__rem_pio2.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/math/__rem_pio2.c",
+      "source_sha256": "938329e0939cd83ee2185a52154b41242f618d4a6df1b08395f344da33d4f1e6"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__rem_pio2_large.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/math/__rem_pio2_large.c",
+      "source_sha256": "b97f19fb5951c83a0c10506fab35646caefde13bd03100ad2af55ef00af0b9fb"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__seed48.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/prng/__seed48.c",
+      "source_sha256": "d44bf00112baded1de6b8b9d9669e5f3523312cb3d1335fe7dec02f27841c792"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__sin.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/math/__sin.c",
+      "source_sha256": "f3a37ef9bcfb8a2f9c809d8c7f1aa2c17c8c3319ad7fb2fe7c0a6284ea8859d2"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__stdio_close.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__stdio_close.c",
+      "source_sha256": "59089a99da4101f335e45e9b65ff6245cd1d31bb0cbc5d3871dba00965140f49"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__stdio_exit.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__stdio_exit.c",
+      "source_sha256": "9862e7c37e38efca52e0174401c717afc49c327fcd6954e8a0d241252ff4ee56"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__stdio_read.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__stdio_read.c",
+      "source_sha256": "cefb717e7430486bdfbbcffa882a4ad86583999f559bb838310b40c497962784"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__stdio_seek.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__stdio_seek.c",
+      "source_sha256": "02a6231c5ba3b012d097ea9646d6e85bfb396d6f49061363915a3277a25e57b6"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__stdio_write.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__stdio_write.c",
+      "source_sha256": "42ef77431b5fbf7e03678569bd809c0e77b385f352c4dbca6bfcb1e1dd21bfe4"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__tan.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/math/__tan.c",
+      "source_sha256": "e18b65b69fced8dbb2d3ed1a3dc6daea0e9f857f2762f274380bd89a6f89d2c4"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__tm_to_secs.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/time/__tm_to_secs.c",
+      "source_sha256": "dbba28fd7ccb3a774b50732b77d675a3b5b6e4a48a7c713bd31d625018be88c1"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__toread.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__toread.c",
+      "source_sha256": "a48c3ea1a42ea1b2836d64ab97807e89a6adf5c5bf22c6094944510c8c17adca"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__towrite.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__towrite.c",
+      "source_sha256": "b9cb9369502a6d10165bc4b959b4be6a11cfcd43af62d2132d521f860c9bfa4f"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__tz.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/time/__tz.c",
+      "source_sha256": "09d1163cfd10ce56446129497155213b5499216aea5086c6e7016ad17c1225e8"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__uflow.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/__uflow.c",
+      "source_sha256": "08938f226a4dd5246eaa7fd0bd93495763de8fc0d2f7f715a2907e3f4de5fc4f"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "__year_to_secs.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/time/__year_to_secs.c",
+      "source_sha256": "c11dea580c3810de90a2222c07bbb0b0a127fb326b60ed92e4205bbaace999f1"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "access.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/unistd/access.c",
+      "source_sha256": "35d4db9f8d1bca35a16a13fda70de8f072a98412e704eabfc55d227432b25504"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "c_locale.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/locale/c_locale.c",
+      "source_sha256": "9c01611db90c818a79012dac13d3334c122ad42f8c42064b94064e4f6b3d3276"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "clock.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/time/clock.c",
+      "source_sha256": "9802d9cfeb49e2c2f02d51b21721266d328af56e299f105a375b1fc870737266"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "close.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/unistd/close.c",
+      "source_sha256": "eae03637eb9b430bdc49f2da58d7dd8aba5401ef8a3f622e27a3b936a3661722"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "default_attr.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/thread/default_attr.c",
+      "source_sha256": "99be8ab4db8a5ca9278af138db6b3bb7132170c3715f82628acc1d772e3d2680"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "drand48.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/prng/drand48.c",
+      "source_sha256": "8154c6a6b983cd888fe64adc2fe90dfe9893b15c7697bd491b5130343b8b5f17"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "emscripten_get_heap_size.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/emscripten_get_heap_size.c",
+      "source_sha256": "f642e9c8e89121b3c379535996cb78d8a7fa0626ef8351d7b00c1824dcdb1dbe"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "emscripten_memcpy_bulkmem.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/emscripten_memcpy_bulkmem.S",
+      "source_sha256": "39af87c7ef0479fa2c4863838b4012a8ed86e89d6e37035c1054666731ffc016"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "emscripten_memset_bulkmem.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/emscripten_memset_bulkmem.S",
+      "source_sha256": "b00f4e7cc25443722c1d568a6049c0e5c5a31eb7a2ae699b4d04bad7d199a0b9"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "emscripten_mmap.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/emscripten_mmap.c",
+      "source_sha256": "546f706a1509dfad56bf3cacb844211fea12f5ee629332fc492c87a514482dd4"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "emscripten_time.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/emscripten_time.c",
+      "source_sha256": "fd8c2b05393d66364bf6d7f67428bb0ef553ef523be4338ed8ec316111bf9355"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "emscripten_yield_stub.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/emscripten_yield_stub.c",
+      "source_sha256": "007ccb726f3199a0b74c6c8525bdb9df093df234354afb38c6cfb8018a0e84b6"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "exp_data.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/math/exp_data.c",
+      "source_sha256": "c55dff64e369fe816cd8ce367064989bb119f85783599680d1a329031c660689"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fclose.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fclose.c",
+      "source_sha256": "e6988cb0307c03aedfd2748bbdb5a1d734df728e1db8fbb248a9ff6be1b27b98"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "feof.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/feof.c",
+      "source_sha256": "93c744d37284cb5b2ada4648688464aeeb860aebfece3d792e300fcf11f6e3aa"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "ferror.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/ferror.c",
+      "source_sha256": "4c4c9ac34014d847c325823b7d2f0b2dd66e46fff3ec17e42d4d88043f88f322"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fflush.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fflush.c",
+      "source_sha256": "856ac1841cdeeeb3df3f47bfbea5fae0746b5c9ac67d9113588f8d1375f6eb55"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fgetc.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fgetc.c",
+      "source_sha256": "28535c5d5f43589677b8af4730509ee492228d73406954ff01000b5beb8d1ab2"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fgets.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fgets.c",
+      "source_sha256": "b832104a1a5453b74ae4609c911a00586e89fb4eaddb457717bdb65f7041aecb"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fileno.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fileno.c",
+      "source_sha256": "239efa861cffcc71a4d11691a8b7e367905ffca70e310180ece1db20d20203ff"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "floatscan.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/internal/floatscan.c",
+      "source_sha256": "13a007ee0be8682efa12c80e088a1758a425d8be1842980609f20c0f9d6d9ad5"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "flockfile.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/flockfile.c",
+      "source_sha256": "4785e11648701ebaf3b8b97c1292f992120813ad105b69dd182e58e31b39f1bc"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fopen.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fopen.c",
+      "source_sha256": "69a37b32d2229c1302158b2070b1a02016fd4be85cd02985c069fc6ba79607ce"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fprintf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fprintf.c",
+      "source_sha256": "df4f94dd53570727441308bfcd20c6ff4ff95d6c3261bb206a472f81c9df9e1c"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fputc.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fputc.c",
+      "source_sha256": "3f8178bfae26f9b6dec69cd13997a6316d43840db5e956eb4fadc0e74fb7a240"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fputs.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fputs.c",
+      "source_sha256": "accd1554f54b5be4537ceda6be283b021e381370b7efa10105b288ed74521886"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fputwc.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fputwc.c",
+      "source_sha256": "31d79eeb4826d1242b0cfef854c8574f5a4620016c12047dc9b1fe8f7e02b8dd"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fread.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fread.c",
+      "source_sha256": "d690a3072af0dd833d3cf94569ec0f8ac295b95deb1bfaeb80ca4e693d9c24cc"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "freelocale.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/locale/freelocale.c",
+      "source_sha256": "ba3b15e646cb16d4a6196ebf67d3db92f484d1a1dcc65ce21327dbb72ae13c18"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fseek.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fseek.c",
+      "source_sha256": "69a716a8f8d8601a4d0c9fd24689ec4c43da0a45d8b37a166e91e3517b18aecb"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fstat.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stat/fstat.c",
+      "source_sha256": "1cacf94233df48ff4cbddb4050704ed91f07f7148fa333ae062161a2784a76b6"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fstatat.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stat/fstatat.c",
+      "source_sha256": "73a2e11a9255c67b4470d156ac4b7042ee52706b93283d69b1091b25753be4aa"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "ftell.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/ftell.c",
+      "source_sha256": "c678b9751a4b5d2c96d070522b42d4e2d02b481efb804cdd799bcdb2f866d35d"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "ftrylockfile.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/ftrylockfile.c",
+      "source_sha256": "9d35066af7688ad13cee22a529eb8f7ce5c85a727730058324f510712d41c35a"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "funlockfile.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/funlockfile.c",
+      "source_sha256": "27cf2ab8cde01e56bb9c544d2dd8c6d48285c0b306b4d5ec2e24f06f99e4ec4a"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fwide.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fwide.c",
+      "source_sha256": "3de6ad035f81880d46159c2db713767ef27df09dc3eae9d7b8181cb5fbae1396"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fwrite.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/fwrite.c",
+      "source_sha256": "91b1cbf23660e909dfe788f1c7cc46e19a937342dbaa357eda1946d2daf5c9c8"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "getc.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/getc.c",
+      "source_sha256": "d9dfc4eb9e49e7edfa5153c1203d866d78aa0dabc27891ec1e954b0582823156"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "getentropy.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/misc/getentropy.c",
+      "source_sha256": "55fd2bd4dd0a1ef5ea4c52ebf02f07b8f95af7366f2f948278770687a23385a0"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "getpid.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/unistd/getpid.c",
+      "source_sha256": "17b3add7a6d6f26d1a97b627bbeb2078a9c863d57a74d0fed2405174f3ba3b3d"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "internal.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/multibyte/internal.c",
+      "source_sha256": "925f6ac1d116631148076f868700689913ab6c2040b21be16d3abefa598514bd"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "intscan.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/internal/intscan.c",
+      "source_sha256": "ed96c758c94666f2557059bd8fca26db8340b9e6b417852f1599e7c30f67deca"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "isblank.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/isblank.c",
+      "source_sha256": "2fe71bd5c48604d04f2582e35e1230c2c302bd175ebcfa3c7ed15cf191156bd3"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "isdigit.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/isdigit.c",
+      "source_sha256": "7e224dac8298f55d05eccc1238d97a99b9811825b6ddfa1b2242576064c210da"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "iswalpha.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/iswalpha.c",
+      "source_sha256": "c22480b08b6943bbecfb6e0ab6677bf3b41c0371d5df51286f437b3cb37c130e"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "iswblank.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/iswblank.c",
+      "source_sha256": "6f3a3161506c01d7a425c766e6de722101618d14548b56998bc147e86077e744"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "iswcntrl.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/iswcntrl.c",
+      "source_sha256": "0e03ab1620084e9d33569fcc27f87fa1a6458f7c0296c152a650707c6f9c3acd"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "iswdigit.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/iswdigit.c",
+      "source_sha256": "d7e9bda18ff14bd8ace47884d8bd021130e95c69a2dc747f83effc1a2714895b"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "iswlower.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/iswlower.c",
+      "source_sha256": "e51bb97002c407e416bfca5689abef2e9b9dc625bef19ae684753722e98d0392"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "iswprint.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/iswprint.c",
+      "source_sha256": "ae2a5e7411f0f781df42e2a699e863829c6e583bea117a980702622ab227377f"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "iswpunct.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/iswpunct.c",
+      "source_sha256": "6bc6c0a07485c87aa556c265f37968c42d635e4a2fd89e701efdb57f8a111b66"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "iswspace.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/iswspace.c",
+      "source_sha256": "c8592c0fb5463b314c38926e3df26b9efdfe5f1437958ba20c7c36f81facba80"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "iswupper.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/iswupper.c",
+      "source_sha256": "f6b68aa9983a6fb5c09479e1349a2b35721cb7aef308192584fdea5585032cd8"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "iswxdigit.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/iswxdigit.c",
+      "source_sha256": "1f6dc78efe7c313ddcf47401101f903ce194af5dacd89922f483a995075f52cb"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "isxdigit.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/isxdigit.c",
+      "source_sha256": "8dfb7d82bbf4c0e876ef047e094642a38d1e23294ed227077a5fa6422be340b5"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "langinfo.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/locale/langinfo.c",
+      "source_sha256": "e6ec8692b91ebb6dc49a00a36b51f6c9c26eaca82e6d21c937ad616a7db84946"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "library_pthread_stub.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/pthread/library_pthread_stub.c",
+      "source_sha256": "cfc3acb467552f07cbe2f52e775bcec01711a28e07209da980cf7a57c81f2aa3"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "locale_map.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/locale/locale_map.c",
+      "source_sha256": "7a10efa548499c0d45c14542fbac473be4d348336e73f61bfd6aa8ca3834e95c"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "localeconv.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/locale/localeconv.c",
+      "source_sha256": "7dae69907954209d40d09d43267de9960fadc1ccab4bd64a9a3706f09c5992c5"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "localtime.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/time/localtime.c",
+      "source_sha256": "f49c8610cc848d1d96421cc5800d28a25cbd7671d65b492938f404583fcff1b7"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "lseek.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/unistd/lseek.c",
+      "source_sha256": "0a5ff6af363be25291d771069def7405e76a1b09dc7b988b39eb16abb13540c4"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "mbrlen.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/multibyte/mbrlen.c",
+      "source_sha256": "7bd9496322fce43a66a63c9656bbf51b302f074f3c51ca3f40bd7e62762ef489"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "mbsinit.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/multibyte/mbsinit.c",
+      "source_sha256": "efa33b1b2d0ce4b2eaaa8dfbcde901e745f6e047d744a401dfc4be01be1f09ec"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "mbsrtowcs.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/multibyte/mbsrtowcs.c",
+      "source_sha256": "b3654cd6f6f7fc9b61a1002799969d1fd0e429fac4db2dedb70ed343db8855c2"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "mmap.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/mman/mmap.c",
+      "source_sha256": "978ec97bb4a1985f1177a56444150cf7da0271be5ec88428ee111263ba59ef6e"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "munmap.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/mman/munmap.c",
+      "source_sha256": "5be385a4b84934292544638cc687e7257b22685905ccc8e557e5c3f522e21329"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "newlocale.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/locale/newlocale.c",
+      "source_sha256": "55e7e5b9278283474650adbdb537562a9b269b9d29f1886de0f0431db3f2fc35"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "ofl.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/ofl.c",
+      "source_sha256": "0cc470e24f70349bc897db361266a6f0b59f64d29e1ccba5ff770e603242deb3"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "ofl_add.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/ofl_add.c",
+      "source_sha256": "9ff596e40eefcd69205be5358e44d9c4e257f5484d9adcc63b67fa3b6f3e2e81"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "open.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/fcntl/open.c",
+      "source_sha256": "1b3681a3291acd898890b09a94c0fa079be8514100049219f3eacf0edcab5f24"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "printf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/printf.c",
+      "source_sha256": "58e21fc57a668676b8e855005192ac69583a271cc61563b1fb8f4ffcb73ce429"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "pthread_self.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/thread/pthread_self.c",
+      "source_sha256": "aaaa2602892e93074240ed6017c4c7c1a3fdb65aa69fa975e6e89818ea2fc1f6"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "pthread_self_stub.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/pthread/pthread_self_stub.c",
+      "source_sha256": "d1cff7b24162d6c473553447239fa104b4f7faf9453ef14eb41f08c1bdee6ad3"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "putc.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/putc.c",
+      "source_sha256": "062c049a8ce00ba03661d89b88bc078e4b6f8d90ee5367244ba4d96fd8b6f130"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "putchar.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/putchar.c",
+      "source_sha256": "a16f500be6e2487f25d11ba633e077ce037fe1b503db43ccc5f53b957a717032"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "putenv.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/env/putenv.c",
+      "source_sha256": "89744985a70d778f7c9f75eae5af218df4c4b3f8698219513dd9eb271466e7a2"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "puts.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/puts.c",
+      "source_sha256": "0f7520fffe5f8792692ae9078df45507c1dbe4924fe612c365001e12ca4b90ae"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "qsort_nr.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdlib/qsort_nr.c",
+      "source_sha256": "ba6ce7460e7b4b22d70c8d7acab2bdb5d3916f428d50b42bb29e4da5eec484d9"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "rewind.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/rewind.c",
+      "source_sha256": "4076cc0b6f0a42b3b0935a8ce9e5a2d06ce7ac14b6ce2557caf367a8a4b88cf3"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "seed48.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/prng/seed48.c",
+      "source_sha256": "662e5dc3e19be239075909acd0e67c4d26e1020e6e3c53d5fea03048088526de"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "setbuf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/setbuf.c",
+      "source_sha256": "c565a7aeee904ff67c06027ca433cfa37d55d806af92a15299ee872cce97c9fe"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "setenv.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/env/setenv.c",
+      "source_sha256": "647c038697cec287d793a8b6365e6ef6d381bc48fb9e623aa51203166a9bc814"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "setlocale.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/locale/setlocale.c",
+      "source_sha256": "70d643bc5628c281e59a0acaf47bc53fb8535488096c11fd31b5c59a296700e5"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "setvbuf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/setvbuf.c",
+      "source_sha256": "535cc2ebdd0eee2a989f2de5992e48966825ac2860b454325493161d5f07b20a"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "shgetc.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/internal/shgetc.c",
+      "source_sha256": "0b076498bc7e64f0756692f431bf5d39ea3964a175b9eba4ce6cfe23d4c76dd2"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "sigaddset.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/signal/sigaddset.c",
+      "source_sha256": "cd1ca87b0c108ddb9fbb90f0fb869c9f051aacb0b483d542d2a7588873f7e558"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "sigandset.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/signal/sigandset.c",
+      "source_sha256": "bcd164c99adacddff60cdba5ab1a4a89fb61a5504cc8f8631da2ef07485807f3"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "sigdelset.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/signal/sigdelset.c",
+      "source_sha256": "ee067941f4f10964594a45f2c01d626562512b41e0cb1436cd0d55d3009d688a"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "sigismember.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/signal/sigismember.c",
+      "source_sha256": "48f40fc6e8a1b64d54c4084a083ea177ee1c1d5779d9f2b5a26de40ab72bf21f"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "signal.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/signal/signal.c",
+      "source_sha256": "5ffb46a04122de060329c46c1d3a0410db1fd9a629745bba75525365dfc01cd0"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "sigorset.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/signal/sigorset.c",
+      "source_sha256": "0854f8628777b4838675c6d16811517333ceea4e703cd1a6458e6631cb394af7"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "snprintf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/snprintf.c",
+      "source_sha256": "be661cb258170863a1372b8e5998ef345bb8ef8e3f06d38a603dfda77eed4d4d"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "sprintf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/sprintf.c",
+      "source_sha256": "cc98d1c5313caa021e5017cc011e6d57bf3dda42111c605e8a9b84b8dd36b3b1"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "srand48.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/prng/srand48.c",
+      "source_sha256": "6fba902ca7dba095d78543a56a274e6b2888a04167800c3242771c4d60271d42"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "sscanf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/sscanf.c",
+      "source_sha256": "5eb4ae1a1527b41a0a5ad9c2b0d122952f246827e8deb5ff47162ffa7692b847"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "strftime.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/musl/src/time/strftime.c",
+      "source_sha256": "aa755a7262f2c0233d9d654b5aead2d673ea4dad32944ddad86a0fd274ed221e"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "swprintf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/swprintf.c",
+      "source_sha256": "49ad358b90c9e351c0f16b481087aa74b2adf3391ef69dbed0bda75e8dc10852"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "syscall_ret.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/internal/syscall_ret.c",
+      "source_sha256": "d7d4192a8265f4d5ade02b9666b9cb4e164a734c49fec3f5eca965e91404dd98"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "tolower.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/tolower.c",
+      "source_sha256": "ecdd1dedb49853eab7a79381726c4bf3c70c08be6b8fc9b9ece270769355ff7a"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "toupper.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/toupper.c",
+      "source_sha256": "d63476d65fa366bd1e3fe2e0af1dd0b7b50327b8ade2e6c7820bbc1dc90c00da"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "towctrans.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/ctype/towctrans.c",
+      "source_sha256": "43f4374b7dfcd24a957b4be4cfa304611e24912529183174ec724fcbaedf82cd"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "ungetc.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/ungetc.c",
+      "source_sha256": "1a0d5f75b81301e13054976a47d60b74639c9b7cc632d42498d4a93b228adbc8"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "unsetenv.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/env/unsetenv.c",
+      "source_sha256": "47d9ee56e37ea1b678e965eab3892c1172566fec791de980e2aad7096a62bc57"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "uselocale.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/locale/uselocale.c",
+      "source_sha256": "0db2e64fba01994aaf6196e0476c71d640388853d5788560bdedec7f9841b080"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "vasprintf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/vasprintf.c",
+      "source_sha256": "2fbc06e6cd620a8826c4ade37b3ec5aa79bb5ba15dfab016496283707f49eecc"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "vfprintf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/vfprintf.c",
+      "source_sha256": "6e135850f0b6bf65e6d0d27206a8a07a57dc0ae91dc1f961d22bd097eadee2a5"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "vfscanf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/vfscanf.c",
+      "source_sha256": "d4940fce26d88baa8d0c0f84fb68230c93323f518d0153f0dd293b5c78113b0c"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "vfwprintf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/vfwprintf.c",
+      "source_sha256": "cbd9abf5ac90ea9510250c925456a5aaf9c70fbb1f3e42d35ef462ee4fb1a641"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "vsnprintf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/vsnprintf.c",
+      "source_sha256": "b307baae1675cf93bab514457dcb6446db7e3bd058d56c209880fc033e7b7668"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "vsprintf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/vsprintf.c",
+      "source_sha256": "9eda84e68f04e3994bcaca864af49b82d127cdc4227ded52401ee54d7273109c"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "vsscanf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/vsscanf.c",
+      "source_sha256": "88c56beb64ca4d4c6688404b1a16e10d8dd903f3447a5f88017ca927c5f15d0f"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "vswprintf.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdio/vswprintf.c",
+      "source_sha256": "f7e39fa19805e01401fdd5a4386d510b8cf76d8446f3aec3d0e373518be9ca71"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "wasi-helpers.o",
+      "rule": "libc.get_files: explicit source",
+      "source_path": "system/lib/libc/wasi-helpers.c",
+      "source_sha256": "6173efcc48a1daacd3c1f7817b18173a6de48a1bb87b1ba49598fa70d22b1731"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "wcscoll.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/locale/wcscoll.c",
+      "source_sha256": "22e5a9b5e1f3623de61ea8282cf70738df2f180498c9aaa02dc3eadf8aaa5561"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "wcstod.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/stdlib/wcstod.c",
+      "source_sha256": "b2aa59fd169e699c10d4bd7576ac346550e71a8f04cc75e120e71b4383528e27"
+    },
+    {
+      "archive": "libc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "wcsxfrm.o",
+      "rule": "libc.get_files: musl source walk",
+      "source_path": "system/lib/libc/musl/src/locale/wcsxfrm.c",
+      "source_sha256": "fc301b8c011b09d9fe6a51260a7fe395d4242477c0b8264a5f3650c609e29dc0"
+    },
+    {
+      "archive": "libc_optz.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "emscripten_memcpy.o",
+      "rule": "libc_optz: pinned source rule",
+      "source_path": "system/lib/libc/emscripten_memcpy.c",
+      "source_sha256": "1eed22a14ee2143283ad19a0494355734bd9d48a19b318b605c86f274642afa0"
+    },
+    {
+      "archive": "libc_optz.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "emscripten_memset.o",
+      "rule": "libc_optz: pinned source rule",
+      "source_path": "system/lib/libc/emscripten_memset.c",
+      "source_sha256": "7f345bf7ffbb49e3d7e1691538a243471e67e0e11c9e06b518c2b691295b1cdf"
+    },
+    {
+      "archive": "libc_optz.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "log2_small.o",
+      "rule": "libc_optz: pinned source rule",
+      "source_path": "system/lib/libc/musl/src/math/log2_small.c",
+      "source_sha256": "f80ab2145f156b8a986cd1303b9753d10631e75a03502a7067c4a38c4849484e"
+    },
+    {
+      "archive": "libc_optz.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "log_small.o",
+      "rule": "libc_optz: pinned source rule",
+      "source_path": "system/lib/libc/musl/src/math/log_small.c",
+      "source_sha256": "017fe474291d5cbad5f2b57c53200ca645248dd7ea87e149ddfdf78ffd32af0d"
+    },
+    {
+      "archive": "libc_optz.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "pow_small.o",
+      "rule": "libc_optz: pinned source rule",
+      "source_path": "system/lib/libc/musl/src/math/pow_small.c",
+      "source_sha256": "2a1a2469efafd354c3acc689a14e0c498c94d3577c7bd746462e1b644e3c379d"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dtclose.o",
+      "source_path": "lib/cdt/dtclose.c",
+      "source_sha256": "a9789850f5d3b05ec9905d06af7bd7b490fe1f6e7ac29a544c7a9ddae1a2241b"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dtdisc.o",
+      "source_path": "lib/cdt/dtdisc.c",
+      "source_sha256": "c989790a5694bf21380f88ffaba05212f3175bf8d41dad5fa3307b25292a07b6"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dtextract.o",
+      "source_path": "lib/cdt/dtextract.c",
+      "source_sha256": "9ac51e63b520f2d5e07274d0b8b0ea2cf8340cff4dcbf42df1b40b5ed4385a98"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dtflatten.o",
+      "source_path": "lib/cdt/dtflatten.c",
+      "source_sha256": "9953a2e2eb76a95f760cacfcfa4c2903666765e73d362a9b8743978274a84dba"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dtopen.o",
+      "source_path": "lib/cdt/dtopen.c",
+      "source_sha256": "f7abcb8ab322f71ce479417824e40dbeb593a14665439a3b6cd5ff9c7b99fc3e"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dtrenew.o",
+      "source_path": "lib/cdt/dtrenew.c",
+      "source_sha256": "c7f51d20579403e66a1a99b082c680d4d841005939d0d5d8aaf43c29fa8e4e89"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dtrestore.o",
+      "source_path": "lib/cdt/dtrestore.c",
+      "source_sha256": "77041487ec80c28801636bcb1c265f09f2872638a707014901388a72470f3bed"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dtsize.o",
+      "source_path": "lib/cdt/dtsize.c",
+      "source_sha256": "e971614222efbeb77700622fd3f1fb18493a934dc68459dd6f8b74dc6a82f433"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dtstrhash.o",
+      "source_path": "lib/cdt/dtstrhash.c",
+      "source_sha256": "eaedaa01ddc73cb38f5a33ecf92147d3abc07beed24320f6693d59d82ad45908"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dttree.o",
+      "source_path": "lib/cdt/dttree.c",
+      "source_sha256": "d1111be013a081bb0310175fa0b0b955d1a6f61cd0beaf4074a4e5b1a76e3ca9"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dtview.o",
+      "source_path": "lib/cdt/dtview.c",
+      "source_sha256": "d04a905aa4d78dd53b7f2ff971e89adeea55a1b99aac21fb6f3d655cbab9cb56"
+    },
+    {
+      "archive": "libcdt.a",
+      "build_rules": [
+        {
+          "path": "lib/cdt/Makefile.am",
+          "sha256": "600efdd4e1a466f87025fb85683efcc7c1a6f18ce1f2abd2382f632b47ca02a5"
+        }
+      ],
+      "member": "dtwalk.o",
+      "source_path": "lib/cdt/dtwalk.c",
+      "source_sha256": "997fa342fac6e16b67ab678df577f1585533fdf03a88aa36bfcd667206f88f31"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "agerror.o",
+      "source_path": "lib/cgraph/agerror.c",
+      "source_sha256": "cbc3210e8ef447c8ebc47d767db1c7609b1e1db4f23a05a450ed6ddbd7c5160d"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "apply.o",
+      "source_path": "lib/cgraph/apply.c",
+      "source_sha256": "cbc336ea87cd749bc2c5fdaffc67c700b199500eed8f3425f5bc8e3976646caa"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "attr.o",
+      "source_path": "lib/cgraph/attr.c",
+      "source_sha256": "8a85668a9bee496b4b2b32d05df21c961386911afdd07b635f565b00e3544a3d"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "edge.o",
+      "source_path": "lib/cgraph/edge.c",
+      "source_sha256": "c58931292dce6d16992285ed8dcd619f7003521b440661e12c6ab30b67bcb0c6"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "graph.o",
+      "source_path": "lib/cgraph/graph.c",
+      "source_sha256": "5b46b299c55b2197533694e93d4e7a9479c0b370f22625cece5f740059297829"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "id.o",
+      "source_path": "lib/cgraph/id.c",
+      "source_sha256": "d9bb99a869bc2f22eb9d26de6128e816cca6d7cae25d7e4221dfb9bead11e068"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "imap.o",
+      "source_path": "lib/cgraph/imap.c",
+      "source_sha256": "73a580cf17c671a38beecabf5b004bacab28079c534db7c501fa4e72b4be326f"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "io.o",
+      "source_path": "lib/cgraph/io.c",
+      "source_sha256": "e041c04744e04c1bd51f1a9e0c0595ea810984647d99f3587957b22b86dc2787"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "node_induce.o",
+      "source_path": "lib/cgraph/node_induce.c",
+      "source_sha256": "4828f23a29836bb3f72da0193ee43737983f24da2a7a630b54c90d876c3211c3"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "obj.o",
+      "source_path": "lib/cgraph/obj.c",
+      "source_sha256": "3d2c75ad83096c4e1008806621ff5cc385767f1f93892dbf53caad0643e11cf7"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "rec.o",
+      "source_path": "lib/cgraph/rec.c",
+      "source_sha256": "817b751834fa5202a986ea742413e4142facb6370d161eb4457d3cdff3d612f3"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "refstr.o",
+      "source_path": "lib/cgraph/refstr.c",
+      "source_sha256": "242e01992fe455d3bd70d597e8c8977f2e150004b86bf4ecf111afccd19dc820"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "subg.o",
+      "source_path": "lib/cgraph/subg.c",
+      "source_sha256": "db1d06117f646b2ebef83c9235e545075cf2059ae512d371f0cd157b2eae333e"
+    },
+    {
+      "archive": "libcgraph.a",
+      "build_rules": [
+        {
+          "path": "lib/cgraph/Makefile.am",
+          "sha256": "77794f118cee84c4bc4717ad1e63c68add8500b789d2378351e442b25ecd0686"
+        }
+      ],
+      "member": "write.o",
+      "source_path": "lib/cgraph/write.c",
+      "source_sha256": "0788897bc335e6eb978ad0844ca14b420520e4575dd351e4b81d5027860616e0"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "addtf3.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/addtf3.c",
+      "source_sha256": "b23037fd20a30845a5c19414659ac2820de33a5ea4abf65c2aceaa8ba94fd102"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "ashlti3.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/ashlti3.c",
+      "source_sha256": "39afba4710d9b24c9c27cccdc8e18a18db10ce3616dc60cdcfa494f0a49a3a60"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "comparetf2.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/comparetf2.c",
+      "source_sha256": "4656413b5b87c11855a053a55f1c1fb8c483c1b6c5183b5e70ba1ca6e939819d"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "divtf3.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/divtf3.c",
+      "source_sha256": "c792ed3e30ca8f451bcbca0f655859090c87aac4ee94e174423891cf0b8ff223"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "extenddftf2.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/extenddftf2.c",
+      "source_sha256": "d5d52fd1e14e5db84c99319cd3aa363de68cbfbd5fe290c73b39a3acc541cf20"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "extendsftf2.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/extendsftf2.c",
+      "source_sha256": "48fb287875d8831c08b6a820f2a152705b1ad00d7615a8150e11475ce2c202c2"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "floatsitf.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/floatsitf.c",
+      "source_sha256": "b0227a97e438ae8b0f2d61b979379446dd9bfbcb252a1e8073938b4ac89e2649"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "floatunsitf.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/floatunsitf.c",
+      "source_sha256": "9418e6093a593268f15220553fd35bdfd25a1fd94ecaf23b0ceba54c36445efb"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "fp_mode.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/fp_mode.c",
+      "source_sha256": "0f626fefe2e19854549dfe598bd168a770bae7e1cab34b459871fabec4632f25"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "lshrti3.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/lshrti3.c",
+      "source_sha256": "89da91e31e33c3c62128c32ed1c740856a413c17ac1e7cd75702da37d1cf9fa4"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "multf3.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/multf3.c",
+      "source_sha256": "29ae4d98ff8bfb7226abfe9fe6a90c4b818196bc0ef736f981343aee2648864a"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "multi3.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/multi3.c",
+      "source_sha256": "b2e133764668e78119f7c76facbb11f0b4b7c0c6b279fb0b97a589da11d1d060"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "stack_limits.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/stack_limits.S",
+      "source_sha256": "e6867a21e15ccf50b4526b1754a44df40f391c6249450b144c96a9ccd9e9a2a7"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "stack_ops.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/stack_ops.S",
+      "source_sha256": "f99c53c18be77b978f2255c5ef9c1c31798fe17dea87ca87f34ae39a2f237045"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "subtf3.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/subtf3.c",
+      "source_sha256": "e68ff5c165411378b63779937f24ac7b7b9e15d76387187e3fd5e1673e946600"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "trunctfdf2.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/trunctfdf2.c",
+      "source_sha256": "46a8ca78c3d3c44a0eb8eff7a86739349cbd26cb7f61e3b5784fb096a5420871"
+    },
+    {
+      "archive": "libcompiler_rt.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "trunctfsf2.o",
+      "rule": "libcompiler_rt: pinned source rule",
+      "source_path": "system/lib/compiler-rt/lib/builtins/trunctfsf2.c",
+      "source_sha256": "6d1cf89c99ca23deb573fda82b729105cc8d8a44643a47d3377a8636f5bb2998"
+    },
+    {
+      "archive": "libdlmalloc.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "dlmalloc.o",
+      "rule": "libmalloc: pinned source rule",
+      "source_path": "system/lib/dlmalloc.c",
+      "source_sha256": "c008dc3c2b005ba822efb1bf6187a9d7a6aecd096826c6f28c6f5ee62885053d"
+    },
+    {
+      "archive": "libexpat.a",
+      "build_rules": [
+        {
+          "path": "lib/Makefile.am",
+          "sha256": "5cbcb626cccead898d8268f874417cc9c80cca203bb33210ff87e6c96148c117"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "sha256": "e8e733ff58b4bfd995ec32f8078739576e451dd6439cb5551fc453f33310fdda"
+        }
+      ],
+      "member": "random_getentropy.o",
+      "source_path": "lib/random_getentropy.c",
+      "source_sha256": "ba99df7b694ff0b62d2871cc13b87e75d1a715af6045102ee7aff120ec1ae332"
+    },
+    {
+      "archive": "libexpat.a",
+      "build_rules": [
+        {
+          "path": "lib/Makefile.am",
+          "sha256": "5cbcb626cccead898d8268f874417cc9c80cca203bb33210ff87e6c96148c117"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "sha256": "e8e733ff58b4bfd995ec32f8078739576e451dd6439cb5551fc453f33310fdda"
+        }
+      ],
+      "member": "xmlparse.o",
+      "source_path": "lib/xmlparse.c",
+      "source_sha256": "a0f45238a4f29fe188f38256edc04e8fd0eb3a43cc03de38cdb9640778089a92"
+    },
+    {
+      "archive": "libexpat.a",
+      "build_rules": [
+        {
+          "path": "lib/Makefile.am",
+          "sha256": "5cbcb626cccead898d8268f874417cc9c80cca203bb33210ff87e6c96148c117"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "sha256": "e8e733ff58b4bfd995ec32f8078739576e451dd6439cb5551fc453f33310fdda"
+        }
+      ],
+      "member": "xmlrole.o",
+      "source_path": "lib/xmlrole.c",
+      "source_sha256": "db4004fa2cabc811fc493b5b04b44cd336d19434bc653725f090131e43a89406"
+    },
+    {
+      "archive": "libexpat.a",
+      "build_rules": [
+        {
+          "path": "lib/Makefile.am",
+          "sha256": "5cbcb626cccead898d8268f874417cc9c80cca203bb33210ff87e6c96148c117"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "sha256": "e8e733ff58b4bfd995ec32f8078739576e451dd6439cb5551fc453f33310fdda"
+        }
+      ],
+      "member": "xmltok.o",
+      "source_path": "lib/xmltok.c",
+      "source_sha256": "f2732a8e91fd901d75431d35edc421e1ff3893a275c4de1cc855b3d4deadfd37"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/ortho/Makefile.am",
+          "sha256": "c1b141bb0e0c276e282b4af8e030559f737acd94d92ef6f25e35108a4832d583"
+        },
+        {
+          "linked_source_library": "lib/ortho/libortho_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "fPQ.o",
+      "source_path": "lib/ortho/fPQ.c",
+      "source_sha256": "8ec5f208c655b5d826eae1466c780903cebc31fa3f14c94888e9844d326ebad4"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvc.o",
+      "source_path": "lib/gvc/gvc.c",
+      "source_sha256": "f156543c84de1c92ba8b1db6580329fa94631859bc8159a85531a2442ae05f6a"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvconfig.o",
+      "source_path": "lib/gvc/gvconfig.c",
+      "source_sha256": "60dac4908aad01b102f309ff7724f88facdb2e72fae3c4aa95092b4998805b35"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvcontext.o",
+      "source_path": "lib/gvc/gvcontext.c",
+      "source_sha256": "615121ac4afb8a566e3d5253aeb99881bfbc502549e371c5b7ea9df5e312e1f1"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvdevice.o",
+      "source_path": "lib/gvc/gvdevice.c",
+      "source_sha256": "d5b127e939b7768c88ad6672628590b9e815ac268d04343520a82507e192dbbb"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvevent.o",
+      "source_path": "lib/gvc/gvevent.c",
+      "source_sha256": "016a1eb1cb3a432d3db5240a222406fcc8befd16dd8cd2b939ea78f443c2182e"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvjobs.o",
+      "source_path": "lib/gvc/gvjobs.c",
+      "source_sha256": "2acdb9a89aba1f06e927a88c7f290d769555d89f6592f68e05aed83f62c36b96"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvlayout.o",
+      "source_path": "lib/gvc/gvlayout.c",
+      "source_sha256": "5e92bf7dd190b863765b2448cb68ac7e5a5b7a3b5824aa7dd876fc67c31d94c0"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvloadimage.o",
+      "source_path": "lib/gvc/gvloadimage.c",
+      "source_sha256": "f9848d547f64b0cdb844ccc02a082c622b26627328f4503eb8cd6c4097eac04c"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvplugin.o",
+      "source_path": "lib/gvc/gvplugin.c",
+      "source_sha256": "3c38949e0e00300a55fc88e9bb8ec67dab366532d09ccdc54a8fabf97b2caec1"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvrender.o",
+      "source_path": "lib/gvc/gvrender.c",
+      "source_sha256": "0e308801398295bb132fbdcc674b409b75fd2ab337a35646d6c32c33c8078b3a"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvtextlayout.o",
+      "source_path": "lib/gvc/gvtextlayout.c",
+      "source_sha256": "f33b60cd24795327cf89ac412c32832686570feeb10d4bca334e72ecc2c0a072"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "gvusershape.o",
+      "source_path": "lib/gvc/gvusershape.c",
+      "source_sha256": "b80d90a6434a005e8ce6301fbc9de80c5958c6be3e8328a387cad6147a5d610d"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/label/Makefile.am",
+          "sha256": "55ce37b157cccf3f28189adac9887dfe3e13cfa9b18b71331c7a10240e44acdc"
+        },
+        {
+          "linked_source_library": "lib/label/liblabel_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "index.o",
+      "source_path": "lib/label/index.c",
+      "source_sha256": "32d0a190ba2c03025a278f511135a2fab445e0bcd0b5ad1fa637409f379379d7"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-arrows.o",
+      "source_path": "lib/common/arrows.c",
+      "source_sha256": "d2dff9825d1aab524cba866f2f3148fc93f8ae3d2e8d1f58cc5669e678471e11"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-ellipse.o",
+      "source_path": "lib/common/ellipse.c",
+      "source_sha256": "b17d0b7670a4e046b345ac283772f32ae483b928956e95064f82248e4fd21aa7"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-emit.o",
+      "source_path": "lib/common/emit.c",
+      "source_sha256": "c3275f54c858750572e657e4ee3faa56c1ce229f0f0434885551954222083fa6"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-geom.o",
+      "source_path": "lib/common/geom.c",
+      "source_sha256": "59c75270d63d70df0a955139c9300366ef18de8cee85fc66298f580a2a9efc7b"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-globals.o",
+      "source_path": "lib/common/globals.c",
+      "source_sha256": "8e65e2f93712df2413944234c82815bcf9778a9db9e41aa67301bc91245d09a0"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-htmllex.o",
+      "source_path": "lib/common/htmllex.c",
+      "source_sha256": "355c6a1c22d0ce0b496ff94252f7896b6f967590d4c6a979e1e748efd5d76c77"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-htmltable.o",
+      "source_path": "lib/common/htmltable.c",
+      "source_sha256": "6d817a166f22041df7cb3057805e57b8d63e0daa71de2546f43c102192ba5794"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-input.o",
+      "source_path": "lib/common/input.c",
+      "source_sha256": "021555be20f0e13fecac12cc6aa532c323281dfb6d0687e2ec353f60358ce21b"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-labels.o",
+      "source_path": "lib/common/labels.c",
+      "source_sha256": "1f7c421fecbe3fe15a67b86c992f547ef3b351220825601b7ac26bdea7d2e64f"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-ns.o",
+      "source_path": "lib/common/ns.c",
+      "source_sha256": "2adadb84df9c7b79c398457ccc04ba4edd1b16d952dd55b0b772b2b5d8c1cabd"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-output.o",
+      "source_path": "lib/common/output.c",
+      "source_sha256": "38b96026633e0c61672abf4dca43a74e200810a6a35754af15d72d9bd9d949ec"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-pointset.o",
+      "source_path": "lib/common/pointset.c",
+      "source_sha256": "ca5199df6ace771e02b9c8ef72c9a077bed36af3eac15f3ca1074aad732a06c0"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-postproc.o",
+      "source_path": "lib/common/postproc.c",
+      "source_sha256": "638f446d644066a9446d71fc03f6f0f586cac6837fe1adfb1d16361f18e221a4"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-psusershape.o",
+      "source_path": "lib/common/psusershape.c",
+      "source_sha256": "1eacf29d6b100c3e7a06d59d7f4ed958d5aa258618b6f6ede22074477b4fde1e"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-routespl.o",
+      "source_path": "lib/common/routespl.c",
+      "source_sha256": "14bbd3fc6fd2ad445a66c7b265c639f2bc6fba91f59bf049099677689d007ce1"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-shapes.o",
+      "source_path": "lib/common/shapes.c",
+      "source_sha256": "7aa43601484b4abb8269b9190287446c742cec2424b6d4b7846a56b4956603bd"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-splines.o",
+      "source_path": "lib/common/splines.c",
+      "source_sha256": "fa8be9a6c50557975c5f3226e78913ee5a8c39b235995353dc7e61319b274873"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-taper.o",
+      "source_path": "lib/common/taper.c",
+      "source_sha256": "89a12263e8353efda4f5b3970b25d8bf37a8b8de9873c91d28464b60b23b139e"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-textspan.o",
+      "source_path": "lib/common/textspan.c",
+      "source_sha256": "26c68006123726c815d5e1cfff8538cd29f7fa83f5cdede0a05f6c2c20313c7a"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-textspan_lut.o",
+      "source_path": "lib/common/textspan_lut.c",
+      "source_sha256": "80217378185e50ef9d0a756f82d81bc4a59f3d7e6a128085611ac9a9c587ec67"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/common/Makefile.am",
+          "sha256": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a"
+        },
+        {
+          "linked_source_library": "lib/common/libcommon_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "libcommon_C_la-timing.o",
+      "source_path": "lib/common/timing.c",
+      "source_sha256": "5aac03a46ca3397ed3904f6f9a38e9db1e521a2706042759e745ea9114791066"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/ortho/Makefile.am",
+          "sha256": "c1b141bb0e0c276e282b4af8e030559f737acd94d92ef6f25e35108a4832d583"
+        },
+        {
+          "linked_source_library": "lib/ortho/libortho_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "maze.o",
+      "source_path": "lib/ortho/maze.c",
+      "source_sha256": "961ba3c6f199efa4353bf33a9f49825114cf7ec8210332b4862c740dd3296747"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/ortho/Makefile.am",
+          "sha256": "c1b141bb0e0c276e282b4af8e030559f737acd94d92ef6f25e35108a4832d583"
+        },
+        {
+          "linked_source_library": "lib/ortho/libortho_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "ortho.o",
+      "source_path": "lib/ortho/ortho.c",
+      "source_sha256": "ba0629513837dfedbb9f016ed809abb4f8bdd2d2dc311f1317be2c480f80dc4e"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/pack/Makefile.am",
+          "sha256": "10255e5bec7138a4f671b21bf0644568cbe70ef7d6d7ed86d2abe1d57d990015"
+        },
+        {
+          "linked_source_library": "lib/pack/libpack_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "pack.o",
+      "source_path": "lib/pack/pack.c",
+      "source_sha256": "696fed7581c91915653ae8dddc98447076bb4983d30658442dc780eeb2faa444"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/ortho/Makefile.am",
+          "sha256": "c1b141bb0e0c276e282b4af8e030559f737acd94d92ef6f25e35108a4832d583"
+        },
+        {
+          "linked_source_library": "lib/ortho/libortho_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "partition.o",
+      "source_path": "lib/ortho/partition.c",
+      "source_sha256": "6fead582cdb4600f5f7ff9eccaf551f7cdf5be0b05819590b3b0e122df9674c6"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/ortho/Makefile.am",
+          "sha256": "c1b141bb0e0c276e282b4af8e030559f737acd94d92ef6f25e35108a4832d583"
+        },
+        {
+          "linked_source_library": "lib/ortho/libortho_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "rawgraph.o",
+      "source_path": "lib/ortho/rawgraph.c",
+      "source_sha256": "922382eeaadabe2b4182d87b2941b58be6242bfb5f1c68bd53ba6a1ccf3b4d0d"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/label/Makefile.am",
+          "sha256": "55ce37b157cccf3f28189adac9887dfe3e13cfa9b18b71331c7a10240e44acdc"
+        },
+        {
+          "linked_source_library": "lib/label/liblabel_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "rectangle.o",
+      "source_path": "lib/label/rectangle.c",
+      "source_sha256": "47ae233688434a2b19affc83dd0863f22d35cc327911444ffd085ec63b283e19"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/ortho/Makefile.am",
+          "sha256": "c1b141bb0e0c276e282b4af8e030559f737acd94d92ef6f25e35108a4832d583"
+        },
+        {
+          "linked_source_library": "lib/ortho/libortho_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "sgraph.o",
+      "source_path": "lib/ortho/sgraph.c",
+      "source_sha256": "621a071751eb92d8e3a8b180d8302cd5900c1e5e9f6ac6120ce189945a3757dc"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/label/Makefile.am",
+          "sha256": "55ce37b157cccf3f28189adac9887dfe3e13cfa9b18b71331c7a10240e44acdc"
+        },
+        {
+          "linked_source_library": "lib/label/liblabel_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "split.q.o",
+      "source_path": "lib/label/split.q.c",
+      "source_sha256": "a837194fa4cbfb1c64894e395606f4b8168ab13ac94d148114ab4b17a8e2c516"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/ortho/Makefile.am",
+          "sha256": "c1b141bb0e0c276e282b4af8e030559f737acd94d92ef6f25e35108a4832d583"
+        },
+        {
+          "linked_source_library": "lib/ortho/libortho_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "trapezoid.o",
+      "source_path": "lib/ortho/trapezoid.c",
+      "source_sha256": "0a7603aec7564f981b621ccb8fa3a2b7396c1fbba62469898ccb909fe70f587f"
+    },
+    {
+      "archive": "libgvc.a",
+      "build_rules": [
+        {
+          "path": "lib/label/Makefile.am",
+          "sha256": "55ce37b157cccf3f28189adac9887dfe3e13cfa9b18b71331c7a10240e44acdc"
+        },
+        {
+          "linked_source_library": "lib/label/liblabel_C.la",
+          "path": "lib/gvc/Makefile.am",
+          "sha256": "1fbfe3b7cb5a171947334ba7be97a4fbe26c353829f1cdf8c60ed4dbb302fb38"
+        }
+      ],
+      "member": "xlabels.o",
+      "source_path": "lib/label/xlabels.c",
+      "source_sha256": "e70afe9fd948503b15388f1a266f37f0fca79fd65ec5377d4befe539753eb830"
+    },
+    {
+      "archive": "libgvplugin_core.a",
+      "build_rules": [
+        {
+          "path": "plugin/core/Makefile.am",
+          "sha256": "d085eaecdac3ac022fb78571edf3150b4c9d0b43aea3cba17ed611254f35ad4a"
+        }
+      ],
+      "member": "gvloadimage_core.o",
+      "source_path": "plugin/core/gvloadimage_core.c",
+      "source_sha256": "1136f2c0086049ac959d2ef400088454203519a480c220d8ec1dcaccb0e9caac"
+    },
+    {
+      "archive": "libgvplugin_core.a",
+      "build_rules": [
+        {
+          "path": "plugin/core/Makefile.am",
+          "sha256": "d085eaecdac3ac022fb78571edf3150b4c9d0b43aea3cba17ed611254f35ad4a"
+        }
+      ],
+      "member": "gvplugin_core.o",
+      "source_path": "plugin/core/gvplugin_core.c",
+      "source_sha256": "20a8569109460fdfd70daac2659ba5406136432a4f1c15ffe6f670e6ccd99060"
+    },
+    {
+      "archive": "libgvplugin_core.a",
+      "build_rules": [
+        {
+          "path": "plugin/core/Makefile.am",
+          "sha256": "d085eaecdac3ac022fb78571edf3150b4c9d0b43aea3cba17ed611254f35ad4a"
+        }
+      ],
+      "member": "gvrender_core_dot.o",
+      "source_path": "plugin/core/gvrender_core_dot.c",
+      "source_sha256": "3fed5084661cf90d1063304db2137e224918d77a3a31b6d5d990585b32c716da"
+    },
+    {
+      "archive": "libgvplugin_core.a",
+      "build_rules": [
+        {
+          "path": "plugin/core/Makefile.am",
+          "sha256": "d085eaecdac3ac022fb78571edf3150b4c9d0b43aea3cba17ed611254f35ad4a"
+        }
+      ],
+      "member": "gvrender_core_fig.o",
+      "source_path": "plugin/core/gvrender_core_fig.c",
+      "source_sha256": "eee924e6c41026f5b9c2392bea1e8f36ffb13c0d54247b50fc38c81c8bce16be"
+    },
+    {
+      "archive": "libgvplugin_core.a",
+      "build_rules": [
+        {
+          "path": "plugin/core/Makefile.am",
+          "sha256": "d085eaecdac3ac022fb78571edf3150b4c9d0b43aea3cba17ed611254f35ad4a"
+        }
+      ],
+      "member": "gvrender_core_json.o",
+      "source_path": "plugin/core/gvrender_core_json.c",
+      "source_sha256": "d831908ccc23b53f6edbfbe2d439e14f81969db795c17c25ee4f18c58ce22548"
+    },
+    {
+      "archive": "libgvplugin_core.a",
+      "build_rules": [
+        {
+          "path": "plugin/core/Makefile.am",
+          "sha256": "d085eaecdac3ac022fb78571edf3150b4c9d0b43aea3cba17ed611254f35ad4a"
+        }
+      ],
+      "member": "gvrender_core_map.o",
+      "source_path": "plugin/core/gvrender_core_map.c",
+      "source_sha256": "24871ad60dc55b32e257db9c27cbfab38d1cc9f9450b8ba4e446cf02bbe1fe6c"
+    },
+    {
+      "archive": "libgvplugin_core.a",
+      "build_rules": [
+        {
+          "path": "plugin/core/Makefile.am",
+          "sha256": "d085eaecdac3ac022fb78571edf3150b4c9d0b43aea3cba17ed611254f35ad4a"
+        }
+      ],
+      "member": "gvrender_core_pic.o",
+      "source_path": "plugin/core/gvrender_core_pic.c",
+      "source_sha256": "79a30931685297456ce811503b28bf63cac7a2d40c748670ba903d65b7a9faa2"
+    },
+    {
+      "archive": "libgvplugin_core.a",
+      "build_rules": [
+        {
+          "path": "plugin/core/Makefile.am",
+          "sha256": "d085eaecdac3ac022fb78571edf3150b4c9d0b43aea3cba17ed611254f35ad4a"
+        }
+      ],
+      "member": "gvrender_core_pov.o",
+      "source_path": "plugin/core/gvrender_core_pov.c",
+      "source_sha256": "e0feedb36146a3d324315b9d15f07ae63ef15573eed8d5b392b4f12dbe989304"
+    },
+    {
+      "archive": "libgvplugin_core.a",
+      "build_rules": [
+        {
+          "path": "plugin/core/Makefile.am",
+          "sha256": "d085eaecdac3ac022fb78571edf3150b4c9d0b43aea3cba17ed611254f35ad4a"
+        }
+      ],
+      "member": "gvrender_core_ps.o",
+      "source_path": "plugin/core/gvrender_core_ps.c",
+      "source_sha256": "3b0589c5c5e24b3234cab193d7d9c15d7143888717d86af7d95147f3bd70c629"
+    },
+    {
+      "archive": "libgvplugin_core.a",
+      "build_rules": [
+        {
+          "path": "plugin/core/Makefile.am",
+          "sha256": "d085eaecdac3ac022fb78571edf3150b4c9d0b43aea3cba17ed611254f35ad4a"
+        }
+      ],
+      "member": "gvrender_core_svg.o",
+      "source_path": "plugin/core/gvrender_core_svg.c",
+      "source_sha256": "1ce1bc970af21a692b884f21b9bf88285e26a67cdc0021da59e56cb525a34ca7"
+    },
+    {
+      "archive": "libgvplugin_core.a",
+      "build_rules": [
+        {
+          "path": "plugin/core/Makefile.am",
+          "sha256": "d085eaecdac3ac022fb78571edf3150b4c9d0b43aea3cba17ed611254f35ad4a"
+        }
+      ],
+      "member": "gvrender_core_tk.o",
+      "source_path": "plugin/core/gvrender_core_tk.c",
+      "source_sha256": "4bf40c5422edf79e1b0c8dd532e248ad9918c10a8e1656064234dfcb217dee9a"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "aspect.o",
+      "source_path": "lib/dotgen/aspect.c",
+      "source_sha256": "c655105f30645c04897cdc934b45e5c6c4b06b7e83079e309d6d9e6a3b867910"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "class1.o",
+      "source_path": "lib/dotgen/class1.c",
+      "source_sha256": "fce98c30fc1bae6af1d3fa142ec21ec966b35f59c12400bc07d25edafaaacb73"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "class2.o",
+      "source_path": "lib/dotgen/class2.c",
+      "source_sha256": "911e95881c3e4fa84030eedb4db6fa2c953c35073c8f47202cbbe57f87ec5ed7"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "compound.o",
+      "source_path": "lib/dotgen/compound.c",
+      "source_sha256": "f3058c9e0769800f957e915d1890ebad8399860910b8a47eeef380f0fa6e1719"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "conc.o",
+      "source_path": "lib/dotgen/conc.c",
+      "source_sha256": "6d2ea96ad30d5e3702f920f6919e89935e08ecfbc73f8377a998d7b9587b4dc9"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "decomp.o",
+      "source_path": "lib/dotgen/decomp.c",
+      "source_sha256": "a5264f9b136e70e98f6fd67ab03ec8b22f104fe89a1cd3a1defdcaa114371235"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "dotinit.o",
+      "source_path": "lib/dotgen/dotinit.c",
+      "source_sha256": "7635faf2e1d5abf4c17423348d862d74fbcdab9ea9f69adda18633374e4200f8"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "dotsplines.o",
+      "source_path": "lib/dotgen/dotsplines.c",
+      "source_sha256": "3bdea014229cd609752dd066f64fe02fe88e18d856e29446eb3b734713e6af23"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "fastgr.o",
+      "source_path": "lib/dotgen/fastgr.c",
+      "source_sha256": "b21dad4cbfeda903b7caff1158577f9ca1d54a6aa0461f317e96d9f78ed2ac19"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "flat.o",
+      "source_path": "lib/dotgen/flat.c",
+      "source_sha256": "ec4e5f6a5aede6e3e80c945faf365d9419c14add407f24d79c803e552d2d01ff"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "gvlayout_dot_layout.o",
+      "source_path": "plugin/dot_layout/gvlayout_dot_layout.c",
+      "source_sha256": "006521d2cedb60d2fce9eac35b9c65feae892d5822f469e26533bd551423fb55"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "gvplugin_dot_layout.o",
+      "source_path": "plugin/dot_layout/gvplugin_dot_layout.c",
+      "source_sha256": "e8af072bbe1636a25ed82a67133c716d16a5a93e0486fffd4c726e4f7cc2abd2"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/util/Makefile.am",
+          "sha256": "8c7e2fe77ad8ac6a3cae2bb04f0dd50f43df4afa17b28b7af446743d829b78a3"
+        },
+        {
+          "linked_source_library": "lib/util/libutil_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "libutil_C_la-arena.o",
+      "source_path": "lib/util/arena.c",
+      "source_sha256": "cb0d0374e9b8401c1fa2517f53a36e35a88f341350e56031ccca0c7c06464dde"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/util/Makefile.am",
+          "sha256": "8c7e2fe77ad8ac6a3cae2bb04f0dd50f43df4afa17b28b7af446743d829b78a3"
+        },
+        {
+          "linked_source_library": "lib/util/libutil_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "libutil_C_la-gv_fopen.o",
+      "source_path": "lib/util/gv_fopen.c",
+      "source_sha256": "39a199bc84c26f22a2b8a0da4e488f32c5754f4689322d64cec4fedc07618c53"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/util/Makefile.am",
+          "sha256": "8c7e2fe77ad8ac6a3cae2bb04f0dd50f43df4afa17b28b7af446743d829b78a3"
+        },
+        {
+          "linked_source_library": "lib/util/libutil_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "libutil_C_la-list.o",
+      "source_path": "lib/util/list.c",
+      "source_sha256": "8843fcbb86dab6a39f5a8962971161c2bc29b2c6b0cf4990603ad532e94316a4"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/util/Makefile.am",
+          "sha256": "8c7e2fe77ad8ac6a3cae2bb04f0dd50f43df4afa17b28b7af446743d829b78a3"
+        },
+        {
+          "linked_source_library": "lib/util/libutil_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "libutil_C_la-random.o",
+      "source_path": "lib/util/random.c",
+      "source_sha256": "e396cc950dd3a38c3eb2186ffc5d3a03a831fbd91e448c909760ec4022c8fa0e"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/util/Makefile.am",
+          "sha256": "8c7e2fe77ad8ac6a3cae2bb04f0dd50f43df4afa17b28b7af446743d829b78a3"
+        },
+        {
+          "linked_source_library": "lib/util/libutil_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "libutil_C_la-xml.o",
+      "source_path": "lib/util/xml.c",
+      "source_sha256": "43e2202d18054d3e7d3e923f2d2aa7c2a6ccc08ead237fce3aa9ac2d607b1d18"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "mincross.o",
+      "source_path": "lib/dotgen/mincross.c",
+      "source_sha256": "e1bb31bfdc3094ee389c650263784da08fab25d7d95b5aca4a243acbec54cae7"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "position.o",
+      "source_path": "lib/dotgen/position.c",
+      "source_sha256": "c361de59c10fc4fc5dfa54a42dca80cb97e62f1b11528db65cadee703f14376b"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "rank.o",
+      "source_path": "lib/dotgen/rank.c",
+      "source_sha256": "0e009c50c939b527979a074645eb13b9eb27571dd6885a29e5d9ab644757aae5"
+    },
+    {
+      "archive": "libgvplugin_dot_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/dotgen/Makefile.am",
+          "sha256": "0aa7de3b94322f5c6a482d5ee8e78ff24114e953866f1d830d41da025b2b8122"
+        },
+        {
+          "linked_source_library": "lib/dotgen/libdotgen_C.la",
+          "path": "plugin/dot_layout/Makefile.am",
+          "sha256": "e0a07add377609de2baf0127379c2b19237418f441d16b5ba181798f2430d88d"
+        }
+      ],
+      "member": "sameport.o",
+      "source_path": "lib/dotgen/sameport.c",
+      "source_sha256": "72b2423dacc4b3de994d346a8ee5cb6c7130c0266e3547c2a9dab70d22e6d76b"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/sfdpgen/Makefile.am",
+          "sha256": "2a18db4d93d85d81d92f9d84240ade6aefed1be877f599984949d679e6229b5d"
+        },
+        {
+          "linked_source_library": "lib/sfdpgen/libsfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "Multilevel.o",
+      "source_path": "lib/sfdpgen/Multilevel.c",
+      "source_sha256": "a986d593a825355534bfdd7ec58ba1d2750e414fa1d7f6b227faeb447f239213"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/sparse/Makefile.am",
+          "sha256": "8c9872a75f97a732d1eea6f41fa0ab38cec6977f5d662ccbf2f10dc2b5873114"
+        },
+        {
+          "linked_source_library": "lib/sparse/libsparse_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "QuadTree.o",
+      "source_path": "lib/sparse/QuadTree.c",
+      "source_sha256": "db1ef7ee16deb7308a05a2ed9ab9740ce457c25cbfb1a4b66f7de17393ba5ead"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/sparse/Makefile.am",
+          "sha256": "8c9872a75f97a732d1eea6f41fa0ab38cec6977f5d662ccbf2f10dc2b5873114"
+        },
+        {
+          "linked_source_library": "lib/sparse/libsparse_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "SparseMatrix.o",
+      "source_path": "lib/sparse/SparseMatrix.c",
+      "source_sha256": "d3986deb22601e286c07e39aa855506e0c7fd4db4ff331d68b2275bd0fd2d6b8"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "adjust.o",
+      "source_path": "lib/neatogen/adjust.c",
+      "source_sha256": "e0065e2bd153be7d63117611f23a94c5e6e4636dc897c7b1a8999614b73541b4"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "bfs.o",
+      "source_path": "lib/neatogen/bfs.c",
+      "source_sha256": "e7bbe13136e76b7e4baf05f8002b2a8674390259d87892747483cc91c7937d25"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/circogen/Makefile.am",
+          "sha256": "ce19d4a88b676977e01607ce8386042fd809705587aca0c1fb07ac0688a53cdc"
+        },
+        {
+          "linked_source_library": "lib/circogen/libcircogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "blockpath.o",
+      "source_path": "lib/circogen/blockpath.c",
+      "source_sha256": "bf6ebf95ee0ac02f33a433aba6f5a74f9af4dd13412fcb4a5102aeee6a47f750"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/vpsc/Makefile.am",
+          "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        }
+      ],
+      "member": "blocks.o",
+      "source_path": "lib/vpsc/blocks.cpp",
+      "source_sha256": "ba44dc1768c046fee56ca22c8513f673df94798a99bcc6a966916aef8efa619a"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/circogen/Makefile.am",
+          "sha256": "ce19d4a88b676977e01607ce8386042fd809705587aca0c1fb07ac0688a53cdc"
+        },
+        {
+          "linked_source_library": "lib/circogen/libcircogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "blocktree.o",
+      "source_path": "lib/circogen/blocktree.c",
+      "source_sha256": "593d21e566ba56fa0c5e1155d4cdba70918b00eb8f6c209a995058b47fc01525"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "call_tri.o",
+      "source_path": "lib/neatogen/call_tri.c",
+      "source_sha256": "d2da8842d96c9b223693a7732510db2dac0803f0d8f2252b7a52536eb47c6a75"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/twopigen/Makefile.am",
+          "sha256": "04423cb8a9aebe92750c8b05bd2c02b9523457ee5139466d742dc4f9ba131bd3"
+        },
+        {
+          "linked_source_library": "lib/twopigen/libtwopigen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "circle.o",
+      "source_path": "lib/twopigen/circle.c",
+      "source_sha256": "0979a4ca0c9a58a809354440d8a61f06766e08325e8fbe74425c8f9c0e66f196"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/circogen/Makefile.am",
+          "sha256": "ce19d4a88b676977e01607ce8386042fd809705587aca0c1fb07ac0688a53cdc"
+        },
+        {
+          "linked_source_library": "lib/circogen/libcircogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "circpos.o",
+      "source_path": "lib/circogen/circpos.c",
+      "source_sha256": "574e893736de0ec7040dae809a6d2a637496c85ff6bba4352dafc405f3c42e34"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "circuit.o",
+      "source_path": "lib/neatogen/circuit.c",
+      "source_sha256": "b538d235e3d503c2365d9c96aa61ddc4d6c4b65e876ca0f617e89f3df32bd543"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/circogen/Makefile.am",
+          "sha256": "ce19d4a88b676977e01607ce8386042fd809705587aca0c1fb07ac0688a53cdc"
+        },
+        {
+          "linked_source_library": "lib/circogen/libcircogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "circular.o",
+      "source_path": "lib/circogen/circular.c",
+      "source_sha256": "1c326b55b1433e3a6b6925f9df3960c7cb65e229c820d7d2d6b220851b21ad1d"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/circogen/Makefile.am",
+          "sha256": "ce19d4a88b676977e01607ce8386042fd809705587aca0c1fb07ac0688a53cdc"
+        },
+        {
+          "linked_source_library": "lib/circogen/libcircogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "circularinit.o",
+      "source_path": "lib/circogen/circularinit.c",
+      "source_sha256": "4f2c779970e883ee78eb85bb6c0c27f0a182a399dc35173f5b6a477c7cd9ec47"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "closest.o",
+      "source_path": "lib/neatogen/closest.c",
+      "source_sha256": "dbfb59e5c844e2303d2a71a8f923a094c20c71af3fef8f453da4b79a8a965d2e"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/fdpgen/Makefile.am",
+          "sha256": "762ec0ed58179186b0fdbad5e3f66bed5def3e6c69290342a3df8ee26a81a1f1"
+        },
+        {
+          "linked_source_library": "lib/fdpgen/libfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "clusteredges.o",
+      "source_path": "lib/fdpgen/clusteredges.c",
+      "source_sha256": "5ba0d966f23a084b9322c3aba3704943ea3cc9415a707230242290a02a0ffd8a"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/fdpgen/Makefile.am",
+          "sha256": "762ec0ed58179186b0fdbad5e3f66bed5def3e6c69290342a3df8ee26a81a1f1"
+        },
+        {
+          "linked_source_library": "lib/fdpgen/libfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "comp.o",
+      "source_path": "lib/fdpgen/comp.c",
+      "source_sha256": "f9f036839ace691df5831ba95d69ac58de3d070d4651ca4903c9cc8220d5d11a"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "compute_hierarchy.o",
+      "source_path": "lib/neatogen/compute_hierarchy.c",
+      "source_sha256": "63c44195c2fe5995aa2ffbd3daba93ce3d808828370164953245b04cda081a3c"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "conjgrad.o",
+      "source_path": "lib/neatogen/conjgrad.c",
+      "source_sha256": "94eb8521e311d5bc3769f4962bb8da65ba2e20908b8b91b2d4f6d0df04ff884a"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "constrained_majorization.o",
+      "source_path": "lib/neatogen/constrained_majorization.c",
+      "source_sha256": "bf33c4e0e83bdb53f9de79f427e16a737dec36c99b35197d7a8b5b8d08f4910d"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "constrained_majorization_ipsep.o",
+      "source_path": "lib/neatogen/constrained_majorization_ipsep.c",
+      "source_sha256": "4932a7be2c7b64bb884c5679c97e4eeae9ed78db16eda41e8d94cde4683d4a35"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/vpsc/Makefile.am",
+          "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        }
+      ],
+      "member": "csolve_VPSC.o",
+      "source_path": "lib/vpsc/csolve_VPSC.cpp",
+      "source_sha256": "9fc130d047c5004c0089d11e89f2a8022253c14461be9b222f2f7cb0a6da0a03"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "delaunay.o",
+      "source_path": "lib/neatogen/delaunay.c",
+      "source_sha256": "ba495a8bcada7e631ed5ef6a2d8a3c93d683aec5913d9aa9e9e90f61118fc2f0"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/circogen/Makefile.am",
+          "sha256": "ce19d4a88b676977e01607ce8386042fd809705587aca0c1fb07ac0688a53cdc"
+        },
+        {
+          "linked_source_library": "lib/circogen/libcircogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "edgelist.o",
+      "source_path": "lib/circogen/edgelist.c",
+      "source_sha256": "2e981f677122ec414998d17a25e015610c91bfe04fb2aabbce5ab2a8a5cc3b19"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "edges.o",
+      "source_path": "lib/neatogen/edges.c",
+      "source_sha256": "2418e4ec52cec75d3efde2619a3f2c49934b0bb3211a15bb1e5cfbfa285466b0"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "embed_graph.o",
+      "source_path": "lib/neatogen/embed_graph.c",
+      "source_sha256": "85e6917e591d96496e9cdac1f4da1f2b46d8be842fa659fc38a837e7e5710264"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/fdpgen/Makefile.am",
+          "sha256": "762ec0ed58179186b0fdbad5e3f66bed5def3e6c69290342a3df8ee26a81a1f1"
+        },
+        {
+          "linked_source_library": "lib/fdpgen/libfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "fdpinit.o",
+      "source_path": "lib/fdpgen/fdpinit.c",
+      "source_sha256": "070907da3818efacc0132dd684994ba74b1d4e0ab4dd69a3bfbc94b566ea5ae7"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/sparse/Makefile.am",
+          "sha256": "8c9872a75f97a732d1eea6f41fa0ab38cec6977f5d662ccbf2f10dc2b5873114"
+        },
+        {
+          "linked_source_library": "lib/sparse/libsparse_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "general.o",
+      "source_path": "lib/sparse/general.c",
+      "source_sha256": "372c5d0bab84cbb5105334791042fd0ab01f114f4f8e8ae8ce8e69fa1a4dbe00"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/vpsc/Makefile.am",
+          "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        }
+      ],
+      "member": "generate-constraints.o",
+      "source_path": "lib/vpsc/generate-constraints.cpp",
+      "source_sha256": "b1eee99c997e1e7c9f147886d633269e22f42cdd46910855d76993ae8bb79b98"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "geometry.o",
+      "source_path": "lib/neatogen/geometry.c",
+      "source_sha256": "d5a6d0363a2cfc2ce3bde1ce7606fc62fc1c9ee735ba596b9ca342ca0aba942e"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/fdpgen/Makefile.am",
+          "sha256": "762ec0ed58179186b0fdbad5e3f66bed5def3e6c69290342a3df8ee26a81a1f1"
+        },
+        {
+          "linked_source_library": "lib/fdpgen/libfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "grid.o",
+      "source_path": "lib/fdpgen/grid.c",
+      "source_sha256": "4011be0b57270c40b40bf991a7bb0eff6f65b57da6bfe20673f9a007cd754450"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "gvlayout_neato_layout.o",
+      "source_path": "plugin/neato_layout/gvlayout_neato_layout.c",
+      "source_sha256": "80828cfe68534624c2ba812ac9182a62883c02e1f333c764bbf244d75ef94a81"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "gvplugin_neato_layout.o",
+      "source_path": "plugin/neato_layout/gvplugin_neato_layout.c",
+      "source_sha256": "159e7861ed0a83e7c55ea7605f1315d2d48df310376cbeaf879f3b1b0dcc9dd4"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "heap.o",
+      "source_path": "lib/neatogen/heap.c",
+      "source_sha256": "f8aee73a9bdb121382b235d76718da5703696fa107ede50abc9de7aff341a5f1"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "hedges.o",
+      "source_path": "lib/neatogen/hedges.c",
+      "source_sha256": "a7b2c6e626c9b2dba38e6980aea3b0c7bfafdb98ff36f7794e936ce75ad398ad"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "info.o",
+      "source_path": "lib/neatogen/info.c",
+      "source_sha256": "a159a6456871141a7af117fe48a56fb264f935d0a7ec42c92f429a8f450b09dc"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "kkutils.o",
+      "source_path": "lib/neatogen/kkutils.c",
+      "source_sha256": "3076c384e9fe3a39faeb48173450f2602daa56e92ac1c1027899f1a5da1b8353"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/fdpgen/Makefile.am",
+          "sha256": "762ec0ed58179186b0fdbad5e3f66bed5def3e6c69290342a3df8ee26a81a1f1"
+        },
+        {
+          "linked_source_library": "lib/fdpgen/libfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "layout.o",
+      "source_path": "lib/fdpgen/layout.c",
+      "source_sha256": "a95835680a747c15a200eb99ca5f2d617ceffe800e439dfc7be3bb95e527d1ca"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "legal.o",
+      "source_path": "lib/neatogen/legal.c",
+      "source_sha256": "f0bfebca18c292e4129dc3da8e3361217fefe5cece13c9928d77fce6ef87323c"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "lu.o",
+      "source_path": "lib/neatogen/lu.c",
+      "source_sha256": "874eb6dca72ae6ef8c9efd78ff52f3f1e0130623b15bbe2f0e9ecd7c6b78b1b5"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "matinv.o",
+      "source_path": "lib/neatogen/matinv.c",
+      "source_sha256": "b7202b300b1a521c89c5a1700979f167f8fa480328be7bce889f63c81314c767"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "matrix_ops.o",
+      "source_path": "lib/neatogen/matrix_ops.c",
+      "source_sha256": "266d14079d7f5556fe884643c73366a0f015b2a83683f9b8bf97f7d005922c31"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "neatoinit.o",
+      "source_path": "lib/neatogen/neatoinit.c",
+      "source_sha256": "94f72717672df16d05c3f8ed0757f5012d1d0a756452651a0a3d037e41580401"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "neatosplines.o",
+      "source_path": "lib/neatogen/neatosplines.c",
+      "source_sha256": "cb8f24c78616616c8f0709e8ff1e1ae73b090ec3691d02b3a7cc919c38de383c"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/circogen/Makefile.am",
+          "sha256": "ce19d4a88b676977e01607ce8386042fd809705587aca0c1fb07ac0688a53cdc"
+        },
+        {
+          "linked_source_library": "lib/circogen/libcircogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "nodelist.o",
+      "source_path": "lib/circogen/nodelist.c",
+      "source_sha256": "acc0bd13f68d7c45f9a2d2ec3036a82fc3afe0361069270cfd3c0cf963976b8a"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "opt_arrangement.o",
+      "source_path": "lib/neatogen/opt_arrangement.c",
+      "source_sha256": "be360d12be348807557d62fe1051e1574fce694afaf842fb9ad50bff27d66808"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/osage/Makefile.am",
+          "sha256": "9618012b097bd2886cb2a42ca47e2f1f760851f8d3889ef2bc754aa2489b7ca6"
+        },
+        {
+          "linked_source_library": "lib/osage/libosage_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "osageinit.o",
+      "source_path": "lib/osage/osageinit.c",
+      "source_sha256": "72de09d17714425eaeb629908942f4e086f68aa7f32682c8a00e665666710cb5"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "overlap.o",
+      "source_path": "lib/neatogen/overlap.c",
+      "source_sha256": "ba7ac4db3d5a76afbf17a2227e4ccdeb286aa6ea784a260ae322bc00d21cf216"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/patchwork/Makefile.am",
+          "sha256": "3cac4a52d3a5e67587f4bdd437046d7eb26f467e739f8830f644506ff07398b5"
+        },
+        {
+          "linked_source_library": "lib/patchwork/libpatchwork_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "patchwork.o",
+      "source_path": "lib/patchwork/patchwork.c",
+      "source_sha256": "2a003858989efb53692fb1e2e766274c5e2fc8fada597c4395af28a85b6f9883"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/patchwork/Makefile.am",
+          "sha256": "3cac4a52d3a5e67587f4bdd437046d7eb26f467e739f8830f644506ff07398b5"
+        },
+        {
+          "linked_source_library": "lib/patchwork/libpatchwork_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "patchworkinit.o",
+      "source_path": "lib/patchwork/patchworkinit.c",
+      "source_sha256": "75ace6471b959857b8148cb791f07be67683ec8ab16c612ff80bfb48a0c3dbdc"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "pca.o",
+      "source_path": "lib/neatogen/pca.c",
+      "source_sha256": "3e05d9c5cc71841b42d08390bcb5df67a274e84888c57c55e3d929632a377fc9"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "poly.o",
+      "source_path": "lib/neatogen/poly.c",
+      "source_sha256": "bf75a5cb2cf1661b77cd38bfd2c479e9a76317e7de7278c5d1756211a39f5026"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/sfdpgen/Makefile.am",
+          "sha256": "2a18db4d93d85d81d92f9d84240ade6aefed1be877f599984949d679e6229b5d"
+        },
+        {
+          "linked_source_library": "lib/sfdpgen/libsfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "post_process.o",
+      "source_path": "lib/sfdpgen/post_process.c",
+      "source_sha256": "d83d28ed4c59daa75da41b3f35867a208e63aecaf3ffa55036d5793f0bf58c6b"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "quad_prog_solve.o",
+      "source_path": "lib/neatogen/quad_prog_solve.c",
+      "source_sha256": "9d11a759437c71bdca122f0af52952e0030120b5ae9457290464231f261d19ab"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "quad_prog_vpsc.o",
+      "source_path": "lib/neatogen/quad_prog_vpsc.c",
+      "source_sha256": "62916e7ef4e8815fe16ef524f109ff12b12fb86de9aebde339de2e689d0c6f87"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "randomkit.o",
+      "source_path": "lib/neatogen/randomkit.c",
+      "source_sha256": "f92ca7f67b6f1a972fc5b95581772b1df8482608fbbb40e1d0cbe6e616ee1dc3"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/sfdpgen/Makefile.am",
+          "sha256": "2a18db4d93d85d81d92f9d84240ade6aefed1be877f599984949d679e6229b5d"
+        },
+        {
+          "linked_source_library": "lib/sfdpgen/libsfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "sfdpinit.o",
+      "source_path": "lib/sfdpgen/sfdpinit.c",
+      "source_sha256": "4aeb672f22302ebf36abbd0c9766449947c1a01b62195d0a7c094df42071a305"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "sgd.o",
+      "source_path": "lib/neatogen/sgd.c",
+      "source_sha256": "eb67944ff00e76173c008ba5d9ca89b7883a61b4ea2f543ec0046199459a8b1d"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "site.o",
+      "source_path": "lib/neatogen/site.c",
+      "source_sha256": "8c07f4c6abe8ca749f2872db503dc8cfb0f83a729fea6a0e90596ef1d00a3723"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "smart_ini_x.o",
+      "source_path": "lib/neatogen/smart_ini_x.c",
+      "source_sha256": "cb79cc594cdd1ef95eb76ec78726fee937fe5f23371d9b4f85532cd83606c437"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "solve.o",
+      "source_path": "lib/neatogen/solve.c",
+      "source_sha256": "ee203b6e35571333671931e9b1a1cba5413cf5a51a7397116deec21558deb6ec"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/vpsc/Makefile.am",
+          "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        }
+      ],
+      "member": "solve_VPSC.o",
+      "source_path": "lib/vpsc/solve_VPSC.cpp",
+      "source_sha256": "3e18402748e6ebda548dbba7295d62aef68ceffadfce802fefaea956258c012c"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/sfdpgen/Makefile.am",
+          "sha256": "2a18db4d93d85d81d92f9d84240ade6aefed1be877f599984949d679e6229b5d"
+        },
+        {
+          "linked_source_library": "lib/sfdpgen/libsfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "sparse_solve.o",
+      "source_path": "lib/sfdpgen/sparse_solve.c",
+      "source_sha256": "d6e6be0998450ed84c909ec97fc20f0d2a99526c01628cf33903ea9588b948ac"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/sfdpgen/Makefile.am",
+          "sha256": "2a18db4d93d85d81d92f9d84240ade6aefed1be877f599984949d679e6229b5d"
+        },
+        {
+          "linked_source_library": "lib/sfdpgen/libsfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "spring_electrical.o",
+      "source_path": "lib/sfdpgen/spring_electrical.c",
+      "source_sha256": "061fde29ae73321d5fb350ffe0fb229974234a8be0ca653237c8f124e2839a73"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "stress.o",
+      "source_path": "lib/neatogen/stress.c",
+      "source_sha256": "e20675831216fe2158f548af2f14530286e32da6a4f78f5afe97a52d70f30a70"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "stuff.o",
+      "source_path": "lib/neatogen/stuff.c",
+      "source_sha256": "e3ccc855cea09d2733962f92dec653e578795b6695599824c4f7d53f3ac7bc05"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/fdpgen/Makefile.am",
+          "sha256": "762ec0ed58179186b0fdbad5e3f66bed5def3e6c69290342a3df8ee26a81a1f1"
+        },
+        {
+          "linked_source_library": "lib/fdpgen/libfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "tlayout.o",
+      "source_path": "lib/fdpgen/tlayout.c",
+      "source_sha256": "5a84278593ec10c04d8473f539d559ddf53f955575b4b7d61eb36a10d8d739b2"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/patchwork/Makefile.am",
+          "sha256": "3cac4a52d3a5e67587f4bdd437046d7eb26f467e739f8830f644506ff07398b5"
+        },
+        {
+          "linked_source_library": "lib/patchwork/libpatchwork_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "tree_map.o",
+      "source_path": "lib/patchwork/tree_map.c",
+      "source_sha256": "89d94e438a76955816b28327565a86fad6d576b747670ba7538f383d3a21ec4e"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/twopigen/Makefile.am",
+          "sha256": "04423cb8a9aebe92750c8b05bd2c02b9523457ee5139466d742dc4f9ba131bd3"
+        },
+        {
+          "linked_source_library": "lib/twopigen/libtwopigen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "twopiinit.o",
+      "source_path": "lib/twopigen/twopiinit.c",
+      "source_sha256": "8807f5cbd458ca5f0be8253d8a21209d0fd26bf688957c66eeb7277b92057cc0"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/vpsc/Makefile.am",
+          "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        }
+      ],
+      "member": "variable.o",
+      "source_path": "lib/vpsc/variable.cpp",
+      "source_sha256": "b12f11c61088bc2af00f4f80201139e805a462a8400451433b7987c75c06458f"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/neatogen/Makefile.am",
+          "sha256": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6"
+        },
+        {
+          "linked_source_library": "lib/neatogen/libneatogen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "voronoi.o",
+      "source_path": "lib/neatogen/voronoi.c",
+      "source_sha256": "f46e2865216cd13ac4b9dbc0967a7a09d495ae7d605150ad02380ac91a570e70"
+    },
+    {
+      "archive": "libgvplugin_neato_layout.a",
+      "build_rules": [
+        {
+          "path": "lib/fdpgen/Makefile.am",
+          "sha256": "762ec0ed58179186b0fdbad5e3f66bed5def3e6c69290342a3df8ee26a81a1f1"
+        },
+        {
+          "linked_source_library": "lib/fdpgen/libfdpgen_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        }
+      ],
+      "member": "xlayout.o",
+      "source_path": "lib/fdpgen/xlayout.c",
+      "source_sha256": "1e47e0e229cd97662be99aeb6d27c87e7e00febde69953fcaac171665a5aac73"
+    },
+    {
+      "archive": "libnoexit.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "atexit_dummy.o",
+      "rule": "libnoexit: pinned source rule",
+      "source_path": "system/lib/libc/atexit_dummy.c",
+      "source_sha256": "7d085afbb2951dad60c4567319ae5299b669dc261767ea11f8760981c3324fb9"
+    },
+    {
+      "archive": "libpathplan.a",
+      "build_rules": [
+        {
+          "path": "lib/pathplan/Makefile.am",
+          "sha256": "74052e246b65f7b9a37cffa48c1301ccb1b61ca960171e3e7f400e9eeb7e21c2"
+        }
+      ],
+      "member": "cvt.o",
+      "source_path": "lib/pathplan/cvt.c",
+      "source_sha256": "f2b2e918bfe5a018e4da786293513f0ab742b0abaf2fd16291995cb5180b9496"
+    },
+    {
+      "archive": "libpathplan.a",
+      "build_rules": [
+        {
+          "path": "lib/pathplan/Makefile.am",
+          "sha256": "74052e246b65f7b9a37cffa48c1301ccb1b61ca960171e3e7f400e9eeb7e21c2"
+        }
+      ],
+      "member": "inpoly.o",
+      "source_path": "lib/pathplan/inpoly.c",
+      "source_sha256": "e468710a4de288a4f956306bb02a83aaa61b748ba5ecb66b5dd3b059f6b6a28c"
+    },
+    {
+      "archive": "libpathplan.a",
+      "build_rules": [
+        {
+          "path": "lib/pathplan/Makefile.am",
+          "sha256": "74052e246b65f7b9a37cffa48c1301ccb1b61ca960171e3e7f400e9eeb7e21c2"
+        }
+      ],
+      "member": "route.o",
+      "source_path": "lib/pathplan/route.c",
+      "source_sha256": "6db8082cf21d3403e4c4c5959c355b708c7912156c532fe3f99137b6dbf93eb4"
+    },
+    {
+      "archive": "libpathplan.a",
+      "build_rules": [
+        {
+          "path": "lib/pathplan/Makefile.am",
+          "sha256": "74052e246b65f7b9a37cffa48c1301ccb1b61ca960171e3e7f400e9eeb7e21c2"
+        }
+      ],
+      "member": "shortest.o",
+      "source_path": "lib/pathplan/shortest.c",
+      "source_sha256": "6b8dd871fc98e2f49f5be5fadcae03ec60fc95357ef1047f06d0f32adcade9e3"
+    },
+    {
+      "archive": "libpathplan.a",
+      "build_rules": [
+        {
+          "path": "lib/pathplan/Makefile.am",
+          "sha256": "74052e246b65f7b9a37cffa48c1301ccb1b61ca960171e3e7f400e9eeb7e21c2"
+        }
+      ],
+      "member": "shortestpth.o",
+      "source_path": "lib/pathplan/shortestpth.c",
+      "source_sha256": "c2ed1cbd899c0c13b12715138d705a685c1d0d2fb88ff236cb256bc16aa4bc77"
+    },
+    {
+      "archive": "libpathplan.a",
+      "build_rules": [
+        {
+          "path": "lib/pathplan/Makefile.am",
+          "sha256": "74052e246b65f7b9a37cffa48c1301ccb1b61ca960171e3e7f400e9eeb7e21c2"
+        }
+      ],
+      "member": "solvers.o",
+      "source_path": "lib/pathplan/solvers.c",
+      "source_sha256": "36615996f6e36e64f2a34981f64b9a858a4bfc7b9f88773fc2fe918e70c37006"
+    },
+    {
+      "archive": "libpathplan.a",
+      "build_rules": [
+        {
+          "path": "lib/pathplan/Makefile.am",
+          "sha256": "74052e246b65f7b9a37cffa48c1301ccb1b61ca960171e3e7f400e9eeb7e21c2"
+        }
+      ],
+      "member": "triang.o",
+      "source_path": "lib/pathplan/triang.c",
+      "source_sha256": "ddf0edd52d5c467c1baa6194c94915be967ac948d638535e246239a3109db31e"
+    },
+    {
+      "archive": "libpathplan.a",
+      "build_rules": [
+        {
+          "path": "lib/pathplan/Makefile.am",
+          "sha256": "74052e246b65f7b9a37cffa48c1301ccb1b61ca960171e3e7f400e9eeb7e21c2"
+        }
+      ],
+      "member": "util.o",
+      "source_path": "lib/pathplan/util.c",
+      "source_sha256": "3cd1bd427584b00366e8d7a8398a4ab312e4b2a6f1a7321153d8f014b8eb1097"
+    },
+    {
+      "archive": "libpathplan.a",
+      "build_rules": [
+        {
+          "path": "lib/pathplan/Makefile.am",
+          "sha256": "74052e246b65f7b9a37cffa48c1301ccb1b61ca960171e3e7f400e9eeb7e21c2"
+        }
+      ],
+      "member": "visibility.o",
+      "source_path": "lib/pathplan/visibility.c",
+      "source_sha256": "ea9da954eae3cb986b23e0a223f463af1821d718573540ae4815f7cd9ab79ff3"
+    },
+    {
+      "archive": "libstubs.a",
+      "image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "member": "emscripten_syscall_stubs.o",
+      "rule": "libstubs: pinned source rule",
+      "source_path": "system/lib/libc/emscripten_syscall_stubs.c",
+      "source_sha256": "e384249ca724df634c72371a7a53229a109a625b36382d6a41f3cc4f7351a910"
+    },
+    {
+      "archive": "libxdot.a",
+      "build_rules": [
+        {
+          "path": "lib/xdot/Makefile.am",
+          "sha256": "83cb31ce8f8b29d619b0d5c80cf6f08baa30eb6fb6dab0cb52ad2b973ca8934a"
+        }
+      ],
+      "member": "xdot.o",
+      "source_path": "lib/xdot/xdot.c",
+      "source_sha256": "44cdd2b900f5f285c7bc1e185ec4fb2db16d58bcb902722c681fb989d036f537"
+    }
+  ],
+  "schema": 1,
+  "scope": "Pinned build-rule corroboration for 382 single-basename linker leads; no object-byte or legal conclusion",
+  "source_archives": {
+    "emscripten": {
+      "name": "emscripten-263db4cf.tar.gz",
+      "sha256": "d34ff1cb0ab99f74c0aefd4641f7a514754f2f6218d540d135ef1cf8467b08ba"
+    },
+    "expat": {
+      "name": "expat-2.8.4.tar.gz",
+      "sha256": "b8ece2437692dad44d851c4532723390a5a330990007706be9c8d2b90d294f36"
+    },
+    "graphviz": {
+      "name": "graphviz-16.0.0.tar.gz",
+      "sha256": "36a1de1aaf5a2023b14f95170a5f8f0b12522d1c305b517fc261966597050749"
+    }
+  }
+}
