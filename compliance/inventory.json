@@ -149,7 +149,7 @@
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, ELK Java/GWT preferred source and modifications, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, ELK Java/GWT preferred source and modifications, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. Five Adobe Source faces differ from the selected publisher files and retain the Reserved Font Name; complete those origin/name checks or replace the faces, with a separate disposition for exported per-document font subsets."
       ],
       "runtime_resources": [
         {
@@ -193,6 +193,139 @@
         "LC-07"
       ],
       "notes": "The embedded WOFF preserves all 18 original sfnt tables with no WOFF-specific metadata or private data. It matches the SIL OFL FAQ 2.2.1 conditions for retaining the reserved name in this conversion. The official 2.00.5 release licence accompanies the font. The earlier Chroma text and 15/18 table comparison remain historical evidence. Verify final signed-app font and render behavior separately."
+    },
+    {
+      "id": "d2-font-fuzzy-bubbles",
+      "name": "Fuzzy Bubbles (D2 diagram renderer)",
+      "kind": "font",
+      "version": "1.010, ttfautohint v1.8.3",
+      "upstream": "https://github.com/google/fonts",
+      "licence": "OFL-1.1",
+      "copyright": [
+        "Copyright 2005 The Fuzzy Bubbles Project Authors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-font--fuzzy-bubbles-OFL.txt",
+          "sha256": "373164fa83991434f3fcfb9ef3cd0d8d4ffc44407841c08d9d6a43c07ffab978",
+          "upstream": "https://github.com/google/fonts",
+          "upstream_revision": "19311a025d3069c8882a130bce378178e45dac9f",
+          "upstream_path": "ofl/fuzzybubbles/OFL.txt"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "d2",
+      "fonts": [
+        {
+          "name": "FuzzyBubbles-Bold.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "FuzzyBubbles-Regular.ttf",
+          "licence": "OFL-1.1"
+        }
+      ],
+      "evidence": "compliance/evidence/d2-default-fonts/fonts.json",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The two exact shipped faces have OFL metadata and differ from the original Google Fonts references; the published family licence declares no Reserved Font Name."
+    },
+    {
+      "id": "d2-font-source-code",
+      "name": "Source Code Pro (D2 diagram renderer)",
+      "kind": "font",
+      "version": "Adobe 2.038R / 1.058R / 1.018R reference",
+      "upstream": "https://github.com/adobe-fonts/source-code-pro",
+      "licence": "OFL-1.1",
+      "copyright": [
+        "© 2010–2020 Adobe Systems Incorporated, Reserved Font Name Source (bundled font metadata)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-font--source-code-OFL.txt",
+          "sha256": "1036668c56392d012c81aa1c84cd8aacea3e767c52190f789d14857b3d0a5765",
+          "upstream": "https://github.com/adobe-fonts/source-code-pro",
+          "upstream_revision": "678cc31cf24d2f8fa431e3a8473783c763058031",
+          "upstream_path": "LICENSE.md"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "d2",
+      "fonts": [
+        {
+          "name": "SourceCodePro-Bold.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceCodePro-Italic.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceCodePro-Regular.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceCodePro-Semibold.ttf",
+          "licence": "OFL-1.1"
+        }
+      ],
+      "evidence": "compliance/evidence/d2-default-fonts/fonts.json",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Source font metadata and runtime inclusion are verified. The published reference and installed face identities are recorded independently. Adobe Reserved Font Name treatment and preferred-source scope are tracked in the D2 aggregate entry."
+    },
+    {
+      "id": "d2-font-source-sans",
+      "name": "Source Sans Pro (D2 diagram renderer)",
+      "kind": "font",
+      "version": "Adobe font reference 2.045R / 1.095R",
+      "upstream": "https://github.com/adobe-fonts/source-sans",
+      "licence": "OFL-1.1",
+      "copyright": [
+        "© 2010–2018 Adobe Systems Incorporated, Reserved Font Name Source"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-font--source-sans-OFL.txt",
+          "sha256": "e1d1fdcefb57985226c06fa9500d29caacfa2b1f8b8c74db911f13c6cad186a1",
+          "upstream": "https://github.com/adobe-fonts/source-sans",
+          "upstream_revision": "ce77773581f4d454f0fa985c073bb25c721bfcf5",
+          "upstream_path": "LICENSE.txt"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "d2",
+      "fonts": [
+        {
+          "name": "SourceSansPro-Bold.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceSansPro-Italic.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceSansPro-Regular.ttf",
+          "licence": "OFL-1.1"
+        },
+        {
+          "name": "SourceSansPro-Semibold.ttf",
+          "licence": "OFL-1.1"
+        }
+      ],
+      "evidence": "compliance/evidence/d2-default-fonts/fonts.json",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Source font metadata and runtime inclusion are verified. The published reference and installed face identities are recorded independently. Adobe Reserved Font Name treatment and preferred-source scope are tracked in the D2 aggregate entry."
     },
     {
       "id": "d2-elkjs",

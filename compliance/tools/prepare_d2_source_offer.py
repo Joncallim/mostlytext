@@ -56,6 +56,12 @@ EXTRA_INPUTS = {
     'LiberationMono-Regular-2.00.5.ttf': ('source/LiberationMono-Regular-2.00.5.ttf', '816a2a46416a2d3550b401ff8d0c084ba7e8138782f7057b1e537446012f769a'),
 }
 REPO_FILES = {
+    'compliance/evidence/d2-default-fonts/README.md': 'evidence/d2-default-fonts/README.md',
+    'compliance/evidence/d2-default-fonts/fonts.json': 'evidence/d2-default-fonts/fonts.json',
+    'compliance/evidence/d2-default-fonts/verify_fonts.py': 'evidence/d2-default-fonts/verify_fonts.py',
+    'compliance/licenses/d2-font--source-sans-OFL.txt': 'licences/d2-font--source-sans-OFL.txt',
+    'compliance/licenses/d2-font--source-code-OFL.txt': 'licences/d2-font--source-code-OFL.txt',
+    'compliance/licenses/d2-font--fuzzy-bubbles-OFL.txt': 'licences/d2-font--fuzzy-bubbles-OFL.txt',
     'compliance/evidence/d2-font-replacement/README.md': 'evidence/d2-font-replacement.txt',
     'compliance/evidence/d2-font-replacement/chroma-liberation-mono.patch': 'patches/chroma-liberation-mono.patch',
     'compliance/evidence/d2-font-replacement/font-conversion.json': 'evidence/font-conversion.json',

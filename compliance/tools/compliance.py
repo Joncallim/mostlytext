@@ -856,7 +856,7 @@ def render_notices(root: Path, inventory: dict) -> str:
         lines.append("")
         for text in component["licence_texts"]:
             body = (root / text["path"]).read_text(encoding="utf-8", errors="replace").rstrip()
-            body = re.sub(r"(?m)^[ \t]+$", "", body)
+            body = re.sub(r"(?m)[ \t]+$", "", body)
             lines += [f"### {Path(text['path']).name}", "", "```text", body.replace("```", "``​`"), "```", ""]
     return "\n".join(lines).rstrip() + "\n"
 

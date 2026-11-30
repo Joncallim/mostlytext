@@ -826,6 +826,99 @@
       "version": "D2 identifies elkjs 0.8.2; exact transformed source unresolved"
     },
     {
+      "bom-ref": "d2-font-fuzzy-bubbles",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/google/fonts"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "name": "Fuzzy Bubbles (D2 diagram renderer)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "font"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "1.010, ttfautohint v1.8.3"
+    },
+    {
+      "bom-ref": "d2-font-source-code",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/adobe-fonts/source-code-pro"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "name": "Source Code Pro (D2 diagram renderer)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "font"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Adobe 2.038R / 1.058R / 1.018R reference"
+    },
+    {
+      "bom-ref": "d2-font-source-sans",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/adobe-fonts/source-sans"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "name": "Source Sans Pro (D2 diagram renderer)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "font"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Adobe font reference 2.045R / 1.095R"
+    },
+    {
       "bom-ref": "d2-go-js-runtime",
       "externalReferences": [
         {
@@ -5699,6 +5792,9 @@
         "d2-build-oss.terrastruct.com-util-go",
         "d2-elk-gwt-stacktrace",
         "d2-elkjs",
+        "d2-font-fuzzy-bubbles",
+        "d2-font-source-code",
+        "d2-font-source-sans",
         "d2-go-js-runtime",
         "d2-go-runtime",
         "d2-go-stdlib-source-notices",
@@ -5866,7 +5962,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:8cd7f057-7ef8-53d7-a7f4-8a571ce9028c",
+  "serialNumber": "urn:uuid:62d2f84d-55d0-5e4f-b3d3-a486107a66aa",
   "specVersion": "1.5",
   "version": 1
 }
