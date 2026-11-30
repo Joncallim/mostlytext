@@ -1,0 +1,56 @@
+{
+  "DataValue": {
+    "jar": "emf-ecore-2.12.4-sources.jar",
+    "jar_sha256": "dd3b8c1c3bd0a27c1fbba908bcf0ff21a999148da4e68b3546bcde1dbce7b13a",
+    "source_member": "org/eclipse/emf/ecore/xml/type/internal/DataValue.java",
+    "source_sha256": "4d8d7149c657d604405d847428c1b5d695e080c0e897c853afc9c28fb3050f2a",
+    "notice": "emf-ecore-2.12.4--DataValue-HEADER.txt",
+    "notice_sha256": "8b480b03dfa0b9067fa79a85818b97ccb5e5fed5d7497b8ffd24709d2b695539"
+  },
+  "RegEx": {
+    "jar": "emf-ecore-2.12.4-sources.jar",
+    "jar_sha256": "dd3b8c1c3bd0a27c1fbba908bcf0ff21a999148da4e68b3546bcde1dbce7b13a",
+    "source_member": "org/eclipse/emf/ecore/xml/type/internal/RegEx.java",
+    "source_sha256": "404c12b2ca4b2c2962252597653d0ca76a249df2d1736888efa3e68e277b1d2b",
+    "notice": "emf-ecore-2.12.4--RegEx-HEADER.txt",
+    "notice_sha256": "f988775ff9a39c8db97c1c1be51982b15ebd412084393552fc807cb956fe631c"
+  },
+  "gwt_copying": {
+    "jar": "gwt-user-2.9.0.jar",
+    "jar_sha256": "80420ddfb3b7e2aedc29222328d34a8ebd9f8abab63a82ddf9d837d06a68f7fe",
+    "copying_paths": [
+      "com/google/gwt/core/COPYING",
+      "com/google/gwt/emul/COPYING",
+      "com/google/gwt/i18n/COPYING",
+      "com/google/gwt/json/COPYING",
+      "com/google/gwt/user/COPYING",
+      "com/google/gwt/xml/COPYING"
+    ],
+    "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+  },
+  "declared_class_identities": {
+    "stock_and_controlled_pretty_exact_set": 1908,
+    "all_name_list_sha256": "f25dc54890ba97be44060cac751be460efd350d055cce0065809a2fbe59e260d",
+    "counts_by_prefix": {
+      "org.eclipse.elk.": 1050,
+      "org.eclipse.emf.": 395,
+      "com.google.common.": 206,
+      "org.eclipse.xtext.": 3,
+      "com.google.gwt.": 27,
+      "java.": 226,
+      "javaemul.": 1
+    },
+    "controlled_class_owners_also_present_as_stock_pretty_class_literals": {
+      "emf": 86,
+      "gwt": 126,
+      "guava": 70,
+      "xbase": 1
+    }
+  },
+  "notices": {
+    "eclipse-public-1.0.txt": "f3d8dc494be2e7ea9cd31ac2fb902e35dce7ff8181b9b30d05861b47c339cb25",
+    "emf-ecore-2.12.4--DataValue-HEADER.txt": "8b480b03dfa0b9067fa79a85818b97ccb5e5fed5d7497b8ffd24709d2b695539",
+    "emf-ecore-2.12.4--RegEx-HEADER.txt": "f988775ff9a39c8db97c1c1be51982b15ebd412084393552fc807cb956fe631c",
+    "guava-27.1--APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  }
+}

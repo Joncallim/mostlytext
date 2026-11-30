@@ -1,0 +1,23 @@
+{
+  "browser_sha256": "10d9bd5f664ee131783df6c39fc864452758ba8b7e39e05998fec81658426a1c",
+  "brotli_payload_sha256": "0a6bbabd368f4dd84630363a8e8b292744d38f35357aa64f108a964e2f435b5d",
+  "pinned_elk_size": 3677009,
+  "pinned_elk_sha256": "a297b92da4a257b95c129cc1d8cfb379e2c89bcd4442af90ac06fdd2b1e220b4",
+  "universal_archive_sha256": "d5c5a2f2c92bcad3aeab8f81fb054001608475302dfb7a6b373b278c268c31fe",
+  "native_slices": [
+    {
+      "architecture": "x86_64",
+      "slice_sha256": "d155cf7a00fb261a07d09e1c28b50e223070f204f5f103f0ee3a5d05e6d33922",
+      "offset": 48,
+      "bytes": 32388336,
+      "elk_offset": 16377144
+    },
+    {
+      "architecture": "arm64",
+      "slice_sha256": "bdb4f6fa07f2c9e5703d9883382a7e538eb091c08be4be6f14f4ee95b4ee572d",
+      "offset": 32388384,
+      "bytes": 34414936,
+      "elk_offset": 15622248
+    }
+  ]
+}

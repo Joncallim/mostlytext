@@ -51,3 +51,16 @@ the same. Layout positions or hand-drawn paths can vary within the existing
 diagram contract. The compliance check now enforces the exact replacements and
 their presence in the artifact contract. All existing release and source-offer
 predicates still apply.
+
+
+## D2 default font name amendment
+
+The licence review found five bundled Adobe-derived TrueType faces that retain
+a Reserved Font Name and differ from the publisher reference. The D2 source
+patch changes those names while preserving glyphs, metric tables, copyright
+and licence metadata. Three corresponding fallback encodings change. The
+publisher WOFF fallbacks and other faces are preserved. Both renderers use the
+same patched source. The existing browser JavaScript, renderer interfaces and
+offline operation stay intact. Bind the historical input, new builds and local
+source archives separately. Installed WebKit, Quick Look and exact signed
+app verification remain separate acceptance steps.

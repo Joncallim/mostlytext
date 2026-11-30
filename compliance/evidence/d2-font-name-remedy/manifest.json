@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "d2_revision": "581c91096b62d644fb5168313142c836b7e68e74",
+  "patch_sha256": "5fe611e66dbe1181d8568333500414841879b7ebbd2d697ee4cd04fa518463da",
+  "previous_wasm_sha256": "175e672a9a6c939a65363c50e4092c7c217add5f9a0fb91364e906a9b137586e",
+  "wasm_sha256": "5a58ad1922984f77494ce4c746afe15c0db97ec2f236da1e290e173226d8436c",
+  "previous_native_sha256": "98300dac2cad67f107e871eef4836a7e7ceeff2c40aa57661afe53707e97b35c",
+  "native_sha256": "d5c5a2f2c92bcad3aeab8f81fb054001608475302dfb7a6b373b278c268c31fe",
+  "fonttools_wheel_sha256": "17d2bf5d541add43822bcf0c43d7d847b160c9bb01d15d5007d84e2217aaa371",
+  "files": [
+    {
+      "path": "d2renderers/d2fonts/encoded/SourceSansPro-Bold.txt",
+      "before_sha256": "d8a29ef00e0aa796e59101da7bfc275f85d04288638c823d1eb91247f9370839",
+      "after_sha256": "c30e9ac20e3dc5e20b9b59b458ea28cae6f99ca44405969ca3941c55453f36fb"
+    },
+    {
+      "path": "d2renderers/d2fonts/encoded/SourceSansPro-Bold.txt.br",
+      "before_sha256": "87fa85edcca6ff989ac99d20bcbccda812507120068f54ac509110e391f404fb",
+      "after_sha256": "e5c32b21fab5e1c0cf987ae9965b181a9a1dc7daf0c2bd9ae89398bcbeb1e4b5"
+    },
+    {
+      "path": "d2renderers/d2fonts/encoded/SourceSansPro-Italic.txt",
+      "before_sha256": "ba0115a58768f360687e30ce9e28d0911e23c18651784bf1a2ca4a1a59aef052",
+      "after_sha256": "07369edae68a5889461e47767bd2920151c92909655a219215ba4010c2db5f0c"
+    },
+    {
+      "path": "d2renderers/d2fonts/encoded/SourceSansPro-Italic.txt.br",
+      "before_sha256": "40e1986f4c211d0390e1a248fccac07c091053fe85f570130339e888c977c1a5",
+      "after_sha256": "8d3d0357a41bb0c892808f1446025f355f93d652ce8d718fed2212055e60ec43"
+    },
+    {
+      "path": "d2renderers/d2fonts/encoded/SourceSansPro-Regular.txt",
+      "before_sha256": "fbe6fcb14f5ecfb3a5f132a322eabe2f415a59c58f5d22b621301bc958632fc1",
+      "after_sha256": "d7c9555eaed70fb6dce29c31bb78c7b400c8c0f4a937397c1fc544c159417d67"
+    },
+    {
+      "path": "d2renderers/d2fonts/encoded/SourceSansPro-Regular.txt.br",
+      "before_sha256": "c99dc9f340e913948b5ca25ba1d107375765470f4b2f69beed4a9f61d5583e0e",
+      "after_sha256": "ac642f32a3998fb7b6d67ea20336be9ae31a9e162ef1fdded58e1cf6a6fb7cff"
+    },
+    {
+      "path": "d2renderers/d2fonts/ttf/SourceCodePro-Bold.ttf",
+      "before_sha256": "c2aabd3830bd19420670a395c4df30596e950c53f4616445107a114046b9e618",
+      "after_sha256": "4fa95355cb2fcb8312f90a06cb2b196103ba61dc81d773e52b48a8710f3a70af"
+    },
+    {
+      "path": "d2renderers/d2fonts/ttf/SourceCodePro-Italic.ttf",
+      "before_sha256": "c33aca4e40836061acb34f47653db900f1030c82310a2ed08a6dcbf3cec33705",
+      "after_sha256": "d1a241535cfa333066596a0d8aab3de2a19f31fb2857f7ecb56c0a35563bf8cb"
+    },
+    {
+      "path": "d2renderers/d2fonts/ttf/SourceSansPro-Bold.ttf",
+      "before_sha256": "f205fb64af917c37b60b64a95e0eac3a9e5bb9849fa07c2f2c2a0463d55589e8",
+      "after_sha256": "836f7d72f52986ccd4acb26a5a14517c86be34c6b0f9165f9bda8b3ec3c53ed0"
+    },
+    {
+      "path": "d2renderers/d2fonts/ttf/SourceSansPro-Italic.ttf",
+      "before_sha256": "bd77181e59a8f0f3ea2bae01ba13102e4cd8f3b4ce3a7fa29be4bda9b3c9fa9c",
+      "after_sha256": "0306500e5935eb55b60eb1b61e58834d41a2c916d578024dac1db51256c12e46"
+    },
+    {
+      "path": "d2renderers/d2fonts/ttf/SourceSansPro-Regular.ttf",
+      "before_sha256": "a4c07a3a09edc71a053d3ed78d69ff1ad42f2f1f6b9f11090bde7cf618355c78",
+      "after_sha256": "96ff10c590444dbe76f393849f773d99598f597495545fa86b5bd7f35cb48e8d"
+    }
+  ]
+}

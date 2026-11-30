@@ -26,7 +26,9 @@ class D2NativeClosureTests(unittest.TestCase):
         self.assertEqual({path: row["version"] for path, row in rows.items()}, declared)
         self.assertEqual(manifest["bridge_go_mod_sha256"],
                          hashlib.sha256((EVIDENCE / "bridge/go.mod").read_bytes()).hexdigest())
-        self.assertEqual(manifest["archive_sha256"], hashlib.sha256(
+        remedy = json.loads((EVIDENCE.parent / "d2-font-name-remedy/manifest.json").read_text())
+        self.assertEqual(manifest["archive_sha256"], remedy["previous_native_sha256"])
+        self.assertEqual(remedy["native_sha256"], hashlib.sha256(
             (ROOT / "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework"
                     "/macos-arm64_x86_64/libd2.a").read_bytes()).hexdigest())
 

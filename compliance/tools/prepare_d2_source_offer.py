@@ -14,12 +14,14 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
+import apply_d2_font_remedy as font_remedy
 from convert_lossless_woff import convert
 
 PINNED_BASE_SHA = '07de46d856b3e7bbc1d455651fe7045be73083e1d072530e8a1cca99a7b65c02'
 PRE_SPLIT_BROWSER_REVISION = '2f349bd6e28dd50b6921cadd41945912d6466768'
 RESOURCE_PATH = 'MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/'
-NATIVE_HISTORICAL_NOTICES = {'notices/THIRD_PARTY_NOTICES.md', 'notices/sbom.cdx.json'}
+NATIVE_HISTORICAL_FILES = {'notices/THIRD_PARTY_NOTICES.md', 'notices/sbom.cdx.json',
+                           'build/build-d2-native-quicklook.sh', 'notices/D2-NOTICE.txt'}
 NATIVE_SUPPLEMENT_SHA = '964f19394e03ee66eaa5e6199728e516dca2ad558410897b1441c178081fe855'
 NATIVE_SOURCE_HEAD = 'bac81072439915ea1889b710c4ecb39486467d59'
 NATIVE_ARCHIVE_PATH = 'MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a'
@@ -56,6 +58,14 @@ EXTRA_INPUTS = {
     'LiberationMono-Regular-2.00.5.ttf': ('source/LiberationMono-Regular-2.00.5.ttf', '816a2a46416a2d3550b401ff8d0c084ba7e8138782f7057b1e537446012f769a'),
 }
 REPO_FILES = {
+    'compliance/evidence/d2-font-name-remedy/README.md': 'evidence/d2-font-name-remedy/README.md',
+    'compliance/evidence/d2-font-name-remedy/manifest.json': 'evidence/d2-font-name-remedy/manifest.json',
+    'compliance/evidence/d2-font-name-remedy/font-files.zip': 'evidence/d2-font-name-remedy/font-files.zip',
+    'compliance/evidence/d2-font-name-remedy/rename.py': 'evidence/d2-font-name-remedy/rename.py',
+    'compliance/tools/apply_d2_font_remedy.py': 'build/apply_d2_font_remedy.py',
+    'compliance/tools/audit_d2_go_runtime.py': 'build/audit_d2_go_runtime.py',
+    'MacDown2/scripts/build-d2-native-quicklook.sh': 'build/build-d2-native-quicklook.sh',
+    RESOURCE_PATH + 'NOTICE.txt': 'distribution-snapshot/D2-NOTICE.txt',
     'compliance/evidence/d2-default-fonts/README.md': 'evidence/d2-default-fonts/README.md',
     'compliance/evidence/d2-default-fonts/fonts.json': 'evidence/d2-default-fonts/fonts.json',
     'compliance/evidence/d2-default-fonts/verify_fonts.py': 'evidence/d2-default-fonts/verify_fonts.py',
@@ -84,6 +94,33 @@ REPO_FILES = {
     'compliance/evidence/d2-js-brotli-source/verify-emitted-decoder.cjs': 'evidence/d2-js-brotli-source/verify-emitted-decoder.cjs',
     'compliance/evidence/d2-js-brotli-source/emitted-decoder.json': 'evidence/d2-js-brotli-source/emitted-decoder.json',
     'compliance/evidence/d2-elk-history/README.md': 'evidence/d2-elk-history/README.md',
+    'compliance/evidence/d2-elk-compiler/test-worker-layouts.cjs': 'evidence/d2-elk-compiler/test-worker-layouts.cjs',
+    'compliance/evidence/d2-elk-compiler/README.md': 'evidence/d2-elk-compiler/README.md',
+    'compliance/evidence/d2-elk-compiler/build-gwt-sourcepath.sh': 'evidence/d2-elk-compiler/build-gwt-sourcepath.sh',
+    'compliance/evidence/d2-elk-compiler/class-source-links.json': 'evidence/d2-elk-compiler/class-source-links.json',
+    'compliance/evidence/d2-elk-compiler/compile-classpath.txt': 'evidence/d2-elk-compiler/compile-classpath.txt',
+    'compliance/evidence/d2-elk-compiler/compile-report-stories.xml.gz': 'evidence/d2-elk-compiler/compile-report-stories.xml.gz',
+    'compliance/evidence/d2-elk-compiler/emitted-notice-evidence.json': 'evidence/d2-elk-compiler/emitted-notice-evidence.json',
+    'compliance/evidence/d2-elk-compiler/jdk.expected': 'evidence/d2-elk-compiler/jdk.expected',
+    'compliance/evidence/d2-elk-compiler/jdk.url': 'evidence/d2-elk-compiler/jdk.url',
+    'compliance/evidence/d2-elk-compiler/maven-cache-manifest.json': 'evidence/d2-elk-compiler/maven-cache-manifest.json',
+    'compliance/evidence/d2-elk-compiler/maven.expected': 'evidence/d2-elk-compiler/maven.expected',
+    'compliance/evidence/d2-elk-compiler/prepare.py': 'evidence/d2-elk-compiler/prepare.py',
+    'compliance/evidence/d2-elk-compiler/receipt.json': 'evidence/d2-elk-compiler/receipt.json',
+    'compliance/evidence/d2-elk-compiler/minified-class-identities.json': 'evidence/d2-elk-compiler/minified-class-identities.json',
+    'compliance/evidence/d2-elk-compiler/minified-class-identities.cjs': 'evidence/d2-elk-compiler/minified-class-identities.cjs',
+    'compliance/evidence/d2-elk-compiler/verify-embedded-elk.cjs': 'evidence/d2-elk-compiler/verify-embedded-elk.cjs',
+    'compliance/evidence/d2-elk-compiler/current-embedded-elk.json': 'evidence/d2-elk-compiler/current-embedded-elk.json',
+    'compliance/evidence/d2-elk-compiler/stage-melk-output.py': 'evidence/d2-elk-compiler/stage-melk-output.py',
+    'compliance/evidence/d2-elk-compiler/run-maven.sh': 'evidence/d2-elk-compiler/run-maven.sh',
+    'compliance/evidence/d2-elk-compiler/runtime-classpath.txt': 'evidence/d2-elk-compiler/runtime-classpath.txt',
+    'compliance/evidence/d2-elk-compiler/setup-pom.py': 'evidence/d2-elk-compiler/setup-pom.py',
+    'compliance/evidence/d2-elk-compiler/strict-settings.xml': 'evidence/d2-elk-compiler/strict-settings.xml',
+    'compliance/evidence/d2-elk-compiler/zulu-meta-detail.json': 'evidence/d2-elk-compiler/zulu-meta-detail.json',
+    'compliance/licenses/d2-elk-guava--APACHE-2.0.txt': 'licences/d2-elk-guava--APACHE-2.0.txt',
+    'compliance/licenses/d2-elk-emf-xbase--EPL-1.0.txt': 'licences/d2-elk-emf-xbase--EPL-1.0.txt',
+    'compliance/licenses/d2-elk-emf--DataValue-HEADER.txt': 'licences/d2-elk-emf--DataValue-HEADER.txt',
+    'compliance/licenses/d2-elk-emf--RegEx-HEADER.txt': 'licences/d2-elk-emf--RegEx-HEADER.txt',
     'compliance/evidence/d2-elk-history/compare-declarations.cjs': 'evidence/d2-elk-history/compare-declarations.cjs',
     'compliance/evidence/d2-elk-history/declaration-comparison.json': 'evidence/d2-elk-history/declaration-comparison.json',
     'compliance/licenses/d2-elk-gwt-stacktrace--APACHE-2.0.txt': 'licences/gwt-core-COPYING.txt',
@@ -152,15 +189,14 @@ def read_manifested_supplement(path, expected_sha):
     return members
 
 
-def add_native_source(root, supplement, result):
+def add_native_source(root, supplement, result, predecessor_sha):
     native = read_manifested_supplement(supplement, NATIVE_SUPPLEMENT_SHA)
     required = {'README.txt', 'manifest.json', *NATIVE_REPO_FILES, *NATIVE_MODULES}
     if set(native) != required:
         raise ValueError('native supplement file set changed')
     for member, source in NATIVE_REPO_FILES.items():
-        if member in NATIVE_HISTORICAL_NOTICES:
-            # The pinned supplement preserves the notices of the native build.
-            # The current global notices are copied into distribution-snapshot/.
+        if member in NATIVE_HISTORICAL_FILES:
+            # Preserve the files from the original pinned native build.
             expected = subprocess.run(
                 ['git', 'show', f'{NATIVE_SOURCE_HEAD}:{source}'],
                 cwd=root, check=True, stdout=subprocess.PIPE,
@@ -173,7 +209,7 @@ def add_native_source(root, supplement, result):
     native_archive = (root / NATIVE_ARCHIVE_PATH).read_bytes()
     if (closure.get('schema') != 1 or len(closure.get('modules', [])) != 18
             or closure['bridge_go_mod_sha256'] != sha(native['bridge/go.mod'])
-            or closure['archive_sha256'] != sha(native_archive)):
+            or closure['archive_sha256'] != predecessor_sha):
         raise ValueError('native bridge or distributed archive correspondence changed')
     if native_archive.count(base64.b64encode(result['derived/LiberationMono-Regular-2.00.5.woff'])) != 2:
         raise ValueError('expected the exact attributed WOFF in both native architectures')
@@ -195,6 +231,34 @@ def add_native_source(root, supplement, result):
                 raise ValueError(f'shared native/browser module source differs: {module}')
     for name, body in native.items():
         result['native-source/' + name] = body
+
+
+
+def verify_elk_compiler_sources(result, elkjs, selected_sources):
+    prefix = 'evidence/d2-elk-compiler/'
+    receipt = json.loads(result[prefix + 'receipt.json'])
+    for mode, member in (('minified', 'elk-worker.min.js'), ('pretty', 'elk-worker.js'),
+                         ('bundled', 'elk.bundled.js')):
+        stock = elkjs.extractfile('elkjs-0.8.2/lib/' + member).read()
+        if {'sha256': sha(stock), 'bytes': len(stock)} != receipt['publisher'][mode]:
+            raise ValueError('ELK compiler receipt publisher worker differs: ' + mode)
+
+    links = json.loads(result[prefix + 'class-source-links.json'])
+    source_prefix = 'upstream/elk-java-replay-candidates/'
+    required = {row['archive'] for classes in links.values()
+                for rows in classes.values() for row in rows}
+    jars = {name: zipfile.ZipFile(io.BytesIO(selected_sources[source_prefix + name]))
+            for name in required}
+    try:
+        for classes in links.values():
+            for rows in classes.values():
+                for row in rows:
+                    original = jars[row['archive']].read(row['path'])
+                    if sha(original) != row['sha256']:
+                        raise ValueError('ELK compiler receipt source differs: ' + row['path'])
+    finally:
+        for jar in jars.values():
+            jar.close()
 
 
 def members(root, inputs, base, publisher_browser, native_supplement):
@@ -258,6 +322,7 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         raise ValueError('GWT stack-trace source or licence header differs')
     with tarfile.open(fileobj=io.BytesIO(result['upstream/elkjs-0.8.2-source.tar.gz']), mode='r:gz') as elkjs:
         reference = elkjs.extractfile('elkjs-0.8.2/lib/elk.bundled.js').read()
+        verify_elk_compiler_sources(result, elkjs, selected_sources)
     if sha(reference) != declaration_review['elkjsSha256']:
         raise ValueError('ELK JavaScript declaration reference differs')
 
@@ -334,8 +399,20 @@ def members(root, inputs, base, publisher_browser, native_supplement):
             or emitted_decoder['worker_decoder_sha256'] != decoder_report['d2']['sha256']):
         raise ValueError('emitted Brotli decoder receipt does not match the browser and pinned source')
     current_wasm = (root / (RESOURCE_PATH + 'd2.wasm')).read_bytes()
-    if sha(current_wasm) != report['replacement_wasm_sha256']:
-        raise ValueError('split D2 WASM does not match the reviewed replacement build')
+    remedy, font_files = font_remedy.read_patch(root / font_remedy.EVIDENCE)
+    if remedy['previous_wasm_sha256'] != report['replacement_wasm_sha256']:
+        raise ValueError('D2 font name remedy and historical split predecessor disagree')
+    d2_prefix = 'd2-' + remedy['d2_revision'] + '/'
+    with tarfile.open(fileobj=io.BytesIO(result['original-review/upstream/d2-source-581c9109.tar.gz']), mode='r:gz') as d2_source:
+        def original_font(relative):
+            member = d2_source.getmember(d2_prefix + relative)
+            if not member.isfile() or member.size > 1024 * 1024:
+                raise ValueError('Invalid D2 source font member: ' + relative)
+            return d2_source.extractfile(member).read()
+
+        font_remedy.verify_originals(remedy, original_font)
+        font_remedy.verify_builds(remedy, font_files, current_wasm,
+                                  (root / NATIVE_ARCHIVE_PATH).read_bytes(), original_font)
     if current_wasm.count(base64.b64encode(woff)) != 1:
         raise ValueError('split D2 WASM does not contain the exact attributed WOFF')
     with tempfile.TemporaryDirectory() as temporary:
@@ -347,12 +424,21 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         subprocess.run(['node', str(root / 'compliance/evidence/d2-runtime-resource/repack_d2_browser.mjs'),
                         str(original), str(browser), str(wasm)],
                        check=True, stdout=subprocess.DEVNULL)
-        if browser.read_bytes() != current_browser or wasm.read_bytes() != current_wasm:
-            raise ValueError('split D2 runtime does not reproduce the distribution resources')
+        if browser.read_bytes() != current_browser or sha(wasm.read_bytes()) != remedy['previous_wasm_sha256']:
+            raise ValueError('historical split D2 replay differs from its recorded predecessor')
+        pinned_elk = work / 'elk.js'
+        pinned_elk.write_bytes(elk_body)
+        result_elk = subprocess.run(
+            ['node', str(root / 'compliance/evidence/d2-elk-compiler/verify-embedded-elk.cjs'),
+             str(browser), str(root / NATIVE_ARCHIVE_PATH), str(pinned_elk)],
+            stdout=subprocess.PIPE, check=True,
+        ).stdout
+        if json.loads(result_elk) != json.loads(result['evidence/d2-elk-compiler/current-embedded-elk.json']):
+            raise ValueError('Current browser and native D2 ELK correspondence differs')
     result['distribution-snapshot/d2-browser-pre-split.js'] = reviewed
     result['distribution-snapshot/d2-browser.js'] = current_browser
     result['distribution-snapshot/d2.wasm'] = current_wasm
-    add_native_source(root, native_supplement, result)
+    add_native_source(root, native_supplement, result, remedy['previous_native_sha256'])
     result['README.txt'] = (
         'MostlyText D2 local source-review package.\n'
         'This package contains the pinned D2 source, npm input, 16 Go module ZIPs,\n'
@@ -370,11 +456,14 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         'js/ and it is not sufficient alone.\n'
         'The distribution snapshot includes the reviewed pre-split browser,\n'
         'the exact split browser and WASM, and build/repack_d2_browser.mjs.\n'
-        'The split is a packaging transform, not a new D2 source build.\n'
+        'The split reproduces the current loader and the WASM predecessor.\n'
+        'The distribution WASM and native archive use the default-font name patch.\n'
         'The global notices in native-source/ record the native build revision.\n'
         'Use distribution-snapshot/ for the current global notices and SBOM.\n'
         'Run node build/repack_d2_browser.mjs on the pre-split browser into\n'
-        'fresh output files and compare with the two distribution snapshots.\n'
+        'fresh output files, compare the loader and verify the historical WASM hash.\n'
+        'Apply build/apply_d2_font_remedy.py to the extracted D2 source with\n'
+        '--evidence evidence/d2-font-name-remedy before rebuilding D2.\n'
         'ELK Java/GWT correspondence and further per-file rights review remain open.\n'
         'Native per-file/runtime rights and final signed-worker correspondence\n'
         'remain open. This is not an approved complete corresponding-source\n'
@@ -393,9 +482,14 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         'v0.6.10-0.20250817190149-581c91096b62+dirty. This version string\n'
         'matches the pinned publisher metadata; it is an explicit controlled\n'
         'linker input and does not reproduce the publisher Git checkout.\n'
-        'The exact new output digest and Node Brotli version are in\n'
-        'evidence/browser-payload-replacement.json. The historical publisher\n'
-        'optimizer was not reproduced.\n'
+        'The current outputs are pinned in evidence/d2-font-name-remedy/manifest.json.\n'
+        'The predecessor and its historical Node Brotli build are recorded in\n'
+        'evidence/browser-payload-replacement.json. The publisher optimizer\n'
+        'was not reproduced. For the native replay seed the file proxy with\n'
+        '--include-native, run go mod download for each module@version in\n'
+        'the proxy receipt into a fresh GOMODCACHE, then run the included\n'
+        'build/build-d2-native-quicklook.sh using that cache and the pinned\n'
+        'D2 source archive in original-review/upstream/. See the font remedy README.\n'
     ).encode()
     for name, body in result.items():
         if name.endswith(('.txt', '.md', '.json', '.py', '.patch')) and not name.startswith('original-review/'):
@@ -408,13 +502,16 @@ def package_contents(bodies):
     entries = [{'path': name, 'sha256': sha(data), 'size': len(data)} for name, data in sorted(bodies.items())]
     report = json.loads(bodies['evidence/browser-payload-replacement.json'])
     native_closure = json.loads(bodies['native-source/evidence/native-module-closure.json'])
+    remedy = json.loads(bodies['evidence/d2-font-name-remedy/manifest.json'])
     manifest = json.dumps({'schema': 1, 'status': 'local-review-only; source and rights approval pending',
                            'distribution_resource_sha256': sha(bodies['distribution-snapshot/d2-browser.js']),
                            'distribution_pre_split_browser_sha256': report['output_browser_sha256'],
                            'distribution_wasm_sha256': sha(bodies['distribution-snapshot/d2.wasm']),
-                           'replacement_wasm_sha256': report['replacement_wasm_sha256'],
+                           'replacement_wasm_sha256': remedy['wasm_sha256'],
+                           'previous_wasm_sha256': report['replacement_wasm_sha256'],
                            'official_ttf_sha256': '816a2a46416a2d3550b401ff8d0c084ba7e8138782f7057b1e537446012f769a',
-                           'native_archive_sha256': native_closure['archive_sha256'],
+                           'native_archive_sha256': remedy['native_sha256'],
+                           'previous_native_archive_sha256': native_closure['archive_sha256'],
                            'native_supplement_sha256': NATIVE_SUPPLEMENT_SHA,
                            'files': entries}, indent=2).encode() + b'\n'
     return dict(bodies, **{'manifest.json': manifest})

@@ -1,0 +1,38 @@
+Emscripten startup routes in the Viz.js backend
+Emscripten revision 263db4cffa6f9fc2ec514a70abac81362ea41849, version 5.0.7.
+The full MIT text appears in renderer-build-emscripten--LICENSE.txt.
+
+src/lib/libfs.js
+/**
+ * @license
+ * Copyright 2013 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libtty.js
+/**
+ * @license
+ * Copyright 2013 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/postamble.js
+/**
+ * @license
+ * Copyright 2010 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/preamble.js
+/**
+ * @license
+ * Copyright 2010 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/runtime_common.js
+/**
+ * @license
+ * Copyright 2024 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */

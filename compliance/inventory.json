@@ -97,7 +97,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "2b8b3db90f237d58182190e4449b30ddfef1608c44b5370d52c623f490475871"
+          "sha256": "8ddd86617c2c41a4bf5a373fd64492200688b30995a3c6988cd390d97b89c984"
         }
       ],
       "owns": [
@@ -114,7 +114,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
-          "sha256": "175e672a9a6c939a65363c50e4092c7c217add5f9a0fb91364e906a9b137586e"
+          "sha256": "5a58ad1922984f77494ce4c746afe15c0db97ec2f236da1e290e173226d8436c"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/Info.plist",
@@ -122,7 +122,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a",
-          "sha256": "98300dac2cad67f107e871eef4836a7e7ceeff2c40aa57661afe53707e97b35c"
+          "sha256": "d5c5a2f2c92bcad3aeab8f81fb054001608475302dfb7a6b373b278c268c31fe"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/D2NativeQuickLook.h",
@@ -134,7 +134,7 @@
         }
       ],
       "npm_file_sha256": "9898965444a940cdbedda3b039f717e96a86ffe9b3170bf30f8fea94ffb66e8a",
-      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/.",
+      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data.",
       "provenance": "review-required",
       "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The browser bytes preserve the publisher JavaScript except for the one-statement export patch, replacement of the compressed WASM literal, and deterministic extraction of that same replacement WASM to a separate file. The replacement is compiled from pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74 with a patched Chroma v2.14.0 source and official Liberation Mono 2.00.5 TTF. The independent native archive uses the same reviewed source inputs and an offline dual-architecture build recipe at compliance/evidence/d2-native-quicklook/. The browser and native outputs are controlled new builds, not publisher optimizer reproductions or completed source offers.",
       "lc": [
@@ -149,7 +149,7 @@
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, ELK Java/GWT preferred source and modifications, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. Five Adobe Source faces differ from the selected publisher files and retain the Reserved Font Name; complete those origin/name checks or replace the faces, with a separate disposition for exported per-document font subsets."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, ELK Java/GWT publisher-output correspondence and full preferred-source scope, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior."
       ],
       "runtime_resources": [
         {
@@ -159,7 +159,7 @@
         },
         {
           "name": "d2.wasm",
-          "sha256": "175e672a9a6c939a65363c50e4092c7c217add5f9a0fb91364e906a9b137586e",
+          "sha256": "5a58ad1922984f77494ce4c746afe15c0db97ec2f236da1e290e173226d8436c",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm"
         }
       ]
@@ -278,7 +278,7 @@
         "LC-03",
         "LC-07"
       ],
-      "notes": "Source font metadata and runtime inclusion are verified. The published reference and installed face identities are recorded independently. Adobe Reserved Font Name treatment and preferred-source scope are tracked in the D2 aggregate entry."
+      "notes": "Five differing Adobe TrueType faces have distinct names in the installed D2 build. Original copyright, OFL and glyph/metric data are preserved. Four publisher WOFF fallbacks are unmodified. See compliance/evidence/d2-font-name-remedy/."
     },
     {
       "id": "d2-font-source-sans",
@@ -325,7 +325,7 @@
         "LC-03",
         "LC-07"
       ],
-      "notes": "Source font metadata and runtime inclusion are verified. The published reference and installed face identities are recorded independently. Adobe Reserved Font Name treatment and preferred-source scope are tracked in the D2 aggregate entry."
+      "notes": "Five differing Adobe TrueType faces have distinct names in the installed D2 build. Original copyright, OFL and glyph/metric data are preserved. Four publisher WOFF fallbacks are unmodified. See compliance/evidence/d2-font-name-remedy/."
     },
     {
       "id": "d2-elkjs",
@@ -385,7 +385,98 @@
       ],
       "evidence": "compliance/evidence/d2-elk-history/declaration-comparison.json",
       "modifications": "The D2 runtime omits the assignment to Error.stackTraceLimit in the generated routine.",
-      "notes": "Exact Apache-licensed Java source member matches the pinned GWT tag. The normalized remainder matches the runtime in the pinned D2 source. This record covers the named routine."
+      "notes": "Exact Apache-licensed Java source member matches the pinned GWT tag. The normalized remainder matches the runtime in the pinned D2 source. This record covers the named routine. The official GWT user jar has the same Apache text in all six core, emulation, i18n, JSON, user and XML COPYING files. The ELK compiler receipt records additional GWT and Java emulation class owners."
+    },
+    {
+      "id": "d2-elk-guava",
+      "name": "Guava client code in D2 ELK",
+      "kind": "attribution",
+      "version": "27.1-jre",
+      "upstream": "https://github.com/google/guava",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Google Inc. and upstream contributors named in the pinned Guava sources"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-elk-guava--APACHE-2.0.txt",
+          "upstream_path": "COPYING",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ],
+      "embedded_in": "d2-elkjs",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-elk-compiler/emitted-notice-evidence.json",
+      "notes": "The exact bundled D2 source includes 204 identified Guava class labels. The controlled GWT compile report also identifies Guava source owners and links them to the pinned source jar."
+    },
+    {
+      "id": "d2-elk-emf",
+      "name": "Eclipse Modeling Framework client code in D2 ELK",
+      "kind": "attribution",
+      "version": "2.12.4",
+      "upstream": "https://github.com/eclipse-emf/org.eclipse.emf",
+      "licence": "EPL-1.0 AND Apache-1.1",
+      "copyright": [
+        "IBM Corporation and others; The Apache Software Foundation for scoped contributions"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-elk-emf-xbase--EPL-1.0.txt",
+          "upstream_path": "Eclipse Public License 1.0",
+          "sha256": "f3d8dc494be2e7ea9cd31ac2fb902e35dce7ff8181b9b30d05861b47c339cb25"
+        },
+        {
+          "path": "compliance/licenses/d2-elk-emf--DataValue-HEADER.txt",
+          "upstream_path": "org/eclipse/emf/ecore/xml/type/internal/DataValue.java",
+          "sha256": "8b480b03dfa0b9067fa79a85818b97ccb5e5fed5d7497b8ffd24709d2b695539"
+        },
+        {
+          "path": "compliance/licenses/d2-elk-emf--RegEx-HEADER.txt",
+          "upstream_path": "org/eclipse/emf/ecore/xml/type/internal/RegEx.java",
+          "sha256": "f988775ff9a39c8db97c1c1be51982b15ebd412084393552fc807cb956fe631c"
+        }
+      ],
+      "embedded_in": "d2-elkjs",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-elk-compiler/emitted-notice-evidence.json",
+      "notes": "The exact bundled D2 source includes 356 EMF class labels, including fifteen classes in the RegEx family. Its Java header preserves the Apache 1.1 text. DataValue was identified in the controlled build and its header is included conservatively."
+    },
+    {
+      "id": "d2-elk-xbase",
+      "name": "Eclipse Xbase client code in D2 ELK",
+      "kind": "attribution",
+      "version": "2.20.0",
+      "upstream": "https://github.com/eclipse-xtext/xtext",
+      "licence": "EPL-1.0",
+      "copyright": [
+        "Eclipse Xtext contributors named in the pinned Xbase sources"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-elk-emf-xbase--EPL-1.0.txt",
+          "upstream_path": "Eclipse Public License 1.0",
+          "sha256": "f3d8dc494be2e7ea9cd31ac2fb902e35dce7ff8181b9b30d05861b47c339cb25"
+        }
+      ],
+      "embedded_in": "d2-elkjs",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-elk-compiler/emitted-notice-evidence.json",
+      "notes": "The exact bundled D2 source includes three Xbase class labels. The controlled GWT compile report and pinned Xbase source jar identify its preferred source and preserve original headers."
     },
     {
       "id": "d2-js-brotli",
@@ -648,11 +739,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "6f9dae57229f1817929c00948f90c765a70f2abfa032924f1adc5c162cd34345"
+          "sha256": "8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation.",
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. The HSL colour conversion uses the CSS Color 4 ramp. YAML errors use the native Error constructor and the existing YAML-specific formatting.",
       "provenance": "verified",
       "evidence": "compliance/evidence/mermaid-remedies/spans.json",
       "lc": [
@@ -751,7 +842,7 @@
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "6f9dae57229f1817929c00948f90c765a70f2abfa032924f1adc5c162cd34345",
+          "sha256": "8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js"
         }
       ]
@@ -784,6 +875,62 @@
       ],
       "evidence": "compliance/evidence/cytoscape-borrowed-attribution/mapping.json",
       "notes": "The shipped Mermaid source map reaches the byte-identical Cytoscape 3.34.0 dist/cytoscape.esm.mjs package member. This carries its own-code MIT text; embedded borrowed-code attribution remains a separate audit and the Mermaid release item stays open."
+    },
+    {
+      "id": "cytoscape-wicg-passive",
+      "name": "WICG EventListenerOptions feature probe via Cytoscape",
+      "kind": "attribution",
+      "version": "2015 licence; pinned explainer",
+      "upstream": "https://github.com/WICG/EventListenerOptions",
+      "licence": "W3C-20150513",
+      "copyright": [
+        "Web Platform Incubator Community Group contributors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/cytoscape-wicg-passive--W3C-20150513.txt",
+          "sha256": "8e74e730ddbf4b9142592b65807f2e217eed5d73b1f37bc04bbd8f7a2609093e",
+          "upstream": "https://github.com/WICG/EventListenerOptions",
+          "upstream_revision": "139eb342e1cccb71c9be849927566a2ab6657097",
+          "upstream_path": "explainer.md"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "cytoscape-via-mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-remedies/README.md",
+      "notes": "The feature probe adapts the WICG getter and event API. The scoped notice preserves the original grant and explains the changes."
+    },
+    {
+      "id": "mermaid-intersection-graphics-gems",
+      "name": "Graphics Gems II line intersection via Dagre and Mermaid",
+      "kind": "attribution",
+      "version": "Graphics Gems II",
+      "upstream": "https://github.com/erich666/GraphicsGems",
+      "licence": "Graphics-Gems",
+      "copyright": [
+        "Mukesh Prasad, lines_intersect"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-intersection--Graphics-Gems.txt",
+          "sha256": "5ce4f7ee4e851dd2be94331a46c50aa2037e943fbbd707d181c8b8a5aa5d5990",
+          "upstream": "https://github.com/erich666/GraphicsGems",
+          "upstream_revision": "aed3c42de96bb34c6ed5d517040a86c93ff9e5f1",
+          "upstream_path": "gemsii/xlines.c"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-remedies/README.md",
+      "notes": "This is a scoped attribution for the line-intersection adaptation. The Dagre grant is separately preserved."
     },
     {
       "id": "cytoscape-bezier-easing",
@@ -2509,7 +2656,7 @@
       },
       "open_items": [
         "LC-02: exact Graphviz 16.0.0, Viz.js 3.30.0 and Expat 2.8.4 source/build inputs have a reproducible local source-review package. Complete independent corresponding-source/compiler-input review, approval and LC-09 publication/anonymous retrieval remain open; a prepared review package is not a complete approved offer.",
-        "Expat, red-black tree, ellipse, Random kit and CPL-covered VPSC candidate notices remain registered. The distributed Bison skeleton copyright/exception/full GPL text and Emscripten/musl root and scoped file headers now have conservative source-build references. Complete exact generated-parser and runtime/libc/compiler-rt/libc++ per-file retention and attribution review, including CPL/EPL interpretation, remain open; neither root notices nor direct linker lists prove exhaustive linked-code coverage."
+        "Expat, red-black tree, ellipse, Random kit and CPL-covered VPSC candidate notices remain registered. The distributed Bison skeleton copyright/exception/full GPL text and Emscripten/musl root and scoped file headers now have conservative source-build references. The 24 named Emscripten imports and five startup functions with their hooks are attributed. Complete remaining generated-parser, glue, native and per-file runtime obligations and the scoped CPL/EPL distribution interpretation; neither root notices nor direct linker lists prove exhaustive linked-code coverage."
       ],
       "runtime_resources": [
         {
@@ -5799,6 +5946,35 @@
       ],
       "evidence": "compliance/evidence/graphviz-link-inputs/js-import-source-map.json",
       "notes": "The 24 Emscripten JavaScript imports in the reproduced Viz.js backend map to five MIT-marked source files that match the verified compiler image. The scoped file headers accompany those imports, together with the MIT grant in Emscripten and musl root notices. System-library, generated glue outside the import table and per-file native inputs retain their separate reviews."
+    },
+    {
+      "id": "graphviz-emscripten-js-startup",
+      "name": "Emscripten JavaScript startup in Viz.js",
+      "kind": "attribution",
+      "upstream": "https://github.com/emscripten-core/emscripten",
+      "version": "5.0.7",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright 2010, 2013, 2024 The Emscripten Authors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-emscripten-startup--MIT-HEADERS.txt",
+          "sha256": "34cc91a7d252d3d243baebc75cf4a93d64838236f0c494aefe644a1a045d60b4",
+          "upstream": "https://github.com/emscripten-core/emscripten",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "src/ (five exact source headers; see evidence)"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "viz-js",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/graphviz-link-inputs/js-startup-source-map.json",
+      "notes": "Five named startup functions and three generated filesystem/terminal hooks are bound to MIT-marked source files that match the publisher compiler image. The complete MIT grant is bundled in Emscripten and musl root notices. Other generated glue and native terms are tracked separately."
     },
     {
       "id": "cytoscape-thenable",

@@ -10,13 +10,17 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
-PLAN_SHA = '551fe7785752ca4088e7b99a3594c35bb1eec9e182892e949f73f80723abe3e6'
+PLAN_SHA = '37156b01813b1104e9522dc3839305f2f1e3a497e4e4ec67cf5a706c79a5f3d8'
 EXPECTED = {
     'rough_flatness': 'flatness',
+    'yaml_exception': 'yaml-error',
     'rounded_wrappers': 'round',
     'rounded_scratch': 'remove',
+    'hsl_channel_helper': 'hsl',
+    'hsl_channel_use': 'hsl-use',
     'rounded_initializer': 'remove',
     'seed_1': 'seed',
+    'gantt_unique_sections': 'gantt',
     'seed_2': 'seed',
 }
 
@@ -28,9 +32,18 @@ def sha(data):
 def recipe(root, name):
     if name == 'remove':
         return b''
+    if name == 'hsl-use':
+        return b'r=[...hslRgbChannels(n,i,a),o]'
     body = (root / EVIDENCE / (name + '.js')).read_bytes().strip()
+    if name == 'hsl':
+        return b';' + body + b'\n'
+    if name == 'yaml-error':
+        return body.replace(b'class YAMLException ', b'class t ').replace(
+            b'formatError(', b'e(') + b'\ns(t,"YAMLException2");return '
     if name == 'seed':
         return b'n.nextDouble=' + body.replace(b'function nextDouble(', b'function(').replace(b'seedState.', b'n.')
+    if name == 'gantt':
+        return body.replace(b'function uniqueGanttSections(', b'function M(') + b'\n'
     if name == 'flatness':
         return body.replace(b'function cubicChordError(', b'function(')
     return body.replace(b'function drawPreparedCorner(', b'function gTe(').replace(

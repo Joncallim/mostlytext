@@ -100,4 +100,57 @@ for (const corner of sharpCorners) {
   drawPreparedCorner({ lineTo: (x, y) => { assert.equal(x, 0); assert.equal(y, 0); called = true; } }, corner);
   assert(called);
 }
-console.log('Mermaid replacement controls passed for RNG, cubic error bound and tangent corners.');
+const uniqueSections = load('gantt.js', 'uniqueGanttSections');
+for (const [labels, expected] of [
+  [[], []],
+  [['Build', 'Ship', 'Build', 'Review', 'Ship'], ['Build', 'Ship', 'Review']],
+  [['', '0', 'constructor', 'constructor', ''], ['', '0', 'constructor']],
+  [['β', 'β', '0', 'Beta', 'beta'], ['β', '0', 'Beta', 'beta']],
+  [['__proto__', 'Build', '__proto__', 'Build'], ['__proto__', 'Build', '__proto__']],
+]) {
+  assert.deepEqual(uniqueSections(labels), expected);
+}
+
+const hslRgbChannels = load('hsl.js', 'hslRgbChannels');
+for (const [hue, saturation, lightness, expected] of [
+  [0, 1, 0.5, [255, 0, 0]],
+  [1 / 12, 1, 0.5, [255, 128, 0]],
+  [1 / 6, 1, 0.5, [255, 255, 0]],
+  [1 / 3, 1, 0.5, [0, 255, 0]],
+  [1 / 2, 1, 0.5, [0, 255, 255]],
+  [2 / 3, 1, 0.5, [0, 0, 255]],
+  [5 / 6, 1, 0.5, [255, 0, 255]],
+  [1, 1, 0.5, [255, 0, 0]],
+  [1 / 3, 0, 0.5, [128, 128, 128]],
+  [1 / 3, 1, 0, [0, 0, 0]],
+  [1 / 3, 1, 1, [255, 255, 255]],
+  [Number.NaN, 0.5, 0.75, [159, 159, 159]],
+]) {
+  assert.deepEqual(Array.from(hslRgbChannels(hue, saturation, lightness)), expected);
+}
+
+const YAMLException = load('yaml-error.js', 'YAMLException', {
+  Error,
+  formatError: (error, compact) => {
+    const reason = error.reason || '(unknown reason)';
+    return error.mark && !compact ? `${reason}\n${error.mark.snippet}` : reason;
+  },
+});
+const mark = { snippet: '1 | title: [one, two' };
+const yamlError = new YAMLException('unexpected end of stream', mark);
+assert(yamlError instanceof Error);
+assert.equal(yamlError.constructor, YAMLException);
+assert.equal(YAMLException.length, 2);
+assert.equal(yamlError.name, 'YAMLException');
+assert.equal(yamlError.reason, 'unexpected end of stream');
+assert.equal(yamlError.mark, mark);
+assert.equal(yamlError.message, `unexpected end of stream\n${mark.snippet}`);
+assert(Object.keys(yamlError).includes('message'));
+assert.equal(yamlError.toString(), `YAMLException: unexpected end of stream\n${mark.snippet}`);
+assert.equal(yamlError.toString(true), 'YAMLException: unexpected end of stream');
+assert(yamlError.stack.startsWith(yamlError.toString()));
+assert.equal(new YAMLException().message, '(unknown reason)');
+class NestedYAMLException extends YAMLException {}
+assert(new NestedYAMLException('nested') instanceof NestedYAMLException);
+
+console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, Gantt, HSL and YAML errors.');
