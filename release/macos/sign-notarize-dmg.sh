@@ -27,6 +27,8 @@
 #                        check failure stops the run before anything is sent to
 #                        Apple, and a notarisation log that can't be downloaded
 #                        stops it too. Used by E17.
+#   --closed-beta        the same strict gates with an updater-disabled build
+#                        for private, manual delivery after owner approval.
 #
 # Secrets never pass through this script or its logs. Signing uses the
 # certificate already in the login keychain; notarisation uses a keychain
@@ -36,7 +38,7 @@
 #
 # Usage:
 #   TEAM_ID=ABCDE12345 NOTARY_PROFILE=mostlytext-notary \
-#     release/macos/sign-notarize-dmg.sh --preflight-only|--dry-run|--release-candidate
+#     release/macos/sign-notarize-dmg.sh --preflight-only|--dry-run|--release-candidate|--closed-beta
 #
 # Optional environment:
 #   ENTITLEMENTS  path to an .entitlements file (default: none)
@@ -50,11 +52,19 @@ set -euo pipefail
 : "${NOTARY_PROFILE:?set NOTARY_PROFILE to the notarytool keychain profile name}"
 ENTITLEMENTS="${ENTITLEMENTS:-}"
 UPDATE_PUBLIC_ED_KEY="${MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY:-}"
+DISTRIBUTION_CHANNEL=production
+UPDATE_FEED_URL=https://mostlytext.app/appcast.xml
 case "${1:-}" in
   --preflight-only)    MODE=preflight ;;
   --dry-run)           MODE=dry-run ;;
   --release-candidate) MODE=release-candidate ;;
-  *) echo "usage: $0 --preflight-only|--dry-run|--release-candidate" >&2; exit 2 ;;
+  --closed-beta)
+    MODE=closed-beta
+    DISTRIBUTION_CHANNEL=closed-beta
+    UPDATE_FEED_URL=
+    UPDATE_PUBLIC_ED_KEY=
+    ;;
+  *) echo "usage: $0 --preflight-only|--dry-run|--release-candidate|--closed-beta" >&2; exit 2 ;;
 esac
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -77,29 +87,31 @@ fail() { printf '\nSTOP: %s\n' "$*"; exit 1; }
 record() { printf '%s\n' "$*" >> "$EVIDENCE/summary.txt"; }
 
 record "commit: $(git -C "$REPO" rev-parse HEAD)"
+record "tree: $(git -C "$REPO" rev-parse HEAD^{tree})"
 record "dirty: $(git -C "$REPO" status --porcelain | wc -l | tr -d ' ') changed paths"
 record "macOS: $(sw_vers -productVersion) ($(sw_vers -buildVersion))"
 record "xcode: $(xcodebuild -version | tr '\n' ' ')"
 record "team: $TEAM_ID"
 record "mode: $MODE"
+record "distribution channel: $DISTRIBUTION_CHANNEL"
 
 # In dry-run mode a known-incomplete gate is recorded and the run continues;
-# in release-candidate mode the same condition stops it.
+# candidate builds stop on the same condition.
 gate() {  # $1 message
-  if [[ "$MODE" == "release-candidate" ]]; then
+  if [[ "$MODE" != "dry-run" ]]; then
     fail "$1"
   fi
   record "UNVERIFIED (dry run): $1"
   printf '\nUNVERIFIED (dry run, continuing): %s\n' "$1"
 }
 
-if [[ "$MODE" == "release-candidate" && -f "$SOURCE_PACKAGE_RESOLVED" ]] \
+if [[ "$MODE" != "dry-run" && "$MODE" != "preflight" && -f "$SOURCE_PACKAGE_RESOLVED" ]] \
   && { ! git -C "$REPO" diff --quiet HEAD -- "$SOURCE_PACKAGE_RESOLVED_REL" \
        || ! git -C "$REPO" diff --cached --quiet -- "$SOURCE_PACKAGE_RESOLVED_REL"; }; then
   fail "the source Package.resolved differs from the committed lock before Xcode generation"
 fi
 
-if [[ "$MODE" == "release-candidate" && -n "$(git -C "$REPO" status --porcelain)" ]]; then
+if [[ "$MODE" != "dry-run" && "$MODE" != "preflight" && -n "$(git -C "$REPO" status --porcelain)" ]]; then
   fail "a release candidate must be built from a clean working tree; commit or stash first"
 fi
 
@@ -136,7 +148,9 @@ if [[ "$MODE" == "preflight" ]]; then
   exit 0
 fi
 
-if [[ -z "$UPDATE_PUBLIC_ED_KEY" ]] || ! python3 -c \
+if [[ "$MODE" == "closed-beta" ]]; then
+  record "updates: manual; no Sparkle feed or public key"
+elif [[ -z "$UPDATE_PUBLIC_ED_KEY" ]] || ! python3 -c \
   'import base64,sys; s=sys.argv[1]; sys.exit(0 if len(base64.b64decode(s, validate=True)) == 32 else 1)' \
   "$UPDATE_PUBLIC_ED_KEY"; then
   gate "a valid 32-byte base64 Sparkle public update key is required for the release candidate"
@@ -180,6 +194,7 @@ build() {  # $1 scheme, $2 "app" to apply ENTITLEMENTS
     -onlyUsePackageVersionsFromResolvedFile \
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$IDENTITY" DEVELOPMENT_TEAM="$TEAM_ID" \
     MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY="$UPDATE_PUBLIC_ED_KEY" \
+    MOSTLYTEXT_DISTRIBUTION_CHANNEL="$DISTRIBUTION_CHANNEL" MOSTLYTEXT_UPDATE_FEED_URL="$UPDATE_FEED_URL" \
     ENABLE_HARDENED_RUNTIME=YES OTHER_CODE_SIGN_FLAGS=--timestamp \
     ${extra[@]+"${extra[@]}"} build
 }
@@ -208,11 +223,17 @@ for name_key in CFBundleName CFBundleDisplayName; do
   [[ "$(defaults read "$APP/Contents/Info" "$name_key")" == "$APP_NAME" ]] \
     || fail "staged public app $name_key is not $APP_NAME"
 done
-[[ "$(defaults read "$APP/Contents/Info" SUFeedURL)" == 'https://mostlytext.app/appcast.xml' ]] \
-  || fail "staged appcast URL differs from the frozen MostlyText identity"
-if [[ -n "$UPDATE_PUBLIC_ED_KEY" ]]; then
-  [[ "$(defaults read "$APP/Contents/Info" SUPublicEDKey)" == "$UPDATE_PUBLIC_ED_KEY" ]] \
-    || fail "staged Sparkle public key does not match the requested key"
+[[ "$(defaults read "$APP/Contents/Info" MostlyTextDistributionChannel)" == "$DISTRIBUTION_CHANNEL" ]] \
+  || fail "staged app distribution channel differs from the requested channel"
+STAGED_FEED_URL="$(defaults read "$APP/Contents/Info" SUFeedURL)" \
+  || fail "staged appcast URL setting could not be read"
+[[ "$STAGED_FEED_URL" == "$UPDATE_FEED_URL" ]] \
+  || fail "staged appcast URL differs from the requested channel"
+if [[ "$MODE" == "closed-beta" || -n "$UPDATE_PUBLIC_ED_KEY" ]]; then
+  STAGED_UPDATE_PUBLIC_ED_KEY="$(defaults read "$APP/Contents/Info" SUPublicEDKey)" \
+    || fail "staged Sparkle public key setting could not be read"
+  [[ "$STAGED_UPDATE_PUBLIC_ED_KEY" == "$UPDATE_PUBLIC_ED_KEY" ]] \
+    || fail "staged Sparkle public key does not match the requested channel"
 fi
 [[ "$(defaults read "$APP/Contents/Info" SUVerifyUpdateBeforeExtraction)" == 1 \
   && "$(defaults read "$APP/Contents/Info" SURequireSignedFeed)" == 1 ]] \
@@ -348,6 +369,8 @@ VERSION="$(defaults read "$APP/Contents/Info" CFBundleShortVersionString)"
 BUILD="$(defaults read "$APP/Contents/Info" CFBundleVersion)"
 if [[ "$MODE" == "release-candidate" ]]; then
   DMG="$OUT/$APP_NAME-$VERSION-$BUILD.dmg"
+elif [[ "$MODE" == "closed-beta" ]]; then
+  DMG="$OUT/$APP_NAME-$VERSION-$BUILD-closed-beta.dmg"
 else
   DMG="$OUT/$APP_NAME-$VERSION-$BUILD-dryrun.dmg"
 fi
