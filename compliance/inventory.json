@@ -222,7 +222,37 @@
         "LC-07"
       ],
       "evidence": "compliance/evidence/d2-browser-nested-inputs/reproduction.json",
-      "notes": "The shipped browser resource contains a Brotli payload that decodes byte-for-byte to the pinned D2 elk.js. D2 identifies elkjs 0.8.2. The D2 source member is the exact Git blob after its August 2025 race fix; four intervening D2 commits identify changes to global/worker selection, synchronous layout exposure, wrapper formatting and worker reuse. The tagged elkjs archive includes generated JS and additional source, but its build.gradle requires separate ELK Java source and GWT dependencies; complete preferred-source correspondence, generated-runtime inputs and per-file obligations remain under review. See compliance/evidence/d2-elk-history/README.md. The shipped browser resource has been rebuilt with a replacement WASM literal; this attribution remains applicable to the unchanged JavaScript inputs."
+      "notes": "The shipped browser resource contains a Brotli payload that decodes byte-for-byte to the pinned D2 elk.js. D2 identifies elkjs 0.8.2. The D2 source member is the exact Git blob after its August 2025 race fix; four intervening D2 commits identify changes to global/worker selection, synchronous layout exposure, wrapper formatting and worker reuse. The tagged elkjs archive includes generated JS and additional source, but its build.gradle requires separate ELK Java source and GWT dependencies; complete preferred-source correspondence, generated-runtime inputs and per-file obligations remain under review. See compliance/evidence/d2-elk-history/README.md. The shipped browser resource has been rebuilt with a replacement WASM literal; this attribution remains applicable to the unchanged JavaScript inputs. A declaration comparison identifies the same generated-function family and links the single residual stack-trace routine to exact Apache-licensed GWT source."
+    },
+    {
+      "id": "d2-elk-gwt-stacktrace",
+      "name": "GWT stack-trace routine in D2 ELK",
+      "kind": "attribution",
+      "version": "GWT 2.9.0",
+      "upstream": "https://github.com/gwtproject/gwt",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Copyright 2009 Google Inc."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-elk-gwt-stacktrace--APACHE-2.0.txt",
+          "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
+          "upstream": "https://github.com/gwtproject/gwt",
+          "upstream_revision": "8188fd9f8e1b70396ba02ce01b1d73a467225a64",
+          "upstream_path": "user/src/com/google/gwt/core/COPYING"
+        }
+      ],
+      "embedded_in": "d2-elkjs",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-elk-history/declaration-comparison.json",
+      "modifications": "The D2 runtime omits the assignment to Error.stackTraceLimit in the generated routine.",
+      "notes": "Exact Apache-licensed Java source member matches the pinned GWT tag. The normalized remainder matches the runtime in the pinned D2 source. This record covers the named routine."
     },
     {
       "id": "d2-js-brotli",

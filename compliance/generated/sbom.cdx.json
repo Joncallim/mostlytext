@@ -761,6 +761,40 @@
       "version": "publisher source-build input v0.0.0-20250213174338-243d8661088a"
     },
     {
+      "bom-ref": "d2-elk-gwt-stacktrace",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/gwtproject/gwt"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "GWT stack-trace routine in D2 ELK",
+      "pedigree": {
+        "notes": "The D2 runtime omits the assignment to Error.stackTraceLimit in the generated routine."
+      },
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "GWT 2.9.0"
+    },
+    {
       "bom-ref": "d2-elkjs",
       "externalReferences": [
         {
@@ -5663,6 +5697,7 @@
         "d2-build-golang.org-x-text",
         "d2-build-golang.org-x-xerrors",
         "d2-build-oss.terrastruct.com-util-go",
+        "d2-elk-gwt-stacktrace",
         "d2-elkjs",
         "d2-go-js-runtime",
         "d2-go-runtime",
@@ -5831,7 +5866,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:d8e8f7aa-3949-5d2e-b719-85370b6de51b",
+  "serialNumber": "urn:uuid:8cd7f057-7ef8-53d7-a7f4-8a571ce9028c",
   "specVersion": "1.5",
   "version": 1
 }

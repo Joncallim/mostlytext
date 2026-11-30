@@ -10,6 +10,7 @@ import json
 import subprocess
 import tarfile
 import tempfile
+import zipfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
@@ -77,6 +78,9 @@ REPO_FILES = {
     'compliance/evidence/d2-js-brotli-source/verify-emitted-decoder.cjs': 'evidence/d2-js-brotli-source/verify-emitted-decoder.cjs',
     'compliance/evidence/d2-js-brotli-source/emitted-decoder.json': 'evidence/d2-js-brotli-source/emitted-decoder.json',
     'compliance/evidence/d2-elk-history/README.md': 'evidence/d2-elk-history/README.md',
+    'compliance/evidence/d2-elk-history/compare-declarations.cjs': 'evidence/d2-elk-history/compare-declarations.cjs',
+    'compliance/evidence/d2-elk-history/declaration-comparison.json': 'evidence/d2-elk-history/declaration-comparison.json',
+    'compliance/licenses/d2-elk-gwt-stacktrace--APACHE-2.0.txt': 'licences/gwt-core-COPYING.txt',
     'compliance/evidence/d2-elk-history/declared-source-inputs.json': 'evidence/d2-elk-history/declared-source-inputs.json',
     'compliance/licenses/d2--LIBERATION-MONO-2.00.5-OFL.txt': 'licences/Liberation-Mono-2.00.5-OFL.txt',
     'compliance/evidence/d2-elk-history/history.json': 'evidence/d2-elk-history/history.json',
@@ -238,6 +242,18 @@ def members(root, inputs, base, publisher_browser, native_supplement):
     if len(selected_sources) != 8:
         raise ValueError('ELK source-replay candidate count changed')
     result.update(selected_sources)
+    declaration_review = json.loads(result['evidence/d2-elk-history/declaration-comparison.json'])
+    gwt = declaration_review['gwtSource']
+    gwt_archive = selected_sources['upstream/elk-java-replay-candidates/gwt-user-2.9.0-sources.jar']
+    with zipfile.ZipFile(io.BytesIO(gwt_archive)) as source_jar:
+        stack_source = source_jar.read(gwt['member'])
+    if (sha(stack_source) != gwt['sha256'] or gwt['copyright'].encode() not in stack_source
+            or b'Licensed under the Apache License, Version 2.0' not in stack_source):
+        raise ValueError('GWT stack-trace source or licence header differs')
+    with tarfile.open(fileobj=io.BytesIO(result['upstream/elkjs-0.8.2-source.tar.gz']), mode='r:gz') as elkjs:
+        reference = elkjs.extractfile('elkjs-0.8.2/lib/elk.bundled.js').read()
+    if sha(reference) != declaration_review['elkjsSha256']:
+        raise ValueError('ELK JavaScript declaration reference differs')
 
     runtime_path = 'evidence/d2-go-js-runtime-review/'
     runtime_report = json.loads(result[runtime_path + 'go-runtime-ast-report.json'])

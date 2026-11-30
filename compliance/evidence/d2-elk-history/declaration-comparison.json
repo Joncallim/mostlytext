@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "acorn": "8.14.0",
+  "introductionSha256": "04a68d29c4b53758d97945514b34f5df176203a65c2f890a3e381063ae446f9b",
+  "elkjsSha256": "cd56bf0ddb7ad2587583461d523fdd974dc56b59efd20cdfee954e1112ff1a49",
+  "finalD2Sha256": "a297b92da4a257b95c129cc1d8cfb379e2c89bcd4442af90ac06fdd2b1e220b4",
+  "introductionDeclarations": 6138,
+  "elkjsDeclarations": 6138,
+  "matchingDeclarations": 6137,
+  "changedDeclaration": "Xz",
+  "introductionBodySha256": "2da778c158eb8b87f2e42591b7bbb4fb98cdd5307589c54067958f6b9d115a6c",
+  "referenceBodySha256": "9605c86b5251f594e555c22a24a4988bf2940bd390e7a54991f47aa3cd13d46e",
+  "finalD2BodySha256": "2da778c158eb8b87f2e42591b7bbb4fb98cdd5307589c54067958f6b9d115a6c",
+  "change": "D2 omits the GWT assignment that sets the host and local Error.stackTraceLimit to 64.",
+  "gwtSource": {
+    "revision": "8188fd9f8e1b70396ba02ce01b1d73a467225a64",
+    "member": "com/google/gwt/core/client/impl/StackTraceCreator.java",
+    "sha256": "7cef13fc8a0f51d6fa06c93d8c1f9a843c9f5ef24957e60a6166af6e83334fff",
+    "declarationLines": [
+      350,
+      358
+    ],
+    "licence": "Apache-2.0",
+    "copyright": "Copyright 2009 Google Inc."
+  }
+}
