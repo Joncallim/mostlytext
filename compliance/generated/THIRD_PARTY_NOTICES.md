@@ -6459,7 +6459,7 @@ obstacle to adoption, that text has been removed.
 - Version: 5.0.7
 - Upstream: https://github.com/emscripten-core/emscripten
 - Licence: MIT
-- Copyright 2010, 2015 The Emscripten Authors
+- Copyright 2010, 2015, 2019, 2024 The Emscripten Authors
 
 ### graphviz-emscripten-js-imports--MIT-HEADERS.txt
 

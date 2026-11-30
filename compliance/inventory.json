@@ -5616,7 +5616,7 @@
       "upstream": "https://github.com/emscripten-core/emscripten",
       "licence": "MIT",
       "copyright": [
-        "Copyright 2010, 2015 The Emscripten Authors"
+        "Copyright 2010, 2015, 2019, 2024 The Emscripten Authors"
       ],
       "licence_texts": [
         {

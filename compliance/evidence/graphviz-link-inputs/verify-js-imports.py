@@ -26,7 +26,7 @@ def read(archive, path):
         return package.extractfile(entry).read()
 
 
-def verify(root, inputs, emscripten, image_inputs=None):
+def verify(root, inputs, emscripten, image_inputs):
     report = json.loads((root / 'compliance/evidence/graphviz-link-inputs/js-import-source-map.json').read_text())
     backend = read(inputs / 'viz-3.30.0.tgz', report['npm_file'])
     table = re.findall(rb'\bvar wasmImports=\{([a-zA-Z0-9_:,]+)\}', backend)
@@ -73,16 +73,15 @@ def verify(root, inputs, emscripten, image_inputs=None):
             or not re.search(rb'function _fd_write\([^)]*\)\{[^}]*SYSCALLS\.getStreamFromFD\(fd\)', backend)):
         raise ValueError('C-library fd_write discriminator differs')
 
-    if image_inputs:
-        image.verify_installed(root, image_inputs)
-        layers = json.loads((root / 'compliance/evidence/viz-compiler-image/layer-verification.json').read_text())
-        layer_paths = [(row['digest'], image_inputs / (row['digest'].removeprefix('sha256:') + '.tar.gz'))
-                       for row in layers]
-        actual, events = image.read_selected(layer_paths, {image.PREFIX + path for path in paths})
-        expected = {image.PREFIX + path: (sources[path], row['compiler_image_layer'])
-                    for path, row in paths.items()}
-        if actual != expected or events:
-            raise ValueError('The pinned compiler image import libraries differ')
+    image.verify_installed(root, image_inputs)
+    layers = json.loads((root / 'compliance/evidence/viz-compiler-image/layer-verification.json').read_text())
+    layer_paths = [(row['digest'], image_inputs / (row['digest'].removeprefix('sha256:') + '.tar.gz'))
+                   for row in layers]
+    actual, events = image.read_selected(layer_paths, {image.PREFIX + path for path in paths})
+    expected = {image.PREFIX + path: (sources[path], row['compiler_image_layer'])
+                for path, row in paths.items()}
+    if actual != expected or events:
+        raise ValueError('The pinned compiler image import libraries differ')
     return report
 
 
@@ -90,7 +89,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inputs', type=Path, required=True)
     parser.add_argument('--emscripten-source', type=Path, required=True)
-    parser.add_argument('--image-inputs', type=Path)
+    parser.add_argument('--image-inputs', type=Path, required=True)
     args = parser.parse_args()
     verify(ROOT, args.inputs, args.emscripten_source, args.image_inputs)
-    print('Verified 24 Emscripten MIT import routes and the Viz.js callback')
+    print('Verified 24 Emscripten MIT import routes against the compiler image and the Viz.js callback')
