@@ -164,12 +164,10 @@ public extension FileTreeModel {
         }
         guard operationIsCurrent(context) else { return operationResult(moved, context: context) }
         itemWasRenamed(from: source, to: moved)
-        await reload(
-            source.deletingLastPathComponent(),
-            isRoot: source.deletingLastPathComponent() == root,
-            expectedGeneration: generation
-        )
-        await reload(destinationDirectory, isRoot: destinationDirectory == root, expectedGeneration: generation)
+        let sourceParent = source.deletingLastPathComponent()
+        await reload(sourceParent, isRoot: sourceParent == context.root, expectedGeneration: context.generation)
+        await reload(destinationDirectory, isRoot: destinationDirectory == context.root,
+                     expectedGeneration: context.generation)
         return operationResult(moved, context: context)
     }
 
@@ -277,7 +275,7 @@ public extension FileTreeModel {
     }
 
     func operationIsCurrent(_ context: FileTreeOperationContext) -> Bool {
-        generation == context.generation && root == context.root
+        !isDisposed && generation == context.generation && root == context.root
     }
 
     private func operationResult(_ url: URL, context: FileTreeOperationContext) -> FileTreeOperationResult {

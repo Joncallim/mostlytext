@@ -47,12 +47,16 @@ struct FileTreePreviewRootBoundaryTests {
     @Test func vanishedRootNotifiesBeforeTerminalAvailability() async {
         let root = URL(fileURLWithPath: "/tmp/preview-vanished-root", isDirectory: true)
         let watcher = EmittingPreviewWatcher()
+        let note = root.appendingPathComponent("note.md")
         let model = FileTreeModel(
-            reader: StaticReader(contents: [root: []]), watcher: watcher,
+            reader: StaticReader(contents: [root: [file(note)]]), watcher: watcher,
             preferences: FileTreePreferences(store: MemoryPreferenceStore()),
             supportedExtensions: ["md"]
         )
         await model.setRoot(root)
+        model.selectedURL = note
+        model.renamingURL = note
+        model.pendingOpenURL = note
         let (events, signal) = AsyncStream<Bool>.makeStream()
         var didSignal = false
         model.setRootAccessWillChange {
@@ -86,7 +90,9 @@ struct FileTreePreviewRootBoundaryTests {
 
         #expect(observedBeforeTerminal)
         #expect(model.rootAccessURL == nil)
-        #expect(model.availability == .rootVanished)
+        model.rebuildForPreferencesChange()
+        #expect(model.availability == .rootVanished && !model.containsCurrentNode(note))
+        #expect(model.selectedURL == nil && model.renamingURL == nil && model.pendingOpenURL == nil)
         #expect(model.availability.message(locale: Locale(identifier: "en")) == "The folder is no longer available.")
         #expect(FolderAvailability.rootUnreadable(reason: "Disk error").message(
             locale: Locale(identifier: "fr")

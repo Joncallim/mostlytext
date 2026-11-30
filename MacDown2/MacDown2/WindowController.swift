@@ -382,17 +382,18 @@ private extension WindowController {
 
 extension WindowController {
     func windowDidBecomeKey(_: Notification) {
-        // Called by AppKit when this window (or tab) becomes key. This is the
-        // deterministic hook for native tab switches, and it only fires for
-        // document windows because the coordinator is their delegate.
+        guard !isClosed else { return }
+        // AppKit uses this delegate hook when a document window or native tab becomes key.
         coordinator?.updateKeyModel()
         coordinator?.scheduleSaveSession()
         // The inactive polling cadence is intentionally low; refresh once
         // synchronously when a native tab becomes visible again.
         updateTitleAndEditedState()
         externalFileController.retryMonitoring()
-        Task {
+        Task { [weak self] in
+            guard let self, !isClosed else { return }
             await fileTreeModel.rescanExpandedDirectories()
+            guard !isClosed else { return }
             await refreshWorkspaceIndex(minInterval: 5)
         }
     }

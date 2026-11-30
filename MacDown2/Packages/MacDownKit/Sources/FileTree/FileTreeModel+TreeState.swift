@@ -3,7 +3,8 @@ import Foundation
 @MainActor
 extension FileTreeModel {
     func rebuildRows() {
-        guard let root, case let .loaded(rootEntries)? = children[root] else { return }
+        guard !rootIsTerminal, !isDisposed, let root,
+              case let .loaded(rootEntries)? = children[root] else { return }
         let arranged = FileTreeArrangement.arrange(
             rootEntries,
             filter: preferences.filter,
@@ -17,6 +18,7 @@ extension FileTreeModel {
         entriesByURL.removeAll(keepingCapacity: true)
         append(arranged, depth: 0, into: &output)
         rows = output
+        reconcileRowState()
         availability = if rootEntries.isEmpty {
             .empty
         } else {
@@ -63,14 +65,15 @@ extension FileTreeModel {
     }
 
     func startWatching(_ url: URL, expectedGeneration: UInt) {
-        guard watchers[url] == nil else { return }
+        guard !isDisposed, !rootIsTerminal, watchers[url] == nil else { return }
+        let receipt = UUID()
         do {
-            watchers[url] = try watcher.watch(url) { [weak self] event in
+            let handle = try watcher.watch(url) { [weak self] event in
                 Task { @MainActor [weak self] in
-                    guard let self, generation == expectedGeneration else { return }
-                    watchEvent(event, at: url, expectedGeneration: expectedGeneration)
+                    self?.watchEvent(event, at: url, expectedGeneration: expectedGeneration, receipt: receipt)
                 }
             }
+            watchers[url] = (receipt, handle)
         } catch {
             // Live updates are best effort: a folder that cannot be opened for
             // watching (typically an unreadable one) must not raise a modal
@@ -79,14 +82,15 @@ extension FileTreeModel {
         }
     }
 
-    private func watchEvent(_ event: DirectoryWatchEvent, at url: URL, expectedGeneration: UInt) {
-        guard generation == expectedGeneration, url == root || expanded.contains(url) else { return }
+    func watchEvent(_ event: DirectoryWatchEvent, at url: URL, expectedGeneration: UInt, receipt: UUID) {
+        guard generation == expectedGeneration, watchers[url]?.receipt == receipt,
+              url == root || expanded.contains(url) else { return }
         if event == .vanished {
             if url == root {
                 notifyRootAccessWillChange()
                 rootIsTerminal = true
                 availability = .rootVanished
-                rows = []
+                clearRows()
                 tearDown()
             } else {
                 evictSubtree(url)
@@ -98,13 +102,13 @@ extension FileTreeModel {
         rescanTasks[url] = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled, let self, generation == expectedGeneration,
-                  url == root || expanded.contains(url) else { return }
+                  watchers[url]?.receipt == receipt, url == root || expanded.contains(url) else { return }
             await reload(url, isRoot: url == root, expectedGeneration: expectedGeneration)
         }
     }
 
     func cancelWatcher(at url: URL) {
-        watchers.removeValue(forKey: url)?.cancel()
+        watchers.removeValue(forKey: url)?.handle.cancel()
     }
 
     func evictSubtree(_ url: URL) {
@@ -129,15 +133,20 @@ extension FileTreeModel {
         expanded = Set(expanded.filter { !$0.pathComponents.starts(with: prefix) })
     }
 
-    func reconcileRowState() {
-        let visible = Set(rows.map(\.id))
-        if let selectedURL, !visible.contains(selectedURL) {
+    func clearRows() {
+        entriesByURL.removeAll(keepingCapacity: true)
+        rows = []
+        reconcileRowState()
+    }
+
+    private func reconcileRowState() {
+        if let selectedURL, !containsCurrentNode(selectedURL) {
             self.selectedURL = nil
         }
-        if let renamingURL, !visible.contains(renamingURL) {
+        if let renamingURL, !containsCurrentNode(renamingURL) {
             self.renamingURL = nil
         }
-        if let pendingOpenURL, !visible.contains(pendingOpenURL) {
+        if let pendingOpenURL, !containsCurrentNode(pendingOpenURL) {
             self.pendingOpenURL = nil
         }
     }
@@ -161,6 +170,11 @@ extension FileTreeModel {
 
     func oldEntry(for url: URL, in entries: [DirectoryEntry]) -> DirectoryEntry? {
         entries.first { $0.url.path == url.path }
+    }
+
+    public var visibleSelection: URL? {
+        guard let selectedURL, containsCurrentNode(selectedURL) else { return nil }
+        return selectedURL
     }
 
     public func containsCurrentNode(_ url: URL) -> Bool {

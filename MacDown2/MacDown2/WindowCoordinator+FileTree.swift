@@ -39,7 +39,7 @@ extension WindowCoordinator {
         guard canPerformOccurrenceSelection == false,
               !Self.isTextEditing(NSApp.keyWindow?.firstResponder)
         else { return nil }
-        return controllers.first(where: { $0.window == NSApp.keyWindow })?.fileTreeModel.selectedURL
+        return controllers.first(where: { $0.window == NSApp.keyWindow })?.fileTreeModel.visibleSelection
     }
 
     /// Any text control being edited — the Find or folder-search field, the rename field, a palette
@@ -57,13 +57,13 @@ extension WindowCoordinator {
 
     func renameKeyFolderSelection() {
         guard let controller = keyFolderCommandController(),
-              let selected = controller.fileTreeModel.selectedURL else { return }
+              let selected = controller.fileTreeModel.visibleSelection else { return }
         controller.fileTreeModel.renamingURL = selected
     }
 
     func duplicateKeyFolderSelection() {
         guard let controller = keyFolderCommandController(),
-              let selected = controller.fileTreeModel.selectedURL else { return }
+              let selected = controller.fileTreeModel.visibleSelection else { return }
         let context = controller.fileTreeModel.beginOperation()
         Task { @MainActor in
             do {
@@ -76,7 +76,7 @@ extension WindowCoordinator {
 
     func revealKeyFolderSelectionInFinder() {
         guard let controller = keyFolderCommandController(),
-              let selected = controller.fileTreeModel.selectedURL,
+              let selected = controller.fileTreeModel.visibleSelection,
               controller.fileTreeModel.selectedRootIsCurrent,
               let root = controller.fileTreeModel.root?.standardizedFileURL,
               selected.standardizedFileURL.pathComponents.starts(with: root.pathComponents)

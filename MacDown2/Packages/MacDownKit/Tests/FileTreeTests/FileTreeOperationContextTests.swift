@@ -188,3 +188,78 @@ import Testing
     #expect(try Data(contentsOf: marker) == Data("keep".utf8))
     #expect(!FileManager.default.fileExists(atPath: child.appendingPathComponent("source").path))
 }
+
+@MainActor
+@Test func aMoveStopsRefreshingItsOldRootAfterReplacement() async throws {
+    let oldRoot = temporaryDirectory()
+    let newRoot = temporaryDirectory()
+    defer {
+        try? FileManager.default.removeItem(at: oldRoot)
+        try? FileManager.default.removeItem(at: newRoot)
+    }
+    let source = oldRoot.appendingPathComponent("source.md")
+    let destination = oldRoot.appendingPathComponent("destination", isDirectory: true)
+    let moved = destination.appendingPathComponent("source.md")
+    try Data("authored\n".utf8).write(to: source)
+    try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
+
+    let reader = MoveRefreshReader(oldRoot: oldRoot)
+    let model = FileTreeModel(
+        reader: reader,
+        watcher: TestWatching(),
+        preferences: FileTreePreferences(store: MemoryPreferenceStore()),
+        supportedExtensions: ["md"]
+    )
+    await model.setRoot(oldRoot)
+    let move = Task {
+        defer { reader.firstRefresh.continuation.finish() }
+        return try await model.move(source, intoDirectory: destination)
+    }
+    var starts = reader.firstRefresh.stream.makeAsyncIterator()
+    let started: Void? = await starts.next()
+    defer { reader.resumeRefresh.signal() }
+    try #require(started != nil)
+
+    await model.setRoot(newRoot)
+    reader.resumeRefresh.signal()
+    let result = try await move.value
+
+    #expect(!result.isCurrent)
+    #expect(result.url.path == moved.path)
+    #expect(try Data(contentsOf: moved) == Data("authored\n".utf8))
+    #expect(reader.readCount(for: destination) == 1)
+    #expect(model.root == newRoot.standardizedFileURL)
+}
+
+private final class MoveRefreshReader: DirectoryReading, @unchecked Sendable {
+    let firstRefresh = AsyncStream<Void>.makeStream()
+    let resumeRefresh = DispatchSemaphore(value: 0)
+    private let oldRoot: URL
+    private let lock = NSLock()
+    private var reads: [URL: Int] = [:]
+
+    init(oldRoot: URL) {
+        self.oldRoot = oldRoot.standardizedFileURL
+    }
+
+    func readCount(for url: URL) -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return reads[url.standardizedFileURL, default: 0]
+    }
+
+    func contents(of url: URL) throws -> [DirectoryEntry] {
+        let key = url.standardizedFileURL
+        lock.lock()
+        reads[key, default: 0] += 1
+        let count = reads[key, default: 0]
+        lock.unlock()
+        if key == oldRoot, count == 2 {
+            firstRefresh.continuation.yield(())
+            guard resumeRefresh.wait(timeout: .now() + 10) == .success else {
+                throw CocoaError(.fileReadUnknown)
+            }
+        }
+        return try FileSystemDirectoryReader().contents(of: key)
+    }
+}

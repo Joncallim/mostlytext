@@ -249,11 +249,11 @@ struct DocumentEditorSplitView: View {
             outlineController.pendingJumpLineRange = nil
         }
         .onChange(of: outlineController.pendingJSONJumpSourceRange) { _, sourceRange in
-            guard let sourceRange else { return }
-            let nsRange = NSRange(sourceRange)
+            guard sourceRange != nil else { return }
+            let system = isJSON ? editorStore.existingSystem(for: identity) : nil
+            guard let range = outlineController.consumeJSONJump(forLiveText: system?.text), let system else { return }
             coordinator?.folderSearchNavigationDidChange()
-            editorStore.existingSystem(for: identity)?.revealSelection(utf16Range: nsRange, flash: true, animated: true)
-            outlineController.pendingJSONJumpSourceRange = nil
+            system.revealSelection(utf16Range: NSRange(range), flash: true, animated: true)
         }
     }
 
