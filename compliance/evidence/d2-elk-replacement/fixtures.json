@@ -1,0 +1,9 @@
+{
+  "layered-labelled": "direction: right\nalpha: Alpha {shape: rectangle}\nbeta: Beta {shape: circle}\ngamma: Gamma\nalpha -> beta: first\nbeta -> gamma: second\nalpha -> gamma: direct\n",
+  "compound-crossing": "direction: down\ncluster: Group {\n east: East\n west: West\n east -> west\n}\nouter: Outside\ncluster.west -> outer\nouter -> cluster.east\n",
+  "sql-ports": "account: {\n shape: sql_table\n identifier: int {constraint: primary_key}\n name: text\n}\n invoice: {\n shape: sql_table\n account_id: int\n}\n account.identifier <- invoice.account_id\n",
+  "grid-layout": "cluster: {\n grid-rows: 2\n grid-columns: 2\n alpha\n beta\n gamma\n delta\n}\n root -> cluster.beta\n cluster.delta -> outside\n",
+  "unicode-and-self-loop": "direction: left\na: Café 東京\nb: Γειά\na -> a: 返回\na -> b: “quoted”\n",
+  "empty": "",
+  "many-crossing-edges": "direction: up\na -> c\na -> d\nb -> c\nb -> d\nc -> d\nc -> e\nd -> f\ne -> f\nf -> a\nf -> b\n"
+}

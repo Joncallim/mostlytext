@@ -159,3 +159,15 @@ It matches the publisher worker's declared class identities, including
 Guava, EMF and Xbase, and provides their source links and scoped notices.
 The actual compiler output differs from the publisher's output. Exact
 installed D2 ELK correspondence and complete emitted obligations remain open.
+
+The [controlled replacement](evidence/d2-elk-replacement/README.md) now
+binds the new worker to the browser and both native slices and includes
+its build and source evidence. The original publisher-output mismatch
+remains a historical finding. Full nested preferred source and per-file
+terms, approved publication and signed-artifact correspondence remain open.
+
+The [generated Graphviz parser analysis](evidence/graphviz-link-inputs/generated-parsers-review.md)
+binds all 21 initialization tables and identifies the two Bison and one
+Flex generation paths. It narrows the outstanding generated-code review
+to remaining functions and runtime inputs and keeps the separate CPL/EPL
+distribution question open.

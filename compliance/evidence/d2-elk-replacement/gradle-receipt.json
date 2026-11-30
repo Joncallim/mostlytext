@@ -1,0 +1,1761 @@
+{
+  "artifact_identities": {
+    "publisher_pretty": {
+      "sha256": "d92f80c34d96f4730b57c414b8f801b7dc8cb0ba5916b48b6efca8a2472879f6",
+      "bytes": 4518512
+    },
+    "maven_control_pretty": {
+      "sha256": "d35a4ea5a7c989dbab3c42ccf7f484ac9c3b8b72d379a3ac1e6bad8d85d688cf",
+      "bytes": 4518516
+    },
+    "gradle_control_minified": {
+      "sha256": "9cfdc0f2318b646b7e37f7bb96c961ceacf57e882b85ee9489bdaf52b6417469",
+      "bytes": 1509333
+    },
+    "gradle_control_pretty": {
+      "sha256": "39b446bfc9ae2c5642f053278472f24f3d77037cd312431ac31e5565840c72bd",
+      "bytes": 4518516
+    },
+    "gradle_cold_minified": {
+      "sha256": "9cfdc0f2318b646b7e37f7bb96c961ceacf57e882b85ee9489bdaf52b6417469",
+      "bytes": 1509333
+    },
+    "gradle_distribution": {
+      "sha256": "7bdbad1e4f54f13c8a78abc00c26d44dd8709d4aedb704d913fb1bb78ac025dc",
+      "bytes": 87107055
+    },
+    "maven_pretty_diff": {
+      "sha256": "b1e66336d69b414c5769e19d07f63622345ba576c4e1f202f289ac9722b0278c",
+      "bytes": 16588
+    },
+    "gradle_pretty_diff": {
+      "sha256": "7b9b6e38d8161eedcb4b328173be15240930337ea41ddd4b7b08534f5e3f26d3",
+      "bytes": 15876
+    }
+  },
+  "classpaths": {
+    "maven_compile": [
+      {
+        "name": "emf-common-2.12.4.jar",
+        "sha256": "25264841bf995061ee87ab0516dc98697cc2bd66d3a1771d56349b0a314a1e48"
+      },
+      {
+        "name": "gwt-servlet-2.8.0.jar",
+        "sha256": "3f68fd4663efe972f23127caef29e698baccb5599c9a55f5e168cc68fd1687d8"
+      },
+      {
+        "name": "emf-ecore-2.12.4.jar",
+        "sha256": "c80e2eaaf65ab95ebd8a3997ce1778dec018946c034f9600f7441159f0f343a3"
+      },
+      {
+        "name": "gwt-dev-2.9.0.jar",
+        "sha256": "55f9b79b4f66aad63301f7b99166db827fa5f677a7d8673138bad078eb1bd706"
+      },
+      {
+        "name": "jsr305-1.3.9.jar",
+        "sha256": "905721a0eea90a81534abb7ee6ef4ea2e5e645fa1def0a5cd88402df1b46c9ed"
+      },
+      {
+        "name": "gson-2.6.2.jar",
+        "sha256": "b8545ba775f641f8bba86027f06307152279fee89a46a4006df1bf2f874d4d9d"
+      },
+      {
+        "name": "asm-7.1.jar",
+        "sha256": "4ab2fa2b6d2cc9ccb1eaa05ea329c407b47b13ed2915f62f8c4b8cc96258d4de"
+      },
+      {
+        "name": "asm-util-7.1.jar",
+        "sha256": "a24485517596ae1003dcf2329c044a2a861e5c25d4476a695ccaacf560c74d1a"
+      },
+      {
+        "name": "asm-tree-7.1.jar",
+        "sha256": "c0e82b220b0a52c71c7ca2a58c99a2530696c7b58b173052b9d48fe3efb10073"
+      },
+      {
+        "name": "asm-analysis-7.1.jar",
+        "sha256": "4612c0511a63db2a2570f07ad1959e19ed8eb703e4114da945cb85682519a55c"
+      },
+      {
+        "name": "asm-commons-7.1.jar",
+        "sha256": "e5590489d8f1984d85bfeabd3b17374c59c28ae09d48ec4a0ebbd01959ecd358"
+      },
+      {
+        "name": "colt-1.2.0.jar",
+        "sha256": "e1fcbfbdd0d0caedadfb59febace5a62812db3b9425f3a03ef4c4cbba3ed0ee3"
+      },
+      {
+        "name": "ant-1.6.5.jar",
+        "sha256": "f06a601c718a7c9262d74b7ec3baad14c82584e89235089b4f821d6a44d9e1e4"
+      },
+      {
+        "name": "commons-collections-3.2.2.jar",
+        "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8"
+      },
+      {
+        "name": "commons-io-2.4.jar",
+        "sha256": "cc6a41dc3eaacc9e440a6bd0d2890b20d36b4ee408fe2d67122f328bb6e01581"
+      },
+      {
+        "name": "icu4j-63.1.jar",
+        "sha256": "0940c61d12667413a58206a010ab5ca0758cc44ad9e9957ea98e0f871ab5eda0"
+      },
+      {
+        "name": "tapestry-4.0.2.jar",
+        "sha256": "16dfc5b6b322bb0734b80e89d77fbeb987c809002fe59d52d9707a035949b107"
+      },
+      {
+        "name": "htmlunit-2.19.jar",
+        "sha256": "10f16ea03bbe6e41489570bf8994bf04f8763c40b28b3229703ae54f3136c843"
+      },
+      {
+        "name": "xalan-2.7.2.jar",
+        "sha256": "a44bd80e82cb0f4cfac0dac8575746223802514e3cec9dc75235bc0de646af14"
+      },
+      {
+        "name": "serializer-2.7.2.jar",
+        "sha256": "e8f5b4340d3b12a0cfa44ac2db4be4e0639e479ae847df04c4ed8b521734bb4a"
+      },
+      {
+        "name": "commons-lang3-3.4.jar",
+        "sha256": "734c8356420cc8e30c795d64fd1fcd5d44ea9d90342a2cc3262c5158fbc6d98b"
+      },
+      {
+        "name": "httpclient-4.5.1.jar",
+        "sha256": "0ba1a340188f33408632cedbe25d6fe17c1458bde17680a06cd6f6a69476ff74"
+      },
+      {
+        "name": "httpcore-4.4.3.jar",
+        "sha256": "e4ce096fab656865f0d78d88887377111fb2f3bcd5004c1cddbc899987f32b5e"
+      },
+      {
+        "name": "httpmime-4.5.1.jar",
+        "sha256": "8376801929b82e1d64cbf554abc60be94cfe039a874f8e6f371d06dbd97b99df"
+      },
+      {
+        "name": "commons-codec-1.10.jar",
+        "sha256": "4241dfa94e711d435f29a4604a3e2de5c4aa3c165e23bd066be6fc1fc4309569"
+      },
+      {
+        "name": "htmlunit-core-js-2.17.jar",
+        "sha256": "32fd749af1599ab0daf22b60cbe97b6792cb9fe8b4220496a3adb667e58a5c3c"
+      },
+      {
+        "name": "xercesImpl-2.11.0.jar",
+        "sha256": "175bbbd9def7a22a30e05f9c8db629c88fa5bdfc57d5658791901b54222abe1c"
+      },
+      {
+        "name": "xml-apis-1.4.01.jar",
+        "sha256": "a840968176645684bb01aed376e067ab39614885f9eee44abe35a5f20ebe7fad"
+      },
+      {
+        "name": "nekohtml-1.9.22.jar",
+        "sha256": "452978e8b6667c7b8357fd3f0a2f2f405e4560a7148143a69181735da5d19045"
+      },
+      {
+        "name": "cssparser-0.9.18.jar",
+        "sha256": "a2ecbd27997d4a15a1eeed9aa13d861090e0cdbdf2d4543c772a34b7c1e32a8f"
+      },
+      {
+        "name": "commons-logging-1.2.jar",
+        "sha256": "daddea1ea0be0f56978ab3006b8ac92834afeefbd9b7e4e6316fca57df0fa636"
+      },
+      {
+        "name": "websocket-client-9.2.13.v20150730.jar",
+        "sha256": "030c1582c768809078ffd604c687ec3dbf4ad207dfc292fd4a1062bd5a35f556"
+      },
+      {
+        "name": "websocket-common-9.2.13.v20150730.jar",
+        "sha256": "861d99ac74d5f6a8ccf22e0c060c6eb0a0142e6327149ff298a7452b66ea5db6"
+      },
+      {
+        "name": "websocket-api-9.2.13.v20150730.jar",
+        "sha256": "09da128275944e340a4a3357ad59e125df11a5cac0e63a2d1a0a098fa0463a11"
+      },
+      {
+        "name": "jetty-webapp-9.2.14.v20151106.jar",
+        "sha256": "1865f0d3c0edc8727eb4e4d1f9c808cec039095e95cfff45816ea6f7059e6fc5"
+      },
+      {
+        "name": "jetty-xml-9.2.14.v20151106.jar",
+        "sha256": "3d13667a02e331c86b124d020338ec5cc901a7986ddf9fd99782578fe77a0459"
+      },
+      {
+        "name": "jetty-servlet-9.2.14.v20151106.jar",
+        "sha256": "ac13cca38e1541647a2fbe726a871dc5c22a757c0d8900c08d77302e414a725f"
+      },
+      {
+        "name": "jetty-security-9.2.14.v20151106.jar",
+        "sha256": "1810b2395f6f0717aef296c6c2d6f9504deb2076ef68b3312e1644c0b9cc3921"
+      },
+      {
+        "name": "jetty-servlets-9.2.14.v20151106.jar",
+        "sha256": "2a6e50cc48cfb5de3c3cf15176e229861ac7bc5e03285408078658298b75c421"
+      },
+      {
+        "name": "jetty-continuation-9.2.14.v20151106.jar",
+        "sha256": "3e60ef633d4110f020a4d6207966a4884424a65067eea5a041d1eac1066bc453"
+      },
+      {
+        "name": "jetty-http-9.2.14.v20151106.jar",
+        "sha256": "635e5912cb14dfaefdf8fc7369fe96baa8d888b691a00290603d8bda41b80d61"
+      },
+      {
+        "name": "jetty-util-9.2.14.v20151106.jar",
+        "sha256": "277a2cc734139f620bf5c88c09af2f0328b0114f6fad52776abfbcd8d37166ce"
+      },
+      {
+        "name": "jetty-io-9.2.14.v20151106.jar",
+        "sha256": "16f2d49f497e5e42c92d96618adee2626af5ba1ac927589529b6fd9a92266d3a"
+      },
+      {
+        "name": "jetty-annotations-9.2.14.v20151106.jar",
+        "sha256": "d2e7774a3a15d6169d728c7f42b0e2b8a6dd3ed77dc776a2352e7a5b9b5f3a6b"
+      },
+      {
+        "name": "jetty-plus-9.2.14.v20151106.jar",
+        "sha256": "6c2c574507c693ad76fde1500b9090baccf346313ed342d98c4104234149bdf8"
+      },
+      {
+        "name": "jetty-jndi-9.2.14.v20151106.jar",
+        "sha256": "9181d263612c457437d6f7e8470588eed862cdf1f08eec808d6577503bec5653"
+      },
+      {
+        "name": "javax.annotation-api-1.2.jar",
+        "sha256": "5909b396ca3a2be10d0eea32c74ef78d816e1b4ead21de1d78de1f890d033e04"
+      },
+      {
+        "name": "apache-jsp-9.2.14.v20151106.jar",
+        "sha256": "a9634bc410be3b8d1f3849429d08a1c3ecaad79a023cbe90ae62f8b493d5f4e2"
+      },
+      {
+        "name": "jetty-server-9.2.14.v20151106.jar",
+        "sha256": "bedeec57bccd1680c8ec71ea0071d4e6946fd8152668b69ab753b34729993e8b"
+      },
+      {
+        "name": "jetty-schemas-3.1.M0.jar",
+        "sha256": "bb94452226bf103848614948c88f44d1057c2d9203d53affc1c9057a16223907"
+      },
+      {
+        "name": "apache-jsp-8.0.9.M3.jar",
+        "sha256": "0c154c190b7e75530e7b0b015a370343e9e5ae80550d7d1e8c12f33725df66ec"
+      },
+      {
+        "name": "apache-el-8.0.9.M3.jar",
+        "sha256": "e55df966c864f749becd6f9fbd896e062935650a99880438ffef7b2614d59fc5"
+      },
+      {
+        "name": "gwt-user-2.9.0.jar",
+        "sha256": "80420ddfb3b7e2aedc29222328d34a8ebd9f8abab63a82ddf9d837d06a68f7fe"
+      },
+      {
+        "name": "jsinterop-annotations-2.0.0.jar",
+        "sha256": "ce01f48439240e46521b99cc4c889dcb6793f7a0b0a3e238a38359093f457b49"
+      },
+      {
+        "name": "validation-api-1.0.0.GA.jar",
+        "sha256": "e459f313ebc6db2483f8ceaad39af07086361b474fa92e40f442e8de5d9895dc"
+      },
+      {
+        "name": "validation-api-1.0.0.GA-sources.jar",
+        "sha256": "a394d52a9b7fe2bb14f0718d2b3c8308ffe8f37e911956012398d55c9f9f9b54"
+      },
+      {
+        "name": "javax.servlet-api-3.1.0.jar",
+        "sha256": "af456b2dd41c4e82cf54f3e743bc678973d9fe35bd4d3071fa05c7e5333b8482"
+      },
+      {
+        "name": "sac-1.3.jar",
+        "sha256": "003785669f921aafe4f137468dd20a01a36111e94fd7449f26c16e7924d82d23"
+      },
+      {
+        "name": "org.eclipse.xtend.lib-2.20.0.jar",
+        "sha256": "937bf9bdee5c63714d7a793e47058c86d926f6df1424bc352bd21eefac1663c2"
+      },
+      {
+        "name": "org.eclipse.xtend.lib.macro-2.20.0.jar",
+        "sha256": "ac38cd933967146dfd8ad9f9e08b1091dd16a0192486ca8c6b1bb8e12c3e7d85"
+      },
+      {
+        "name": "org.eclipse.xtext.xbase.lib-2.20.0.jar",
+        "sha256": "51719f38219992ea8218e18e0e76e19b0b099516fbca517361d17751c0090194"
+      },
+      {
+        "name": "guava-27.1-jre.jar",
+        "sha256": "4a5aa70cc968a4d137e599ad37553e5cfeed2265e8c193476d7119036c536fe7"
+      },
+      {
+        "name": "failureaccess-1.0.1.jar",
+        "sha256": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26"
+      },
+      {
+        "name": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+      },
+      {
+        "name": "checker-qual-2.5.2.jar",
+        "sha256": "64b02691c8b9d4e7700f8ee2e742dce7ea2c6e81e662b7522c9ee3bf568c040a"
+      },
+      {
+        "name": "error_prone_annotations-2.2.0.jar",
+        "sha256": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a"
+      },
+      {
+        "name": "j2objc-annotations-1.1.jar",
+        "sha256": "2994a7eb78f2710bd3d3bfb639b2c94e219cedac0d4d084d516e78c16dddecf6"
+      },
+      {
+        "name": "animal-sniffer-annotations-1.17.jar",
+        "sha256": "92654f493ecfec52082e76354f0ebf87648dc3d5cec2e3c3cdb947c016747a53"
+      }
+    ],
+    "gradle_compile": [
+      {
+        "name": "emf-ecore-2.12.4.jar",
+        "sha256": "c80e2eaaf65ab95ebd8a3997ce1778dec018946c034f9600f7441159f0f343a3",
+        "group": "com.genmymodel.emf.gwt",
+        "module": "emf-ecore",
+        "version": "2.12.4",
+        "url": "https://repo.maven.apache.org/maven2/com/genmymodel/emf/gwt/emf-ecore/2.12.4/emf-ecore-2.12.4.jar"
+      },
+      {
+        "name": "emf-common-2.12.4.jar",
+        "sha256": "25264841bf995061ee87ab0516dc98697cc2bd66d3a1771d56349b0a314a1e48",
+        "group": "com.genmymodel.emf.gwt",
+        "module": "emf-common",
+        "version": "2.12.4",
+        "url": "https://repo.maven.apache.org/maven2/com/genmymodel/emf/gwt/emf-common/2.12.4/emf-common-2.12.4.jar"
+      },
+      {
+        "name": "org.eclipse.xtend.lib-2.20.0.jar",
+        "sha256": "937bf9bdee5c63714d7a793e47058c86d926f6df1424bc352bd21eefac1663c2",
+        "group": "org.eclipse.xtend",
+        "module": "org.eclipse.xtend.lib",
+        "version": "2.20.0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtend/org.eclipse.xtend.lib/2.20.0/org.eclipse.xtend.lib-2.20.0.jar"
+      },
+      {
+        "name": "org.eclipse.xtend.lib.macro-2.20.0.jar",
+        "sha256": "ac38cd933967146dfd8ad9f9e08b1091dd16a0192486ca8c6b1bb8e12c3e7d85",
+        "group": "org.eclipse.xtend",
+        "module": "org.eclipse.xtend.lib.macro",
+        "version": "2.20.0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtend/org.eclipse.xtend.lib.macro/2.20.0/org.eclipse.xtend.lib.macro-2.20.0.jar"
+      },
+      {
+        "name": "org.eclipse.xtext.xbase.lib-2.20.0.jar",
+        "sha256": "51719f38219992ea8218e18e0e76e19b0b099516fbca517361d17751c0090194",
+        "group": "org.eclipse.xtext",
+        "module": "org.eclipse.xtext.xbase.lib",
+        "version": "2.20.0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtext/org.eclipse.xtext.xbase.lib/2.20.0/org.eclipse.xtext.xbase.lib-2.20.0.jar"
+      },
+      {
+        "name": "guava-27.1-jre.jar",
+        "sha256": "4a5aa70cc968a4d137e599ad37553e5cfeed2265e8c193476d7119036c536fe7",
+        "group": "com.google.guava",
+        "module": "guava",
+        "version": "27.1-jre",
+        "url": "https://repo.maven.apache.org/maven2/com/google/guava/guava/27.1-jre/guava-27.1-jre.jar"
+      },
+      {
+        "name": "gwt-user-2.9.0.jar",
+        "sha256": "80420ddfb3b7e2aedc29222328d34a8ebd9f8abab63a82ddf9d837d06a68f7fe",
+        "group": "com.google.gwt",
+        "module": "gwt-user",
+        "version": "2.9.0",
+        "url": "https://repo.maven.apache.org/maven2/com/google/gwt/gwt-user/2.9.0/gwt-user-2.9.0.jar"
+      },
+      {
+        "name": "gwt-dev-2.9.0.jar",
+        "sha256": "55f9b79b4f66aad63301f7b99166db827fa5f677a7d8673138bad078eb1bd706",
+        "group": "com.google.gwt",
+        "module": "gwt-dev",
+        "version": "2.9.0",
+        "url": "https://repo.maven.apache.org/maven2/com/google/gwt/gwt-dev/2.9.0/gwt-dev-2.9.0.jar"
+      },
+      {
+        "name": "failureaccess-1.0.1.jar",
+        "sha256": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26",
+        "group": "com.google.guava",
+        "module": "failureaccess",
+        "version": "1.0.1",
+        "url": "https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar"
+      },
+      {
+        "name": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+        "group": "com.google.guava",
+        "module": "listenablefuture",
+        "version": "9999.0-empty-to-avoid-conflict-with-guava",
+        "url": "https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar"
+      },
+      {
+        "name": "jsr305-3.0.2.jar",
+        "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+        "group": "com.google.code.findbugs",
+        "module": "jsr305",
+        "version": "3.0.2",
+        "url": "https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar"
+      },
+      {
+        "name": "checker-qual-2.5.2.jar",
+        "sha256": "64b02691c8b9d4e7700f8ee2e742dce7ea2c6e81e662b7522c9ee3bf568c040a",
+        "group": "org.checkerframework",
+        "module": "checker-qual",
+        "version": "2.5.2",
+        "url": "https://repo.maven.apache.org/maven2/org/checkerframework/checker-qual/2.5.2/checker-qual-2.5.2.jar"
+      },
+      {
+        "name": "error_prone_annotations-2.2.0.jar",
+        "sha256": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a",
+        "group": "com.google.errorprone",
+        "module": "error_prone_annotations",
+        "version": "2.2.0",
+        "url": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.2.0/error_prone_annotations-2.2.0.jar"
+      },
+      {
+        "name": "j2objc-annotations-1.1.jar",
+        "sha256": "2994a7eb78f2710bd3d3bfb639b2c94e219cedac0d4d084d516e78c16dddecf6",
+        "group": "com.google.j2objc",
+        "module": "j2objc-annotations",
+        "version": "1.1",
+        "url": "https://repo.maven.apache.org/maven2/com/google/j2objc/j2objc-annotations/1.1/j2objc-annotations-1.1.jar"
+      },
+      {
+        "name": "animal-sniffer-annotations-1.17.jar",
+        "sha256": "92654f493ecfec52082e76354f0ebf87648dc3d5cec2e3c3cdb947c016747a53",
+        "group": "org.codehaus.mojo",
+        "module": "animal-sniffer-annotations",
+        "version": "1.17",
+        "url": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/animal-sniffer-annotations/1.17/animal-sniffer-annotations-1.17.jar"
+      },
+      {
+        "name": "jsinterop-annotations-2.0.0.jar",
+        "sha256": "ce01f48439240e46521b99cc4c889dcb6793f7a0b0a3e238a38359093f457b49",
+        "group": "com.google.jsinterop",
+        "module": "jsinterop-annotations",
+        "version": "2.0.0",
+        "url": "https://repo.maven.apache.org/maven2/com/google/jsinterop/jsinterop-annotations/2.0.0/jsinterop-annotations-2.0.0.jar"
+      },
+      {
+        "name": "validation-api-1.0.0.GA.jar",
+        "sha256": "e459f313ebc6db2483f8ceaad39af07086361b474fa92e40f442e8de5d9895dc",
+        "group": "javax.validation",
+        "module": "validation-api",
+        "version": "1.0.0.GA",
+        "url": "https://repo.maven.apache.org/maven2/javax/validation/validation-api/1.0.0.GA/validation-api-1.0.0.GA.jar"
+      },
+      {
+        "name": "validation-api-1.0.0.GA-sources.jar",
+        "sha256": "a394d52a9b7fe2bb14f0718d2b3c8308ffe8f37e911956012398d55c9f9f9b54",
+        "group": "javax.validation",
+        "module": "validation-api",
+        "version": "1.0.0.GA",
+        "url": "https://repo.maven.apache.org/maven2/javax/validation/validation-api/1.0.0.GA/validation-api-1.0.0.GA-sources.jar"
+      },
+      {
+        "name": "apache-jsp-9.2.14.v20151106.jar",
+        "sha256": "a9634bc410be3b8d1f3849429d08a1c3ecaad79a023cbe90ae62f8b493d5f4e2",
+        "group": "org.eclipse.jetty",
+        "module": "apache-jsp",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/apache-jsp/9.2.14.v20151106/apache-jsp-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-annotations-9.2.14.v20151106.jar",
+        "sha256": "d2e7774a3a15d6169d728c7f42b0e2b8a6dd3ed77dc776a2352e7a5b9b5f3a6b",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-annotations",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-annotations/9.2.14.v20151106/jetty-annotations-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-plus-9.2.14.v20151106.jar",
+        "sha256": "6c2c574507c693ad76fde1500b9090baccf346313ed342d98c4104234149bdf8",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-plus",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-plus/9.2.14.v20151106/jetty-plus-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-webapp-9.2.14.v20151106.jar",
+        "sha256": "1865f0d3c0edc8727eb4e4d1f9c808cec039095e95cfff45816ea6f7059e6fc5",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-webapp",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-webapp/9.2.14.v20151106/jetty-webapp-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-servlet-9.2.14.v20151106.jar",
+        "sha256": "ac13cca38e1541647a2fbe726a871dc5c22a757c0d8900c08d77302e414a725f",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-servlet",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-servlet/9.2.14.v20151106/jetty-servlet-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-security-9.2.14.v20151106.jar",
+        "sha256": "1810b2395f6f0717aef296c6c2d6f9504deb2076ef68b3312e1644c0b9cc3921",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-security",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-security/9.2.14.v20151106/jetty-security-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-server-9.2.14.v20151106.jar",
+        "sha256": "bedeec57bccd1680c8ec71ea0071d4e6946fd8152668b69ab753b34729993e8b",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-server",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-server/9.2.14.v20151106/jetty-server-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "javax.servlet-api-3.1.0.jar",
+        "sha256": "af456b2dd41c4e82cf54f3e743bc678973d9fe35bd4d3071fa05c7e5333b8482",
+        "group": "javax.servlet",
+        "module": "javax.servlet-api",
+        "version": "3.1.0",
+        "url": "https://repo.maven.apache.org/maven2/javax/servlet/javax.servlet-api/3.1.0/javax.servlet-api-3.1.0.jar"
+      },
+      {
+        "name": "htmlunit-2.19.jar",
+        "sha256": "10f16ea03bbe6e41489570bf8994bf04f8763c40b28b3229703ae54f3136c843",
+        "group": "net.sourceforge.htmlunit",
+        "module": "htmlunit",
+        "version": "2.19",
+        "url": "https://repo.maven.apache.org/maven2/net/sourceforge/htmlunit/htmlunit/2.19/htmlunit-2.19.jar"
+      },
+      {
+        "name": "cssparser-0.9.18.jar",
+        "sha256": "a2ecbd27997d4a15a1eeed9aa13d861090e0cdbdf2d4543c772a34b7c1e32a8f",
+        "group": "net.sourceforge.cssparser",
+        "module": "cssparser",
+        "version": "0.9.18",
+        "url": "https://repo.maven.apache.org/maven2/net/sourceforge/cssparser/cssparser/0.9.18/cssparser-0.9.18.jar"
+      },
+      {
+        "name": "sac-1.3.jar",
+        "sha256": "003785669f921aafe4f137468dd20a01a36111e94fd7449f26c16e7924d82d23",
+        "group": "org.w3c.css",
+        "module": "sac",
+        "version": "1.3",
+        "url": "https://repo.maven.apache.org/maven2/org/w3c/css/sac/1.3/sac-1.3.jar"
+      },
+      {
+        "name": "gson-2.6.2.jar",
+        "sha256": "b8545ba775f641f8bba86027f06307152279fee89a46a4006df1bf2f874d4d9d",
+        "group": "com.google.code.gson",
+        "module": "gson",
+        "version": "2.6.2",
+        "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.6.2/gson-2.6.2.jar"
+      },
+      {
+        "name": "asm-util-7.1.jar",
+        "sha256": "a24485517596ae1003dcf2329c044a2a861e5c25d4476a695ccaacf560c74d1a",
+        "group": "org.ow2.asm",
+        "module": "asm-util",
+        "version": "7.1",
+        "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/7.1/asm-util-7.1.jar"
+      },
+      {
+        "name": "asm-commons-7.1.jar",
+        "sha256": "e5590489d8f1984d85bfeabd3b17374c59c28ae09d48ec4a0ebbd01959ecd358",
+        "group": "org.ow2.asm",
+        "module": "asm-commons",
+        "version": "7.1",
+        "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/7.1/asm-commons-7.1.jar"
+      },
+      {
+        "name": "asm-analysis-7.1.jar",
+        "sha256": "4612c0511a63db2a2570f07ad1959e19ed8eb703e4114da945cb85682519a55c",
+        "group": "org.ow2.asm",
+        "module": "asm-analysis",
+        "version": "7.1",
+        "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/7.1/asm-analysis-7.1.jar"
+      },
+      {
+        "name": "asm-tree-7.1.jar",
+        "sha256": "c0e82b220b0a52c71c7ca2a58c99a2530696c7b58b173052b9d48fe3efb10073",
+        "group": "org.ow2.asm",
+        "module": "asm-tree",
+        "version": "7.1",
+        "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/7.1/asm-tree-7.1.jar"
+      },
+      {
+        "name": "asm-7.1.jar",
+        "sha256": "4ab2fa2b6d2cc9ccb1eaa05ea329c407b47b13ed2915f62f8c4b8cc96258d4de",
+        "group": "org.ow2.asm",
+        "module": "asm",
+        "version": "7.1",
+        "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/7.1/asm-7.1.jar"
+      },
+      {
+        "name": "colt-1.2.0.jar",
+        "sha256": "e1fcbfbdd0d0caedadfb59febace5a62812db3b9425f3a03ef4c4cbba3ed0ee3",
+        "group": "colt",
+        "module": "colt",
+        "version": "1.2.0",
+        "url": "https://repo.maven.apache.org/maven2/colt/colt/1.2.0/colt-1.2.0.jar"
+      },
+      {
+        "name": "ant-1.6.5.jar",
+        "sha256": "f06a601c718a7c9262d74b7ec3baad14c82584e89235089b4f821d6a44d9e1e4",
+        "group": "ant",
+        "module": "ant",
+        "version": "1.6.5",
+        "url": "https://repo.maven.apache.org/maven2/ant/ant/1.6.5/ant-1.6.5.jar"
+      },
+      {
+        "name": "commons-collections-3.2.2.jar",
+        "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+        "group": "commons-collections",
+        "module": "commons-collections",
+        "version": "3.2.2",
+        "url": "https://repo.maven.apache.org/maven2/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar"
+      },
+      {
+        "name": "commons-io-2.4.jar",
+        "sha256": "cc6a41dc3eaacc9e440a6bd0d2890b20d36b4ee408fe2d67122f328bb6e01581",
+        "group": "commons-io",
+        "module": "commons-io",
+        "version": "2.4",
+        "url": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.4/commons-io-2.4.jar"
+      },
+      {
+        "name": "icu4j-63.1.jar",
+        "sha256": "0940c61d12667413a58206a010ab5ca0758cc44ad9e9957ea98e0f871ab5eda0",
+        "group": "com.ibm.icu",
+        "module": "icu4j",
+        "version": "63.1",
+        "url": "https://repo.maven.apache.org/maven2/com/ibm/icu/icu4j/63.1/icu4j-63.1.jar"
+      },
+      {
+        "name": "tapestry-4.0.2.jar",
+        "sha256": "16dfc5b6b322bb0734b80e89d77fbeb987c809002fe59d52d9707a035949b107",
+        "group": "tapestry",
+        "module": "tapestry",
+        "version": "4.0.2",
+        "url": "https://repo.maven.apache.org/maven2/tapestry/tapestry/4.0.2/tapestry-4.0.2.jar"
+      },
+      {
+        "name": "jetty-servlets-9.2.14.v20151106.jar",
+        "sha256": "2a6e50cc48cfb5de3c3cf15176e229861ac7bc5e03285408078658298b75c421",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-servlets",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-servlets/9.2.14.v20151106/jetty-servlets-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "xalan-2.7.2.jar",
+        "sha256": "a44bd80e82cb0f4cfac0dac8575746223802514e3cec9dc75235bc0de646af14",
+        "group": "xalan",
+        "module": "xalan",
+        "version": "2.7.2",
+        "url": "https://repo.maven.apache.org/maven2/xalan/xalan/2.7.2/xalan-2.7.2.jar"
+      },
+      {
+        "name": "commons-lang3-3.4.jar",
+        "sha256": "734c8356420cc8e30c795d64fd1fcd5d44ea9d90342a2cc3262c5158fbc6d98b",
+        "group": "org.apache.commons",
+        "module": "commons-lang3",
+        "version": "3.4",
+        "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.4/commons-lang3-3.4.jar"
+      },
+      {
+        "name": "httpmime-4.5.1.jar",
+        "sha256": "8376801929b82e1d64cbf554abc60be94cfe039a874f8e6f371d06dbd97b99df",
+        "group": "org.apache.httpcomponents",
+        "module": "httpmime",
+        "version": "4.5.1",
+        "url": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.1/httpmime-4.5.1.jar"
+      },
+      {
+        "name": "httpclient-4.5.1.jar",
+        "sha256": "0ba1a340188f33408632cedbe25d6fe17c1458bde17680a06cd6f6a69476ff74",
+        "group": "org.apache.httpcomponents",
+        "module": "httpclient",
+        "version": "4.5.1",
+        "url": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.1/httpclient-4.5.1.jar"
+      },
+      {
+        "name": "commons-codec-1.10.jar",
+        "sha256": "4241dfa94e711d435f29a4604a3e2de5c4aa3c165e23bd066be6fc1fc4309569",
+        "group": "commons-codec",
+        "module": "commons-codec",
+        "version": "1.10",
+        "url": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.10/commons-codec-1.10.jar"
+      },
+      {
+        "name": "htmlunit-core-js-2.17.jar",
+        "sha256": "32fd749af1599ab0daf22b60cbe97b6792cb9fe8b4220496a3adb667e58a5c3c",
+        "group": "net.sourceforge.htmlunit",
+        "module": "htmlunit-core-js",
+        "version": "2.17",
+        "url": "https://repo.maven.apache.org/maven2/net/sourceforge/htmlunit/htmlunit-core-js/2.17/htmlunit-core-js-2.17.jar"
+      },
+      {
+        "name": "xercesImpl-2.11.0.jar",
+        "sha256": "175bbbd9def7a22a30e05f9c8db629c88fa5bdfc57d5658791901b54222abe1c",
+        "group": "xerces",
+        "module": "xercesImpl",
+        "version": "2.11.0",
+        "url": "https://repo.maven.apache.org/maven2/xerces/xercesImpl/2.11.0/xercesImpl-2.11.0.jar"
+      },
+      {
+        "name": "nekohtml-1.9.22.jar",
+        "sha256": "452978e8b6667c7b8357fd3f0a2f2f405e4560a7148143a69181735da5d19045",
+        "group": "net.sourceforge.nekohtml",
+        "module": "nekohtml",
+        "version": "1.9.22",
+        "url": "https://repo.maven.apache.org/maven2/net/sourceforge/nekohtml/nekohtml/1.9.22/nekohtml-1.9.22.jar"
+      },
+      {
+        "name": "commons-logging-1.2.jar",
+        "sha256": "daddea1ea0be0f56978ab3006b8ac92834afeefbd9b7e4e6316fca57df0fa636",
+        "group": "commons-logging",
+        "module": "commons-logging",
+        "version": "1.2",
+        "url": "https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar"
+      },
+      {
+        "name": "websocket-client-9.2.13.v20150730.jar",
+        "sha256": "030c1582c768809078ffd604c687ec3dbf4ad207dfc292fd4a1062bd5a35f556",
+        "group": "org.eclipse.jetty.websocket",
+        "module": "websocket-client",
+        "version": "9.2.13.v20150730",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/websocket/websocket-client/9.2.13.v20150730/websocket-client-9.2.13.v20150730.jar"
+      },
+      {
+        "name": "jetty-xml-9.2.14.v20151106.jar",
+        "sha256": "3d13667a02e331c86b124d020338ec5cc901a7986ddf9fd99782578fe77a0459",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-xml",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-xml/9.2.14.v20151106/jetty-xml-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-continuation-9.2.14.v20151106.jar",
+        "sha256": "3e60ef633d4110f020a4d6207966a4884424a65067eea5a041d1eac1066bc453",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-continuation",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-continuation/9.2.14.v20151106/jetty-continuation-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-http-9.2.14.v20151106.jar",
+        "sha256": "635e5912cb14dfaefdf8fc7369fe96baa8d888b691a00290603d8bda41b80d61",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-http",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-http/9.2.14.v20151106/jetty-http-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "websocket-common-9.2.13.v20150730.jar",
+        "sha256": "861d99ac74d5f6a8ccf22e0c060c6eb0a0142e6327149ff298a7452b66ea5db6",
+        "group": "org.eclipse.jetty.websocket",
+        "module": "websocket-common",
+        "version": "9.2.13.v20150730",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/websocket/websocket-common/9.2.13.v20150730/websocket-common-9.2.13.v20150730.jar"
+      },
+      {
+        "name": "jetty-io-9.2.14.v20151106.jar",
+        "sha256": "16f2d49f497e5e42c92d96618adee2626af5ba1ac927589529b6fd9a92266d3a",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-io",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-io/9.2.14.v20151106/jetty-io-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-jndi-9.2.14.v20151106.jar",
+        "sha256": "9181d263612c457437d6f7e8470588eed862cdf1f08eec808d6577503bec5653",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-jndi",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-jndi/9.2.14.v20151106/jetty-jndi-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-util-9.2.14.v20151106.jar",
+        "sha256": "277a2cc734139f620bf5c88c09af2f0328b0114f6fad52776abfbcd8d37166ce",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-util",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-util/9.2.14.v20151106/jetty-util-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "javax.annotation-api-1.2.jar",
+        "sha256": "5909b396ca3a2be10d0eea32c74ef78d816e1b4ead21de1d78de1f890d033e04",
+        "group": "javax.annotation",
+        "module": "javax.annotation-api",
+        "version": "1.2",
+        "url": "https://repo.maven.apache.org/maven2/javax/annotation/javax.annotation-api/1.2/javax.annotation-api-1.2.jar"
+      },
+      {
+        "name": "apache-jsp-8.0.9.M3.jar",
+        "sha256": "0c154c190b7e75530e7b0b015a370343e9e5ae80550d7d1e8c12f33725df66ec",
+        "group": "org.mortbay.jasper",
+        "module": "apache-jsp",
+        "version": "8.0.9.M3",
+        "url": "https://repo.maven.apache.org/maven2/org/mortbay/jasper/apache-jsp/8.0.9.M3/apache-jsp-8.0.9.M3.jar"
+      },
+      {
+        "name": "jetty-schemas-3.1.M0.jar",
+        "sha256": "bb94452226bf103848614948c88f44d1057c2d9203d53affc1c9057a16223907",
+        "group": "org.eclipse.jetty.toolchain",
+        "module": "jetty-schemas",
+        "version": "3.1.M0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/toolchain/jetty-schemas/3.1.M0/jetty-schemas-3.1.M0.jar"
+      },
+      {
+        "name": "serializer-2.7.2.jar",
+        "sha256": "e8f5b4340d3b12a0cfa44ac2db4be4e0639e479ae847df04c4ed8b521734bb4a",
+        "group": "xalan",
+        "module": "serializer",
+        "version": "2.7.2",
+        "url": "https://repo.maven.apache.org/maven2/xalan/serializer/2.7.2/serializer-2.7.2.jar"
+      },
+      {
+        "name": "httpcore-4.4.3.jar",
+        "sha256": "e4ce096fab656865f0d78d88887377111fb2f3bcd5004c1cddbc899987f32b5e",
+        "group": "org.apache.httpcomponents",
+        "module": "httpcore",
+        "version": "4.4.3",
+        "url": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.3/httpcore-4.4.3.jar"
+      },
+      {
+        "name": "xml-apis-1.4.01.jar",
+        "sha256": "a840968176645684bb01aed376e067ab39614885f9eee44abe35a5f20ebe7fad",
+        "group": "xml-apis",
+        "module": "xml-apis",
+        "version": "1.4.01",
+        "url": "https://repo.maven.apache.org/maven2/xml-apis/xml-apis/1.4.01/xml-apis-1.4.01.jar"
+      },
+      {
+        "name": "apache-el-8.0.9.M3.jar",
+        "sha256": "e55df966c864f749becd6f9fbd896e062935650a99880438ffef7b2614d59fc5",
+        "group": "org.mortbay.jasper",
+        "module": "apache-el",
+        "version": "8.0.9.M3",
+        "url": "https://repo.maven.apache.org/maven2/org/mortbay/jasper/apache-el/8.0.9.M3/apache-el-8.0.9.M3.jar"
+      },
+      {
+        "name": "websocket-api-9.2.13.v20150730.jar",
+        "sha256": "09da128275944e340a4a3357ad59e125df11a5cac0e63a2d1a0a098fa0463a11",
+        "group": "org.eclipse.jetty.websocket",
+        "module": "websocket-api",
+        "version": "9.2.13.v20150730",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/websocket/websocket-api/9.2.13.v20150730/websocket-api-9.2.13.v20150730.jar"
+      }
+    ],
+    "maven_runtime": [
+      {
+        "name": "guava-gwt-27.1-jre.jar",
+        "sha256": "57fcf79584c7b4d1788fb362bfef380a509309b1437913b0534b9a11ea1b06da"
+      },
+      {
+        "name": "failureaccess-1.0.1.jar",
+        "sha256": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26"
+      },
+      {
+        "name": "guava-27.1-jre.jar",
+        "sha256": "4a5aa70cc968a4d137e599ad37553e5cfeed2265e8c193476d7119036c536fe7"
+      },
+      {
+        "name": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+      },
+      {
+        "name": "error_prone_annotations-2.2.0.jar",
+        "sha256": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a"
+      },
+      {
+        "name": "j2objc-annotations-1.1.jar",
+        "sha256": "2994a7eb78f2710bd3d3bfb639b2c94e219cedac0d4d084d516e78c16dddecf6"
+      },
+      {
+        "name": "animal-sniffer-annotations-1.17.jar",
+        "sha256": "92654f493ecfec52082e76354f0ebf87648dc3d5cec2e3c3cdb947c016747a53"
+      },
+      {
+        "name": "checker-qual-2.5.2.jar",
+        "sha256": "64b02691c8b9d4e7700f8ee2e742dce7ea2c6e81e662b7522c9ee3bf568c040a"
+      },
+      {
+        "name": "gwt-dev-2.9.0.jar",
+        "sha256": "55f9b79b4f66aad63301f7b99166db827fa5f677a7d8673138bad078eb1bd706"
+      },
+      {
+        "name": "jsr305-1.3.9.jar",
+        "sha256": "905721a0eea90a81534abb7ee6ef4ea2e5e645fa1def0a5cd88402df1b46c9ed"
+      },
+      {
+        "name": "gson-2.6.2.jar",
+        "sha256": "b8545ba775f641f8bba86027f06307152279fee89a46a4006df1bf2f874d4d9d"
+      },
+      {
+        "name": "asm-7.1.jar",
+        "sha256": "4ab2fa2b6d2cc9ccb1eaa05ea329c407b47b13ed2915f62f8c4b8cc96258d4de"
+      },
+      {
+        "name": "asm-util-7.1.jar",
+        "sha256": "a24485517596ae1003dcf2329c044a2a861e5c25d4476a695ccaacf560c74d1a"
+      },
+      {
+        "name": "asm-tree-7.1.jar",
+        "sha256": "c0e82b220b0a52c71c7ca2a58c99a2530696c7b58b173052b9d48fe3efb10073"
+      },
+      {
+        "name": "asm-analysis-7.1.jar",
+        "sha256": "4612c0511a63db2a2570f07ad1959e19ed8eb703e4114da945cb85682519a55c"
+      },
+      {
+        "name": "asm-commons-7.1.jar",
+        "sha256": "e5590489d8f1984d85bfeabd3b17374c59c28ae09d48ec4a0ebbd01959ecd358"
+      },
+      {
+        "name": "colt-1.2.0.jar",
+        "sha256": "e1fcbfbdd0d0caedadfb59febace5a62812db3b9425f3a03ef4c4cbba3ed0ee3"
+      },
+      {
+        "name": "ant-1.6.5.jar",
+        "sha256": "f06a601c718a7c9262d74b7ec3baad14c82584e89235089b4f821d6a44d9e1e4"
+      },
+      {
+        "name": "commons-collections-3.2.2.jar",
+        "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8"
+      },
+      {
+        "name": "commons-io-2.4.jar",
+        "sha256": "cc6a41dc3eaacc9e440a6bd0d2890b20d36b4ee408fe2d67122f328bb6e01581"
+      },
+      {
+        "name": "icu4j-63.1.jar",
+        "sha256": "0940c61d12667413a58206a010ab5ca0758cc44ad9e9957ea98e0f871ab5eda0"
+      },
+      {
+        "name": "tapestry-4.0.2.jar",
+        "sha256": "16dfc5b6b322bb0734b80e89d77fbeb987c809002fe59d52d9707a035949b107"
+      },
+      {
+        "name": "htmlunit-2.19.jar",
+        "sha256": "10f16ea03bbe6e41489570bf8994bf04f8763c40b28b3229703ae54f3136c843"
+      },
+      {
+        "name": "xalan-2.7.2.jar",
+        "sha256": "a44bd80e82cb0f4cfac0dac8575746223802514e3cec9dc75235bc0de646af14"
+      },
+      {
+        "name": "serializer-2.7.2.jar",
+        "sha256": "e8f5b4340d3b12a0cfa44ac2db4be4e0639e479ae847df04c4ed8b521734bb4a"
+      },
+      {
+        "name": "commons-lang3-3.4.jar",
+        "sha256": "734c8356420cc8e30c795d64fd1fcd5d44ea9d90342a2cc3262c5158fbc6d98b"
+      },
+      {
+        "name": "httpclient-4.5.1.jar",
+        "sha256": "0ba1a340188f33408632cedbe25d6fe17c1458bde17680a06cd6f6a69476ff74"
+      },
+      {
+        "name": "httpcore-4.4.3.jar",
+        "sha256": "e4ce096fab656865f0d78d88887377111fb2f3bcd5004c1cddbc899987f32b5e"
+      },
+      {
+        "name": "httpmime-4.5.1.jar",
+        "sha256": "8376801929b82e1d64cbf554abc60be94cfe039a874f8e6f371d06dbd97b99df"
+      },
+      {
+        "name": "commons-codec-1.10.jar",
+        "sha256": "4241dfa94e711d435f29a4604a3e2de5c4aa3c165e23bd066be6fc1fc4309569"
+      },
+      {
+        "name": "htmlunit-core-js-2.17.jar",
+        "sha256": "32fd749af1599ab0daf22b60cbe97b6792cb9fe8b4220496a3adb667e58a5c3c"
+      },
+      {
+        "name": "xercesImpl-2.11.0.jar",
+        "sha256": "175bbbd9def7a22a30e05f9c8db629c88fa5bdfc57d5658791901b54222abe1c"
+      },
+      {
+        "name": "xml-apis-1.4.01.jar",
+        "sha256": "a840968176645684bb01aed376e067ab39614885f9eee44abe35a5f20ebe7fad"
+      },
+      {
+        "name": "nekohtml-1.9.22.jar",
+        "sha256": "452978e8b6667c7b8357fd3f0a2f2f405e4560a7148143a69181735da5d19045"
+      },
+      {
+        "name": "cssparser-0.9.18.jar",
+        "sha256": "a2ecbd27997d4a15a1eeed9aa13d861090e0cdbdf2d4543c772a34b7c1e32a8f"
+      },
+      {
+        "name": "commons-logging-1.2.jar",
+        "sha256": "daddea1ea0be0f56978ab3006b8ac92834afeefbd9b7e4e6316fca57df0fa636"
+      },
+      {
+        "name": "websocket-client-9.2.13.v20150730.jar",
+        "sha256": "030c1582c768809078ffd604c687ec3dbf4ad207dfc292fd4a1062bd5a35f556"
+      },
+      {
+        "name": "websocket-common-9.2.13.v20150730.jar",
+        "sha256": "861d99ac74d5f6a8ccf22e0c060c6eb0a0142e6327149ff298a7452b66ea5db6"
+      },
+      {
+        "name": "websocket-api-9.2.13.v20150730.jar",
+        "sha256": "09da128275944e340a4a3357ad59e125df11a5cac0e63a2d1a0a098fa0463a11"
+      },
+      {
+        "name": "jetty-webapp-9.2.14.v20151106.jar",
+        "sha256": "1865f0d3c0edc8727eb4e4d1f9c808cec039095e95cfff45816ea6f7059e6fc5"
+      },
+      {
+        "name": "jetty-xml-9.2.14.v20151106.jar",
+        "sha256": "3d13667a02e331c86b124d020338ec5cc901a7986ddf9fd99782578fe77a0459"
+      },
+      {
+        "name": "jetty-servlet-9.2.14.v20151106.jar",
+        "sha256": "ac13cca38e1541647a2fbe726a871dc5c22a757c0d8900c08d77302e414a725f"
+      },
+      {
+        "name": "jetty-security-9.2.14.v20151106.jar",
+        "sha256": "1810b2395f6f0717aef296c6c2d6f9504deb2076ef68b3312e1644c0b9cc3921"
+      },
+      {
+        "name": "jetty-servlets-9.2.14.v20151106.jar",
+        "sha256": "2a6e50cc48cfb5de3c3cf15176e229861ac7bc5e03285408078658298b75c421"
+      },
+      {
+        "name": "jetty-continuation-9.2.14.v20151106.jar",
+        "sha256": "3e60ef633d4110f020a4d6207966a4884424a65067eea5a041d1eac1066bc453"
+      },
+      {
+        "name": "jetty-http-9.2.14.v20151106.jar",
+        "sha256": "635e5912cb14dfaefdf8fc7369fe96baa8d888b691a00290603d8bda41b80d61"
+      },
+      {
+        "name": "jetty-util-9.2.14.v20151106.jar",
+        "sha256": "277a2cc734139f620bf5c88c09af2f0328b0114f6fad52776abfbcd8d37166ce"
+      },
+      {
+        "name": "jetty-io-9.2.14.v20151106.jar",
+        "sha256": "16f2d49f497e5e42c92d96618adee2626af5ba1ac927589529b6fd9a92266d3a"
+      },
+      {
+        "name": "jetty-annotations-9.2.14.v20151106.jar",
+        "sha256": "d2e7774a3a15d6169d728c7f42b0e2b8a6dd3ed77dc776a2352e7a5b9b5f3a6b"
+      },
+      {
+        "name": "jetty-plus-9.2.14.v20151106.jar",
+        "sha256": "6c2c574507c693ad76fde1500b9090baccf346313ed342d98c4104234149bdf8"
+      },
+      {
+        "name": "jetty-jndi-9.2.14.v20151106.jar",
+        "sha256": "9181d263612c457437d6f7e8470588eed862cdf1f08eec808d6577503bec5653"
+      },
+      {
+        "name": "javax.annotation-api-1.2.jar",
+        "sha256": "5909b396ca3a2be10d0eea32c74ef78d816e1b4ead21de1d78de1f890d033e04"
+      },
+      {
+        "name": "apache-jsp-9.2.14.v20151106.jar",
+        "sha256": "a9634bc410be3b8d1f3849429d08a1c3ecaad79a023cbe90ae62f8b493d5f4e2"
+      },
+      {
+        "name": "jetty-server-9.2.14.v20151106.jar",
+        "sha256": "bedeec57bccd1680c8ec71ea0071d4e6946fd8152668b69ab753b34729993e8b"
+      },
+      {
+        "name": "jetty-schemas-3.1.M0.jar",
+        "sha256": "bb94452226bf103848614948c88f44d1057c2d9203d53affc1c9057a16223907"
+      },
+      {
+        "name": "apache-jsp-8.0.9.M3.jar",
+        "sha256": "0c154c190b7e75530e7b0b015a370343e9e5ae80550d7d1e8c12f33725df66ec"
+      },
+      {
+        "name": "apache-el-8.0.9.M3.jar",
+        "sha256": "e55df966c864f749becd6f9fbd896e062935650a99880438ffef7b2614d59fc5"
+      },
+      {
+        "name": "gwt-user-2.9.0.jar",
+        "sha256": "80420ddfb3b7e2aedc29222328d34a8ebd9f8abab63a82ddf9d837d06a68f7fe"
+      },
+      {
+        "name": "jsinterop-annotations-2.0.0.jar",
+        "sha256": "ce01f48439240e46521b99cc4c889dcb6793f7a0b0a3e238a38359093f457b49"
+      },
+      {
+        "name": "validation-api-1.0.0.GA.jar",
+        "sha256": "e459f313ebc6db2483f8ceaad39af07086361b474fa92e40f442e8de5d9895dc"
+      },
+      {
+        "name": "validation-api-1.0.0.GA-sources.jar",
+        "sha256": "a394d52a9b7fe2bb14f0718d2b3c8308ffe8f37e911956012398d55c9f9f9b54"
+      },
+      {
+        "name": "javax.servlet-api-3.1.0.jar",
+        "sha256": "af456b2dd41c4e82cf54f3e743bc678973d9fe35bd4d3071fa05c7e5333b8482"
+      },
+      {
+        "name": "sac-1.3.jar",
+        "sha256": "003785669f921aafe4f137468dd20a01a36111e94fd7449f26c16e7924d82d23"
+      },
+      {
+        "name": "emf-common-2.12.4-sources.jar",
+        "sha256": "8dfc4e97ca8eee5474927e2b0c5f3bdbd9a52dcd5dff8c0b433b1e938b843bbe"
+      },
+      {
+        "name": "gwt-servlet-2.8.0.jar",
+        "sha256": "3f68fd4663efe972f23127caef29e698baccb5599c9a55f5e168cc68fd1687d8"
+      },
+      {
+        "name": "emf-ecore-2.12.4-sources.jar",
+        "sha256": "dd3b8c1c3bd0a27c1fbba908bcf0ff21a999148da4e68b3546bcde1dbce7b13a"
+      },
+      {
+        "name": "emf-common-2.12.4.jar",
+        "sha256": "25264841bf995061ee87ab0516dc98697cc2bd66d3a1771d56349b0a314a1e48"
+      },
+      {
+        "name": "org.eclipse.xtend.lib-2.20.0-sources.jar",
+        "sha256": "7e839e19bd26b9834edff59a9b3d352777b7d833d33b07de50f9e84fab84f71c"
+      },
+      {
+        "name": "org.eclipse.xtext.xbase.lib-2.20.0.jar",
+        "sha256": "51719f38219992ea8218e18e0e76e19b0b099516fbca517361d17751c0090194"
+      },
+      {
+        "name": "org.eclipse.xtend.lib.macro-2.20.0.jar",
+        "sha256": "ac38cd933967146dfd8ad9f9e08b1091dd16a0192486ca8c6b1bb8e12c3e7d85"
+      },
+      {
+        "name": "org.eclipse.xtext.xbase.lib-2.20.0-sources.jar",
+        "sha256": "3e08c20e2bf5a7e61002c92b6eb5eb26fe91bca0d55ac292904ade06865b8614"
+      },
+      {
+        "name": "org.eclipse.xtend.lib.gwt-2.20.0.jar",
+        "sha256": "9fae5a3e71604d8ab28622f8cb6dc37da25dd948294139ad52c962bed1e9f7dc"
+      },
+      {
+        "name": "org.eclipse.xtend.lib-2.20.0.jar",
+        "sha256": "937bf9bdee5c63714d7a793e47058c86d926f6df1424bc352bd21eefac1663c2"
+      },
+      {
+        "name": "org.eclipse.xtext.xbase.lib.gwt-2.20.0.jar",
+        "sha256": "63ac6bc9869225882aefe5b989d14923b4f7c4ec091085ffd769f91f649a5932"
+      }
+    ],
+    "gradle_runtime": [
+      {
+        "name": "org.eclipse.xtend.lib.gwt-2.20.0.jar",
+        "sha256": "9fae5a3e71604d8ab28622f8cb6dc37da25dd948294139ad52c962bed1e9f7dc",
+        "group": "org.eclipse.xtend",
+        "module": "org.eclipse.xtend.lib.gwt",
+        "version": "2.20.0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtend/org.eclipse.xtend.lib.gwt/2.20.0/org.eclipse.xtend.lib.gwt-2.20.0.jar"
+      },
+      {
+        "name": "org.eclipse.xtext.xbase.lib.gwt-2.20.0.jar",
+        "sha256": "63ac6bc9869225882aefe5b989d14923b4f7c4ec091085ffd769f91f649a5932",
+        "group": "org.eclipse.xtext",
+        "module": "org.eclipse.xtext.xbase.lib.gwt",
+        "version": "2.20.0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtext/org.eclipse.xtext.xbase.lib.gwt/2.20.0/org.eclipse.xtext.xbase.lib.gwt-2.20.0.jar"
+      },
+      {
+        "name": "guava-gwt-27.1-jre.jar",
+        "sha256": "57fcf79584c7b4d1788fb362bfef380a509309b1437913b0534b9a11ea1b06da",
+        "group": "com.google.guava",
+        "module": "guava-gwt",
+        "version": "27.1-jre",
+        "url": "https://repo.maven.apache.org/maven2/com/google/guava/guava-gwt/27.1-jre/guava-gwt-27.1-jre.jar"
+      },
+      {
+        "name": "gwt-dev-2.9.0.jar",
+        "sha256": "55f9b79b4f66aad63301f7b99166db827fa5f677a7d8673138bad078eb1bd706",
+        "group": "com.google.gwt",
+        "module": "gwt-dev",
+        "version": "2.9.0",
+        "url": "https://repo.maven.apache.org/maven2/com/google/gwt/gwt-dev/2.9.0/gwt-dev-2.9.0.jar"
+      },
+      {
+        "name": "gwt-user-2.9.0.jar",
+        "sha256": "80420ddfb3b7e2aedc29222328d34a8ebd9f8abab63a82ddf9d837d06a68f7fe",
+        "group": "com.google.gwt",
+        "module": "gwt-user",
+        "version": "2.9.0",
+        "url": "https://repo.maven.apache.org/maven2/com/google/gwt/gwt-user/2.9.0/gwt-user-2.9.0.jar"
+      },
+      {
+        "name": "emf-ecore-2.12.4-sources.jar",
+        "sha256": "dd3b8c1c3bd0a27c1fbba908bcf0ff21a999148da4e68b3546bcde1dbce7b13a",
+        "group": "com.genmymodel.emf.gwt",
+        "module": "emf-ecore",
+        "version": "2.12.4",
+        "url": "https://repo.maven.apache.org/maven2/com/genmymodel/emf/gwt/emf-ecore/2.12.4/emf-ecore-2.12.4-sources.jar"
+      },
+      {
+        "name": "emf-common-2.12.4-sources.jar",
+        "sha256": "8dfc4e97ca8eee5474927e2b0c5f3bdbd9a52dcd5dff8c0b433b1e938b843bbe",
+        "group": "com.genmymodel.emf.gwt",
+        "module": "emf-common",
+        "version": "2.12.4",
+        "url": "https://repo.maven.apache.org/maven2/com/genmymodel/emf/gwt/emf-common/2.12.4/emf-common-2.12.4-sources.jar"
+      },
+      {
+        "name": "emf-common-2.12.4.jar",
+        "sha256": "25264841bf995061ee87ab0516dc98697cc2bd66d3a1771d56349b0a314a1e48",
+        "group": "com.genmymodel.emf.gwt",
+        "module": "emf-common",
+        "version": "2.12.4",
+        "url": "https://repo.maven.apache.org/maven2/com/genmymodel/emf/gwt/emf-common/2.12.4/emf-common-2.12.4.jar"
+      },
+      {
+        "name": "org.eclipse.xtend.lib-2.20.0-sources.jar",
+        "sha256": "7e839e19bd26b9834edff59a9b3d352777b7d833d33b07de50f9e84fab84f71c",
+        "group": "org.eclipse.xtend",
+        "module": "org.eclipse.xtend.lib",
+        "version": "2.20.0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtend/org.eclipse.xtend.lib/2.20.0/org.eclipse.xtend.lib-2.20.0-sources.jar"
+      },
+      {
+        "name": "org.eclipse.xtend.lib-2.20.0.jar",
+        "sha256": "937bf9bdee5c63714d7a793e47058c86d926f6df1424bc352bd21eefac1663c2",
+        "group": "org.eclipse.xtend",
+        "module": "org.eclipse.xtend.lib",
+        "version": "2.20.0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtend/org.eclipse.xtend.lib/2.20.0/org.eclipse.xtend.lib-2.20.0.jar"
+      },
+      {
+        "name": "org.eclipse.xtend.lib.macro-2.20.0.jar",
+        "sha256": "ac38cd933967146dfd8ad9f9e08b1091dd16a0192486ca8c6b1bb8e12c3e7d85",
+        "group": "org.eclipse.xtend",
+        "module": "org.eclipse.xtend.lib.macro",
+        "version": "2.20.0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtend/org.eclipse.xtend.lib.macro/2.20.0/org.eclipse.xtend.lib.macro-2.20.0.jar"
+      },
+      {
+        "name": "org.eclipse.xtext.xbase.lib-2.20.0-sources.jar",
+        "sha256": "3e08c20e2bf5a7e61002c92b6eb5eb26fe91bca0d55ac292904ade06865b8614",
+        "group": "org.eclipse.xtext",
+        "module": "org.eclipse.xtext.xbase.lib",
+        "version": "2.20.0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtext/org.eclipse.xtext.xbase.lib/2.20.0/org.eclipse.xtext.xbase.lib-2.20.0-sources.jar"
+      },
+      {
+        "name": "org.eclipse.xtext.xbase.lib-2.20.0.jar",
+        "sha256": "51719f38219992ea8218e18e0e76e19b0b099516fbca517361d17751c0090194",
+        "group": "org.eclipse.xtext",
+        "module": "org.eclipse.xtext.xbase.lib",
+        "version": "2.20.0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtext/org.eclipse.xtext.xbase.lib/2.20.0/org.eclipse.xtext.xbase.lib-2.20.0.jar"
+      },
+      {
+        "name": "guava-27.1-jre.jar",
+        "sha256": "4a5aa70cc968a4d137e599ad37553e5cfeed2265e8c193476d7119036c536fe7",
+        "group": "com.google.guava",
+        "module": "guava",
+        "version": "27.1-jre",
+        "url": "https://repo.maven.apache.org/maven2/com/google/guava/guava/27.1-jre/guava-27.1-jre.jar"
+      },
+      {
+        "name": "failureaccess-1.0.1.jar",
+        "sha256": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26",
+        "group": "com.google.guava",
+        "module": "failureaccess",
+        "version": "1.0.1",
+        "url": "https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar"
+      },
+      {
+        "name": "checker-qual-2.5.2.jar",
+        "sha256": "64b02691c8b9d4e7700f8ee2e742dce7ea2c6e81e662b7522c9ee3bf568c040a",
+        "group": "org.checkerframework",
+        "module": "checker-qual",
+        "version": "2.5.2",
+        "url": "https://repo.maven.apache.org/maven2/org/checkerframework/checker-qual/2.5.2/checker-qual-2.5.2.jar"
+      },
+      {
+        "name": "jsr305-3.0.2.jar",
+        "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+        "group": "com.google.code.findbugs",
+        "module": "jsr305",
+        "version": "3.0.2",
+        "url": "https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar"
+      },
+      {
+        "name": "gson-2.6.2.jar",
+        "sha256": "b8545ba775f641f8bba86027f06307152279fee89a46a4006df1bf2f874d4d9d",
+        "group": "com.google.code.gson",
+        "module": "gson",
+        "version": "2.6.2",
+        "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.6.2/gson-2.6.2.jar"
+      },
+      {
+        "name": "asm-util-7.1.jar",
+        "sha256": "a24485517596ae1003dcf2329c044a2a861e5c25d4476a695ccaacf560c74d1a",
+        "group": "org.ow2.asm",
+        "module": "asm-util",
+        "version": "7.1",
+        "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/7.1/asm-util-7.1.jar"
+      },
+      {
+        "name": "jetty-annotations-9.2.14.v20151106.jar",
+        "sha256": "d2e7774a3a15d6169d728c7f42b0e2b8a6dd3ed77dc776a2352e7a5b9b5f3a6b",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-annotations",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-annotations/9.2.14.v20151106/jetty-annotations-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "asm-commons-7.1.jar",
+        "sha256": "e5590489d8f1984d85bfeabd3b17374c59c28ae09d48ec4a0ebbd01959ecd358",
+        "group": "org.ow2.asm",
+        "module": "asm-commons",
+        "version": "7.1",
+        "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/7.1/asm-commons-7.1.jar"
+      },
+      {
+        "name": "asm-analysis-7.1.jar",
+        "sha256": "4612c0511a63db2a2570f07ad1959e19ed8eb703e4114da945cb85682519a55c",
+        "group": "org.ow2.asm",
+        "module": "asm-analysis",
+        "version": "7.1",
+        "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/7.1/asm-analysis-7.1.jar"
+      },
+      {
+        "name": "asm-tree-7.1.jar",
+        "sha256": "c0e82b220b0a52c71c7ca2a58c99a2530696c7b58b173052b9d48fe3efb10073",
+        "group": "org.ow2.asm",
+        "module": "asm-tree",
+        "version": "7.1",
+        "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/7.1/asm-tree-7.1.jar"
+      },
+      {
+        "name": "asm-7.1.jar",
+        "sha256": "4ab2fa2b6d2cc9ccb1eaa05ea329c407b47b13ed2915f62f8c4b8cc96258d4de",
+        "group": "org.ow2.asm",
+        "module": "asm",
+        "version": "7.1",
+        "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/7.1/asm-7.1.jar"
+      },
+      {
+        "name": "colt-1.2.0.jar",
+        "sha256": "e1fcbfbdd0d0caedadfb59febace5a62812db3b9425f3a03ef4c4cbba3ed0ee3",
+        "group": "colt",
+        "module": "colt",
+        "version": "1.2.0",
+        "url": "https://repo.maven.apache.org/maven2/colt/colt/1.2.0/colt-1.2.0.jar"
+      },
+      {
+        "name": "ant-1.6.5.jar",
+        "sha256": "f06a601c718a7c9262d74b7ec3baad14c82584e89235089b4f821d6a44d9e1e4",
+        "group": "ant",
+        "module": "ant",
+        "version": "1.6.5",
+        "url": "https://repo.maven.apache.org/maven2/ant/ant/1.6.5/ant-1.6.5.jar"
+      },
+      {
+        "name": "htmlunit-2.19.jar",
+        "sha256": "10f16ea03bbe6e41489570bf8994bf04f8763c40b28b3229703ae54f3136c843",
+        "group": "net.sourceforge.htmlunit",
+        "module": "htmlunit",
+        "version": "2.19",
+        "url": "https://repo.maven.apache.org/maven2/net/sourceforge/htmlunit/htmlunit/2.19/htmlunit-2.19.jar"
+      },
+      {
+        "name": "commons-collections-3.2.2.jar",
+        "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+        "group": "commons-collections",
+        "module": "commons-collections",
+        "version": "3.2.2",
+        "url": "https://repo.maven.apache.org/maven2/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar"
+      },
+      {
+        "name": "commons-io-2.4.jar",
+        "sha256": "cc6a41dc3eaacc9e440a6bd0d2890b20d36b4ee408fe2d67122f328bb6e01581",
+        "group": "commons-io",
+        "module": "commons-io",
+        "version": "2.4",
+        "url": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.4/commons-io-2.4.jar"
+      },
+      {
+        "name": "icu4j-63.1.jar",
+        "sha256": "0940c61d12667413a58206a010ab5ca0758cc44ad9e9957ea98e0f871ab5eda0",
+        "group": "com.ibm.icu",
+        "module": "icu4j",
+        "version": "63.1",
+        "url": "https://repo.maven.apache.org/maven2/com/ibm/icu/icu4j/63.1/icu4j-63.1.jar"
+      },
+      {
+        "name": "tapestry-4.0.2.jar",
+        "sha256": "16dfc5b6b322bb0734b80e89d77fbeb987c809002fe59d52d9707a035949b107",
+        "group": "tapestry",
+        "module": "tapestry",
+        "version": "4.0.2",
+        "url": "https://repo.maven.apache.org/maven2/tapestry/tapestry/4.0.2/tapestry-4.0.2.jar"
+      },
+      {
+        "name": "jetty-plus-9.2.14.v20151106.jar",
+        "sha256": "6c2c574507c693ad76fde1500b9090baccf346313ed342d98c4104234149bdf8",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-plus",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-plus/9.2.14.v20151106/jetty-plus-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-webapp-9.2.14.v20151106.jar",
+        "sha256": "1865f0d3c0edc8727eb4e4d1f9c808cec039095e95cfff45816ea6f7059e6fc5",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-webapp",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-webapp/9.2.14.v20151106/jetty-webapp-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-servlets-9.2.14.v20151106.jar",
+        "sha256": "2a6e50cc48cfb5de3c3cf15176e229861ac7bc5e03285408078658298b75c421",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-servlets",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-servlets/9.2.14.v20151106/jetty-servlets-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "apache-jsp-9.2.14.v20151106.jar",
+        "sha256": "a9634bc410be3b8d1f3849429d08a1c3ecaad79a023cbe90ae62f8b493d5f4e2",
+        "group": "org.eclipse.jetty",
+        "module": "apache-jsp",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/apache-jsp/9.2.14.v20151106/apache-jsp-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jsinterop-annotations-2.0.0.jar",
+        "sha256": "ce01f48439240e46521b99cc4c889dcb6793f7a0b0a3e238a38359093f457b49",
+        "group": "com.google.jsinterop",
+        "module": "jsinterop-annotations",
+        "version": "2.0.0",
+        "url": "https://repo.maven.apache.org/maven2/com/google/jsinterop/jsinterop-annotations/2.0.0/jsinterop-annotations-2.0.0.jar"
+      },
+      {
+        "name": "validation-api-1.0.0.GA.jar",
+        "sha256": "e459f313ebc6db2483f8ceaad39af07086361b474fa92e40f442e8de5d9895dc",
+        "group": "javax.validation",
+        "module": "validation-api",
+        "version": "1.0.0.GA",
+        "url": "https://repo.maven.apache.org/maven2/javax/validation/validation-api/1.0.0.GA/validation-api-1.0.0.GA.jar"
+      },
+      {
+        "name": "validation-api-1.0.0.GA-sources.jar",
+        "sha256": "a394d52a9b7fe2bb14f0718d2b3c8308ffe8f37e911956012398d55c9f9f9b54",
+        "group": "javax.validation",
+        "module": "validation-api",
+        "version": "1.0.0.GA",
+        "url": "https://repo.maven.apache.org/maven2/javax/validation/validation-api/1.0.0.GA/validation-api-1.0.0.GA-sources.jar"
+      },
+      {
+        "name": "jetty-servlet-9.2.14.v20151106.jar",
+        "sha256": "ac13cca38e1541647a2fbe726a871dc5c22a757c0d8900c08d77302e414a725f",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-servlet",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-servlet/9.2.14.v20151106/jetty-servlet-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-security-9.2.14.v20151106.jar",
+        "sha256": "1810b2395f6f0717aef296c6c2d6f9504deb2076ef68b3312e1644c0b9cc3921",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-security",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-security/9.2.14.v20151106/jetty-security-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-server-9.2.14.v20151106.jar",
+        "sha256": "bedeec57bccd1680c8ec71ea0071d4e6946fd8152668b69ab753b34729993e8b",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-server",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-server/9.2.14.v20151106/jetty-server-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "javax.servlet-api-3.1.0.jar",
+        "sha256": "af456b2dd41c4e82cf54f3e743bc678973d9fe35bd4d3071fa05c7e5333b8482",
+        "group": "javax.servlet",
+        "module": "javax.servlet-api",
+        "version": "3.1.0",
+        "url": "https://repo.maven.apache.org/maven2/javax/servlet/javax.servlet-api/3.1.0/javax.servlet-api-3.1.0.jar"
+      },
+      {
+        "name": "cssparser-0.9.18.jar",
+        "sha256": "a2ecbd27997d4a15a1eeed9aa13d861090e0cdbdf2d4543c772a34b7c1e32a8f",
+        "group": "net.sourceforge.cssparser",
+        "module": "cssparser",
+        "version": "0.9.18",
+        "url": "https://repo.maven.apache.org/maven2/net/sourceforge/cssparser/cssparser/0.9.18/cssparser-0.9.18.jar"
+      },
+      {
+        "name": "sac-1.3.jar",
+        "sha256": "003785669f921aafe4f137468dd20a01a36111e94fd7449f26c16e7924d82d23",
+        "group": "org.w3c.css",
+        "module": "sac",
+        "version": "1.3",
+        "url": "https://repo.maven.apache.org/maven2/org/w3c/css/sac/1.3/sac-1.3.jar"
+      },
+      {
+        "name": "gwt-servlet-2.8.0.jar",
+        "sha256": "3f68fd4663efe972f23127caef29e698baccb5599c9a55f5e168cc68fd1687d8",
+        "group": "com.google.gwt",
+        "module": "gwt-servlet",
+        "version": "2.8.0",
+        "url": "https://repo.maven.apache.org/maven2/com/google/gwt/gwt-servlet/2.8.0/gwt-servlet-2.8.0.jar"
+      },
+      {
+        "name": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+        "group": "com.google.guava",
+        "module": "listenablefuture",
+        "version": "9999.0-empty-to-avoid-conflict-with-guava",
+        "url": "https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar"
+      },
+      {
+        "name": "error_prone_annotations-2.2.0.jar",
+        "sha256": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a",
+        "group": "com.google.errorprone",
+        "module": "error_prone_annotations",
+        "version": "2.2.0",
+        "url": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.2.0/error_prone_annotations-2.2.0.jar"
+      },
+      {
+        "name": "j2objc-annotations-1.1.jar",
+        "sha256": "2994a7eb78f2710bd3d3bfb639b2c94e219cedac0d4d084d516e78c16dddecf6",
+        "group": "com.google.j2objc",
+        "module": "j2objc-annotations",
+        "version": "1.1",
+        "url": "https://repo.maven.apache.org/maven2/com/google/j2objc/j2objc-annotations/1.1/j2objc-annotations-1.1.jar"
+      },
+      {
+        "name": "animal-sniffer-annotations-1.17.jar",
+        "sha256": "92654f493ecfec52082e76354f0ebf87648dc3d5cec2e3c3cdb947c016747a53",
+        "group": "org.codehaus.mojo",
+        "module": "animal-sniffer-annotations",
+        "version": "1.17",
+        "url": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/animal-sniffer-annotations/1.17/animal-sniffer-annotations-1.17.jar"
+      },
+      {
+        "name": "xalan-2.7.2.jar",
+        "sha256": "a44bd80e82cb0f4cfac0dac8575746223802514e3cec9dc75235bc0de646af14",
+        "group": "xalan",
+        "module": "xalan",
+        "version": "2.7.2",
+        "url": "https://repo.maven.apache.org/maven2/xalan/xalan/2.7.2/xalan-2.7.2.jar"
+      },
+      {
+        "name": "commons-lang3-3.4.jar",
+        "sha256": "734c8356420cc8e30c795d64fd1fcd5d44ea9d90342a2cc3262c5158fbc6d98b",
+        "group": "org.apache.commons",
+        "module": "commons-lang3",
+        "version": "3.4",
+        "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.4/commons-lang3-3.4.jar"
+      },
+      {
+        "name": "httpmime-4.5.1.jar",
+        "sha256": "8376801929b82e1d64cbf554abc60be94cfe039a874f8e6f371d06dbd97b99df",
+        "group": "org.apache.httpcomponents",
+        "module": "httpmime",
+        "version": "4.5.1",
+        "url": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.1/httpmime-4.5.1.jar"
+      },
+      {
+        "name": "httpclient-4.5.1.jar",
+        "sha256": "0ba1a340188f33408632cedbe25d6fe17c1458bde17680a06cd6f6a69476ff74",
+        "group": "org.apache.httpcomponents",
+        "module": "httpclient",
+        "version": "4.5.1",
+        "url": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.1/httpclient-4.5.1.jar"
+      },
+      {
+        "name": "commons-codec-1.10.jar",
+        "sha256": "4241dfa94e711d435f29a4604a3e2de5c4aa3c165e23bd066be6fc1fc4309569",
+        "group": "commons-codec",
+        "module": "commons-codec",
+        "version": "1.10",
+        "url": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.10/commons-codec-1.10.jar"
+      },
+      {
+        "name": "htmlunit-core-js-2.17.jar",
+        "sha256": "32fd749af1599ab0daf22b60cbe97b6792cb9fe8b4220496a3adb667e58a5c3c",
+        "group": "net.sourceforge.htmlunit",
+        "module": "htmlunit-core-js",
+        "version": "2.17",
+        "url": "https://repo.maven.apache.org/maven2/net/sourceforge/htmlunit/htmlunit-core-js/2.17/htmlunit-core-js-2.17.jar"
+      },
+      {
+        "name": "xercesImpl-2.11.0.jar",
+        "sha256": "175bbbd9def7a22a30e05f9c8db629c88fa5bdfc57d5658791901b54222abe1c",
+        "group": "xerces",
+        "module": "xercesImpl",
+        "version": "2.11.0",
+        "url": "https://repo.maven.apache.org/maven2/xerces/xercesImpl/2.11.0/xercesImpl-2.11.0.jar"
+      },
+      {
+        "name": "nekohtml-1.9.22.jar",
+        "sha256": "452978e8b6667c7b8357fd3f0a2f2f405e4560a7148143a69181735da5d19045",
+        "group": "net.sourceforge.nekohtml",
+        "module": "nekohtml",
+        "version": "1.9.22",
+        "url": "https://repo.maven.apache.org/maven2/net/sourceforge/nekohtml/nekohtml/1.9.22/nekohtml-1.9.22.jar"
+      },
+      {
+        "name": "commons-logging-1.2.jar",
+        "sha256": "daddea1ea0be0f56978ab3006b8ac92834afeefbd9b7e4e6316fca57df0fa636",
+        "group": "commons-logging",
+        "module": "commons-logging",
+        "version": "1.2",
+        "url": "https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar"
+      },
+      {
+        "name": "websocket-client-9.2.13.v20150730.jar",
+        "sha256": "030c1582c768809078ffd604c687ec3dbf4ad207dfc292fd4a1062bd5a35f556",
+        "group": "org.eclipse.jetty.websocket",
+        "module": "websocket-client",
+        "version": "9.2.13.v20150730",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/websocket/websocket-client/9.2.13.v20150730/websocket-client-9.2.13.v20150730.jar"
+      },
+      {
+        "name": "jetty-xml-9.2.14.v20151106.jar",
+        "sha256": "3d13667a02e331c86b124d020338ec5cc901a7986ddf9fd99782578fe77a0459",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-xml",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-xml/9.2.14.v20151106/jetty-xml-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-continuation-9.2.14.v20151106.jar",
+        "sha256": "3e60ef633d4110f020a4d6207966a4884424a65067eea5a041d1eac1066bc453",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-continuation",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-continuation/9.2.14.v20151106/jetty-continuation-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-http-9.2.14.v20151106.jar",
+        "sha256": "635e5912cb14dfaefdf8fc7369fe96baa8d888b691a00290603d8bda41b80d61",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-http",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-http/9.2.14.v20151106/jetty-http-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "websocket-common-9.2.13.v20150730.jar",
+        "sha256": "861d99ac74d5f6a8ccf22e0c060c6eb0a0142e6327149ff298a7452b66ea5db6",
+        "group": "org.eclipse.jetty.websocket",
+        "module": "websocket-common",
+        "version": "9.2.13.v20150730",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/websocket/websocket-common/9.2.13.v20150730/websocket-common-9.2.13.v20150730.jar"
+      },
+      {
+        "name": "jetty-io-9.2.14.v20151106.jar",
+        "sha256": "16f2d49f497e5e42c92d96618adee2626af5ba1ac927589529b6fd9a92266d3a",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-io",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-io/9.2.14.v20151106/jetty-io-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-jndi-9.2.14.v20151106.jar",
+        "sha256": "9181d263612c457437d6f7e8470588eed862cdf1f08eec808d6577503bec5653",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-jndi",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-jndi/9.2.14.v20151106/jetty-jndi-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "jetty-util-9.2.14.v20151106.jar",
+        "sha256": "277a2cc734139f620bf5c88c09af2f0328b0114f6fad52776abfbcd8d37166ce",
+        "group": "org.eclipse.jetty",
+        "module": "jetty-util",
+        "version": "9.2.14.v20151106",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-util/9.2.14.v20151106/jetty-util-9.2.14.v20151106.jar"
+      },
+      {
+        "name": "javax.annotation-api-1.2.jar",
+        "sha256": "5909b396ca3a2be10d0eea32c74ef78d816e1b4ead21de1d78de1f890d033e04",
+        "group": "javax.annotation",
+        "module": "javax.annotation-api",
+        "version": "1.2",
+        "url": "https://repo.maven.apache.org/maven2/javax/annotation/javax.annotation-api/1.2/javax.annotation-api-1.2.jar"
+      },
+      {
+        "name": "apache-jsp-8.0.9.M3.jar",
+        "sha256": "0c154c190b7e75530e7b0b015a370343e9e5ae80550d7d1e8c12f33725df66ec",
+        "group": "org.mortbay.jasper",
+        "module": "apache-jsp",
+        "version": "8.0.9.M3",
+        "url": "https://repo.maven.apache.org/maven2/org/mortbay/jasper/apache-jsp/8.0.9.M3/apache-jsp-8.0.9.M3.jar"
+      },
+      {
+        "name": "jetty-schemas-3.1.M0.jar",
+        "sha256": "bb94452226bf103848614948c88f44d1057c2d9203d53affc1c9057a16223907",
+        "group": "org.eclipse.jetty.toolchain",
+        "module": "jetty-schemas",
+        "version": "3.1.M0",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/toolchain/jetty-schemas/3.1.M0/jetty-schemas-3.1.M0.jar"
+      },
+      {
+        "name": "serializer-2.7.2.jar",
+        "sha256": "e8f5b4340d3b12a0cfa44ac2db4be4e0639e479ae847df04c4ed8b521734bb4a",
+        "group": "xalan",
+        "module": "serializer",
+        "version": "2.7.2",
+        "url": "https://repo.maven.apache.org/maven2/xalan/serializer/2.7.2/serializer-2.7.2.jar"
+      },
+      {
+        "name": "httpcore-4.4.3.jar",
+        "sha256": "e4ce096fab656865f0d78d88887377111fb2f3bcd5004c1cddbc899987f32b5e",
+        "group": "org.apache.httpcomponents",
+        "module": "httpcore",
+        "version": "4.4.3",
+        "url": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.3/httpcore-4.4.3.jar"
+      },
+      {
+        "name": "xml-apis-1.4.01.jar",
+        "sha256": "a840968176645684bb01aed376e067ab39614885f9eee44abe35a5f20ebe7fad",
+        "group": "xml-apis",
+        "module": "xml-apis",
+        "version": "1.4.01",
+        "url": "https://repo.maven.apache.org/maven2/xml-apis/xml-apis/1.4.01/xml-apis-1.4.01.jar"
+      },
+      {
+        "name": "apache-el-8.0.9.M3.jar",
+        "sha256": "e55df966c864f749becd6f9fbd896e062935650a99880438ffef7b2614d59fc5",
+        "group": "org.mortbay.jasper",
+        "module": "apache-el",
+        "version": "8.0.9.M3",
+        "url": "https://repo.maven.apache.org/maven2/org/mortbay/jasper/apache-el/8.0.9.M3/apache-el-8.0.9.M3.jar"
+      },
+      {
+        "name": "websocket-api-9.2.13.v20150730.jar",
+        "sha256": "09da128275944e340a4a3357ad59e125df11a5cac0e63a2d1a0a098fa0463a11",
+        "group": "org.eclipse.jetty.websocket",
+        "module": "websocket-api",
+        "version": "9.2.13.v20150730",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/websocket/websocket-api/9.2.13.v20150730/websocket-api-9.2.13.v20150730.jar"
+      }
+    ]
+  },
+  "scope": "Controlled Gradle 5.4.1 dependency resolution only, using Maven Central. Java-generation steps remain from separately verified controlled recipe. No upstream scripts were executed.",
+  "publisher_minified_sha256": "8b53e63bea3317ac800ec096fcde6c54be28f6025c6f592946749bebb7c434a2",
+  "gradle_control_jvm": "Amazon Corretto 11.0.33.1.1 for macOS aarch64",
+  "gradle_control_cold_gwt_args": [
+    "-Dgwt.persistentunitcache=false",
+    "-localWorkers 1"
+  ],
+  "pretty_hunk_counts": {
+    "maven": 85,
+    "gradle": 83
+  },
+  "interpretation": "The observed executable diffs move three Java classes\u2019 synthetic lambdas, their generated class IDs, and downstream symbol references. The pinned GWT GwtAstBuilder.java copies the JDT synthetic method binding and uses its selector for the lambda class. Replacing Maven resolution with Gradle changes ordinal assignment in LayoutConfigurator but does not match the published worker. The reviewed class-name sets and inspected changes do not establish worker equivalence or reproduce D2\u2019s separate 3.68 MB browser source.",
+  "unresolved": "The exact publisher source/build environment has not been identified. Missing provenance includes publisher JVM/JDT environment, actual ordered Gradle/Xtext classpaths and generated prepared source identities. Cache and single-worker variation as tested was insufficient.",
+  "gradle_source": {
+    "version": "5.4.1",
+    "url": "https://services.gradle.org/distributions/gradle-5.4.1-bin.zip",
+    "publisher_sha256_url": "https://services.gradle.org/distributions/gradle-5.4.1-bin.zip.sha256",
+    "resolver_mirror": "https://repo.maven.apache.org/maven2/"
+  }
+}

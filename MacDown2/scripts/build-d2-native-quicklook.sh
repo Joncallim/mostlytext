@@ -14,12 +14,16 @@ script_dir=$(cd "$(dirname "$0")" && pwd)
 if [[ -f "$script_dir/apply_d2_font_remedy.py" ]]; then
   review_root=$(cd "$script_dir/.." && pwd)
   bridge=$review_root/native-source/bridge
+  elk_tool=$script_dir/apply_d2_elk_replacement.py
+  elk_evidence=$review_root/evidence/d2-elk-replacement
   font_tool=$script_dir/apply_d2_font_remedy.py
   font_evidence=$review_root/evidence/d2-font-name-remedy
   font_patch=$review_root/patches/chroma-liberation-mono.patch
 else
   repo_root=$(cd "$script_dir/../.." && pwd)
   bridge=$repo_root/compliance/evidence/d2-native-quicklook/bridge
+  elk_tool=$repo_root/compliance/tools/apply_d2_elk_replacement.py
+  elk_evidence=$repo_root/compliance/evidence/d2-elk-replacement
   font_tool=$repo_root/compliance/tools/apply_d2_font_remedy.py
   font_evidence=$repo_root/compliance/evidence/d2-font-name-remedy
   font_patch=$repo_root/compliance/evidence/d2-font-replacement/chroma-liberation-mono.patch
@@ -51,7 +55,7 @@ chroma_zip=$module_cache/cache/download/github.com/alecthomas/chroma/v2/@v/v2.14
 }
 [[ -d "$module_cache" && -f "$bridge/go.sum" ]] || exit 1
 
-stage=$(mktemp -d "${TMPDIR:-/tmp/}mostlytext-d2-native.XXXXXXXX")
+stage=$(mktemp -d "${TMPDIR:-/tmp}/mostlytext-d2-native.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/d2-source" "$stage/bridge" "$stage/headers"
 if [[ -f "$d2_source" ]]; then
@@ -60,6 +64,7 @@ else
   git -C "$d2_source" archive HEAD | tar -xf - -C "$stage/d2-source"
 fi
 python3 "$font_tool" "$stage/d2-source" --evidence "$font_evidence"
+python3 "$elk_tool" "$stage/d2-source" --evidence "$elk_evidence"
 unzip -q "$chroma_zip" -d "$stage"
 mv "$stage/github.com/alecthomas/chroma/v2@v2.14.0" "$stage/chroma-v2.14.0"
 patch -s -d "$stage/chroma-v2.14.0" -p1 < "$font_patch"

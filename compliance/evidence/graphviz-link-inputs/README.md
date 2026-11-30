@@ -269,3 +269,10 @@ See [the startup receipt](js-startup-source-map.json) and its verifier.
 files retained across Graphviz's EPL change and the separate Adaptagrams
 reference. Distribution interpretation and whole generated/native coverage
 remain tracked separately.
+
+The [generated parser review](generated-parsers-review.md) binds the released
+DOT parser, HTML parser and Flex scanner to 21 exact initialization tables
+in the shipped WebAssembly resource. The source package validates this receipt against
+the generated and preferred sources, link traces and scoped skeleton terms.
+Exact function-level correspondence and the remaining native input reviews
+are still tracked separately.

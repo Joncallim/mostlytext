@@ -101,6 +101,10 @@ def native_slices(native):
 def verify_builds(manifest, replacements, wasm, native, read_original=None):
     if sha(wasm) != manifest['wasm_sha256'] or sha(native) != manifest['native_sha256']:
         raise ValueError('D2 build does not match the font remedy receipt')
+    verify_retained_fonts(replacements, wasm, native, read_original)
+
+
+def verify_retained_fonts(replacements, wasm, native, read_original):
     memory = wasm_memory(wasm)
     slices = native_slices(native)
     for name, body in replacements.items():

@@ -97,7 +97,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "8ddd86617c2c41a4bf5a373fd64492200688b30995a3c6988cd390d97b89c984"
+          "sha256": "66b4bbff007396c7c3091c6d901d3f96b3c12eb3bc5ec1ec680cc75332efad35"
         }
       ],
       "owns": [
@@ -110,11 +110,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2-browser.js",
-          "sha256": "10d9bd5f664ee131783df6c39fc864452758ba8b7e39e05998fec81658426a1c"
+          "sha256": "d2dcda2735c3e30c340b54b069c9f7c0be13f24d9a61d455763c34e9e659f84b"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
-          "sha256": "5a58ad1922984f77494ce4c746afe15c0db97ec2f236da1e290e173226d8436c"
+          "sha256": "7c6891572ba3b3d99e31bc5f46f567877fd0100a5a93bc8f16cfb702a7bdb29a"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/Info.plist",
@@ -122,7 +122,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a",
-          "sha256": "d5c5a2f2c92bcad3aeab8f81fb054001608475302dfb7a6b373b278c268c31fe"
+          "sha256": "e393336bf80eeb52e50b3f91f8f82b356d57ef1cd13de6a083453dda3053c56d"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/D2NativeQuickLook.h",
@@ -134,9 +134,9 @@
         }
       ],
       "npm_file_sha256": "9898965444a940cdbedda3b039f717e96a86ffe9b3170bf30f8fea94ffb66e8a",
-      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data.",
+      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step.",
       "provenance": "review-required",
-      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The browser bytes preserve the publisher JavaScript except for the one-statement export patch, replacement of the compressed WASM literal, and deterministic extraction of that same replacement WASM to a separate file. The replacement is compiled from pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74 with a patched Chroma v2.14.0 source and official Liberation Mono 2.00.5 TTF. The independent native archive uses the same reviewed source inputs and an offline dual-architecture build recipe at compliance/evidence/d2-native-quicklook/. The browser and native outputs are controlled new builds, not publisher optimizer reproductions or completed source offers.",
+      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending.",
       "lc": [
         "LC-01",
         "LC-03",
@@ -149,17 +149,17 @@
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, ELK Java/GWT publisher-output correspondence and full preferred-source scope, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, controlled ELK Java/GWT full preferred-source and per-file notice scope, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior."
       ],
       "runtime_resources": [
         {
           "name": "d2-browser.js",
-          "sha256": "10d9bd5f664ee131783df6c39fc864452758ba8b7e39e05998fec81658426a1c",
+          "sha256": "d2dcda2735c3e30c340b54b069c9f7c0be13f24d9a61d455763c34e9e659f84b",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2-browser.js"
         },
         {
           "name": "d2.wasm",
-          "sha256": "5a58ad1922984f77494ce4c746afe15c0db97ec2f236da1e290e173226d8436c",
+          "sha256": "7c6891572ba3b3d99e31bc5f46f567877fd0100a5a93bc8f16cfb702a7bdb29a",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm"
         }
       ]
@@ -331,9 +331,9 @@
       "id": "d2-elkjs",
       "name": "ELK JavaScript layout runtime embedded in D2",
       "kind": "embedded",
-      "version": "D2 identifies elkjs 0.8.2; exact transformed source unresolved",
+      "version": "ELK 0.8.1 and elkjs 0.8.2, controlled GWT 2.9.0 build",
       "upstream": "https://github.com/kieler/elkjs",
-      "resolution": "Exact D2 payload and modification history; upstream generated-runtime build correspondence incomplete",
+      "resolution": "Reproduced generated worker with exact wrapped source correspondence in the browser payload and both native slices",
       "licence": "EPL-2.0",
       "copyright": [
         "Kiel University and contributors; see complete EPL text and upstream source"
@@ -354,12 +354,12 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-browser-nested-inputs/reproduction.json",
-      "notes": "The shipped browser resource contains a Brotli payload that decodes byte-for-byte to the pinned D2 elk.js. D2 identifies elkjs 0.8.2. The D2 source member is the exact Git blob after its August 2025 race fix; four intervening D2 commits identify changes to global/worker selection, synchronous layout exposure, wrapper formatting and worker reuse. The tagged elkjs archive includes generated JS and additional source, but its build.gradle requires separate ELK Java source and GWT dependencies; complete preferred-source correspondence, generated-runtime inputs and per-file obligations remain under review. See compliance/evidence/d2-elk-history/README.md. The shipped browser resource has been rebuilt with a replacement WASM literal; this attribution remains applicable to the unchanged JavaScript inputs. A declaration comparison identifies the same generated-function family and links the single residual stack-trace routine to exact Apache-licensed GWT source."
+      "evidence": "compliance/evidence/d2-elk-replacement/runtime-receipt.json",
+      "notes": "The browser payload and both native slices contain the same byte-verified controlled worker with a MostlyText adapter. An independent local browser Worker replay matched seven layout/SVG results and malformed input recovery. The Java/GWT report identifies contributing code families. Review full preferred source and per-file notice scope before a source offer. The former historical worker, D2 modification history and unreproduced publisher bytes remain in compliance/evidence/d2-elk-history/ and compliance/evidence/d2-elk-compiler/."
     },
     {
       "id": "d2-elk-gwt-stacktrace",
-      "name": "GWT stack-trace routine in D2 ELK",
+      "name": "GWT and Java emulation runtime in D2 ELK",
       "kind": "attribution",
       "version": "GWT 2.9.0",
       "upstream": "https://github.com/gwtproject/gwt",
@@ -383,9 +383,9 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-elk-history/declaration-comparison.json",
-      "modifications": "The D2 runtime omits the assignment to Error.stackTraceLimit in the generated routine.",
-      "notes": "Exact Apache-licensed Java source member matches the pinned GWT tag. The normalized remainder matches the runtime in the pinned D2 source. This record covers the named routine. The official GWT user jar has the same Apache text in all six core, emulation, i18n, JSON, user and XML COPYING files. The ELK compiler receipt records additional GWT and Java emulation class owners."
+      "evidence": "compliance/evidence/d2-elk-replacement/gwt-class-owners.json",
+      "modifications": "The earlier D2 bundle omitted the stackTraceLimit assignment. The controlled build uses the pinned GWT generator and source.",
+      "notes": "The controlled compiler report names GWT and JRE emulation owners. The official GWT user jar has the same Apache text in all six core, emulation, i18n, JSON, user and XML COPYING files. The historical stack routine review and exact source link remain preserved separately."
     },
     {
       "id": "d2-elk-guava",
@@ -411,8 +411,8 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-elk-compiler/emitted-notice-evidence.json",
-      "notes": "The exact bundled D2 source includes 204 identified Guava class labels. The controlled GWT compile report also identifies Guava source owners and links them to the pinned source jar."
+      "evidence": "compliance/evidence/d2-elk-replacement/gwt-class-owners.json",
+      "notes": "The controlled worker report identifies 81 Guava outer owners. The source-review archive includes the pinned preferred source jar. The predecessor class-label counts remain recorded separately."
     },
     {
       "id": "d2-elk-emf",
@@ -448,8 +448,8 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-elk-compiler/emitted-notice-evidence.json",
-      "notes": "The exact bundled D2 source includes 356 EMF class labels, including fifteen classes in the RegEx family. Its Java header preserves the Apache 1.1 text. DataValue was identified in the controlled build and its header is included conservatively."
+      "evidence": "compliance/evidence/d2-elk-replacement/gwt-class-owners.json",
+      "notes": "The controlled worker report identifies 95 EMF outer owners. The linked preferred source and exact RegEx and DataValue Apache 1.1 source headers are included conservatively."
     },
     {
       "id": "d2-elk-xbase",
@@ -475,8 +475,8 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-elk-compiler/emitted-notice-evidence.json",
-      "notes": "The exact bundled D2 source includes three Xbase class labels. The controlled GWT compile report and pinned Xbase source jar identify its preferred source and preserve original headers."
+      "evidence": "compliance/evidence/d2-elk-replacement/gwt-class-owners.json",
+      "notes": "The controlled worker report identifies three Xbase outer owners. The source-review archive contains the pinned Xbase source jar and preserved headers."
     },
     {
       "id": "d2-js-brotli",
@@ -2656,7 +2656,7 @@
       },
       "open_items": [
         "LC-02: exact Graphviz 16.0.0, Viz.js 3.30.0 and Expat 2.8.4 source/build inputs have a reproducible local source-review package. Complete independent corresponding-source/compiler-input review, approval and LC-09 publication/anonymous retrieval remain open; a prepared review package is not a complete approved offer.",
-        "Expat, red-black tree, ellipse, Random kit and CPL-covered VPSC candidate notices remain registered. The distributed Bison skeleton copyright/exception/full GPL text and Emscripten/musl root and scoped file headers now have conservative source-build references. The 24 named Emscripten imports and five startup functions with their hooks are attributed. Complete remaining generated-parser, glue, native and per-file runtime obligations and the scoped CPL/EPL distribution interpretation; neither root notices nor direct linker lists prove exhaustive linked-code coverage."
+        "Expat, red-black tree, ellipse, Random kit and CPL-covered VPSC candidate notices remain registered. The distributed Bison skeleton copyright/exception/full GPL text and Emscripten/musl root and scoped file headers now have conservative source-build references. The 24 named Emscripten imports and five startup functions with their hooks are attributed. The three generated parser/scanner routes have 21 exact tables in the final WASM, with preferred grammars and scoped Bison/Flex terms. Complete remaining generated functions, glue, native and per-file runtime obligations and the scoped CPL/EPL distribution interpretation; neither root notices nor direct linker lists prove exhaustive linked-code coverage."
       ],
       "runtime_resources": [
         {

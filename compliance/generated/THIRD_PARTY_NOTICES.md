@@ -85,7 +85,7 @@ This file is generated from `compliance/inventory.json` by
 | Editor theme “Paper” | 1.0.0 | MIT |
 | Editor theme “Slate” | 1.0.0 | MIT |
 | Editor theme “Tomorrow Dark” (colour values) | n/a | MIT |
-| ELK JavaScript layout runtime embedded in D2 | D2 identifies elkjs 0.8.2; exact transformed source unresolved | EPL-2.0 |
+| ELK JavaScript layout runtime embedded in D2 | ELK 0.8.1 and elkjs 0.8.2, controlled GWT 2.9.0 build | EPL-2.0 |
 | Emscripten and musl root notices (Viz.js publisher-build reference) | 5.0.7 source reference | MIT AND (MIT OR NCSA) |
 | Emscripten JavaScript imports in Viz.js | 5.0.7 | MIT |
 | Emscripten JavaScript startup in Viz.js | 5.0.7 | MIT |
@@ -118,7 +118,7 @@ This file is generated from `compliance/inventory.json` by
 | Graphics Gems II line intersection via Dagre and Mermaid | Graphics Gems II | Graphics-Gems |
 | Graphviz red-black tree library (via Viz.js) | Graphviz 16.0.0 source snapshot | LicenseRef-Graphviz-RBTree |
 | Guava client code in D2 ELK | 27.1-jre | Apache-2.0 |
-| GWT stack-trace routine in D2 ELK | GWT 2.9.0 | Apache-2.0 |
+| GWT and Java emulation runtime in D2 ELK | GWT 2.9.0 | Apache-2.0 |
 | hachure-fill (Rough.js publisher-build attribution) | publisher source-build input 0.5.2 | MIT |
 | internmap (via Mermaid) | 2.0.3 | ISC |
 | JamaJS singular value decomposition and hypot adaptation (via layout-base/Mermaid) | layout-base 2.0.1 adaptation; JamaJS source reference 6d24a590 | Apache-2.0 |
@@ -3120,7 +3120,7 @@ SOFTWARE.
 - Upstream: https://github.com/terrastruct/d2
 - Licence: MPL-2.0
 - Copyright Terrastruct, Inc.
-- Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data.
+- Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step.
 - Source code: https://mostlytext.app/opensource/1.0.0/d2/
 
 ### D2-LICENSE.txt
@@ -3511,7 +3511,7 @@ This browser resource is based on @terrastruct/d2 0.1.33
 contains the licence. MostlyText retains the browser renderer locally for
 offline preview and export.
 
-MostlyText makes four changes to the published browser resource:
+MostlyText makes these changes to the published browser resource:
 
 1. Replace the trailing ES module `export{lw as D2}` statement with
    `window.D2=lw;`. WebKit rejects the needed file URL module sub-import,
@@ -3533,10 +3533,15 @@ MostlyText makes four changes to the published browser resource:
    and layout data, copyright, and OFL metadata. The four exact publisher
    WOFF fallbacks are preserved. Source and build correspondence are in
    compliance/evidence/d2-font-name-remedy/.
+5. Replace the historical ELK payload with a controlled build of ELK 0.8.1
+   and elkjs 0.8.2. The MostlyText adapter uses ELK's existing synchronous
+   dispatcher. Packed browser and native builds use the same adapter and
+   generated worker. The pinned Java inputs, generated code report, patch
+   and executable digests are recorded in compliance/evidence/d2-elk-replacement/.
 
 MostlyText also statically links a separate native D2 renderer into the
 deadline-bound Quick Look worker. It is built from the same pinned D2 source
-commit and patched D2 and Chroma font inputs, with Go 1.24.6 for macOS arm64 and
+commit, ELK worker and patched D2 and Chroma font inputs, with Go 1.24.6 for macOS arm64 and
 x86_64. Its narrow C entry point accepts only in-memory D2 fence text and
 returns an SVG buffer. This is a new controlled build, not an upstream binary
 or a byte reproduction of the browser WebAssembly. The exact bridge source,
@@ -5587,7 +5592,7 @@ THE SOFTWARE.
 
 ## ELK JavaScript layout runtime embedded in D2
 
-- Version: D2 identifies elkjs 0.8.2; exact transformed source unresolved
+- Version: ELK 0.8.1 and elkjs 0.8.2, controlled GWT 2.9.0 build
 - Upstream: https://github.com/kieler/elkjs
 - Licence: EPL-2.0
 - Kiel University and contributors; see complete EPL text and upstream source
@@ -8960,13 +8965,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-## GWT stack-trace routine in D2 ELK
+## GWT and Java emulation runtime in D2 ELK
 
 - Version: GWT 2.9.0
 - Upstream: https://github.com/gwtproject/gwt
 - Licence: Apache-2.0
 - Copyright 2009 Google Inc.
-- Local modifications: The D2 runtime omits the assignment to Error.stackTraceLimit in the generated routine.
+- Local modifications: The earlier D2 bundle omitted the stackTraceLimit assignment. The controlled build uses the pinned GWT generator and source.
 
 ### d2-elk-gwt-stacktrace--APACHE-2.0.txt
 

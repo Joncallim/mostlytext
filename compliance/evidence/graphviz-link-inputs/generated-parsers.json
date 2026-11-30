@@ -1,0 +1,167 @@
+{
+  "flex_grant_reference": "https://raw.githubusercontent.com/westes/flex/v2.6.4/COPYING",
+  "initial_memory_sha256": "9ff7da0b066fc74d741cdfbae5ec626020669ec87829e06deba7d0a1a904a53e",
+  "input_sha256": {
+    "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab",
+    "compliance/evidence/graphviz-link-inputs/backend.map": "89684e9a68fc2cd8d899116b8ac695d8de19f0f6114611a159a9b0db66bc24f6",
+    "compliance/evidence/graphviz-link-inputs/why-extract.tsv": "23dab7d5462ffecf6ed7d94a06f31e4d0ef5d5b536fc175a3e689e92477fd2e3",
+    "compliance/licenses/renderer-build-bison-skeleton--NOTICE.txt": "e4b163e4052ac5d612d633187449c78d14484df49c258d3507f169c7224614b1",
+    "embedded-wasm": "f33777bcb9d25f5d9a8181f1553dea793bff5e80a47ba0a7520ef9b7c6996078",
+    "flex-v2.6.4-COPYING": "97fd685958d93be7f8dab939bb8161dbd6afb0718c63bfc337c24321aea44273",
+    "graphviz-16.0.0.tar.gz": "36a1de1aaf5a2023b14f95170a5f8f0b12522d1c305b517fc261966597050749"
+  },
+  "parsers": {
+    "lib/cgraph/grammar.c": {
+      "archive_member": "libcgraph.a(grammar.o)",
+      "exact_retained_tables": {
+        "yycheck": {
+          "bytes": 60,
+          "memory_offset": 84848,
+          "sha256": "7277d3b4f6338eb8922e6c65d1379e68176c78d1c1457a08ace6af53a4031827"
+        },
+        "yydefact": {
+          "bytes": 76,
+          "memory_offset": 84976,
+          "sha256": "015763dcb23f56b5a4343fc4a0104628d1bd4ddebed0d13d91771993712fbeb8"
+        },
+        "yypact": {
+          "bytes": 76,
+          "memory_offset": 84496,
+          "sha256": "489b2709358e3015ee86f67c09d046784a8201bc170d4fb58f3abacb0e1ece7c"
+        },
+        "yyr1": {
+          "bytes": 60,
+          "memory_offset": 85120,
+          "sha256": "2aa13ef67bd8071555dd8ba95dbeef46a7cf9e79154b4372e0efc31a3d7c52a7"
+        },
+        "yyr2": {
+          "bytes": 60,
+          "memory_offset": 85056,
+          "sha256": "ce1ff5aade1e019ca7483abab90c09fc13e6ef0db45f67183289ca356f595140"
+        },
+        "yytable": {
+          "bytes": 60,
+          "memory_offset": 84912,
+          "sha256": "7a24ef0a658d440f83590bf7a43cf94e152c235611d8184b68095deb972d7e35"
+        },
+        "yytranslate": {
+          "bytes": 269,
+          "memory_offset": 84576,
+          "sha256": "2b4a7e40f6ac82e541c14544eab5370e015511917a2e1aed0e5adec84365df3d"
+        }
+      },
+      "extraction_symbol": "agread",
+      "generator": "GNU Bison 3.8.2 yacc.c",
+      "link_map_symbol": "aagparse",
+      "preferred_input_license": "EPL-2.0",
+      "skeleton_grant": "GPL-3.0-or-later WITH Bison-exception-2.2 for the emitted Bison skeleton",
+      "source_sha256": {
+        "lib/cgraph/grammar.c": "cff31863b4dc52caddd4c43c09c3bdd75e18691cb6cc4e0158b2e7399e080a8f",
+        "lib/cgraph/grammar.h": "37785f667945d5b073a9ad047f8514717f1b7a1b72a856128c622a35c490a8aa",
+        "lib/cgraph/grammar.y": "6ddf294c6b88096a9fdc2961cda16d19b06a512093af1588ee8bec31bcf3af6b"
+      }
+    },
+    "lib/cgraph/scan.c": {
+      "archive_member": "libcgraph.a(scan.o)",
+      "exact_retained_tables": {
+        "yy_accept": {
+          "bytes": 186,
+          "memory_offset": 82688,
+          "sha256": "8a6aa3798db5b7f85661363a06c080b1f431a8375919073d9733a013f388180c"
+        },
+        "yy_base": {
+          "bytes": 210,
+          "memory_offset": 83424,
+          "sha256": "d48890d6b4e8978175b7afc8c8673dab27d8ccd4175b138ecac8eae19f7859bf"
+        },
+        "yy_chk": {
+          "bytes": 536,
+          "memory_offset": 82880,
+          "sha256": "99a0192afd518ac151f0279015b7e5caa0f23280711570c7c732f0900a6c7ece"
+        },
+        "yy_def": {
+          "bytes": 210,
+          "memory_offset": 83648,
+          "sha256": "a1565cb9c6af9555c946b323c8f5863804d60cf32cd1a9679f5bcaf00a0da9aa"
+        },
+        "yy_ec": {
+          "bytes": 256,
+          "memory_offset": 82432,
+          "sha256": "6595c37a7b34ab5c46d3d64de09faa8e389b335991ce6da1296537544c23605e"
+        },
+        "yy_meta": {
+          "bytes": 49,
+          "memory_offset": 83872,
+          "sha256": "015c0c6f91a1ad16b6bb4b43c249ffe1f68437439b2977faaf21c3d26251de06"
+        },
+        "yy_nxt": {
+          "bytes": 536,
+          "memory_offset": 83936,
+          "sha256": "9dfb179511a84692d388932f946d5cef477ab72c36917d61ea1ca9b672dedb60"
+        }
+      },
+      "extraction_symbol": "aaglex",
+      "generator": "Westes Flex 2.6.4",
+      "link_map_symbol": "aaglex",
+      "preferred_input_license": "EPL-2.0",
+      "skeleton_grant": "Flex v2.6.4 COPYING generated-scanner grant for the emitted skeleton",
+      "source_sha256": {
+        "lib/cgraph/scan.c": "942cdc4af4067ecca11dc5ac6ff29879799520f989f4296d297e6e27548bba0e",
+        "lib/cgraph/scan.l": "de8b3b59bded5d246e22d22bd3058a8fa9ad92e79b95ba3eaf40643c13371d42"
+      }
+    },
+    "lib/common/htmlparse.c": {
+      "archive_member": "libgvc.a(libcommon_C_la-htmlparse.o)",
+      "exact_retained_tables": {
+        "yycheck": {
+          "bytes": 272,
+          "memory_offset": 139072,
+          "sha256": "db42441e2fdd43d8160dd5af2d791695a25e7ae8cbcf82987f7b7c270546003b"
+        },
+        "yydefact": {
+          "bytes": 116,
+          "memory_offset": 139616,
+          "sha256": "f3b34faf6a503ab024104f9606fb8dd50b478a2b7b958f6c7a20e1867bf1d241"
+        },
+        "yypact": {
+          "bytes": 232,
+          "memory_offset": 138528,
+          "sha256": "c74de2a8cd0fd25df339868bb3a3817a419751b004b033e535b5a9f54a4f2bbb"
+        },
+        "yyr1": {
+          "bytes": 70,
+          "memory_offset": 139824,
+          "sha256": "c6fefaef161a902fb8ed7ab03c2fccdd7d46bd90bbfe20c11353fbebfdb0234d"
+        },
+        "yyr2": {
+          "bytes": 70,
+          "memory_offset": 139744,
+          "sha256": "b1d9a5d3f6d8d6565b3c256378feda72092f3ccd0d2f5889754bab2845f4d0f5"
+        },
+        "yytable": {
+          "bytes": 272,
+          "memory_offset": 139344,
+          "sha256": "9a079e14b75565156093655239b81be5d68729b6b424dd686866fef2eeb553b0"
+        },
+        "yytranslate": {
+          "bytes": 296,
+          "memory_offset": 138768,
+          "sha256": "c5b613c5f66ed3a80f6c929f588ccd52dd904cd1472e01c324f127f8284d25de"
+        }
+      },
+      "extraction_symbol": "parseHTML",
+      "generator": "GNU Bison 3.8.2 yacc.c",
+      "link_map_symbol": "parseHTML",
+      "preferred_input_license": "EPL-2.0",
+      "skeleton_grant": "GPL-3.0-or-later WITH Bison-exception-2.2 for the emitted Bison skeleton",
+      "source_sha256": {
+        "lib/common/htmlparse.c": "3004295044c446ce4c47ea74a457ce1f82c7908b6c9c1d89c8a0b80fe364f183",
+        "lib/common/htmlparse.h": "43f9eb116a41ca9f4579a0acef1e13c4f53cc9c16c8abd01dfa2187228f2e542",
+        "lib/common/htmlparse.y": "97dd193e79ae9a835872bdf1864ae9f8b04eb2006aa28a5e38bb3c7085975f70"
+      }
+    }
+  },
+  "schema": 1,
+  "scope": "Exact generated-source tables in final initialized WASM data, plus link-stage routes. The result does not identify every optimized function or clear other inputs.",
+  "wasm_data_segments": 406
+}

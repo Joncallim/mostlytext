@@ -54,7 +54,9 @@ REPRODUCTION_FILES = {
                              'file-license-signals.json', 'prepare_additional_notices.py',
                              'additional-notices.json', 'select_source_review.py',
                              'selected-source-review.json', 'js-import-source-map.json', 'verify-js-imports.py',
-                             'js-startup-source-map.json', 'verify-js-startup.py', 'vpsc-grant-scope.md'),
+                             'js-startup-source-map.json', 'verify-js-startup.py', 'vpsc-grant-scope.md',
+                             'verify-generated-parsers.py', 'generated-parsers.json',
+                             'generated-parsers-review.md', 'flex-copying.txt'),
     'libcxx-image-notices': ('README.md', 'manifest.json'),
 }
 
@@ -190,6 +192,15 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     for name, body in fresh_notices.items():
         if (root / 'compliance/licenses' / name).read_bytes() != body:
             raise ValueError('Graphviz scoped file notice differs from pinned source: ' + name)
+    link_evidence = root / 'compliance/evidence/graphviz-link-inputs'
+    parser_spec = importlib.util.spec_from_file_location(
+        'graphviz_generated_parsers', link_evidence / 'verify-generated-parsers.py')
+    parser_verifier = importlib.util.module_from_spec(parser_spec)
+    parser_spec.loader.exec_module(parser_verifier)
+    generated = parser_verifier.verify(
+        root, inputs / 'graphviz-16.0.0.tar.gz', link_evidence / 'flex-copying.txt')
+    if generated != json.loads((link_evidence / 'generated-parsers.json').read_text()):
+        raise ValueError('Graphviz emitted parser tables differ from committed evidence')
     bodies = {'README.txt': LIMITS.encode()}
     bodies.update(reproduction_evidence(root))
     if emscripten_source is None or image_inputs is None:

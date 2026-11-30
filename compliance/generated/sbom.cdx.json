@@ -261,7 +261,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "04eea70f7ec73d6c02c75b2eac6f9297f618ed73897cad788f09ae3269fdacd1"
+          "content": "b76d0743bea8a00734dcf1b8720a164fdfa76892326312f2b34d4d9d002d1c04"
         }
       ],
       "licenses": [
@@ -271,7 +271,7 @@
       ],
       "name": "D2 (@terrastruct/d2)",
       "pedigree": {
-        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data."
+        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step."
       },
       "properties": [
         {
@@ -866,9 +866,9 @@
           "expression": "Apache-2.0"
         }
       ],
-      "name": "GWT stack-trace routine in D2 ELK",
+      "name": "GWT and Java emulation runtime in D2 ELK",
       "pedigree": {
-        "notes": "The D2 runtime omits the assignment to Error.stackTraceLimit in the generated routine."
+        "notes": "The earlier D2 bundle omitted the stackTraceLimit assignment. The controlled build uses the pinned GWT generator and source."
       },
       "properties": [
         {
@@ -943,11 +943,11 @@
         },
         {
           "name": "mostlytext:resolution",
-          "value": "Exact D2 payload and modification history; upstream generated-runtime build correspondence incomplete"
+          "value": "Reproduced generated worker with exact wrapped source correspondence in the browser payload and both native slices"
         }
       ],
       "type": "library",
-      "version": "D2 identifies elkjs 0.8.2; exact transformed source unresolved"
+      "version": "ELK 0.8.1 and elkjs 0.8.2, controlled GWT 2.9.0 build"
     },
     {
       "bom-ref": "d2-font-fuzzy-bubbles",
@@ -6154,7 +6154,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:f97164af-462a-5c11-9008-5cabc9dc105f",
+  "serialNumber": "urn:uuid:e7c36a06-72d4-5b3e-a026-024bd68f209b",
   "specVersion": "1.5",
   "version": 1
 }

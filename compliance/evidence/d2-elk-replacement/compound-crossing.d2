@@ -1,0 +1,10 @@
+vars: { d2-config: { layout-engine: elk } }
+direction: down
+cluster: Group {
+ east: East
+ west: West
+ east -> west
+}
+outer: Outside
+cluster.west -> outer
+outer -> cluster.east

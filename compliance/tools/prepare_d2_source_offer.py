@@ -14,11 +14,21 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
+import apply_d2_elk_replacement as elk_replacement
 import apply_d2_font_remedy as font_remedy
 from convert_lossless_woff import convert
 
 PINNED_BASE_SHA = '07de46d856b3e7bbc1d455651fe7045be73083e1d072530e8a1cca99a7b65c02'
 PRE_SPLIT_BROWSER_REVISION = '2f349bd6e28dd50b6921cadd41945912d6466768'
+ELK_PREDECESSOR_REVISION = 'c80adbd184b94ef66117ab32fa46684c3a88b1a1'
+ELK_EVIDENCE_FILES = (
+    'README.md', 'browser-repack.json', 'browser-worker-test.cjs', 'build-gwt.py', 'build-wasm.sh', 'build.gradle',
+    'candidate-receipt.json', 'compound-crossing.d2', 'dependencies0.xml.gz',
+    'elk-worker.js.gz', 'fixtures.json',
+    'gradle-receipt.json', 'gwt-class-owners.json', 'native-reuse.log', 'prepare-source-roots.py',
+    'prepared-inputs.json', 'repack-browser.cjs', 'repeated-quicklook.c', 'runtime-receipt.json', 'settings.gradle',
+    'splitPoints0.xml.gz', 'stories0.xml.gz', 'sync-adapter.js', 'test-native-reuse.sh', 'verify-runtime.cjs',
+)
 RESOURCE_PATH = 'MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/'
 NATIVE_HISTORICAL_FILES = {'notices/THIRD_PARTY_NOTICES.md', 'notices/sbom.cdx.json',
                            'build/build-d2-native-quicklook.sh', 'notices/D2-NOTICE.txt'}
@@ -63,6 +73,7 @@ REPO_FILES = {
     'compliance/evidence/d2-font-name-remedy/font-files.zip': 'evidence/d2-font-name-remedy/font-files.zip',
     'compliance/evidence/d2-font-name-remedy/rename.py': 'evidence/d2-font-name-remedy/rename.py',
     'compliance/tools/apply_d2_font_remedy.py': 'build/apply_d2_font_remedy.py',
+    'compliance/tools/apply_d2_elk_replacement.py': 'build/apply_d2_elk_replacement.py',
     'compliance/tools/audit_d2_go_runtime.py': 'build/audit_d2_go_runtime.py',
     'MacDown2/scripts/build-d2-native-quicklook.sh': 'build/build-d2-native-quicklook.sh',
     RESOURCE_PATH + 'NOTICE.txt': 'distribution-snapshot/D2-NOTICE.txt',
@@ -143,6 +154,11 @@ REPO_FILES = {
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def historical_file(root, revision, path):
+    return subprocess.run(['git', 'show', f'{revision}:{path}'],
+                          cwd=root, check=True, stdout=subprocess.PIPE).stdout
 
 
 def read_members(base):
@@ -289,6 +305,9 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         result[destination] = data
     for source, destination in REPO_FILES.items():
         result[destination] = (root / source).read_bytes()
+    elk_evidence = root / elk_replacement.EVIDENCE
+    for name in ELK_EVIDENCE_FILES:
+        result['evidence/d2-elk-replacement/' + name] = (elk_evidence / name).read_bytes()
     font_release = result['upstream/liberation-fonts-ttf-2.00.5.tar.gz']
     with tarfile.open(fileobj=io.BytesIO(font_release), mode='r:gz') as release:
         official = 'liberation-fonts-ttf-2.00.5/'
@@ -385,34 +404,41 @@ def members(root, inputs, base, publisher_browser, native_supplement):
     if sha(reviewed) != report['output_browser_sha256']:
         raise ValueError('reviewed pre-split D2 browser does not match source-review build report')
     current_browser = (root / (RESOURCE_PATH + 'd2-browser.js')).read_bytes()
+    predecessor_browser = historical_file(root, ELK_PREDECESSOR_REVISION, RESOURCE_PATH + 'd2-browser.js')
     embedded_runtime = json.loads(result[runtime_path + 'embedded-runtime.json'])
     if (embedded_runtime['schema'] != 1 or embedded_runtime['parser'] != parser['version']
-            or sha(current_browser) != embedded_runtime['browser_sha256']
+            or sha(predecessor_browser) != embedded_runtime['browser_sha256']
             or embedded_runtime['go_runtime']['sha256'] != runtime_report['d2']['sha256']
             or embedded_runtime['go_runtime']['bytes'] != runtime_report['d2']['bytes']):
         raise ValueError('embedded Go runtime does not match the browser resource and pinned source')
     emitted_decoder = json.loads(result['evidence/d2-js-brotli-source/emitted-decoder.json'])
     if (emitted_decoder['schema'] != 1 or emitted_decoder['parser'] != parser['version']
             or emitted_decoder['scope_analyzer'] != runtime_lock['packages']['node_modules/eslint-scope']['version']
-            or emitted_decoder['browser_sha256'] != sha(current_browser)
+            or emitted_decoder['browser_sha256'] != sha(predecessor_browser)
             or emitted_decoder['pre_split_browser_sha256'] != sha(reviewed)
             or emitted_decoder['worker_decoder_sha256'] != decoder_report['d2']['sha256']):
         raise ValueError('emitted Brotli decoder receipt does not match the browser and pinned source')
-    current_wasm = (root / (RESOURCE_PATH + 'd2.wasm')).read_bytes()
+    wasm_path = root / (RESOURCE_PATH + 'd2.wasm')
+    native_path = root / NATIVE_ARCHIVE_PATH
+    current_wasm = wasm_path.read_bytes()
+    current_native = native_path.read_bytes()
     remedy, font_files = font_remedy.read_patch(root / font_remedy.EVIDENCE)
     if remedy['previous_wasm_sha256'] != report['replacement_wasm_sha256']:
         raise ValueError('D2 font name remedy and historical split predecessor disagree')
     d2_prefix = 'd2-' + remedy['d2_revision'] + '/'
+    previous_native = historical_file(root, ELK_PREDECESSOR_REVISION, NATIVE_ARCHIVE_PATH)
+    previous_wasm = historical_file(root, ELK_PREDECESSOR_REVISION, RESOURCE_PATH + 'd2.wasm')
     with tarfile.open(fileobj=io.BytesIO(result['original-review/upstream/d2-source-581c9109.tar.gz']), mode='r:gz') as d2_source:
-        def original_font(relative):
+        def original_file(relative):
             member = d2_source.getmember(d2_prefix + relative)
-            if not member.isfile() or member.size > 1024 * 1024:
-                raise ValueError('Invalid D2 source font member: ' + relative)
+            if not member.isfile() or not 0 < member.size <= 4_000_000:
+                raise ValueError('Invalid D2 source member: ' + relative)
             return d2_source.extractfile(member).read()
 
-        font_remedy.verify_originals(remedy, original_font)
-        font_remedy.verify_builds(remedy, font_files, current_wasm,
-                                  (root / NATIVE_ARCHIVE_PATH).read_bytes(), original_font)
+        font_remedy.verify_originals(remedy, original_file)
+        font_remedy.verify_builds(remedy, font_files, previous_wasm, previous_native, original_file)
+        font_remedy.verify_retained_fonts(font_files, current_wasm, current_native, original_file)
+        elk_files = elk_replacement.replacements(elk_evidence, original_file)
     if current_wasm.count(base64.b64encode(woff)) != 1:
         raise ValueError('split D2 WASM does not contain the exact attributed WOFF')
     with tempfile.TemporaryDirectory() as temporary:
@@ -424,17 +450,40 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         subprocess.run(['node', str(root / 'compliance/evidence/d2-runtime-resource/repack_d2_browser.mjs'),
                         str(original), str(browser), str(wasm)],
                        check=True, stdout=subprocess.DEVNULL)
-        if browser.read_bytes() != current_browser or sha(wasm.read_bytes()) != remedy['previous_wasm_sha256']:
+        if browser.read_bytes() != predecessor_browser or sha(wasm.read_bytes()) != remedy['previous_wasm_sha256']:
             raise ValueError('historical split D2 replay differs from its recorded predecessor')
-        pinned_elk = work / 'elk.js'
+        pinned_elk = work / 'historical-elk.js'
         pinned_elk.write_bytes(elk_body)
+        historical_native = work / 'historical-libd2.a'
+        historical_native.write_bytes(previous_native)
         result_elk = subprocess.run(
             ['node', str(root / 'compliance/evidence/d2-elk-compiler/verify-embedded-elk.cjs'),
-             str(browser), str(root / NATIVE_ARCHIVE_PATH), str(pinned_elk)],
+             str(browser), str(historical_native), str(pinned_elk)],
             stdout=subprocess.PIPE, check=True,
         ).stdout
         if json.loads(result_elk) != json.loads(result['evidence/d2-elk-compiler/current-embedded-elk.json']):
-            raise ValueError('Current browser and native D2 ELK correspondence differs')
+            raise ValueError('Predecessor browser and native D2 ELK correspondence differs')
+        worker = work / 'elk.js'
+        worker.write_bytes(elk_files[elk_replacement.WORKER])
+        setup = work / 'setup.js'
+        setup.write_bytes(elk_files[elk_replacement.SETUP])
+        rebuilt = work / 'replacement-browser.js'
+        repack = subprocess.run(['node', str(elk_evidence / 'repack-browser.cjs'), str(browser),
+                                 str(worker), str(setup), str(rebuilt)],
+                                check=True, stdout=subprocess.PIPE).stdout
+        recorded_repack = json.loads(result['evidence/d2-elk-replacement/browser-repack.json'])
+        observed_repack = json.loads(repack)
+        # Node version records the original build. Exact output and Brotli digests
+        # are required on every replay, including when compatible Node is used.
+        observed_repack.pop('node')
+        recorded_repack.pop('node')
+        if observed_repack != recorded_repack or rebuilt.read_bytes() != current_browser:
+            raise ValueError('Controlled ELK browser assembly differs')
+        runtime = subprocess.run(['node', str(elk_evidence / 'verify-runtime.cjs'),
+                                  str(rebuilt), str(wasm_path), str(native_path), str(worker)],
+                                 check=True, stdout=subprocess.PIPE).stdout
+        if json.loads(runtime) != json.loads(result['evidence/d2-elk-replacement/runtime-receipt.json']):
+            raise ValueError('Controlled ELK runtime correspondence differs')
     result['distribution-snapshot/d2-browser-pre-split.js'] = reviewed
     result['distribution-snapshot/d2-browser.js'] = current_browser
     result['distribution-snapshot/d2.wasm'] = current_wasm
@@ -456,7 +505,9 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         'js/ and it is not sufficient alone.\n'
         'The distribution snapshot includes the reviewed pre-split browser,\n'
         'the exact split browser and WASM, and build/repack_d2_browser.mjs.\n'
-        'The split reproduces the current loader and the WASM predecessor.\n'
+        'The split reproduces the historical loader and WASM predecessor.\n'
+        'The controlled ELK overlay replaces its two layout payloads and one loader guard.\n'
+        'The rest of the browser bytes, including the Go runtime and decoder, do not change.\n'
         'The distribution WASM and native archive use the default-font name patch.\n'
         'The global notices in native-source/ record the native build revision.\n'
         'Use distribution-snapshot/ for the current global notices and SBOM.\n'
@@ -464,7 +515,9 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         'fresh output files, compare the loader and verify the historical WASM hash.\n'
         'Apply build/apply_d2_font_remedy.py to the extracted D2 source with\n'
         '--evidence evidence/d2-font-name-remedy before rebuilding D2.\n'
-        'ELK Java/GWT correspondence and further per-file rights review remain open.\n'
+        'Apply build/apply_d2_elk_replacement.py with --evidence evidence/d2-elk-replacement\n'
+        'after the font patch. That directory records exact ELK Java/GWT assembly and\n'
+        'verification. Further per-file rights and required source scope review remain open.\n'
         'Native per-file/runtime rights and final signed-worker correspondence\n'
         'remain open. This is not an approved complete corresponding-source\n'
         'offer. Public upload is not authorized. No MostlyText app binary is included.\n'
@@ -482,7 +535,8 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         'v0.6.10-0.20250817190149-581c91096b62+dirty. This version string\n'
         'matches the pinned publisher metadata; it is an explicit controlled\n'
         'linker input and does not reproduce the publisher Git checkout.\n'
-        'The current outputs are pinned in evidence/d2-font-name-remedy/manifest.json.\n'
+        'The current three executable hashes are in evidence/d2-elk-replacement/runtime-receipt.json.\n'
+        'The font-only builds remain pinned in evidence/d2-font-name-remedy/manifest.json.\n'
         'The predecessor and its historical Node Brotli build are recorded in\n'
         'evidence/browser-payload-replacement.json. The publisher optimizer\n'
         'was not reproduced. For the native replay seed the file proxy with\n'
@@ -503,14 +557,16 @@ def package_contents(bodies):
     report = json.loads(bodies['evidence/browser-payload-replacement.json'])
     native_closure = json.loads(bodies['native-source/evidence/native-module-closure.json'])
     remedy = json.loads(bodies['evidence/d2-font-name-remedy/manifest.json'])
+    elk = json.loads(bodies['evidence/d2-elk-replacement/runtime-receipt.json'])
     manifest = json.dumps({'schema': 1, 'status': 'local-review-only; source and rights approval pending',
                            'distribution_resource_sha256': sha(bodies['distribution-snapshot/d2-browser.js']),
                            'distribution_pre_split_browser_sha256': report['output_browser_sha256'],
                            'distribution_wasm_sha256': sha(bodies['distribution-snapshot/d2.wasm']),
-                           'replacement_wasm_sha256': remedy['wasm_sha256'],
+                           'font_only_wasm_sha256': remedy['wasm_sha256'],
                            'previous_wasm_sha256': report['replacement_wasm_sha256'],
                            'official_ttf_sha256': '816a2a46416a2d3550b401ff8d0c084ba7e8138782f7057b1e537446012f769a',
-                           'native_archive_sha256': remedy['native_sha256'],
+                           'native_archive_sha256': elk['universal_archive_sha256'],
+                           'font_only_native_archive_sha256': remedy['native_sha256'],
                            'previous_native_archive_sha256': native_closure['archive_sha256'],
                            'native_supplement_sha256': NATIVE_SUPPLEMENT_SHA,
                            'files': entries}, indent=2).encode() + b'\n'
