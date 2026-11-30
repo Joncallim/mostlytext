@@ -21,3 +21,23 @@ cmp compliance/evidence/mermaid-nested-snippets/reproduction.json \
 ```
 
 The 3,980 original parser references retain their earlier technical dispositions and independent-review requirement. No parser, Mermaid bundle, package revision or release predicate changes here.
+
+## November 30 source-history review
+
+The [September 2015 CoSE input](https://github.com/cytoscape/cytoscape.js-cose-bilkent/commit/068d327a8a4fd5d8a865901feb158565fe54cfee)
+already executes the two operations retained in both layout-base packages.
+Both October 2013 [RandomSeed answer revisions](https://stackoverflow.com/posts/19303725/revisions)
+show those operations under CC BY-SA 3.0. The 2018 edit postdates the CoSE
+input. Any retention decision must address the conditions on the matching
+older expression. The introduction and later citation commit do not identify
+the exact 2013 revision that was read.
+
+For [rounded corners](https://stackoverflow.com/posts/44856925/revisions),
+Acorn 8.14.0 finds the same matched expression set in answer revisions 1 and
+6 for the [original Cytoscape code](https://github.com/cytoscape/cytoscape.js/commit/6514eb33585b995507d87fe32271042014095d64)
+and the current pinned npm source. The original and current matches number
+27 and 25 respectively, using distinct expression subtrees whose normalized
+serialized ASTs contain at least 400 characters. The [comparison receipt](rounded-corner-source-comparison.json) records the
+exact normalized set digests. Neither expression set contains an expression unique to one of those answer revisions. Retained
+code still needs a supported licence disposition or a replacement with
+rendering checks.

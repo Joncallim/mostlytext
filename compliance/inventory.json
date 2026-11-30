@@ -149,7 +149,7 @@
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, ELK Java/GWT preferred source and modifications, JavaScript Brotli decoder origin, Go JavaScript and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The official Liberation Mono 2.00.5 TTF has been wrapped without altering any table bytes, but final RFN and functional treatment remains an independent rights judgement. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the new manifest and nested goja notices must enter the complete source package."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, ELK Java/GWT preferred source and modifications, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The official Liberation Mono 2.00.5 TTF has been wrapped without altering any table bytes, but final RFN and functional treatment remains an independent rights judgement. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the new manifest and nested goja notices must enter the complete source package."
       ],
       "runtime_resources": [
         {
@@ -228,9 +228,9 @@
       "id": "d2-js-brotli",
       "name": "JavaScript Brotli decoder embedded in D2 browser loader",
       "kind": "embedded",
-      "version": "D2 vendored decoder at source commit 581c9109; structurally matching google/brotli commit 3efb30f",
+      "version": "Google Brotli 3efb30f and D2 vendored decoder at 581c9109",
       "upstream": "https://github.com/google/brotli",
-      "resolution": "Pinned D2 vendored file and June 2025 Google source have equal location-free ASTs; historical copy and grant review remain open",
+      "resolution": "Exact worker decoder bytes and scope-normalized emitted browser decoder match; verified Google MIT source reference",
       "licence": "MIT",
       "copyright": [
         "Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.",
@@ -246,22 +246,22 @@
         }
       ],
       "embedded_in": "d2",
-      "provenance": "review-required",
+      "provenance": "verified",
       "lc": [
         "LC-01",
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-js-brotli-source/brotli-ast-report.json",
-      "notes": "D2 build.js embeds its separate JavaScript vendor/decode.min.js in the browser loader and worker. Pinned Acorn 8.14.0 shows the D2 file and google/brotli commit 3efb30f decoder have equal ASTs after removing only location and raw-literal fields; their bytes and sizes differ. The complete 377-file Google source tree is staged locally for review. The separate Go andybalholm/brotli record does not prove this JS input. Exact copied revision, generated transformation, grant application and per-file source offer remain under review. The shipped browser resource has been rebuilt with a replacement WASM literal; this attribution remains applicable to the unchanged JavaScript inputs."
+      "evidence": "compliance/evidence/d2-js-brotli-source/emitted-decoder.json",
+      "notes": "The worker text contains the exact D2 decoder. The split WASM loader fetches its WASM directly and still distributes the earlier minified decoder. A Bun 1.2.20 reference build from the pinned D2 browser sources reproduces that retained copy after normalizing only lexical local bindings and parser decorations. Free/global identifiers and literal values are preserved. The D2 decoder AST matches Google’s generated decoder at 3efb30f, the last Google change to that file before D2 added its copy. The complete Google MIT text ships and the local review package contains the full pinned 377-file source tree, including editable JavaScript and TypeScript. This verifies both JavaScript copies; the separate Go Brotli package and other D2 inputs have their own records."
     },
     {
       "id": "d2-go-js-runtime",
       "name": "Go JavaScript WASM runtime embedded in D2 browser loader",
       "kind": "embedded",
-      "version": "D2 pinned source commit 581c9109; structurally matches Go 1.24.6 reference",
+      "version": "Go 1.24.6 BSD source reference and exact D2 vendored runtime at 581c9109",
       "upstream": "https://go.dev",
-      "resolution": "exact D2 vendored file; Go 1.24.6 AST matches after one noncomputed key spelling normalization; original vendor revision under review",
+      "resolution": "Byte-identical vendored source in the shipped loader; official Go source matches after noncomputed key normalization",
       "licence": "BSD-3-Clause",
       "copyright": [
         "Copyright 2018 The Go Authors. All rights reserved."
@@ -276,14 +276,14 @@
         }
       ],
       "embedded_in": "d2",
-      "provenance": "review-required",
+      "provenance": "verified",
       "lc": [
         "LC-01",
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-go-js-runtime-review/go-runtime-ast-report.json",
-      "notes": "D2 build.js includes d2js/js/wasm/wasm_exec.js in the browser payload. The vendored file carries Go Authors BSD header and differs in bytes from the Go 1.24.6 reference. Pinned Acorn 8.14.0 finds one AST difference: a noncomputed debug object key is an Identifier in D2 and a quoted Literal in Go; normalizing that spelling makes the ASTs equal. This is technical correspondence, not proof of D2's historical Go checkout, identical execution in every environment or complete runtime/source clearance. Go root notice already ships. The shipped browser resource changed only its WASM literal, so this attribution remains applicable to the unchanged JavaScript input."
+      "evidence": "compliance/evidence/d2-go-js-runtime-review/embedded-runtime.json",
+      "notes": "The shipped browser resource returns the exact D2 wasm_exec.js bytes for the WASM loader. The vendored file retains the Go Authors BSD header. The official Go 1.24.6 source differs in whitespace and a noncomputed debug property key written as an identifier instead of a string in D2. The normalized syntax matches and both spellings define the same property. The complete Go BSD-3-Clause text is shipped and the Go 1.24.6 source reference is in the local D2 review package. This scope covers the JavaScript loader runtime. The native runtime, aggregate source offer and other D2 dependencies retain their separate release requirements."
     },
     {
       "id": "expat",
@@ -6079,6 +6079,38 @@
       ],
       "evidence": "compliance/evidence/graphviz-link-inputs/candidate-notices.json",
       "notes": "Conservative notice for a possible source. The object-to-source build rule has not established mimalloc retention; no entire mimalloc dependency is asserted."
+    },
+    {
+      "id": "graphviz-dlmalloc-public-domain-notice",
+      "name": "Doug Lea allocator declaration in the Graphviz WebAssembly build",
+      "kind": "attribution",
+      "version": "dlmalloc 2.8.6 in Emscripten 263db4cf",
+      "upstream": "https://github.com/emscripten-core/emscripten",
+      "licence": "LicenseRef-dlmalloc-Public-Domain",
+      "copyright": [
+        "Doug Lea"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-dlmalloc--PUBLIC-DOMAIN.txt",
+          "sha256": "e152e58dc45975f80ec24b072ec7679ae149c33d24105ecfe07b533619cc9236",
+          "upstream": "https://github.com/emscripten-core/emscripten",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "system/lib/dlmalloc.c",
+          "byte_start": 1656,
+          "byte_end_exclusive": 1917
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "resolution": "Source bytes match the pinned Emscripten compiler image for the linked dlmalloc.o input",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/graphviz-link-inputs/image-source-comparison.json",
+      "notes": "The wasm linker map and extraction trace identify libdlmalloc.a(dlmalloc.o) and its emscripten_builtin_malloc symbol. Preserve the exact upstream public-domain declaration for Doug Lea’s allocator. Emscripten extensions and their root terms remain separately attributed under renderer-build-emscripten. This entry identifies the linked input; it does not apply the allocator declaration to the whole WASM."
     },
     {
       "id": "graphviz-musl-qsort-candidate-notice",

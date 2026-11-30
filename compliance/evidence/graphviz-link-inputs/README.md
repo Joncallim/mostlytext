@@ -236,3 +236,14 @@ Product, inventory, notice/SBOM, pins, source-offer states, original proof bytes
 and release predicates remain unchanged. Independent per-file/grant and complete
 source approval, separately authorized source publication/anonymous retrieval,
 native and exact signed-artifact acceptance remain open in the owning issues.
+
+### Allocator source and notice
+
+The extraction trace binds `emscripten_builtin_malloc` to
+`libdlmalloc.a(dlmalloc.o)`. The map independently identifies that member.
+The pinned Emscripten archive and the compiler-image filesystem contain the
+same `system/lib/dlmalloc.c` bytes, as recorded in
+`image-source-comparison.json`. The distribution now preserves the exact
+Doug Lea public-domain declaration from the source. The Emscripten root
+record continues to cover its additions. The declaration is scoped to the
+allocator and the proof ends at the recorded link stage.

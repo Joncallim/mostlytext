@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "bun_reference": "1.2.20",
+  "parser": "8.14.0",
+  "scope_analyzer": "8.4.0",
+  "browser_sha256": "10d9bd5f664ee131783df6c39fc864452758ba8b7e39e05998fec81658426a1c",
+  "pre_split_browser_sha256": "ef6d450712e4356ccdd5e9e3a732c4b9a761ac69ab7a71407012ad36dcf49fd0",
+  "worker_decoder_sha256": "67de1ff9e3bf170ca99d317a6466cb107f288a1f565f3971cd7dd8dc9922f677",
+  "shipped_main_decoder_sha256": "f39b9f89bbf8cb1bc066f673b303c537d65922292e18802b57b1fca86c413aef",
+  "rebuilt_main_decoder_sha256": "f95aba94656fa22ddbe4e83593b277af7a258f57c0dea2bf665dc75686025798",
+  "main_decoder_scope_normalized_sha256": "6f7d6d163f99aba2208ae8515846e513eb2d4fd76198c073b4797f2c4e12a258"
+}
