@@ -22,7 +22,8 @@ PINNED_BASE_SHA = '07de46d856b3e7bbc1d455651fe7045be73083e1d072530e8a1cca99a7b65
 PRE_SPLIT_BROWSER_REVISION = '2f349bd6e28dd50b6921cadd41945912d6466768'
 ELK_PREDECESSOR_REVISION = 'c80adbd184b94ef66117ab32fa46684c3a88b1a1'
 ELK_EVIDENCE_FILES = (
-    'README.md', 'browser-repack.json', 'browser-worker-test.cjs', 'build-gwt.py', 'build-wasm.sh', 'build.gradle',
+    'README.md', 'android-libcore-NOTICE.txt', 'android-libcore-OutputStream.java',
+    'android-libcore-FilterOutputStream.java', 'android-libcore-notice.json', 'browser-repack.json', 'browser-worker-test.cjs', 'build-gwt.py', 'build-wasm.sh', 'build.gradle',
     'candidate-receipt.json', 'compound-crossing.d2', 'dependencies0.xml.gz',
     'elk-worker.js.gz', 'fixtures.json',
     'gradle-receipt.json', 'gwt-class-owners.json', 'native-reuse.log', 'prepare-source-roots.py',
@@ -135,6 +136,7 @@ REPO_FILES = {
     'compliance/evidence/d2-elk-history/compare-declarations.cjs': 'evidence/d2-elk-history/compare-declarations.cjs',
     'compliance/evidence/d2-elk-history/declaration-comparison.json': 'evidence/d2-elk-history/declaration-comparison.json',
     'compliance/licenses/d2-elk-gwt-stacktrace--APACHE-2.0.txt': 'licences/gwt-core-COPYING.txt',
+    'compliance/licenses/d2-elk-gwt--ANDROID-HARMONY-NOTICE.txt': 'licences/gwt-ANDROID-HARMONY-NOTICE.txt',
     'compliance/evidence/d2-elk-history/declared-source-inputs.json': 'evidence/d2-elk-history/declared-source-inputs.json',
     'compliance/licenses/d2--LIBERATION-MONO-2.00.5-OFL.txt': 'licences/Liberation-Mono-2.00.5-OFL.txt',
     'compliance/evidence/d2-elk-history/history.json': 'evidence/d2-elk-history/history.json',
@@ -336,6 +338,26 @@ def members(root, inputs, base, publisher_browser, native_supplement):
     gwt_archive = selected_sources['upstream/elk-java-replay-candidates/gwt-user-2.9.0-sources.jar']
     with zipfile.ZipFile(io.BytesIO(gwt_archive)) as source_jar:
         stack_source = source_jar.read(gwt['member'])
+        prefix = 'evidence/d2-elk-replacement/'
+        android = json.loads(result[prefix + 'android-libcore-notice.json'])
+        original_notice = result[prefix + 'android-libcore-NOTICE.txt']
+        notice = result['licences/gwt-ANDROID-HARMONY-NOTICE.txt']
+        owners = json.loads(result[prefix + 'gwt-class-owners.json'])['gwt']
+        if (sha(gwt_archive) != android['gwt_user_source_jar_sha256']
+                or sha(original_notice) != android['aosp_notice_sha256']
+                or notice != original_notice[:android['notice_bytes']]
+                or sha(notice) != android['notice_sha256']
+                or {row['owner'] for row in android['classes']} != {
+                    'java.io.OutputStream', 'java.io.FilterOutputStream'}):
+            raise ValueError('GWT Android/Apache Harmony notice evidence differs')
+        for row in android['classes']:
+            retained = source_jar.read(row['source'])
+            comparison = result[prefix + row['comparison']]
+            header = comparison.split(b'package java.io;', 1)[0].strip()
+            if (row['owner'] not in owners or sha(retained) != row['sha256']
+                    or sha(comparison) != row['comparison_sha256']
+                    or sha(header) != row['shared_header_sha256'] or retained.count(header) != 1):
+                raise ValueError('GWT Android emulation source or licence differs: ' + row['owner'])
     if (sha(stack_source) != gwt['sha256'] or gwt['copyright'].encode() not in stack_source
             or b'Licensed under the Apache License, Version 2.0' not in stack_source):
         raise ValueError('GWT stack-trace source or licence header differs')

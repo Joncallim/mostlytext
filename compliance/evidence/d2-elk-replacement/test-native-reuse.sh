@@ -6,6 +6,8 @@ if [ "$#" -ne 4 ]; then
 fi
 baseline="$(cd "$1" && pwd)/macos-arm64_x86_64"
 candidate="$(cd "$2" && pwd)/macos-arm64_x86_64"
+[ "$(shasum -a 256 "$baseline/libd2.a" | awk '{print $1}')" = 'd5c5a2f2c92bcad3aeab8f81fb054001608475302dfb7a6b373b278c268c31fe' ]
+[ "$(shasum -a 256 "$candidate/libd2.a" | awk '{print $1}')" = 'e393336bf80eeb52e50b3f91f8f82b356d57ef1cd13de6a083453dda3053c56d' ]
 fixture=$3
 output=$4
 here="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"

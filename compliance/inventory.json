@@ -365,7 +365,9 @@
       "upstream": "https://github.com/gwtproject/gwt",
       "licence": "Apache-2.0",
       "copyright": [
-        "Copyright 2009 Google Inc."
+        "Copyright 2009 Google Inc.",
+        "The Android Open Source Project",
+        "The Apache Software Foundation"
       ],
       "licence_texts": [
         {
@@ -374,6 +376,13 @@
           "upstream": "https://github.com/gwtproject/gwt",
           "upstream_revision": "8188fd9f8e1b70396ba02ce01b1d73a467225a64",
           "upstream_path": "user/src/com/google/gwt/core/COPYING"
+        },
+        {
+          "path": "compliance/licenses/d2-elk-gwt--ANDROID-HARMONY-NOTICE.txt",
+          "sha256": "f7c28deeb62d736cf0899d085fba3ae3512b05a07735d714ee4bd034c02e56a7",
+          "upstream": "https://android.googlesource.com/platform/libcore",
+          "upstream_revision": "1872f348c4fe99929898ccde33ff84d26711ba76",
+          "upstream_path": "NOTICE"
         }
       ],
       "embedded_in": "d2-elkjs",
@@ -385,7 +394,7 @@
       ],
       "evidence": "compliance/evidence/d2-elk-replacement/gwt-class-owners.json",
       "modifications": "The earlier D2 bundle omitted the stackTraceLimit assignment. The controlled build uses the pinned GWT generator and source.",
-      "notes": "The controlled compiler report names GWT and JRE emulation owners. The official GWT user jar has the same Apache text in all six core, emulation, i18n, JSON, user and XML COPYING files. The historical stack routine review and exact source link remain preserved separately."
+      "notes": "The controlled compiler report names GWT and JRE emulation owners. The official GWT user jar has the same Apache text in all six core, emulation, i18n, JSON, user and XML COPYING files. The historical stack routine review and exact source link remain preserved separately. Includes the scoped Android and Apache Harmony NOTICE for the retained GWT emulation of OutputStream and FilterOutputStream. The original libcore text and the GWT source mapping are recorded separately."
     },
     {
       "id": "d2-elk-guava",

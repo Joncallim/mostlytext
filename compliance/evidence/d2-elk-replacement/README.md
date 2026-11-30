@@ -32,6 +32,17 @@ Xbase outer source owners. It is evidence for what the controlled compiler
 included and for the scoped EPL, Apache, and runtime notices. Full review of
 the nested preferred-source and per-file scope remains open.
 
+The GWT report includes `java.io.OutputStream` and `java.io.FilterOutputStream`.
+The [OutputStream change](https://github.com/gwtproject/gwt/commit/c6ee3f2ec87c7aaef9e302795c6d51b3b20e596c)
+and [FilterOutputStream change](https://github.com/gwtproject/gwt/commit/159c684d4f89eea3e0b39e6864e6794b05c1453e)
+record their Android libcore origin. Both GWT source JAR members preserve the
+Apache 2.0 header and identify Android. The corresponding Android and Apache
+Harmony sections of the [pinned libcore NOTICE](https://android.googlesource.com/platform/libcore/+/1872f348c4fe99929898ccde33ff84d26711ba76/NOTICE)
+are included in the app notices. The reference uses the contemporaneous
+`android-5.1.1_r6` source comparison. It preserves the exact header and
+notice without inferring a unique historical checkout. See
+`android-libcore-notice.json` for the source and output bindings.
+
 The readable `sync-adapter.js` registers the same nine algorithms, uses the
 existing synchronous dispatcher and preserves D2's in-place return and
 error reporting. The included `apply_d2_elk_replacement.py` under the
@@ -46,7 +57,9 @@ replacing two packed literals and the associated load guard. Repack with
 `repack-browser.cjs` and Brotli quality 11 (Node 26.11.1 was used).
 `verify-runtime.cjs` checks the decoded worker and the setup code against
 the browser loader, WebAssembly and both archive slices. The runtime and
-browser repack receipts pin those bytes. The browser Brotli decoder and
+browser repack receipts pin those bytes. The earlier `candidate-receipt.json`
+preserves the names and digests of the original scratch build and test inputs.
+Use `runtime-receipt.json` for the integrated resource identities. The browser Brotli decoder and
 Go JS runtime code are unchanged by this replacement.
 
 ## Verification
