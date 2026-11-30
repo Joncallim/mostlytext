@@ -36,7 +36,7 @@ extension DocumentEditorSplitView {
             JSONOutlinePreviewView(outlineController: outlineController)
                 .overlay(alignment: .topTrailing) { PreviewBusyIndicator(isVisible: jsonSession.isAnalyzing) }
         case .none:
-            NoPreviewView(formatName: document.format.name)
+            NoPreviewView(formatName: document.format.displayName(locale: locale))
         }
     }
 

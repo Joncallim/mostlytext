@@ -123,10 +123,7 @@ struct ContentAreaView: View {
                 .accessibilityIdentifier("savingIndicator")
             }
 
-            // FileCore resolves the descriptive Plain Text label. The other
-            // names are technical terms, and this value needs no second lookup.
-            // Use the resolved display value verbatim in the format badge.
-            Text(verbatim: document.format.name)
+            Text(verbatim: document.format.displayName(locale: locale))
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 6)

@@ -18,6 +18,7 @@ struct FormatSettingsPane: View {
 }
 
 private struct FormatSettingsForm: View {
+    @Environment(\.locale) private var locale
     @Bindable var appSettings: AppSettingsModel
 
     var body: some View {
@@ -40,7 +41,10 @@ private struct FormatSettingsForm: View {
 
             Section("Supported Formats") {
                 ForEach(FileFormatRegistry.defaultFormats) { format in
-                    LabeledContent(format.name, value: format.extensions.map { ".\($0)" }.joined(separator: ", "))
+                    LabeledContent(
+                        format.displayName(locale: locale),
+                        value: format.extensions.map { ".\($0)" }.joined(separator: ", ")
+                    )
                 }
             }
         }
