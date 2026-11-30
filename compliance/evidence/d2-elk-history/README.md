@@ -36,3 +36,14 @@ Recheck the pinned source member:
 python3 compliance/evidence/d2-elk-history/verify.py \
   --archive /path/to/d2-source-581c9109.tar.gz
 ```
+
+## Selected Java source material in the review archive
+
+The [declared source record](declared-source-inputs.json) binds eight upstream
+Maven source JARs by URL, size and digest. The D2 archive builder now includes
+and verifies those exact JARs alongside the pinned elkjs wrapper, the candidate
+ELK Java tree and D2's own generated-payload history. GWT client code may be
+emitted into the JavaScript. The record distinguishes candidate runtime sources
+from generators and compiler inputs. The candidate Java/GWT dependency set and
+the historical Java checkout have not reproduced the emitted payload. The JARs
+prepare that comparison and do not establish complete preferred-source coverage.

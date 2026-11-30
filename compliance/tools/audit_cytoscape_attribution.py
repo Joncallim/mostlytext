@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from patch_mermaid_remedies import ROOT as REMEDY_ROOT, historical_bundle
 from collections import Counter
 import hashlib
 import json
@@ -81,9 +82,10 @@ def audit(evidence: Path, references: Path, shipped: Path, licence_dir: Path) ->
     if (meta.get('name'), meta.get('version')) != ('mermaid', '11.17.2'):
         raise ValueError('Unexpected Mermaid identity')
     package = verified_package_files(evidence / 'mermaid-11.17.2.tgz', meta)
-    bundle = checked_file(shipped, MERMAID_SHA256)
+    bundle = shipped.read_bytes()
     if digest(package['dist/mermaid.min.js.map']) != MERMAID_MAP_SHA256:
         raise ValueError('Official source-map digest changed')
+    bundle = historical_bundle(REMEDY_ROOT, bundle, package['dist/mermaid.min.js'])
     outer = verified_bundle_map(bundle, package, 'dist/mermaid.min.js')
     cyto = evidence / 'npm-packages/cytoscape@3.34.0'
     meta = json.loads((cyto / 'registry.json').read_text())

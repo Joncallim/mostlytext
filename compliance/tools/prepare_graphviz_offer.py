@@ -53,7 +53,7 @@ REPRODUCTION_FILES = {
                              'candidate-notices.json', 'audit_source_license_signals.py',
                              'file-license-signals.json', 'prepare_additional_notices.py',
                              'additional-notices.json', 'select_source_review.py',
-                             'selected-source-review.json'),
+                             'selected-source-review.json', 'js-import-source-map.json', 'verify-js-imports.py'),
     'libcxx-image-notices': ('README.md', 'manifest.json'),
 }
 
@@ -199,6 +199,11 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     image_spec.loader.exec_module(image_comparator)
     fresh_comparison = image_comparator.compare(root, image_inputs, emscripten_source)
     committed_comparison = json.loads((root / 'compliance/evidence/graphviz-link-inputs/image-source-comparison.json').read_text())
+    import_path = root / 'compliance/evidence/graphviz-link-inputs/verify-js-imports.py'
+    import_spec = importlib.util.spec_from_file_location('graphviz_js_imports', import_path)
+    import_verifier = importlib.util.module_from_spec(import_spec)
+    import_spec.loader.exec_module(import_verifier)
+    import_verifier.verify(root, inputs, emscripten_source, image_inputs)
     if fresh_comparison != committed_comparison:
         raise ValueError('Compiler-image source comparison differs from committed evidence')
     for name in audit.ARCHIVES:
@@ -218,7 +223,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
         bodies['distribution-snapshot/' + name] = (root / 'compliance/generated' / name).read_bytes()
     inv = json.loads((root / 'compliance/inventory.json').read_text())
     ids = {'viz-js', 'expat', 'graphviz-rbtree', 'graphviz-ellipse-maisonobe',
-           'graphviz-randomkit', 'renderer-build-bison-skeleton', 'renderer-build-emscripten',
+           'graphviz-randomkit', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports',
            'compiler-rt-publisher-root-notices', 'libcxx-recorded-image-root-notices', 'libcxxabi-recorded-image-root-notices',
            'graphviz-vpsc-cpl-candidate-notice', 'graphviz-emscripten-newer-header-candidate-notice',
            'graphviz-musl-arm-math-candidate-notice', 'graphviz-llvm-libc-candidate-notice',

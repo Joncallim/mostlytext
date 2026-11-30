@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from patch_mermaid_remedies import verify_link
 from pathlib import Path
 import re
 
@@ -110,8 +111,10 @@ def verify_installed(root: Path) -> None:
     """Enforce reviewed attribution projection in ordinary offline CI, without raw archives."""
     report = checked_map(root)
     proof = checked_reproduction(root)
-    if sha((root / SHIPPED).read_bytes()) != report['bundle']['sha256']:
-        raise ValueError('Shipped Mermaid changed')
+    try:
+        verify_link(root, (root / SHIPPED).read_bytes(), report['bundle']['sha256'])
+    except (OSError, ValueError) as error:
+        raise ValueError('Shipped Mermaid changed') from error
     records = []
     for row in report['packages']:
         if row['name'] == 'cytoscape':
@@ -128,8 +131,10 @@ def verify_installed(root: Path) -> None:
 def expected(root: Path, evidence: Path, replay: bool = False) -> tuple[list[dict], dict[str, bytes]]:
     report = checked_map(root)
     proof = checked_reproduction(root)
-    if sha((root / SHIPPED).read_bytes()) != report['bundle']['sha256']:
-        raise ValueError('Shipped Mermaid changed')
+    try:
+        verify_link(root, (root / SHIPPED).read_bytes(), report['bundle']['sha256'])
+    except (OSError, ValueError) as error:
+        raise ValueError('Shipped Mermaid changed') from error
     if replay and audit(evidence, root / SHIPPED) != report:
         raise ValueError('Full source-map replay differs from reviewed mapping')
     records, outputs = [], {}

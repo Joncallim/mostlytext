@@ -85,6 +85,7 @@ This file is generated from `compliance/inventory.json` by
 | Editor theme “Tomorrow Dark” (colour values) | n/a | MIT |
 | ELK JavaScript layout runtime embedded in D2 | D2 identifies elkjs 0.8.2; exact transformed source unresolved | EPL-2.0 |
 | Emscripten and musl root notices (Viz.js publisher-build reference) | 5.0.7 source reference | MIT AND (MIT OR NCSA) |
+| Emscripten JavaScript imports in Viz.js | 5.0.7 | MIT |
 | es-toolkit (via Mermaid) | 1.45.1 | MIT |
 | esbuild parser runtime helpers (reproduced parser compiler) | 0.25.12 (emitted runtime only) | MIT |
 | Expat (embedded in Viz.js WebAssembly) | 2.8.4 | MIT |
@@ -125,7 +126,7 @@ This file is generated from `compliance/inventory.json` by
 | layout-base (via Mermaid) | 2.0.1 | MIT |
 | libc++ complete root licence and credits (recorded compiler image) | Emscripten 5.0.7 recorded compiler image | LicenseRef-Libcxx-Complete-Root |
 | libc++abi complete root licence and credits (recorded compiler image) | Emscripten 5.0.7 recorded compiler image | LicenseRef-Libcxxabi-Complete-Root |
-| Liberation Mono WOFF (embedded in D2 WebAssembly via Chroma) | Official Liberation Mono 2.00.5 regular TTF, deterministic WOFF1 wrap via Chroma v2.14.0 | OFL-1.1 |
+| Liberation Mono WOFF (embedded in D2 via Chroma) | Official Liberation Mono 2.00.5 regular TTF, deterministic WOFF1 wrap via Chroma v2.14.0 | OFL-1.1 |
 | libyaml (vendored inside Yams as CYaml) | 0.2.5 (Yams import 2021-03, plus Yams' 2024 nesting-depth fix) | MIT |
 | LLVM libc source candidates in Viz.js compiler image | Emscripten 263db4cf source reference | LicenseRef-LLVMlibc-Complete-Root |
 | lodash-es (via Mermaid) | 4.17.23 | MIT |
@@ -6453,6 +6454,58 @@ obstacle to adoption, that text has been removed.
 
 ---
 
+## Emscripten JavaScript imports in Viz.js
+
+- Version: 5.0.7
+- Upstream: https://github.com/emscripten-core/emscripten
+- Licence: MIT
+- Copyright 2010, 2015 The Emscripten Authors
+
+### graphviz-emscripten-js-imports--MIT-HEADERS.txt
+
+```text
+Emscripten 5.0.7 JavaScript library source headers
+Source revision 263db4cffa6f9fc2ec514a70abac81362ea41849
+The accompanying Emscripten LICENSE contains the complete MIT grant.
+
+src/lib/libcore.js
+/**
+ * @license
+ * Copyright 2010 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libexceptions.js
+/**
+ * @license
+ * Copyright 2010 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libsyscall.js
+/**
+ * @license
+ * Copyright 2015 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libtime.js
+/**
+ * @license
+ * Copyright 2024 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libwasi.js
+/**
+ * @license
+ * Copyright 2019 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+```
+
+---
+
 ## es-toolkit (via Mermaid)
 
 - Version: 1.45.1
@@ -9684,15 +9737,15 @@ D: ARM EHABI Unwind & Exception Handling
 
 ---
 
-## Liberation Mono WOFF (embedded in D2 WebAssembly via Chroma)
+## Liberation Mono WOFF (embedded in D2 via Chroma)
 
 - Version: Official Liberation Mono 2.00.5 regular TTF, deterministic WOFF1 wrap via Chroma v2.14.0
-- Upstream: https://github.com/alecthomas/chroma
+- Upstream: https://github.com/liberationfonts/liberation-fonts
 - Licence: OFL-1.1
 - Digitized data copyright (c) 2010 Google Corporation; Reserved Font Names Arimo, Tinos and Cousine
 - Copyright (c) 2012 Red Hat, Inc.; Reserved Font Name Liberation
 
-### d2--LIBERATION-MONO-OFL.txt
+### d2--LIBERATION-MONO-2.00.5-OFL.txt
 
 ```text
 Digitized data copyright (c) 2010 Google Corporation
@@ -9700,47 +9753,102 @@ Digitized data copyright (c) 2010 Google Corporation
 Copyright (c) 2012 Red Hat, Inc.
 	with Reserved Font Name Liberation.
 
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+This Font Software is licensed under the SIL Open Font License,
+Version 1.1.
 
------------------------------------------------------------
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
 
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework in which fonts may be shared and improved in partnership with others.
+PREAMBLE The goals of the Open Font License (OFL) are to stimulate
+worldwide development of collaborative font projects, to support the font
+creation efforts of academic and linguistic communities, and to provide
+a free and open framework in which fonts may be shared and improved in
+partnership with others.
 
-The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold by themselves. The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided that any reserved names are not used by derivative works. The fonts and derivatives, however, cannot be released under any other type of license. The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves.
+The fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works.  The fonts and derivatives,
+however, cannot be released under any other type of license.  The
+requirement for fonts to remain under this license does not apply to
+any document created using the fonts or their derivatives.
+
+
 
 DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. This may include source files, build scripts and documentation.
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such.
+This may include source files, build scripts and documentation.
 
-"Reserved Font Name" refers to any names specified as such after the copyright statement(s).
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
 
-"Original Version" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
+"Original Version" refers to the collection of Font Software components
+as distributed by the Copyright Holder(s).
 
-"Modified Version" refers to any derivative made by adding to, deleting, or substituting -- in part or in whole -- any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting ? in part or in whole ?
+any of the components of the Original Version, by changing formats or
+by porting the Font Software to a new environment.
 
-"Author" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
+"Author" refers to any designer, engineer, programmer, technical writer
+or other person who contributed to the Font Software.
+
 
 PERMISSION & CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
 
-1) Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself.
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
 
-2) Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields can be easily viewed by the user.
+1) Neither the Font Software nor any of its individual components,in
+   Original or Modified Versions, may be sold by itself.
 
-3) No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented to the users.
+2) Original or Modified Versions of the Font Software may be bundled,
+   redistributed and/or sold with any software, provided that each copy
+   contains the above copyright notice and this license. These can be
+   included either as stand-alone text files, human-readable headers or
+   in the appropriate machine-readable metadata fields within text or
+   binary files as long as those fields can be easily viewed by the user.
 
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit written permission.
+3) No Modified Version of the Font Software may use the Reserved Font
+   Name(s) unless explicit written permission is granted by the
+   corresponding Copyright Holder. This restriction only applies to the
+   primary font name as presented to the users.
 
-5) The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license. The requirement for fonts to remain under this license does not apply to any document created using the Font Software.
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+   Software shall not be used to promote, endorse or advertise any
+   Modified Version, except to acknowledge the contribution(s) of the
+   Copyright Holder(s) and the Author(s) or with their explicit written
+   permission.
+
+5) The Font Software, modified or unmodified, in part or in whole, must
+   be distributed entirely under this license, and must not be distributed
+   under any other license. The requirement for fonts to remain under
+   this license does not apply to any document created using the Font
+   Software.
+
+
 
 TERMINATION
 This license becomes null and void if any of the above conditions are not met.
 
+
+
 DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT.  IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
+DEALINGS IN THE FONT SOFTWARE.
 ```
 
 ---
@@ -10808,6 +10916,7 @@ Licence URL: http://www.stixfonts.org/user_license.html
 - Upstream: https://github.com/mermaid-js/mermaid
 - Licence: MIT
 - Copyright (c) 2014 - 2022 Knut Sveidqvist
+- Local modifications: Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation.
 - Bundles: @braintree/sanitize-url, @iconify/utils, @mermaid-js/parser, @upsetjs/venn.js, cytoscape, cytoscape-cose-bilkent, cytoscape-fcose, d3, d3-sankey, dagre-d3-es, dayjs, dompurify, es-toolkit, fastdom, katex, khroma, marked, roughjs, stylis, ts-dedent, uuid
 
 ### MERMAID-LICENSE.txt

@@ -920,7 +920,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/alecthomas/chroma"
+          "url": "https://github.com/liberationfonts/liberation-fonts"
         }
       ],
       "licenses": [
@@ -928,7 +928,7 @@
           "expression": "OFL-1.1"
         }
       ],
-      "name": "Liberation Mono WOFF (embedded in D2 WebAssembly via Chroma)",
+      "name": "Liberation Mono WOFF (embedded in D2 via Chroma)",
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -1163,6 +1163,37 @@
       ],
       "type": "library",
       "version": "Graphviz 16.0.0 source snapshot"
+    },
+    {
+      "bom-ref": "graphviz-emscripten-js-imports",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/emscripten-core/emscripten"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Emscripten JavaScript imports in Viz.js",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "5.0.7"
     },
     {
       "bom-ref": "graphviz-emscripten-newer-header-candidate-notice",
@@ -1579,7 +1610,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "33c18335cf2cb0d2d3b9f2abdb38f81f346bd88d23e34255633b60c73b13709c"
+          "content": "3fd66877f0c03ed79c632c4e70b6731a4307fc2f3bbc6816c537ebb3cb3e2fa1"
         }
       ],
       "licenses": [
@@ -1588,6 +1619,9 @@
         }
       ],
       "name": "Mermaid",
+      "pedigree": {
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation."
+      },
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -1599,7 +1633,7 @@
         },
         {
           "name": "mostlytext:resolution",
-          "value": "exact"
+          "value": "pinned npm base with verified source replacements"
         },
         {
           "name": "mostlytext:file-count",
@@ -5642,6 +5676,7 @@
         "expat",
         "graphviz-dlmalloc-public-domain-notice",
         "graphviz-ellipse-maisonobe",
+        "graphviz-emscripten-js-imports",
         "graphviz-emscripten-newer-header-candidate-notice",
         "graphviz-llvm-libc-candidate-notice",
         "graphviz-mimalloc-candidate-notice",
@@ -5796,7 +5831,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:dc041a82-4c7c-56ff-914c-57f07ebaa4ad",
+  "serialNumber": "urn:uuid:d8e8f7aa-3949-5d2e-b719-85370b6de51b",
   "specVersion": "1.5",
   "version": 1
 }

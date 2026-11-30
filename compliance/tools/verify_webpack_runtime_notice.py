@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check a qualified MIT reference for four retained Webpack runtime bodies."""
 import argparse
+from patch_mermaid_remedies import historical_bundle, verify_link
 from collections import Counter
 import hashlib
 import json
@@ -100,8 +101,10 @@ def verify_installed(root=ROOT):
     if sha((root / LICENSE_PATH).read_bytes()) != LICENSE_SHA:
         raise ValueError('Distributed Webpack MIT text changed')
     shipped = root / 'MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js'
-    if sha(shipped.read_bytes()) != MERMAID_SHA256:
-        raise ValueError('Current shipped Mermaid differs from Webpack mapping')
+    try:
+        verify_link(root, shipped.read_bytes(), MERMAID_SHA256)
+    except (OSError, ValueError) as error:
+        raise ValueError('Current shipped Mermaid differs from Webpack mapping') from error
     raw = (root / PACKET / 'mapping.json').read_bytes()
     if sha(raw) != MAPPING_SHA:
         raise ValueError('Pinned Webpack runtime mapping changed')
@@ -120,8 +123,9 @@ def replay(root, evidence, reference):
     files = verified_package_files(evidence / 'mermaid-11.17.2.tgz',
                                   json.loads((evidence / 'mermaid-11.17.2-registry.json').read_text()))
     bundle = (root / 'MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js').read_bytes()
-    if sha(bundle) != MERMAID_SHA256 or sha(files['dist/mermaid.min.js.map']) != MERMAID_MAP_SHA256:
+    if sha(files['dist/mermaid.min.js.map']) != MERMAID_MAP_SHA256:
         raise ValueError('Pinned shipped Mermaid/map changed')
+    bundle = historical_bundle(root, bundle, files['dist/mermaid.min.js'])
     outer = verified_bundle_map(bundle, files, 'dist/mermaid.min.js')
     parser = evidence / 'parser-1.2.1.tgz'
     if sha(parser.read_bytes()) != PARSER_SHA:

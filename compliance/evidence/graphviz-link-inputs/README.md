@@ -247,3 +247,16 @@ same `system/lib/dlmalloc.c` bytes, as recorded in
 Doug Lea public-domain declaration from the source. The Emscripten root
 record continues to cover its additions. The declaration is scoped to the
 allocator and the proof ends at the recorded link stage.
+
+## JavaScript import licence coverage
+
+The [import record](js-import-source-map.json) reads the 25 bindings in the
+pinned Viz.js backend's import table. One is Viz.js's own error callback; 24
+resolve to five Emscripten JavaScript library files selected from the verified
+compiler image. The source copies match the image byte for byte. The
+`fd_write` route is the C library implementation with filesystem stream lookup.
+Each file carries an MIT header; the distribution includes these exact headers
+and the complete Emscripten root grant. The Graphviz source-review builder
+checks the record with the source archives and compiler layers. This covers
+the named import table. Generated startup/support code outside the table,
+inline/template inputs, and the wider native obligation review are separate.

@@ -1,0 +1,359 @@
+{
+  "status": "declared build-input sources; generated code correspondence open",
+  "files": [
+    {
+      "artifact": "org.eclipse.elk:org.eclipse.elk.core.meta:0.8.1:sources",
+      "url": "https://repo.maven.apache.org/maven2/org/eclipse/elk/org.eclipse.elk.core.meta/0.8.1/org.eclipse.elk.core.meta-0.8.1-sources.jar",
+      "http_status": 200,
+      "declared_role": "grammar generator",
+      "bytes": 350359,
+      "sha256": "e066eb81f9bd492ab9cabb8a5a6187b9e94b7f87f6d579b61621d2cac65fbfe8",
+      "members": 69,
+      "java_members": 46,
+      "license_members": [],
+      "published_sha1": "d646446689f5d4e624689fd4d528f45e82b1ef12",
+      "pom": {
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/elk/org.eclipse.elk.core.meta/0.8.1/org.eclipse.elk.core.meta-0.8.1.pom",
+        "sha256": "aa1b0e2768135c86b9c5ee49136627c8b337a01a8f1278692d9689077890cb97",
+        "licenses": [],
+        "parent": {
+          "groupId": "org.eclipse.elk",
+          "artifactId": "parent",
+          "version": "0.8.1"
+        },
+        "parent_documents": [
+          {
+            "url": "https://repo.maven.apache.org/maven2/org/eclipse/elk/parent/0.8.1/parent-0.8.1.pom",
+            "sha256": "cfafa6cda6c2c529d2dd3dbfb47c5591a63f92836d741e444fa2fbee08762c53",
+            "licenses": [
+              {
+                "name": "Eclipse Public License - v 1.0",
+                "url": "http://www.eclipse.org/legal/epl-v10.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "com.google.gwt:gwt-user:2.9.0:sources",
+      "url": "https://repo.maven.apache.org/maven2/com/google/gwt/gwt-user/2.9.0/gwt-user-2.9.0-sources.jar",
+      "http_status": 200,
+      "declared_role": "client runtime source",
+      "bytes": 6596249,
+      "sha256": "ba6aae23211ac53ed4efe60b1cb3fd74a9fb1862d18142d6c526a04a8dbbe084",
+      "members": 4123,
+      "java_members": 4123,
+      "license_members": [],
+      "published_sha1": "5dc767910b63b76fd9ed036b596d31d405286165",
+      "pom": {
+        "url": "https://repo.maven.apache.org/maven2/com/google/gwt/gwt-user/2.9.0/gwt-user-2.9.0.pom",
+        "sha256": "9a48c5440b0408d757002f9d628b8c32f7dea996901950b95e9beeebeee9a1c4",
+        "licenses": [],
+        "parent": {
+          "groupId": "com.google.gwt",
+          "artifactId": "gwt",
+          "version": "2.9.0"
+        },
+        "parent_documents": [
+          {
+            "url": "https://repo.maven.apache.org/maven2/com/google/gwt/gwt/2.9.0/gwt-2.9.0.pom",
+            "sha256": "802d3507aa9379ee23e8c38397969632a8b92c5b96a5fb17acf888c98bb8c39d",
+            "licenses": [
+              {
+                "name": "GWT Terms",
+                "url": "http://www.gwtproject.org/terms.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "com.google.gwt:gwt-dev:2.9.0:sources",
+      "url": "https://repo.maven.apache.org/maven2/com/google/gwt/gwt-dev/2.9.0/gwt-dev-2.9.0-sources.jar",
+      "http_status": 200,
+      "declared_role": "compiler source",
+      "bytes": 2218246,
+      "sha256": "67fb4ec5edc61d808a37588a954c1c15b7acb1e812c8a054b5bc305e9cce8e30",
+      "members": 1149,
+      "java_members": 1149,
+      "license_members": [],
+      "published_sha1": "1bf3126d163ebd55242f6a726b6916c8c5666b79",
+      "pom": {
+        "url": "https://repo.maven.apache.org/maven2/com/google/gwt/gwt-dev/2.9.0/gwt-dev-2.9.0.pom",
+        "sha256": "d489d2c6d8bdbcd0a8f1f2d43d7e0635b8273ba22c162c69e24cb2a6ad1d13e6",
+        "licenses": [],
+        "parent": {
+          "groupId": "com.google.gwt",
+          "artifactId": "gwt",
+          "version": "2.9.0"
+        },
+        "parent_documents": [
+          {
+            "url": "https://repo.maven.apache.org/maven2/com/google/gwt/gwt/2.9.0/gwt-2.9.0.pom",
+            "sha256": "802d3507aa9379ee23e8c38397969632a8b92c5b96a5fb17acf888c98bb8c39d",
+            "licenses": [
+              {
+                "name": "GWT Terms",
+                "url": "http://www.gwtproject.org/terms.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "com.google.guava:guava-gwt:27.1-jre:sources",
+      "url": "https://repo.maven.apache.org/maven2/com/google/guava/guava-gwt/27.1-jre/guava-gwt-27.1-jre-sources.jar",
+      "http_status": 200,
+      "declared_role": "GWT library source",
+      "bytes": 1155731,
+      "sha256": "09bdb85c094c6e7b49e45385eee7edb6badf7d77db697c9a3db3a5a083de5eb8",
+      "members": 450,
+      "java_members": 435,
+      "license_members": [],
+      "published_sha1": "887171063247adb2cc5b719dfb74ff116649f33d",
+      "pom": {
+        "url": "https://repo.maven.apache.org/maven2/com/google/guava/guava-gwt/27.1-jre/guava-gwt-27.1-jre.pom",
+        "sha256": "883dc885e4d2ddb552dc56b4dd250a085a6f3d2a790361132660e8a162377fb1",
+        "licenses": [],
+        "parent": {
+          "groupId": "com.google.guava",
+          "artifactId": "guava-parent",
+          "version": "27.1-jre"
+        },
+        "parent_documents": [
+          {
+            "url": "https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/27.1-jre/guava-parent-27.1-jre.pom",
+            "sha256": "d3610165c6de2b4d8d6418487717b63c52b5a39c5e35a553e24873ecb60e0628",
+            "licenses": [
+              {
+                "name": "The Apache Software License, Version 2.0",
+                "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "com.genmymodel.emf.gwt:emf-common:2.12.4:sources",
+      "url": "https://repo.maven.apache.org/maven2/com/genmymodel/emf/gwt/emf-common/2.12.4/emf-common-2.12.4-sources.jar",
+      "http_status": 200,
+      "declared_role": "GWT library source",
+      "bytes": 138710,
+      "sha256": "8dfc4e97ca8eee5474927e2b0c5f3bdbd9a52dcd5dff8c0b433b1e938b843bbe",
+      "members": 67,
+      "java_members": 58,
+      "license_members": [],
+      "published_sha1": "18561aaeaec3439dbe91146bd95b453958a45406",
+      "pom": {
+        "url": "https://repo.maven.apache.org/maven2/com/genmymodel/emf/gwt/emf-common/2.12.4/emf-common-2.12.4.pom",
+        "sha256": "bc4d22657ecb9c2d334421067fbd50e749d3c7d67ea1a6974f2e6db1e4939b6f",
+        "licenses": [],
+        "parent": {
+          "groupId": "com.genmymodel.emf.gwt",
+          "artifactId": "emf-parent",
+          "version": "2.12.4"
+        },
+        "parent_documents": [
+          {
+            "url": "https://repo.maven.apache.org/maven2/com/genmymodel/emf/gwt/emf-parent/2.12.4/emf-parent-2.12.4.pom",
+            "sha256": "f3688fb1dcc98b2a87893214a0cf0c1607178bbd7200071594ae7bfc26c14b0d",
+            "licenses": [
+              {
+                "name": "The Eclipse Public License v1.0",
+                "url": "http://www.eclipse.org/legal/epl-v10.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "com.genmymodel.emf.gwt:emf-ecore:2.12.4:sources",
+      "url": "https://repo.maven.apache.org/maven2/com/genmymodel/emf/gwt/emf-ecore/2.12.4/emf-ecore-2.12.4-sources.jar",
+      "http_status": 200,
+      "declared_role": "GWT library source",
+      "bytes": 655830,
+      "sha256": "dd3b8c1c3bd0a27c1fbba908bcf0ff21a999148da4e68b3546bcde1dbce7b13a",
+      "members": 160,
+      "java_members": 143,
+      "license_members": [],
+      "published_sha1": "a21d7b962204dbf326686d7aba3ea26cf0695476",
+      "pom": {
+        "url": "https://repo.maven.apache.org/maven2/com/genmymodel/emf/gwt/emf-ecore/2.12.4/emf-ecore-2.12.4.pom",
+        "sha256": "086b5b55a9eec9f42dbf4691d912410e18d29655b5c6f9bab134778c36be50bc",
+        "licenses": [],
+        "parent": {
+          "groupId": "com.genmymodel.emf.gwt",
+          "artifactId": "emf-parent",
+          "version": "2.12.4"
+        },
+        "parent_documents": [
+          {
+            "url": "https://repo.maven.apache.org/maven2/com/genmymodel/emf/gwt/emf-parent/2.12.4/emf-parent-2.12.4.pom",
+            "sha256": "f3688fb1dcc98b2a87893214a0cf0c1607178bbd7200071594ae7bfc26c14b0d",
+            "licenses": [
+              {
+                "name": "The Eclipse Public License v1.0",
+                "url": "http://www.eclipse.org/legal/epl-v10.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "org.eclipse.xtext:org.eclipse.xtext.xbase.lib:2.20.0:sources",
+      "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtext/org.eclipse.xtext.xbase.lib/2.20.0/org.eclipse.xtext.xbase.lib-2.20.0-sources.jar",
+      "http_status": 200,
+      "declared_role": "GWT library source",
+      "bytes": 104544,
+      "sha256": "3e08c20e2bf5a7e61002c92b6eb5eb26fe91bca0d55ac292904ade06865b8614",
+      "members": 53,
+      "java_members": 49,
+      "license_members": [],
+      "published_sha1": "0affcf538a893a6637377ad9985866bba8fa7e7e",
+      "pom": {
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtext/org.eclipse.xtext.xbase.lib/2.20.0/org.eclipse.xtext.xbase.lib-2.20.0.pom",
+        "sha256": "5a3387cd71bc6c59078ffbd5a467092585ec9918bdebfb525084a986ff616bac",
+        "licenses": [
+          {
+            "name": "Eclipse Public License, Version 1.0",
+            "url": "http://www.eclipse.org/legal/epl-v10.html"
+          }
+        ],
+        "parent": {
+          "groupId": null,
+          "artifactId": null,
+          "version": null
+        }
+      }
+    },
+    {
+      "artifact": "org.eclipse.xtend:org.eclipse.xtend.lib:2.20.0:sources",
+      "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtend/org.eclipse.xtend.lib/2.20.0/org.eclipse.xtend.lib-2.20.0-sources.jar",
+      "http_status": 200,
+      "declared_role": "GWT library source",
+      "bytes": 110733,
+      "sha256": "7e839e19bd26b9834edff59a9b3d352777b7d833d33b07de50f9e84fab84f71c",
+      "members": 48,
+      "java_members": 18,
+      "license_members": [],
+      "published_sha1": "855a7ecf80d6d758f9e10a6ffafd74ac1fcafa5e",
+      "pom": {
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/xtend/org.eclipse.xtend.lib/2.20.0/org.eclipse.xtend.lib-2.20.0.pom",
+        "sha256": "5388aaf5a94ffec4fcd147619cf21dc9ac443c92e78cdca87db2e60dd9fa2c81",
+        "licenses": [
+          {
+            "name": "Eclipse Public License, Version 1.0",
+            "url": "http://www.eclipse.org/legal/epl-v10.html"
+          }
+        ],
+        "parent": {
+          "groupId": null,
+          "artifactId": null,
+          "version": null
+        }
+      }
+    }
+  ],
+  "java_candidate_trees": {
+    "scope": "blob identities in the 11 source directories named by the pinned elkjs 0.8.2 build.gradle",
+    "candidates": [
+      {
+        "revision": "5dc0f65c78778beb74a36e0f470c6fe6ecdcef67",
+        "file_count": 621,
+        "sorted_path_blob_sha256": "25ba9ae0e03f92c24476c64965b34b1fb08170ff13f0de18b412efcd5bc7cf65",
+        "added_since_v0_8_1": [],
+        "removed_since_v0_8_1": [],
+        "changed_since_v0_8_1": []
+      },
+      {
+        "revision": "805ba612c8f7ab19795a607d73f81d91b7758823",
+        "file_count": 621,
+        "sorted_path_blob_sha256": "25ba9ae0e03f92c24476c64965b34b1fb08170ff13f0de18b412efcd5bc7cf65",
+        "added_since_v0_8_1": [],
+        "removed_since_v0_8_1": [],
+        "changed_since_v0_8_1": []
+      },
+      {
+        "revision": "a220641937dedd6b9bece9aea00ac5df1bd35ad7",
+        "file_count": 621,
+        "sorted_path_blob_sha256": "976c3528f4af09e70b041c0336c4cfd83653a4c5450b66fbe06f5cbb58f47672",
+        "added_since_v0_8_1": [],
+        "removed_since_v0_8_1": [],
+        "changed_since_v0_8_1": [
+          "plugins/org.eclipse.elk.alg.rectpacking/src/org/eclipse/elk/alg/rectpacking/RectPacking.melk",
+          "plugins/org.eclipse.elk.alg.rectpacking/src/org/eclipse/elk/alg/rectpacking/seconditeration/Compaction.java",
+          "plugins/org.eclipse.elk.alg.rectpacking/src/org/eclipse/elk/alg/rectpacking/seconditeration/InitialPlacement.java"
+        ]
+      },
+      {
+        "revision": "2244e7c2e4fd4b20d98bd8a58ff5334c3a5d9674",
+        "file_count": 621,
+        "sorted_path_blob_sha256": "f352116dee7a3bc56c165973185474dc16271c62add85492d03f03352e4e1a34",
+        "added_since_v0_8_1": [],
+        "removed_since_v0_8_1": [],
+        "changed_since_v0_8_1": [
+          "plugins/org.eclipse.elk.alg.force/src/org/eclipse/elk/alg/force/ElkGraphImporter.java",
+          "plugins/org.eclipse.elk.alg.force/src/org/eclipse/elk/alg/force/Force.melk",
+          "plugins/org.eclipse.elk.alg.mrtree/src/org/eclipse/elk/alg/mrtree/ElkGraphImporter.java",
+          "plugins/org.eclipse.elk.alg.mrtree/src/org/eclipse/elk/alg/mrtree/Tree.melk",
+          "plugins/org.eclipse.elk.alg.rectpacking/src/org/eclipse/elk/alg/rectpacking/RectPacking.melk",
+          "plugins/org.eclipse.elk.alg.rectpacking/src/org/eclipse/elk/alg/rectpacking/RectPackingLayoutProvider.java",
+          "plugins/org.eclipse.elk.alg.rectpacking/src/org/eclipse/elk/alg/rectpacking/seconditeration/Compaction.java",
+          "plugins/org.eclipse.elk.alg.rectpacking/src/org/eclipse/elk/alg/rectpacking/seconditeration/InitialPlacement.java"
+        ]
+      }
+    ],
+    "marker": "org.eclipse.elk.rectpacking.inNewRow appears in the published 0.9.0 comparator and is absent from the D2 introduced and official elkjs 0.8.2 outputs",
+    "limit": "This is a source-tree discriminator within the candidate branch. The original checkout and GWT-generated correspondence still need controlled replay."
+  },
+  "candidate_copy_tasks": {
+    "source_snapshot_sha256": "248af2867977e08eb9d91ebb90fbb7b0a1b71f4e8ec020bfc04fe81e44f5dcdd",
+    "wrapper_snapshot_sha256": "b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10",
+    "prepared_elk_and_emulation_files": 605,
+    "prepared_wrapper_files": 4,
+    "exact_source_input_set_sha256": "4a25d2e94792c5013994a62827ad9a703a04483129ad67387f7c5b8b26647128",
+    "exact_wrapper_input_set_sha256": "a14d1ca71c2154ba03eddc63faef4ab76d5023e28da7487a83e7285c3dac700a",
+    "explicitly_excluded_files": [
+      "elk-0.8.1/plugins/org.eclipse.elk.alg.common/src/org/eclipse/elk/alg/common/utils/SVGImage.java",
+      "elk-0.8.1/plugins/org.eclipse.elk.core/src/org/eclipse/elk/core/util/AlgorithmFactory.java",
+      "elk-0.8.1/plugins/org.eclipse.elk.core/src/org/eclipse/elk/core/util/persistence/ElkGraphResource.java",
+      "elk-0.8.1/plugins/org.eclipse.elk.core/src/org/eclipse/elk/core/util/persistence/ElkGraphResourceFactory.java",
+      "elk-0.8.1/plugins/org.eclipse.elk.core/src/org/eclipse/elk/core/util/persistence/ElkGraphXMIHelper.java",
+      "elk-0.8.1/plugins/org.eclipse.elk.core/src/org/eclipse/elk/core/util/persistence/ElkGraphXMISave.java",
+      "elk-0.8.1/plugins/org.eclipse.elk.graph.json/src/org/eclipse/elk/graph/json/ElkGraphJson.java",
+      "elk-0.8.1/plugins/org.eclipse.elk.graph.json/src/org/eclipse/elk/graph/json/JsonAdapter.xtend",
+      "elk-0.8.1/plugins/org.eclipse.elk.graph.json/src/org/eclipse/elk/graph/json/JsonExporter.xtend"
+    ],
+    "conditional_exclusions_applied_to": [
+      "org/eclipse/elk/alg/common/NaiveMinST.java",
+      "org/eclipse/elk/alg/layered/ElkLayered.java",
+      "org/eclipse/elk/alg/layered/compaction/oned/OneDimensionalCompactor.java",
+      "org/eclipse/elk/alg/layered/intermediate/ConstraintsPostprocessor.java",
+      "org/eclipse/elk/alg/layered/p4nodes/LinearSegmentsNodePlacer.java",
+      "org/eclipse/elk/alg/layered/p5edges/orthogonal/OrthogonalRoutingGenerator.java",
+      "org/eclipse/elk/alg/layered/p5edges/splines/NubSpline.java",
+      "org/eclipse/elk/alg/layered/p5edges/splines/Rectangle.java",
+      "org/eclipse/elk/alg/layered/p5edges/splines/SplinesMath.java",
+      "org/eclipse/elk/core/alg/EnumBasedFactoryComparator.java",
+      "org/eclipse/elk/core/data/LayoutMetaDataService.java",
+      "org/eclipse/elk/core/data/LayoutOptionData.java",
+      "org/eclipse/elk/core/math/ElkMargin.java",
+      "org/eclipse/elk/core/math/ElkPadding.java",
+      "org/eclipse/elk/core/math/KVector.java",
+      "org/eclipse/elk/core/util/BasicProgressMonitor.java",
+      "org/eclipse/elk/core/util/ElkUtil.java",
+      "org/eclipse/elk/core/util/IElkProgressMonitor.java",
+      "org/eclipse/elk/core/util/LoggedGraph.java",
+      "org/eclipse/elk/core/util/NullElkProgressMonitor.java",
+      "org/eclipse/elk/graph/util/ElkGraphUtil.java"
+    ],
+    "emulation_overrides": [],
+    "scope": "Source prep replay for copyElk, copyEmul and copyElkJs. MELK/Xtend generation, compilation, and emitted JS comparison remain open."
+  }
+}

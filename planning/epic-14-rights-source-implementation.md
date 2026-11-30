@@ -38,3 +38,16 @@ All upstream archives and generated bundles are untrusted inputs to bounded offl
 ## Verification
 
 Run `python3 -m unittest discover -s compliance/tests`, `python3 compliance/tools/compliance.py check`, and `python3 compliance/tools/compliance.py check --release`; inspect generated notices/SBOM and source archives, run focused renderer tests and a pinned Release app build for any resource change. Strict failures requiring public source, independent rights approval, or the exact signed artifact are expected until those gates are actually complete.
+
+
+## Scoped Mermaid replacement amendment
+
+The exact predecessor bundle remains the baseline for historical audits. The
+installed resource replaces the identified Rough.js, layout-base and Cytoscape
+fragments with the readable MostlyText implementations in
+[the remedy record](../compliance/evidence/mermaid-remedies/README.md).
+The rendering interface, local resource locations and all unrelated bytes stay
+the same. Layout positions or hand-drawn paths can vary within the existing
+diagram contract. The compliance check now enforces the exact replacements and
+their presence in the artifact contract. All existing release and source-offer
+predicates still apply.
