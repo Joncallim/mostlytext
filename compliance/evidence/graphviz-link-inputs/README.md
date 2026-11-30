@@ -96,9 +96,18 @@ ambiguities at the **source-route** level. It still does not reproduce object
 bytes, determine compiled variants or final optimized retention, or complete
 per-file/header/JS-glue terms and source-offer approval.
 
+The [single-basename build-rule mapping](unique-build-rule-mapping.json),
+reproduced by `map_unique_build_rules.py`, checks the other 382 source leads
+against the pinned Graphviz/Expat build lists or Emscripten library source
+rules. The 193 Emscripten leads also match exact compiler-image source bytes.
+Graphviz aggregate links are recorded only where their parent rule names the
+source library. Five VPSC files appear in `lib/vpsc/Makefile.am` but have no
+corroborated direct plugin-parent link; they remain source-list leads. The
+other checks establish source-selection evidence, not compiled-object identity.
+
 The [selected-source review index](selected-source-review.json), reproduced by
-`select_source_review.py`, joins those two build-rule mappings with the 382
-unique-basename source leads and the existing exact source/header signal index.
+`select_source_review.py`, joins all three build-rule mappings with the
+existing exact source/header signal index.
 It accounts for all 489 archive/member pairs: 201 Graphviz, four Expat and 284
 Emscripten-side. Every row carries its candidate source archive/path/digest,
 route basis, SPDX text found in the source header (if any), and captured
@@ -109,10 +118,11 @@ capture flag; the index identifies the original recipe.
 The index is a finite **review queue**, not a grant determination: 227 nominated
 sources have no licence/copyright signal in the scanned header, so root texts,
 inline headers, generated glue and independent per-file interpretation remain
-necessary. The 382 unique-basename routes still need build-rule/object
-corroboration. Source routes do not establish compiled object bytes or optimizer
-retention. The unpublished package assembler re-derives the basename leads
-from the pinned source archives and link union, then rechecks this index.
+necessary. All 489 candidates now have a pinned build-rule or source-list lead;
+five VPSC archive-parent links, compiled-object correspondence and optimizer
+retention remain unproved. The
+unpublished package assembler re-derives the basename leads from the pinned
+source archives and link union, checks the build rules, then rechecks this index.
 
 The [compiler-image source comparison](image-source-comparison.json) advances
 that boundary for the Emscripten-side candidates. The replay first verifies

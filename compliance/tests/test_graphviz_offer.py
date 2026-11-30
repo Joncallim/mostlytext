@@ -19,6 +19,10 @@ SYSROOT_MAPPING_PATH = Path(__file__).resolve().parents[1] / 'evidence/graphviz-
 SYSROOT_MAPPING_SPEC = importlib.util.spec_from_file_location('emscripten_build_rule_mapping_test', SYSROOT_MAPPING_PATH)
 sysroot_mapping = importlib.util.module_from_spec(SYSROOT_MAPPING_SPEC)
 SYSROOT_MAPPING_SPEC.loader.exec_module(sysroot_mapping)
+UNIQUE_MAPPING_PATH = Path(__file__).resolve().parents[1] / 'evidence/graphviz-link-inputs/map_unique_build_rules.py'
+UNIQUE_MAPPING_SPEC = importlib.util.spec_from_file_location('graphviz_unique_build_rule_test', UNIQUE_MAPPING_PATH)
+unique_mapping = importlib.util.module_from_spec(UNIQUE_MAPPING_SPEC)
+UNIQUE_MAPPING_SPEC.loader.exec_module(unique_mapping)
 SELECTION_PATH = Path(__file__).resolve().parents[1] / 'evidence/graphviz-link-inputs/select_source_review.py'
 SELECTION_SPEC = importlib.util.spec_from_file_location('graphviz_selected_source_test', SELECTION_PATH)
 selection = importlib.util.module_from_spec(SELECTION_SPEC)
@@ -118,6 +122,36 @@ class GraphvizOfferTests(unittest.TestCase):
         archive.write_bytes(b'not the pinned Emscripten archive')
         with self.assertRaisesRegex(ValueError, 'source archive changed'):
             sysroot_mapping.map_routes(archive)
+
+    def test_single_basename_graphviz_route_requires_source_list(self):
+        files = {'lib/cdt/Makefile.am': b'libcdt_C_la_SOURCES = dtclose.c dtdisc.c\n# unrelated.c\n'}
+        rows = unique_mapping.graphviz_rule('lib/cdt/dtdisc.c', 'libcdt.a', files)
+        self.assertEqual(rows[0]['path'], 'lib/cdt/Makefile.am')
+        with self.assertRaisesRegex(ValueError, 'absent from Automake SOURCES'):
+            unique_mapping.graphviz_rule('lib/cdt/unrelated.c', 'libcdt.a', files)
+
+    def test_single_basename_aggregate_requires_parent_library_link(self):
+        files = {'lib/pack/Makefile.am': b'libpack_C_la_SOURCES = foo.c\n',
+                 'lib/gvc/Makefile.am': b'libgvc_C_la_LIBADD = libcommon_C.la\n'}
+        with self.assertRaisesRegex(ValueError, 'lacks source-library link'):
+            unique_mapping.graphviz_rule('lib/pack/foo.c', 'libgvc.a', files)
+        files['lib/cdt/Makefile.am'] = b'libcdt_C_la_SOURCES = dtclose.c # unrelated.c\n'
+        with self.assertRaisesRegex(ValueError, 'absent from Automake SOURCES'):
+            unique_mapping.graphviz_rule('lib/cdt/unrelated.c', 'libcdt.a', files)
+
+    def test_single_basename_mapping_covers_every_remaining_linker_pair(self):
+        mapping = json.loads((unique_mapping.HERE / 'unique-build-rule-mapping.json').read_text())
+        self.assertEqual(len(mapping['mapped']), 382)
+        self.assertEqual(len({(row['archive'], row['member']) for row in mapping['mapped']}), 382)
+        counts = {'graphviz': 0, 'expat': 0, 'emscripten': 0}
+        for row in mapping['mapped']:
+            if row['archive'] == 'libexpat.a':
+                counts['expat'] += 1
+            elif 'image_layer' in row:
+                counts['emscripten'] += 1
+            else:
+                counts['graphviz'] += 1
+        self.assertEqual(counts, {'graphviz': 185, 'expat': 4, 'emscripten': 193})
 
     def test_emscripten_build_rule_mapping_excludes_same_named_nonselected_source(self):
         ignored = [set(['time', 'signal', 'thread']), set(['pthread_sigmask.c'])]

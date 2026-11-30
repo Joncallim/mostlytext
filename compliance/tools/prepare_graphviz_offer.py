@@ -47,7 +47,8 @@ REPRODUCTION_FILES = {
                              'audit_union.py', 'union-review.json', 'source_candidates.py',
                              'source-candidates.json', 'map_graphviz_build_rules.py',
                              'build-rule-mapping.json', 'map_emscripten_build_rules.py',
-                             'emscripten-build-rule-mapping.json', 'compare_image_source.py',
+                             'emscripten-build-rule-mapping.json', 'map_unique_build_rules.py',
+                             'unique-build-rule-mapping.json', 'compare_image_source.py',
                              'image-source-comparison.json', 'prepare_candidate_notices.py',
                              'candidate-notices.json', 'audit_source_license_signals.py',
                              'file-license-signals.json', 'prepare_additional_notices.py',
@@ -146,8 +147,8 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     candidates_spec = importlib.util.spec_from_file_location('graphviz_source_candidates', candidates_path)
     candidates_module = importlib.util.module_from_spec(candidates_spec)
     candidates_spec.loader.exec_module(candidates_module)
-    # The 382 basename-only leads must be derived again from the pinned
-    # archives and link union, not merely joined against committed JSON.
+    # Re-derive all basename leads from the pinned archives and link union,
+    # then corroborate the 382 single-source leads against their build rules.
     candidate_inputs = {'graphviz-16.0.0.tar.gz': inputs / 'graphviz-16.0.0.tar.gz',
                         'expat-2.8.4.tar.gz': inputs / 'expat-2.8.4.tar.gz',
                         'emscripten-263db4cf.tar.gz': emscripten_source}
@@ -156,9 +157,17 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
         for name, source in candidate_inputs.items():
             (Path(candidate_dir) / name).symlink_to(source.resolve())
         fresh_candidates = candidates_module.generate(Path(candidate_dir))
+        unique_path = root / 'compliance/evidence/graphviz-link-inputs/map_unique_build_rules.py'
+        unique_spec = importlib.util.spec_from_file_location('graphviz_unique_build_rules', unique_path)
+        unique_module = importlib.util.module_from_spec(unique_spec)
+        unique_spec.loader.exec_module(unique_module)
+        unique_mapping = unique_module.map_routes(Path(candidate_dir))
     recorded_candidates = json.loads((root / 'compliance/evidence/graphviz-link-inputs/source-candidates.json').read_text())
     if fresh_candidates != recorded_candidates:
         raise ValueError('Graphviz basename source candidates differ from pinned archives')
+    recorded_unique = json.loads((root / 'compliance/evidence/graphviz-link-inputs/unique-build-rule-mapping.json').read_text())
+    if unique_mapping != recorded_unique:
+        raise ValueError('Graphviz single-basename build-rule mapping differs from pinned inputs')
     selection_path = root / 'compliance/evidence/graphviz-link-inputs/select_source_review.py'
     selection_spec = importlib.util.spec_from_file_location('graphviz_selected_source_review', selection_path)
     selection_module = importlib.util.module_from_spec(selection_spec)
