@@ -6228,13 +6228,13 @@
         "CPL"
       ],
       "member": "blocks.o",
-      "route": "graphviz-source-list-only",
+      "route": "single-basename-build-rule",
       "source_archive": "graphviz-16.0.0.tar.gz",
       "source_family": "graphviz",
       "source_path": "lib/vpsc/blocks.cpp",
       "source_sha256": "ba44dc1768c046fee56ca22c8513f673df94798a99bcc6a966916aef8efa619a",
       "spdx_header": [],
-      "status": "source-list lead; parent archive route, compiled-object identity and per-file/header terms require independent review"
+      "status": "source-route lead; compiled-object identity and per-file/header terms require independent review"
     },
     {
       "archive": "libgvplugin_neato_layout.a",
@@ -6516,13 +6516,13 @@
         "CPL"
       ],
       "member": "csolve_VPSC.o",
-      "route": "graphviz-source-list-only",
+      "route": "single-basename-build-rule",
       "source_archive": "graphviz-16.0.0.tar.gz",
       "source_family": "graphviz",
       "source_path": "lib/vpsc/csolve_VPSC.cpp",
       "source_sha256": "9fc130d047c5004c0089d11e89f2a8022253c14461be9b222f2f7cb0a6da0a03",
       "spdx_header": [],
-      "status": "source-list lead; parent archive route, compiled-object identity and per-file/header terms require independent review"
+      "status": "source-route lead; compiled-object identity and per-file/header terms require independent review"
     },
     {
       "archive": "libgvplugin_neato_layout.a",
@@ -6660,13 +6660,13 @@
         "CPL"
       ],
       "member": "generate-constraints.o",
-      "route": "graphviz-source-list-only",
+      "route": "single-basename-build-rule",
       "source_archive": "graphviz-16.0.0.tar.gz",
       "source_family": "graphviz",
       "source_path": "lib/vpsc/generate-constraints.cpp",
       "source_sha256": "b1eee99c997e1e7c9f147886d633269e22f42cdd46910855d76993ae8bb79b98",
       "spdx_header": [],
-      "status": "source-list lead; parent archive route, compiled-object identity and per-file/header terms require independent review"
+      "status": "source-route lead; compiled-object identity and per-file/header terms require independent review"
     },
     {
       "archive": "libgvplugin_neato_layout.a",
@@ -7292,13 +7292,13 @@
         "CPL"
       ],
       "member": "solve_VPSC.o",
-      "route": "graphviz-source-list-only",
+      "route": "single-basename-build-rule",
       "source_archive": "graphviz-16.0.0.tar.gz",
       "source_family": "graphviz",
       "source_path": "lib/vpsc/solve_VPSC.cpp",
       "source_sha256": "3e18402748e6ebda548dbba7295d62aef68ceffadfce802fefaea956258c012c",
       "spdx_header": [],
-      "status": "source-list lead; parent archive route, compiled-object identity and per-file/header terms require independent review"
+      "status": "source-route lead; compiled-object identity and per-file/header terms require independent review"
     },
     {
       "archive": "libgvplugin_neato_layout.a",
@@ -7436,13 +7436,13 @@
         "CPL"
       ],
       "member": "variable.o",
-      "route": "graphviz-source-list-only",
+      "route": "single-basename-build-rule",
       "source_archive": "graphviz-16.0.0.tar.gz",
       "source_family": "graphviz",
       "source_path": "lib/vpsc/variable.cpp",
       "source_sha256": "b12f11c61088bc2af00f4f80201139e805a462a8400451433b7987c75c06458f",
       "spdx_header": [],
-      "status": "source-list lead; parent archive route, compiled-object identity and per-file/header terms require independent review"
+      "status": "source-route lead; compiled-object identity and per-file/header terms require independent review"
     },
     {
       "archive": "libgvplugin_neato_layout.a",
@@ -7699,9 +7699,8 @@
       "status": "source-route lead; compiled-object identity and per-file/header terms require independent review"
     }
   ],
-  "status": "technical source-rule index; five VPSC leads lack parent archive linkage; not compiled-object identity, licence clearance or final retention proof",
+  "status": "technical source-rule index; not compiled-object identity, licence clearance or final retention proof",
   "unresolved": [
-    "Parent archive linkage for five VPSC source-list leads and compiled-object correspondence for the 489 candidates",
     "Inline/template header and generated Emscripten JavaScript glue closure",
     "Per-file terms, exceptions and CPL/EPL interpretation",
     "Compiled object and post-optimizer byte correspondence",

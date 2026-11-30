@@ -139,6 +139,31 @@ class GraphvizOfferTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'absent from Automake SOURCES'):
             unique_mapping.graphviz_rule('lib/cdt/unrelated.c', 'libcdt.a', files)
 
+    def test_vpsc_source_library_follows_configured_plugin_link(self):
+        path = 'lib/vpsc/constraint.cpp'
+        plugin = 'plugin/neato_layout/Makefile.am'
+        files = {
+            'lib/vpsc/Makefile.am': b'libvpsc_C_la_SOURCES = constraint.cpp\n',
+            plugin: b'libgvplugin_neato_layout_la_LIBADD = $(IPSEPCOLA_LIBS)\n',
+            'configure.ac': (
+                b"IPSEPCOLA_LIBS='$(top_builddir)/lib/vpsc/libvpsc_C.la'\n"
+                b'AC_SUBST([IPSEPCOLA_LIBS])\n'
+            ),
+        }
+        rows = unique_mapping.graphviz_rule(path, 'libgvplugin_neato_layout.a', files)
+        self.assertEqual([row['path'] for row in rows], ['lib/vpsc/Makefile.am', plugin, 'configure.ac'])
+        self.assertEqual(rows[1]['linked_source_library'], 'lib/vpsc/libvpsc_C.la')
+
+        for changed_path, body in (
+            (plugin, b'# libgvplugin_neato_layout_la_LIBADD = $(top_builddir)/lib/vpsc/libvpsc_C.la\n'),
+            (plugin, b'libgvplugin_neato_layout_la_LIBADD = libother.la # $(IPSEPCOLA_LIBS)\n'),
+            ('configure.ac', b"IPSEPCOLA_LIBS='$(top_builddir)/lib/other/libother_C.la'\n"
+                             b'AC_SUBST([IPSEPCOLA_LIBS])\n'),
+            ('configure.ac', b"IPSEPCOLA_LIBS='$(top_builddir)/lib/vpsc/libvpsc_C.la'\n"),
+        ):
+            with self.subTest(path=changed_path, body=body), self.assertRaisesRegex(ValueError, 'lacks source-library link'):
+                unique_mapping.graphviz_rule(path, 'libgvplugin_neato_layout.a', {**files, changed_path: body})
+
     def test_single_basename_mapping_covers_every_remaining_linker_pair(self):
         mapping = json.loads((unique_mapping.HERE / 'unique-build-rule-mapping.json').read_text())
         self.assertEqual(len(mapping['mapped']), 382)

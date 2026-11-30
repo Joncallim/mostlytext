@@ -100,10 +100,12 @@ The [single-basename build-rule mapping](unique-build-rule-mapping.json),
 reproduced by `map_unique_build_rules.py`, checks the other 382 source leads
 against the pinned Graphviz/Expat build lists or Emscripten library source
 rules. The 193 Emscripten leads also match exact compiler-image source bytes.
-Graphviz aggregate links are recorded only where their parent rule names the
-source library. Five VPSC files appear in `lib/vpsc/Makefile.am` but have no
-corroborated direct plugin-parent link; they remain source-list leads. The
-other checks establish source-selection evidence, not compiled-object identity.
+Graphviz aggregate links follow direct source-library references and the
+configured VPSC link. The installed neato plugin's Automake rule consumes
+`$(IPSEPCOLA_LIBS)`. The pinned `configure.ac` substitutes the VPSC convenience
+library for that variable when IPSEPCOLA is enabled, corroborating the five
+single-basename VPSC routes in the captured link union. The checks establish
+source-selection evidence. Compiled-object identity still requires review.
 
 The [selected-source review index](selected-source-review.json), reproduced by
 `select_source_review.py`, joins all three build-rule mappings with the
@@ -118,9 +120,8 @@ capture flag; the index identifies the original recipe.
 The index is a finite **review queue**, not a grant determination: 227 nominated
 sources have no licence/copyright signal in the scanned header, so root texts,
 inline headers, generated glue and independent per-file interpretation remain
-necessary. All 489 candidates now have a pinned build-rule or source-list lead;
-five VPSC archive-parent links, compiled-object correspondence and optimizer
-retention remain unproved. The
+necessary. All 489 candidates have a pinned source-route lead. Compiled-object
+correspondence and optimizer retention remain unproved. The
 unpublished package assembler re-derives the basename leads from the pinned
 source archives and link union, checks the build rules, then rechecks this index.
 

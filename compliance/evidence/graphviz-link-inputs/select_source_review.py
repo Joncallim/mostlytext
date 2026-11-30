@@ -73,11 +73,7 @@ def select(viz_source):
             key = (row['archive'], row['member'])
             if key in mapped:
                 raise ValueError('Duplicate source route: ' + str(key))
-            if route == 'single-basename-build-rule' and key[0] == 'libgvplugin_neato_layout.a' \
-                    and row['source_path'].startswith('lib/vpsc/'):
-                mapped[key] = (row, 'graphviz-source-list-only')
-            else:
-                mapped[key] = (row, route)
+            mapped[key] = (row, route)
     if len(mapped) != 489 or graphviz['unresolved'] or sysroot['unresolved']:
         raise ValueError('Selected source-route census changed')
     indexed_signals = {(row['family'], row['path']): row for row in signals['files']}
@@ -113,19 +109,16 @@ def select(viz_source):
                      'route': reason, 'spdx_header': signal['spdx_header'],
                      'header_signals': signal['header_signals'],
                      'copyright_header_lines': signal['copyright_header_lines'],
-                     'status': ('source-list lead; parent archive route, compiled-object identity and per-file/header terms require independent review'
-                                if reason == 'graphviz-source-list-only' else
-                                'source-route lead; compiled-object identity and per-file/header terms require independent review')})
+                     'status': 'source-route lead; compiled-object identity and per-file/header terms require independent review'})
     if len(rows) != 489 or len({(row['archive'], row['member']) for row in rows}) != 489:
         raise ValueError('Selected archive/member coverage changed')
     if {(row['archive'], row['member']) for row in rows} != union_keys:
         raise ValueError('Selected source set differs from link union')
     return {'schema': 1, 'scope': '489 pre-optimizer linker archive/member source-route leads plus direct Viz.js build inputs',
-            'status': 'technical source-rule index; five VPSC leads lack parent archive linkage; not compiled-object identity, licence clearance or final retention proof',
+            'status': 'technical source-rule index; not compiled-object identity, licence clearance or final retention proof',
             'selected_archive_members': sorted(rows, key=lambda row: (row['archive'], row['member'])),
             'direct_build_inputs': direct_inputs(viz_source),
-            'unresolved': ['Parent archive linkage for five VPSC source-list leads and compiled-object correspondence for the 489 candidates',
-                           'Inline/template header and generated Emscripten JavaScript glue closure',
+            'unresolved': ['Inline/template header and generated Emscripten JavaScript glue closure',
                            'Per-file terms, exceptions and CPL/EPL interpretation',
                            'Compiled object and post-optimizer byte correspondence',
                            'Independent source/rights review and source-only publication']}
