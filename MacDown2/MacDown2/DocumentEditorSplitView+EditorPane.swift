@@ -163,7 +163,7 @@ extension DocumentEditorSplitView {
     }
 
     var syntaxModeItem: SyntaxModeStatusItem {
-        SyntaxModeStatusItem(autoFormat: document.format, syntaxFormat: tab.syntaxFormat) { formatID in
+        SyntaxModeStatusItem(autoFormat: document.format, syntaxFormat: tab.syntaxFormat, locale: locale) { formatID in
             model.tabStore.setSyntaxMode(formatID, for: tab.id)
             coordinator?.scheduleSaveSession()
             if let system = editorStore.existingSystem(for: identity) {

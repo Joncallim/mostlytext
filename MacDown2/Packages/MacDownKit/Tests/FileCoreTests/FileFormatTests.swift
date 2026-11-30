@@ -90,6 +90,13 @@ import UniformTypeIdentifiers
     #expect(FileFormatRegistry.plainTextDisplayName(bundle: frenchBundle) == "Texte brut")
     let registered = try #require(FileFormatRegistry.defaultFormats.first { $0.id == "plaintext" })
     #expect(registered.name == FileFormatRegistry.plainTextDisplayName())
+    let multilingualBundle = try #require(Bundle(url: bundleURL))
+    let french = Locale(identifier: "fr-FR")
+    let english = Locale(identifier: "en-US")
+    #expect(registered.displayName(locale: french, bundle: multilingualBundle) == "Texte brut")
+    #expect(registered.displayName(locale: english, bundle: multilingualBundle) == "Plain Text")
+    let custom = FileFormat(id: registered.id, name: "Notes", utType: .plainText, extensions: ["txt"])
+    #expect(custom.displayName(locale: french, bundle: multilingualBundle) == "Notes")
     #expect(registered.extensions == ["txt"])
     #expect(registered.utType == .plainText)
 

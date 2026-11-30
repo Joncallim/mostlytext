@@ -60,6 +60,19 @@ public struct FileFormat: Sendable, Equatable, Identifiable {
         self.supportedPreviewModes = supportedPreviewModes
     }
 
+    /// Resolves the built-in descriptive name for the presenting view.
+    public func displayName(locale: Locale) -> String {
+        displayName(locale: locale, bundle: .module)
+    }
+
+    func displayName(locale: Locale, bundle: Bundle) -> String {
+        // A registry may supply its own label even for the built-in format ID.
+        guard id == "plaintext", name == FileFormatRegistry.plainTextDisplayName() else { return name }
+        return FileFormatRegistry.plainTextDisplayName(
+            bundle: ViewLocalizationBundle.resolve(locale: locale, in: bundle)
+        )
+    }
+
     /// Returns the first format whose extension list matches the URL's path extension.
     public static func format(for url: URL, in registry: FileFormatRegistry) -> FileFormat? {
         let pathExtension = url.pathExtension.lowercased()

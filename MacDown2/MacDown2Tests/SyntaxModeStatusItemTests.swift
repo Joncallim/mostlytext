@@ -1,4 +1,5 @@
 import FileCore
+import Foundation
 @testable import MacDown2
 import Testing
 
@@ -38,6 +39,18 @@ struct SyntaxModeStatusItemTests {
         #expect(Set(status.choices.map(\.id)) == Set(FileFormatRegistry.defaultFormats.map(\.id)))
         let names = status.choices.map(\.name)
         #expect(names == names.sorted { $0.localizedStandardCompare($1) == .orderedAscending })
+    }
+
+    @Test func plainTextUsesThePresentingLocaleAcrossTheMenu() throws {
+        let plainText = try format("plaintext")
+        let status = SyntaxModeStatusItem(
+            autoFormat: plainText, syntaxFormat: plainText, locale: Locale(identifier: "fr-FR")
+        ) { _ in }
+
+        #expect(status.automatic.name == "Texte brut")
+        #expect(status.effective.name == "Texte brut")
+        #expect(status.choices.first { $0.id == plainText.id }?.name == "Texte brut")
+        #expect(status.choices.first { $0.id == "markdown" }?.name == "Markdown")
     }
 
     @Test func selectionForwardsTheChosenIDOrNilForAutomatic() throws {

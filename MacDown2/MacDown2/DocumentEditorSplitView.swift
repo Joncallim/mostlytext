@@ -180,6 +180,7 @@ struct DocumentEditorSplitView: View {
                 refreshRenderedPreviewBlocks()
             }
             .onChange(of: locale.identifier) { _, _ in
+                refreshOutline()
                 refreshRenderedPreviewBlocks()
             }
             .task(id: contributionTaskID) {
@@ -329,7 +330,7 @@ struct DocumentEditorSplitView: View {
         outlineController.update(
             document: parseSession.document,
             isMarkdown: isMarkdown,
-            formatName: document.format.name,
+            formatName: document.format.displayName(locale: locale),
             documentIdentity: parseSession.identity
         )
     }

@@ -17,12 +17,17 @@ struct SyntaxModeStatusItem {
     /// `nil` selects automatic detection.
     let onSelect: (String?) -> Void
 
-    init(autoFormat: FileFormat, syntaxFormat: FileFormat, onSelect: @escaping (String?) -> Void) {
-        automatic = Choice(id: autoFormat.id, name: autoFormat.name)
-        effective = Choice(id: syntaxFormat.id, name: syntaxFormat.name)
+    init(
+        autoFormat: FileFormat,
+        syntaxFormat: FileFormat,
+        locale: Locale = .current,
+        onSelect: @escaping (String?) -> Void
+    ) {
+        automatic = Choice(id: autoFormat.id, name: autoFormat.displayName(locale: locale))
+        effective = Choice(id: syntaxFormat.id, name: syntaxFormat.displayName(locale: locale))
         isOverridden = syntaxFormat.id != autoFormat.id
         choices = FileFormatRegistry.defaultFormats
-            .map { Choice(id: $0.id, name: $0.name) }
+            .map { Choice(id: $0.id, name: $0.displayName(locale: locale)) }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         self.onSelect = onSelect
     }

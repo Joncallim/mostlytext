@@ -446,7 +446,7 @@
     },
     {
       "path": "MacDown2/Packages/MacDownKit/Sources/FileCore/FileFormat.swift",
-      "sha256": "746dd717face54fa0cdbffcbeac892a42750997b4b6490a965a5b6ee77720c94",
+      "sha256": "30ffb122a261c7e3c770538ea73f4c6b9606a54640487491987629cd5f97f5ad",
       "status": "open",
       "reason": "Plain Text now resolves through FileCore's catalog; the other built-in names are language, protocol or standard names. Verify actual non-English Settings, status and accessibility presentation before closing the wider audit."
     },
