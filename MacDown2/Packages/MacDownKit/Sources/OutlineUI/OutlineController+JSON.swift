@@ -47,6 +47,8 @@ public extension OutlineController {
             return
         }
 
+        // A pending action was created from the previously displayed text.
+        pendingJSONJumpSourceRange = nil
         jsonItems = result?.outlineItems ?? []
         jsonAvailability = newAvailability
         jsonDiagnostic = result?.diagnostic
@@ -76,6 +78,15 @@ public extension OutlineController {
         guard let item = JSONOutlineBuilder.item(withID: id, in: jsonItems) else { return }
         pendingJSONJumpSourceRange = item.sourceRange
         jsonSelectedItemID = id
+    }
+
+    /// A row can stay visible while the editor is ahead of its debounced analysis.
+    /// Consume its range only when the live buffer is still the range's source.
+    func consumeJSONJump(forLiveText text: String?) -> Range<Int>? {
+        defer { pendingJSONJumpSourceRange = nil }
+        guard let pendingJSONJumpSourceRange, let lastAppliedJSONText, let text,
+              text.utf8.elementsEqual(lastAppliedJSONText.utf8) else { return nil }
+        return pendingJSONJumpSourceRange
     }
 
     /// Moves keyboard focus onto the JSON outline, selecting a row when

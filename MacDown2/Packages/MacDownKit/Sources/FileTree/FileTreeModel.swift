@@ -60,7 +60,7 @@ public final class FileTreeModel {
     let supportedExtensions: Set<String>
     var expanded: Set<URL> = []
     var children: [URL: DirectoryLoadState] = [:]
-    var watchers: [URL: any DirectoryWatcherHandle] = [:]
+    var watchers: [URL: (receipt: UUID, handle: any DirectoryWatcherHandle)] = [:]
     var rescanTasks: [URL: Task<Void, Never>] = [:]
     var rootAccessScope: FolderAccessScope? {
         willSet {
@@ -81,6 +81,7 @@ public final class FileTreeModel {
     var rootIsTerminal = false
     var entriesByURL: [URL: DirectoryEntry] = [:]
     private var preferenceObserverID: UUID?
+    @ObservationIgnored var isDisposed = false
 
     public init(
         reader: any DirectoryReading = FileSystemDirectoryReader(),
@@ -106,6 +107,7 @@ public final class FileTreeModel {
     }
 
     public func setRoot(_ url: URL?, accessURL: URL? = nil) async {
+        guard !isDisposed else { return }
         tearDown()
         root = url?.standardizedFileURL
         rootIsTerminal = false
@@ -149,6 +151,7 @@ public final class FileTreeModel {
     public func collapse(_ url: URL) {
         let key = url.standardizedFileURL
         expanded.remove(key)
+        reloadTokens.removeValue(forKey: key)
         rescanTasks.removeValue(forKey: key)?.cancel()
         cancelWatcher(at: key)
         rebuildRows()
@@ -163,7 +166,7 @@ public final class FileTreeModel {
     }
 
     public func rescanExpandedDirectories() async {
-        guard let root, !rootIsTerminal else { return }
+        guard let root, !rootIsTerminal, !isDisposed else { return }
         let expectedGeneration = generation
         await reload(root, isRoot: true, expectedGeneration: expectedGeneration)
         if generation == expectedGeneration, case .loaded = children[root] {
@@ -185,8 +188,8 @@ public final class FileTreeModel {
             task.cancel()
         }
         rescanTasks = [:]
-        for handle in watchers.values {
-            handle.cancel()
+        for watcher in watchers.values {
+            watcher.handle.cancel()
         }
         watchers = [:]
         rootAccessScope = nil
@@ -197,7 +200,6 @@ public final class FileTreeModel {
 
     public func rebuildForPreferencesChange() {
         rebuildRows()
-        reconcileRowState()
     }
 
     public func recordOperationError(_ error: Error) {
@@ -223,14 +225,16 @@ public final class FileTreeModel {
     }
 
     public func startObservingPreferences() {
-        guard preferenceObserverID == nil else { return }
+        guard preferenceObserverID == nil, !isDisposed else { return }
         preferenceObserverID = preferences.addObserver { [weak self] in
             self?.rebuildForPreferencesChange()
         }
     }
 
     public func dispose() {
+        isDisposed = true
         tearDown()
+        clearRows()
         if let preferenceObserverID {
             preferences.removeObserver(preferenceObserverID)
             self.preferenceObserverID = nil
@@ -260,6 +264,7 @@ public final class FileTreeModel {
     }
 
     func reload(_ url: URL, isRoot: Bool = false, expectedGeneration: UInt) async {
+        guard generation == expectedGeneration, !isDisposed, !rootIsTerminal else { return }
         let key = url.standardizedFileURL
         precondition(nextReloadToken < .max, "Reload token space exhausted")
         nextReloadToken += 1
@@ -274,7 +279,7 @@ public final class FileTreeModel {
             children[url] = .failed(error.localizedDescription)
             if isRoot {
                 availability = .rootUnreadable(reason: error.localizedDescription)
-                rows = []
+                clearRows()
             } else {
                 rebuildRows()
             }
@@ -294,7 +299,6 @@ public final class FileTreeModel {
         children[url] = .loaded(listed)
         if !diff.isEmpty || !wasLoaded {
             rebuildRows()
-            reconcileRowState()
         }
     }
 }

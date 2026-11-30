@@ -25,4 +25,26 @@ struct JSONOutlineExactSourceTests {
             #expect(controller.jsonRebuildCount == 2)
         }
     }
+
+    @Test func jumpsRequireTheLiveBufferToMatchTheDisplayedResult() throws {
+        let before = #"{"a":123}"#
+        let after = #"{"a": 123}"#
+        let controller = OutlineController()
+        controller.updateJSON(result: JSONAnalyzer.analyze(before), formatID: "json")
+        let leafID = try #require(controller.jsonItems.first?.children.first?.id)
+
+        // The live edit exists while the outline still displays the prior result.
+        controller.activateJSON(leafID)
+        #expect(controller.consumeJSONJump(forLiveText: after) == nil)
+        #expect(controller.pendingJSONJumpSourceRange == nil)
+
+        // Publication between the click and consumption cannot validate the old range.
+        controller.activateJSON(leafID)
+        controller.updateJSON(result: JSONAnalyzer.analyze(after), formatID: "json")
+        #expect(controller.consumeJSONJump(forLiveText: after) == nil)
+
+        controller.activateJSON(leafID)
+        #expect(controller.consumeJSONJump(forLiveText: after) == 6 ..< 9)
+        #expect(controller.consumeJSONJump(forLiveText: after) == nil)
+    }
 }
