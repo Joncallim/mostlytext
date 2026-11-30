@@ -3197,6 +3197,16 @@
         {
           "path": "lib/vpsc/Makefile.am",
           "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        },
+        {
+          "configure_variable": "IPSEPCOLA_LIBS",
+          "linked_source_library": "lib/vpsc/libvpsc_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        },
+        {
+          "path": "configure.ac",
+          "sha256": "9d0b0a33a3de6db2b7556c61ca50838c3c71769e2732038fb9e8276b7157f7d0"
         }
       ],
       "member": "blocks.o",
@@ -3447,6 +3457,16 @@
         {
           "path": "lib/vpsc/Makefile.am",
           "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        },
+        {
+          "configure_variable": "IPSEPCOLA_LIBS",
+          "linked_source_library": "lib/vpsc/libvpsc_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        },
+        {
+          "path": "configure.ac",
+          "sha256": "9d0b0a33a3de6db2b7556c61ca50838c3c71769e2732038fb9e8276b7157f7d0"
         }
       ],
       "member": "csolve_VPSC.o",
@@ -3561,6 +3581,16 @@
         {
           "path": "lib/vpsc/Makefile.am",
           "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        },
+        {
+          "configure_variable": "IPSEPCOLA_LIBS",
+          "linked_source_library": "lib/vpsc/libvpsc_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        },
+        {
+          "path": "configure.ac",
+          "sha256": "9d0b0a33a3de6db2b7556c61ca50838c3c71769e2732038fb9e8276b7157f7d0"
         }
       ],
       "member": "generate-constraints.o",
@@ -4107,6 +4137,16 @@
         {
           "path": "lib/vpsc/Makefile.am",
           "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        },
+        {
+          "configure_variable": "IPSEPCOLA_LIBS",
+          "linked_source_library": "lib/vpsc/libvpsc_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        },
+        {
+          "path": "configure.ac",
+          "sha256": "9d0b0a33a3de6db2b7556c61ca50838c3c71769e2732038fb9e8276b7157f7d0"
         }
       ],
       "member": "solve_VPSC.o",
@@ -4238,6 +4278,16 @@
         {
           "path": "lib/vpsc/Makefile.am",
           "sha256": "ae43b475d16c5d22b891e239fa5fc78914a95fcc2e231f0ae6bc01c8f4e9f780"
+        },
+        {
+          "configure_variable": "IPSEPCOLA_LIBS",
+          "linked_source_library": "lib/vpsc/libvpsc_C.la",
+          "path": "plugin/neato_layout/Makefile.am",
+          "sha256": "ad591a1033c706feccf0c45e9ba1d94683908487826d7e6d0c9497fb4ee39f61"
+        },
+        {
+          "path": "configure.ac",
+          "sha256": "9d0b0a33a3de6db2b7556c61ca50838c3c71769e2732038fb9e8276b7157f7d0"
         }
       ],
       "member": "variable.o",

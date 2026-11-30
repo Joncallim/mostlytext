@@ -57,13 +57,27 @@ def graphviz_rule(path, archive, files):
     if parent and parent != rule:
         library = PurePosixPath(path).parent.name
         link = f'lib/{library}/lib{library}_C.la'
-        if link in files[parent].decode('utf-8'):
-            rules.append({'path': parent, 'sha256': sha(files[parent]),
-                          'linked_source_library': link})
-        elif not (archive == 'libgvplugin_neato_layout.a' and path.startswith('lib/vpsc/')):
+        plugin = files[parent].decode('utf-8')
+        parent_rule = {'path': parent, 'sha256': sha(files[parent]), 'linked_source_library': link}
+        if archive == 'libgvplugin_neato_layout.a' and library == 'vpsc':
+            # Autoconf sets the optional VPSC archive path. The plugin uses
+            # its substituted variable in the installed library's link rule.
+            target = 'libgvplugin_neato_layout_la_LIBADD'
+            links = re.search(r'^' + target + r'\s*=([^\n]*)',
+                              plugin.replace('\\\n', ' '), re.MULTILINE)
+            configure = files['configure.ac'].decode('utf-8')
+            assignment = "IPSEPCOLA_LIBS='$(top_builddir)/" + link + "'"
+            configure_lines = {line.strip() for line in configure.splitlines()}
+            if (not links or '$(IPSEPCOLA_LIBS)' not in links[1].split('#', 1)[0].split()
+                    or assignment not in configure_lines
+                    or 'AC_SUBST([IPSEPCOLA_LIBS])' not in configure_lines):
+                raise ValueError('Graphviz aggregate rule lacks source-library link: ' + path)
+            parent_rule['configure_variable'] = 'IPSEPCOLA_LIBS'
+            rules.extend([parent_rule, {'path': 'configure.ac', 'sha256': sha(files['configure.ac'])}])
+        elif link in plugin:
+            rules.append(parent_rule)
+        else:
             raise ValueError('Graphviz aggregate rule lacks source-library link: ' + path)
-        # VPSC objects have an explicit source list but no direct link in the
-        # plugin's Automake rule. The review index labels these five as leads.
     return rules
 
 
