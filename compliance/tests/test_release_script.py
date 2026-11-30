@@ -42,8 +42,9 @@ STUBS = {
           echo "$digest  $f"
         done"""),
     "defaults": ('case "$3" in CFBundleShortVersionString) echo 0.1.0;; CFBundleVersion) echo 7;; '
-                 'SUFeedURL) echo https://mostlytext.app/appcast.xml;; '
-                 'SUPublicEDKey) echo "$MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY";; '
+                 'MostlyTextDistributionChannel) cat "$2.channel";; '
+                 'SUFeedURL) cat "$2.feed";; '
+                 'SUPublicEDKey) cat "$2.key";; '
                  'SUVerifyUpdateBeforeExtraction|SURequireSignedFeed) echo 1;; '
                  'CFBundleName|CFBundleDisplayName) if [ "${WRONG_APP_NAME:-0}" = 1 ]; then echo MacDown2; '
                  'else echo MostlyText; fi;; *) echo com.example.App;; esac'),
@@ -58,6 +59,9 @@ STUBS = {
             -derivedDataPath) dd="$2"; shift;;
             -project) project="$2"; shift;;
             -scheme) scheme="$2"; shift;;
+            MOSTLYTEXT_DISTRIBUTION_CHANNEL=*) channel="${1#*=}";;
+            MOSTLYTEXT_UPDATE_FEED_URL=*) feed="${1#*=}";;
+            MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY=*) key="${1#*=}";;
           esac
           shift
         done
@@ -75,7 +79,13 @@ STUBS = {
         fi
         out="$dd/Build/Products/Release"; mkdir -p "$out"
         if [ "$scheme" = MacDown2 ]; then
-          mkdir -p "$out/MacDown2.app/Contents/MacOS"; touch "$out/MacDown2.app/Contents/Info"
+          contents="$out/MacDown2.app/Contents"
+          mkdir -p "$contents/MacOS"
+          printf '%s' "${STAGED_CHANNEL-${channel:-production}}" > "$contents/Info.channel"
+          if [ "${UNREADABLE_FEED:-0}" != 1 ]; then
+            printf '%s' "${STAGED_FEED-${feed-https://mostlytext.app/appcast.xml}}" > "$contents/Info.feed"
+          fi
+          printf '%s' "${STAGED_KEY-${key-$MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY}}" > "$contents/Info.key"
           mkdir -p "$out/MacDown2.app/Contents/Frameworks/Sparkle.framework"
           touch "$out/MacDown2.app/Contents/Frameworks/Sparkle.framework/Sparkle"
           if [ "${MISSING_EMBEDDED_CLI:-0}" != 1 ]; then
@@ -176,6 +186,46 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("valid 32-byte base64 Sparkle public update key", result.stdout)
         self.assertFalse((self.out / "DerivedData").exists())
+
+    def test_closed_beta_clears_production_update_values_and_labels_the_dmg(self) -> None:
+        result = self.run_script("--closed-beta")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        info = self.out / "MostlyText.app/Contents"
+        self.assertEqual((info / "Info.channel").read_text(), "closed-beta")
+        self.assertEqual((info / "Info.feed").read_text(), "")
+        self.assertEqual((info / "Info.key").read_text(), "")
+        self.assertTrue((self.out / "MostlyText-0.1.0-7-closed-beta.dmg").is_file())
+        self.assertIn("licence gate: passed", self.summary())
+
+    def test_candidate_refuses_staged_metadata_from_the_wrong_channel(self) -> None:
+        for mode, settings, message in (
+            ("--closed-beta", {"UNREADABLE_FEED": "1"}, "staged appcast URL setting could not be read"),
+            ("--closed-beta", {"STAGED_CHANNEL": "production"}, "staged app distribution channel"),
+            ("--closed-beta", {"STAGED_FEED": "https://mostlytext.app/appcast.xml"}, "staged appcast URL"),
+            ("--closed-beta", {"STAGED_KEY": "stale public key"}, "staged Sparkle public key"),
+            ("--release-candidate", {"STAGED_CHANNEL": "closed-beta"}, "staged app distribution channel"),
+            ("--release-candidate", {"STAGED_FEED": ""}, "staged appcast URL"),
+        ):
+            with self.subTest(mode=mode, settings=settings):
+                self.reset_release_evidence()
+                result = self.run_script(mode, **settings)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stdout)
+                self.assertNotIn("notarytool submit", self.calls.read_text())
+
+    def test_closed_beta_enforces_the_strict_candidate_gates(self) -> None:
+        for settings, message in (
+            ({"COMPLIANCE_FAILS": "1"}, "STOP: licence gate"),
+            ({"NOTARY_LOG_FAILS": "1"}, "STOP: the notarisation log for app"),
+        ):
+            with self.subTest(settings=settings):
+                self.reset_release_evidence()
+                result = self.run_script("--closed-beta", **settings)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stdout)
+                if "COMPLIANCE_FAILS" in settings:
+                    self.assertNotIn("notarytool submit", self.calls.read_text())
+                self.assertFalse(list(self.out.glob("*.dmg")))
 
     def test_release_builds_use_and_preserve_the_committed_xcode_package_lock(self) -> None:
         result = self.run_script("--release-candidate")

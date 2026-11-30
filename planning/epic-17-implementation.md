@@ -40,6 +40,36 @@ menu admission tests, notice/compliance checks and ordinary CI. The final key,
 feed publication, private signed N-to-N+1 rehearsal and state preservation
 remain E17 gates; neither an ad-hoc build nor a green source build closes them.
 
+## Closed-beta package with manual updates
+
+The baseline is `53dc692c29dd32c98a567ce83271ab707f9380ec`. The approved
+engineering pass prepares a signed DMG for an invited cohort. A closed-beta
+build has no feed URL or update key and never constructs Sparkle. Testers install
+each new DMG manually. The public appcast and signature requirements still
+apply to the public candidate.
+
+Use the existing release script and build both targets from the committed
+package lock. An explicit `--closed-beta` mode requires a clean tree, a
+Developer ID identity, successful strict artifact compliance and successful
+notarization with retained logs. The script supplies the mode in the app's
+Info.plist and validates the staged metadata before any notarization submission.
+A beta DMG has a `-closed-beta` suffix. Future release and delivery approvals
+are tracked in the release sequence.
+
+The app's update controller alone decides whether to construct Sparkle.
+It admits only production channel metadata and the existing valid signed
+feed configuration. An unknown channel disables updating. The signed beta
+keeps the MostlyText name, bundle identifier, application support and command
+paths. Installing it in place can replace an existing copy and share its state.
+Use clean disposable profiles for first install and backups of seeded beta
+state for the upgrade rehearsal. Concurrent side-by-side use is outside the
+beta acceptance scope.
+
+Prove mode routing, staged metadata rejection, strict gate failures and the
+production path with the existing packaging tests. Build both configurations
+and read the processed Info.plist. After owner approval, repeat identity,
+install, upgrade and update isolation checks on the signed DMG.
+
 ## Owner summary
 
 Deliver the already-promised MostlyText installation and command-line journeys

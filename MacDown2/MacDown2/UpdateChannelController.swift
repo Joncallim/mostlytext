@@ -3,7 +3,7 @@ import Foundation
 import UpdateSupport
 
 /// Owns Sparkle only after installation migration has admitted normal app work.
-/// Development builds have no update key and therefore never start a feed check.
+/// Development and closed-beta builds never start a feed check.
 @MainActor
 final class UpdateChannelController: ObservableObject {
     @Published private(set) var canCheckForUpdates = false
@@ -30,7 +30,8 @@ final class UpdateChannelController: ObservableObject {
     }
 
     static func hasReleaseConfiguration(info: [String: Any]) -> Bool {
-        guard let feed = info["SUFeedURL"] as? String,
+        guard info["MostlyTextDistributionChannel"] as? String == "production",
+              let feed = info["SUFeedURL"] as? String,
               feed == "https://mostlytext.app/appcast.xml",
               let publicKey = info["SUPublicEDKey"] as? String,
               Data(base64Encoded: publicKey)?.count == 32,

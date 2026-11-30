@@ -8,6 +8,7 @@ struct UpdateChannelConfigurationTests {
     @Test func admitsOnlyFrozenSignedFeedConfiguration() {
         let key = Data(repeating: 7, count: 32).base64EncodedString()
         let valid: [String: Any] = [
+            "MostlyTextDistributionChannel": "production",
             "SUFeedURL": "https://mostlytext.app/appcast.xml",
             "SUPublicEDKey": key,
             "SUVerifyUpdateBeforeExtraction": true,
@@ -16,6 +17,8 @@ struct UpdateChannelConfigurationTests {
         #expect(UpdateChannelController.hasReleaseConfiguration(info: valid))
 
         let invalidValues: [(String, Any)] = [
+            ("MostlyTextDistributionChannel", "closed-beta"),
+            ("MostlyTextDistributionChannel", "unknown"),
             ("SUFeedURL", "http://mostlytext.app/appcast.xml"),
             ("SUFeedURL", "https://other.example/appcast.xml"),
             ("SUFeedURL", "https://mostlytext.app/appcast.xml?preview=1"),
@@ -26,6 +29,10 @@ struct UpdateChannelConfigurationTests {
             ("SUVerifyUpdateBeforeExtraction", false),
             ("SURequireSignedFeed", false),
         ]
+        var unmarked = valid
+        unmarked.removeValue(forKey: "MostlyTextDistributionChannel")
+        #expect(!UpdateChannelController.hasReleaseConfiguration(info: unmarked))
+
         for (field, replacement) in invalidValues {
             var changed = valid
             changed[field] = replacement
