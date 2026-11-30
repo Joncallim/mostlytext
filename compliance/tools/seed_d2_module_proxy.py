@@ -24,6 +24,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archive', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--include-native', action='store_true',
+                        help='also seed the three Quick Look-only module ZIPs')
     args = parser.parse_args()
     if args.output.exists() and any(args.output.iterdir()):
         raise ValueError('output proxy must be empty')
@@ -41,8 +43,11 @@ def main():
             if len(body) != row['size'] or sha(body) != row['sha256']:
                 raise ValueError('source-review manifest mismatch')
         rows = []
-        for number in range(1, 17):
-            entry = f'original-review/modules/{number:02}/source.zip'
+        entries = [f'original-review/modules/{number:02}/source.zip' for number in range(1, 17)]
+        if args.include_native:
+            entries.extend(f'native-source/modules/{name}/source.zip'
+                           for name in ('goja', 'pprof', 'sourcemap'))
+        for entry in entries:
             body = source.extractfile(entry).read()
             with zipfile.ZipFile(io.BytesIO(body)) as module_zip:
                 files = module_zip.namelist()

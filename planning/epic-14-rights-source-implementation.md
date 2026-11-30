@@ -51,3 +51,29 @@ the same. Layout positions or hand-drawn paths can vary within the existing
 diagram contract. The compliance check now enforces the exact replacements and
 their presence in the artifact contract. All existing release and source-offer
 predicates still apply.
+
+
+## D2 default font name amendment
+
+The licence review found five bundled Adobe-derived TrueType faces that retain
+a Reserved Font Name and differ from the publisher reference. The D2 source
+patch changes those names while preserving glyphs, metric tables, copyright
+and licence metadata. Three corresponding fallback encodings change. The
+publisher WOFF fallbacks and other faces are preserved. Both renderers use the
+same patched source. The existing browser JavaScript, renderer interfaces and
+offline operation stay intact. Bind the historical input, new builds and local
+source archives separately. Installed WebKit, Quick Look and exact signed
+app verification remain separate acceptance steps.
+
+## Controlled ELK replacement amendment
+
+The historical publisher build could not be reproduced with the pinned final
+compiler and source ordering. Use a reproducible controlled build of ELK
+0.8.1 with elkjs 0.8.2 and an adapter over the existing synchronous API.
+Both architectures of the native archive and the browser Worker use the
+same wrapped ELK source. WebAssembly needs a matching rebuild because it
+also embeds the small setup source. Keep both output generations with their
+original evidence. The browser keeps the same bundle route, decoder, Go JS
+runtime and public preview/export API. Validate error recovery, output and
+performance before integrating. Guide and exact artifact bindings are in the
+[ELK replacement record](../compliance/evidence/d2-elk-replacement/README.md).

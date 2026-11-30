@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    gwt
+}
+
+dependencies {
+    compile 'com.genmymodel.emf.gwt:emf-common:2.12.4'
+    compile 'com.genmymodel.emf.gwt:emf-ecore:2.12.4'
+    compile 'com.google.guava:guava:27.1-jre'
+    compile 'com.google.gwt:gwt-user:2.9.0'
+    compile 'com.google.gwt:gwt-dev:2.9.0'
+    compile 'org.eclipse.xtend:org.eclipse.xtend.lib:2.20.0'
+    compile 'org.eclipse.xtext:org.eclipse.xtext.xbase.lib:2.20.0'
+
+    gwt 'com.google.guava:guava-gwt:27.1-jre'
+    gwt 'com.google.gwt:gwt:2.9.0'
+    gwt 'com.google.gwt:gwt-dev:2.9.0'
+    gwt 'com.google.gwt:gwt-user:2.9.0'
+    gwt 'com.genmymodel.emf.gwt:emf-common:2.12.4:sources'
+    gwt 'com.genmymodel.emf.gwt:emf-ecore:2.12.4:sources'
+    gwt 'org.eclipse.xtext:org.eclipse.xtext.xbase.lib:2.20.0:sources'
+    gwt 'org.eclipse.xtend:org.eclipse.xtend.lib:2.20.0:sources'
+    gwt 'org.eclipse.xtext:org.eclipse.xtext.xbase.lib.gwt:2.20.0'
+    gwt 'org.eclipse.xtend:org.eclipse.xtend.lib.gwt:2.20.0'
+}
+
+task printClasspaths {
+    doLast {
+        new File(projectDir, 'compile-cp.txt').text = configurations.compileClasspath.asPath
+        new File(projectDir, 'runtime-cp.txt').text = configurations.gwt.asPath
+    }
+}

@@ -2,27 +2,50 @@
 set -euo pipefail
 
 if [[ $# != 4 ]]; then
-  echo "usage: $0 GO_ROOT D2_GIT_CHECKOUT GO_MODULE_CACHE OUTPUT_XCFRAMEWORK" >&2
+  echo "usage: $0 GO_ROOT D2_GIT_CHECKOUT_OR_ARCHIVE GO_MODULE_CACHE OUTPUT_XCFRAMEWORK" >&2
   exit 2
 fi
 
 go_root=$1
-d2_checkout=$2
+d2_source=$2
 module_cache=$3
 output=$4
-repo_root=$(cd "$(dirname "$0")/../.." && pwd)
-bridge=$repo_root/compliance/evidence/d2-native-quicklook/bridge
+script_dir=$(cd "$(dirname "$0")" && pwd)
+if [[ -f "$script_dir/apply_d2_font_remedy.py" ]]; then
+  review_root=$(cd "$script_dir/.." && pwd)
+  bridge=$review_root/native-source/bridge
+  elk_tool=$script_dir/apply_d2_elk_replacement.py
+  elk_evidence=$review_root/evidence/d2-elk-replacement
+  font_tool=$script_dir/apply_d2_font_remedy.py
+  font_evidence=$review_root/evidence/d2-font-name-remedy
+  font_patch=$review_root/patches/chroma-liberation-mono.patch
+else
+  repo_root=$(cd "$script_dir/../.." && pwd)
+  bridge=$repo_root/compliance/evidence/d2-native-quicklook/bridge
+  elk_tool=$repo_root/compliance/tools/apply_d2_elk_replacement.py
+  elk_evidence=$repo_root/compliance/evidence/d2-elk-replacement
+  font_tool=$repo_root/compliance/tools/apply_d2_font_remedy.py
+  font_evidence=$repo_root/compliance/evidence/d2-font-name-remedy
+  font_patch=$repo_root/compliance/evidence/d2-font-replacement/chroma-liberation-mono.patch
+fi
 
 [[ "$("$go_root/bin/go" version)" == 'go version go1.24.6 darwin/arm64' ]] || {
   echo 'Expected Go 1.24.6 darwin/arm64' >&2
   exit 1
 }
-[[ "$(git -C "$d2_checkout" rev-parse HEAD)" == '581c91096b62d644fb5168313142c836b7e68e74' ]] || {
-  echo 'D2 source revision differs from the pinned input' >&2
-  exit 1
-}
+if [[ -f "$d2_source" ]]; then
+  [[ "$(shasum -a 256 "$d2_source" | awk '{print $1}')" == \
+    '91e4234ad509b7e673a19541feda2b66f88311b3c6dd9f8257a0d2e350922391' ]] || {
+    echo 'D2 source archive differs from the pinned input' >&2
+    exit 1
+  }
+else
+  [[ "$(git -C "$d2_source" rev-parse HEAD)" == '581c91096b62d644fb5168313142c836b7e68e74' ]] || {
+    echo 'D2 source revision differs from the pinned input' >&2
+    exit 1
+  }
+fi
 chroma_zip=$module_cache/cache/download/github.com/alecthomas/chroma/v2/@v/v2.14.0.zip
-font_patch=$repo_root/compliance/evidence/d2-font-replacement/chroma-liberation-mono.patch
 [[ "$(shasum -a 256 "$chroma_zip" | awk '{print $1}')" == \
   '1fc346b3317079b8c8ab6927cd3f3da494561116f0e9613a08a714bd9cfbd76a' && \
   "$(shasum -a 256 "$font_patch" | awk '{print $1}')" == \
@@ -32,10 +55,16 @@ font_patch=$repo_root/compliance/evidence/d2-font-replacement/chroma-liberation-
 }
 [[ -d "$module_cache" && -f "$bridge/go.sum" ]] || exit 1
 
-stage=$(mktemp -d "${TMPDIR:-/tmp/}mostlytext-d2-native.XXXXXXXX")
+stage=$(mktemp -d "${TMPDIR:-/tmp}/mostlytext-d2-native.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/d2-source" "$stage/bridge" "$stage/headers"
-git -C "$d2_checkout" archive HEAD | tar -xf - -C "$stage/d2-source"
+if [[ -f "$d2_source" ]]; then
+  tar -xzf "$d2_source" --strip-components 1 -C "$stage/d2-source"
+else
+  git -C "$d2_source" archive HEAD | tar -xf - -C "$stage/d2-source"
+fi
+python3 "$font_tool" "$stage/d2-source" --evidence "$font_evidence"
+python3 "$elk_tool" "$stage/d2-source" --evidence "$elk_evidence"
 unzip -q "$chroma_zip" -d "$stage"
 mv "$stage/github.com/alecthomas/chroma/v2@v2.14.0" "$stage/chroma-v2.14.0"
 patch -s -d "$stage/chroma-v2.14.0" -p1 < "$font_patch"

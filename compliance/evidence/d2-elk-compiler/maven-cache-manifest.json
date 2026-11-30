@@ -1,0 +1,2194 @@
+{
+  "ant/ant/1.6.5/ant-1.6.5.jar": {
+    "sha256": "f06a601c718a7c9262d74b7ec3baad14c82584e89235089b4f821d6a44d9e1e4",
+    "bytes": 1034049
+  },
+  "ant/ant/1.6.5/ant-1.6.5.pom": {
+    "sha256": "6fcdd13d81b32f0edbc890811d2f73d4753b65e6e429edd0072c4160fe077740",
+    "bytes": 861
+  },
+  "aopalliance/aopalliance/1.0/aopalliance-1.0.jar": {
+    "sha256": "0addec670fedcd3f113c5c8091d783280d23f75e3acb841b61a9cdb079376a08",
+    "bytes": 4467
+  },
+  "aopalliance/aopalliance/1.0/aopalliance-1.0.pom": {
+    "sha256": "26e82330157d6b844b67a8064945e206581e772977183e3e31fec6058aa9a59b",
+    "bytes": 363
+  },
+  "colt/colt/1.2.0/colt-1.2.0.jar": {
+    "sha256": "e1fcbfbdd0d0caedadfb59febace5a62812db3b9425f3a03ef4c4cbba3ed0ee3",
+    "bytes": 581945
+  },
+  "colt/colt/1.2.0/colt-1.2.0.pom": {
+    "sha256": "ac303a5e0f1ace95a1cc4c15e66b175446da4c22a5e3288e2d19557e60ef44f0",
+    "bytes": 322
+  },
+  "com/genmymodel/emf/gwt/emf-common/2.12.4/emf-common-2.12.4-sources.jar": {
+    "sha256": "8dfc4e97ca8eee5474927e2b0c5f3bdbd9a52dcd5dff8c0b433b1e938b843bbe",
+    "bytes": 138710
+  },
+  "com/genmymodel/emf/gwt/emf-common/2.12.4/emf-common-2.12.4.jar": {
+    "sha256": "25264841bf995061ee87ab0516dc98697cc2bd66d3a1771d56349b0a314a1e48",
+    "bytes": 312705
+  },
+  "com/genmymodel/emf/gwt/emf-common/2.12.4/emf-common-2.12.4.pom": {
+    "sha256": "bc4d22657ecb9c2d334421067fbd50e749d3c7d67ea1a6974f2e6db1e4939b6f",
+    "bytes": 423
+  },
+  "com/genmymodel/emf/gwt/emf-ecore/2.12.4/emf-ecore-2.12.4-sources.jar": {
+    "sha256": "dd3b8c1c3bd0a27c1fbba908bcf0ff21a999148da4e68b3546bcde1dbce7b13a",
+    "bytes": 655830
+  },
+  "com/genmymodel/emf/gwt/emf-ecore/2.12.4/emf-ecore-2.12.4.jar": {
+    "sha256": "c80e2eaaf65ab95ebd8a3997ce1778dec018946c034f9600f7441159f0f343a3",
+    "bytes": 1695974
+  },
+  "com/genmymodel/emf/gwt/emf-ecore/2.12.4/emf-ecore-2.12.4.pom": {
+    "sha256": "086b5b55a9eec9f42dbf4691d912410e18d29655b5c6f9bab134778c36be50bc",
+    "bytes": 608
+  },
+  "com/genmymodel/emf/gwt/emf-parent/2.12.4/emf-parent-2.12.4.pom": {
+    "sha256": "f3688fb1dcc98b2a87893214a0cf0c1607178bbd7200071594ae7bfc26c14b0d",
+    "bytes": 5431
+  },
+  "com/github/cliftonlabs/json-simple/3.0.2/json-simple-3.0.2.jar": {
+    "sha256": "fda65a9ad0e1ac0c88987106e89aa4d8b2a2495e7e042371efa83813f65b7295",
+    "bytes": 35059
+  },
+  "com/github/cliftonlabs/json-simple/3.0.2/json-simple-3.0.2.pom": {
+    "sha256": "b0dacb1479cd4dbe0810d1aa335bf0fb9bc3c4ff55369c87597ba68f5879fe4f",
+    "bytes": 7473
+  },
+  "com/github/luben/zstd-jni/1.5.5-11/zstd-jni-1.5.5-11.pom": {
+    "sha256": "a0152b1897c4a6e7dd36e5f686f0e631c3839b5db208b38daa11a4f6dc9b25ff",
+    "bytes": 2009
+  },
+  "com/github/luben/zstd-jni/1.5.7-4/zstd-jni-1.5.7-4.jar": {
+    "sha256": "e7f064bf1eab83fa785cf587f657f09649e3b0af6f27caa5382416953b5a35f8",
+    "bytes": 7409448
+  },
+  "com/github/luben/zstd-jni/1.5.7-4/zstd-jni-1.5.7-4.pom": {
+    "sha256": "6d60134c7644852574cca4caa37573206b21ff21439fd3203c42785d071166b9",
+    "bytes": 2005
+  },
+  "com/google/code/findbugs/jsr305/1.3.9/jsr305-1.3.9.jar": {
+    "sha256": "905721a0eea90a81534abb7ee6ef4ea2e5e645fa1def0a5cd88402df1b46c9ed",
+    "bytes": 33015
+  },
+  "com/google/code/findbugs/jsr305/1.3.9/jsr305-1.3.9.pom": {
+    "sha256": "feab9191311c3d7aeef2b66d6064afc80d3d1d52d980fb07ae43c78c987ba93a",
+    "bytes": 965
+  },
+  "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar": {
+    "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+    "bytes": 19936
+  },
+  "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom": {
+    "sha256": "19889dbdf1b254b2601a5ee645b8147a974644882297684c798afe5d63d78dfe",
+    "bytes": 4286
+  },
+  "com/google/code/gson/gson/2.6.2/gson-2.6.2.jar": {
+    "sha256": "b8545ba775f641f8bba86027f06307152279fee89a46a4006df1bf2f874d4d9d",
+    "bytes": 229650
+  },
+  "com/google/code/gson/gson/2.6.2/gson-2.6.2.pom": {
+    "sha256": "93dd4eae02d4ba22a4914fa960670c84e15c8df036c294da66e5bc5b0235251a",
+    "bytes": 1447
+  },
+  "com/google/code/gson/gson-parent/2.6.2/gson-parent-2.6.2.pom": {
+    "sha256": "c571d69d7b68ab2cad932bc81196e17bb0b915843b4f215e26627377371a6073",
+    "bytes": 3584
+  },
+  "com/google/errorprone/error_prone_annotations/2.2.0/error_prone_annotations-2.2.0.jar": {
+    "sha256": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a",
+    "bytes": 13694
+  },
+  "com/google/errorprone/error_prone_annotations/2.2.0/error_prone_annotations-2.2.0.pom": {
+    "sha256": "5e0258ea1ba4e51a133742680bc22448f7ab214be4073e8619f645ef1be42dd5",
+    "bytes": 1784
+  },
+  "com/google/errorprone/error_prone_parent/2.2.0/error_prone_parent-2.2.0.pom": {
+    "sha256": "c460902ddf5ece68832c6b271ce52a0928b05cf3a6ac81a8f548c73cbd541138",
+    "bytes": 5092
+  },
+  "com/google/google/5/google-5.pom": {
+    "sha256": "e09d345e73ca3fbca7f3e05f30deb74e9d39dd6b79a93fee8c511f23417b6828",
+    "bytes": 2458
+  },
+  "com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar": {
+    "sha256": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26",
+    "bytes": 4617
+  },
+  "com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.pom": {
+    "sha256": "e96042ce78fecba0da2be964522947c87b40a291b5fd3cd672a434924103c4b9",
+    "bytes": 2413
+  },
+  "com/google/guava/guava/27.1-jre/guava-27.1-jre.jar": {
+    "sha256": "4a5aa70cc968a4d137e599ad37553e5cfeed2265e8c193476d7119036c536fe7",
+    "bytes": 2746671
+  },
+  "com/google/guava/guava/27.1-jre/guava-27.1-jre.pom": {
+    "sha256": "bd99d75006131ae25c9860a1d63e84e36371f112fdb0c2fe3d5d6ab38e9eb271",
+    "bytes": 8427
+  },
+  "com/google/guava/guava-gwt/27.1-jre/guava-gwt-27.1-jre.jar": {
+    "sha256": "57fcf79584c7b4d1788fb362bfef380a509309b1437913b0534b9a11ea1b06da",
+    "bytes": 1232341
+  },
+  "com/google/guava/guava-gwt/27.1-jre/guava-gwt-27.1-jre.pom": {
+    "sha256": "883dc885e4d2ddb552dc56b4dd250a085a6f3d2a790361132660e8a162377fb1",
+    "bytes": 15782
+  },
+  "com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom": {
+    "sha256": "f8698ab46ca996ce889c1afc8ca4f25eb8ac6b034dc898d4583742360016cc04",
+    "bytes": 10180
+  },
+  "com/google/guava/guava-parent/27.1-jre/guava-parent-27.1-jre.pom": {
+    "sha256": "d3610165c6de2b4d8d6418487717b63c52b5a39c5e35a553e24873ecb60e0628",
+    "bytes": 10457
+  },
+  "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar": {
+    "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+    "bytes": 2199
+  },
+  "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.pom": {
+    "sha256": "18d4b1db26153d4e55079ce1f76bb1fe05cdb862ef9954a88cbcc4ff38b8679b",
+    "bytes": 2278
+  },
+  "com/google/gwt/gwt/2.8.0/gwt-2.8.0.pom": {
+    "sha256": "d4cb9a29fa2255f22b37b7ff9319e9850bfb099617da119f779117f750d046f1",
+    "bytes": 9383
+  },
+  "com/google/gwt/gwt/2.9.0/gwt-2.9.0.pom": {
+    "sha256": "802d3507aa9379ee23e8c38397969632a8b92c5b96a5fb17acf888c98bb8c39d",
+    "bytes": 9889
+  },
+  "com/google/gwt/gwt-dev/2.9.0/gwt-dev-2.9.0.jar": {
+    "sha256": "55f9b79b4f66aad63301f7b99166db827fa5f677a7d8673138bad078eb1bd706",
+    "bytes": 15733988
+  },
+  "com/google/gwt/gwt-dev/2.9.0/gwt-dev-2.9.0.pom": {
+    "sha256": "d489d2c6d8bdbcd0a8f1f2d43d7e0635b8273ba22c162c69e24cb2a6ad1d13e6",
+    "bytes": 4356
+  },
+  "com/google/gwt/gwt-servlet/2.8.0/gwt-servlet-2.8.0.jar": {
+    "sha256": "3f68fd4663efe972f23127caef29e698baccb5599c9a55f5e168cc68fd1687d8",
+    "bytes": 9420713
+  },
+  "com/google/gwt/gwt-servlet/2.8.0/gwt-servlet-2.8.0.pom": {
+    "sha256": "96485747cea5dfdf6d8745ded43a2983362830541f93f682201d9ce0cffeded7",
+    "bytes": 1103
+  },
+  "com/google/gwt/gwt-user/2.9.0/gwt-user-2.9.0.jar": {
+    "sha256": "80420ddfb3b7e2aedc29222328d34a8ebd9f8abab63a82ddf9d837d06a68f7fe",
+    "bytes": 17412973
+  },
+  "com/google/gwt/gwt-user/2.9.0/gwt-user-2.9.0.pom": {
+    "sha256": "9a48c5440b0408d757002f9d628b8c32f7dea996901950b95e9beeebeee9a1c4",
+    "bytes": 1368
+  },
+  "com/google/inject/guice/3.0/guice-3.0.jar": {
+    "sha256": "1a59d0421ffd355cc0b70b42df1c2e9af744c8a2d0c92da379f5fca2f07f1d22",
+    "bytes": 710492
+  },
+  "com/google/inject/guice/3.0/guice-3.0.pom": {
+    "sha256": "2288280c645a16e6a649119b3f43ebcac2a698216b805b2c6f0eeea39191edc0",
+    "bytes": 7282
+  },
+  "com/google/inject/guice-parent/3.0/guice-parent-3.0.pom": {
+    "sha256": "5c6e38c35984e55033498fc22d1519b2501c36abf089fd445081491f6fcce91a",
+    "bytes": 12975
+  },
+  "com/google/j2objc/j2objc-annotations/1.1/j2objc-annotations-1.1.jar": {
+    "sha256": "2994a7eb78f2710bd3d3bfb639b2c94e219cedac0d4d084d516e78c16dddecf6",
+    "bytes": 8782
+  },
+  "com/google/j2objc/j2objc-annotations/1.1/j2objc-annotations-1.1.pom": {
+    "sha256": "f0c98c571e93a7cb4dd18df0fa308f0963e7a0620ac2d4244e61e709d03ad6be",
+    "bytes": 2762
+  },
+  "com/google/jsinterop/jsinterop/1.0.1/jsinterop-1.0.1.pom": {
+    "sha256": "91c50d1414dd8ed5780468d08dab2acecf089698be0ed32e3483168902348903",
+    "bytes": 1417
+  },
+  "com/google/jsinterop/jsinterop-annotations/2.0.0/jsinterop-annotations-2.0.0.jar": {
+    "sha256": "ce01f48439240e46521b99cc4c889dcb6793f7a0b0a3e238a38359093f457b49",
+    "bytes": 6396
+  },
+  "com/google/jsinterop/jsinterop-annotations/2.0.0/jsinterop-annotations-2.0.0.pom": {
+    "sha256": "cdaa40cf02dc27799c7090d4dacf94742e3d1edd37048f081c02a7939fab4d18",
+    "bytes": 1534
+  },
+  "com/google/web/bindery/requestfactory/2.8.0/requestfactory-2.8.0.pom": {
+    "sha256": "f8b7cdca1aad2241f1d67d11899d536e31bb44e258302f5c48834b05cb87bd2e",
+    "bytes": 2042
+  },
+  "com/google/web/bindery/requestfactory/2.9.0/requestfactory-2.9.0.pom": {
+    "sha256": "fcb28e7c73018de37bc8923c11ceaf4d30ea8858eeba2081becdc1219de7db0c",
+    "bytes": 2042
+  },
+  "com/ibm/icu/icu4j/52.1/icu4j-52.1.jar": {
+    "sha256": "f6a07985ab7e17d55d08735ad01a439874b48e576a63f1cd0a6d0b258542cf6d",
+    "bytes": 10466977
+  },
+  "com/ibm/icu/icu4j/52.1/icu4j-52.1.pom": {
+    "sha256": "f5f5e3f83cc481fe31b4a719018d3fb56a536b9a641b2bdc3789016244988646",
+    "bytes": 4822
+  },
+  "com/ibm/icu/icu4j/63.1/icu4j-63.1.jar": {
+    "sha256": "0940c61d12667413a58206a010ab5ca0758cc44ad9e9957ea98e0f871ab5eda0",
+    "bytes": 12624117
+  },
+  "com/ibm/icu/icu4j/63.1/icu4j-63.1.pom": {
+    "sha256": "5658c7bf55a5f7a1887264d48196aaa4dd8c660d2bc45632c3565a031bf7be8a",
+    "bytes": 4939
+  },
+  "commons-beanutils/commons-beanutils/1.8.3/commons-beanutils-1.8.3.pom": {
+    "sha256": "552ad56800bc6010f1e6ea8c7638f24c74230e9991a52568df20d5b5aa5c4b20",
+    "bytes": 11198
+  },
+  "commons-beanutils/commons-beanutils/1.9.4/commons-beanutils-1.9.4.jar": {
+    "sha256": "7d938c81789028045c08c065e94be75fc280527620d5bd62b519d5838532368a",
+    "bytes": 246918
+  },
+  "commons-beanutils/commons-beanutils/1.9.4/commons-beanutils-1.9.4.pom": {
+    "sha256": "c35cca7b61d4678d9578cbc0b901b8717b539abf9254441da78b8fe60de064d0",
+    "bytes": 18005
+  },
+  "commons-cli/commons-cli/1.2/commons-cli-1.2.jar": {
+    "sha256": "e7cd8951956d349b568b7ccfd4f5b2529a8c113e67c32b028f52ffda371259d9",
+    "bytes": 41123
+  },
+  "commons-cli/commons-cli/1.2/commons-cli-1.2.pom": {
+    "sha256": "18f3e92076e08c2fde48317025098e9f6baaa85f6912eb43f2d7e68d570e4561",
+    "bytes": 7980
+  },
+  "commons-codec/commons-codec/1.10/commons-codec-1.10.jar": {
+    "sha256": "4241dfa94e711d435f29a4604a3e2de5c4aa3c165e23bd066be6fc1fc4309569",
+    "bytes": 284184
+  },
+  "commons-codec/commons-codec/1.10/commons-codec-1.10.pom": {
+    "sha256": "bdb8db7012d112a6e3ea8fdb7c510b300d99eff0819d27dddba9c43397ea4cfb",
+    "bytes": 11609
+  },
+  "commons-codec/commons-codec/1.16.1/commons-codec-1.16.1.pom": {
+    "sha256": "b826ddd92f9d7cc64371a02fa0830c154d67c98370ea54a2d196e72eb590ad28",
+    "bytes": 15675
+  },
+  "commons-codec/commons-codec/1.19.0/commons-codec-1.19.0.jar": {
+    "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
+    "bytes": 374716
+  },
+  "commons-codec/commons-codec/1.19.0/commons-codec-1.19.0.pom": {
+    "sha256": "e0f3269fa23de0c83130c5659f5f9514cc5422c0bcdf45f2eae004a78b9fca34",
+    "bytes": 18008
+  },
+  "commons-codec/commons-codec/1.9/commons-codec-1.9.pom": {
+    "sha256": "e5efcf039cd909688c201dc5479b144fd6f01f0e40252b7fc5e7d2e1b5c07990",
+    "bytes": 11543
+  },
+  "commons-collections/commons-collections/3.2.1/commons-collections-3.2.1.pom": {
+    "sha256": "1f9626cbaa584ed5d86021866e4e367e26fe5efc248382652be68beeb43e7416",
+    "bytes": 12505
+  },
+  "commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar": {
+    "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+    "bytes": 588337
+  },
+  "commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.pom": {
+    "sha256": "d5d81fcc288c0d8c711c302007cada4aa9a226ed1a112d4baa64cb1d6322170b",
+    "bytes": 12403
+  },
+  "commons-io/commons-io/2.11.0/commons-io-2.11.0.pom": {
+    "sha256": "2e016fd7e3244b5f2c20acad834d93aa4790486ee1e4564641361a3e831eef59",
+    "bytes": 19729
+  },
+  "commons-io/commons-io/2.15.1/commons-io-2.15.1.pom": {
+    "sha256": "171a1af82b6759eb5740b3b8809aca80113deaf1153036f2f4445901dfd3f91d",
+    "bytes": 19970
+  },
+  "commons-io/commons-io/2.16.1/commons-io-2.16.1.pom": {
+    "sha256": "5777d292251c7895c04a4c57015683ec3b353a12486c9b3e7178e9b0b3c38fff",
+    "bytes": 19623
+  },
+  "commons-io/commons-io/2.17.0/commons-io-2.17.0.pom": {
+    "sha256": "484a939fff5310b8cb5c6b9029c2dcf155d3f93b8b8d6285f3f56bb2ba09fc49",
+    "bytes": 20031
+  },
+  "commons-io/commons-io/2.20.0/commons-io-2.20.0.jar": {
+    "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
+    "bytes": 563971
+  },
+  "commons-io/commons-io/2.20.0/commons-io-2.20.0.pom": {
+    "sha256": "bdbdf81072c190ee9a8b181a5c58f5bd917a750fb13a256debbf53f5dbd33a2a",
+    "bytes": 20477
+  },
+  "commons-io/commons-io/2.4/commons-io-2.4.jar": {
+    "sha256": "cc6a41dc3eaacc9e440a6bd0d2890b20d36b4ee408fe2d67122f328bb6e01581",
+    "bytes": 185140
+  },
+  "commons-io/commons-io/2.4/commons-io-2.4.pom": {
+    "sha256": "b2b5dd46cf998fa626eb6f8a1c114f6167c8d392694164e62533e5898e9b31f2",
+    "bytes": 10166
+  },
+  "commons-io/commons-io/2.5/commons-io-2.5.pom": {
+    "sha256": "28ebb2998bc7d7acb25078526971640892000f3413586ff42d611f1043bfec30",
+    "bytes": 13290
+  },
+  "commons-logging/commons-logging/1.1.1/commons-logging-1.1.1.pom": {
+    "sha256": "d0f2e16d054e8bb97add9ca26525eb2346f692809fcd2a28787da8ceb3c35ee8",
+    "bytes": 18365
+  },
+  "commons-logging/commons-logging/1.1.3/commons-logging-1.1.3.jar": {
+    "sha256": "70903f6fc82e9908c8da9f20443f61d90f0870a312642991fe8462a0b9391784",
+    "bytes": 62050
+  },
+  "commons-logging/commons-logging/1.1.3/commons-logging-1.1.3.pom": {
+    "sha256": "3250ac3ac6bd60ed0631f5cd0335032b2993d63e405a6ae0555d27a7e4865849",
+    "bytes": 18353
+  },
+  "commons-logging/commons-logging/1.2/commons-logging-1.2.jar": {
+    "sha256": "daddea1ea0be0f56978ab3006b8ac92834afeefbd9b7e4e6316fca57df0fa636",
+    "bytes": 61829
+  },
+  "commons-logging/commons-logging/1.2/commons-logging-1.2.pom": {
+    "sha256": "c91ab5aa570d86f6fd07cc158ec6bc2c50080402972ee9179fe24100739fbb20",
+    "bytes": 19206
+  },
+  "io/airlift/airbase/112/airbase-112.pom": {
+    "sha256": "18ccd104cbd97eb44bd57b68c047ab7ff81fbc800987f82d815c68ac4c2304ce",
+    "bytes": 68789
+  },
+  "io/airlift/aircompressor/0.27/aircompressor-0.27.jar": {
+    "sha256": "fdbef3137a28f63bb0cb93487803080ede746a4ec3d421e36c6f0c305c35e5e4",
+    "bytes": 254937
+  },
+  "io/airlift/aircompressor/0.27/aircompressor-0.27.pom": {
+    "sha256": "5aacda89be38563bdf3bfac79333616c0802ca617070dea66ba649507c994441",
+    "bytes": 5752
+  },
+  "io/github/classgraph/classgraph/4.8.35/classgraph-4.8.35.jar": {
+    "sha256": "4be8cb0a09d8d077d27f28fa27f2a7c10b84630c63e1c0f6207d44bdf2ceefc8",
+    "bytes": 459464
+  },
+  "io/github/classgraph/classgraph/4.8.35/classgraph-4.8.35.pom": {
+    "sha256": "83317b3fca094036b4f3639574eb3de2df102ae6fcd3e62bdcf685f65920fda9",
+    "bytes": 23025
+  },
+  "javax/annotation/javax.annotation-api/1.2/javax.annotation-api-1.2.jar": {
+    "sha256": "5909b396ca3a2be10d0eea32c74ef78d816e1b4ead21de1d78de1f890d033e04",
+    "bytes": 26366
+  },
+  "javax/annotation/javax.annotation-api/1.2/javax.annotation-api-1.2.pom": {
+    "sha256": "52d73f35f7e638ce3cb56546f879c20e7f7019f72aa20cde1fa80e97865dfd40",
+    "bytes": 13432
+  },
+  "javax/inject/javax.inject/1/javax.inject-1.jar": {
+    "sha256": "91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff",
+    "bytes": 2497
+  },
+  "javax/inject/javax.inject/1/javax.inject-1.pom": {
+    "sha256": "943e12b100627804638fa285805a0ab788a680266531e650921ebfe4621a8bfa",
+    "bytes": 612
+  },
+  "javax/servlet/javax.servlet-api/3.1.0/javax.servlet-api-3.1.0.jar": {
+    "sha256": "af456b2dd41c4e82cf54f3e743bc678973d9fe35bd4d3071fa05c7e5333b8482",
+    "bytes": 95806
+  },
+  "javax/servlet/javax.servlet-api/3.1.0/javax.servlet-api-3.1.0.pom": {
+    "sha256": "b31109e22ea3f2df1ad7955432e718a35def50ae6c19698034afa8a0cf9e9069",
+    "bytes": 13527
+  },
+  "javax/validation/validation-api/1.0.0.GA/validation-api-1.0.0.GA-sources.jar": {
+    "sha256": "a394d52a9b7fe2bb14f0718d2b3c8308ffe8f37e911956012398d55c9f9f9b54",
+    "bytes": 65220
+  },
+  "javax/validation/validation-api/1.0.0.GA/validation-api-1.0.0.GA.jar": {
+    "sha256": "e459f313ebc6db2483f8ceaad39af07086361b474fa92e40f442e8de5d9895dc",
+    "bytes": 47433
+  },
+  "javax/validation/validation-api/1.0.0.GA/validation-api-1.0.0.GA.pom": {
+    "sha256": "315dc7e22cd34c83662433534d482414eb83d7d656a1c2751ef3ac605ffba367",
+    "bytes": 4389
+  },
+  "log4j/log4j/1.2.17/log4j-1.2.17.jar": {
+    "sha256": "1d31696445697720527091754369082a6651bd49781b6005deb94e56753406f9",
+    "bytes": 489884
+  },
+  "log4j/log4j/1.2.17/log4j-1.2.17.pom": {
+    "sha256": "3b95a3d3cdd3aa4b91ab327ddb5a1bfe03d81e273794e36aa1440471d5d70e5e",
+    "bytes": 21745
+  },
+  "net/java/jvnet-parent/3/jvnet-parent-3.pom": {
+    "sha256": "30f5789efa39ddbf96095aada3fc1260c4561faf2f714686717cb2dc5049475a",
+    "bytes": 4789
+  },
+  "net/sourceforge/cssparser/cssparser/0.9.18/cssparser-0.9.18.jar": {
+    "sha256": "a2ecbd27997d4a15a1eeed9aa13d861090e0cdbdf2d4543c772a34b7c1e32a8f",
+    "bytes": 372937
+  },
+  "net/sourceforge/cssparser/cssparser/0.9.18/cssparser-0.9.18.pom": {
+    "sha256": "4dbd15c2dfa7830254cfe9d4fc2fcc0c5e6122ba6e944425527f666bf95a98d3",
+    "bytes": 13309
+  },
+  "net/sourceforge/htmlunit/htmlunit/2.19/htmlunit-2.19.jar": {
+    "sha256": "10f16ea03bbe6e41489570bf8994bf04f8763c40b28b3229703ae54f3136c843",
+    "bytes": 1906761
+  },
+  "net/sourceforge/htmlunit/htmlunit/2.19/htmlunit-2.19.pom": {
+    "sha256": "fd3d5243ad780e07de67c1dba1ce5c9b8821e46765ab01b93277acb614e36f04",
+    "bytes": 36810
+  },
+  "net/sourceforge/htmlunit/htmlunit-core-js/2.17/htmlunit-core-js-2.17.jar": {
+    "sha256": "32fd749af1599ab0daf22b60cbe97b6792cb9fe8b4220496a3adb667e58a5c3c",
+    "bytes": 1086732
+  },
+  "net/sourceforge/htmlunit/htmlunit-core-js/2.17/htmlunit-core-js-2.17.pom": {
+    "sha256": "63f3246b9c01df032540c2ea31e5796946ca199d32e334bdb76bf02e541440a3",
+    "bytes": 1482
+  },
+  "net/sourceforge/nekohtml/nekohtml/1.9.22/nekohtml-1.9.22.jar": {
+    "sha256": "452978e8b6667c7b8357fd3f0a2f2f405e4560a7148143a69181735da5d19045",
+    "bytes": 125315
+  },
+  "net/sourceforge/nekohtml/nekohtml/1.9.22/nekohtml-1.9.22.pom": {
+    "sha256": "2871c7442b83dd0eec56ebd75461e671bec32dcfe4161eb359266e6794ca5ab5",
+    "bytes": 1426
+  },
+  "org/antlr/antlr-master/3.2/antlr-master-3.2.pom": {
+    "sha256": "7d19259593fa8e9dee15c971affa99cbfe263f89808574b02f3c649ed73d1a35",
+    "bytes": 8556
+  },
+  "org/antlr/antlr-runtime/3.2/antlr-runtime-3.2.jar": {
+    "sha256": "6d9f997202cc02d4d4fa3d4e84e6d2d3de3a1b1f951e9a1a83b40d0279a50389",
+    "bytes": 151989
+  },
+  "org/antlr/antlr-runtime/3.2/antlr-runtime-3.2.pom": {
+    "sha256": "ecb14e25e82d2132d63c742e30c30bd2a5b189541f98f19a54068b56f1f3d68f",
+    "bytes": 4049
+  },
+  "org/apache/apache/13/apache-13.pom": {
+    "sha256": "ff513db0361fd41237bef4784968bc15aae478d4ec0a9496f811072ccaf3841d",
+    "bytes": 13974
+  },
+  "org/apache/apache/15/apache-15.pom": {
+    "sha256": "36c2f2f979ac67b450c0cb480e4e9baf6b40f3a681f22ba9692287d1139ad494",
+    "bytes": 15236
+  },
+  "org/apache/apache/16/apache-16.pom": {
+    "sha256": "9f85ff2fd7d6cb3097aa47fb419ee7f0ebe869109f98aba9f4eca3f49e74a40e",
+    "bytes": 15397
+  },
+  "org/apache/apache/18/apache-18.pom": {
+    "sha256": "7831307285fd475bbc36b20ae38e7882f11c3153b1d5930f852d44eda8f33c17",
+    "bytes": 15667
+  },
+  "org/apache/apache/19/apache-19.pom": {
+    "sha256": "91f7a33096ea69bac2cbaf6d01feb934cac002c48d8c8cfa9c240b40f1ec21df",
+    "bytes": 15489
+  },
+  "org/apache/apache/21/apache-21.pom": {
+    "sha256": "af10c108da014f17cafac7b52b2b4b5a3a1c18265fa2af97a325d9143537b380",
+    "bytes": 17107
+  },
+  "org/apache/apache/23/apache-23.pom": {
+    "sha256": "bc10624e0623f36577fac5639ca2936d3240ed152fb6d8d533ab4d270543491c",
+    "bytes": 18422
+  },
+  "org/apache/apache/29/apache-29.pom": {
+    "sha256": "3e49037174820bbd0df63420a977255886398954c2a06291fa61f727ac35b377",
+    "bytes": 20721
+  },
+  "org/apache/apache/3/apache-3.pom": {
+    "sha256": "393c50afb4b7aa6eb57e5377a55a1a0610b19f75b52ece01308db04a1187a20e",
+    "bytes": 3430
+  },
+  "org/apache/apache/30/apache-30.pom": {
+    "sha256": "63dd4a393a9c0dfcb314efe83871a41d243bc8d200cbc7f2d197f30da78239d8",
+    "bytes": 23241
+  },
+  "org/apache/apache/31/apache-31.pom": {
+    "sha256": "555d0c9eaa69c042aff924927b9381e8f8174136d355eead445224452e6291cc",
+    "bytes": 23531
+  },
+  "org/apache/apache/32/apache-32.pom": {
+    "sha256": "cfd872c0ec27f53ae68f43dbc0fecded8add773079a53afbd390e407b42ce72f",
+    "bytes": 24184
+  },
+  "org/apache/apache/33/apache-33.pom": {
+    "sha256": "d78bd8524c5f8380a190a6525686629a95dfe512df21111383a6d8c0923a4415",
+    "bytes": 24184
+  },
+  "org/apache/apache/34/apache-34.pom": {
+    "sha256": "3671ae9d4d062ae3bb985731c76088bb2f6f7d7254e2d304ee9f690b97651328",
+    "bytes": 24249
+  },
+  "org/apache/apache/35/apache-35.pom": {
+    "sha256": "ea297dcd114136e8b8e8b630230d52a76c2fc69f6c5db25d672b1857000728b8",
+    "bytes": 24249
+  },
+  "org/apache/apache/4/apache-4.pom": {
+    "sha256": "9e9323a26ba8eb2394efef0c96d31b70df570808630dc147cab1e73541cc5194",
+    "bytes": 4495
+  },
+  "org/apache/apache/6/apache-6.pom": {
+    "sha256": "12edb5096e13f40c362d0bd40902589fa9586505123fa26799ce50b116fa5bb3",
+    "bytes": 12796
+  },
+  "org/apache/apache/7/apache-7.pom": {
+    "sha256": "1397ce1db433adc9f223dbf07496d133681448751f4ae29e58f68e78fb4b6c25",
+    "bytes": 14430
+  },
+  "org/apache/apache/9/apache-9.pom": {
+    "sha256": "4946e60a547c8eda69f3bc23c5b6f0dadcf8469ea49b1d1da7de34aecfcf18dd",
+    "bytes": 15160
+  },
+  "org/apache/commons/commons-compress/1.26.1/commons-compress-1.26.1.pom": {
+    "sha256": "5f448a021d88c96f3840dfe619128d62e5cfb62712cd6e66dca8a7704945b06e",
+    "bytes": 22371
+  },
+  "org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar": {
+    "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
+    "bytes": 1117221
+  },
+  "org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.pom": {
+    "sha256": "033f4c78d632da88d0eb8ead974fc14a264392cebf12ab6c68d6cea7adf0c64a",
+    "bytes": 25308
+  },
+  "org/apache/commons/commons-digester3/3.2/commons-digester3-3.2.jar": {
+    "sha256": "1c150e3d2df4b4237b47e28fea2079fb0da324578d5cca6a5fed2e37a62082ec",
+    "bytes": 241614
+  },
+  "org/apache/commons/commons-digester3/3.2/commons-digester3-3.2.pom": {
+    "sha256": "5bb8a198adb597c30204b4f1c336fdb3d2816536403e9ad3349ab200032e5445",
+    "bytes": 17589
+  },
+  "org/apache/commons/commons-lang3/3.10/commons-lang3-3.10.pom": {
+    "sha256": "005b5a3a88736bd2584f69cc59467e67c106e6a4b7a2dbd1ba2251267e96011d",
+    "bytes": 30549
+  },
+  "org/apache/commons/commons-lang3/3.11/commons-lang3-3.11.pom": {
+    "sha256": "980d665d83fed04665134f0578e507442a0e750691073784391b0a7988724a75",
+    "bytes": 30032
+  },
+  "org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.pom": {
+    "sha256": "110438863bad37c28f906bf87016e38c7a8c758ba321e09d11dc5a2363a8e79e",
+    "bytes": 30894
+  },
+  "org/apache/commons/commons-lang3/3.17.0/commons-lang3-3.17.0.pom": {
+    "sha256": "351c6e4940e939b1f330df47f60f13ba383db81ee008181af541f3a2a6d2a56c",
+    "bytes": 31256
+  },
+  "org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.pom": {
+    "sha256": "aa254b373b6f6d46bc9dca86331b072a8ab86eb25ea9921fd439618392e98a16",
+    "bytes": 32038
+  },
+  "org/apache/commons/commons-lang3/3.19.0/commons-lang3-3.19.0.jar": {
+    "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735",
+    "bytes": 709075
+  },
+  "org/apache/commons/commons-lang3/3.19.0/commons-lang3-3.19.0.pom": {
+    "sha256": "d7463906ab3081ff42cf3531eb793b240fb0ca3f1c26fd58fc84fb23032a72b7",
+    "bytes": 32240
+  },
+  "org/apache/commons/commons-lang3/3.4/commons-lang3-3.4.jar": {
+    "sha256": "734c8356420cc8e30c795d64fd1fcd5d44ea9d90342a2cc3262c5158fbc6d98b",
+    "bytes": 434678
+  },
+  "org/apache/commons/commons-lang3/3.4/commons-lang3-3.4.pom": {
+    "sha256": "686e75b561a13c1031d43a7647a364e2ed3e456467050eac4527b94b06d73fd1",
+    "bytes": 22183
+  },
+  "org/apache/commons/commons-parent/11/commons-parent-11.pom": {
+    "sha256": "b9e0306f393460105b8a3fa5105250c5291b1efaa99954ace0ec1c783109a02a",
+    "bytes": 24649
+  },
+  "org/apache/commons/commons-parent/14/commons-parent-14.pom": {
+    "sha256": "24f2e52bde65e2dc9cfcebb2fc22d8de0edb3726925ccf80b13db4eeb515a302",
+    "bytes": 31389
+  },
+  "org/apache/commons/commons-parent/22/commons-parent-22.pom": {
+    "sha256": "fb8c5e55e30a7addb4ff210858a0e8d2494ed6757bbe19012da99d51586c3cbb",
+    "bytes": 41918
+  },
+  "org/apache/commons/commons-parent/25/commons-parent-25.pom": {
+    "sha256": "467ae650442e876867379094e7518dfdd67d22c5352ebd39808c84259e9790ba",
+    "bytes": 48304
+  },
+  "org/apache/commons/commons-parent/28/commons-parent-28.pom": {
+    "sha256": "14733a68e8b120b69de60cd96d222146dcf32f03c1c6cc6a750b1269bafe86c7",
+    "bytes": 50149
+  },
+  "org/apache/commons/commons-parent/32/commons-parent-32.pom": {
+    "sha256": "e4d258af8b2ff4032148d415379def7870789a6003e80576f1504b10f26b4be8",
+    "bytes": 52783
+  },
+  "org/apache/commons/commons-parent/34/commons-parent-34.pom": {
+    "sha256": "3a2e69d06d641d1f3b293126dc9e2e4ea6563bf8c36c87e0ab6fa4292d04b79c",
+    "bytes": 55943
+  },
+  "org/apache/commons/commons-parent/35/commons-parent-35.pom": {
+    "sha256": "7098a1ab8336ecd4c9dc21cbbcac869f82c66f64b8ac4f7988d41b4fcb44e49a",
+    "bytes": 57772
+  },
+  "org/apache/commons/commons-parent/37/commons-parent-37.pom": {
+    "sha256": "ee705a4dd68d8dcd9cc8d1249d5790861eb145ce7b0c6d6c0555ba94489d014b",
+    "bytes": 63042
+  },
+  "org/apache/commons/commons-parent/39/commons-parent-39.pom": {
+    "sha256": "87cd27e1a02a5c3eb6d85059ce98696bb1b44c2b8b650f0567c86df60fa61da7",
+    "bytes": 61975
+  },
+  "org/apache/commons/commons-parent/47/commons-parent-47.pom": {
+    "sha256": "8a8ecb570553bf9f1ffae211a8d4ca9ee630c17afe59293368fba7bd9b42fcb7",
+    "bytes": 77562
+  },
+  "org/apache/commons/commons-parent/5/commons-parent-5.pom": {
+    "sha256": "8bd632c00bdf80a7de36c22b60f12452c147d8eca2f00d79d66699ebe7daa02a",
+    "bytes": 16041
+  },
+  "org/apache/commons/commons-parent/50/commons-parent-50.pom": {
+    "sha256": "7b7a2db3f747074b5867f553d5efc8072be26ede32879d052c347e7c81117f06",
+    "bytes": 75622
+  },
+  "org/apache/commons/commons-parent/51/commons-parent-51.pom": {
+    "sha256": "9b779d18b22d8de559605558e7bb0a0a31b3f00c2abb9c878117c398aacabeca",
+    "bytes": 77936
+  },
+  "org/apache/commons/commons-parent/52/commons-parent-52.pom": {
+    "sha256": "75dbe8f34e98e4c3ff42daae4a2f9eb4cbcd3b5f1047d54460ace906dbb4502e",
+    "bytes": 79273
+  },
+  "org/apache/commons/commons-parent/64/commons-parent-64.pom": {
+    "sha256": "6f19638994e8357b4ed734696f992057efaafa1235673998133299798e2ccddb",
+    "bytes": 77957
+  },
+  "org/apache/commons/commons-parent/65/commons-parent-65.pom": {
+    "sha256": "6cf3495fc2e6ac913a2b7f2e03fb5908fb3f229fb06d3358dc45678d5af3e36e",
+    "bytes": 77926
+  },
+  "org/apache/commons/commons-parent/66/commons-parent-66.pom": {
+    "sha256": "48fd6dc846e56b1f408660d163e75300f9e384bb63be482a8082a21d72a8db9c",
+    "bytes": 77001
+  },
+  "org/apache/commons/commons-parent/69/commons-parent-69.pom": {
+    "sha256": "d50da9c39bdca823d618d1b4a03b73f196497fcb8616fd0da727c8623592a9bb",
+    "bytes": 77006
+  },
+  "org/apache/commons/commons-parent/73/commons-parent-73.pom": {
+    "sha256": "4ed44560b07f8448479dfd1e83a422ba4e83e60b36e51b2871ac502a6d5c1bea",
+    "bytes": 77692
+  },
+  "org/apache/commons/commons-parent/74/commons-parent-74.pom": {
+    "sha256": "80eb61b0c87fdd826a069313b28b672da3f1885832da447b51e6e8a6197e7ecb",
+    "bytes": 77843
+  },
+  "org/apache/commons/commons-parent/85/commons-parent-85.pom": {
+    "sha256": "d189ff2c0027e96bb65d31e6f227ed2af966169b36af1e973dd5ba08926dc7b5",
+    "bytes": 78337
+  },
+  "org/apache/commons/commons-parent/88/commons-parent-88.pom": {
+    "sha256": "8bf726150d1d6a43ba0aa92060e552933caf2873aa193952d9d496470fa9fbd8",
+    "bytes": 79626
+  },
+  "org/apache/commons/commons-parent/9/commons-parent-9.pom": {
+    "sha256": "5331b7d3e0aed59728c80f1118e4dbf78565d4109e81d16602c9cadbdb23a128",
+    "bytes": 21930
+  },
+  "org/apache/commons/commons-text/1.12.0/commons-text-1.12.0.jar": {
+    "sha256": "de023257ff166044a56bd1aa9124e843cd05dac5806cc705a9311f3556d5a15f",
+    "bytes": 251227
+  },
+  "org/apache/commons/commons-text/1.12.0/commons-text-1.12.0.pom": {
+    "sha256": "b2d4341c921981cb35d5570f4fc9732a08a34b1528dee84c0507c7f2719a334f",
+    "bytes": 19840
+  },
+  "org/apache/httpcomponents/httpclient/4.5.1/httpclient-4.5.1.jar": {
+    "sha256": "0ba1a340188f33408632cedbe25d6fe17c1458bde17680a06cd6f6a69476ff74",
+    "bytes": 732765
+  },
+  "org/apache/httpcomponents/httpclient/4.5.1/httpclient-4.5.1.pom": {
+    "sha256": "be5dc81f412787ecee00d467c0314e561ed11757e4e02ff941fe5968ed23998b",
+    "bytes": 6393
+  },
+  "org/apache/httpcomponents/httpcomponents-client/4.5.1/httpcomponents-client-4.5.1.pom": {
+    "sha256": "c7f83ac81491c0ad2c3aa68b6698123bfca40d185180938f146a2c7350f763f7",
+    "bytes": 15671
+  },
+  "org/apache/httpcomponents/httpcomponents-core/4.4.3/httpcomponents-core-4.4.3.pom": {
+    "sha256": "1c8df7da4d763bab97529dbadcb7a9a08b9550168f311dd432f3291c6ac26646",
+    "bytes": 12859
+  },
+  "org/apache/httpcomponents/httpcore/4.4.3/httpcore-4.4.3.jar": {
+    "sha256": "e4ce096fab656865f0d78d88887377111fb2f3bcd5004c1cddbc899987f32b5e",
+    "bytes": 326594
+  },
+  "org/apache/httpcomponents/httpcore/4.4.3/httpcore-4.4.3.pom": {
+    "sha256": "970fa3ecdff2246a4c73ad902d2e14f3b3fe8e96f9d53940269287eaa0b574d5",
+    "bytes": 5522
+  },
+  "org/apache/httpcomponents/httpmime/4.5.1/httpmime-4.5.1.jar": {
+    "sha256": "8376801929b82e1d64cbf554abc60be94cfe039a874f8e6f371d06dbd97b99df",
+    "bytes": 40698
+  },
+  "org/apache/httpcomponents/httpmime/4.5.1/httpmime-4.5.1.pom": {
+    "sha256": "d08f37a8c032a138d4209d67eaee4ff75c823e5860fec86d6f9c6637a849fc72",
+    "bytes": 4782
+  },
+  "org/apache/httpcomponents/project/7/project-7.pom": {
+    "sha256": "3d6eba428555a558de046b5d76eacc1f5a54b4f5f20b84d636ed7aff18aa48c3",
+    "bytes": 27243
+  },
+  "org/apache/maven/doxia/doxia/2.0.0/doxia-2.0.0.pom": {
+    "sha256": "59f40c92b9f525bb6ca6f8845ec63b13dab18c3c1da93d17620cb8d2ea4c61b8",
+    "bytes": 17220
+  },
+  "org/apache/maven/doxia/doxia-core/2.0.0/doxia-core-2.0.0.jar": {
+    "sha256": "939183cf5ced6741745b2475a4adf78ca85885ee0dad6dae28dd3f25bd447ff3",
+    "bytes": 168106
+  },
+  "org/apache/maven/doxia/doxia-core/2.0.0/doxia-core-2.0.0.pom": {
+    "sha256": "f3e804d91571075e6367cff9020641d79d66bc46a6c13a62fcba1d369cd8936d",
+    "bytes": 3908
+  },
+  "org/apache/maven/doxia/doxia-integration-tools/2.0.0/doxia-integration-tools-2.0.0.jar": {
+    "sha256": "4aee72f9b30b507964c2f52b63f70e7b41fb9d957359cb5dc13c428abb4b6189",
+    "bytes": 50040
+  },
+  "org/apache/maven/doxia/doxia-integration-tools/2.0.0/doxia-integration-tools-2.0.0.pom": {
+    "sha256": "b3707bdb06778745b0304985c340a9847eeda20f4ca7f2902faf6c266cc29653",
+    "bytes": 7750
+  },
+  "org/apache/maven/doxia/doxia-module-apt/2.0.0/doxia-module-apt-2.0.0.jar": {
+    "sha256": "f4a846c448ca85358279184a310f6ee3f46fa39688f74a72961c1bfe222f28a6",
+    "bytes": 53877
+  },
+  "org/apache/maven/doxia/doxia-module-apt/2.0.0/doxia-module-apt-2.0.0.pom": {
+    "sha256": "15d5d2bcd6fe003c4d181f1b9e88b3e09611e85385246105fc5977301f2c7e96",
+    "bytes": 2861
+  },
+  "org/apache/maven/doxia/doxia-module-xdoc/2.0.0/doxia-module-xdoc-2.0.0.jar": {
+    "sha256": "7956aca14f8adbc48bac86b218701dd44cc990063a69edbfca363b105994a474",
+    "bytes": 35212
+  },
+  "org/apache/maven/doxia/doxia-module-xdoc/2.0.0/doxia-module-xdoc-2.0.0.pom": {
+    "sha256": "c2e591fac5e62327c13a267c41ec21d1330e5fcbb943c56fbd6803132e7b1115",
+    "bytes": 5386
+  },
+  "org/apache/maven/doxia/doxia-module-xhtml5/2.0.0/doxia-module-xhtml5-2.0.0.jar": {
+    "sha256": "c91557679a0eb9fde3175055628ceb7b8fd5ab6d308340770d236fb06265dc26",
+    "bytes": 17036
+  },
+  "org/apache/maven/doxia/doxia-module-xhtml5/2.0.0/doxia-module-xhtml5-2.0.0.pom": {
+    "sha256": "3c6bff4151d35b94c3afb4a0c9377c262ced4eb2dd1009970396d4c79eb73e6e",
+    "bytes": 2898
+  },
+  "org/apache/maven/doxia/doxia-modules/2.0.0/doxia-modules-2.0.0.pom": {
+    "sha256": "9c56654ceff62d08b19b802d7d4d77dca54b17548b9802a0ba493f72f2adaf34",
+    "bytes": 2508
+  },
+  "org/apache/maven/doxia/doxia-sink-api/2.0.0/doxia-sink-api-2.0.0.jar": {
+    "sha256": "fba33eaee3b01547bcd14b05ebc37f7dacef1819ad9ee7a5b27899afd3472cf4",
+    "bytes": 11330
+  },
+  "org/apache/maven/doxia/doxia-sink-api/2.0.0/doxia-sink-api-2.0.0.pom": {
+    "sha256": "4b05895d1cd65013d4b8e7eeb09cde6b567b4c31729fe5c77c0f0898b5e04b88",
+    "bytes": 1391
+  },
+  "org/apache/maven/doxia/doxia-site-model/2.0.0/doxia-site-model-2.0.0.jar": {
+    "sha256": "f6ec9ef75a41d1b826e5ecf02d92c5de90a6bc70ea93d5340988703223bf2205",
+    "bytes": 85941
+  },
+  "org/apache/maven/doxia/doxia-site-model/2.0.0/doxia-site-model-2.0.0.pom": {
+    "sha256": "25a17abcbd162cf65dfae5bd7400611d19e424d679e132e9a9228346c6d78d42",
+    "bytes": 5827
+  },
+  "org/apache/maven/doxia/doxia-site-renderer/2.0.0/doxia-site-renderer-2.0.0.jar": {
+    "sha256": "6cdee370194f4b9f742d12ef46528042f480d9bdf3de832de2792e1ae9ffc68d",
+    "bytes": 43622
+  },
+  "org/apache/maven/doxia/doxia-site-renderer/2.0.0/doxia-site-renderer-2.0.0.pom": {
+    "sha256": "3add9e92edb232902aaf8f663b48d9f8dbec1792436f4f9c36f3665b86266d8d",
+    "bytes": 7378
+  },
+  "org/apache/maven/doxia/doxia-sitetools/2.0.0/doxia-sitetools-2.0.0.pom": {
+    "sha256": "ad3dcd30a40d45148350f066f2312ed9f946b7fd94f9c197ede0f3b9558b80a3",
+    "bytes": 11966
+  },
+  "org/apache/maven/doxia/doxia-skin-model/2.0.0/doxia-skin-model-2.0.0.jar": {
+    "sha256": "3ced0d90353f49e8eb1458f54664b93ec117d79b9789a576da41e2f6f99723e0",
+    "bytes": 16392
+  },
+  "org/apache/maven/doxia/doxia-skin-model/2.0.0/doxia-skin-model-2.0.0.pom": {
+    "sha256": "10bbc5674fab0fa2bbcf8f7696796d3e1b92ab31525330921fbdb8da74fe1472",
+    "bytes": 3020
+  },
+  "org/apache/maven/maven/3.0/maven-3.0.pom": {
+    "sha256": "28fc63720c4a5ff92bf0e358ed55a6f24626f35bccc13cc3e194231e158848f6",
+    "bytes": 21885
+  },
+  "org/apache/maven/maven-archiver/3.6.2/maven-archiver-3.6.2.jar": {
+    "sha256": "1f895a587df4844d9b7565e8e9a6352afe1d55532458a0dbeb746bc1d02e9216",
+    "bytes": 26804
+  },
+  "org/apache/maven/maven-archiver/3.6.2/maven-archiver-3.6.2.pom": {
+    "sha256": "8b117b0dc205a71abda33463f8c7ff891513cfb92241d8a011f9e8ac5ea21e77",
+    "bytes": 4386
+  },
+  "org/apache/maven/maven-model/3.0/maven-model-3.0.pom": {
+    "sha256": "3d6fdeb72b2967f1fa2784134fb832d08d8d6e879b7ace7712f2c7281994fc1e",
+    "bytes": 3892
+  },
+  "org/apache/maven/maven-parent/15/maven-parent-15.pom": {
+    "sha256": "e25770d5d46dcdfdbb9e38ca04f272c5bdf476d88392ab4044ba90678e616d54",
+    "bytes": 24003
+  },
+  "org/apache/maven/maven-parent/30/maven-parent-30.pom": {
+    "sha256": "70709ad646f5aa57bb44e2a8b4f3de4993b108202ba095bd164e41cdc3181e70",
+    "bytes": 41321
+  },
+  "org/apache/maven/maven-parent/33/maven-parent-33.pom": {
+    "sha256": "3856e3fcd169502d5f12fe2452604ebf6c7c025f15656bfa558ea99ed29d73ea",
+    "bytes": 44155
+  },
+  "org/apache/maven/maven-parent/34/maven-parent-34.pom": {
+    "sha256": "1a8faf7a6a2b848acb26a959954ee115c0d79dbe75a6206fb3b8c7c2f45a237f",
+    "bytes": 42838
+  },
+  "org/apache/maven/maven-parent/39/maven-parent-39.pom": {
+    "sha256": "cfe4820aa1d96ae51d1dc5b0e2a9dc582c42478c24c95ca8238f547e60bef721",
+    "bytes": 47971
+  },
+  "org/apache/maven/maven-parent/41/maven-parent-41.pom": {
+    "sha256": "762fcdd4ce8621c5fa0a2cf6495ad26972a8093eb432aa3e402bc2d4e2500c53",
+    "bytes": 49873
+  },
+  "org/apache/maven/maven-parent/42/maven-parent-42.pom": {
+    "sha256": "04534dea350a2187970a5b74444338bcf78ba8e537d44f262acfba16ebb33056",
+    "bytes": 50444
+  },
+  "org/apache/maven/maven-parent/43/maven-parent-43.pom": {
+    "sha256": "468a1262e9aaa5febf9d604e2836267f815351f2b4520f28fb17f53c71e33554",
+    "bytes": 50343
+  },
+  "org/apache/maven/maven-parent/44/maven-parent-44.pom": {
+    "sha256": "1c0a088d7352d52ea8f3581d05778c0c4a679613fff2c58737fba55f1007fe24",
+    "bytes": 52230
+  },
+  "org/apache/maven/maven-parent/45/maven-parent-45.pom": {
+    "sha256": "94fe869eb9b4ce9fce3995d05ea86b168c85d927f9d17beb814a1960c76d7e6f",
+    "bytes": 52870
+  },
+  "org/apache/maven/maven-plugin-api/3.0/maven-plugin-api-3.0.pom": {
+    "sha256": "8a722af2564205ae996f9035cc04670d3e9e4ae592f5a643c58fb7b0f43e1501",
+    "bytes": 2288
+  },
+  "org/apache/maven/plugins/maven-dependency-plugin/3.9.0/maven-dependency-plugin-3.9.0.jar": {
+    "sha256": "39b0453989a6252baa5a5fdee8349b4df4100f671967ca8aec7cd6b8c273bba3",
+    "bytes": 223697
+  },
+  "org/apache/maven/plugins/maven-dependency-plugin/3.9.0/maven-dependency-plugin-3.9.0.pom": {
+    "sha256": "a937db57855ccadc3bd21445184a52ef6a2dff167b7ea357a4932aeb89da83c0",
+    "bytes": 19107
+  },
+  "org/apache/maven/plugins/maven-plugins/45/maven-plugins-45.pom": {
+    "sha256": "c0f58b12039f152641e3e53a07acc12887012ef149fac83065a9785aac51de0e",
+    "bytes": 8358
+  },
+  "org/apache/maven/reporting/maven-reporting-api/4.0.0/maven-reporting-api-4.0.0.jar": {
+    "sha256": "cb2cbde3c9c7288f7398a250dcf3c90cf92714cff301f22b298e1091b5def33c",
+    "bytes": 9763
+  },
+  "org/apache/maven/reporting/maven-reporting-api/4.0.0/maven-reporting-api-4.0.0.pom": {
+    "sha256": "2032531f05994121c2fdb5df7235ed548f53d294d0b7ac45e797148d85a30ee2",
+    "bytes": 2793
+  },
+  "org/apache/maven/reporting/maven-reporting-impl/4.0.0/maven-reporting-impl-4.0.0.jar": {
+    "sha256": "e9e70fdb26ff8b1f15435e3a68866a25c85b1694007e0fbdfe84e48e946fe463",
+    "bytes": 20961
+  },
+  "org/apache/maven/reporting/maven-reporting-impl/4.0.0/maven-reporting-impl-4.0.0.pom": {
+    "sha256": "e049cf5b77d09c24e83db9fd8f5019bdf86dc37a3357f5634c56fb157ecda248",
+    "bytes": 8763
+  },
+  "org/apache/maven/resolver/maven-resolver/1.4.1/maven-resolver-1.4.1.pom": {
+    "sha256": "831c3849751101226495acfe9119582feb734a4539b070e0fbd9e85b03b501ce",
+    "bytes": 18177
+  },
+  "org/apache/maven/resolver/maven-resolver/1.9.24/maven-resolver-1.9.24.pom": {
+    "sha256": "6ad2158ab7ea911d4e0b66ba3838f8e5b1d6b5ab31721770d914d0e8771d2917",
+    "bytes": 24519
+  },
+  "org/apache/maven/resolver/maven-resolver-api/1.4.1/maven-resolver-api-1.4.1.jar": {
+    "sha256": "33dc67306cc95da14e5444e8b494d967924abf1d01bae1894676164cbd3f6112",
+    "bytes": 148983
+  },
+  "org/apache/maven/resolver/maven-resolver-api/1.4.1/maven-resolver-api-1.4.1.pom": {
+    "sha256": "335513ce1dd2cf4c7d1dbfa1b8aa14656d9be5f9f3f0d0875ac528893c9f0f06",
+    "bytes": 2626
+  },
+  "org/apache/maven/resolver/maven-resolver-api/1.9.24/maven-resolver-api-1.9.24.pom": {
+    "sha256": "97c497208afe007e11696c9deaa2e3022eb7de5ba9f20167e459aeb77d62cce7",
+    "bytes": 2220
+  },
+  "org/apache/maven/resolver/maven-resolver-util/1.4.1/maven-resolver-util-1.4.1.pom": {
+    "sha256": "a58c932e967e85e7bcb8d4adaedd14a5221a1750a1d089c5086c4d73df505155",
+    "bytes": 2805
+  },
+  "org/apache/maven/resolver/maven-resolver-util/1.9.24/maven-resolver-util-1.9.24.jar": {
+    "sha256": "aeb7e776a8c47b1c317a2581f299e2525b044cb8abde31164e970bbbefab12b1",
+    "bytes": 195913
+  },
+  "org/apache/maven/resolver/maven-resolver-util/1.9.24/maven-resolver-util-1.9.24.pom": {
+    "sha256": "72fb9203656c9fcf187b59968f6c76a3532009fe8f240d4ad11764f4ba3e9df3",
+    "bytes": 2230
+  },
+  "org/apache/maven/shared/maven-artifact-transfer/0.13.1/maven-artifact-transfer-0.13.1.jar": {
+    "sha256": "1ac88accde99ed71e65253bd130868c0e654f940f01ade073b895eb2f817cf06",
+    "bytes": 159293
+  },
+  "org/apache/maven/shared/maven-artifact-transfer/0.13.1/maven-artifact-transfer-0.13.1.pom": {
+    "sha256": "e4b15a1e7cfbfe480408cfbaa148d66ea3324bf19e9ac6d6c17053bdb18ac4cd",
+    "bytes": 11241
+  },
+  "org/apache/maven/shared/maven-common-artifact-filters/3.1.0/maven-common-artifact-filters-3.1.0.pom": {
+    "sha256": "034e12a9d1d5f5618a9e0dda23aadda4ed659ec55240876b6e954cc2172be456",
+    "bytes": 5286
+  },
+  "org/apache/maven/shared/maven-common-artifact-filters/3.4.0/maven-common-artifact-filters-3.4.0.jar": {
+    "sha256": "931a77aa9dad6c91f10fcfafa70adc7608c004576b4924c74ecbffb27568a880",
+    "bytes": 58459
+  },
+  "org/apache/maven/shared/maven-common-artifact-filters/3.4.0/maven-common-artifact-filters-3.4.0.pom": {
+    "sha256": "c93581d69b337c1fcc0957c727c430180b6387276ef1d3c2976c175e93765eb1",
+    "bytes": 5374
+  },
+  "org/apache/maven/shared/maven-dependency-analyzer/1.16.0/maven-dependency-analyzer-1.16.0.jar": {
+    "sha256": "971ab8c7b210843bd169e456d52cea747abc21cdc13497941a43b5b11b994f8a",
+    "bytes": 45109
+  },
+  "org/apache/maven/shared/maven-dependency-analyzer/1.16.0/maven-dependency-analyzer-1.16.0.pom": {
+    "sha256": "fcadd82154ff2721178bfe74b0f9c721d066af730ce11b78747bb8d17c1e4c01",
+    "bytes": 6282
+  },
+  "org/apache/maven/shared/maven-dependency-tree/3.3.0/maven-dependency-tree-3.3.0.jar": {
+    "sha256": "a3353f6a82feb950d5e7e64b0cd4ceadea7eb62112e447172e34974a510316f4",
+    "bytes": 42883
+  },
+  "org/apache/maven/shared/maven-dependency-tree/3.3.0/maven-dependency-tree-3.3.0.pom": {
+    "sha256": "06d3cdd58a0bcec206558ade256147aade63a166b042ef53215df6c51206d920",
+    "bytes": 6989
+  },
+  "org/apache/maven/shared/maven-shared-components/30/maven-shared-components-30.pom": {
+    "sha256": "ad9df3b73df8bbc0309ad42818fa9779cd10528df0708788f4aceddc514bd031",
+    "bytes": 4583
+  },
+  "org/apache/maven/shared/maven-shared-components/33/maven-shared-components-33.pom": {
+    "sha256": "f43ff6fee0b32533765b3406648d6a5532f85d5e488079480788cb36e79d0980",
+    "bytes": 5096
+  },
+  "org/apache/maven/shared/maven-shared-components/34/maven-shared-components-34.pom": {
+    "sha256": "64d0edb5f21cfff600b1c3ab7d45f9754cd18ba5fbf83b3d1bb7c4849437d8e3",
+    "bytes": 5096
+  },
+  "org/apache/maven/shared/maven-shared-components/39/maven-shared-components-39.pom": {
+    "sha256": "17e81388d88ba61c4055450ec90a32ee30acd07f46dc6e31e096b8e53735f4b2",
+    "bytes": 3220
+  },
+  "org/apache/maven/shared/maven-shared-components/41/maven-shared-components-41.pom": {
+    "sha256": "c6bd81e2588e0f0f87392d4db590e1d81c126a25ee9253252ef89c506cde1e34",
+    "bytes": 3176
+  },
+  "org/apache/maven/shared/maven-shared-components/42/maven-shared-components-42.pom": {
+    "sha256": "aa66faa11c11b900d099bfef0ee9fe8485d7e7fc74e87193e1f74572ed9587c5",
+    "bytes": 3773
+  },
+  "org/apache/maven/shared/maven-shared-components/43/maven-shared-components-43.pom": {
+    "sha256": "6072dd103bdba3199584c5b73ed45b00567cd3ea918e2160b10bc7437c9e8181",
+    "bytes": 3773
+  },
+  "org/apache/maven/shared/maven-shared-components/44/maven-shared-components-44.pom": {
+    "sha256": "41fbab97912beb3a061b1e3845d2e06d2bb214cc71f92fa7f396480dc765a14e",
+    "bytes": 3792
+  },
+  "org/apache/maven/shared/maven-shared-utils/3.1.0/maven-shared-utils-3.1.0.pom": {
+    "sha256": "68f9fdef85d2c89f53c63cbc559920e0115bd30eb6f7076c9854931d3829027b",
+    "bytes": 4979
+  },
+  "org/apache/maven/shared/maven-shared-utils/3.4.2/maven-shared-utils-3.4.2.jar": {
+    "sha256": "b613357e1bad4dfc1dead801691c9460f9585fe7c6b466bc25186212d7d18487",
+    "bytes": 151103
+  },
+  "org/apache/maven/shared/maven-shared-utils/3.4.2/maven-shared-utils-3.4.2.pom": {
+    "sha256": "a941745d7faeb8dc9a75edc2c330c994b7440b9a44d21142716b6053967a41c1",
+    "bytes": 5899
+  },
+  "org/apache/velocity/tools/velocity-tools-generic/3.1/velocity-tools-generic-3.1.jar": {
+    "sha256": "8258cfdcaa16127f35ffe610a3fa4f76b7ebe51b88922c73c4ee39ce8f378ce5",
+    "bytes": 216933
+  },
+  "org/apache/velocity/tools/velocity-tools-generic/3.1/velocity-tools-generic-3.1.pom": {
+    "sha256": "a6f50cb3f413875c039652269d2a89f8878d0d9fc8cc662fc13591ca20d84758",
+    "bytes": 2561
+  },
+  "org/apache/velocity/tools/velocity-tools-parent/3.1/velocity-tools-parent-3.1.pom": {
+    "sha256": "5a597b88dba795090e77015bcdf53461b41d45da2d7d1764e4ece8b30a226fcd",
+    "bytes": 8015
+  },
+  "org/apache/velocity/velocity-engine-core/2.3/velocity-engine-core-2.3.pom": {
+    "sha256": "d4242a6174243f1e680434571ba4e6a1dbae199c0bc350a987d5fb9c3ce1e0d3",
+    "bytes": 10473
+  },
+  "org/apache/velocity/velocity-engine-core/2.4/velocity-engine-core-2.4.pom": {
+    "sha256": "a9eee9d59ac787f9c379ec4f37af7e04f8d62161a1e602a4274014d0dc41b0cb",
+    "bytes": 11981
+  },
+  "org/apache/velocity/velocity-engine-core/2.4.1/velocity-engine-core-2.4.1.jar": {
+    "sha256": "1c19157d1171d560088e485be97c93a7a2f7e9f56e517f0a30273c5c39df6231",
+    "bytes": 515658
+  },
+  "org/apache/velocity/velocity-engine-core/2.4.1/velocity-engine-core-2.4.1.pom": {
+    "sha256": "ac7cd94f0d9fb39bcba3b28287c4c40005dc0f53a986fb587e4f67a4ccb3e5b6",
+    "bytes": 11983
+  },
+  "org/apache/velocity/velocity-engine-parent/2.3/velocity-engine-parent-2.3.pom": {
+    "sha256": "4c0e4a92f6870f399b946d5bb789d177e4a47941147c3fddc2e6f063e9cb96db",
+    "bytes": 13829
+  },
+  "org/apache/velocity/velocity-engine-parent/2.4/velocity-engine-parent-2.4.pom": {
+    "sha256": "d4b9e31a7e9ea490c562a2bdeced94eef3f08c8d0a5378add3d6bcf8828334bf",
+    "bytes": 9504
+  },
+  "org/apache/velocity/velocity-engine-parent/2.4.1/velocity-engine-parent-2.4.1.pom": {
+    "sha256": "8efb661b7e1b44b7a056f23650ab2b43b8fcdb09bbe2ec3d3d02185d5658fd4a",
+    "bytes": 9512
+  },
+  "org/apache/velocity/velocity-master/4/velocity-master-4.pom": {
+    "sha256": "7a2ac73c90dd104b5a07e6e2cd03e95ec28d29f3b8304f3dd7fffcecb049712e",
+    "bytes": 7769
+  },
+  "org/apache/velocity/velocity-master/7/velocity-master-7.pom": {
+    "sha256": "943a046c1fe36b28b3cea11fb0d34e8b836b245433087f8fa916c0a752393181",
+    "bytes": 7923
+  },
+  "org/assertj/assertj-bom/3.27.3/assertj-bom-3.27.3.pom": {
+    "sha256": "408f9e3816661817b1479bde3b2fc9dd95161562ccfa79778920e62b7f2451be",
+    "bytes": 3672
+  },
+  "org/checkerframework/checker-qual/2.5.2/checker-qual-2.5.2.jar": {
+    "sha256": "64b02691c8b9d4e7700f8ee2e742dce7ea2c6e81e662b7522c9ee3bf568c040a",
+    "bytes": 193322
+  },
+  "org/checkerframework/checker-qual/2.5.2/checker-qual-2.5.2.pom": {
+    "sha256": "dc4cd438a36462d013c2338c8e206d102a322a00f33729e8955ee219859c9ede",
+    "bytes": 2482
+  },
+  "org/codehaus/mojo/animal-sniffer-annotations/1.17/animal-sniffer-annotations-1.17.jar": {
+    "sha256": "92654f493ecfec52082e76354f0ebf87648dc3d5cec2e3c3cdb947c016747a53",
+    "bytes": 3448
+  },
+  "org/codehaus/mojo/animal-sniffer-annotations/1.17/animal-sniffer-annotations-1.17.pom": {
+    "sha256": "e956ab5d2eb48fabae12300d0cd2d3294d4a2a41abc2068c23cb4d60ad76cbe5",
+    "bytes": 2572
+  },
+  "org/codehaus/mojo/animal-sniffer-parent/1.17/animal-sniffer-parent-1.17.pom": {
+    "sha256": "18a03df16e2a184c582db7b125633c15fb7714027a84c1b532d72933dc08b81f",
+    "bytes": 8607
+  },
+  "org/codehaus/mojo/mojo-parent/40/mojo-parent-40.pom": {
+    "sha256": "fc648dcdc404f8bf66e0583914ecf980176618201227bea114fae85043cb755e",
+    "bytes": 33621
+  },
+  "org/codehaus/plexus/plexus/1.0.10/plexus-1.0.10.pom": {
+    "sha256": "09b999a969e73525a6cc3ad2868ea744766e1d93b25c6c656d61a5ff9c881da9",
+    "bytes": 8250
+  },
+  "org/codehaus/plexus/plexus/16/plexus-16.pom": {
+    "sha256": "68d4eed65a3dbbc342ed80dd138fbe9c67cb7fb4c2abc4f5201cdb5b9f645868",
+    "bytes": 27638
+  },
+  "org/codehaus/plexus/plexus/17/plexus-17.pom": {
+    "sha256": "91526ee66327c7f50fbb25bd41bfcb916e284414b868e31d50a23004bd7deea7",
+    "bytes": 28184
+  },
+  "org/codehaus/plexus/plexus/18/plexus-18.pom": {
+    "sha256": "b43ee89c8890b9e5bc48d079fcb4c44f082b5139253356dc455806a33c3dd8fd",
+    "bytes": 29238
+  },
+  "org/codehaus/plexus/plexus/19/plexus-19.pom": {
+    "sha256": "8d3e51c3902fd7596e548eab121ebf6b0d4aa73857077f26a24fc86f9b8455b4",
+    "bytes": 25385
+  },
+  "org/codehaus/plexus/plexus/2.0.5/plexus-2.0.5.pom": {
+    "sha256": "72b31dc11351a5bf4f5841221be5b1afc2b802ff96f23f2b77838f6d46cd3ad5",
+    "bytes": 17348
+  },
+  "org/codehaus/plexus/plexus/2.0.6/plexus-2.0.6.pom": {
+    "sha256": "bea12e747708d25e73410ca1c731ebdfa102e8bdb6ec7d81bd4522583b234bcc",
+    "bytes": 16763
+  },
+  "org/codehaus/plexus/plexus/23/plexus-23.pom": {
+    "sha256": "7728c57471730a6ec9e04654b60f37f57c01a2708e53aa6a0d7005aad29cbb10",
+    "bytes": 31402
+  },
+  "org/codehaus/plexus/plexus/5.1/plexus-5.1.pom": {
+    "sha256": "a343e44ff5796aed0ea60be11454c935ce20ab1c5f164acc8da574482dcbc7e9",
+    "bytes": 22504
+  },
+  "org/codehaus/plexus/plexus-archiver/4.10.1/plexus-archiver-4.10.1.jar": {
+    "sha256": "aa2e86f8b0bdda9b0e1a6f2d764f7baa5c7502bb96298f778c2fee8ca7ebd5fb",
+    "bytes": 230253
+  },
+  "org/codehaus/plexus/plexus-archiver/4.10.1/plexus-archiver-4.10.1.pom": {
+    "sha256": "cdeb65641f46c6d724f21c7a419447cdabbb0c03b5031df633530c21268a6a91",
+    "bytes": 6953
+  },
+  "org/codehaus/plexus/plexus-archiver/4.9.2/plexus-archiver-4.9.2.pom": {
+    "sha256": "7b4a569c92f60c859ae69594f8935d11bcbb940d86c518742c30f0925a48ba9f",
+    "bytes": 5990
+  },
+  "org/codehaus/plexus/plexus-classworlds/2.2.3/plexus-classworlds-2.2.3.pom": {
+    "sha256": "a2d14b6752e30a100a6cb03c040d0160b71b61928daf8ea97cabfb4a3335b213",
+    "bytes": 3997
+  },
+  "org/codehaus/plexus/plexus-classworlds/2.6.0/plexus-classworlds-2.6.0.jar": {
+    "sha256": "52f77c5ec49f787c9c417ebed5d6efd9922f44a202f217376e4f94c0d74f3549",
+    "bytes": 52873
+  },
+  "org/codehaus/plexus/plexus-classworlds/2.6.0/plexus-classworlds-2.6.0.pom": {
+    "sha256": "469a6c59f92effa62c0797ce7d52d2c03cf8ee1034b923c360dd78a9f505a7ba",
+    "bytes": 7911
+  },
+  "org/codehaus/plexus/plexus-component-annotations/1.5.4/plexus-component-annotations-1.5.4.pom": {
+    "sha256": "0124227bc47efc9a00b9aa4fc3ef7f70823d322213c26489e5369a914339c84a",
+    "bytes": 815
+  },
+  "org/codehaus/plexus/plexus-component-annotations/2.0.0/plexus-component-annotations-2.0.0.jar": {
+    "sha256": "405eef6fc9188241ec88579c3e473f5c8997455c69bcd62e142492aca15106bc",
+    "bytes": 4227
+  },
+  "org/codehaus/plexus/plexus-component-annotations/2.0.0/plexus-component-annotations-2.0.0.pom": {
+    "sha256": "dcf193612b315713771e267b42de2d44de090be5945b2577345ed5ab8de2d271",
+    "bytes": 750
+  },
+  "org/codehaus/plexus/plexus-component-annotations/2.1.0/plexus-component-annotations-2.1.0.pom": {
+    "sha256": "0670b605255f7dc9a454daaec7912918ccf1b5475cbfca374363b51fcfd4ea00",
+    "bytes": 750
+  },
+  "org/codehaus/plexus/plexus-components/1.1.12/plexus-components-1.1.12.pom": {
+    "sha256": "a854365061c28821ddf1a520b8a197991613fd1d56f50f42c468b789b4714f20",
+    "bytes": 3003
+  },
+  "org/codehaus/plexus/plexus-containers/1.5.4/plexus-containers-1.5.4.pom": {
+    "sha256": "18b4a1b0a65c0d6b7cf9cd48ee9f3467b6deb8ace4c1309522c184f94c4cfa2e",
+    "bytes": 4240
+  },
+  "org/codehaus/plexus/plexus-containers/2.0.0/plexus-containers-2.0.0.pom": {
+    "sha256": "be5e3f8e59edce852a0fdaef8caedb32f364bf13db654d15f98e17930e456487",
+    "bytes": 4805
+  },
+  "org/codehaus/plexus/plexus-containers/2.1.0/plexus-containers-2.1.0.pom": {
+    "sha256": "94d5aedb3c46023265396527cf8ce7fc944b7bd79e4ebab907386418eb5a08d7",
+    "bytes": 4805
+  },
+  "org/codehaus/plexus/plexus-i18n/1.0-beta-10/plexus-i18n-1.0-beta-10.pom": {
+    "sha256": "4073a94aadf4d511d85bce597c09f8e9355a458ccbb07f2ed82f4c39303fe374",
+    "bytes": 2075
+  },
+  "org/codehaus/plexus/plexus-i18n/1.0.0/plexus-i18n-1.0.0.jar": {
+    "sha256": "2975d6fb322d32705d8320c2eacfd74d1280d245b500ae531e5209c28b066b24",
+    "bytes": 10075
+  },
+  "org/codehaus/plexus/plexus-i18n/1.0.0/plexus-i18n-1.0.0.pom": {
+    "sha256": "83da1f2082e97ce14920d381524f736c55ab66507f7ec25422b4178d553359f5",
+    "bytes": 2770
+  },
+  "org/codehaus/plexus/plexus-interpolation/1.27/plexus-interpolation-1.27.jar": {
+    "sha256": "3fb4fb6143fdf964024c3cb738551524b9ea84e5c211cd660c559ad0703e5230",
+    "bytes": 85874
+  },
+  "org/codehaus/plexus/plexus-interpolation/1.27/plexus-interpolation-1.27.pom": {
+    "sha256": "d54fbcbc4399e352322874a4128b9d28fe9fe1583f89ec361de242ea38d33f9b",
+    "bytes": 3021
+  },
+  "org/codehaus/plexus/plexus-io/3.4.2/plexus-io-3.4.2.pom": {
+    "sha256": "aafc90ce29fe79bc6a0aeafb2bf6bdeaf979a1b8211493428a2290228170355d",
+    "bytes": 3862
+  },
+  "org/codehaus/plexus/plexus-io/3.5.1/plexus-io-3.5.1.jar": {
+    "sha256": "30c29c1fe7552d606728d3724c2aafcc577d738fe71cd17194a8b957adb34856",
+    "bytes": 79942
+  },
+  "org/codehaus/plexus/plexus-io/3.5.1/plexus-io-3.5.1.pom": {
+    "sha256": "f7a76d3a3bbeb53f5f36e19ee57ddc2099f3be1d599039090254d1f0fdf0b854",
+    "bytes": 4350
+  },
+  "org/codehaus/plexus/plexus-utils/4.0.2/plexus-utils-4.0.2.jar": {
+    "sha256": "8957274e75fe2c278b1428dd16a0daeee1dd38152cb6eff816177ac28fccb697",
+    "bytes": 192537
+  },
+  "org/codehaus/plexus/plexus-utils/4.0.2/plexus-utils-4.0.2.pom": {
+    "sha256": "5151c13bdd7cc3a5569583a7f4267392f013ffd3115eab8db5f86de420a366af",
+    "bytes": 12810
+  },
+  "org/codehaus/plexus/plexus-velocity/2.2.0/plexus-velocity-2.2.0.jar": {
+    "sha256": "3e7e902f492c973cf210ddb8267843a3b65e83f5067467e2f4d9af0051f6b8b9",
+    "bytes": 5671
+  },
+  "org/codehaus/plexus/plexus-velocity/2.2.0/plexus-velocity-2.2.0.pom": {
+    "sha256": "6f6a9b05f40e8e84af4aa9576f6b1e435ded6d5b56931b2a269b697bf72ce49d",
+    "bytes": 4055
+  },
+  "org/codehaus/plexus/plexus-xml/3.0.1/plexus-xml-3.0.1.jar": {
+    "sha256": "c1a510a87a62bd2d74ac1472dd31c3f9e9b0b8b8568f37d77c0f135415bebd05",
+    "bytes": 94331
+  },
+  "org/codehaus/plexus/plexus-xml/3.0.1/plexus-xml-3.0.1.pom": {
+    "sha256": "3242ddc20873f71b381c333b22afb9cf3596d6a63b6683036a16bd51bc8721a4",
+    "bytes": 3694
+  },
+  "org/eclipse/elk/org.eclipse.elk.core.meta/0.8.1/org.eclipse.elk.core.meta-0.8.1.jar": {
+    "sha256": "f23ddab22c9f98693cd2228c1d21e493db506bc541a62c7a70ce9e88c476bdec",
+    "bytes": 542156
+  },
+  "org/eclipse/elk/org.eclipse.elk.core.meta/0.8.1/org.eclipse.elk.core.meta-0.8.1.pom": {
+    "sha256": "aa1b0e2768135c86b9c5ee49136627c8b337a01a8f1278692d9689077890cb97",
+    "bytes": 1679
+  },
+  "org/eclipse/elk/org.eclipse.elk.graph/0.8.1/org.eclipse.elk.graph-0.8.1.jar": {
+    "sha256": "f685adf0818ce993dcb51ad17105f607b9f2ae13da8d48837b5a265bd325eaf3",
+    "bytes": 107678
+  },
+  "org/eclipse/elk/org.eclipse.elk.graph/0.8.1/org.eclipse.elk.graph-0.8.1.pom": {
+    "sha256": "999bf5fde6e0c45153cd30f99d0ece38eb20e15e9c7caab1f0f24e9e35568b66",
+    "bytes": 1544
+  },
+  "org/eclipse/elk/parent/0.8.1/parent-0.8.1.pom": {
+    "sha256": "cfafa6cda6c2c529d2dd3dbfb47c5591a63f92836d741e444fa2fbee08762c53",
+    "bytes": 15404
+  },
+  "org/eclipse/emf/org.eclipse.emf.codegen/2.11.0/org.eclipse.emf.codegen-2.11.0.jar": {
+    "sha256": "eba2084e74c67b9353b07279c6f32b1245366d8cfda72f6b5fc31d8d825c6ac1",
+    "bytes": 289120
+  },
+  "org/eclipse/emf/org.eclipse.emf.codegen/2.11.0/org.eclipse.emf.codegen-2.11.0.pom": {
+    "sha256": "61887e6d1ab2c8bbc4cc1aadd27b68ed2bf4a3991b4f1ba9e0d50dced4f14191",
+    "bytes": 1101
+  },
+  "org/eclipse/emf/org.eclipse.emf.codegen.ecore/2.12.0/org.eclipse.emf.codegen.ecore-2.12.0.jar": {
+    "sha256": "7980b787b06ae218b8c26a7b0498bb2fb6228ac8dcf3cdb1920e6ba11e67ceb9",
+    "bytes": 1080504
+  },
+  "org/eclipse/emf/org.eclipse.emf.codegen.ecore/2.12.0/org.eclipse.emf.codegen.ecore-2.12.0.pom": {
+    "sha256": "520618fd64aaf0ff60fe40816b4edd402a81384182b74609e559a65ceda18be4",
+    "bytes": 1113
+  },
+  "org/eclipse/emf/org.eclipse.emf.common/2.12.0/org.eclipse.emf.common-2.12.0.jar": {
+    "sha256": "80b9ddd0174bbc5623767ed9f4c96b17ae98ffaefb8edbcc780d59b0d7efef83",
+    "bytes": 357670
+  },
+  "org/eclipse/emf/org.eclipse.emf.common/2.12.0/org.eclipse.emf.common-2.12.0.pom": {
+    "sha256": "ebb6f985b92760b362f4ee4424079080bcc8da15808b2e514724acae3ee59d31",
+    "bytes": 1099
+  },
+  "org/eclipse/emf/org.eclipse.emf.ecore/2.12.0/org.eclipse.emf.ecore-2.12.0.jar": {
+    "sha256": "2ac691cc4fa09fdf18beef6bdd457b7bdfe4d301f9707a8c89c6cb209139f4f9",
+    "bytes": 1190945
+  },
+  "org/eclipse/emf/org.eclipse.emf.ecore/2.12.0/org.eclipse.emf.ecore-2.12.0.pom": {
+    "sha256": "609fda91f1ef1374f8bcf50fbe069e5dceb8f69b5c96b3454ece6b6272c57755",
+    "bytes": 1097
+  },
+  "org/eclipse/emf/org.eclipse.emf.ecore.xmi/2.12.0/org.eclipse.emf.ecore.xmi-2.12.0.jar": {
+    "sha256": "b8c305ee775d885a089256c5b681f64dce78fc821d2714a2194c894048c03e11",
+    "bytes": 230424
+  },
+  "org/eclipse/emf/org.eclipse.emf.ecore.xmi/2.12.0/org.eclipse.emf.ecore.xmi-2.12.0.pom": {
+    "sha256": "fb88de23394d7ee89b5c5b1c67278a63262e4effd52be4bc9c042e04bd45407c",
+    "bytes": 1105
+  },
+  "org/eclipse/emf/org.eclipse.emf.mwe.core/1.5.1/org.eclipse.emf.mwe.core-1.5.1.jar": {
+    "sha256": "78fa8f4308c0b652afd6317f0e629d08804acafbd6ad698fa5eb5f4e32b0c16f",
+    "bytes": 193484
+  },
+  "org/eclipse/emf/org.eclipse.emf.mwe.core/1.5.1/org.eclipse.emf.mwe.core-1.5.1.pom": {
+    "sha256": "64a362f2ee49f0ea51be0b499a435e7ec76e60454e22744b5eb7fc9cd7d8354c",
+    "bytes": 1191
+  },
+  "org/eclipse/emf/org.eclipse.emf.mwe.utils/1.5.1/org.eclipse.emf.mwe.utils-1.5.1.jar": {
+    "sha256": "adfed6396fdb9d4d1a3b051bba25216198e1a3ed6b11bf475d1d63156ea3f03b",
+    "bytes": 38291
+  },
+  "org/eclipse/emf/org.eclipse.emf.mwe.utils/1.5.1/org.eclipse.emf.mwe.utils-1.5.1.pom": {
+    "sha256": "16ce9986a30e8f8d2dca7d4cf923bf457bac3ee36682853cfb53431c76d86624",
+    "bytes": 870
+  },
+  "org/eclipse/emf/org.eclipse.emf.mwe2.lib/2.11.1/org.eclipse.emf.mwe2.lib-2.11.1.jar": {
+    "sha256": "6b93c6189af9e64eb7dd5a9e5f84ed1dbbbdddb6fe74958a25e17d122e739e31",
+    "bytes": 33089
+  },
+  "org/eclipse/emf/org.eclipse.emf.mwe2.lib/2.11.1/org.eclipse.emf.mwe2.lib-2.11.1.pom": {
+    "sha256": "59865bd34f4567360866f2e98b7a4a3c013acb9b599c87a8efa8b62cb249bcba",
+    "bytes": 846
+  },
+  "org/eclipse/emf/org.eclipse.emf.mwe2.parent/2.11.1/org.eclipse.emf.mwe2.parent-2.11.1.pom": {
+    "sha256": "9a249746b9d33191b1515a26704741941231c5ee34f15308aee45c5b369a7615",
+    "bytes": 9592
+  },
+  "org/eclipse/emf/org.eclipse.emf.mwe2.plugins-parent/2.11.1/org.eclipse.emf.mwe2.plugins-parent-2.11.1.pom": {
+    "sha256": "0ce26b6a7b52b469c63c98873b43f2c137197cb8bb5ba2c4664e8fd9c76f06ee",
+    "bytes": 3909
+  },
+  "org/eclipse/emf/org.eclipse.emf.mwe2.runtime/2.11.1/org.eclipse.emf.mwe2.runtime-2.11.1.jar": {
+    "sha256": "a90e07ae408fec7e1ff4b6de0faf48a96b065131a13bc3c8944da31d0f746049",
+    "bytes": 14895
+  },
+  "org/eclipse/emf/org.eclipse.emf.mwe2.runtime/2.11.1/org.eclipse.emf.mwe2.runtime-2.11.1.pom": {
+    "sha256": "ce1c482a0510173cf6098b64807e5006cba64ee83512643cdd5b7e6786cc74e6",
+    "bytes": 837
+  },
+  "org/eclipse/jdt/org.eclipse.jdt.compiler.apt/1.3.700/org.eclipse.jdt.compiler.apt-1.3.700.jar": {
+    "sha256": "4667f5ac2805fdf9b186bb87e3b42f8f25bcc33936e922cc478f9eb9b95cc0de",
+    "bytes": 217313
+  },
+  "org/eclipse/jdt/org.eclipse.jdt.compiler.apt/1.3.700/org.eclipse.jdt.compiler.apt-1.3.700.pom": {
+    "sha256": "866bcac55b3268298216824e7dd0bf378cafb237165f902d0b9335ea7776ce92",
+    "bytes": 1903
+  },
+  "org/eclipse/jdt/org.eclipse.jdt.compiler.tool/1.2.600/org.eclipse.jdt.compiler.tool-1.2.600.jar": {
+    "sha256": "fa9096ccec0f3b7c6b1481064d7359d2a83987802942cfb054991da638cc51fe",
+    "bytes": 206143
+  },
+  "org/eclipse/jdt/org.eclipse.jdt.compiler.tool/1.2.600/org.eclipse.jdt.compiler.tool-1.2.600.pom": {
+    "sha256": "91b32562f70eb386ace23019fb45d378df0873e9ff32508a375a2c17be5e9407",
+    "bytes": 1922
+  },
+  "org/eclipse/jdt/org.eclipse.jdt.core/3.19.0/org.eclipse.jdt.core-3.19.0.jar": {
+    "sha256": "658faae79d661307f21f9f9bbfd2271b0191d27b720291db3dbc18e14b31e887",
+    "bytes": 6995811
+  },
+  "org/eclipse/jdt/org.eclipse.jdt.core/3.19.0/org.eclipse.jdt.core-3.19.0.pom": {
+    "sha256": "1dc2cfc4081487b3cd685cfcbe87725e89998f7830ee576c603bc32cceec227b",
+    "bytes": 2655
+  },
+  "org/eclipse/jetty/apache-jsp/9.2.14.v20151106/apache-jsp-9.2.14.v20151106.jar": {
+    "sha256": "a9634bc410be3b8d1f3849429d08a1c3ecaad79a023cbe90ae62f8b493d5f4e2",
+    "bytes": 10701
+  },
+  "org/eclipse/jetty/apache-jsp/9.2.14.v20151106/apache-jsp-9.2.14.v20151106.pom": {
+    "sha256": "41c59aea3aa7fbfe7394fc61c751bad6190eace80e4c6ba7a6bfcc5f0ea1d651",
+    "bytes": 4196
+  },
+  "org/eclipse/jetty/jetty-annotations/9.2.14.v20151106/jetty-annotations-9.2.14.v20151106.jar": {
+    "sha256": "d2e7774a3a15d6169d728c7f42b0e2b8a6dd3ed77dc776a2352e7a5b9b5f3a6b",
+    "bytes": 80156
+  },
+  "org/eclipse/jetty/jetty-annotations/9.2.14.v20151106/jetty-annotations-9.2.14.v20151106.pom": {
+    "sha256": "cf7a734cd8968f7ce52dee8b76ba19bad8cc7481a68cd359c7369cf23bfb2b71",
+    "bytes": 3836
+  },
+  "org/eclipse/jetty/jetty-continuation/9.2.14.v20151106/jetty-continuation-9.2.14.v20151106.jar": {
+    "sha256": "3e60ef633d4110f020a4d6207966a4884424a65067eea5a041d1eac1066bc453",
+    "bytes": 15995
+  },
+  "org/eclipse/jetty/jetty-continuation/9.2.14.v20151106/jetty-continuation-9.2.14.v20151106.pom": {
+    "sha256": "eb9204173b9227f2e40210dc0a94611a230e0dddc16cca192f2a9411dc7a79ce",
+    "bytes": 2014
+  },
+  "org/eclipse/jetty/jetty-http/9.2.14.v20151106/jetty-http-9.2.14.v20151106.jar": {
+    "sha256": "635e5912cb14dfaefdf8fc7369fe96baa8d888b691a00290603d8bda41b80d61",
+    "bytes": 105860
+  },
+  "org/eclipse/jetty/jetty-http/9.2.14.v20151106/jetty-http-9.2.14.v20151106.pom": {
+    "sha256": "005b8e337b7682e00f8b4469c6270ca5092418d2347852f710fa63510ad91725",
+    "bytes": 2524
+  },
+  "org/eclipse/jetty/jetty-io/9.2.13.v20150730/jetty-io-9.2.13.v20150730.pom": {
+    "sha256": "ed11230c91e7d7f286cb739528189a18af13412a275df671c84b2075624ce444",
+    "bytes": 2288
+  },
+  "org/eclipse/jetty/jetty-io/9.2.14.v20151106/jetty-io-9.2.14.v20151106.jar": {
+    "sha256": "16f2d49f497e5e42c92d96618adee2626af5ba1ac927589529b6fd9a92266d3a",
+    "bytes": 108324
+  },
+  "org/eclipse/jetty/jetty-io/9.2.14.v20151106/jetty-io-9.2.14.v20151106.pom": {
+    "sha256": "f2ccd306d16986d3c5df1c113edc88d1d23980a85a3aee5379225503743360a2",
+    "bytes": 2288
+  },
+  "org/eclipse/jetty/jetty-jndi/9.2.14.v20151106/jetty-jndi-9.2.14.v20151106.jar": {
+    "sha256": "9181d263612c457437d6f7e8470588eed862cdf1f08eec808d6577503bec5653",
+    "bytes": 41268
+  },
+  "org/eclipse/jetty/jetty-jndi/9.2.14.v20151106/jetty-jndi-9.2.14.v20151106.pom": {
+    "sha256": "93a983c6ccd16140aba5d2cb54d0837eaa4542cc583f8892e63e0deaf9436cf6",
+    "bytes": 3319
+  },
+  "org/eclipse/jetty/jetty-parent/18/jetty-parent-18.pom": {
+    "sha256": "a3578c9748a785c8d5be737222d3078663f590332ce3d5d24bd132825c73f63c",
+    "bytes": 16496
+  },
+  "org/eclipse/jetty/jetty-parent/22/jetty-parent-22.pom": {
+    "sha256": "1bf3b6f1a4027d49a1bd5d44499b620e511a58232984c9c8919e81337a4a7a12",
+    "bytes": 22261
+  },
+  "org/eclipse/jetty/jetty-parent/23/jetty-parent-23.pom": {
+    "sha256": "ff229d8af3732c662c623fe403f7e7ac102fe54555ad01f382432e09deda8c51",
+    "bytes": 21913
+  },
+  "org/eclipse/jetty/jetty-plus/9.2.14.v20151106/jetty-plus-9.2.14.v20151106.jar": {
+    "sha256": "6c2c574507c693ad76fde1500b9090baccf346313ed342d98c4104234149bdf8",
+    "bytes": 54159
+  },
+  "org/eclipse/jetty/jetty-plus/9.2.14.v20151106/jetty-plus-9.2.14.v20151106.pom": {
+    "sha256": "2c1e51582377fd2b1c9eb1b0d1e593305e436b74a4b48d1375b03e9cfb5f45a8",
+    "bytes": 4272
+  },
+  "org/eclipse/jetty/jetty-project/9.2.13.v20150730/jetty-project-9.2.13.v20150730.pom": {
+    "sha256": "86dd09a4a0c7f05718257853428f772c93f8ddf7af2d37e2431ed38f3d6302e8",
+    "bytes": 36896
+  },
+  "org/eclipse/jetty/jetty-project/9.2.14.v20151106/jetty-project-9.2.14.v20151106.pom": {
+    "sha256": "d42b3078169a3318d1803cb66bada87e7e609f98bd41eff339397e822a6844b4",
+    "bytes": 37745
+  },
+  "org/eclipse/jetty/jetty-security/9.2.14.v20151106/jetty-security-9.2.14.v20151106.jar": {
+    "sha256": "1810b2395f6f0717aef296c6c2d6f9504deb2076ef68b3312e1644c0b9cc3921",
+    "bytes": 95926
+  },
+  "org/eclipse/jetty/jetty-security/9.2.14.v20151106/jetty-security-9.2.14.v20151106.pom": {
+    "sha256": "b2952c3a435aead694ac6b3926fd14302fb7c9b67e5f123e62f2c2dfc5211b12",
+    "bytes": 2777
+  },
+  "org/eclipse/jetty/jetty-server/9.2.14.v20151106/jetty-server-9.2.14.v20151106.jar": {
+    "sha256": "bedeec57bccd1680c8ec71ea0071d4e6946fd8152668b69ab753b34729993e8b",
+    "bytes": 419105
+  },
+  "org/eclipse/jetty/jetty-server/9.2.14.v20151106/jetty-server-9.2.14.v20151106.pom": {
+    "sha256": "0f64c6b9d614868576624c5be25c1b5712247c86109f6b983413f9358765b234",
+    "bytes": 4102
+  },
+  "org/eclipse/jetty/jetty-servlet/9.2.14.v20151106/jetty-servlet-9.2.14.v20151106.jar": {
+    "sha256": "ac13cca38e1541647a2fbe726a871dc5c22a757c0d8900c08d77302e414a725f",
+    "bytes": 115713
+  },
+  "org/eclipse/jetty/jetty-servlet/9.2.14.v20151106/jetty-servlet-9.2.14.v20151106.pom": {
+    "sha256": "bdf1d2938a0a966354da785b02e2aa146c20b3e2348c3c8801b7e865d69b9ed1",
+    "bytes": 3283
+  },
+  "org/eclipse/jetty/jetty-servlets/9.2.14.v20151106/jetty-servlets-9.2.14.v20151106.jar": {
+    "sha256": "2a6e50cc48cfb5de3c3cf15176e229861ac7bc5e03285408078658298b75c421",
+    "bytes": 122602
+  },
+  "org/eclipse/jetty/jetty-servlets/9.2.14.v20151106/jetty-servlets-9.2.14.v20151106.pom": {
+    "sha256": "5f457540cff7ff7a6526a76756cf628d41b94452aefe1f8c44d497c0fdbffc7d",
+    "bytes": 3847
+  },
+  "org/eclipse/jetty/jetty-util/9.2.13.v20150730/jetty-util-9.2.13.v20150730.pom": {
+    "sha256": "b5ecd95e16a8d14ae4cc1659235e596666ea6ab7ab840359034bf7df5b55129c",
+    "bytes": 3597
+  },
+  "org/eclipse/jetty/jetty-util/9.2.14.v20151106/jetty-util-9.2.14.v20151106.jar": {
+    "sha256": "277a2cc734139f620bf5c88c09af2f0328b0114f6fad52776abfbcd8d37166ce",
+    "bytes": 361119
+  },
+  "org/eclipse/jetty/jetty-util/9.2.14.v20151106/jetty-util-9.2.14.v20151106.pom": {
+    "sha256": "397d1545515be5d460ebf0743692fb1ad6cfb1e02d4f3d2ec1b199ce6dc0a446",
+    "bytes": 3597
+  },
+  "org/eclipse/jetty/jetty-webapp/9.2.14.v20151106/jetty-webapp-9.2.14.v20151106.jar": {
+    "sha256": "1865f0d3c0edc8727eb4e4d1f9c808cec039095e95cfff45816ea6f7059e6fc5",
+    "bytes": 107865
+  },
+  "org/eclipse/jetty/jetty-webapp/9.2.14.v20151106/jetty-webapp-9.2.14.v20151106.pom": {
+    "sha256": "94e6e8df24e7960a22f3d6e7d030308f50b94b476622e84262993755c24b4694",
+    "bytes": 3537
+  },
+  "org/eclipse/jetty/jetty-xml/9.2.14.v20151106/jetty-xml-9.2.14.v20151106.jar": {
+    "sha256": "3d13667a02e331c86b124d020338ec5cc901a7986ddf9fd99782578fe77a0459",
+    "bytes": 44136
+  },
+  "org/eclipse/jetty/jetty-xml/9.2.14.v20151106/jetty-xml-9.2.14.v20151106.pom": {
+    "sha256": "96e9e5f03b094ebf46d9b718e330e01793dc8d4dc7875030d2e0ffeb1bcd7d37",
+    "bytes": 2024
+  },
+  "org/eclipse/jetty/toolchain/jetty-schemas/3.1.M0/jetty-schemas-3.1.M0.jar": {
+    "sha256": "bb94452226bf103848614948c88f44d1057c2d9203d53affc1c9057a16223907",
+    "bytes": 188164
+  },
+  "org/eclipse/jetty/toolchain/jetty-schemas/3.1.M0/jetty-schemas-3.1.M0.pom": {
+    "sha256": "e5679dcc8bb56b94d7223368d290f49f338f1f02eccb2972bbef55b16bea6456",
+    "bytes": 3211
+  },
+  "org/eclipse/jetty/toolchain/jetty-toolchain/1.4/jetty-toolchain-1.4.pom": {
+    "sha256": "5e619144e308c3d703cb7dbfd695b658a7bce4f950cbc51e65d2b155997d60e4",
+    "bytes": 1440
+  },
+  "org/eclipse/jetty/websocket/websocket-api/9.2.13.v20150730/websocket-api-9.2.13.v20150730.jar": {
+    "sha256": "09da128275944e340a4a3357ad59e125df11a5cac0e63a2d1a0a098fa0463a11",
+    "bytes": 43773
+  },
+  "org/eclipse/jetty/websocket/websocket-api/9.2.13.v20150730/websocket-api-9.2.13.v20150730.pom": {
+    "sha256": "916d8307ca1671f39cef896dc45b08ca9573a3427301153e67976a4cb98e0b5f",
+    "bytes": 2200
+  },
+  "org/eclipse/jetty/websocket/websocket-client/9.2.13.v20150730/websocket-client-9.2.13.v20150730.jar": {
+    "sha256": "030c1582c768809078ffd604c687ec3dbf4ad207dfc292fd4a1062bd5a35f556",
+    "bytes": 36261
+  },
+  "org/eclipse/jetty/websocket/websocket-client/9.2.13.v20150730/websocket-client-9.2.13.v20150730.pom": {
+    "sha256": "1b59a8d87308c8b331d6547fc5e6aaafbf2a663ab46a25977ad72c22b8b7e560",
+    "bytes": 5112
+  },
+  "org/eclipse/jetty/websocket/websocket-common/9.2.13.v20150730/websocket-common-9.2.13.v20150730.jar": {
+    "sha256": "861d99ac74d5f6a8ccf22e0c060c6eb0a0142e6327149ff298a7452b66ea5db6",
+    "bytes": 179844
+  },
+  "org/eclipse/jetty/websocket/websocket-common/9.2.13.v20150730/websocket-common-9.2.13.v20150730.pom": {
+    "sha256": "72c342a0a5f451b4a2631dd0d50d61b51cf6543658019996af5378dd0b568d06",
+    "bytes": 2648
+  },
+  "org/eclipse/jetty/websocket/websocket-parent/9.2.13.v20150730/websocket-parent-9.2.13.v20150730.pom": {
+    "sha256": "2361049aaab9327f67da663120232b3b14b83a5615f21177d4f7fbe2169113cc",
+    "bytes": 3496
+  },
+  "org/eclipse/platform/org.eclipse.core.commands/3.9.500/org.eclipse.core.commands-3.9.500.jar": {
+    "sha256": "5d33bab9d7bba9d6930a09514f294c7310a9e5b2f729a5577222e85225112f57",
+    "bytes": 115683
+  },
+  "org/eclipse/platform/org.eclipse.core.commands/3.9.500/org.eclipse.core.commands-3.9.500.pom": {
+    "sha256": "dd98607d38a92c71a92ff64874ea6b8a29babadad6b28ad57f6c808f98a87e15",
+    "bytes": 1924
+  },
+  "org/eclipse/platform/org.eclipse.core.contenttype/3.7.400/org.eclipse.core.contenttype-3.7.400.jar": {
+    "sha256": "b33afa7e86cdcbad3ead0608d9c8d17b6f056fba75979d4fa1adb224fd7291e4",
+    "bytes": 101215
+  },
+  "org/eclipse/platform/org.eclipse.core.contenttype/3.7.400/org.eclipse.core.contenttype-3.7.400.pom": {
+    "sha256": "3974fc99994b43df179504a720670cdc6f87933d40aed997c186f99f7c3a039d",
+    "bytes": 2334
+  },
+  "org/eclipse/platform/org.eclipse.core.expressions/3.6.500/org.eclipse.core.expressions-3.6.500.jar": {
+    "sha256": "3f043147621b5fbca298caf0a2dade0858965fa2d9c7b0942291a36829ae0ab7",
+    "bytes": 94472
+  },
+  "org/eclipse/platform/org.eclipse.core.expressions/3.6.500/org.eclipse.core.expressions-3.6.500.pom": {
+    "sha256": "33d4cc821f24bc70df04accb3041d7e637dafbc019e34429b3fe478e68772bf2",
+    "bytes": 1957
+  },
+  "org/eclipse/platform/org.eclipse.core.filesystem/1.7.500/org.eclipse.core.filesystem-1.7.500.jar": {
+    "sha256": "0aa548e467a83e9a7cc7d198c754954d303e8c04f9fcc36064faf5124e277cdf",
+    "bytes": 66997
+  },
+  "org/eclipse/platform/org.eclipse.core.filesystem/1.7.500/org.eclipse.core.filesystem-1.7.500.pom": {
+    "sha256": "ca4dc8f5597d9d488d1d6cdde7b797168e7d511216e2e0ba76ceb6c11846b05c",
+    "bytes": 2306
+  },
+  "org/eclipse/platform/org.eclipse.core.jobs/3.10.500/org.eclipse.core.jobs-3.10.500.jar": {
+    "sha256": "9caa122295e7a713a4f21613fd11659a2e9f9707bf1b3bcd14a8addbe57b1215",
+    "bytes": 107270
+  },
+  "org/eclipse/platform/org.eclipse.core.jobs/3.10.500/org.eclipse.core.jobs-3.10.500.pom": {
+    "sha256": "9d3452eebc405dcd53b545d1f20d0a23db8aa688806b66486f88247324f9c1c2",
+    "bytes": 1959
+  },
+  "org/eclipse/platform/org.eclipse.core.resources/3.13.500/org.eclipse.core.resources-3.13.500.jar": {
+    "sha256": "1b895a4d432087db9c1cb4f51f7df45ef553bc3c2219a034b74bc702690c6dd3",
+    "bytes": 894142
+  },
+  "org/eclipse/platform/org.eclipse.core.resources/3.13.500/org.eclipse.core.resources-3.13.500.pom": {
+    "sha256": "304c7c51b6b48901c0153e28a39e9a7bf37fae2197f99ea295433f310dda2a93",
+    "bytes": 2534
+  },
+  "org/eclipse/platform/org.eclipse.core.runtime/3.16.0/org.eclipse.core.runtime-3.16.0.jar": {
+    "sha256": "0bfca65daaac2238e7b5bf59db13ef3fb70ef7fd224721f22cdfe2cf30b3b0d0",
+    "bytes": 73797
+  },
+  "org/eclipse/platform/org.eclipse.core.runtime/3.16.0/org.eclipse.core.runtime-3.16.0.pom": {
+    "sha256": "78d1f68f6d3f46148b5f1b7c4c3a13c07d2e7f1f91decc025a6f8883d6c21494",
+    "bytes": 2997
+  },
+  "org/eclipse/platform/org.eclipse.equinox.app/1.4.300/org.eclipse.equinox.app-1.4.300.jar": {
+    "sha256": "41bedddb78dfc45698c48515a8e716bc18131017e1d71f1141be958f9bec0e2d",
+    "bytes": 89371
+  },
+  "org/eclipse/platform/org.eclipse.equinox.app/1.4.300/org.eclipse.equinox.app-1.4.300.pom": {
+    "sha256": "5eefb6c3b69352451e068f956cbb15f316ebf94881d7f1ba319998224f067f19",
+    "bytes": 2134
+  },
+  "org/eclipse/platform/org.eclipse.equinox.common/3.10.500/org.eclipse.equinox.common-3.10.500.jar": {
+    "sha256": "a509e7ac3fe41bc61b3bb7e663efa25584f734ce20040048bc1b40635ede0292",
+    "bytes": 122836
+  },
+  "org/eclipse/platform/org.eclipse.equinox.common/3.10.500/org.eclipse.equinox.common-3.10.500.pom": {
+    "sha256": "8bd35e4173868270940104255c6a685bb66dac19cefe0d87dacc8799568742f5",
+    "bytes": 1731
+  },
+  "org/eclipse/platform/org.eclipse.equinox.preferences/3.7.500/org.eclipse.equinox.preferences-3.7.500.jar": {
+    "sha256": "6da980607bbc461afd56d9884d089e71a5153798eede185e2fdc51cac6dae4e1",
+    "bytes": 134208
+  },
+  "org/eclipse/platform/org.eclipse.equinox.preferences/3.7.500/org.eclipse.equinox.preferences-3.7.500.pom": {
+    "sha256": "9ce9a9c2c67ea7b815918192e3f03accd8e45f7aa6d122cb76f90405396e763a",
+    "bytes": 2174
+  },
+  "org/eclipse/platform/org.eclipse.equinox.registry/3.8.500/org.eclipse.equinox.registry-3.8.500.jar": {
+    "sha256": "6e8c4dc79130133e11873e455ce5d0f3c0a16450045ccd045fb1b839eeaab9e8",
+    "bytes": 197231
+  },
+  "org/eclipse/platform/org.eclipse.equinox.registry/3.8.500/org.eclipse.equinox.registry-3.8.500.pom": {
+    "sha256": "223fc97ab744055291ff5f1d85105f76edc8fb4bf0d5f5478a0e4a7848dbf2c8",
+    "bytes": 1953
+  },
+  "org/eclipse/platform/org.eclipse.osgi/3.15.0/org.eclipse.osgi-3.15.0.jar": {
+    "sha256": "7c0b0e933f0b3afa34a83b8b24af67c1ee5f0673d96213008ca3acbb653838fb",
+    "bytes": 1460203
+  },
+  "org/eclipse/platform/org.eclipse.osgi/3.15.0/org.eclipse.osgi-3.15.0.pom": {
+    "sha256": "bd63e6020a547c8d53f672aef51f4561b69f37f96d073b0226ba7f08deafd5ec",
+    "bytes": 1730
+  },
+  "org/eclipse/platform/org.eclipse.text/3.9.0/org.eclipse.text-3.9.0.jar": {
+    "sha256": "d8d347e44694b4f5ad657e4c264b8681bbb380f3d48eab3899b0ae1dbebd14ce",
+    "bytes": 296104
+  },
+  "org/eclipse/platform/org.eclipse.text/3.9.0/org.eclipse.text-3.9.0.pom": {
+    "sha256": "5fad31d0bf527c533dbcc68e95a50cb9a1a58ad9a1566689cedd7acfa83c4457",
+    "bytes": 2446
+  },
+  "org/eclipse/sisu/org.eclipse.sisu.inject/0.9.0.M4/org.eclipse.sisu.inject-0.9.0.M4.jar": {
+    "sha256": "1cbd7a965a5e2a9ea823bab311962a4e5aa5c240705bdbad5a52b40ffdfa1004",
+    "bytes": 305040
+  },
+  "org/eclipse/sisu/org.eclipse.sisu.inject/0.9.0.M4/org.eclipse.sisu.inject-0.9.0.M4.pom": {
+    "sha256": "33966b3abd12908001b707688dfb7c09908b1e86556dc3fac1e85122a686f059",
+    "bytes": 17918
+  },
+  "org/eclipse/sisu/org.eclipse.sisu.plexus/0.9.0.M4/org.eclipse.sisu.plexus-0.9.0.M4.jar": {
+    "sha256": "b90579bc652eac7331436e0a25533fce14130b9c6e015f2dd3a3d4bb07e942b7",
+    "bytes": 215833
+  },
+  "org/eclipse/sisu/org.eclipse.sisu.plexus/0.9.0.M4/org.eclipse.sisu.plexus-0.9.0.M4.pom": {
+    "sha256": "90b4be7a71c979d0c4dea20c20a28eb9e76a29df68ab9018cf011019a3e4f562",
+    "bytes": 17364
+  },
+  "org/eclipse/sisu/sisu-inject/0.9.0.M4/sisu-inject-0.9.0.M4.pom": {
+    "sha256": "0c829c9641ccac870d7d7ff012cbbad8447e912eb9a26d0d7283f09cba44c0d9",
+    "bytes": 25362
+  },
+  "org/eclipse/xpand/org.eclipse.xpand/2.0.0/org.eclipse.xpand-2.0.0.jar": {
+    "sha256": "c181b0f5d7f816034e17405d22f16eac45f3743a33eb6a399f06ad6bf326a595",
+    "bytes": 221364
+  },
+  "org/eclipse/xpand/org.eclipse.xpand/2.0.0/org.eclipse.xpand-2.0.0.pom": {
+    "sha256": "a5639a0036ecfa0cd5c3e0ed8c2f1803336b97fd775b60ca609bdb3d0e44a4a4",
+    "bytes": 551
+  },
+  "org/eclipse/xpand/org.eclipse.xpand.parent/2.0.0/org.eclipse.xpand.parent-2.0.0.pom": {
+    "sha256": "e73f7c37ecdaad5529f3aba9d19d22dcba40c157ec756890e6c4d0216cde0ee4",
+    "bytes": 5029
+  },
+  "org/eclipse/xpand/org.eclipse.xtend/2.0.0/org.eclipse.xtend-2.0.0.jar": {
+    "sha256": "89b678310776daf4e110a02051e8c0957081965d25620f2bafd30df46b4742c9",
+    "bytes": 518682
+  },
+  "org/eclipse/xpand/org.eclipse.xtend/2.0.0/org.eclipse.xtend-2.0.0.pom": {
+    "sha256": "d86d7f4feef5a1cec8e3bc5738a8e9b7877228658eaa6a1fbdb3b831c22a4c9f",
+    "bytes": 551
+  },
+  "org/eclipse/xtend/org.eclipse.xtend.core/2.20.0/org.eclipse.xtend.core-2.20.0.jar": {
+    "sha256": "304970407abfd7fa47c4df16a61f3e1fd85a3f4c1c13f093b610079407249d89",
+    "bytes": 1473659
+  },
+  "org/eclipse/xtend/org.eclipse.xtend.core/2.20.0/org.eclipse.xtend.core-2.20.0.pom": {
+    "sha256": "c6dabc85f89c28ed8f2877124dc94ce2ac72710dbdcc5dda284a0d57dd0a0afb",
+    "bytes": 7539
+  },
+  "org/eclipse/xtend/org.eclipse.xtend.lib/2.20.0/org.eclipse.xtend.lib-2.20.0-sources.jar": {
+    "sha256": "7e839e19bd26b9834edff59a9b3d352777b7d833d33b07de50f9e84fab84f71c",
+    "bytes": 110733
+  },
+  "org/eclipse/xtend/org.eclipse.xtend.lib/2.20.0/org.eclipse.xtend.lib-2.20.0.jar": {
+    "sha256": "937bf9bdee5c63714d7a793e47058c86d926f6df1424bc352bd21eefac1663c2",
+    "bytes": 106616
+  },
+  "org/eclipse/xtend/org.eclipse.xtend.lib/2.20.0/org.eclipse.xtend.lib-2.20.0.pom": {
+    "sha256": "5388aaf5a94ffec4fcd147619cf21dc9ac443c92e78cdca87db2e60dd9fa2c81",
+    "bytes": 5253
+  },
+  "org/eclipse/xtend/org.eclipse.xtend.lib.gwt/2.20.0/org.eclipse.xtend.lib.gwt-2.20.0.jar": {
+    "sha256": "9fae5a3e71604d8ab28622f8cb6dc37da25dd948294139ad52c962bed1e9f7dc",
+    "bytes": 15730
+  },
+  "org/eclipse/xtend/org.eclipse.xtend.lib.gwt/2.20.0/org.eclipse.xtend.lib.gwt-2.20.0.pom": {
+    "sha256": "47b7d6831ce88a156aefb522eb878432bab4cfb5a211d81ca5cb2f498ef39f14",
+    "bytes": 5322
+  },
+  "org/eclipse/xtend/org.eclipse.xtend.lib.macro/2.20.0/org.eclipse.xtend.lib.macro-2.20.0.jar": {
+    "sha256": "ac38cd933967146dfd8ad9f9e08b1091dd16a0192486ca8c6b1bb8e12c3e7d85",
+    "bytes": 77711
+  },
+  "org/eclipse/xtend/org.eclipse.xtend.lib.macro/2.20.0/org.eclipse.xtend.lib.macro-2.20.0.pom": {
+    "sha256": "e84e72e8db85a147d5c9a73ed3858ee631d267de4b85fa6ef424dbdfbce7cb0a",
+    "bytes": 5083
+  },
+  "org/eclipse/xtend/org.eclipse.xtend.maven.parent/2.20.0/org.eclipse.xtend.maven.parent-2.20.0.pom": {
+    "sha256": "4936e07986d2e1db4db784c6683dc4cfc4ba1b80836ba37b721e6c651cde4ca9",
+    "bytes": 14077
+  },
+  "org/eclipse/xtend/xtend-maven-plugin/2.20.0/xtend-maven-plugin-2.20.0.jar": {
+    "sha256": "3eedecfe6b54ab97977debf02fd5f6de76654092fe6dbdfe87065486c9308bd7",
+    "bytes": 45378
+  },
+  "org/eclipse/xtend/xtend-maven-plugin/2.20.0/xtend-maven-plugin-2.20.0.pom": {
+    "sha256": "3100aa41bb3e1b1a44b38bca0ddc46d02fdd6639fc95d933b72d05ca45ba91c6",
+    "bytes": 7045
+  },
+  "org/eclipse/xtext/org.eclipse.xtext/2.20.0/org.eclipse.xtext-2.20.0.jar": {
+    "sha256": "fd29d741ad4361e4b604805099fbdfb9b5c4c9b360024e6efcbc0e147c0e7a49",
+    "bytes": 2739506
+  },
+  "org/eclipse/xtext/org.eclipse.xtext/2.20.0/org.eclipse.xtext-2.20.0.pom": {
+    "sha256": "c5eceba15a9f0f2e42545e86e6bd93724fcb62cda12aa786c0e8808d5cf0af3d",
+    "bytes": 10084
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.builder.standalone/2.20.0/org.eclipse.xtext.builder.standalone-2.20.0.jar": {
+    "sha256": "0ad4fa356cf002baa72740cea11bf4d1f113b217214cb6ae4017a06a1dcb6741",
+    "bytes": 52064
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.builder.standalone/2.20.0/org.eclipse.xtext.builder.standalone-2.20.0.pom": {
+    "sha256": "c99f496a206158f25b2fe767e2c811cc2f5ca6a8d6f21d4122bd73d217c35d43",
+    "bytes": 9039
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.common.types/2.20.0/org.eclipse.xtext.common.types-2.20.0.jar": {
+    "sha256": "d57c0cc19cfdfd7dc6d7bd51dc80458a20289593fe1157bb793e3530296b23c3",
+    "bytes": 510632
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.common.types/2.20.0/org.eclipse.xtext.common.types-2.20.0.pom": {
+    "sha256": "d0b239d9391234b19e42d4cbf47eca7f8983db0b4152b3ede0a73a7622d663de",
+    "bytes": 6624
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.ecore/2.20.0/org.eclipse.xtext.ecore-2.20.0.jar": {
+    "sha256": "02dcb28b659a1246c2653f66ae02057b38fef9d94eb2240e6eb523a14ff5fe15",
+    "bytes": 16196
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.ecore/2.20.0/org.eclipse.xtext.ecore-2.20.0.pom": {
+    "sha256": "9cfc8e59880ea9a1c880c6d66a0d48672a4b9642b9fc5d98af49aaddaef16b4f",
+    "bytes": 5464
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.generator/2.20.0/org.eclipse.xtext.generator-2.20.0.jar": {
+    "sha256": "ccf0e7b921dd0eff76b7a937c701f1fa725ddcaa3387e47eeed009f1979564c7",
+    "bytes": 882461
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.generator/2.20.0/org.eclipse.xtext.generator-2.20.0.pom": {
+    "sha256": "6a07a11406e712c0c4a77006d335eb18e93fce37e711c90fdeb111dc08333c9d",
+    "bytes": 8455
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.maven.parent/2.20.0/org.eclipse.xtext.maven.parent-2.20.0.pom": {
+    "sha256": "0d9b5e4d651361ca0e7f6ebbaf71f2919d5148c3b0b684c49a9413cea4f6399b",
+    "bytes": 13902
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.smap/2.20.0/org.eclipse.xtext.smap-2.20.0.jar": {
+    "sha256": "aa0df2aa075b85040f78843596cd54536aa8f23a94b6758fea5ca91b8cf4b350",
+    "bytes": 19474
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.smap/2.20.0/org.eclipse.xtext.smap-2.20.0.pom": {
+    "sha256": "d737fbb12cdee446386880cc3951d0ef057112936cb8e220f6e12094b920791c",
+    "bytes": 5479
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.util/2.20.0/org.eclipse.xtext.util-2.20.0.jar": {
+    "sha256": "b8924fbae4642c39350ef10daa1d5e4a9cb8418630e29931165b763898d75eef",
+    "bytes": 311568
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.util/2.20.0/org.eclipse.xtext.util-2.20.0.pom": {
+    "sha256": "f3bf465ced46be50bffc0f517b82d4e303807baed0de1d4293be00ce7ff34543",
+    "bytes": 7735
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.xbase/2.20.0/org.eclipse.xtext.xbase-2.20.0.jar": {
+    "sha256": "c303b4389860208ca81523e0cdb9fb3999fa780085a496b053fff64c5f0a0cd7",
+    "bytes": 2607290
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.xbase/2.20.0/org.eclipse.xtext.xbase-2.20.0.pom": {
+    "sha256": "064a178724622592a1d8f54ac93a3e92a5464c2eec7d6446714fd95bdf33c8ef",
+    "bytes": 5488
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.xbase.lib/2.20.0/org.eclipse.xtext.xbase.lib-2.20.0-sources.jar": {
+    "sha256": "3e08c20e2bf5a7e61002c92b6eb5eb26fe91bca0d55ac292904ade06865b8614",
+    "bytes": 104544
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.xbase.lib/2.20.0/org.eclipse.xtext.xbase.lib-2.20.0.jar": {
+    "sha256": "51719f38219992ea8218e18e0e76e19b0b099516fbca517361d17751c0090194",
+    "bytes": 164368
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.xbase.lib/2.20.0/org.eclipse.xtext.xbase.lib-2.20.0.pom": {
+    "sha256": "5a3387cd71bc6c59078ffbd5a467092585ec9918bdebfb525084a986ff616bac",
+    "bytes": 4991
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.xbase.lib.gwt/2.20.0/org.eclipse.xtext.xbase.lib.gwt-2.20.0.jar": {
+    "sha256": "63ac6bc9869225882aefe5b989d14923b4f7c4ec091085ffd769f91f649a5932",
+    "bytes": 100364
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.xbase.lib.gwt/2.20.0/org.eclipse.xtext.xbase.lib.gwt-2.20.0.pom": {
+    "sha256": "d449166444150ffe64aaa9654c1e6315345273c1c80c363ce1769430d3840c6f",
+    "bytes": 5289
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.xtext.generator/2.20.0/org.eclipse.xtext.xtext.generator-2.20.0.jar": {
+    "sha256": "167416b7291ad8b9ba04f5cca5c42878e30fe58dbf659c4231a6bb3f66e9a233",
+    "bytes": 1019617
+  },
+  "org/eclipse/xtext/org.eclipse.xtext.xtext.generator/2.20.0/org.eclipse.xtext.xtext.generator-2.20.0.pom": {
+    "sha256": "d63497cb130c3b33eef1556c72b3d98de5b66e956d7a68dc6beb79754e2a34e9",
+    "bytes": 9003
+  },
+  "org/eclipse/xtext/xtext-dev-bom/2.20.0/xtext-dev-bom-2.20.0.pom": {
+    "sha256": "344640eafd93104bf7e13cb610c2bf0c1e517ab7cd1e22f02d2c2a7b8dfe36a3",
+    "bytes": 13685
+  },
+  "org/eclipse/xtext/xtext-maven-plugin/2.20.0/xtext-maven-plugin-2.20.0.jar": {
+    "sha256": "d26d56c10f5912df7c864d4c50ba878322feb1cd8bf720b3be880589dc18f961",
+    "bytes": 28858
+  },
+  "org/eclipse/xtext/xtext-maven-plugin/2.20.0/xtext-maven-plugin-2.20.0.pom": {
+    "sha256": "f1d6ac3f9e229eda70f97cdef1d1c0bc480eb0d4d536ff1ad5c78afe80bbb6e9",
+    "bytes": 6412
+  },
+  "org/iq80/snappy/snappy/0.4/snappy-0.4.pom": {
+    "sha256": "a709ce17111e4149d9b79a5295644e0cd5a8355aec4b2ef4c0436aba7b25d08a",
+    "bytes": 14537
+  },
+  "org/junit/junit-bom/5.10.0/junit-bom-5.10.0.pom": {
+    "sha256": "e006dd8894f9fc7b75fc32bb12fe5ed8be65667d5b454f99e2e0b8c5bb8d30b3",
+    "bytes": 5649
+  },
+  "org/junit/junit-bom/5.10.1/junit-bom-5.10.1.pom": {
+    "sha256": "21c4b0286f4b20069577ff4b20978a85c100ac8a46b6f1c8672fbaab337bc3f2",
+    "bytes": 5649
+  },
+  "org/junit/junit-bom/5.10.2/junit-bom-5.10.2.pom": {
+    "sha256": "169dd904a4b0f6520cffe658cc62292bfe9f3c14a989fa92120724cde43a9968",
+    "bytes": 5649
+  },
+  "org/junit/junit-bom/5.10.3/junit-bom-5.10.3.pom": {
+    "sha256": "10937d44c425984cb8739225d34712e1a3145641ca93ac3f7ef186fa25f6babc",
+    "bytes": 5649
+  },
+  "org/junit/junit-bom/5.11.0/junit-bom-5.11.0.pom": {
+    "sha256": "e67459d4882424ac6374f40db1c8f4a2e88946b340ba072c80be932a2be4644d",
+    "bytes": 5649
+  },
+  "org/junit/junit-bom/5.11.1/junit-bom-5.11.1.pom": {
+    "sha256": "c72124a9c9a79910c1858766b72c350e1a39244cbfb4b076348fbfe078281965",
+    "bytes": 5649
+  },
+  "org/junit/junit-bom/5.11.2/junit-bom-5.11.2.pom": {
+    "sha256": "f48e88538aac145eb3ae0345a9ebd055b28f329a35dce8d1e9281325ca9b0ea2",
+    "bytes": 5649
+  },
+  "org/junit/junit-bom/5.12.1/junit-bom-5.12.1.pom": {
+    "sha256": "7c826bc72beddc817dad9263027f9012a0f55a377d38df89c42932a2501c2bf0",
+    "bytes": 5649
+  },
+  "org/junit/junit-bom/5.12.2/junit-bom-5.12.2.pom": {
+    "sha256": "cef80fec86454f6806bfb0df24669b5c6f32e2cb728539ea859f47dfdc9bbc17",
+    "bytes": 5649
+  },
+  "org/junit/junit-bom/5.13.1/junit-bom-5.13.1.pom": {
+    "sha256": "fa68451ea830572ed43ffe51d75b6a05f7a5e665a602a51f49d6be02063a65f3",
+    "bytes": 5649
+  },
+  "org/junit/junit-bom/5.13.4/junit-bom-5.13.4.pom": {
+    "sha256": "d7a08a99b2502f0bb68cd4e1f984f0bf69324aaa208bd0f73366c03fc3548a42",
+    "bytes": 5669
+  },
+  "org/junit/junit-bom/5.7.2/junit-bom-5.7.2.pom": {
+    "sha256": "cd14aaa869991f82021c585d570d31ff342bcba58bb44233b70193771b96487b",
+    "bytes": 5098
+  },
+  "org/junit/junit-bom/5.8.0-M1/junit-bom-5.8.0-M1.pom": {
+    "sha256": "77144432ffc68bd98a790ab1069619d91032cfc0e4e13c08163aa03da36fd6e2",
+    "bytes": 5686
+  },
+  "org/mortbay/jasper/apache-el/8.0.9.M3/apache-el-8.0.9.M3.jar": {
+    "sha256": "e55df966c864f749becd6f9fbd896e062935650a99880438ffef7b2614d59fc5",
+    "bytes": 237638
+  },
+  "org/mortbay/jasper/apache-el/8.0.9.M3/apache-el-8.0.9.M3.pom": {
+    "sha256": "0c6cddfa631dfe1a6cdea60034c199b91720bf5bf31fc73e72cd33abe2f6bb56",
+    "bytes": 6313
+  },
+  "org/mortbay/jasper/apache-jsp/8.0.9.M3/apache-jsp-8.0.9.M3.jar": {
+    "sha256": "0c154c190b7e75530e7b0b015a370343e9e5ae80550d7d1e8c12f33725df66ec",
+    "bytes": 955429
+  },
+  "org/mortbay/jasper/apache-jsp/8.0.9.M3/apache-jsp-8.0.9.M3.pom": {
+    "sha256": "726e9351acc039f10fdb4c9667af0475b134487164722ed44c879aa2274aee62",
+    "bytes": 11384
+  },
+  "org/mortbay/jasper/jasper-jsp/8.0.9.M3/jasper-jsp-8.0.9.M3.pom": {
+    "sha256": "8eb7e8685e474b7af15051c7369e85f56c7b9db1bacb9e17a9a4ef763f224780",
+    "bytes": 3283
+  },
+  "org/ow2/asm/asm/5.0.1/asm-5.0.1.pom": {
+    "sha256": "260cc48a58764afbcadec4a9b41877c5aa826c760ae3b6b1db8bde44074c7c41",
+    "bytes": 1935
+  },
+  "org/ow2/asm/asm/7.1/asm-7.1.jar": {
+    "sha256": "4ab2fa2b6d2cc9ccb1eaa05ea329c407b47b13ed2915f62f8c4b8cc96258d4de",
+    "bytes": 114762
+  },
+  "org/ow2/asm/asm/7.1/asm-7.1.pom": {
+    "sha256": "0f29742eada6588a46c679f499a6755e4b3939767004f2bd9c02019cfd1d3180",
+    "bytes": 2936
+  },
+  "org/ow2/asm/asm/7.2/asm-7.2.jar": {
+    "sha256": "7e6cc9e92eb94d04e39356c6d8144ca058cda961c344a7f62166a405f3206672",
+    "bytes": 114873
+  },
+  "org/ow2/asm/asm/7.2/asm-7.2.pom": {
+    "sha256": "e9e529afbd4bc699f6a3380855d27d13017c360fdb68547e06d1c3842d84e262",
+    "bytes": 2944
+  },
+  "org/ow2/asm/asm/9.8/asm-9.8.jar": {
+    "sha256": "876eab6a83daecad5ca67eb9fcabb063c97b5aeb8cf1fca7a989ecde17522051",
+    "bytes": 126113
+  },
+  "org/ow2/asm/asm/9.8/asm-9.8.pom": {
+    "sha256": "c1367c3bb383d7619e7f797e38df7513885f2eef04ae7b5908f68222657b5baa",
+    "bytes": 2370
+  },
+  "org/ow2/asm/asm-analysis/7.1/asm-analysis-7.1.jar": {
+    "sha256": "4612c0511a63db2a2570f07ad1959e19ed8eb703e4114da945cb85682519a55c",
+    "bytes": 33379
+  },
+  "org/ow2/asm/asm-analysis/7.1/asm-analysis-7.1.pom": {
+    "sha256": "eb6284729787b54d45935c161ad7f0cd415b870419bfb2cc65cfc3cfbe6c29fb",
+    "bytes": 3152
+  },
+  "org/ow2/asm/asm-analysis/7.2/asm-analysis-7.2.jar": {
+    "sha256": "be922aae60ff1ff1768e8e6544a38a7f92bd0a6d6b0b9791f94955d1bd453de2",
+    "bytes": 33444
+  },
+  "org/ow2/asm/asm-analysis/7.2/asm-analysis-7.2.pom": {
+    "sha256": "71faa63489b3de4d6251581d2b26e87e0c167c5a08198ca62853fd83644d841f",
+    "bytes": 3160
+  },
+  "org/ow2/asm/asm-commons/5.0.1/asm-commons-5.0.1.pom": {
+    "sha256": "c3fb02564ca173e45548d7a91aca1efe341db11da2656199d559773e7ae15edf",
+    "bytes": 2094
+  },
+  "org/ow2/asm/asm-commons/7.1/asm-commons-7.1.jar": {
+    "sha256": "e5590489d8f1984d85bfeabd3b17374c59c28ae09d48ec4a0ebbd01959ecd358",
+    "bytes": 70394
+  },
+  "org/ow2/asm/asm-commons/7.1/asm-commons-7.1.pom": {
+    "sha256": "ba32763912770c528b286305a3979f0bbbc01354703ee97717f0ae10be639edc",
+    "bytes": 3660
+  },
+  "org/ow2/asm/asm-commons/7.2/asm-commons-7.2.jar": {
+    "sha256": "0e86b8b179c5fb223d1a880a0ff4960b6978223984b94e62e71135f2d8ea3558",
+    "bytes": 70051
+  },
+  "org/ow2/asm/asm-commons/7.2/asm-commons-7.2.pom": {
+    "sha256": "190ed352a8c20594b196b20194d06773b91c86b8d36868f937e5dbd0e9c0d78d",
+    "bytes": 3668
+  },
+  "org/ow2/asm/asm-parent/5.0.1/asm-parent-5.0.1.pom": {
+    "sha256": "9884c02d47244364e1fb27675b5ef3b206a2d2d3141ac77f57fd771a175c2a2f",
+    "bytes": 5495
+  },
+  "org/ow2/asm/asm-parent/5.0.3/asm-parent-5.0.3.pom": {
+    "sha256": "c2edabf4128a534df4b8b4b0b9b562e94f242ba95ac24dc61485432b8a188e32",
+    "bytes": 5495
+  },
+  "org/ow2/asm/asm-tree/5.0.1/asm-tree-5.0.1.pom": {
+    "sha256": "401429d864e4c28b0ef7bc9213ac7b48989f8a9a26db200abb8c65f41f5a503e",
+    "bytes": 2083
+  },
+  "org/ow2/asm/asm-tree/7.1/asm-tree-7.1.jar": {
+    "sha256": "c0e82b220b0a52c71c7ca2a58c99a2530696c7b58b173052b9d48fe3efb10073",
+    "bytes": 50303
+  },
+  "org/ow2/asm/asm-tree/7.1/asm-tree-7.1.pom": {
+    "sha256": "7329157f8e0b748a594d39facf72c10bf00a3b1736bec79ae1da6d500a82fa1e",
+    "bytes": 3123
+  },
+  "org/ow2/asm/asm-tree/7.2/asm-tree-7.2.jar": {
+    "sha256": "c063f5a67fa03cdc9bd79fd1c2ea6816cc4a19473ecdfbd9e9153b408c6f2656",
+    "bytes": 50283
+  },
+  "org/ow2/asm/asm-tree/7.2/asm-tree-7.2.pom": {
+    "sha256": "56765f0a8bd0978214f7ec87a9dafb5825b8191cff554a5adc14c65d1f5b0442",
+    "bytes": 3131
+  },
+  "org/ow2/asm/asm-util/7.1/asm-util-7.1.jar": {
+    "sha256": "a24485517596ae1003dcf2329c044a2a861e5c25d4476a695ccaacf560c74d1a",
+    "bytes": 81554
+  },
+  "org/ow2/asm/asm-util/7.1/asm-util-7.1.pom": {
+    "sha256": "102bd66f10f3ab944ea49ea9ebb457b8c28a13ea4e2335998313f066e261f387",
+    "bytes": 3645
+  },
+  "org/ow2/ow2/1.3/ow2-1.3.pom": {
+    "sha256": "51215c67d2c068d8b7d2f6f80f51372a098075deccc448d4bdd7b987ba8328fb",
+    "bytes": 9509
+  },
+  "org/ow2/ow2/1.5/ow2-1.5.pom": {
+    "sha256": "0f8a1b116e760b8fe6389c51b84e4b07a70fc11082d4f936e453b583dd50b43b",
+    "bytes": 11230
+  },
+  "org/ow2/ow2/1.5.1/ow2-1.5.1.pom": {
+    "sha256": "321ddbb7ee6fe4f53dea6b4cd6db74154d6bfa42391c1f763b361b9f485acf05",
+    "bytes": 11290
+  },
+  "org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom": {
+    "sha256": "7e0747751e9b67e19dcb5206f04ea22cc03d250c422426402eadd03513f2c314",
+    "bytes": 3835
+  },
+  "org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar": {
+    "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+    "bytes": 41125
+  },
+  "org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.pom": {
+    "sha256": "fb046a9c229437928bb11c2d27c8b5d773eb8a25e60cbd253d985210dedc2684",
+    "bytes": 2743
+  },
+  "org/slf4j/slf4j-api/1.7.5/slf4j-api-1.7.5.pom": {
+    "sha256": "afaf8e74019b230d3f56fdd7c93fb1070c0dca34f3d2d5ab5dea9fc616bd5ca4",
+    "bytes": 2689
+  },
+  "org/slf4j/slf4j-parent/1.7.30/slf4j-parent-1.7.30.pom": {
+    "sha256": "11647956e48a0c5bfb3ac33f6da7e83f341002b6857efd335a505b687be34b75",
+    "bytes": 13806
+  },
+  "org/slf4j/slf4j-parent/1.7.36/slf4j-parent-1.7.36.pom": {
+    "sha256": "bb388d37fbcdd3cde64c3cede21838693218dc451f04040c5df360a78ed7e812",
+    "bytes": 14093
+  },
+  "org/slf4j/slf4j-parent/1.7.5/slf4j-parent-1.7.5.pom": {
+    "sha256": "c43bc5a022dbfd9de82be232dffe46208cbc7de12c14385b5da824e331e535bb",
+    "bytes": 11804
+  },
+  "org/sonatype/forge/forge-parent/5/forge-parent-5.pom": {
+    "sha256": "e56188aa8ce51278006aa90bc7e0f304a81e2f1219f462e7d21f262535cd2795",
+    "bytes": 8363
+  },
+  "org/sonatype/forge/forge-parent/6/forge-parent-6.pom": {
+    "sha256": "9c5f7cd5226ac8c3798cb1f800c031f7dedc1606dc50dc29567877c8224459a7",
+    "bytes": 10754
+  },
+  "org/sonatype/oss/oss-parent/4/oss-parent-4.pom": {
+    "sha256": "c513995cf019d9213d4fda666589937b2bf1bea5c4cdd337e6170e80b18406ee",
+    "bytes": 4000
+  },
+  "org/sonatype/oss/oss-parent/7/oss-parent-7.pom": {
+    "sha256": "b51f8867c92b6a722499557fc3a1fdea77bdf9ef574722fe90ce436a29559454",
+    "bytes": 4824
+  },
+  "org/sonatype/oss/oss-parent/9/oss-parent-9.pom": {
+    "sha256": "fb40265f982548212ff82e362e59732b2187ec6f0d80182885c14ef1f982827a",
+    "bytes": 6569
+  },
+  "org/sonatype/plexus/plexus-build-api/0.0.7/plexus-build-api-0.0.7.jar": {
+    "sha256": "934171640fbd3d2495c50b79b0d9adb11e2c83e65bad157df8fe34bcac0ff798",
+    "bytes": 8482
+  },
+  "org/sonatype/plexus/plexus-build-api/0.0.7/plexus-build-api-0.0.7.pom": {
+    "sha256": "e067317a47ed9e84b2ba85a76d3cf72980e2b0dc873a90b9cbfe74fe80c37c17",
+    "bytes": 3204
+  },
+  "org/sonatype/sisu/inject/guice-bean/1.4.2/guice-bean-1.4.2.pom": {
+    "sha256": "d2ee7efbcdc82206c69559548aef86a99add95378f03cc58b4d9696b3969c8bb",
+    "bytes": 2606
+  },
+  "org/sonatype/sisu/inject/guice-plexus/1.4.2/guice-plexus-1.4.2.pom": {
+    "sha256": "13a66ca6e6ad1a186076513eea822db2c3c0e460a983a0a31f4d937de336ad98",
+    "bytes": 3128
+  },
+  "org/sonatype/sisu/sisu-guice/2.1.7/sisu-guice-2.1.7.pom": {
+    "sha256": "2b3f02f2d0ec3e95884f9ab415596ce627492469c2d8fd75e3fb00fb69532c44",
+    "bytes": 11061
+  },
+  "org/sonatype/sisu/sisu-inject/1.4.2/sisu-inject-1.4.2.pom": {
+    "sha256": "a5991ead85259ba9f8c985d194aace3b069e14bcd8cde68fce928223714d3968",
+    "bytes": 1249
+  },
+  "org/sonatype/sisu/sisu-inject-bean/1.4.2/sisu-inject-bean-1.4.2.pom": {
+    "sha256": "06d75dd6f2a0dc9ea6bf73a67491ba4790f92251c654bf4925511e5e4f48f1df",
+    "bytes": 5457
+  },
+  "org/sonatype/sisu/sisu-inject-plexus/1.4.2/sisu-inject-plexus-1.4.2.pom": {
+    "sha256": "e302200cf462cf1af9f3e870738253cdf90d7abc8279b9d3b507a5d0d3b9f289",
+    "bytes": 5369
+  },
+  "org/sonatype/sisu/sisu-parent/1.4.2/sisu-parent-1.4.2.pom": {
+    "sha256": "abb04084d0885319fd0b372d77655f8feb8aa8bb091699fcd99b45798a9587d5",
+    "bytes": 7777
+  },
+  "org/sonatype/spice/spice-parent/15/spice-parent-15.pom": {
+    "sha256": "13d15ddfe9946b8427bb7b4b081ab63962285eed0bf6fa5142aea25a46e15814",
+    "bytes": 8358
+  },
+  "org/tukaani/xz/1.10/xz-1.10.jar": {
+    "sha256": "95c63c1a55b22dd6453890a419cc1a640f790bbf7d8ae82db1e30aefefb08888",
+    "bytes": 168569
+  },
+  "org/tukaani/xz/1.10/xz-1.10.pom": {
+    "sha256": "ef608b83c3bb6c8e3e6b3beaa38842ba15963b46495e4af91b0746c8b750f3b9",
+    "bytes": 1929
+  },
+  "org/tukaani/xz/1.9/xz-1.9.pom": {
+    "sha256": "093be1b03331bce2932d6825c37e98272d7621e6a9e9fb93289a002518b8dd5a",
+    "bytes": 2047
+  },
+  "org/w3c/css/sac/1.3/sac-1.3.jar": {
+    "sha256": "003785669f921aafe4f137468dd20a01a36111e94fd7449f26c16e7924d82d23",
+    "bytes": 15808
+  },
+  "org/w3c/css/sac/1.3/sac-1.3.pom": {
+    "sha256": "04655c4805567c4c6ef5aae4491db4310e2ae3347784ff17888d45d8bdb66919",
+    "bytes": 1134
+  },
+  "tapestry/tapestry/4.0.2/tapestry-4.0.2.jar": {
+    "sha256": "16dfc5b6b322bb0734b80e89d77fbeb987c809002fe59d52d9707a035949b107",
+    "bytes": 1087335
+  },
+  "tapestry/tapestry/4.0.2/tapestry-4.0.2.pom": {
+    "sha256": "e35d17f1e8ada6f70479bb611a347a6b2b54cd7745ad25380f7955b3ad9e0e86",
+    "bytes": 1494
+  },
+  "xalan/serializer/2.7.2/serializer-2.7.2.jar": {
+    "sha256": "e8f5b4340d3b12a0cfa44ac2db4be4e0639e479ae847df04c4ed8b521734bb4a",
+    "bytes": 276420
+  },
+  "xalan/serializer/2.7.2/serializer-2.7.2.pom": {
+    "sha256": "bb2bc5b33b8a9030e4abe03022ec4993b3ccbe30fd2aaf1fc019a0b80cc04969",
+    "bytes": 1089
+  },
+  "xalan/xalan/2.7.2/xalan-2.7.2.jar": {
+    "sha256": "a44bd80e82cb0f4cfac0dac8575746223802514e3cec9dc75235bc0de646af14",
+    "bytes": 3154938
+  },
+  "xalan/xalan/2.7.2/xalan-2.7.2.pom": {
+    "sha256": "47e04c9456485a9cd106fe6e722097efb5c65954392a5cb095b8686cd094d292",
+    "bytes": 1277
+  },
+  "xerces/xercesImpl/2.11.0/xercesImpl-2.11.0.jar": {
+    "sha256": "175bbbd9def7a22a30e05f9c8db629c88fa5bdfc57d5658791901b54222abe1c",
+    "bytes": 1367760
+  },
+  "xerces/xercesImpl/2.11.0/xercesImpl-2.11.0.pom": {
+    "sha256": "33e6b2d75a5786b2c2233531cc39a46461fb420a6a94e806cc35ac669182c418",
+    "bytes": 3392
+  },
+  "xml-apis/xml-apis/1.3.04/xml-apis-1.3.04.pom": {
+    "sha256": "35a1fd49d44b41c616d48ca99097a32efa2b64e1b3739fbac6fbf36e3c3b57b1",
+    "bytes": 1822
+  },
+  "xml-apis/xml-apis/1.4.01/xml-apis-1.4.01.jar": {
+    "sha256": "a840968176645684bb01aed376e067ab39614885f9eee44abe35a5f20ebe7fad",
+    "bytes": 220536
+  },
+  "xml-apis/xml-apis/1.4.01/xml-apis-1.4.01.pom": {
+    "sha256": "09a82ff150ac86bfa31145e0a6afd89a02e4504785f5da112e4fae1425020e92",
+    "bytes": 2661
+  }
+}

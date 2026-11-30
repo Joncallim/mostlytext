@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "gwt_user_source_jar_sha256": "ba6aae23211ac53ed4efe60b1cb3fd74a9fb1862d18142d6c526a04a8dbbe084",
+  "aosp_revision": "1872f348c4fe99929898ccde33ff84d26711ba76",
+  "aosp_notice_sha256": "85f1ebd07e095d9572a59007ed29b9642f1d7cfc4ddd4269e7d603e466dfc744",
+  "notice_bytes": 1352,
+  "notice_sha256": "f7c28deeb62d736cf0899d085fba3ae3512b05a07735d714ee4bd034c02e56a7",
+  "classes": [
+    {
+      "owner": "java.io.OutputStream",
+      "source": "com/google/gwt/emul/java/io/OutputStream.java",
+      "sha256": "6ce76ad3b0538bcf3f8953148886fbd20117d10fb90f004057de566221827b89",
+      "gwt_introduction": "c6ee3f2ec87c7aaef9e302795c6d51b3b20e596c",
+      "aosp_reference": "luni/src/main/java/java/io/OutputStream.java",
+      "comparison": "android-libcore-OutputStream.java",
+      "comparison_sha256": "245c37766e7885fde5c0aff7965adc449099e0aeb2dbc233da5a510c4d6385bb",
+      "shared_header_sha256": "6860b687cdee19b777f075dfe66a0234d9da6f8a362da8e1d05db124a919d2e1"
+    },
+    {
+      "owner": "java.io.FilterOutputStream",
+      "source": "com/google/gwt/emul/java/io/FilterOutputStream.java",
+      "sha256": "4eed5a09eb7f5d18efd7639bcabd5bc36cf15055bb7ff1c848184eb16ea4f9cb",
+      "gwt_introduction": "159c684d4f89eea3e0b39e6864e6794b05c1453e",
+      "aosp_reference": "luni/src/main/java/java/io/FilterOutputStream.java",
+      "comparison": "android-libcore-FilterOutputStream.java",
+      "comparison_sha256": "aebdade46d7268f1fecbb917da2099ea8c28aedfca892d205f3024c7239bad02",
+      "shared_header_sha256": "6860b687cdee19b777f075dfe66a0234d9da6f8a362da8e1d05db124a919d2e1"
+    }
+  ]
+}

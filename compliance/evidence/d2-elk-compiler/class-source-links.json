@@ -1,0 +1,4403 @@
+{
+  "emf": {
+    "org.eclipse.emf.common.EMFPlugin": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/EMFPlugin.java",
+        "sha256": "c70f01657884faf5be0556654ab4d400c0d032d0f8ce35db6ac94bd85169ee5c",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.notify.impl.AdapterImpl": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/notify/impl/AdapterImpl.java",
+        "sha256": "28bdc7cb94eda81ac05d25604b952b42d627fd05536c15f8f4bac743f80465c4",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.notify.impl.BasicNotifierImpl": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/notify/impl/BasicNotifierImpl.java",
+        "sha256": "969182bf545a659a58c80d8210b5f6c5b4519b8dfa065144437db3c88dafb321",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.notify.impl.DelegatingNotifyingListImpl": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/notify/impl/DelegatingNotifyingListImpl.java",
+        "sha256": "3bc6a08e114f374c43fb971dbad857e4d027adee46fa186929e4927a0aff0857",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.notify.impl.NotificationChainImpl": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/notify/impl/NotificationChainImpl.java",
+        "sha256": "6eb40ab142d723417b8684e636ef38e83b6780aaee78acaf6ee95c0b8812a056",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.notify.impl.NotificationImpl": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/notify/impl/NotificationImpl.java",
+        "sha256": "8dca372181caf5e32e05341437c75e7ab300aef0080a35703d3013a9add8009d",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.notify.impl.NotifierImpl": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/notify/impl/NotifierImpl.java",
+        "sha256": "4a8981dbde404dc1bebc50bfed5211419e5f8d08ed19ed37ad8755622e47e9f0",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.notify.impl.NotifyingListImpl": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/notify/impl/NotifyingListImpl.java",
+        "sha256": "7ffdd9a1a4ca6b1d0d98784147c8abfcb9352aa81268fb1f3d391eeb2d113ca4",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.AbstractEList": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/AbstractEList.java",
+        "sha256": "d88886ea8402e32af61743985ee788721f7048e519cf63cfbd28e1fe1be6f261",
+        "source_header_excerpt": [
+          "Copyright (c) 2009-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.AbstractTreeIterator": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/AbstractTreeIterator.java",
+        "sha256": "2c8682b318a1bbb0567242b72352999e8b478be40ea32aac1f4f0fc59a1e4847",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.Array": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/Array.java",
+        "sha256": "7c4fd4581b579c7d18639093048195d2899efa644b519c41ddac487f67b164c6",
+        "source_header_excerpt": [
+          "Copyright (c) 2010 Ed Merks and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.ArrayDelegatingEList": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/ArrayDelegatingEList.java",
+        "sha256": "13b63be3ff6ae3b38e3111693023f634c17c5d5e3f049303e342c62ee55398c5",
+        "source_header_excerpt": [
+          "Copyright (c) 2009-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.BasicEList": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/BasicEList.java",
+        "sha256": "2e40bf1a8ff13bf1b5eebe51b53de0f47046d8b84ae14c1803927266a88273a7",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2009 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.BasicEMap": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Iterable.java",
+        "sha256": "bc6d5d99284a7f8dab2fb0ae93931d63805521cc1d907240c4dabbf77e178b33",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Collection.java",
+        "sha256": "734cceb67392b8109e0fe38b760d0448416777801f21a7e0cd8d6e4f2e42ce9a",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/List.java",
+        "sha256": "53ce95c675ddcc7c915d671ddd55d9de48be33898579548071f7963bc684babb",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Map.java",
+        "sha256": "ff585db9f002523f50074aa6e643c2e8db2336fe9fb29075024e7e79b5a8a35d",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/BasicEMap.java",
+        "sha256": "d71f3a0517de6ce8c75fba67c7d532f6897572a551addb21d7a978dc1075afe7",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.DelegatingEList": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/DelegatingEList.java",
+        "sha256": "e5efdaa71371bc95e87485d1780471df3291d35e57c81f9a21c6a1a5c8771cd6",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.DelegatingResourceLocator": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/DelegatingResourceLocator.java",
+        "sha256": "ebdcf47ee5b0ae037e41050cfb75f91bef935b7cea8ea69d4e5d2bf0a84198b4",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.ECollections": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Iterable.java",
+        "sha256": "bc6d5d99284a7f8dab2fb0ae93931d63805521cc1d907240c4dabbf77e178b33",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Collection.java",
+        "sha256": "734cceb67392b8109e0fe38b760d0448416777801f21a7e0cd8d6e4f2e42ce9a",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/List.java",
+        "sha256": "53ce95c675ddcc7c915d671ddd55d9de48be33898579548071f7963bc684babb",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/ECollections.java",
+        "sha256": "fd0afb130321de78cf601cd82b63ff8cb956dcf9410ab7695fd293658c2c6bff",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.Reflect": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/Reflect.java",
+        "sha256": "0b26c571144f1d63f7682bd91561a6d650f14bd208e91897d3255fba11cce253",
+        "source_header_excerpt": [
+          "Copyright (c) 2010-2011 Ed Merks and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.URI": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/URI.java",
+        "sha256": "30312ca86480857006f168cd27893e9a482664580c46305083bd47ef4771e190",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.UniqueEList": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/UniqueEList.java",
+        "sha256": "54ff2385aba8d1c6f7aa1f91365f9ebda06461ac31f91802f45d61fc80c25ff2",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.common.util.WrappedException": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/WrappedException.java",
+        "sha256": "302c1f3b74f9b9452fe44da00810c8b7526404d5e65e6e32085e968a5c129921",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.EDataType": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/EDataType.java",
+        "sha256": "491e4d35ec6c4eb4de1fd8f467af52372ef4471f38a5f1e8cd3d16696ba7bb0b",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.EPackage": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/EPackage.java",
+        "sha256": "16cabd1d7c6c4ccf461072ff188edf3a638e2d9370eaee83bf24e0e75fcb5067",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.EStructuralFeature": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/EStructuralFeature.java",
+        "sha256": "c52cc08c83f232c4e348ef2880b5445830bcc41fa0c6360c4cd79835280332e5",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.EValidator": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/EValidator.java",
+        "sha256": "787efe33943beb571ca8141e59a17b35fe448e0dd799bc4160df1911f1721883",
+        "source_header_excerpt": [
+          "Copyright (c) 2004-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.EcoreFactory": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/EcoreFactory.java",
+        "sha256": "b0f03313fe6b9681bc5c881f73421e93dddf8173b51a150c374a3046c1c037dc",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.EcorePackage": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/EcorePackage.java",
+        "sha256": "5c3e1b144a95e0c7a1f2aee9cd4e7457b92e47098f8ba6effd9e054b5e02599a",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.BasicEObjectImpl": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/notify/impl/BasicNotifierImpl.java",
+        "sha256": "969182bf545a659a58c80d8210b5f6c5b4519b8dfa065144437db3c88dafb321",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      },
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/BasicEObjectImpl.java",
+        "sha256": "3634cf5722381ff1a6d70e2b2b5eca041fc4bd986cfd84c5a560e2b6099dc21f",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.DynamicEObjectImpl": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Object.java",
+        "sha256": "34ffd739e5ca1717393e2e1caef314e57707ce4948436379b04d7b714fcd6eba",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/DynamicEObjectImpl.java",
+        "sha256": "014bbf221d0daeab707106fbe2f156f5e1bf0f1c0fe3227408c73d533586c99d",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EAnnotationImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EAnnotationImpl.java",
+        "sha256": "add30bdd5055152e6fcfe0a60fdb7d37541af277527d30e51286c42be6198486",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EAttributeImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EAttributeImpl.java",
+        "sha256": "f23aa91cfa2f97ba2d5dbf42bfa260bf54a0a5baeba754277170f365ec4d739b",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EClassImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EClassImpl.java",
+        "sha256": "0a0e024ff6e65cf70e4bdffdc9f8742a5c61e128385f86af8182b1fc36ebb324",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EClassifierImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EClassifierImpl.java",
+        "sha256": "f111d7970ded0f0511318588ea1f1fc6ea2b7d99415e02d2a2583bbc1ee171ed",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EDataTypeImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EDataTypeImpl.java",
+        "sha256": "08a704a7a4c9e866a34756f2a8cb9d6b5f141ff95512b3d151320ea46d552a7f",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EEnumImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EEnumImpl.java",
+        "sha256": "20e0060fc02d0b8aa52687233cc1b4228d99f0a94b818042f7717cda9e607858",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EEnumLiteralImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EEnumLiteralImpl.java",
+        "sha256": "5a474b635e0af41a57f0833d15cd57efd3a1ab38e9727109a0b5bced9207fc8f",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      },
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/ENamedElementImpl.java",
+        "sha256": "3b34dbd95b32da6ace379c68dc79190081e64c41974ebaf3368aa1ba504f3a9e",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EFactoryImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EFactoryImpl.java",
+        "sha256": "90090c8257df3e6f11a0e2eb7dc91fbbbc1df09456c4b36961f4e3ddf2d2047a",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EGenericTypeImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EGenericTypeImpl.java",
+        "sha256": "74370b1fdcecbae5353c1b87d6a0b0b8a4a3a08ed529a000ccb0a7efcd56b7ac",
+        "source_header_excerpt": [
+          "Copyright (c) 2006-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EModelElementImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EModelElementImpl.java",
+        "sha256": "8ed436df9ec03202254afb3e69dfd1671700f3a7472aa7d582bac142876f13d8",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.ENamedElementImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/ENamedElementImpl.java",
+        "sha256": "3b34dbd95b32da6ace379c68dc79190081e64c41974ebaf3368aa1ba504f3a9e",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.ENotificationImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/ENotificationImpl.java",
+        "sha256": "7f8b0770b5099d247f3a840fea1ae3f89ec6f9833e846567403382f8d30cc0ed",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EObjectImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EObjectImpl.java",
+        "sha256": "f0b4549a7389229c5acf072c8a5dd4e0f2624034e53da668f0d5148734c71ba4",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EOperationImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EOperationImpl.java",
+        "sha256": "4339055e4e68f918a1e01750b9ace4d3ef2a18a3d6a088f6349bc4d53001db73",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EPackageImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EPackageImpl.java",
+        "sha256": "d480c95f8bea3cc04eab44b5021338a01643f67bda420cd0b83599483cb198fe",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EPackageRegistryImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EPackageRegistryImpl.java",
+        "sha256": "b34ee6ecfc9151e5b75ab8cb8772e5c587fe2859874de6327452d0f5dab6f7e2",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EParameterImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EParameterImpl.java",
+        "sha256": "9e1018bebb3e4857a5047bf65a4b4c1ff6bfe4423cc58d009a8969ba442ef35c",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EReferenceImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EReferenceImpl.java",
+        "sha256": "55083f528aff9ed8ef86ae456d7b517cfe262eed3afe7d5e57f9fdabc2d595db",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EStringToStringMapEntryImpl": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Object.java",
+        "sha256": "34ffd739e5ca1717393e2e1caef314e57707ce4948436379b04d7b714fcd6eba",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EStringToStringMapEntryImpl.java",
+        "sha256": "337b7c92fe5f8e815494db5598f12d08fc6ac5b683ce200d674d7dcb08c8765b",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EStructuralFeatureImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EStructuralFeatureImpl.java",
+        "sha256": "6d63ca42491f103c8c163cbbf0e4624b9a5072558417e5e8c4b4b4bd88e790b6",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.ESuperAdapter": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/ESuperAdapter.java",
+        "sha256": "fb746b57488cbfe108db4ed4fd777eaaf56857eaa420b9c5bf366f237ea4a05b",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.ETypeParameterImpl": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/ETypeParameterImpl.java",
+        "sha256": "095761c04c2459a089b3870d4d84319b25bbc89f6dc3f4a746609382fc3766a6",
+        "source_header_excerpt": [
+          "Copyright (c) 2006-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.ETypedElementImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/ETypedElementImpl.java",
+        "sha256": "7b296d0b2bc95f7cce7372e1cdb80bff0700fb81943ccab308eaa36faf557048",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EValidatorRegistryImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EValidatorRegistryImpl.java",
+        "sha256": "7d5565b52b387c64262fa775348155af996d8f8fc79ac9f95b52986c826a2e92",
+        "source_header_excerpt": [
+          "Copyright (c) 2004-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EcoreFactoryImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EcoreFactoryImpl.java",
+        "sha256": "59fc4e351b0deab4604723ad7563eb10a80b42b1e701dff06f19885953a67877",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.EcorePackageImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/EcorePackageImpl.java",
+        "sha256": "358f80bff89667f779b996b2d1f24dbbcc0f6aafe59fb306dd87515160acc13e",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.impl.MinimalEObjectImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/impl/MinimalEObjectImpl.java",
+        "sha256": "90ec77fb875c6ef2d18725eb6430939fce6a473cf427aeb248768e219243b802",
+        "source_header_excerpt": [
+          "Copyright (c) 2009-2010 Ed Merks and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.plugin.EcorePlugin": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/plugin/EcorePlugin.java",
+        "sha256": "8dc464b19a166d954654e11db9aa25f83c56f5c01f7feec62699fe57d78ab7bb",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.resource.impl.BinaryResourceImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/resource/impl/BinaryResourceImpl.java",
+        "sha256": "8e34b8051a81b8d9a7cbeae28f32a774798bb7dd3931c36d1c6b4f424e0497ac",
+        "source_header_excerpt": [
+          "Copyright (c) 2007-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.resource.impl.ResourceImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/resource/impl/ResourceImpl.java",
+        "sha256": "16508165ebc442628a21d81599a1b234cb0e7cc6a823599382855ecc74ebedda",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.AbstractSequentialInternalEList": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/AbstractSequentialInternalEList.java",
+        "sha256": "65144a712b63bfeae6ad44e6107c5530ee774a322e15ae6414d91e904d962938",
+        "source_header_excerpt": [
+          "Copyright (c) 2007-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.BasicExtendedMetaData": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/BasicExtendedMetaData.java",
+        "sha256": "a058b26522cd1be65e1e5b657ba208009dfee80b91b904cab8485d99a36fff57",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.BasicFeatureMap": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/BasicFeatureMap.java",
+        "sha256": "d50b0cb2472dcd2538eec5605f0bd26c3824ac3865d1483c61d95b28b729f293",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.DelegatingEcoreEList": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/DelegatingEcoreEList.java",
+        "sha256": "783bf4f9d42b8c7a506b234fb80c929ec7c980c3469d3e12ee47b29dc8fd8946",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.DelegatingNotifyingInternalEListImpl": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/notify/impl/DelegatingNotifyingListImpl.java",
+        "sha256": "3bc6a08e114f374c43fb971dbad857e4d027adee46fa186929e4927a0aff0857",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      },
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/DelegatingNotifyingInternalEListImpl.java",
+        "sha256": "ecaec938c633e0501d7433a86ad1d06ccc826d08a078fcc81e3dcc43db204a84",
+        "source_header_excerpt": [
+          "Copyright (c) 2007-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EContentsEList": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EContentsEList.java",
+        "sha256": "6f8236111913fce7a4402e0efa2f0d34178064f566323d5e7bf71707de3d2bee",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2014 IBM Corporation, itemis AG, CEA, and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EDataTypeEList": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EDataTypeEList.java",
+        "sha256": "8ddbd74c66f278a37c8ae8ef5c00bde6ae1c5b7e748294355ffd445e965786d1",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EDataTypeUniqueEList": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EDataTypeUniqueEList.java",
+        "sha256": "3d442c32abaa0926bb3c0d6a3abd08f808d982fd6e06af8ca17314a8c171799b",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EObjectContainmentEList": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EObjectContainmentEList.java",
+        "sha256": "1e1394ef37400ba69762d06557f72e300b09a5acb90636c487f83b5d1b18320b",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EObjectContainmentWithInverseEList": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EObjectContainmentWithInverseEList.java",
+        "sha256": "e6ecb7972d0871fe812cda63a846480db4ed5fefb98c3b78f6743cbb9183f9bc",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EObjectEList": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EObjectEList.java",
+        "sha256": "d877003c1442a3a7af36f5f3807c96d58523d3bc454ab7380dfc597f9f11da59",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EObjectResolvingEList": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EObjectResolvingEList.java",
+        "sha256": "f99f40e6d1365cd5398a9a1d022414f39417fb8d9bc4b7565b3c9a5dbd63f94e",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EObjectValidator": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EObjectValidator.java",
+        "sha256": "41ba87879fe6399b17d1c237bc91ce14eb0060e62f8c700ff38005676bc88cbc",
+        "source_header_excerpt": [
+          "Copyright (c) 2004-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EObjectWithInverseEList": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EObjectWithInverseEList.java",
+        "sha256": "3361710a8391732f255a6df82e884736a81899b73684b44c4dfdf843c9cf869d",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EObjectWithInverseResolvingEList": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EObjectWithInverseResolvingEList.java",
+        "sha256": "0dc49318b77e246d8c5f4e804328a08f016c6b0958bd76ba323c5bce71085706",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EcoreEList": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/BasicEList.java",
+        "sha256": "2e40bf1a8ff13bf1b5eebe51b53de0f47046d8b84ae14c1803927266a88273a7",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2009 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      },
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EcoreEList.java",
+        "sha256": "28dd3cbc13a48a1d009c3343a590fd695c6b189e61d1967dbebb17c602876a07",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EcoreEMap": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EcoreEMap.java",
+        "sha256": "38e76f3d0ad1af2572c195e65dda9f14caab7218e1f6313d3253ecc8a6290462",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EcoreUtil": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EcoreUtil.java",
+        "sha256": "4340119b111c9827a9673edbb1ab2cf8392c5e5337dea30d721c67c98e83bd5a",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.EcoreValidator": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/EcoreValidator.java",
+        "sha256": "03ea8bdb0adc41b08b9af696f0763a8abe98583194ee5e4e98653e4b6283e9fc",
+        "source_header_excerpt": [
+          "Copyright (c) 2006-2012 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.ExtendedMetaData": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/ExtendedMetaData.java",
+        "sha256": "6efecd9810f5a332417348696a18e6f53c655a2f1f5ac39cb64b490ed9de1560",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.FeatureMapUtil": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/FeatureMapUtil.java",
+        "sha256": "6b8ad092ff35de93e01db803a8d22780af7104fde6e6c47eebce57c2d136a669",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.NotifyingInternalEListImpl": [
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/notify/impl/NotifyingListImpl.java",
+        "sha256": "7ffdd9a1a4ca6b1d0d98784147c8abfcb9352aa81268fb1f3d391eeb2d113ca4",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      },
+      {
+        "archive": "emf-common-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/common/util/BasicEList.java",
+        "sha256": "2e40bf1a8ff13bf1b5eebe51b53de0f47046d8b84ae14c1803927266a88273a7",
+        "source_header_excerpt": [
+          "Copyright (c) 2002-2009 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      },
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/NotifyingInternalEListImpl.java",
+        "sha256": "50bf562ab02b7a88209295691b38422f6feef7b6e254250602e4564f9db7cab4",
+        "source_header_excerpt": [
+          "Copyright (c) 2007-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.util.XMLTypeFeatures": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/util/FeatureMapUtil.java",
+        "sha256": "6b8ad092ff35de93e01db803a8d22780af7104fde6e6c47eebce57c2d136a669",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.InvalidDatatypeValueException": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/InvalidDatatypeValueException.java",
+        "sha256": "65d18be0c77a90a1bd8b2178cbdb80141aee6699362bac7bb97b06bf515e7f66",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.XMLTypeFactory": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/XMLTypeFactory.java",
+        "sha256": "b1cb1b67f41e1bfd671e8dca6d5a89beec867e73972a466813016ed176a5baaf",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.XMLTypePackage": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/XMLTypePackage.java",
+        "sha256": "b54eff1c226196516134a3eb0635d2fc090e6279d872e7317682767326a42380",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.impl.AnyTypeImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/impl/AnyTypeImpl.java",
+        "sha256": "f799b090b6415bfde1d517cb776dd4b7ca67ee70657bcab294a0ac657f876576",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.impl.ProcessingInstructionImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/impl/ProcessingInstructionImpl.java",
+        "sha256": "8d9d17449f51106a53fb3289bef246c304009cd2ab746ada0fc9ec0df2d08894",
+        "source_header_excerpt": [
+          "Copyright (c) 2006-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.impl.SimpleAnyTypeImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/impl/SimpleAnyTypeImpl.java",
+        "sha256": "04f5cb5c4d6d1b96931175f5a8ad46bd8fffa9e9f9d6afa4a28d6279343e0aaa",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.impl.XMLTypeDocumentRootImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/impl/XMLTypeDocumentRootImpl.java",
+        "sha256": "ab6cc1572cb420882c4e49e068451d8fb452e50e0df89f308939ac4c0fabec2f",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.impl.XMLTypeFactoryImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/impl/XMLTypeFactoryImpl.java",
+        "sha256": "81d436e09de5009070e6afc308ef56fe583dcdb6adc3014389fc38df398781b2",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.impl.XMLTypePackageImpl": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/impl/XMLTypePackageImpl.java",
+        "sha256": "5ee29fe173d4a85a6f8e2f511d1378ee8c8bc944be24612d3021041b332be751",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.internal.DataValue": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/internal/DataValue.java",
+        "sha256": "4d8d7149c657d604405d847428c1b5d695e080c0e897c853afc9c28fb3050f2a",
+        "source_header_excerpt": [
+          "Copyright (c) 2003-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0",
+          "Copyright (c) 1999-2004 The Apache Software Foundation.  All rights",
+          "1. Redistributions of source code must retain the above copyright",
+          "2. Redistributions in binary form must reproduce the above copyright"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.internal.RegEx": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/internal/RegEx.java",
+        "sha256": "404c12b2ca4b2c2962252597653d0ca76a249df2d1736888efa3e68e277b1d2b",
+        "source_header_excerpt": [
+          "Copyright (c) 2004-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0",
+          "Copyright (c) 1999-2004 The Apache Software Foundation.  All rights",
+          "1. Redistributions of source code must retain the above copyright",
+          "2. Redistributions in binary form must reproduce the above copyright"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.util.XMLTypeUtil": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/util/XMLTypeUtil.java",
+        "sha256": "dfebc7e37d26d328393f98412b39dd8627b36e3065105fe12a7731e2df5a8f62",
+        "source_header_excerpt": [
+          "Copyright (c) 2004-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.emf.ecore.xml.type.util.XMLTypeValidator": [
+      {
+        "archive": "emf-ecore-2.12.4-sources.jar",
+        "path": "org/eclipse/emf/ecore/xml/type/util/XMLTypeValidator.java",
+        "sha256": "927abf105da661f68e533f7ca71a0bc601314e57fdb33ccb0798aa2e4cf65488",
+        "source_header_excerpt": [
+          "Copyright (c) 2004-2010 IBM Corporation and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ]
+  },
+  "gwt": {
+    "com.google.gwt.core.client.JavaScriptException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/core/client/JavaScriptException.java",
+        "sha256": "4b96b70ea0fc3d6706056cb07cd577665170380f276706eabd8c2c74b2329ea2",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.core.client.JavaScriptObject": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/core/client/JavaScriptObject.java",
+        "sha256": "ec5e37fd4134fc4d677667dc68aa4cc93ab7c00d75a89be5100a75de3ec41b21",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.core.client.JsDate": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/core/client/JsDate.java",
+        "sha256": "cb20e204d8e732e98f8fc7885661611f5ee0ff508670a338095ac86d1fde35d2",
+        "source_header_excerpt": [
+          "Copyright 2010 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.core.client.JsonUtils": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/core/client/JsonUtils.java",
+        "sha256": "48cfb67e0935ba317cdc4c09b098bb030f5d1a81009ed159a599775cd65f676b",
+        "source_header_excerpt": [
+          "Copyright 2009 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.core.client.Scheduler": [],
+    "com.google.gwt.core.client.impl.Impl": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/core/client/impl/Impl.java",
+        "sha256": "71f48dfb16d0aaa47ee1f3373f6c4fbc75d3c407f5b982069b7e2bb9784542d9",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.core.client.impl.JavaScriptExceptionBase": [],
+    "com.google.gwt.core.client.impl.SchedulerImpl": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/core/client/impl/SchedulerImpl.java",
+        "sha256": "8d1cc811388d0b17b54c168306eeb92c4e2b9e8500c648d7c1af1685ea1ceea3",
+        "source_header_excerpt": [
+          "Copyright 2009 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.core.client.impl.StackTraceCreator": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/core/client/impl/StackTraceCreator.java",
+        "sha256": "7cef13fc8a0f51d6fa06c93d8c1f9a843c9f5ef24957e60a6166af6e83334fff",
+        "source_header_excerpt": [
+          "Copyright 2009 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.i18n.client.DateTimeFormat": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/i18n/client/DateTimeFormat.java",
+        "sha256": "0716b9f52b241aa0907c67e553dad16d539c92c2c37082d263bc246207d0ea63",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.i18n.client.DefaultDateTimeFormatInfo": [],
+    "com.google.gwt.i18n.client.LocaleInfo": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/i18n/client/LocaleInfo.java",
+        "sha256": "b5780ffa867c0362f701cb8e3b64226684e48a9de3faeec2802f52f758dbe05c",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.i18n.client.TimeZone": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/i18n/client/TimeZone.java",
+        "sha256": "ac031562e8bef27013aaac24838d1234d7f2197824db50a98c83a7da2c290776",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.i18n.client.impl.cldr.DateTimeFormatInfoImpl": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/i18n/client/impl/cldr/DateTimeFormatInfoImpl.java",
+        "sha256": "725054f44bd0a2f5a3b59b6dcfcaa8265f5a8d5ade4e38acaa92f410deb0b639",
+        "source_header_excerpt": [
+          "Copyright 2010 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.i18n.shared.DateTimeFormat": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/i18n/shared/DateTimeFormat.java",
+        "sha256": "aa1e8b3020390ecefae403c44c62277bd76077f2993731af154c96be9b5cb2e6",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.i18n.shared.DefaultDateTimeFormatInfo": [],
+    "com.google.gwt.i18n.shared.impl.DateRecord": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/i18n/shared/impl/DateRecord.java",
+        "sha256": "c9244f9b1fef3b2c749452bdec2b5b5b351671524bad5c85cdc135ac77d16145",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.json.client.JSONArray": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/json/client/JSONArray.java",
+        "sha256": "a4ba48586fde4c6d472d97a9ff30fcede8c479653754daa7fca84c216fa81fbf",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.json.client.JSONBoolean": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/json/client/JSONBoolean.java",
+        "sha256": "91d8e96b7a5cd04f3ee9a46780648ebc67757890eb576c6f7482c19dcdec78a2",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.json.client.JSONException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/json/client/JSONException.java",
+        "sha256": "87e1ee17cd541fd61e1dce07434d970f8b4c4a4cda59a385df30796950bee2dd",
+        "source_header_excerpt": [
+          "Copyright 2006 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.json.client.JSONNull": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/json/client/JSONNull.java",
+        "sha256": "eeba9519d1d07ee864bfd3348f7e7b475fcc9707d8736564e6354249311a5a50",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.json.client.JSONNumber": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/json/client/JSONNumber.java",
+        "sha256": "24dedc0102500f026ac2b8a4404eb0f981e916b47d48bc7e181b1f4a896ee4bc",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.json.client.JSONObject": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/json/client/JSONObject.java",
+        "sha256": "fb321cfff30f95cf337fe8c44f4c20d85875284584b07896c181b1384c1e438a",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.json.client.JSONParser": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/json/client/JSONParser.java",
+        "sha256": "a7e498d2a1353f3f349e3ded592fedb07f703a13867c6da4bfa2a8f5eccf0236",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.json.client.JSONString": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/json/client/JSONString.java",
+        "sha256": "691e26f5692fb16e25b5b7abdfae280dc6e197e684cbc04c1fef849ad60c5636",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.json.client.JSONValue": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/json/client/JSONValue.java",
+        "sha256": "6dcd3252438f122d2049a69e1a8f9864a0d8e8270e7ada8a4821369243e3c624",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.lang.Array": [
+      {
+        "archive": "gwt-dev-2.9.0-sources.jar",
+        "path": "com/google/gwt/dev/jjs/intrinsic/com/google/gwt/lang/Array.java",
+        "sha256": "ad36fd6795ca6d862e87bb09bd6b5936cb722839c4f5ad16532e7fbdda165d14",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.lang.BigLongLib": [
+      {
+        "archive": "gwt-dev-2.9.0-sources.jar",
+        "path": "com/google/gwt/lang/BigLongLib.java",
+        "sha256": "02cb95b4b64eee3d9c96a2ef24e8a24f6884649204aa665fc9edfbe680023d7e",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.lang.BigLongLibBase": [
+      {
+        "archive": "gwt-dev-2.9.0-sources.jar",
+        "path": "com/google/gwt/lang/BigLongLibBase.java",
+        "sha256": "7b04012b9739f169507a398f8c9f7bc93402db8cda4f041ec88ffb52a7925329",
+        "source_header_excerpt": [
+          "Copyright 2010 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.lang.Cast": [
+      {
+        "archive": "gwt-dev-2.9.0-sources.jar",
+        "path": "com/google/gwt/dev/jjs/intrinsic/com/google/gwt/lang/Cast.java",
+        "sha256": "0011b9fea17cb704f6bd00b9f11302b457b5e3878950c69cc8cd80dbe4d457fc",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.lang.ClassLiteralHolder": [],
+    "com.google.gwt.lang.CollapsedPropertyHolder": [],
+    "com.google.gwt.lang.Exceptions": [
+      {
+        "archive": "gwt-dev-2.9.0-sources.jar",
+        "path": "com/google/gwt/dev/jjs/intrinsic/com/google/gwt/lang/Exceptions.java",
+        "sha256": "2b0c4f18a190287839a0b626de42bb26a4aaf8e00e3bf1857b3d62ba12e91fe2",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.lang.LongLib": [
+      {
+        "archive": "gwt-dev-2.9.0-sources.jar",
+        "path": "com/google/gwt/lang/LongLib.java",
+        "sha256": "33536ae69b902ce439ad6281f5fd011d026c00d6ed8e1170d19204c082969b9d",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.lang.ModuleUtils": [
+      {
+        "archive": "gwt-dev-2.9.0-sources.jar",
+        "path": "com/google/gwt/dev/jjs/intrinsic/com/google/gwt/lang/ModuleUtils.java",
+        "sha256": "171452358fa0c92f22ddfc65c371ad186393f12450955efb0cf5e6bbb396f6d9",
+        "source_header_excerpt": [
+          "Copyright 2014 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.lang.Runtime": [
+      {
+        "archive": "gwt-dev-2.9.0-sources.jar",
+        "path": "com/google/gwt/dev/jjs/intrinsic/com/google/gwt/lang/Runtime.java",
+        "sha256": "06e3b716bce79ab2d2521cad5af66de6c5c5d92f3a7a89e67aae8e302a7c0868",
+        "source_header_excerpt": [
+          "Copyright 2011 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.gwt.lang.org_00046eclipse_00046elk_00046js_00046ElkJs__EntryMethodHolder": [],
+    "com.google.gwt.regexp.shared.RegExp": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/regexp/super/com/google/gwt/regexp/shared/RegExp.java",
+        "sha256": "a7027cbd8cfb7f98e87491c626e7311e71df9877a87abdfe24e71fbcfc56f25f",
+        "source_header_excerpt": [
+          "Copyright 2010 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.io.FilterOutputStream": [],
+    "java.io.OutputStream": [],
+    "java.io.PrintStream": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/io/PrintStream.java",
+        "sha256": "bddb87a2a310babbb7228760ff4f07343ee2c973b0d986e8f4b4bbcf18040115",
+        "source_header_excerpt": [
+          "Copyright 2006 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.AbstractStringBuilder": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/AbstractStringBuilder.java",
+        "sha256": "50f6292bb0b1826fd15d94f98fa8906c97473ef178d4d744218d2b88a202ad42",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.ArithmeticException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/ArithmeticException.java",
+        "sha256": "6cae16144dd944de7c8a721f0d01b661e6f69400826e74b2f8a4900083c02744",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.ArrayIndexOutOfBoundsException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/ArrayIndexOutOfBoundsException.java",
+        "sha256": "37e6ea13b41e768068a945acaeb9bd7d7c0d91d3af0039d494095a5bd5d8ff2d",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.ArrayStoreException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/ArrayStoreException.java",
+        "sha256": "fe9e57f8940c9b519c6fe30e01a1430a2399f59c5369a769e40e74e37dd01473",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.AssertionError": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/AssertionError.java",
+        "sha256": "eb3e8795bd2f23f9c9d344529944c6bc49fcf007858cd22d7c4dad340078e01e",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Boolean": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Boolean.java",
+        "sha256": "ccb48afc6e3ccee78af715b47ef8d331ec5c2581af93b2e7a2027b9d4863776a",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Comparable.java",
+        "sha256": "6c5b85bfe581e666f2a73e4f636f951833f485a42a11757320f1ab8552ac39ff",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Byte": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Byte.java",
+        "sha256": "0274898d8abc4f67665e53288540c6016e36d8cb9e0693fbfdf9e5b5e501de5a",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Character": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Character.java",
+        "sha256": "d9f964ad74edd4aa81b2f8a5639b260b27f3d9881a77c26a619899f2659e71db",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Class": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Class.java",
+        "sha256": "bea7096d505dbaadd5a8ffe35b0f4a8e873df28fbeff7188f88c01a20acc41f8",
+        "source_header_excerpt": [
+          "Copyright 2006 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.ClassCastException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/ClassCastException.java",
+        "sha256": "80fe3d32d6f858d2e5f37c85ad3b7c29de67536ba0d6b30011cee10c657aea9b",
+        "source_header_excerpt": [
+          "Copyright 2006 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Double": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Double.java",
+        "sha256": "7ad77c751ce36eaf9d702400a2a7042738a7fe17a2fac2b62784d19c47176242",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Enum": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Enum.java",
+        "sha256": "1c999542fb07059fed3d38479c34f227466f394330a5f5797df404c6868cde29",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Error": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Error.java",
+        "sha256": "e93426677d2c26500be0075b97347481e35720bb2ccd7352d6b6d86d3d4ffc45",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Exception": [],
+    "java.lang.Float": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Float.java",
+        "sha256": "08e65670497dd8fe59a2994931087c19adfae07910ef1ed5085bffc7916bbaa0",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.IllegalArgumentException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/IllegalArgumentException.java",
+        "sha256": "1af13885060b90e8fe293b869b1e415d8b228d4f6a3296dd51cfc144f1022658",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.IllegalStateException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/IllegalStateException.java",
+        "sha256": "b2d1f15651d6b3765c24b6dc75ba442385cef44d4cb77c9e2b69367425d3009e",
+        "source_header_excerpt": [
+          "Copyright 2006 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.IndexOutOfBoundsException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/IndexOutOfBoundsException.java",
+        "sha256": "0534e82b99aec3a558909c50fd0a520ed055ef196880ed6b7b36d7ccf3cb4fa2",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Integer": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Integer.java",
+        "sha256": "16221277e4d5d1945a25b19169e4944f86bd12ef0e9c732495ff2dcb9759d200",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Iterable": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Iterable.java",
+        "sha256": "bc6d5d99284a7f8dab2fb0ae93931d63805521cc1d907240c4dabbf77e178b33",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.JsException": [],
+    "java.lang.Long": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Long.java",
+        "sha256": "24c8dfaddaab788e7c724166e866dea200da0fcf2961c0313414e25a5af5abbf",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Math": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Math.java",
+        "sha256": "6a9f1e707103b92edb54bd1d90dfa3806acec822e5591ca69620adab44773d2e",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.NegativeArraySizeException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/NegativeArraySizeException.java",
+        "sha256": "f9c31cb2458a67e1bf99b632051bf1378e1b2c19bcd320bdbc1b4fa915dee3c1",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.NullPointerException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/NullPointerException.java",
+        "sha256": "86bb0701d92fbf9a98a39bf0164c2666a643b3f6dbd55ebe0241d46c97a1a356",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Number": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Number.java",
+        "sha256": "29f96e3e1f3f88c8c4ace5d5ae755b1ff1a65b6ef6b243f58fae492b58578dc5",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.NumberFormatException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/NumberFormatException.java",
+        "sha256": "8a7a43e46061d8cc8d288489e4a5994b8703b724441f84d871028706f8611912",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Object": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Object.java",
+        "sha256": "34ffd739e5ca1717393e2e1caef314e57707ce4948436379b04d7b714fcd6eba",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.RuntimeException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/RuntimeException.java",
+        "sha256": "2ae56743e4826e8abd921b99cb43697b86bde514955412b9bd778151b44a94e1",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Short": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Short.java",
+        "sha256": "25de44f8bdaa929f89982e8e2938fa3d7ccfb740608c1492075e792f61973d2e",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.StackTraceElement": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/StackTraceElement.java",
+        "sha256": "2afde5720e81da99a346a7e18facb339bc03363c34b53a21cbbbfd5154f5ecfc",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.String": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/String.java",
+        "sha256": "f5c4d1d8f88ab5cd1997cb3c7c06bc511ec70060651facfd64fbf93264702f18",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.StringBuffer": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/StringBuffer.java",
+        "sha256": "5de8420adf7695eeafbfc27108553c84b769a8359bd407ca3f6d5a0cb5e71e73",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.StringBuilder": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/StringBuilder.java",
+        "sha256": "2d7d7a741529cfee9da5954abd0c96b1e5bf4b7fca607ad3f14a79033dd59a45",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.StringIndexOutOfBoundsException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/StringIndexOutOfBoundsException.java",
+        "sha256": "1fa50cb558cf0e1dd6a6aca7a840baa9b76768c97baff09da31fafddc9b4a78c",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.System": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/System.java",
+        "sha256": "6bd852e1adea7fe5461aeed045759d4448b4cabdebcb611d32f793910bfb5daf",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.Throwable": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Throwable.java",
+        "sha256": "a093119d7ceaab28a89ffac0d7000f2049c71915fdc65190ae3272927dd231d0",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.lang.UnsupportedOperationException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/UnsupportedOperationException.java",
+        "sha256": "17a15ea65dfaa9db4618cb46c76ec82d75501255e79492b7b4fa58c5d300fd66",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.math.BigDecimal": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/math/BigDecimal.java",
+        "sha256": "d20dcf3b792f01d67102e361881a1a7d83fe4562ad852d3c18e10452cf72736e",
+        "source_header_excerpt": [
+          "Copyright 2009 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not",
+          "work for additional information regarding copyright ownership. The ASF",
+          "licenses this file to You under the Apache License, Version 2.0 (the"
+        ]
+      }
+    ],
+    "java.math.BigInteger": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/math/BigInteger.java",
+        "sha256": "5f3e21819126e4e24863dccfb05efce1421f4b7116f988e52e1213c24c6729aa",
+        "source_header_excerpt": [
+          "Copyright 2009 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not",
+          "work for additional information regarding copyright ownership. The ASF",
+          "licenses this file to You under the Apache License, Version 2.0 (the"
+        ]
+      }
+    ],
+    "java.math.BitLevel": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/math/BitLevel.java",
+        "sha256": "eece21ce8f4067dd5277868ca2cd79bdff31695cea7fea86ba3741a7a916b46d",
+        "source_header_excerpt": [
+          "Copyright 2009 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not",
+          "work for additional information regarding copyright ownership. The ASF",
+          "licenses this file to You under the Apache License, Version 2.0 (the"
+        ]
+      }
+    ],
+    "java.math.Conversion": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/math/Conversion.java",
+        "sha256": "83de6f596a26c01524005c5be8073d2c48a4d18656db1a8f5fb066e2fd4704a6",
+        "source_header_excerpt": [
+          "Copyright 2009 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not",
+          "work for additional information regarding copyright ownership. The ASF",
+          "licenses this file to You under the Apache License, Version 2.0 (the"
+        ]
+      }
+    ],
+    "java.math.Elementary": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/math/Elementary.java",
+        "sha256": "8e6a86a05dc0642ffeff845b64b67c41883b5bb53787a9c0c2052e897eb848a1",
+        "source_header_excerpt": [
+          "Copyright 2009 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not",
+          "work for additional information regarding copyright ownership. The ASF",
+          "licenses this file to You under the Apache License, Version 2.0 (the"
+        ]
+      }
+    ],
+    "java.math.Multiplication": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/math/Multiplication.java",
+        "sha256": "fa4175a4d609705e8c9268069b49d91486b6d598d8f6cda609448b33347e1528",
+        "source_header_excerpt": [
+          "Copyright 2009 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not",
+          "work for additional information regarding copyright ownership. The ASF",
+          "licenses this file to You under the Apache License, Version 2.0 (the"
+        ]
+      }
+    ],
+    "java.util.AbstractCollection": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Iterable.java",
+        "sha256": "bc6d5d99284a7f8dab2fb0ae93931d63805521cc1d907240c4dabbf77e178b33",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/AbstractCollection.java",
+        "sha256": "1342930701fba97df798d1503310dd46d53935e1f185072bcc27d918d7b59240",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Collection.java",
+        "sha256": "734cceb67392b8109e0fe38b760d0448416777801f21a7e0cd8d6e4f2e42ce9a",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.AbstractHashMap": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/AbstractHashMap.java",
+        "sha256": "5258934d4741438a5fbaf79eca9eb5b3a3bcb9b3b482b71ba77524aa67618075",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.AbstractList": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/AbstractList.java",
+        "sha256": "7ace75603bc15667386005637dc9d5f685968e1ab2a2a623279f00e6365b5a31",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/List.java",
+        "sha256": "53ce95c675ddcc7c915d671ddd55d9de48be33898579548071f7963bc684babb",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.AbstractMap": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/AbstractMap.java",
+        "sha256": "4e633f1bde57d480dd0ab5a8ee035aba7bdd3fa4be798ffecb4cab3c271e90ed",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Map.java",
+        "sha256": "ff585db9f002523f50074aa6e643c2e8db2336fe9fb29075024e7e79b5a8a35d",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.AbstractMapEntry": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/AbstractMapEntry.java",
+        "sha256": "616ba136d3ebe55f680f40667d1e20510b7282a625846152b6e5448fd4599bbd",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.AbstractNavigableMap": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/AbstractNavigableMap.java",
+        "sha256": "1da55d2418de66522306afacc6c1565397d15eee45fbf1e992fc18ded54d6b71",
+        "source_header_excerpt": [
+          "Copyright 2014 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/SortedSet.java",
+        "sha256": "3d837e52fa02111a812156ae38c50e0e95c3a60c2b9c492a2b6e01605c68b957",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.AbstractQueue": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/AbstractQueue.java",
+        "sha256": "bc86f478bb0e54be59cedb8fb2a779d1c7c2818c01d16ec24f4763c6ee1e29ff",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.AbstractSequentialList": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/AbstractSequentialList.java",
+        "sha256": "b7cbbe80743af2a9313f735e137aa7d1b8362b403791f2e6d335f2eaa1f3beaf",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.AbstractSet": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/AbstractSet.java",
+        "sha256": "8fa349a99991fe65085c066d471c0fbfa6c327279dc1c167feec293a00406f11",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Set.java",
+        "sha256": "3c0a751f9f07693bc18c18adde6d6fecc48da1d1496e6880b9bdbdad9bfc6410",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.ArrayDeque": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/ArrayDeque.java",
+        "sha256": "3f9b50218c34899febbce0b135efb028ae7809627b7cbb6a5e9d2f92041bbef4",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.ArrayList": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/ArrayList.java",
+        "sha256": "621d8ee48bef2fe04c852b4fb176a0440fb28e133367c1aa2807aa5867d28f7e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Arrays": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Arrays.java",
+        "sha256": "512406031fe7f06a7a81e8e02bb43ca44634d830eb49ed841662d12545bfee7d",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Collections": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Iterable.java",
+        "sha256": "bc6d5d99284a7f8dab2fb0ae93931d63805521cc1d907240c4dabbf77e178b33",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Collection.java",
+        "sha256": "734cceb67392b8109e0fe38b760d0448416777801f21a7e0cd8d6e4f2e42ce9a",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Collections.java",
+        "sha256": "9d94868d90999b239c79579d79fa03f954e3dc32b309b4444c3d408283854df4",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/List.java",
+        "sha256": "53ce95c675ddcc7c915d671ddd55d9de48be33898579548071f7963bc684babb",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Map.java",
+        "sha256": "ff585db9f002523f50074aa6e643c2e8db2336fe9fb29075024e7e79b5a8a35d",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Set.java",
+        "sha256": "3c0a751f9f07693bc18c18adde6d6fecc48da1d1496e6880b9bdbdad9bfc6410",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/SortedSet.java",
+        "sha256": "3d837e52fa02111a812156ae38c50e0e95c3a60c2b9c492a2b6e01605c68b957",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Comparator": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Object.java",
+        "sha256": "34ffd739e5ca1717393e2e1caef314e57707ce4948436379b04d7b714fcd6eba",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Comparator.java",
+        "sha256": "21d870c70a5ad6dd8b87f3acc416fec765b965df7c24db60c24ce1f77ef1f1a2",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Comparators": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Object.java",
+        "sha256": "34ffd739e5ca1717393e2e1caef314e57707ce4948436379b04d7b714fcd6eba",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Comparators.java",
+        "sha256": "eea4e6700f731b8b63cdf247b81ac421ed2aa4f0d3766a270880a7bf429e5605",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.ConcurrentModificationDetector": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/ConcurrentModificationDetector.java",
+        "sha256": "9841e4f0df929ee10fd3761724a38d4a3f659621603ed2acf4fb2e9f1b2a2b93",
+        "source_header_excerpt": [
+          "Copyright 2014 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.ConcurrentModificationException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/ConcurrentModificationException.java",
+        "sha256": "86af81c1f20968824d4814cb6ff0405dddc14678aec3496a8e3ab3122e70d14b",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Date": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Date.java",
+        "sha256": "a1c0fda97860139a4f056ac3265da69dd61703fa319c5f8801260c3bd4dcd530",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.DoubleSummaryStatistics": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/DoubleSummaryStatistics.java",
+        "sha256": "98dfcb3b53760d4402e92beae451ac6e531286067611b37b7b46bdd4e595527d",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.EmptyStackException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/EmptyStackException.java",
+        "sha256": "62859d726e530e9d74a0f20dcd9d5ad6b9be3cbd57a288536b80435300eb8b87",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.EnumMap": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/EnumMap.java",
+        "sha256": "33a24edea3641da087ba83f365d37eaabc97058b57d3030a6e78054640655c91",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.EnumSet": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/EnumSet.java",
+        "sha256": "03531d325739875461c3f6c6565caac4c363a64b3e80cd4bf2cb7a0ee4ca82ea",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.HashMap": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/HashMap.java",
+        "sha256": "242522f33a797d39181b2b0b161bad9021ee37cd863e4d8b1bf3fc8823c273e2",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.HashSet": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/HashSet.java",
+        "sha256": "70e62908baa1dea640fb0a154248a73a712d6368f3a7d5089247efe614cf7ee0",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.IntSummaryStatistics": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/IntSummaryStatistics.java",
+        "sha256": "a92563ec10ed1c4d12a774360b7d38ddcf69f156c5e4ff4f031bc1c91a5c1bfe",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.InternalHashCodeMap": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Iterable.java",
+        "sha256": "bc6d5d99284a7f8dab2fb0ae93931d63805521cc1d907240c4dabbf77e178b33",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/InternalHashCodeMap.java",
+        "sha256": "c0631ac5afeaf7019f9063a13e284b5c0b335495001b687e267eec0853b9b518",
+        "source_header_excerpt": [
+          "Copyright 2014 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.InternalJsMap": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/InternalJsMap.java",
+        "sha256": "0651c38582a487c5dd7f8a510933ec0b839ff73ec62b6bdb9a78c05b3daca387",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.InternalJsMapFactory": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/InternalJsMapFactory.java",
+        "sha256": "6bc21f55fcf896fd0c943273784b5df842c33191fb4744e57d4dced56b23942e",
+        "source_header_excerpt": [
+          "Copyright 2014 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.InternalStringMap": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Iterable.java",
+        "sha256": "bc6d5d99284a7f8dab2fb0ae93931d63805521cc1d907240c4dabbf77e178b33",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/InternalStringMap.java",
+        "sha256": "bcaba27d4b65cb5fff88548c84b358729363b9390549ab220629f4b12c5216ac",
+        "source_header_excerpt": [
+          "Copyright 2014 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Iterator": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.LinkedHashMap": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/LinkedHashMap.java",
+        "sha256": "5c286d49a49f8480dc86d5dc5dfa20eeb0324db8195ba082078776ea0ac537f3",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.LinkedHashSet": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/LinkedHashSet.java",
+        "sha256": "abb88c83ba999fcbcc08efd4249d7d3569678a22eaf518848b0798194ebf5ec8",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.LinkedList": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/LinkedList.java",
+        "sha256": "fa0cafd18616394ca149ef07fc77dfe75fdb9945de4df86593cdde8f2fa8e678",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.List": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/List.java",
+        "sha256": "53ce95c675ddcc7c915d671ddd55d9de48be33898579548071f7963bc684babb",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Locale": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Locale.java",
+        "sha256": "b37910e802f51d41d45f1fcd69998e0ee712d4bd5aaf47329950951b9655b686",
+        "source_header_excerpt": [
+          "Copyright 2014 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Map": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Map.java",
+        "sha256": "ff585db9f002523f50074aa6e643c2e8db2336fe9fb29075024e7e79b5a8a35d",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.NoSuchElementException": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/NoSuchElementException.java",
+        "sha256": "b0651c79b3a38fc35d78415909726521b239dd6ee6d8a2b7ae30df3f447fb69b",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Objects": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Objects.java",
+        "sha256": "00e4cb7a99fa82ec470a1181f633aa271d9a6663cb96d54aa1eb501af95d18b6",
+        "source_header_excerpt": [
+          "Copyright 2013 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Optional": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Optional.java",
+        "sha256": "e1b876b7a407d6ec6b57dbb097efe060b7df72660a08dbbc5dd1603ac6f24e16",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.OptionalDouble": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/OptionalDouble.java",
+        "sha256": "008eac813568ea8521e2d82ad4c68f5ab535abb56ecfa7288406b6171b3544d1",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.OptionalInt": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/OptionalInt.java",
+        "sha256": "4c928cad281e3b3313e630bff6d6b04ddd70114d2fa98296f79beef69024c60b",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.PriorityQueue": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/PriorityQueue.java",
+        "sha256": "fad4be74e6e4eb4bb9d3d6f64518c18c5c4bce045fa7d7e55a593e0b701a8964",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Random": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Random.java",
+        "sha256": "f9a862bd85bcac2039f030480820b497666f471060555c6d739dd160aaae5cd9",
+        "source_header_excerpt": [
+          "Copyright 2009 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not",
+          "work for additional information regarding copyright ownership. The ASF",
+          "licenses this file to You under the Apache License, Version 2.0 (the"
+        ]
+      }
+    ],
+    "java.util.SortedSet": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/SortedSet.java",
+        "sha256": "3d837e52fa02111a812156ae38c50e0e95c3a60c2b9c492a2b6e01605c68b957",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Spliterator": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Spliterator.java",
+        "sha256": "957679f52310a84b30fae69776f85a93b98edeed578810a75595a15fe6415164",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Spliterators": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Spliterator.java",
+        "sha256": "957679f52310a84b30fae69776f85a93b98edeed578810a75595a15fe6415164",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Spliterators.java",
+        "sha256": "bea94b5bb4ab009fda429d40f853421a5083139e2b9efef56c735e7bd885141b",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Stack": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Stack.java",
+        "sha256": "a88a943dafce8640f929730d06a362a5bdfe5151ea7f41d8dd56ad711e2634ae",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.StringJoiner": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/StringJoiner.java",
+        "sha256": "d363fe67fafdffe8df9fc7d843daaebc7eff4a5b2ac6a4334f64198979a8b991",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.TreeMap": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/TreeMap.java",
+        "sha256": "231b168cf8063a18ef08edd8f44361a85c03c33ab9e3deb7e5c2df4ab6bdd1bb",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.TreeSet": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/SortedSet.java",
+        "sha256": "3d837e52fa02111a812156ae38c50e0e95c3a60c2b9c492a2b6e01605c68b957",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/TreeSet.java",
+        "sha256": "326692c435b0d0d8163f44d12939c84671b080f6b3c4c7a5220817430071b90f",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.Vector": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Vector.java",
+        "sha256": "7684336a840a3edb3a103a2a65d21a39a5f83a44b1b1e38ec5aa2adf3c8a5a2c",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.function.BinaryOperator": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/function/BinaryOperator.java",
+        "sha256": "cbcd0a3e53c4fc95438ca57fd655ed33e919cafb926fdc1b46b645d213b490fa",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.function.Function": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/function/Function.java",
+        "sha256": "aad2b922f2c299ad2cc869ed1ef08a9187dd3b36759fb79ecfbceec314d2d75d",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.function.Predicate": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/function/Predicate.java",
+        "sha256": "d7ed6f8b11daf108f4911443f2498e8f1fdeb74961d5199b1862c1971e71ab27",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.logging.Handler": [],
+    "java.util.logging.Level": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/logging/Level.java",
+        "sha256": "dba207522d58b3b297e8d0e133f8c4ab5834935064293f3c35cdbb881c629965",
+        "source_header_excerpt": [
+          "Copyright 2010 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.logging.LogManager": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/logging/LogManager.java",
+        "sha256": "7525e7973b16b8f6a02ed3d68745ee68f866275ac9ae79046b89b8034a30ac2b",
+        "source_header_excerpt": [
+          "Copyright 2010 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.logging.LogRecord": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/logging/LogRecord.java",
+        "sha256": "5e326791892a98f420001c528efd3ed26c154d3d9a81c3ce56ef10b669bf997d",
+        "source_header_excerpt": [
+          "Copyright 2010 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.logging.Logger": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/logging/Logger.java",
+        "sha256": "56aad4b5dc063168c6b40ae9ba05e017d51f25206bc0f6607d6b8f4107328b22",
+        "source_header_excerpt": [
+          "Copyright 2010 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.logging.SimpleConsoleLogHandler": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/logging/SimpleConsoleLogHandler.java",
+        "sha256": "f4f3e03ff45d92822aed6dc9361735e7bc715ddf234cae20e4fdb571fffc494e",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.stream.Collector": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/stream/Collector.java",
+        "sha256": "c09a96c7e7c84ad8e5a7066834de678a039a4bb6588e4a026068519b904021e3",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.stream.CollectorImpl": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/stream/CollectorImpl.java",
+        "sha256": "fe1dcb2aa22dbed101dffaeaf66ce2f0b3465ff6816bfab03793c85f49d9d93c",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.stream.Collectors": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/stream/Collectors.java",
+        "sha256": "76014f79b641440e613333decf3f1f93a9a9a3ab164d378ca3efb74f07e162e2",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.stream.DoubleStreamImpl": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/stream/DoubleStreamImpl.java",
+        "sha256": "27027b34674b193ee5ac0c3365e336c39b9f4c1e5b45d5f68480e03cc4849524",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/stream/TerminatableStream.java",
+        "sha256": "48068b7a8f65608f8f6cdc4cbbaac4e0436ef3ee1309c41c3b340f4c87a3a916",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.stream.IntStream": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/stream/IntStream.java",
+        "sha256": "b7f7bd2e83a9fc91ccb7820c6058e4dae82d01665ad677931826a52ef9a02050",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.stream.IntStreamImpl": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/stream/IntStreamImpl.java",
+        "sha256": "1a906cb0ede9c4902b14c03ece2f6fff2be8ef4fda11411a077282f686b1f9e3",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/stream/TerminatableStream.java",
+        "sha256": "48068b7a8f65608f8f6cdc4cbbaac4e0436ef3ee1309c41c3b340f4c87a3a916",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.stream.StreamImpl": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/stream/StreamImpl.java",
+        "sha256": "b130ac5591f837b143bd2c2917e704a99c57144a84fdf141cf3fb6cdaa3d9d9d",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/stream/TerminatableStream.java",
+        "sha256": "48068b7a8f65608f8f6cdc4cbbaac4e0436ef3ee1309c41c3b340f4c87a3a916",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "java.util.stream.TerminatableStream": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/stream/TerminatableStream.java",
+        "sha256": "48068b7a8f65608f8f6cdc4cbbaac4e0436ef3ee1309c41c3b340f4c87a3a916",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "javaemul.internal.ArrayHelper": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/javaemul/internal/ArrayHelper.java",
+        "sha256": "457ca5bca37264f2006789c87a7810679dbac3cbcbb3c1c9d50131e483c95f29",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "javaemul.internal.ArrayStamper": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/javaemul/internal/ArrayStamper.java",
+        "sha256": "4f0dbf871ca65d6dadc7ad2d3fb12bd17bc576fea97133326208042ad0a96858",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "javaemul.internal.ConsoleLogger": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/javaemul/internal/ConsoleLogger.java",
+        "sha256": "9d19a72abde6dde9a9065612e9609388e55fe74eeeccdfec97a1526ca9655b34",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "javaemul.internal.HashCodes": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/javaemul/internal/HashCodes.java",
+        "sha256": "c6881ea6001195a47318cbb7ee90d1d6115d81f5403986ed13ff35b2decf1bb8",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "javaemul.internal.InternalPreconditions": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/javaemul/internal/InternalPreconditions.java",
+        "sha256": "b82fff32b175facebaace4d662634a46e668f1d8c7bb485f83b2e387dc053202",
+        "source_header_excerpt": [
+          "Copyright 2014 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "javaemul.internal.JsUtils": [],
+    "javaemul.internal.ObjectHashing": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/javaemul/internal/ObjectHashing.java",
+        "sha256": "ae54db091de3ace1746e7e01dd6e26c861104ebe045509ab2a5c6969148a2718",
+        "source_header_excerpt": [
+          "Copyright 2016 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "javaemul.internal.StringHashCache": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/javaemul/internal/StringHashCache.java",
+        "sha256": "650e0bbfa99568f084476d7dc548f5de6f7606312070aa1b4101beb2c5329e52",
+        "source_header_excerpt": [
+          "Copyright 2015 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ]
+  },
+  "guava": {
+    "com.google.common.base.Absent": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/base/Absent.java",
+        "sha256": "79e1b1f6069ba94940708cc17612f305b6da460805a0e354573ed546b7fb4b3c",
+        "source_header_excerpt": [
+          "Copyright (C) 2011 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.base.Joiner": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/base/Joiner.java",
+        "sha256": "e546e59f5b311e5d2dc885665f78c2f3566a518cb3dd2f528d423da0cfef2439",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.base.Objects": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/base/Objects.java",
+        "sha256": "180c4bfd96b865f1f6656005811f86d0d9de4964e1ebd8b57fbdf34d4e0b0c72",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.base.Optional": [],
+    "com.google.common.base.Preconditions": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/base/Preconditions.java",
+        "sha256": "e067d66e7c31e4be648dbaf0aae781a8ca1c44288d0262d64ada88e5bcd1bfbd",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.base.Predicates": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/base/Predicate.java",
+        "sha256": "e76c2512dee72c835da1ad8a880bca3cdfee1aa700f08f06fca6e1eb7750a1e3",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      },
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/base/Predicates.java",
+        "sha256": "bcc0b895ca62662a4a32d6f6faad2b38fc3d45e604059c8281626196544afccf",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.base.Present": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/base/Present.java",
+        "sha256": "390ef43a967e2f1dc23cd7a51be44efdbc69655115c64fd7f63fb44a79d308ae",
+        "source_header_excerpt": [
+          "Copyright (C) 2011 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.base.Strings": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/base/Strings.java",
+        "sha256": "c84371ddd68e24e4b69b842b0e42833658d5f599b37728171e027b79fcfbdcc3",
+        "source_header_excerpt": [
+          "Copyright (C) 2010 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.collect.AbstractIndexedListIterator": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractIndexedListIterator.java",
+        "sha256": "395bc3c7de33de54a3ce5ec1bf04a35b29bbea34b1cee5e273c967a1072e9396",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.AbstractIterator": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractIterator.java",
+        "sha256": "c5db805e1476b347ad647f6b3c04ec0a2dd6722c56582771c41345b7d6a80781",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.AbstractListMultimap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractListMultimap.java",
+        "sha256": "7b62a4c4dafd247e3814a324276abca8d854f4b836ae8a43f16ea492ab7bf517",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.AbstractMapBasedMultimap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractMapBasedMultimap.java",
+        "sha256": "dc61d5799b0d0a3d2b85b45b646441fb7dd7b7545b7ea462875a2141b34be322",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/List.java",
+        "sha256": "53ce95c675ddcc7c915d671ddd55d9de48be33898579548071f7963bc684babb",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.AbstractMapEntry": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractMapEntry.java",
+        "sha256": "64c2f1e733556e0ea6bb49a0845182e3ce7d730ddab497dcc0729bf6cb7556de",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.AbstractMultimap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractMultimap.java",
+        "sha256": "5eed17f6a3e9d195b344253928f28a785aa55c7121f6fd8ab34ccdc13249cfff",
+        "source_header_excerpt": [
+          "Copyright (C) 2012 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.AbstractMultiset": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractMultiset.java",
+        "sha256": "e6ab8f8ed6bf1dbc19e91380044237c6a725d70cf496fe91272260aefa814737",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Multiset.java",
+        "sha256": "d8860834a4f83b2af33459760cb84adb9bd032c45fe1dd0ddb774ad8474420d6",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.AbstractSetMultimap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractSetMultimap.java",
+        "sha256": "beca918382462f4f20bc804d3a389ae5e3eab5780435ef8b4c0f3580fbf33b9d",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.AbstractSortedKeySortedSetMultimap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractSortedKeySortedSetMultimap.java",
+        "sha256": "797a2da26f638d3160dbb69d29ffb9e2c6769a5d4be73d95b30deb2486fe04b9",
+        "source_header_excerpt": [
+          "Copyright (C) 2012 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.AbstractSortedSetMultimap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractSortedSetMultimap.java",
+        "sha256": "5c685ba5259a81e6991365012fc0f1c055cd5df6270db76e27f1937c37ccee9e",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.AbstractTable": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractTable.java",
+        "sha256": "348281b958e5c5780cbc8517ef3bd9147d5b161be3df00e4213085546144e0e2",
+        "source_header_excerpt": [
+          "Copyright (C) 2013 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.collect.ArrayListMultimap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/ArrayListMultimap.java",
+        "sha256": "9b3cba49a1e9403c24a34f841af9503e911f496b15f08aeeeb8c78dacb1a37ca",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ArrayListMultimapGwtSerializationDependencies": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/ArrayListMultimapGwtSerializationDependencies.java",
+        "sha256": "72c1095d50acae4ce956b0939352edef84565a816b127642fa6fcab5052ae29d",
+        "source_header_excerpt": [
+          "Copyright (C) 2016 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ArrayTable": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/ArrayTable.java",
+        "sha256": "c912ef80a8459e40f3e9bffdd3ae0810cd16bfbedf84f26a7bb9a8fd85a627fb",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.CollectPreconditions": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/CollectPreconditions.java",
+        "sha256": "44b3898aca34756371c189078db45db69878ebec23b4c0ce0b398b852af4ee1f",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.CollectSpliterators": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/CollectSpliterators.java",
+        "sha256": "2329032fdb573dbfa2d03702fa903e2a79acae4be2625b64d34e474576339cbf",
+        "source_header_excerpt": [
+          "Copyright (C) 2015 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.Collections2": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Collections2.java",
+        "sha256": "c8caaeeb310b64d976071333a7d4dc45206fbd0c3b45ddcb6dc25b090cd76e55",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.Cut": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Cut.java",
+        "sha256": "d915fbc3518fab796bc991de13ffae32e5c17d64734da96af614763fa5eea876",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.collect.FluentIterable": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/FluentIterable.java",
+        "sha256": "8efa3564fd356a2b0788aac55c34f125dea15a40342ed77aaaf0962a36dfce7d",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Iterable.java",
+        "sha256": "bc6d5d99284a7f8dab2fb0ae93931d63805521cc1d907240c4dabbf77e178b33",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.ForwardingCollection": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/ForwardingCollection.java",
+        "sha256": "9506d095713474244ee5846f392fa2a3a8c4c0a766368bb24921e26b3b622621",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Iterable.java",
+        "sha256": "bc6d5d99284a7f8dab2fb0ae93931d63805521cc1d907240c4dabbf77e178b33",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Collection.java",
+        "sha256": "734cceb67392b8109e0fe38b760d0448416777801f21a7e0cd8d6e4f2e42ce9a",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.ForwardingImmutableCollection": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/ForwardingImmutableCollection.java",
+        "sha256": "3219a8c369f74bc254d0b014e03f7d022fcfce0b873c819b844979239168161b",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ForwardingImmutableList": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/ForwardingImmutableList.java",
+        "sha256": "90e2d5a522f75863701f55a0d266210dd7e688932cf5683c8613650de47cf1ff",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ForwardingImmutableMap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/ForwardingImmutableMap.java",
+        "sha256": "d685c0eadadd0ce765fd1c81b5321803fcb1c1f4525a9edbde08788e84e4cee5",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ForwardingImmutableSet": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/ForwardingImmutableSet.java",
+        "sha256": "369bb7fe443d9d6eed51328a1e14b73ddbc850eaccbd2d388b0306ff277a35e3",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ForwardingObject": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/ForwardingObject.java",
+        "sha256": "b1448b936d4abe1e6622bbfc2353245b5da4af4259b1711bf46c60818cc3bb92",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ForwardingSet": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/ForwardingSet.java",
+        "sha256": "28f1dbf7746ed125baf92f6f96f5a728eac6a1e09dc9d5337fcf4b3769db0d35",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Set.java",
+        "sha256": "3c0a751f9f07693bc18c18adde6d6fecc48da1d1496e6880b9bdbdad9bfc6410",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.ForwardingSortedSet": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/ForwardingSortedSet.java",
+        "sha256": "e029435e281ae9191365d274dfc0ac0ab443b704abf219e46db801d326b03140",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/SortedSet.java",
+        "sha256": "3d837e52fa02111a812156ae38c50e0e95c3a60c2b9c492a2b6e01605c68b957",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.HashBiMap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/HashBiMap.java",
+        "sha256": "65f49c478042b288e9f83cda9cf4654b53656569ba6b2e7f64642a6047ec2bbc",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/AbstractMap.java",
+        "sha256": "4e633f1bde57d480dd0ab5a8ee035aba7bdd3fa4be798ffecb4cab3c271e90ed",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.HashMultimap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/HashMultimap.java",
+        "sha256": "d92ca3a908dad88dc38bf988ead0ead2361e65baf63ce9c3094c79f980e7b4ab",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.HashMultimapGwtSerializationDependencies": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/HashMultimapGwtSerializationDependencies.java",
+        "sha256": "dd4dbd77f6fd5ebb67cc24591486fe7554b8bac265922798036aea62f7a7bc01",
+        "source_header_excerpt": [
+          "Copyright (C) 2016 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.Hashing": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Hashing.java",
+        "sha256": "e157955485b116d1f1a541c106af90f89acae5bfe288b5967e10ba381c24fc86",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ImmutableAsList": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/ImmutableAsList.java",
+        "sha256": "d451b6a139e35b2488ac92d58ec70f8796f70b0674a59fb8902c8110e5dd7e54",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ImmutableBiMap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/ImmutableBiMap.java",
+        "sha256": "b55a5b7e0f42c8e1e59092cbf60c963ccac6a54732ce5f6064570a9515070e29",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ImmutableCollection": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/ImmutableCollection.java",
+        "sha256": "429f1b46d319c87a22c98dd372158b64f982fe4bbec02fddeb945bd783163dc2",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ImmutableEntry": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/ImmutableEntry.java",
+        "sha256": "f3821c67eab3bf7a82b0dadcc7ba2f81465585618d44204135e64e2f86810335",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ImmutableEnumSet": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/ImmutableEnumSet.java",
+        "sha256": "1ffbda6aeb3dc91c5a02c5778150f1f4a297ca73b2f58a8972132910d9b53a5a",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ImmutableList": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/ImmutableList.java",
+        "sha256": "a45011547c1202e8839b3e1158502e2a9e9acc7acb2580b38953f9b2458cf446",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/List.java",
+        "sha256": "53ce95c675ddcc7c915d671ddd55d9de48be33898579548071f7963bc684babb",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.ImmutableMap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/ImmutableMap.java",
+        "sha256": "61539488738681ea8f11d850e0551ea61ef61a373e8fde318d877ad2d3fb87af",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Map.java",
+        "sha256": "ff585db9f002523f50074aa6e643c2e8db2336fe9fb29075024e7e79b5a8a35d",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.ImmutableMapKeySet": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/ImmutableMapKeySet.java",
+        "sha256": "56e360db782122830f2008f6f8d7d3e3bd36b8ad122a885b25a8884eb2c98823",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ImmutableMapValues": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/ImmutableMapValues.java",
+        "sha256": "3c35e7feb7c67327d1d881abba76ec0b9d68412548da527b56f49770c8840df8",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.ImmutableSet": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/ImmutableSet.java",
+        "sha256": "03d33c6d2e7636ba820aa68a69fb2be73e8a54ce63a1e40b620a1e75ee33e6e8",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Set.java",
+        "sha256": "3c0a751f9f07693bc18c18adde6d6fecc48da1d1496e6880b9bdbdad9bfc6410",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.IndexedImmutableSet": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/IndexedImmutableSet.java",
+        "sha256": "023dc822c1f858577400314319811a43743c3ca2e87edb73ebb8f45ad9d0e8b8",
+        "source_header_excerpt": [
+          "Copyright (C) 2018 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.Iterables": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Iterables.java",
+        "sha256": "816cdeb247d460f924c5dfbfcf48e500ed0ddebe8ba59466408fb2b1526de885",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Object.java",
+        "sha256": "34ffd739e5ca1717393e2e1caef314e57707ce4948436379b04d7b714fcd6eba",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.Iterators": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Iterators.java",
+        "sha256": "b837073941601f09803832b18ba6c2123b6edf000e4ee9593888f493cca1e1d4",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.LinkedHashMultimap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/LinkedHashMultimap.java",
+        "sha256": "445be3a38dde64391ac7349d477632df14ee5a405c30914bcf23b54ff3a0360f",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.LinkedHashMultimapGwtSerializationDependencies": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/LinkedHashMultimapGwtSerializationDependencies.java",
+        "sha256": "84aee6745c686877a32f25108b42588374c268648ab39273b394ea844fbdf569",
+        "source_header_excerpt": [
+          "Copyright (C) 2016 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.LinkedListMultimap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/AbstractMultimap.java",
+        "sha256": "5eed17f6a3e9d195b344253928f28a785aa55c7121f6fd8ab34ccdc13249cfff",
+        "source_header_excerpt": [
+          "Copyright (C) 2012 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/LinkedListMultimap.java",
+        "sha256": "c2608c33c08d060fa4646709e1c24436305761a21d7564fecccc36aecd646b0e",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.Lists": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Lists.java",
+        "sha256": "1e6c00206d842130149779ad53154bd5906c88cfb7a23d62044731f2f3cb2086",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.Maps": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Maps.java",
+        "sha256": "2735a8a8be89024c0a018172902217b4c2daf9b645a959740ec3c355e879dc4a",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.Multimaps": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Multimaps.java",
+        "sha256": "aec7a6b6ad0a9f2de313a37b971c5d3a6c4c736c32c863b15a198808e36e0827",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Object.java",
+        "sha256": "34ffd739e5ca1717393e2e1caef314e57707ce4948436379b04d7b714fcd6eba",
+        "source_header_excerpt": [
+          "Copyright 2008 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.Multiset": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Multiset.java",
+        "sha256": "d8860834a4f83b2af33459760cb84adb9bd032c45fe1dd0ddb774ad8474420d6",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.Multisets": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Multisets.java",
+        "sha256": "126a01068a74341c756505135896bca8252ee72d99193f45d4488dd516488bea",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.Range": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/base/Predicate.java",
+        "sha256": "e76c2512dee72c835da1ad8a880bca3cdfee1aa700f08f06fca6e1eb7750a1e3",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      },
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Range.java",
+        "sha256": "eb31a0baee934cffc5b413bcef491e12755a95b668b5b433a77160429107c8a2",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.RangeGwtSerializationDependencies": [],
+    "com.google.common.collect.RegularImmutableAsList": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/RegularImmutableAsList.java",
+        "sha256": "b288337d84759284187f4cfea9e7ee0fb6449d55898832a70c9afa8c5695fce0",
+        "source_header_excerpt": [
+          "Copyright (C) 2012 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.RegularImmutableList": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/RegularImmutableList.java",
+        "sha256": "834a8ff09ed381e03ab1a06b7affe983697ce5a18f8ef1edc0c9e27f7d2e79e7",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.RegularImmutableMap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/RegularImmutableMap.java",
+        "sha256": "4a82ed4449813c6bb67703417d9fb10622d45f6722214847edf53a79c08c3101",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.RegularImmutableSet": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/RegularImmutableSet.java",
+        "sha256": "251c10b4a8bc50498ae1d808931693849006b317995342fe97566bafc98624ac",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.Sets": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Sets.java",
+        "sha256": "22e4256d35ab5b8df488b63068f42ae11fb29f937bb45551fb074a81c7493b61",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.SingletonImmutableBiMap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/SingletonImmutableBiMap.java",
+        "sha256": "5e61d70cfaaef3448e080e2faf88ed76b43673f6a176d27071d3745f0fd0290d",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.SingletonImmutableList": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/SingletonImmutableList.java",
+        "sha256": "d3f3be1b7654dce46593976415fe0fcbcf6887759158ecf2a2c482b38f12bb10",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.SingletonImmutableSet": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/super/com/google/common/collect/SingletonImmutableSet.java",
+        "sha256": "38d2333856a28e4b260b22382f71e991f726ed59ba0abb6d69c48a5caca65478",
+        "source_header_excerpt": [
+          "Copyright (C) 2009 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.Streams": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Streams.java",
+        "sha256": "06ec616b4b3f02dfad1d8b63b9057035fe6f827c2dcc539285ac6d81a75e4266",
+        "source_header_excerpt": [
+          "Copyright (C) 2015 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you"
+        ]
+      }
+    ],
+    "com.google.common.collect.Tables": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/Tables.java",
+        "sha256": "ef7090d589d9e2617d1089888276fbbf2deabaca6316d96f5d11799f7ecbddf9",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.TransformedIterator": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/TransformedIterator.java",
+        "sha256": "fb428d49bc155888bc9de2d8e9cf7653caecaec35f312b589d02b2879d0119c2",
+        "source_header_excerpt": [
+          "Copyright (C) 2012 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.TreeMultimap": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/TreeMultimap.java",
+        "sha256": "48f2d4c149ea92ec9bdb24d6777ca2210dd147174717675497ffabbe9a1fe1fe",
+        "source_header_excerpt": [
+          "Copyright (C) 2007 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.collect.UnmodifiableIterator": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/UnmodifiableIterator.java",
+        "sha256": "a6a90705f2f2cbebe599058e09ccbe904cadbe067644469ab59fc01ce903bc8d",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      }
+    ],
+    "com.google.common.collect.UnmodifiableListIterator": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/UnmodifiableIterator.java",
+        "sha256": "a6a90705f2f2cbebe599058e09ccbe904cadbe067644469ab59fc01ce903bc8d",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      },
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/collect/UnmodifiableListIterator.java",
+        "sha256": "3fa0a25dcc81545b1451a712a9ff162336b2dc0ffd9c650dc22042673e708608",
+        "source_header_excerpt": [
+          "Copyright (C) 2010 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\");"
+        ]
+      }
+    ],
+    "com.google.common.math.DoubleMath": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/math/DoubleMath.java",
+        "sha256": "4f1cb3cb3946461df49b81c2dcb0d8f15914200826d39e435b2b779257358039",
+        "source_header_excerpt": [
+          "Copyright (C) 2011 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.math.LongMath": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/math/LongMath.java",
+        "sha256": "27a78fbd8360f42d0b23df9bf3c919130f1bbadaa45a53e1e7df4ba029648d44",
+        "source_header_excerpt": [
+          "Copyright (C) 2011 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.math.MathPreconditions": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/math/MathPreconditions.java",
+        "sha256": "f4e5328993e6b5b73b5ddab9f1465c9ff8e01545e5a075d841d04de94d8a0dbb",
+        "source_header_excerpt": [
+          "Copyright (C) 2011 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.primitives.Booleans": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/primitives/Booleans.java",
+        "sha256": "5a0c7efcd2d422f0465f1a37af21ff7bc47f7461c8a9cd847f118101faaa3201",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ],
+    "com.google.common.primitives.Ints": [
+      {
+        "archive": "guava-gwt-27.1-jre-sources.jar",
+        "path": "com/google/common/primitives/Ints.java",
+        "sha256": "682b6340842b9ecb0c8c762d44508f2a5ded35aaeb490bac3a1fdcd578c27a11",
+        "source_header_excerpt": [
+          "Copyright (C) 2008 The Guava Authors",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except"
+        ]
+      }
+    ]
+  },
+  "xbase": {
+    "org.eclipse.xtext.xbase.lib.ExclusiveRange": [
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/lang/Iterable.java",
+        "sha256": "bc6d5d99284a7f8dab2fb0ae93931d63805521cc1d907240c4dabbf77e178b33",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "gwt-user-2.9.0-sources.jar",
+        "path": "com/google/gwt/emul/java/util/Iterator.java",
+        "sha256": "b8bbb085820ed03561f171bbfa6f6008c7e2f1c34eb3bb2635cce37c3006f90e",
+        "source_header_excerpt": [
+          "Copyright 2007 Google Inc.",
+          "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not"
+        ]
+      },
+      {
+        "archive": "org.eclipse.xtext.xbase.lib-2.20.0-sources.jar",
+        "path": "org/eclipse/xtext/xbase/lib/ExclusiveRange.java",
+        "sha256": "4fb45870bb714ce330be769e73be6eb7be72ff8b16d3985cebd24b2df18d0b29",
+        "source_header_excerpt": [
+          "Copyright (c) 2012 itemis AG (http://www.itemis.eu) and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.xtext.xbase.lib.IterableExtensions": [
+      {
+        "archive": "org.eclipse.xtext.xbase.lib-2.20.0-sources.jar",
+        "path": "org/eclipse/xtext/xbase/lib/IterableExtensions.java",
+        "sha256": "38e2fad99ad7d794b3fe03d9050e2e663969e7892d77d822675f126d4d2e84a4",
+        "source_header_excerpt": [
+          "Copyright (c) 2011, 2017 itemis AG (http://www.itemis.eu) and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ],
+    "org.eclipse.xtext.xbase.lib.IteratorExtensions": [
+      {
+        "archive": "org.eclipse.xtext.xbase.lib-2.20.0-sources.jar",
+        "path": "org/eclipse/xtext/xbase/lib/IteratorExtensions.java",
+        "sha256": "e5f47447765eff996fd0a596f1a322bf2d9c2275a2c1251ac401664104c47fa6",
+        "source_header_excerpt": [
+          "Copyright (c) 2011, 2017 itemis AG (http://www.itemis.eu) and others.",
+          "are made available under the terms of the Eclipse Public License v1.0"
+        ]
+      }
+    ]
+  }
+}

@@ -220,6 +220,37 @@
       "version": "3.34.0"
     },
     {
+      "bom-ref": "cytoscape-wicg-passive",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/WICG/EventListenerOptions"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "W3C-20150513"
+        }
+      ],
+      "name": "WICG EventListenerOptions feature probe via Cytoscape",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2015 licence; pinned explainer"
+    },
+    {
       "bom-ref": "d2",
       "externalReferences": [
         {
@@ -230,7 +261,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "80e2a100c97dc09417eb5d19660b2c30db203434f732234ea97e84e220da3703"
+          "content": "b76d0743bea8a00734dcf1b8720a164fdfa76892326312f2b34d4d9d002d1c04"
         }
       ],
       "licenses": [
@@ -240,7 +271,7 @@
       ],
       "name": "D2 (@terrastruct/d2)",
       "pedigree": {
-        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/."
+        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step."
       },
       "properties": [
         {
@@ -761,6 +792,68 @@
       "version": "publisher source-build input v0.0.0-20250213174338-243d8661088a"
     },
     {
+      "bom-ref": "d2-elk-emf",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/eclipse-emf/org.eclipse.emf"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "EPL-1.0 AND Apache-1.1"
+        }
+      ],
+      "name": "Eclipse Modeling Framework client code in D2 ELK",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2.12.4"
+    },
+    {
+      "bom-ref": "d2-elk-guava",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/google/guava"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "Guava client code in D2 ELK",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "27.1-jre"
+    },
+    {
       "bom-ref": "d2-elk-gwt-stacktrace",
       "externalReferences": [
         {
@@ -773,9 +866,9 @@
           "expression": "Apache-2.0"
         }
       ],
-      "name": "GWT stack-trace routine in D2 ELK",
+      "name": "GWT and Java emulation runtime in D2 ELK",
       "pedigree": {
-        "notes": "The D2 runtime omits the assignment to Error.stackTraceLimit in the generated routine."
+        "notes": "The earlier D2 bundle omitted the stackTraceLimit assignment. The controlled build uses the pinned GWT generator and source."
       },
       "properties": [
         {
@@ -793,6 +886,37 @@
       ],
       "type": "library",
       "version": "GWT 2.9.0"
+    },
+    {
+      "bom-ref": "d2-elk-xbase",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/eclipse-xtext/xtext"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "EPL-1.0"
+        }
+      ],
+      "name": "Eclipse Xbase client code in D2 ELK",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2.20.0"
     },
     {
       "bom-ref": "d2-elkjs",
@@ -819,11 +943,11 @@
         },
         {
           "name": "mostlytext:resolution",
-          "value": "Exact D2 payload and modification history; upstream generated-runtime build correspondence incomplete"
+          "value": "Reproduced generated worker with exact wrapped source correspondence in the browser payload and both native slices"
         }
       ],
       "type": "library",
-      "version": "D2 identifies elkjs 0.8.2; exact transformed source unresolved"
+      "version": "ELK 0.8.1 and elkjs 0.8.2, controlled GWT 2.9.0 build"
     },
     {
       "bom-ref": "d2-font-fuzzy-bubbles",
@@ -1323,6 +1447,37 @@
       "version": "5.0.7"
     },
     {
+      "bom-ref": "graphviz-emscripten-js-startup",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/emscripten-core/emscripten"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Emscripten JavaScript startup in Viz.js",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "5.0.7"
+    },
+    {
       "bom-ref": "graphviz-emscripten-newer-header-candidate-notice",
       "externalReferences": [
         {
@@ -1737,7 +1892,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3fd66877f0c03ed79c632c4e70b6731a4307fc2f3bbc6816c537ebb3cb3e2fa1"
+          "content": "f92463c647fbb2a3e38698f9bcce3cbfe2af343ca2bb646b4c31108e58c33a08"
         }
       ],
       "licenses": [
@@ -1747,7 +1902,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. The HSL colour conversion uses the CSS Color 4 ramp. YAML errors use the native Error constructor and the existing YAML-specific formatting."
       },
       "properties": [
         {
@@ -1770,6 +1925,37 @@
       "purl": "pkg:npm/mermaid@11.17.2",
       "type": "library",
       "version": "11.17.2"
+    },
+    {
+      "bom-ref": "mermaid-intersection-graphics-gems",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/erich666/GraphicsGems"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Graphics-Gems"
+        }
+      ],
+      "name": "Graphics Gems II line intersection via Dagre and Mermaid",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Graphics Gems II"
     },
     {
       "bom-ref": "mermaid-jamajs-svd",
@@ -5773,6 +5959,7 @@
         "cytoscape-thenable",
         "cytoscape-velocity-spring",
         "cytoscape-via-mermaid",
+        "cytoscape-wicg-passive",
         "d2",
         "d2-build-github.com-alecthomas-chroma-v2",
         "d2-build-github.com-andybalholm-brotli",
@@ -5790,7 +5977,10 @@
         "d2-build-golang.org-x-text",
         "d2-build-golang.org-x-xerrors",
         "d2-build-oss.terrastruct.com-util-go",
+        "d2-elk-emf",
+        "d2-elk-guava",
         "d2-elk-gwt-stacktrace",
+        "d2-elk-xbase",
         "d2-elkjs",
         "d2-font-fuzzy-bubbles",
         "d2-font-source-code",
@@ -5808,6 +5998,7 @@
         "graphviz-dlmalloc-public-domain-notice",
         "graphviz-ellipse-maisonobe",
         "graphviz-emscripten-js-imports",
+        "graphviz-emscripten-js-startup",
         "graphviz-emscripten-newer-header-candidate-notice",
         "graphviz-llvm-libc-candidate-notice",
         "graphviz-mimalloc-candidate-notice",
@@ -5822,6 +6013,7 @@
         "libcxxabi-recorded-image-root-notices",
         "libyaml",
         "mermaid",
+        "mermaid-intersection-graphics-gems",
         "mermaid-jamajs-svd",
         "mermaid-package-braintree-sanitize-url-7.1.2",
         "mermaid-package-chevrotain-11.1.2",
@@ -5962,7 +6154,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:62d2f84d-55d0-5e4f-b3d3-a486107a66aa",
+  "serialNumber": "urn:uuid:e7c36a06-72d4-5b3e-a026-024bd68f209b",
   "specVersion": "1.5",
   "version": 1
 }

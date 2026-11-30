@@ -12,12 +12,20 @@
       "leading_sha256": "85aa05361f0fcff0b09a3e008eac5f9cf010c9b56fa94266f1a562fcb55a2132"
     },
     {
+      "id": "yaml_exception",
+      "start": 941782,
+      "end": 942173,
+      "recipe": "yaml-error",
+      "original_sha256": "033f868682beec9bebee25398f2578570d1adf9067b8d6480b2968e50116e141",
+      "leading_sha256": "f7ee5afc5d006f5370080e68c78821e92747ae29fa65436267adc66c606660d8"
+    },
+    {
       "id": "rounded_wrappers",
       "start": 1306842,
       "end": 1307360,
       "recipe": "round",
       "original_sha256": "dce59906f8eec9b7a7fccb0871628ad6bbc140392c418b0be9eb95339fe65be2",
-      "leading_sha256": "495c44413286ec516862b07ceff8907344e52b17df8e25d83a9e950c52db9f58"
+      "leading_sha256": "6e61d7e7791edbc8b3de050986aa816184507fda2c6de55b798173be0de8979c"
     },
     {
       "id": "rounded_scratch",
@@ -28,12 +36,28 @@
       "leading_sha256": "6db08cb45b2cec061345b0d62e05833ad94c968377c548dc1b2a17a94732d99a"
     },
     {
+      "id": "hsl_channel_helper",
+      "start": 1336143,
+      "end": 1336266,
+      "recipe": "hsl",
+      "original_sha256": "b0f4e48892c63837c711ad56648144e5721ce6484bbe879b69b1898c3b8a29b3",
+      "leading_sha256": "201017d83f49e2b33c87aa7acb29455417ee22029927a69491086aa848ab7298"
+    },
+    {
+      "id": "hsl_channel_use",
+      "start": 1336515,
+      "end": 1336688,
+      "recipe": "hsl-use",
+      "original_sha256": "2326f053a3a0cff0f0a1c385b9d30fedbd2d158a82da88587c758ef3d7087a1e",
+      "leading_sha256": "e501c562b3ec3492f9a9a8c55079c11c321e1d1b93caabddb9543e1ef4adc8c6"
+    },
+    {
       "id": "rounded_initializer",
       "start": 1579289,
       "end": 1580250,
       "recipe": "remove",
       "original_sha256": "90335b4831340c6116186ef3c3364877086dc333f6918d109d50f434bd3cdaea",
-      "leading_sha256": "8856deb9e52751a849f546049b5dec1d705036f4338cd40a4db9177d316c4fe2"
+      "leading_sha256": "03c824264d7f467f164a11addc2fdf7d00eeb75b95f283f1afc05f8efda25ff0"
     },
     {
       "id": "seed_1",
@@ -44,12 +68,20 @@
       "leading_sha256": "623e979184c1c803630a185f16a11965091052895dd2d18dc47bdf7013765a46"
     },
     {
+      "id": "gantt_unique_sections",
+      "start": 2721887,
+      "end": 2722027,
+      "recipe": "gantt",
+      "original_sha256": "5354031caf645f3dca4482a9547bb4e5ad32ddfa49a6c05e8e0281dd833a751f",
+      "leading_sha256": "fc05e75e2b07f33c83e4d69f9bcf13aed03e8ee895f9607b1af0c27376e220ae"
+    },
+    {
       "id": "seed_2",
       "start": 3289105,
       "end": 3289183,
       "recipe": "seed",
       "original_sha256": "cc915bec3da30aced1cdd209fba3821a971168bfe4a915f39247b7db5d0f3d1a",
-      "leading_sha256": "93af89b0c245f3d1dfd2398bfe51ba7afb302f1cc6b92e17c11d118e5cb0b0af"
+      "leading_sha256": "67f9b4349b0c5a39c48e6cdb046ef5d0d0f8302baeb1868f6659dd49c1f4429b"
     }
   ],
   "tail_sha256": "38c00a4cd2985734f046e38cf5185aa909134261f45c053d62c01a202f26bdc7"

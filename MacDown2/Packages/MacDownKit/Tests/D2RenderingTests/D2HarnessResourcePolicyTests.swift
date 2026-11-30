@@ -1,3 +1,4 @@
+import CryptoKit
 import DiagramWebKitPool
 import Foundation
 import Testing
@@ -30,6 +31,9 @@ struct D2HarnessResourcePolicyTests {
         let package = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
         let resources = package.appendingPathComponent("Sources/D2Rendering/Resources", isDirectory: true)
+        let wasmResource = try Data(contentsOf: resources.appendingPathComponent("d2.wasm"), options: .mappedIfSafe)
+        let resourceDigest = SHA256.hash(data: wasmResource).map { String(format: "%02x", $0) }.joined()
+        try #require(resourceDigest == "7c6891572ba3b3d99e31bc5f46f567877fd0100a5a93bc8f16cfb702a7bdb29a")
         let bundle = try #require(Bundle(url: resources))
         let page = try await DiagramHarnessPage.make(
             harnessResourceName: "harness", bundle: bundle,
@@ -42,7 +46,7 @@ struct D2HarnessResourcePolicyTests {
             let wasm;
             try { wasm = new Uint8Array(await (await fetch('./d2.wasm')).arrayBuffer()); }
             catch (error) { return {ok: false, message: 'bundled WASM fetch: ' + error}; }
-            if (wasm.length !== 23704068 || wasm[0] !== 0 || wasm[1] !== 97 ||
+            if (wasm.length !== expectedSize || wasm[0] !== 0 || wasm[1] !== 97 ||
                 wasm[2] !== 115 || wasm[3] !== 109) {
               return {ok: false, message: 'bundled WASM identity differs'};
             }
@@ -65,7 +69,7 @@ struct D2HarnessResourcePolicyTests {
               fetch('http://127.0.0.1:9/mostlytext-d2-remote').catch(() => {});
             });
             """,
-            arguments: [:]
+            arguments: ["expectedSize": wasmResource.count]
         )
         if !result.succeeded {
             Issue.record("D2 resource policy failed: \(result.message ?? "no detail")")

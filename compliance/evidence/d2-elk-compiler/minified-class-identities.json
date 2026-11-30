@@ -1,0 +1,38 @@
+{
+  "scope": "mdb class literal identities resolved through direct string bindings in stock worker and pinned D2 sources",
+  "source_sha256": {
+    "publisher": "8b53e63bea3317ac800ec096fcde6c54be28f6025c6f592946749bebb7c434a2",
+    "d2_introduction": "04a68d29c4b53758d97945514b34f5df176203a65c2f890a3e381063ae446f9b",
+    "d2_final": "a297b92da4a257b95c129cc1d8cfb379e2c89bcd4442af90ac06fdd2b1e220b4"
+  },
+  "class_labels": {
+    "count": 1738,
+    "sha256": "beee9741d9f168919e72f5ff307601d490e071413004ece2f3b4fe598e8e1992",
+    "grouped": {
+      "org.eclipse.elk.": 932,
+      "com.google.common.": 204,
+      "org.eclipse.emf.": 356,
+      "org.eclipse.xtext.": 3,
+      "com.google.gwt.": 27,
+      "java.": 215,
+      "javaemul.": 1
+    },
+    "apache11Labels": [
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/ParseException",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/ParserForXMLSchema",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/RangeToken",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/RegexParser",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/RegexParser/ReferencePosition",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/RegularExpression",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/Token",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/Token/CharToken",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/Token/ClosureToken",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/Token/ConcatToken",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/Token/ConditionToken",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/Token/ModifierToken",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/Token/ParenToken",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/Token/StringToken",
+      "org.eclipse.emf.ecore.xml.type.internal.RegEx/Token/UnionToken"
+    ]
+  }
+}

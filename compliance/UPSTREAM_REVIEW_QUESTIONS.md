@@ -24,8 +24,18 @@ licence questions above remain recorded for the original npm resource.
 The complete retained spring factory matches the contemporary Velocity
 MIT source after identifying the declaration and unconditional-loop
 differences. The matching Framer MIT, earlier BSD-style and Velocity MIT
-texts are already distributed. The remaining application-wide Mermaid
+texts are already distributed. Gantt section deduplication, HSL conversion and the YAML error constructor also use independently written implementations.
+The remaining application-wide Mermaid
 predicate retains the unresolved nested-code and exact-artifact obligations.
+
+## D2 diagram font name remedy
+
+The [controlled default-font rebuild](evidence/d2-font-name-remedy/README.md)
+renames the five differing Adobe-derived TrueType faces in both shipped D2
+renderers. The four exact publisher WOFF fallbacks and the original copyright
+and licensing records are preserved. The scoped source patch and both binary
+identities are pinned. The release predicate still requires the applicable
+review of exported document subsets and the exact signed app.
 
 ## 14 November source and nested-code follow-up
 
@@ -133,3 +143,31 @@ The retained Framer license references are
 [0.5.0](https://github.com/koenbok/Framer/blob/27de5feef92c477c5465188f3587dfe0fd961bdc/LICENSE)
 and [2.0](https://github.com/koenbok/Framer/blob/6fd264c787a410e47ea4d3e8e6e32d5f99d5ac8c/LICENSE).
 They are comparison references only, not proof of the adaptation's actual origin.
+
+
+The [Graphviz startup source receipt](evidence/graphviz-link-inputs/js-startup-source-map.json)
+separately binds five named emitted functions and three filesystem or terminal
+initialization hooks to MIT-marked sources in the verified Emscripten compiler
+image. The scoped headers and full root grant are in the distributed notices.
+Whole generated glue, inline/template code and remaining native terms stay in
+the Graphviz review.
+
+
+The [ELK compiler replay](evidence/d2-elk-compiler/README.md) compiles the
+candidate Java, MELK and Xtend sources and emits deterministic GWT output.
+It matches the publisher worker's declared class identities, including
+Guava, EMF and Xbase, and provides their source links and scoped notices.
+The actual compiler output differs from the publisher's output. Exact
+installed D2 ELK correspondence and complete emitted obligations remain open.
+
+The [controlled replacement](evidence/d2-elk-replacement/README.md) now
+binds the new worker to the browser and both native slices and includes
+its build and source evidence. The original publisher-output mismatch
+remains a historical finding. Full nested preferred source and per-file
+terms, approved publication and signed-artifact correspondence remain open.
+
+The [generated Graphviz parser analysis](evidence/graphviz-link-inputs/generated-parsers-review.md)
+binds all 21 initialization tables and identifies the two Bison and one
+Flex generation paths. It narrows the outstanding generated-code review
+to remaining functions and runtime inputs and keeps the separate CPL/EPL
+distribution question open.

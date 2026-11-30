@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "branch_baseline": "c80adbd184b94ef66117ab32fa46684c3a88b1a1",
+  "tested_baseline_sha256": {
+    "d2-browser.js": "10d9bd5f664ee131783df6c39fc864452758ba8b7e39e05998fec81658426a1c",
+    "d2.wasm": "5a58ad1922984f77494ce4c746afe15c0db97ec2f236da1e290e173226d8436c",
+    "libd2.a": "d5c5a2f2c92bcad3aeab8f81fb054001608475302dfb7a6b373b278c268c31fe"
+  },
+  "compiled_elk_worker_sha256": "9cfdc0f2318b646b7e37f7bb96c961ceacf57e882b85ee9489bdaf52b6417469",
+  "artifact_identities": {
+    "browser-repack.json": {
+      "sha256": "ad78555920496389d70108f1ad40040b23690fcfe7cbc760ced32a0f41e90c7c",
+      "bytes": 991
+    },
+    "gwt-class-owners.json": {
+      "sha256": "ba403dea567b7837a55bb1f16ddd38a1de5f414f3385a1b211f5236c56bf43c7",
+      "bytes": 46979
+    },
+    "stories0.xml.gz": {
+      "sha256": "e537fcb1ca6a4518e29eb4f866320ce2b8d58b1782401bb6fe6b9554af32cce9",
+      "bytes": 178738
+    },
+    "dependencies0.xml.gz": {
+      "sha256": "099488988ba5eec3e1359f943b5622b81171cdc5b16e96a25a4df6eef5cb590d",
+      "bytes": 114352
+    },
+    "splitPoints0.xml.gz": {
+      "sha256": "77d18fb1dc9e6f062731d3a3b6674c473a594630a8f4085643099e5845732441",
+      "bytes": 68
+    },
+    "fixtures.json": {
+      "sha256": "f55954fea9b15849066fc5dd971649a2a62887a336a41c241b0c37de0ec3fa67",
+      "bytes": 970
+    },
+    "generate.py": {
+      "sha256": "dd873b105e1f052517c63f6592aa4a4f2edb5dd2b2df447d84b5f8eb27e56d3f",
+      "bytes": 771
+    },
+    "sync-adapter.js": {
+      "sha256": "9227ae6f1a9ecd86405fcea1cd5dcd4f4c6f8545274953d1ca3699d418fea9d7",
+      "bytes": 1176
+    },
+    "apply-runtime.py": {
+      "sha256": "b675d135eb3ff3d46c3cf7d9138f103d378a34fa2174c23ab4e04e20ae778fa7",
+      "bytes": 1529
+    },
+    "browser-worker-test.cjs": {
+      "sha256": "1a5bfc0772271634434e1943cb5a4d966ce8fb789888d415cd05afa0389c3b1b",
+      "bytes": 5924
+    },
+    "universal-test.py": {
+      "sha256": "7773669472ded3310d17a94927634ac9eea153316393b036a8c462eabc070b23",
+      "bytes": 2619
+    },
+    "repack-browser.cjs": {
+      "sha256": "48894b168ab824707effcff58e711c08c8545bad24038a09e570abb8edb92623",
+      "bytes": 2058
+    },
+    "build-universal.sh": {
+      "sha256": "d44d1f513d846e4b4d23abaaa1b1c88174d138eea6136d0194d832830c2d639c",
+      "bytes": 2456
+    },
+    "replay-wasm.sh": {
+      "sha256": "72bba9038cea8a803a9cd19a64d4f95a92d3ceb0c007787e2eb3c0a91aeca1ab",
+      "bytes": 1433
+    },
+    "wasm-replay-first.log": {
+      "sha256": "5f8c3e44aced79fbf1e4185a65994e31695079c5d688b4f733bd51134951cf77",
+      "bytes": 181
+    },
+    "universal-build.log": {
+      "sha256": "8e8b09a74674437e7ca2fbae42a57c9d79bb04bc0eb4420493d713e42b625b43",
+      "bytes": 1056
+    },
+    "universal-replay.log": {
+      "sha256": "8e8b09a74674437e7ca2fbae42a57c9d79bb04bc0eb4420493d713e42b625b43",
+      "bytes": 1056
+    },
+    "universal-test.log": {
+      "sha256": "b09d9e142334ba0c3070b587d6577131d351ffec1cbcb6318700badaa1dc7978",
+      "bytes": 3127
+    },
+    "browser-worker-final.log": {
+      "sha256": "503fe324d890aab338e0ebc06d1adc8e8a295df4d208bb5951ff81e0dd89b35d",
+      "bytes": 1903
+    },
+    "wasm-replay.log": {
+      "sha256": "39260ee5837e10e715de9ba788ebb586653c1f8432c153b70b7e9bfec2847f47",
+      "bytes": 439
+    },
+    "build-native-first.log": {
+      "sha256": "3e3251a2167eeef869ccc932d36b9d3cd5fc0cc8de1db8a38f21129d77e0ae3d",
+      "bytes": 2859
+    },
+    "INTEGRATION.md": {
+      "sha256": "1e2f791b5934e3a5383f5aa15c3e5701da231625a7f60cfd28f7ebc82c793096",
+      "bytes": 6042
+    },
+    "739C98F91E9330A1E3DC2C905D2489C8.symbolMap": {
+      "sha256": "4cc13da116d94295002402b7dfa60d92e94340ed44fef9d468acc8f2013f1826",
+      "bytes": 4394389
+    },
+    "frozen/D2NativeQuickLook.xcframework/Info.plist": {
+      "sha256": "ce15fe0973c76c7f8c9551c18c6fee5a5d894a1cae5d7379e56f0b55750cc058",
+      "bytes": 776
+    },
+    "frozen/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/D2NativeQuickLook.h": {
+      "sha256": "9b450c7ed42620703986ca3ef029e2358d1067722696184cf754b924a6d48153",
+      "bytes": 1807
+    },
+    "frozen/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/module.modulemap": {
+      "sha256": "a9f7dbcd416432f17b77d237fae8707d9f47bc1138fd9b69fb159d61c89d78be",
+      "bytes": 71
+    },
+    "frozen/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a": {
+      "sha256": "e393336bf80eeb52e50b3f91f8f82b356d57ef1cd13de6a083453dda3053c56d",
+      "bytes": 62473848
+    },
+    "frozen/d2-browser.js": {
+      "sha256": "d2dcda2735c3e30c340b54b069c9f7c0be13f24d9a61d455763c34e9e659f84b",
+      "bytes": 794221
+    },
+    "frozen/d2.wasm": {
+      "sha256": "7c6891572ba3b3d99e31bc5f46f567877fd0100a5a93bc8f16cfb702a7bdb29a",
+      "bytes": 23703600
+    }
+  },
+  "scope": "Scratch candidate built and tested offline. Hosted WebKit, native provider, compliance review, signing and publication gates intentionally remain pending."
+}

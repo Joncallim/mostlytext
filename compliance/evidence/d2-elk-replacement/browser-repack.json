@@ -1,0 +1,21 @@
+{
+  "node": "v26.11.1",
+  "brotliQuality": 11,
+  "original": "10d9bd5f664ee131783df6c39fc864452758ba8b7e39e05998fec81658426a1c",
+  "candidate": "d2dcda2735c3e30c340b54b069c9f7c0be13f24d9a61d455763c34e9e659f84b",
+  "candidateBytes": 794221,
+  "elements": {
+    "elkJsCompressed": {
+      "oldSourceSha256": "a297b92da4a257b95c129cc1d8cfb379e2c89bcd4442af90ac06fdd2b1e220b4",
+      "replacementSourceSha256": "a0365d9d1e37bbbaa42226a012d91eea38ecc64bdcbeda1b67275e4ba948c394",
+      "replacementBrotliSha256": "f4ed7397da2f672b1125e7c6f27b37e81eb063dd8898d71257cc23b4ead85337",
+      "replacementBrotliBytes": 329828
+    },
+    "setupJsCompressed": {
+      "oldSourceSha256": "f61eed4769932305445578c29a3e45d5f1232c1baca63b39a81101743d702aab",
+      "replacementSourceSha256": "c3ec683e69f427a96be240f31a13e65a1c51f79e0fe42d7791325c7fdfe6fe3b",
+      "replacementBrotliSha256": "802a501185a12f4f18d92d2fa8d8f8bd9dccc3e507b54c7c9c178076ed220acc",
+      "replacementBrotliBytes": 76
+    }
+  }
+}

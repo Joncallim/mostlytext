@@ -3,10 +3,11 @@
 The normal Preview, Export and Quick Look paths continue to load the same local
 bundle and harness from their existing resource locations. The base is the
 pinned Mermaid 11.17.2 npm bundle. Replace only the confirmed borrowed
-RandomSeed copies, the Rough.js control-point flatness helper and the
-Cytoscape corner construction. Keep the original maps as evidence about the
-historical npm artifact. Separate exact span records bind unchanged historical
-code to the resulting distribution.
+RandomSeed copies, the Rough.js control-point flatness helper, the Cytoscape
+corner and HSL channel conversions, the Gantt section helper, and js-yaml's
+error subclass. The original
+maps describe the historical npm artifact. Separate exact span records bind
+unchanged historical code to the resulting distribution.
 
 The RandomSeed replacements use the multiplicative congruential method with
 the MINSTD multiplier 48271 and the prime modulus 2147483647. All nonzero
@@ -61,3 +62,93 @@ The installed notices retain the Velocity MIT and Cytoscape MIT grants and both
 the Framer MIT reference and older BSD-style comparison texts. These support
 retaining this identified factory. The comparison does not establish a unique
 historical copying event or clear every other embedded Mermaid helper.
+
+
+## Gantt section attribution remedy
+
+The pinned outer map traces 48 emitted positions to lines 888–899 in
+`src/diagrams/gantt/ganttRenderer.js`. Its adjoining comment credits
+[Stack Overflow question 1890203](https://stackoverflow.com/questions/1890203/unique-for-arrays-in-javascript).
+The question and its 2009 answer contain the same object-key accumulator
+pattern and its Firefox comment. The exact imported revision and permissions
+are undetermined.
+
+The replacement uses a Set to select the first appearance of each section label
+in the renderer's dense array of strings. It preserves the original ordering,
+empty labels, case sensitivity and existing treatment of the literal
+`__proto__` label. The source change is limited to the one emitted function
+at byte range `[2721887, 2722027)` of the original pinned npm bundle. The
+surrounding call site and generated name marker are unchanged. The original
+source map remains historical evidence. The previous resource is rejected by
+the new splice verifier with `Mermaid replacement differs: gantt_unique_sections`.
+
+The production HTML harness rendered plain, interleaved repeated-section, and
+Unicode/inherited-name Gantt fixtures before and after the splice in isolated
+headless Chromium. For all three pairs the section labels and their order,
+geometry, complete SVG SHA-256 and PNG SHA-256 match. All requests stayed on
+loopback. The JavaScript controls also cover empty inputs, empty labels and
+prototype-named labels. An installed signed-app acceptance check remains
+separate.
+
+## Cytoscape HSL conversion
+
+Cytoscape 3.34.0 credits Michael Jackson for its HSL channel calculation.
+His [published reference](https://gist.github.com/mjackson/5311256) uses the
+same hue helper, channel calculation and rounding. The pinned map associates
+42 emitted positions with lines 377–384 of `dist/cytoscape.esm.mjs` and 62
+with its calculation at lines 418–426. No explicit grant was established for
+this fragment.
+
+The replacement implements the color wheel described in [CSS Color 4](https://www.w3.org/TR/2026/CRD-css-color-4-20261123/#hsl-to-rgb)
+using a clipped linear ramp. The formula computes the darkest value and color
+spread from saturation and lightness. Each channel samples the ramp with its
+own phase. The two splices cover original bundle byte ranges `[1336143,
+1336266)` and `[1336515, 1336688)`. The surrounding parser still handles hue
+wrapping, accepted input syntax, saturation/lightness bounds, and alpha. The
+old unfilled/undefined return for rejected inputs and old grayscale behavior
+on hue overflow are preserved.
+
+A differential run called the production parser extracted from the previous
+and patched resources on 3,707,561 accepted inputs. Alpha matched throughout.
+There were 2,568 inputs with at least one one-unit channel difference. Every
+changed channel was within 2.85e-13 of a half-integer before 8-bit rounding in
+both implementations. Twenty-one additional controls covered wheel boundaries,
+achromatic colors, alpha boundaries, hue wrapping, invalid input and integer
+overflow. A standalone test checks the replacement against representative
+channel values. The previous Gantt-only resource failed scoped verification
+at `hsl_channel_helper`, and regeneration from the pinned npm bundle produced
+the checked-in resource exactly.
+
+## js-yaml error construction
+
+The [2015 js-yaml change](https://github.com/nodeca/js-yaml/commit/acb734f8daf9ce8094b3f48d0b8d92b832a42153)
+added [Stack Overflow question 8458984](https://stackoverflow.com/questions/8458984) as a citation
+alongside the two constructor and stack-trace calls, comments, and
+`util.inherits` pattern used by the answer. The version in Mermaid is [js-yaml
+4.3.0](https://github.com/nodeca/js-yaml/blob/33d05b5d29a8c21360f620f7e1c1706e24522eda/lib/exception.js).
+Its source file has 128 outer mapped positions. Four are at the first retained
+call on line 26 and six are at the second retained call on line 36. The exact
+import and the later edits warranted replacing the constructor and prototype
+assembly. The existing js-yaml mark, snippet and message formatter is kept.
+
+The replacement uses the built-in Error subclass constructor. Its public
+fields, enumerable message, name, length-two constructor, Error inheritance,
+full and compact `toString`, and engine-generated stack are preserved. The
+first real harness check found native stack headers lacked the formatted
+message when the first implementation provided it only after construction.
+The replacement now passes the complete message to the native constructor.
+The pre-splice runtime fails the new verifier at `yaml_exception`. The splice
+covers original npm bundle bytes `[941782, 942173)`.
+
+The production harness in headless Chromium rendered valid YAML front matter
+and reported two malformed inputs, an unclosed flow sequence and duplicate
+mapping keys. The valid document's complete SVG and PNG matched the pre-splice
+resource. The two diagnostics matched their pre-splice reasons, marks, error
+names, compact and detailed messages, constructor behavior and presence of
+the diagnostic call stack. The test allowed only loopback traffic.
+
+The checked runtime is 3,574,695 bytes with SHA-256
+`8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6`.
+
+See [nested attribution review](nested-attribution.md) for the separately
+retained WICG and Dagre-d3 source and notice scope.

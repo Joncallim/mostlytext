@@ -1,0 +1,4 @@
+c5d570de8b455d403895aa6e1684c827ce35d662c607e54555e84d9ce00dfbf2  arm64-candidate.svg
+arm64: 4 byte-identical renders and 3 identical failure recoveries within each process
+c5d570de8b455d403895aa6e1684c827ce35d662c607e54555e84d9ce00dfbf2  x86_64-candidate.svg
+x86_64: 4 byte-identical renders and 3 identical failure recoveries within each process

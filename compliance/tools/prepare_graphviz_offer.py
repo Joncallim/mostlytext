@@ -53,7 +53,10 @@ REPRODUCTION_FILES = {
                              'candidate-notices.json', 'audit_source_license_signals.py',
                              'file-license-signals.json', 'prepare_additional_notices.py',
                              'additional-notices.json', 'select_source_review.py',
-                             'selected-source-review.json', 'js-import-source-map.json', 'verify-js-imports.py'),
+                             'selected-source-review.json', 'js-import-source-map.json', 'verify-js-imports.py',
+                             'js-startup-source-map.json', 'verify-js-startup.py', 'vpsc-grant-scope.md',
+                             'verify-generated-parsers.py', 'generated-parsers.json',
+                             'generated-parsers-review.md', 'flex-copying.txt'),
     'libcxx-image-notices': ('README.md', 'manifest.json'),
 }
 
@@ -189,6 +192,15 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     for name, body in fresh_notices.items():
         if (root / 'compliance/licenses' / name).read_bytes() != body:
             raise ValueError('Graphviz scoped file notice differs from pinned source: ' + name)
+    link_evidence = root / 'compliance/evidence/graphviz-link-inputs'
+    parser_spec = importlib.util.spec_from_file_location(
+        'graphviz_generated_parsers', link_evidence / 'verify-generated-parsers.py')
+    parser_verifier = importlib.util.module_from_spec(parser_spec)
+    parser_spec.loader.exec_module(parser_verifier)
+    generated = parser_verifier.verify(
+        root, inputs / 'graphviz-16.0.0.tar.gz', link_evidence / 'flex-copying.txt')
+    if generated != json.loads((link_evidence / 'generated-parsers.json').read_text()):
+        raise ValueError('Graphviz emitted parser tables differ from committed evidence')
     bodies = {'README.txt': LIMITS.encode()}
     bodies.update(reproduction_evidence(root))
     if emscripten_source is None or image_inputs is None:
@@ -204,6 +216,11 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     import_verifier = importlib.util.module_from_spec(import_spec)
     import_spec.loader.exec_module(import_verifier)
     import_verifier.verify(root, inputs, emscripten_source, image_inputs)
+    startup_path = root / 'compliance/evidence/graphviz-link-inputs/verify-js-startup.py'
+    startup_spec = importlib.util.spec_from_file_location('graphviz_js_startup', startup_path)
+    startup_verifier = importlib.util.module_from_spec(startup_spec)
+    startup_spec.loader.exec_module(startup_verifier)
+    startup_verifier.verify(root, inputs, emscripten_source, image_inputs)
     if fresh_comparison != committed_comparison:
         raise ValueError('Compiler-image source comparison differs from committed evidence')
     for name in audit.ARCHIVES:
@@ -223,7 +240,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
         bodies['distribution-snapshot/' + name] = (root / 'compliance/generated' / name).read_bytes()
     inv = json.loads((root / 'compliance/inventory.json').read_text())
     ids = {'viz-js', 'expat', 'graphviz-rbtree', 'graphviz-ellipse-maisonobe',
-           'graphviz-randomkit', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports',
+           'graphviz-randomkit', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports', 'graphviz-emscripten-js-startup',
            'compiler-rt-publisher-root-notices', 'libcxx-recorded-image-root-notices', 'libcxxabi-recorded-image-root-notices',
            'graphviz-vpsc-cpl-candidate-notice', 'graphviz-emscripten-newer-header-candidate-notice',
            'graphviz-musl-arm-math-candidate-notice', 'graphviz-llvm-libc-candidate-notice',

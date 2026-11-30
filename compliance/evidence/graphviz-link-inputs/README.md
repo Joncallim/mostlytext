@@ -260,3 +260,19 @@ and the complete Emscripten root grant. The Graphviz source-review builder
 checks the record with the source archives and compiler layers. This covers
 the named import table. Generated startup/support code outside the table,
 inline/template inputs, and the wider native obligation review are separate.
+
+
+The startup source audit also checks five main-module functions and three
+filesystem/terminal hooks against the exact files from the compiler image.
+See [the startup receipt](js-startup-source-map.json) and its verifier.
+[The scoped grant readback](vpsc-grant-scope.md) identifies the exact CPL VPSC
+files retained across Graphviz's EPL change and the separate Adaptagrams
+reference. Distribution interpretation and whole generated/native coverage
+remain tracked separately.
+
+The [generated parser review](generated-parsers-review.md) binds the released
+DOT parser, HTML parser and Flex scanner to 21 exact initialization tables
+in the shipped WebAssembly resource. The source package validates this receipt against
+the generated and preferred sources, link traces and scoped skeleton terms.
+Exact function-level correspondence and the remaining native input reviews
+are still tracked separately.
