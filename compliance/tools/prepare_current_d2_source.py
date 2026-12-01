@@ -40,6 +40,7 @@ CANDIDATE_EVIDENCE = (
     'render-result.json', 'replay.json', 'rough-entry.ts', 'rough-path.patch',
     'runtime-receipt.json', 'source.json', 'verify-browser.cjs',
     'colors.go', 'colorparser.go', 'ipow.go', 'module-overrides.json',
+    'ipow-compare.go', 'verify-ipow.py',
 )
 
 

@@ -77,6 +77,7 @@ using that cache and the three patched module source trees.
   outside its integer path. The old Gist translated a lookup table and
   fallthrough routine. The comparison covered 547,568 signed integer power
   cases, including size boundaries and Goja’s integer fallback. All matched.
+  Replay with `python3 verify-ipow.py GO_ROOT/bin/go ORIGINAL_GOJA_ZIP`.
 - The `go-colorful` angle interpolation now selects the bounded angular
   interval and normalizes the final hue. Half-turn ties keep the predecessor
   direction and the public color API stays the same.
