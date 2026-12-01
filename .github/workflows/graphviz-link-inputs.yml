@@ -28,6 +28,12 @@ jobs:
         run: |
           python3 compliance/tools/capture_graphviz_link.py prepare --download \
             --inputs "$RUNNER_TEMP/link-inputs" --output "$RUNNER_TEMP/link-capture"
+      - name: Apply current renderer source
+        run: |
+          overlay=compliance/evidence/graphviz-label-remedy
+          python3 "$overlay/apply-source-overlay.py" "$RUNNER_TEMP/link-capture/context/graphviz-16.0.0.tar.gz" \
+            "$overlay/source-overlay" "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz"
+          cp "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz" "$RUNNER_TEMP/link-capture/link-context/graphviz-16.0.0.tar.gz"
       - name: Build with fresh caches and no RUN network
         run: |
           set -o pipefail
@@ -36,10 +42,25 @@ jobs:
           docker build --platform linux/amd64 --no-cache --network=none --progress=plain \
             --output "type=local,dest=$RUNNER_TEMP/link-built" "$RUNNER_TEMP/link-capture/link-context" \
             2>&1 | tee "$RUNNER_TEMP/link-capture/build.log"
-      - name: Require byte-identical backend and read bounded diagnostics
+      - name: Match the instrumented backend to the active bundle receipt
         run: |
-          python3 compliance/tools/capture_graphviz_link.py compare \
-            --output "$RUNNER_TEMP/link-capture" --built "$RUNNER_TEMP/link-built"
+          python3 - <<'PYTHON'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, 'compliance/tools')
+          import capture_graphviz_link as capture
+          root = Path(os.environ['RUNNER_TEMP'])
+          built = root / 'link-built'
+          output = root / 'link-capture'
+          receipt = json.loads(Path('compliance/evidence/graphviz-label-remedy/result.json').read_bytes())
+          assert capture.backend.record((built/'backend.js').read_bytes()) == receipt['outputs']['backend.js']
+          assert capture.backend.record((output/'graphviz-current.tar.gz').read_bytes()) == receipt['source']
+          summary = capture.summarize((built/'backend.map').read_bytes(), (built/'why-extract.tsv').read_bytes())
+          (output/'link-result.json').write_text(json.dumps({'active_backend':receipt['outputs']['backend.js'],
+              'source': receipt['source'], 'index': summary},indent=2)+'\n')
+          PYTHON
+          cp "$RUNNER_TEMP/link-built/backend.map" "$RUNNER_TEMP/link-capture/backend.map"
+          cp "$RUNNER_TEMP/link-built/why-extract.tsv" "$RUNNER_TEMP/link-capture/why-extract.tsv"
       - name: Retain public text diagnostics and receipts only
         if: always()
         uses: actions/upload-artifact@v4
