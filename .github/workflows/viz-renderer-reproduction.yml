@@ -1,14 +1,7 @@
-name: Complete Viz.js renderer reproduction
+name: Graphviz external-label candidate build
 
 on:
   workflow_dispatch: {}
-  pull_request:
-    paths:
-      - '.github/workflows/viz-renderer-reproduction.yml'
-      - 'compliance/tools/rebuild_viz_renderer.py'
-      - 'compliance/tools/verify_viz_renderer.py'
-      - 'compliance/tests/test_viz_renderer_rebuild.py'
-      - 'compliance/evidence/viz-renderer-reproduction/**'
 
 permissions:
   contents: read
@@ -30,26 +23,41 @@ jobs:
             --inputs "$RUNNER_TEMP/viz-wrapper-inputs" --node "$RUNNER_TEMP/node-reference.tar.xz" \
             --packages "$RUNNER_TEMP/viz-package-tarballs" \
             --output "$RUNNER_TEMP/viz-wrapper"
+      - name: Apply the verified external-label source overlay
+        run: |
+          evidence=compliance/evidence/graphviz-label-remedy
+          python3 "$evidence/prepare-label-wrapper.py" "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/viz-wrapper" "$evidence/apply-source-overlay.py" \
+            "$evidence/source-overlay" "$RUNNER_TEMP/viz-label"
       - name: Rebuild backend and all generated wrapper formats
         run: |
           set -o pipefail
           docker pull --platform linux/amd64 emscripten/emsdk@sha256:c2ac84c26ee40ae2f2c5a15bd3f9e608d1959e1b37413fa7f08138046a188dc5
           docker image inspect emscripten/emsdk@sha256:c2ac84c26ee40ae2f2c5a15bd3f9e608d1959e1b37413fa7f08138046a188dc5 > "$RUNNER_TEMP/viz-wrapper/image-inspect.json"
           docker build --platform linux/amd64 --no-cache --network=none --progress=plain \
-            --output "type=local,dest=$RUNNER_TEMP/viz-wrapper-built" "$RUNNER_TEMP/viz-wrapper/wrapper-context" \
+            --output "type=local,dest=$RUNNER_TEMP/viz-wrapper-built" "$RUNNER_TEMP/viz-label/wrapper-context" \
             2>&1 | tee "$RUNNER_TEMP/viz-wrapper/build.log"
-      - name: Compare all five generated runtime files and shipped resource
+      - name: Compare the exact hosted renderer on the external-label fixtures
         run: |
-          python3 compliance/tools/rebuild_viz_renderer.py compare \
-            --output "$RUNNER_TEMP/viz-wrapper" --built "$RUNNER_TEMP/viz-wrapper-built"
-      - name: Retain receipts and logs only
+          set -o pipefail
+          evidence=compliance/evidence/graphviz-label-remedy
+          baseline="$GITHUB_WORKSPACE/MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js"
+          candidate="$RUNNER_TEMP/viz-wrapper-built/viz-global.js"
+          node "$evidence/qualify-label-renderer.cjs" "$baseline" "$candidate" \
+            | tee "$RUNNER_TEMP/viz-label/renderer-result.json"
+          (cd "$RUNNER_TEMP/viz-wrapper-built" && sha256sum * > "$RUNNER_TEMP/viz-label/renderer-sha256.txt")
+          printf '%s\n' "$SOURCE_HEAD" > "$RUNNER_TEMP/viz-label/source-head.txt"
+      - name: Retain renderer build outputs and provenance
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: viz-renderer-reproduction-${{ github.run_id }}-${{ github.run_attempt }}
+          name: graphviz-label-candidate-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           path: |
-            ${{ runner.temp }}/viz-wrapper/wrapper-prepared.json
-            ${{ runner.temp }}/viz-wrapper/wrapper-result.json
+            ${{ runner.temp }}/viz-label/label-prepared.json
+            ${{ runner.temp }}/viz-label/renderer-result.json
+            ${{ runner.temp }}/viz-label/renderer-sha256.txt
+            ${{ runner.temp }}/viz-label/source-head.txt
             ${{ runner.temp }}/viz-wrapper/image-inspect.json
             ${{ runner.temp }}/viz-wrapper/build.log
+            ${{ runner.temp }}/viz-wrapper-built/

@@ -1,0 +1,40 @@
+{
+  "revision": "06fff22d8e1a2aead6de0042e5e5ec2f7749be29",
+  "original_sha256": "36a1de1aaf5a2023b14f95170a5f8f0b12522d1c305b517fc261966597050749",
+  "changes": {
+    "Makefile.am": {
+      "original": "55ce37b157cccf3f28189adac9887dfe3e13cfa9b18b71331c7a10240e44acdc",
+      "replacement": "1dd71b629fbb28a81dd52b3516e64940043011adb24d38ff949de399d3e1166a"
+    },
+    "Makefile.in": {
+      "original": "a6d80c0820b65b17a6d9102d7aca9f623571c8db46cfac50fe789e001b6e29ee",
+      "replacement": "34fcab7c789d2eed918b0ae515f78dfc56a013de7db679e5f026bf3e0f67f2f0"
+    },
+    "spatial.c": {
+      "original": null,
+      "replacement": "1b5c38946400aafd772bcf09390d836e07f5f83bea0701106d324bf0e9b3177c"
+    },
+    "spatial.h": {
+      "original": null,
+      "replacement": "a04f1a74ef80398c1b0566280962a9f7e6e3bba97158eaffdefa5454d0665ef5"
+    },
+    "xlabels.c": {
+      "original": "e70afe9fd948503b15388f1a266f37f0fca79fd65ec5377d4befe539753eb830",
+      "replacement": "116dd0d624dde499df0487dbcc951503e7e821f6cb5cf4dfcc2cbfd1994bef7c"
+    },
+    "xlabels.h": {
+      "original": "98a189aafaff3b5741e61681c92585551f76fb315c3cd0688f358d9907a54dc4",
+      "replacement": "bde6fc37776b98b88366cf8c82752072e9f4b1c692417edf4ecac47f82fc4180"
+    }
+  },
+  "removed": {
+    "index.c": "32d0a190ba2c03025a278f511135a2fab445e0bcd0b5ad1fa637409f379379d7",
+    "index.h": "68bca82d917b74f887644b77c480a0816a4e2d5a0e41ecf43741166ad79bae20",
+    "node.c": "28ad22f16c58090abb937d09b1d826ce7e16fdddbb06d89ca4637a66e0597002",
+    "node.h": "c5c2d1fb8a80e9b20a8bac93ddf2a1977919a65c0fcb84552f0f0b862a2b5df0",
+    "rectangle.c": "47ae233688434a2b19affc83dd0863f22d35cc327911444ffd085ec63b283e19",
+    "rectangle.h": "ace092076245b776f58f44677a2c2ce4f6b0eac80875a7a56509e403976f54f4",
+    "split.q.c": "a837194fa4cbfb1c64894e395606f4b8168ab13ac94d148114ab4b17a8e2c516",
+    "split.q.h": "e37553ac83e8f0ba620b042494284f459a0a3887bbba3fa0fa62aec0c03b7bf5"
+  }
+}
