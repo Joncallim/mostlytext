@@ -107,11 +107,18 @@ struct LicenseNoticesTests {
         #expect(!view.isEditable)
         #expect(view.isSelectable)
         #expect(!view.isRichText)
-        #expect(view.usesFindPanel)
+        #expect(view.usesFindBar)
+        #expect(!view.usesFindPanel)
         #expect(!view.isAutomaticLinkDetectionEnabled)
         #expect(view.textContainer?.widthTracksTextView == true)
         #expect(view.accessibilityLabel() == "License text")
         #expect(view.accessibilityIdentifier() == "licenses.content")
+
+        LicenseTextView.showFind(in: view)
+        #expect(scroll.isFindBarVisible)
+        #expect(scroll.findBarView != nil)
+        #expect(view.string == text)
+
         let storage = try #require(view.textStorage)
         var linkCount = 0
         storage.enumerateAttribute(.link, in: NSRange(location: 0, length: storage.length)) { value, _, _ in
