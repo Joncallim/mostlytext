@@ -1,0 +1,442 @@
+[
+  {
+    "nodes": "0",
+    "source": "src/modularize.js",
+    "kind": "template",
+    "anchors": [
+      "var moduleRtn;"
+    ]
+  },
+  {
+    "nodes": "1",
+    "source": "src/shell.js",
+    "kind": "template",
+    "anchors": [
+      "var Module = moduleArg;"
+    ]
+  },
+  {
+    "nodes": "2-3",
+    "source": "src/shell.js",
+    "kind": "generated-settings",
+    "anchors": [
+      "ENVIRONMENT_IS_WEB",
+      "ENVIRONMENT_IS_WORKER"
+    ]
+  },
+  {
+    "nodes": "4-6",
+    "source": "viz/packages/viz/backend/pre.js",
+    "kind": "viz-input",
+    "anchors": [
+      "agerrMessages",
+      "stderrMessages",
+      "push(text)"
+    ]
+  },
+  {
+    "nodes": "7-14",
+    "source": "src/shell.js",
+    "kind": "template",
+    "anchors": [
+      "thisProgram",
+      "quit_",
+      "_scriptName",
+      "scriptDirectory",
+      "readAsync",
+      "readBinary",
+      "console.log",
+      "console.error"
+    ]
+  },
+  {
+    "nodes": "15-17",
+    "source": "src/preamble.js",
+    "kind": "template",
+    "anchors": [
+      "makeModuleReceiveWithVar('wasmBinary')",
+      "var ABORT",
+      "var EXITSTATUS"
+    ]
+  },
+  {
+    "nodes": "18-19",
+    "source": "src/runtime_exceptions.js",
+    "kind": "template",
+    "anchors": [
+      "class EmscriptenEH",
+      "class EmscriptenSjLj"
+    ]
+  },
+  {
+    "nodes": "20",
+    "source": "src/binaryDecode.js",
+    "kind": "template",
+    "anchors": [
+      "function binaryDecode",
+      "~c >> 8 & c"
+    ]
+  },
+  {
+    "nodes": "21-23",
+    "source": "src/runtime_common.js",
+    "kind": "template",
+    "anchors": [
+      "var readyPromiseResolve",
+      "var runtimeInitialized",
+      "function updateMemoryViews"
+    ]
+  },
+  {
+    "nodes": "24-28",
+    "source": "src/preamble.js",
+    "kind": "template",
+    "anchors": [
+      "function preRun",
+      "function initRuntime",
+      "function postRun",
+      "function abort",
+      "var wasmBinaryFile"
+    ]
+  },
+  {
+    "nodes": "29",
+    "source": "src/preamble.js",
+    "kind": "embedded-wasm",
+    "anchors": [
+      "function findWasmBinary()",
+      "return binaryDecode(\"<<< WASM_BINARY_DATA >>>\");"
+    ],
+    "supplemental_sources": [
+      "tools/link.py"
+    ]
+  },
+  {
+    "nodes": "30-35",
+    "source": "src/preamble.js",
+    "kind": "template",
+    "anchors": [
+      "function getBinarySync",
+      "function getWasmBinary",
+      "function instantiateArrayBuffer",
+      "function instantiateAsync",
+      "function getWasmImports",
+      "function createWasm"
+    ]
+  },
+  {
+    "nodes": "36",
+    "source": "src/lib/libwasi.js",
+    "kind": "library",
+    "anchors": [
+      "$ExitStatus: class"
+    ]
+  },
+  {
+    "nodes": "37-46",
+    "source": "src/lib/libcore.js",
+    "kind": "generated-heap",
+    "anchors": [
+      "$HEAP16: undefined",
+      "$HEAP32: undefined",
+      "$HEAP64: undefined",
+      "$HEAP8: undefined",
+      "$HEAPF32: undefined",
+      "$HEAPF64: undefined",
+      "$HEAPU16: undefined",
+      "$HEAPU32: undefined",
+      "$HEAPU64: undefined",
+      "$HEAPU8: undefined"
+    ]
+  },
+  {
+    "nodes": "47",
+    "source": "src/lib/libgetvalue.js",
+    "kind": "library",
+    "anchors": [
+      "$getValue:"
+    ]
+  },
+  {
+    "nodes": "48-49",
+    "source": "src/lib/libcore.js",
+    "kind": "library",
+    "anchors": [
+      "$stackRestore:",
+      "$stackSave:"
+    ]
+  },
+  {
+    "nodes": "50-52",
+    "source": "src/lib/libstrings.js",
+    "kind": "library",
+    "anchors": [
+      "$UTF8Decoder:",
+      "$findStringEnd:",
+      "$UTF8ToString:"
+    ]
+  },
+  {
+    "nodes": "53",
+    "source": "src/lib/libcore.js",
+    "kind": "library",
+    "anchors": [
+      "__assert_fail:"
+    ]
+  },
+  {
+    "nodes": "54-56",
+    "source": "src/lib/libexceptions.js",
+    "kind": "library",
+    "anchors": [
+      "$ExceptionInfo:",
+      "$uncaughtExceptionCount:",
+      "__cxa_throw:"
+    ]
+  },
+  {
+    "nodes": "57,60",
+    "source": "src/lib/libpath.js",
+    "kind": "library",
+    "anchors": [
+      "$PATH:",
+      "$PATH_FS:"
+    ],
+    "exception": "Scoped Node/Joyent MIT inherited expressions; existing Emscripten LICENSE explicitly retains the terms."
+  },
+  {
+    "nodes": "58-59",
+    "source": "src/lib/libwasi.js",
+    "kind": "library",
+    "anchors": [
+      "$initRandomFill:",
+      "$randomFill:"
+    ]
+  },
+  {
+    "nodes": "61,63-65,107,134,136",
+    "source": "src/lib/libstrings.js",
+    "kind": "library",
+    "anchors": [
+      "$UTF8ArrayToString:",
+      "$lengthBytesUTF8:",
+      "$stringToUTF8Array:",
+      "$intArrayFromString:",
+      "$stringToUTF8:",
+      "$writeArrayToMemory:",
+      "$stringToUTF8OnStack:"
+    ]
+  },
+  {
+    "nodes": "62,66,72-74,82-85",
+    "source": "src/lib/libfs_shared.js",
+    "kind": "library",
+    "anchors": [
+      "$FS_stdin_getChar_buffer:",
+      "$FS_stdin_getChar:",
+      "$FS_modeStringToFlags:",
+      "$FS_fileDataToTypedArray:",
+      "$FS_getMode:",
+      "$preloadPlugins:",
+      "$FS_handledByPreloadPlugin:",
+      "$FS_preloadFile:",
+      "$FS_createPreloadedFile:"
+    ]
+  },
+  {
+    "nodes": "67",
+    "source": "src/lib/libtty.js",
+    "kind": "library",
+    "anchors": [
+      "$TTY:"
+    ]
+  },
+  {
+    "nodes": "68-70,75,77-81,96,109-111,114-117,118,122,124-125,135",
+    "source": "src/lib/libcore.js",
+    "kind": "library",
+    "anchors": [
+      "$zeroMemory:",
+      "$alignMemory:",
+      "$mmapAlloc:",
+      "$asyncLoad:",
+      "$getUniqueRunDependency:",
+      "$runDependencies:",
+      "$dependenciesFulfilled:",
+      "$removeRunDependency:",
+      "$addRunDependency:",
+      "_abort_js:",
+      "emscripten_get_now:",
+      "emscripten_date_now:",
+      "$nowIsMonotonic:",
+      "$getHeapMax:",
+      "$growMemory:",
+      "emscripten_resize_heap:",
+      "$ENV:",
+      "$getExecutableName:",
+      "$keepRuntimeAlive:",
+      "$exitJS:",
+      "exit:",
+      "$stackAlloc:"
+    ]
+  },
+  {
+    "nodes": "71",
+    "source": "src/lib/libmemfs.js",
+    "kind": "library",
+    "anchors": [
+      "$MEMFS:"
+    ]
+  },
+  {
+    "nodes": "76,86,138-140",
+    "source": "src/lib/libfs.js",
+    "kind": "library",
+    "anchors": [
+      "LibraryFS[alias] = ",
+      "createDataFile(",
+      "$FS:",
+      "FS.createPreloadedFile = FS_createPreloadedFile",
+      "FS.preloadFile = FS_preloadFile",
+      "FS.staticInit();"
+    ]
+  },
+  {
+    "nodes": "87-95,105-106",
+    "source": "src/lib/libsyscall.js",
+    "kind": "library",
+    "anchors": [
+      "$SYSCALLS:",
+      "__syscall_faccessat:",
+      "$syscallGetVarargI:",
+      "$syscallGetVarargP:",
+      "__syscall_fcntl64:",
+      "__syscall_fstat64:",
+      "__syscall_ioctl:",
+      "__syscall_newfstatat:",
+      "__syscall_openat:",
+      "_mmap_js:",
+      "_munmap_js:"
+    ]
+  },
+  {
+    "nodes": "97-100,104,108",
+    "source": "src/lib/libtime.js",
+    "kind": "library",
+    "anchors": [
+      "$isLeapYear:",
+      "$MONTH_DAYS_LEAP_CUMULATIVE:",
+      "$MONTH_DAYS_REGULAR_CUMULATIVE:",
+      "$ydayFromDate:",
+      "_localtime_js:",
+      "_tzset_js:"
+    ]
+  },
+  {
+    "nodes": "101-103",
+    "source": "src/lib/libint53.js",
+    "kind": "library",
+    "anchors": [
+      "$INT53_MAX:",
+      "$INT53_MIN:",
+      "$bigintToI53Checked:"
+    ]
+  },
+  {
+    "nodes": "112-113,119-121,123,126-132",
+    "source": "src/lib/libwasi.js",
+    "kind": "library",
+    "anchors": [
+      "$checkWasiClock:",
+      "clock_time_get:",
+      "$getEnvStrings:",
+      "environ_get:",
+      "environ_sizes_get:",
+      "proc_exit:",
+      "fd_close:",
+      "$doReadv:",
+      "fd_read:",
+      "fd_seek:",
+      "$doWritev:",
+      "fd_write:",
+      "random_get:"
+    ]
+  },
+  {
+    "nodes": "133,137",
+    "source": "src/lib/libccall.js",
+    "kind": "library",
+    "anchors": [
+      "$getCFunc:",
+      "$ccall:"
+    ]
+  },
+  {
+    "nodes": "141,158",
+    "source": null,
+    "kind": "syntax-only",
+    "anchors": []
+  },
+  {
+    "nodes": "142-148",
+    "source": "src/modules.mjs",
+    "kind": "generated-exports",
+    "anchors": [
+      "function exportSymbol(name)",
+      "Module['${name}'] = ${name};"
+    ],
+    "supplemental_sources": [
+      "src/jsifier.mjs",
+      "viz/packages/viz/backend/Dockerfile"
+    ]
+  },
+  {
+    "nodes": "149",
+    "source": "viz/packages/viz/backend/viz.c",
+    "kind": "viz-input",
+    "anchors": [
+      "EM_JS(int, viz_errorf",
+      "agerrMessages",
+      "UTF8ToString(text)"
+    ]
+  },
+  {
+    "nodes": "150-152",
+    "source": "tools/emscripten.py",
+    "kind": "generated-import-export-bindings",
+    "anchors": [
+      "def create_receiving(",
+      "function assignWasmExports(wasmExports)",
+      "var wasmImports ="
+    ]
+  },
+  {
+    "nodes": "153-156",
+    "source": "src/postamble.js",
+    "kind": "template",
+    "anchors": [
+      "function run(",
+      "var wasmExports",
+      "wasmExports = await createWasm()",
+      "run();"
+    ]
+  },
+  {
+    "nodes": "157",
+    "source": "src/postamble_modularize.js",
+    "kind": "template",
+    "anchors": [
+      "moduleRtn = Module;",
+      "moduleRtn = new Promise(",
+      "readyPromiseResolve = resolve"
+    ]
+  },
+  {
+    "nodes": "159",
+    "source": "src/modularize.js",
+    "kind": "template",
+    "anchors": [
+      "return moduleRtn;"
+    ]
+  }
+]

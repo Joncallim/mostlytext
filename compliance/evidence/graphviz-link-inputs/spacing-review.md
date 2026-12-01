@@ -42,6 +42,31 @@ distinguishes facts and methods from creative expression and compilations.
 addresses font software. Use the exact array evidence to avoid inferring a
 font-software distribution claim from the family names alone.
 
+## Exact measurements for Georgia, Trebuchet MS and Verdana
+
+The three remaining families match the corresponding fonts supplied by
+macOS 26.5.1 (build 25F80). Core Text returned the exact 1,140 printable
+ASCII advances from the installed Georgia, Trebuchet MS and Verdana
+faces, across regular, bold, italic and bold italic. Each of their 12
+arrays also carries the same Graphviz missing-value sentinel at every
+control position. The [system-font receipt](spacing-system-font-reference.json)
+records the matching counts and font hashes. The earlier open-reference
+differences remain as comparisons. The measured match identifies a
+source of every number and does not imply that the original contributor
+used those exact font binaries. [Apple's macOS font list](https://support.apple.com/en-sg/122869)
+
+The shipped table is the original Graphviz contribution and the values
+are independently reproducible single-glyph advances. The comparison uses
+locally installed fonts only. Neither the published Graphviz renderer nor
+the corresponding-source review package was changed to carry the installed
+font software or outlines. This closes the numerical comparison for the
+three families without substituting different geometry. It provides no
+separate authority to redistribute the original fonts.
+
+Replay with `python3 verify-system-font-widths.py RELEASED.c` on the recorded
+macOS build. Compare stdout to the JSON receipt. No font file is copied
+into the source package.
+
 ## Reproduce the shipped table comparison
 
 Obtain the two source files above using the upstream commit references and

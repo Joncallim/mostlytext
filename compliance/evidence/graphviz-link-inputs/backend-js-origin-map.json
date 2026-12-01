@@ -1,0 +1,2855 @@
+{
+  "scope": "All immediate Module-body AST nodes identified to a scoped source route, generated form, input or empty syntax. Whole source references are validated by source/image identity. This ledger does not claim deeper per-expression equivalence or native/source-offer clearance.",
+  "backend_sha256": "d2d18f488ffbf12fd3ae68d3899d6911051b9bfc3b4240eebe9883ca17d58903",
+  "parser": "8.14.0",
+  "scope_columns": "Byte intervals are nonoverlapping direct AST declarations; the enclosing factory and module export are separately declared below.",
+  "envelope_source": "src/modularize.js",
+  "source_identities": {
+    "src/binaryDecode.js": {
+      "sha256": "be0bb43c62f8982705ae30f0343093fc335204fcea6bec77bc0a08543ec9f276",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "Emscripten root",
+      "header": null
+    },
+    "src/jsifier.mjs": {
+      "sha256": "4c436b0c0bd2c062594089625e8b5803cb1a0cbc6154fcf7697d8cb322672e11",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2010 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libccall.js": {
+      "sha256": "4fa1515026b9fcebf3fce55e0157d15f8b611e004756da7e4d4d59813c50e5d0",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2022 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libcore.js": {
+      "sha256": "ac27ff5f2a329a7d0244117fc33a9484b0fa711546d083b3e7699982dba761e4",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2010 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libexceptions.js": {
+      "sha256": "b757817af644c823f39f1e90fe10ec519d0ed63ad1dc4d746788ccc1467a0fc5",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2010 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libfs_shared.js": {
+      "sha256": "5ec440749621f42aaf7dba9ae5027b25589f8ac3cb4bb2ba55ab12de7b5c6ce1",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2032 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libfs.js": {
+      "sha256": "fc31524525ba187d976991b4f2803135747189e86ab7a4577e215574b5fa17d2",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2013 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libgetvalue.js": {
+      "sha256": "a270f6401911845af7c50b20dc81234557ab7b4b0e2c23b722c576ca6af7e532",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2022 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libint53.js": {
+      "sha256": "112a7befc83784aee813dbe528d2e89e569e40624cbd185bb34f08ddef965e03",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2020 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libmemfs.js": {
+      "sha256": "22d2c83da1ab315629ce5e119bea0c29e8828eebe604e1d52b93565b34013c69",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2013 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libpath.js": {
+      "sha256": "6c6244b89ce194d50b25f277e5688e8729937aff77a57b8d6aca49174bf87140",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2013 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libstrings.js": {
+      "sha256": "5e29d229b2f78d99a915c2c101c0262b8f7c0a60e1c599349f46e4ff067f8128",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2020 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libsyscall.js": {
+      "sha256": "359dc9e82a285895d4ba03d410dd8801a0623f45acccc002b02f81e641d610cb",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2015 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libtime.js": {
+      "sha256": "f1daa2f0321659052e972b5435aa29cadc2e0764bae22ebf50bb11cd7288db2f",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2024 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libtty.js": {
+      "sha256": "37a28d3808e631732292c165bc5aeeedfb9f6734ba5ce503a70a52f8cdb809e7",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2013 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/lib/libwasi.js": {
+      "sha256": "6cfe49d66c3a955537e196e8131cd90686f7f63e582fd7586529613c49efd5a0",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2019 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/modularize.js": {
+      "sha256": "c2defb6097efa9320711fd56bfa7467e352ce5eff0459118f2561659d976011b",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2025 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/modules.mjs": {
+      "sha256": "3e7ffba631fe0091d179e55142f0c459fec36ccc6cc46a2c325bae511ae2f925",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2011 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/postamble_modularize.js": {
+      "sha256": "d119960122cdf04a4812df2e16df42c406f3328640659e47bb1ae19c0ded2923",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "Emscripten root",
+      "header": null
+    },
+    "src/postamble.js": {
+      "sha256": "f7d4e8bf0a20d535ca7bf56fb6ddfea15deea0fd821f2097f1bf15156ace1ca9",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2010 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/preamble.js": {
+      "sha256": "aa8eae8557affc7792a42dee59d0f12bad9da097384cff2b7cfdd0e9d76aaedd",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2010 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/runtime_common.js": {
+      "sha256": "71c0c38afea3e0deb20d663e633d7c7e5f31695a90d5215578ae53400f006189",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2024 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/runtime_exceptions.js": {
+      "sha256": "a381d1190c951d9a7b5de71c06ff50a174948eaabf2614bc58cf2a2ebb5920ae",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2023 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "src/shell.js": {
+      "sha256": "64b8a15e5794c8bf2517f4239893665e98b9bbc1f1f259c79d8dd82fd9be8e73",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "file-level SPDX MIT and Emscripten root",
+      "header": "/**\n * @license\n * Copyright 2010 The Emscripten Authors\n * SPDX-License-Identifier: MIT\n */"
+    },
+    "tools/emscripten.py": {
+      "sha256": "85ab346d7035fc61f604c9d85233008ff83c569e0053f6bbca6702274d84b374",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "Emscripten root",
+      "header": null
+    },
+    "tools/link.py": {
+      "sha256": "30c4c4fe52c8f8a367d0878e360dea80494bb20d51710e45132bc3f58940dc17",
+      "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da",
+      "legal_source": "Emscripten root",
+      "header": null
+    },
+    "viz/packages/viz/backend/Dockerfile": {
+      "sha256": "65478ae2711a2837955d7b6d15d274a1a2769871ddecc3d9e465ff124a1bf76c",
+      "legal_source": "Viz.js MIT publisher source"
+    },
+    "viz/packages/viz/backend/pre.js": {
+      "sha256": "3f32afc091724733008e0dd5dd58f0da51fdbc74e2a129a6efb39d90f5dcc510",
+      "legal_source": "Viz.js MIT publisher source"
+    },
+    "viz/packages/viz/backend/viz.c": {
+      "sha256": "98a136782d13a293f2ecea4f5f7e0dbf7f5ee34ccc7c5d1da6cb07cfad7d1492",
+      "legal_source": "Viz.js MIT publisher source"
+    }
+  },
+  "groups": [
+    {
+      "nodes": "0",
+      "source": "src/modularize.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "var moduleRtn;",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "nodes": "1",
+      "source": "src/shell.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "var Module = moduleArg;",
+          "line": 29
+        }
+      ]
+    },
+    {
+      "nodes": "2-3",
+      "source": "src/shell.js",
+      "kind": "generated-settings",
+      "anchors": [
+        {
+          "anchor": "ENVIRONMENT_IS_WEB",
+          "line": 68
+        },
+        {
+          "anchor": "ENVIRONMENT_IS_WORKER",
+          "line": 71
+        }
+      ]
+    },
+    {
+      "nodes": "4-6",
+      "source": "viz/packages/viz/backend/pre.js",
+      "kind": "viz-input",
+      "anchors": [
+        {
+          "anchor": "agerrMessages",
+          "line": 1
+        },
+        {
+          "anchor": "stderrMessages",
+          "line": 2
+        },
+        {
+          "anchor": "push(text)",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "nodes": "7-14",
+      "source": "src/shell.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "thisProgram",
+          "line": 140
+        },
+        {
+          "anchor": "quit_",
+          "line": 141
+        },
+        {
+          "anchor": "_scriptName",
+          "line": 146
+        },
+        {
+          "anchor": "scriptDirectory",
+          "line": 176
+        },
+        {
+          "anchor": "readAsync",
+          "line": 191
+        },
+        {
+          "anchor": "readBinary",
+          "line": 191
+        },
+        {
+          "anchor": "console.log",
+          "line": 287
+        },
+        {
+          "anchor": "console.error",
+          "line": 290
+        }
+      ]
+    },
+    {
+      "nodes": "15-17",
+      "source": "src/preamble.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "makeModuleReceiveWithVar('wasmBinary')",
+          "line": 21
+        },
+        {
+          "anchor": "var ABORT",
+          "line": 55
+        },
+        {
+          "anchor": "var EXITSTATUS",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "nodes": "18-19",
+      "source": "src/runtime_exceptions.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "class EmscriptenEH",
+          "line": 11
+        },
+        {
+          "anchor": "class EmscriptenSjLj",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "nodes": "20",
+      "source": "src/binaryDecode.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "function binaryDecode",
+          "line": 5
+        },
+        {
+          "anchor": "~c >> 8 & c",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "nodes": "21-23",
+      "source": "src/runtime_common.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "var readyPromiseResolve",
+          "line": 35
+        },
+        {
+          "anchor": "var runtimeInitialized",
+          "line": 88
+        },
+        {
+          "anchor": "function updateMemoryViews",
+          "line": 115
+        }
+      ]
+    },
+    {
+      "nodes": "24-28",
+      "source": "src/preamble.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "function preRun",
+          "line": 115
+        },
+        {
+          "anchor": "function initRuntime",
+          "line": 133
+        },
+        {
+          "anchor": "function postRun",
+          "line": 217
+        },
+        {
+          "anchor": "function abort",
+          "line": 241
+        },
+        {
+          "anchor": "var wasmBinaryFile",
+          "line": 417
+        }
+      ]
+    },
+    {
+      "nodes": "29",
+      "source": "src/preamble.js",
+      "kind": "embedded-wasm",
+      "anchors": [
+        {
+          "anchor": "function findWasmBinary()",
+          "line": 428
+        },
+        {
+          "anchor": "return binaryDecode(\"<<< WASM_BINARY_DATA >>>\");",
+          "line": 430
+        }
+      ],
+      "supplemental_sources": [
+        "tools/link.py"
+      ]
+    },
+    {
+      "nodes": "30-35",
+      "source": "src/preamble.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "function getBinarySync",
+          "line": 423
+        },
+        {
+          "anchor": "function getWasmBinary",
+          "line": 424
+        },
+        {
+          "anchor": "function instantiateArrayBuffer",
+          "line": 586
+        },
+        {
+          "anchor": "function instantiateAsync",
+          "line": 621
+        },
+        {
+          "anchor": "function getWasmImports",
+          "line": 665
+        },
+        {
+          "anchor": "function createWasm",
+          "line": 708
+        }
+      ]
+    },
+    {
+      "nodes": "36",
+      "source": "src/lib/libwasi.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$ExitStatus: class",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "nodes": "37-46",
+      "source": "src/lib/libcore.js",
+      "kind": "generated-heap",
+      "anchors": [
+        {
+          "anchor": "$HEAP16: undefined",
+          "line": 30
+        },
+        {
+          "anchor": "$HEAP32: undefined",
+          "line": 34
+        },
+        {
+          "anchor": "$HEAP64: undefined",
+          "line": 44
+        },
+        {
+          "anchor": "$HEAP8: undefined",
+          "line": 26
+        },
+        {
+          "anchor": "$HEAPF32: undefined",
+          "line": 38
+        },
+        {
+          "anchor": "$HEAPF64: undefined",
+          "line": 40
+        },
+        {
+          "anchor": "$HEAPU16: undefined",
+          "line": 32
+        },
+        {
+          "anchor": "$HEAPU32: undefined",
+          "line": 36
+        },
+        {
+          "anchor": "$HEAPU64: undefined",
+          "line": 46
+        },
+        {
+          "anchor": "$HEAPU8: undefined",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "nodes": "47",
+      "source": "src/lib/libgetvalue.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$getValue:",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "nodes": "48-49",
+      "source": "src/lib/libcore.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$stackRestore:",
+          "line": 53
+        },
+        {
+          "anchor": "$stackSave:",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "nodes": "50-52",
+      "source": "src/lib/libstrings.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$UTF8Decoder:",
+          "line": 16
+        },
+        {
+          "anchor": "$findStringEnd:",
+          "line": 21
+        },
+        {
+          "anchor": "$UTF8ToString:",
+          "line": 114
+        }
+      ]
+    },
+    {
+      "nodes": "53",
+      "source": "src/lib/libcore.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "__assert_fail:",
+          "line": 441
+        }
+      ]
+    },
+    {
+      "nodes": "54-56",
+      "source": "src/lib/libexceptions.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$ExceptionInfo:",
+          "line": 25
+        },
+        {
+          "anchor": "$uncaughtExceptionCount:",
+          "line": 9
+        },
+        {
+          "anchor": "__cxa_throw:",
+          "line": 103
+        }
+      ]
+    },
+    {
+      "nodes": "57,60",
+      "source": "src/lib/libpath.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$PATH:",
+          "line": 8
+        },
+        {
+          "anchor": "$PATH_FS:",
+          "line": 83
+        }
+      ],
+      "exception": "Scoped Node/Joyent MIT inherited expressions; existing Emscripten LICENSE explicitly retains the terms."
+    },
+    {
+      "nodes": "58-59",
+      "source": "src/lib/libwasi.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$initRandomFill:",
+          "line": 569
+        },
+        {
+          "anchor": "$randomFill:",
+          "line": 608
+        }
+      ]
+    },
+    {
+      "nodes": "61,63-65,107,134,136",
+      "source": "src/lib/libstrings.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$UTF8ArrayToString:",
+          "line": 50
+        },
+        {
+          "anchor": "$lengthBytesUTF8:",
+          "line": 229
+        },
+        {
+          "anchor": "$stringToUTF8Array:",
+          "line": 155
+        },
+        {
+          "anchor": "$intArrayFromString:",
+          "line": 252
+        },
+        {
+          "anchor": "$stringToUTF8:",
+          "line": 215
+        },
+        {
+          "anchor": "$writeArrayToMemory:",
+          "line": 486
+        },
+        {
+          "anchor": "$stringToUTF8OnStack:",
+          "line": 479
+        }
+      ]
+    },
+    {
+      "nodes": "62,66,72-74,82-85",
+      "source": "src/lib/libfs_shared.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$FS_stdin_getChar_buffer:",
+          "line": 120
+        },
+        {
+          "anchor": "$FS_stdin_getChar:",
+          "line": 130
+        },
+        {
+          "anchor": "$FS_modeStringToFlags:",
+          "line": 87
+        },
+        {
+          "anchor": "$FS_fileDataToTypedArray:",
+          "line": 110
+        },
+        {
+          "anchor": "$FS_getMode:",
+          "line": 103
+        },
+        {
+          "anchor": "$preloadPlugins:",
+          "line": 9
+        },
+        {
+          "anchor": "$FS_handledByPreloadPlugin:",
+          "line": 16
+        },
+        {
+          "anchor": "$FS_preloadFile:",
+          "line": 62
+        },
+        {
+          "anchor": "$FS_createPreloadedFile:",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "nodes": "67",
+      "source": "src/lib/libtty.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$TTY:",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "nodes": "68-70,75,77-81,96,109-111,114-117,118,122,124-125,135",
+      "source": "src/lib/libcore.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$zeroMemory:",
+          "line": 92
+        },
+        {
+          "anchor": "$alignMemory:",
+          "line": 2186
+        },
+        {
+          "anchor": "$mmapAlloc:",
+          "line": 2198
+        },
+        {
+          "anchor": "$asyncLoad:",
+          "line": 2151
+        },
+        {
+          "anchor": "$getUniqueRunDependency:",
+          "line": 2276
+        },
+        {
+          "anchor": "$runDependencies:",
+          "line": 2300
+        },
+        {
+          "anchor": "$dependenciesFulfilled:",
+          "line": 2303
+        },
+        {
+          "anchor": "$removeRunDependency:",
+          "line": 2366
+        },
+        {
+          "anchor": "$addRunDependency:",
+          "line": 2317
+        },
+        {
+          "anchor": "_abort_js:",
+          "line": 424
+        },
+        {
+          "anchor": "emscripten_get_now:",
+          "line": 1372
+        },
+        {
+          "anchor": "emscripten_date_now:",
+          "line": 1364
+        },
+        {
+          "anchor": "$nowIsMonotonic:",
+          "line": 1419
+        },
+        {
+          "anchor": "$getHeapMax:",
+          "line": 182
+        },
+        {
+          "anchor": "$growMemory:",
+          "line": 213
+        },
+        {
+          "anchor": "emscripten_resize_heap:",
+          "line": 253
+        },
+        {
+          "anchor": "$ENV:",
+          "line": 434
+        },
+        {
+          "anchor": "$getExecutableName:",
+          "line": 1719
+        },
+        {
+          "anchor": "$keepRuntimeAlive:",
+          "line": 2047
+        },
+        {
+          "anchor": "$exitJS:",
+          "line": 119
+        },
+        {
+          "anchor": "exit:",
+          "line": 171
+        },
+        {
+          "anchor": "$stackAlloc:",
+          "line": 55
+        }
+      ]
+    },
+    {
+      "nodes": "71",
+      "source": "src/lib/libmemfs.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$MEMFS:",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "nodes": "76,86,138-140",
+      "source": "src/lib/libfs.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "LibraryFS[alias] = ",
+          "line": 1904
+        },
+        {
+          "anchor": "createDataFile(",
+          "line": 1619
+        },
+        {
+          "anchor": "$FS:",
+          "line": 47
+        },
+        {
+          "anchor": "FS.createPreloadedFile = FS_createPreloadedFile",
+          "line": 42
+        },
+        {
+          "anchor": "FS.preloadFile = FS_preloadFile",
+          "line": 43
+        },
+        {
+          "anchor": "FS.staticInit();",
+          "line": 45
+        }
+      ]
+    },
+    {
+      "nodes": "87-95,105-106",
+      "source": "src/lib/libsyscall.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$SYSCALLS:",
+          "line": 14
+        },
+        {
+          "anchor": "__syscall_faccessat:",
+          "line": 948
+        },
+        {
+          "anchor": "$syscallGetVarargI:",
+          "line": 108
+        },
+        {
+          "anchor": "$syscallGetVarargP:",
+          "line": 123
+        },
+        {
+          "anchor": "__syscall_fcntl64:",
+          "line": 761
+        },
+        {
+          "anchor": "__syscall_fstat64:",
+          "line": 696
+        },
+        {
+          "anchor": "__syscall_ioctl:",
+          "line": 224
+        },
+        {
+          "anchor": "__syscall_newfstatat:",
+          "line": 888
+        },
+        {
+          "anchor": "__syscall_openat:",
+          "line": 839
+        },
+        {
+          "anchor": "_mmap_js:",
+          "line": 151
+        },
+        {
+          "anchor": "_munmap_js:",
+          "line": 170
+        }
+      ]
+    },
+    {
+      "nodes": "97-100,104,108",
+      "source": "src/lib/libtime.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$isLeapYear:",
+          "line": 211
+        },
+        {
+          "anchor": "$MONTH_DAYS_LEAP_CUMULATIVE:",
+          "line": 209
+        },
+        {
+          "anchor": "$MONTH_DAYS_REGULAR_CUMULATIVE:",
+          "line": 208
+        },
+        {
+          "anchor": "$ydayFromDate:",
+          "line": 214
+        },
+        {
+          "anchor": "_localtime_js:",
+          "line": 94
+        },
+        {
+          "anchor": "_tzset_js:",
+          "line": 151
+        }
+      ]
+    },
+    {
+      "nodes": "101-103",
+      "source": "src/lib/libint53.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$INT53_MAX:",
+          "line": 133
+        },
+        {
+          "anchor": "$INT53_MIN:",
+          "line": 134
+        },
+        {
+          "anchor": "$bigintToI53Checked:",
+          "line": 140
+        }
+      ]
+    },
+    {
+      "nodes": "112-113,119-121,123,126-132",
+      "source": "src/lib/libwasi.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$checkWasiClock:",
+          "line": 148
+        },
+        {
+          "anchor": "clock_time_get:",
+          "line": 158
+        },
+        {
+          "anchor": "$getEnvStrings:",
+          "line": 49
+        },
+        {
+          "anchor": "environ_get:",
+          "line": 102
+        },
+        {
+          "anchor": "environ_sizes_get:",
+          "line": 89
+        },
+        {
+          "anchor": "proc_exit:",
+          "line": 20
+        },
+        {
+          "anchor": "fd_close:",
+          "line": 311
+        },
+        {
+          "anchor": "$doReadv:",
+          "line": 199
+        },
+        {
+          "anchor": "fd_read:",
+          "line": 333
+        },
+        {
+          "anchor": "fd_seek:",
+          "line": 365
+        },
+        {
+          "anchor": "$doWritev:",
+          "line": 216
+        },
+        {
+          "anchor": "fd_write:",
+          "line": 272
+        },
+        {
+          "anchor": "random_get:",
+          "line": 613
+        }
+      ]
+    },
+    {
+      "nodes": "133,137",
+      "source": "src/lib/libccall.js",
+      "kind": "library",
+      "anchors": [
+        {
+          "anchor": "$getCFunc:",
+          "line": 13
+        },
+        {
+          "anchor": "$ccall:",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "nodes": "141,158",
+      "source": null,
+      "kind": "syntax-only",
+      "anchors": []
+    },
+    {
+      "nodes": "142-148",
+      "source": "src/modules.mjs",
+      "kind": "generated-exports",
+      "anchors": [
+        {
+          "anchor": "function exportSymbol(name)",
+          "line": 461
+        },
+        {
+          "anchor": "Module['${name}'] = ${name};",
+          "line": 467
+        }
+      ],
+      "supplemental_sources": [
+        "src/jsifier.mjs",
+        "viz/packages/viz/backend/Dockerfile"
+      ]
+    },
+    {
+      "nodes": "149",
+      "source": "viz/packages/viz/backend/viz.c",
+      "kind": "viz-input",
+      "anchors": [
+        {
+          "anchor": "EM_JS(int, viz_errorf",
+          "line": 60
+        },
+        {
+          "anchor": "agerrMessages",
+          "line": 61
+        },
+        {
+          "anchor": "UTF8ToString(text)",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "nodes": "150-152",
+      "source": "tools/emscripten.py",
+      "kind": "generated-import-export-bindings",
+      "anchors": [
+        {
+          "anchor": "def create_receiving(",
+          "line": 950
+        },
+        {
+          "anchor": "function assignWasmExports(wasmExports)",
+          "line": 1029
+        },
+        {
+          "anchor": "var wasmImports =",
+          "line": 1095
+        }
+      ]
+    },
+    {
+      "nodes": "153-156",
+      "source": "src/postamble.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "function run(",
+          "line": 118
+        },
+        {
+          "anchor": "var wasmExports",
+          "line": 276
+        },
+        {
+          "anchor": "wasmExports = await createWasm()",
+          "line": 304
+        },
+        {
+          "anchor": "run();",
+          "line": 306
+        }
+      ]
+    },
+    {
+      "nodes": "157",
+      "source": "src/postamble_modularize.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "moduleRtn = Module;",
+          "line": 8
+        },
+        {
+          "anchor": "moduleRtn = new Promise(",
+          "line": 11
+        },
+        {
+          "anchor": "readyPromiseResolve = resolve",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "nodes": "159",
+      "source": "src/modularize.js",
+      "kind": "template",
+      "anchors": [
+        {
+          "anchor": "return moduleRtn;",
+          "line": 36
+        }
+      ]
+    }
+  ],
+  "children": [
+    {
+      "index": 0,
+      "group": 0,
+      "type": "VariableDeclaration",
+      "ids": [
+        "moduleRtn"
+      ],
+      "byte_start": 36,
+      "byte_end_exclusive": 50,
+      "sha256": "71a1addcb1e4d49bc52b3cbf2d329138d1c1f2cc14ccced6ed152cf306baba75"
+    },
+    {
+      "index": 1,
+      "group": 1,
+      "type": "VariableDeclaration",
+      "ids": [
+        "Module"
+      ],
+      "byte_start": 50,
+      "byte_end_exclusive": 71,
+      "sha256": "f706c3079d266192e455859a0119eb7695de31dfb9b19b4d19d53bb4b8062a8f"
+    },
+    {
+      "index": 2,
+      "group": 2,
+      "type": "VariableDeclaration",
+      "ids": [
+        "ENVIRONMENT_IS_WEB"
+      ],
+      "byte_start": 71,
+      "byte_end_exclusive": 99,
+      "sha256": "6df43ea8fe159035891e7323b8561454bac09dec679bde86a0656adfc1d06243"
+    },
+    {
+      "index": 3,
+      "group": 2,
+      "type": "VariableDeclaration",
+      "ids": [
+        "ENVIRONMENT_IS_WORKER"
+      ],
+      "byte_start": 99,
+      "byte_end_exclusive": 131,
+      "sha256": "e92a83fd31ad11d85aeb103cce4703a2de3a50a9d54474f015092a455a393ca0"
+    },
+    {
+      "index": 4,
+      "group": 3,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 131,
+      "byte_end_exclusive": 158,
+      "sha256": "3cbe43556408bd79e55233850f65e04a9901db1805da83f50f5e37c835c7212a"
+    },
+    {
+      "index": 5,
+      "group": 3,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 158,
+      "byte_end_exclusive": 186,
+      "sha256": "c878a47502cce8fd15b28faf60e07aa01d5739483d3d44c403d8362bef97c60f"
+    },
+    {
+      "index": 6,
+      "group": 3,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 186,
+      "byte_end_exclusive": 232,
+      "sha256": "aa4dd71810fcbb6e871c8af7e5520c80b89fcb049b105b40a4baecb5527144f6"
+    },
+    {
+      "index": 7,
+      "group": 4,
+      "type": "VariableDeclaration",
+      "ids": [
+        "thisProgram"
+      ],
+      "byte_start": 232,
+      "byte_end_exclusive": 265,
+      "sha256": "01ea198d4db1719c68653565809125b19424a602cd9687134ac66c8a3feaff70"
+    },
+    {
+      "index": 8,
+      "group": 4,
+      "type": "VariableDeclaration",
+      "ids": [
+        "quit_"
+      ],
+      "byte_start": 265,
+      "byte_end_exclusive": 309,
+      "sha256": "032fc119fe2d21a72ebda98358d284812a6f73a4ba3e5b4dcccd86cad1ec4049"
+    },
+    {
+      "index": 9,
+      "group": 4,
+      "type": "VariableDeclaration",
+      "ids": [
+        "_scriptName"
+      ],
+      "byte_start": 309,
+      "byte_end_exclusive": 341,
+      "sha256": "4a0b81853c415cc21addfe3f967abbe7a7c4bf560d13e4be50dee09822197046"
+    },
+    {
+      "index": 10,
+      "group": 4,
+      "type": "VariableDeclaration",
+      "ids": [
+        "scriptDirectory"
+      ],
+      "byte_start": 341,
+      "byte_end_exclusive": 364,
+      "sha256": "5c3f810701809c7c314fa8ccd6f6dc51d1b849b56f2bb7570ec969296a24e415"
+    },
+    {
+      "index": 11,
+      "group": 4,
+      "type": "VariableDeclaration",
+      "ids": [
+        "readAsync",
+        "readBinary"
+      ],
+      "byte_start": 364,
+      "byte_end_exclusive": 389,
+      "sha256": "db40d6b614160569532389083f6f82dab7af7254a7530acafd86de4b060142a3"
+    },
+    {
+      "index": 12,
+      "group": 4,
+      "type": "IfStatement",
+      "ids": [],
+      "byte_start": 389,
+      "byte_end_exclusive": 679,
+      "sha256": "74f333023501cfcff32c10ac8fd39f3be834c5e2f96090db7ada0ffa4c0c5b0b"
+    },
+    {
+      "index": 13,
+      "group": 4,
+      "type": "VariableDeclaration",
+      "ids": [
+        "out"
+      ],
+      "byte_start": 679,
+      "byte_end_exclusive": 713,
+      "sha256": "a42aa04d697218f71cad573c7a92c7a831ad54abb86cbf4b6cde820af61ce341"
+    },
+    {
+      "index": 14,
+      "group": 4,
+      "type": "VariableDeclaration",
+      "ids": [
+        "err"
+      ],
+      "byte_start": 713,
+      "byte_end_exclusive": 749,
+      "sha256": "bd42367b328234d7af12cbe546a20c0a72140add4f7f39b5b8d8dbe77a12c35e"
+    },
+    {
+      "index": 15,
+      "group": 5,
+      "type": "VariableDeclaration",
+      "ids": [
+        "wasmBinary"
+      ],
+      "byte_start": 749,
+      "byte_end_exclusive": 764,
+      "sha256": "1311b5cd8da4c78e2e659b3ca3d161579fd17a3a7afecdf42ee6be99017e0c3b"
+    },
+    {
+      "index": 16,
+      "group": 5,
+      "type": "VariableDeclaration",
+      "ids": [
+        "ABORT"
+      ],
+      "byte_start": 764,
+      "byte_end_exclusive": 780,
+      "sha256": "59599af38af638c68aa20eb36ae3051ae8e54925c22c06f3cb8ae942d8f7727e"
+    },
+    {
+      "index": 17,
+      "group": 5,
+      "type": "VariableDeclaration",
+      "ids": [
+        "EXITSTATUS"
+      ],
+      "byte_start": 780,
+      "byte_end_exclusive": 795,
+      "sha256": "39f498b263aaae0733c26a4f11947d7fab6f8e98ad454f3306f3a1114bd6e5df"
+    },
+    {
+      "index": 18,
+      "group": 6,
+      "type": "ClassDeclaration",
+      "ids": [
+        "EmscriptenEH"
+      ],
+      "byte_start": 795,
+      "byte_end_exclusive": 815,
+      "sha256": "b453f9596428365202717f15ab8dbfdeb25eb2411638caea6800bc5693b7081f"
+    },
+    {
+      "index": 19,
+      "group": 6,
+      "type": "ClassDeclaration",
+      "ids": [
+        "EmscriptenSjLj"
+      ],
+      "byte_start": 815,
+      "byte_end_exclusive": 858,
+      "sha256": "5e911fdd7e2c48f5f1b2d9883a31961d0f48085d9f84297cf52f53c357129882"
+    },
+    {
+      "index": 20,
+      "group": 7,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "binaryDecode"
+      ],
+      "byte_start": 858,
+      "byte_end_exclusive": 983,
+      "sha256": "2379610f9129e538ac16a14bd42be236485e54d4abcd0a3bf4f8970024310b64"
+    },
+    {
+      "index": 21,
+      "group": 8,
+      "type": "VariableDeclaration",
+      "ids": [
+        "readyPromiseResolve",
+        "readyPromiseReject"
+      ],
+      "byte_start": 983,
+      "byte_end_exclusive": 1026,
+      "sha256": "6a28c71771908eeea8415809c5c56bb3f596f85561d4843bf8949bb02b9e2e42"
+    },
+    {
+      "index": 22,
+      "group": 8,
+      "type": "VariableDeclaration",
+      "ids": [
+        "runtimeInitialized"
+      ],
+      "byte_start": 1026,
+      "byte_end_exclusive": 1055,
+      "sha256": "b5200d780be455515984d2004998e19f9362e852ee33548f5fb530a8f098c561"
+    },
+    {
+      "index": 23,
+      "group": 8,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "updateMemoryViews"
+      ],
+      "byte_start": 1055,
+      "byte_end_exclusive": 1374,
+      "sha256": "345ee37294a1f9df8c840ebad162c15d951bf01790d9c08bdc27a34f9c4517d3"
+    },
+    {
+      "index": 24,
+      "group": 9,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "preRun"
+      ],
+      "byte_start": 1374,
+      "byte_end_exclusive": 1393,
+      "sha256": "6cb51c5d4953151819f7106110ba0e387756bd5e76cbb21e00ae7c60d261ae1a"
+    },
+    {
+      "index": 25,
+      "group": 9,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "initRuntime"
+      ],
+      "byte_start": 1393,
+      "byte_end_exclusive": 1547,
+      "sha256": "f39526be98220acae605369b2b1b710ac5ecc6cd29616cbce5b6877fa9f42b72"
+    },
+    {
+      "index": 26,
+      "group": 9,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "postRun"
+      ],
+      "byte_start": 1547,
+      "byte_end_exclusive": 1567,
+      "sha256": "cd184bbb9561da2d1811f2054cba5755055b84ea23f9f5e1cb70e391e328c3f0"
+    },
+    {
+      "index": 27,
+      "group": 9,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "abort"
+      ],
+      "byte_start": 1567,
+      "byte_end_exclusive": 1755,
+      "sha256": "d432b3388da006e3f2e4dc962bb6c82e1741246c5a43e03a7d55f441298abe48"
+    },
+    {
+      "index": 28,
+      "group": 9,
+      "type": "VariableDeclaration",
+      "ids": [
+        "wasmBinaryFile"
+      ],
+      "byte_start": 1755,
+      "byte_end_exclusive": 1774,
+      "sha256": "d0963bf84be3a1e8ae1b733f4532674feeed14687db96c9695d29fd2264bcf36"
+    },
+    {
+      "index": 29,
+      "group": 10,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "findWasmBinary"
+      ],
+      "byte_start": 1774,
+      "byte_end_exclusive": 1109888,
+      "sha256": "db55edb4a4a31c05180eb11fb855135dd27f1abfc2be6fbbd2a87e351dca93b7"
+    },
+    {
+      "index": 30,
+      "group": 11,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "getBinarySync"
+      ],
+      "byte_start": 1109888,
+      "byte_end_exclusive": 1109929,
+      "sha256": "db3879dca03c14475427502a7631931d7e22c4b442c89b5f9d4848b0d6d9cd57"
+    },
+    {
+      "index": 31,
+      "group": 11,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "getWasmBinary"
+      ],
+      "byte_start": 1109929,
+      "byte_end_exclusive": 1110003,
+      "sha256": "d248e5893629f4fa2241c4b0c8957849b103a42dcd5cb2c02590011ee9ededa7"
+    },
+    {
+      "index": 32,
+      "group": 11,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "instantiateArrayBuffer"
+      ],
+      "byte_start": 1110003,
+      "byte_end_exclusive": 1110268,
+      "sha256": "693105c2b288dda2142b4fabed00305e70490d89c275f8a1b39925cfb5a82001"
+    },
+    {
+      "index": 33,
+      "group": 11,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "instantiateAsync"
+      ],
+      "byte_start": 1110268,
+      "byte_end_exclusive": 1110377,
+      "sha256": "befca3fa5c55212a915eb6c71c3de9e393be924d5d481618443c990305c2990d"
+    },
+    {
+      "index": 34,
+      "group": 11,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "getWasmImports"
+      ],
+      "byte_start": 1110377,
+      "byte_end_exclusive": 1110446,
+      "sha256": "7ced4815f59fe5d510469e4e06d367efe2ad783947b41ad6a309e9502131d27a"
+    },
+    {
+      "index": 35,
+      "group": 11,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "createWasm"
+      ],
+      "byte_start": 1110446,
+      "byte_end_exclusive": 1110890,
+      "sha256": "be9cb9beeb4c956ab14105c455310579015009e851826fefd0a3dae0ad8a1b4e"
+    },
+    {
+      "index": 36,
+      "group": 12,
+      "type": "ClassDeclaration",
+      "ids": [
+        "ExitStatus"
+      ],
+      "byte_start": 1110890,
+      "byte_end_exclusive": 1111020,
+      "sha256": "1ee242ee45ce35ab15b27a7c6c30347f028bbf802de6744de3c7433719111032"
+    },
+    {
+      "index": 37,
+      "group": 13,
+      "type": "VariableDeclaration",
+      "ids": [
+        "HEAP16"
+      ],
+      "byte_start": 1111020,
+      "byte_end_exclusive": 1111031,
+      "sha256": "372fdaa5e2707bddadfde4b1f57a784255f04dc0b9cf2f2733f6e400e2a2a9c0"
+    },
+    {
+      "index": 38,
+      "group": 13,
+      "type": "VariableDeclaration",
+      "ids": [
+        "HEAP32"
+      ],
+      "byte_start": 1111031,
+      "byte_end_exclusive": 1111042,
+      "sha256": "0c76dffd69335e3205af4bdee0c078e4fa2cb29ed557af0f4a9c41f310827781"
+    },
+    {
+      "index": 39,
+      "group": 13,
+      "type": "VariableDeclaration",
+      "ids": [
+        "HEAP64"
+      ],
+      "byte_start": 1111042,
+      "byte_end_exclusive": 1111053,
+      "sha256": "167f64e93ed264a836f4d39b440c058ed5d4e72e7f7467d89468026801bb2e9f"
+    },
+    {
+      "index": 40,
+      "group": 13,
+      "type": "VariableDeclaration",
+      "ids": [
+        "HEAP8"
+      ],
+      "byte_start": 1111053,
+      "byte_end_exclusive": 1111063,
+      "sha256": "84d73e7ba77bc8bdc842b93e1cc5bafff13446f1be46daabb3a125ad4992edbc"
+    },
+    {
+      "index": 41,
+      "group": 13,
+      "type": "VariableDeclaration",
+      "ids": [
+        "HEAPF32"
+      ],
+      "byte_start": 1111063,
+      "byte_end_exclusive": 1111075,
+      "sha256": "96b5681c2132fb162b470f24f8d58ef85f4af7fdd55f39bb2df6a927010671e3"
+    },
+    {
+      "index": 42,
+      "group": 13,
+      "type": "VariableDeclaration",
+      "ids": [
+        "HEAPF64"
+      ],
+      "byte_start": 1111075,
+      "byte_end_exclusive": 1111087,
+      "sha256": "80625aa124b686aea78a2190ea0f81cc00644c4892b587bbe187fa4e03df02e6"
+    },
+    {
+      "index": 43,
+      "group": 13,
+      "type": "VariableDeclaration",
+      "ids": [
+        "HEAPU16"
+      ],
+      "byte_start": 1111087,
+      "byte_end_exclusive": 1111099,
+      "sha256": "dbab0f42446fb8d89611747d33a7f79ee87c9cc6d61e98ca39ba062016eee0ba"
+    },
+    {
+      "index": 44,
+      "group": 13,
+      "type": "VariableDeclaration",
+      "ids": [
+        "HEAPU32"
+      ],
+      "byte_start": 1111099,
+      "byte_end_exclusive": 1111111,
+      "sha256": "dca8694b756f8a697cc1b14c826822859c5840f0f7bc961e3ef03be6ed415a75"
+    },
+    {
+      "index": 45,
+      "group": 13,
+      "type": "VariableDeclaration",
+      "ids": [
+        "HEAPU64"
+      ],
+      "byte_start": 1111111,
+      "byte_end_exclusive": 1111123,
+      "sha256": "f3e5bce9f9b86e44a5c1edda365ef318a323f19a8b64ee59a4cc576b8d6eed06"
+    },
+    {
+      "index": 46,
+      "group": 13,
+      "type": "VariableDeclaration",
+      "ids": [
+        "HEAPU8"
+      ],
+      "byte_start": 1111123,
+      "byte_end_exclusive": 1111134,
+      "sha256": "f402dd448897763b50f01270b693f173417362f4fdf6c7ce5a8f21083711f30f"
+    },
+    {
+      "index": 47,
+      "group": 14,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "getValue"
+      ],
+      "byte_start": 1111134,
+      "byte_end_exclusive": 1111516,
+      "sha256": "5880f316d91cb1ca8fdd8f7626b43ec2d6bc05fa9fc741b2e2b90fb06ce8ae29"
+    },
+    {
+      "index": 48,
+      "group": 15,
+      "type": "VariableDeclaration",
+      "ids": [
+        "stackRestore"
+      ],
+      "byte_start": 1111516,
+      "byte_end_exclusive": 1111570,
+      "sha256": "860cdb822aa06054ce93ed423b90a7724dca564240a45b42e07c705a84dfd297"
+    },
+    {
+      "index": 49,
+      "group": 15,
+      "type": "VariableDeclaration",
+      "ids": [
+        "stackSave"
+      ],
+      "byte_start": 1111570,
+      "byte_end_exclusive": 1111620,
+      "sha256": "7e451826b1fa231a52c362b058f240ae188406b58d5b1f1599e1651e649bb68c"
+    },
+    {
+      "index": 50,
+      "group": 16,
+      "type": "VariableDeclaration",
+      "ids": [
+        "UTF8Decoder"
+      ],
+      "byte_start": 1111620,
+      "byte_end_exclusive": 1111652,
+      "sha256": "c94fabd07edf845f30f1758aa2f2e46bd2cdd67b19ce0c78b9becbd831f26ba7"
+    },
+    {
+      "index": 51,
+      "group": 16,
+      "type": "VariableDeclaration",
+      "ids": [
+        "findStringEnd"
+      ],
+      "byte_start": 1111652,
+      "byte_end_exclusive": 1111829,
+      "sha256": "71172aac8943cd9ea24f5817b102205c86b5b528f9fa451318b11a34baccd835"
+    },
+    {
+      "index": 52,
+      "group": 16,
+      "type": "VariableDeclaration",
+      "ids": [
+        "UTF8ToString"
+      ],
+      "byte_start": 1111829,
+      "byte_end_exclusive": 1112008,
+      "sha256": "9a193c6f7ba0d32b935fa3f632a0461aacdca2606e967ca56df106afae97bf1e"
+    },
+    {
+      "index": 53,
+      "group": 17,
+      "type": "VariableDeclaration",
+      "ids": [
+        "___assert_fail"
+      ],
+      "byte_start": 1112008,
+      "byte_end_exclusive": 1112220,
+      "sha256": "9c657d67fbebfea584a3a5747036a7167d615c5cc2c4915632a22ef0aa4e55aa"
+    },
+    {
+      "index": 54,
+      "group": 18,
+      "type": "ClassDeclaration",
+      "ids": [
+        "ExceptionInfo"
+      ],
+      "byte_start": 1112220,
+      "byte_end_exclusive": 1112928,
+      "sha256": "546538705e02dc8bebe1aa7997b9989426295cb980f25255fe2ac340c814938f"
+    },
+    {
+      "index": 55,
+      "group": 18,
+      "type": "VariableDeclaration",
+      "ids": [
+        "uncaughtExceptionCount"
+      ],
+      "byte_start": 1112928,
+      "byte_end_exclusive": 1112957,
+      "sha256": "47a0bc6bfaa9646d224cd7693a9d7018b036c28b63cd0edc7e562545de7d1d1d"
+    },
+    {
+      "index": 56,
+      "group": 18,
+      "type": "VariableDeclaration",
+      "ids": [
+        "___cxa_throw"
+      ],
+      "byte_start": 1112957,
+      "byte_end_exclusive": 1113091,
+      "sha256": "82fcbac71b6c1fcb7e37784729a3f07b3c3211007c9f25cb412831386506a5de"
+    },
+    {
+      "index": 57,
+      "group": 19,
+      "type": "VariableDeclaration",
+      "ids": [
+        "PATH"
+      ],
+      "byte_start": 1113091,
+      "byte_end_exclusive": 1114111,
+      "sha256": "8a15957b31e140db2e4c0e7b3e9aabd53bc9b8e49963f0ecb6d8bb79e3de4caf"
+    },
+    {
+      "index": 58,
+      "group": 20,
+      "type": "VariableDeclaration",
+      "ids": [
+        "initRandomFill"
+      ],
+      "byte_start": 1114111,
+      "byte_end_exclusive": 1114173,
+      "sha256": "0999e08a8326d53e4f84b0404c5ac2c7f36e7e859b6ea894cbbd525470672952"
+    },
+    {
+      "index": 59,
+      "group": 20,
+      "type": "VariableDeclaration",
+      "ids": [
+        "randomFill"
+      ],
+      "byte_start": 1114173,
+      "byte_end_exclusive": 1114230,
+      "sha256": "b530ddf3d95f682c75c1212097d780aa62ab09b483d47014c907806a8cfce4b2"
+    },
+    {
+      "index": 60,
+      "group": 19,
+      "type": "VariableDeclaration",
+      "ids": [
+        "PATH_FS"
+      ],
+      "byte_start": 1114230,
+      "byte_end_exclusive": 1115439,
+      "sha256": "0d25d99a18f0db0db35d1e8e9d32fd165245f52573e21e29ba627c8b7a0df426"
+    },
+    {
+      "index": 61,
+      "group": 21,
+      "type": "VariableDeclaration",
+      "ids": [
+        "UTF8ArrayToString"
+      ],
+      "byte_start": 1115439,
+      "byte_end_exclusive": 1115701,
+      "sha256": "ec7c5032bbebe395f05b9c2b066637dd87bb761598e4d4fdd848a90c1959e820"
+    },
+    {
+      "index": 62,
+      "group": 22,
+      "type": "VariableDeclaration",
+      "ids": [
+        "FS_stdin_getChar_buffer"
+      ],
+      "byte_start": 1115701,
+      "byte_end_exclusive": 1115732,
+      "sha256": "05ea620e98ca04189fdc2591dff50418e198bc4784da9f3f035eb1b52fd8daaa"
+    },
+    {
+      "index": 63,
+      "group": 21,
+      "type": "VariableDeclaration",
+      "ids": [
+        "lengthBytesUTF8"
+      ],
+      "byte_start": 1115732,
+      "byte_end_exclusive": 1115927,
+      "sha256": "5f883d5c4e90919d2f0f779ca4d45a219825667d5e6e670421a99c9e83e0429b"
+    },
+    {
+      "index": 64,
+      "group": 21,
+      "type": "VariableDeclaration",
+      "ids": [
+        "stringToUTF8Array"
+      ],
+      "byte_start": 1115927,
+      "byte_end_exclusive": 1116571,
+      "sha256": "cbec23ddbfbb9ac64c5898dbafccd5c99ff3d554b25bd9b9f79986a158e6a11c"
+    },
+    {
+      "index": 65,
+      "group": 21,
+      "type": "VariableDeclaration",
+      "ids": [
+        "intArrayFromString"
+      ],
+      "byte_start": 1116571,
+      "byte_end_exclusive": 1116837,
+      "sha256": "6c5a23f97748d81fe6fe640a3bad37d0a271e9f34424c60ad3aa5f9ad6f229fe"
+    },
+    {
+      "index": 66,
+      "group": 22,
+      "type": "VariableDeclaration",
+      "ids": [
+        "FS_stdin_getChar"
+      ],
+      "byte_start": 1116837,
+      "byte_end_exclusive": 1117135,
+      "sha256": "cc6f5ace5349d032c974c0bd51daaa919a58cccb4399374ac1ee44baeaefa097"
+    },
+    {
+      "index": 67,
+      "group": 23,
+      "type": "VariableDeclaration",
+      "ids": [
+        "TTY"
+      ],
+      "byte_start": 1117135,
+      "byte_end_exclusive": 1119009,
+      "sha256": "d6f4cd8c0f1b509c0290f8fba1d7d68293f6e5e931ed49a565abf387e88930bb"
+    },
+    {
+      "index": 68,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "zeroMemory"
+      ],
+      "byte_start": 1119009,
+      "byte_end_exclusive": 1119064,
+      "sha256": "45cc5b24e0a511807fa4784f9f4a0c8c894ec020ee76e72ac600cd6276694c89"
+    },
+    {
+      "index": 69,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "alignMemory"
+      ],
+      "byte_start": 1119064,
+      "byte_end_exclusive": 1119134,
+      "sha256": "50e89e6b66f5038d1a7bc59e05b1c591bd9818eb6d3ebe233e84f7fc54901b50"
+    },
+    {
+      "index": 70,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "mmapAlloc"
+      ],
+      "byte_start": 1119134,
+      "byte_end_exclusive": 1119273,
+      "sha256": "4a0f4f420be5ece37b2a52bb93db47d1cdf450892dc3ba89acdaea883bd716ec"
+    },
+    {
+      "index": 71,
+      "group": 25,
+      "type": "VariableDeclaration",
+      "ids": [
+        "MEMFS"
+      ],
+      "byte_start": 1119273,
+      "byte_end_exclusive": 1125376,
+      "sha256": "15f99adca3a85222a8d5c016664802ff1cc338047609a151f6ac6b4452e24e45"
+    },
+    {
+      "index": 72,
+      "group": 22,
+      "type": "VariableDeclaration",
+      "ids": [
+        "FS_modeStringToFlags"
+      ],
+      "byte_start": 1125376,
+      "byte_end_exclusive": 1125640,
+      "sha256": "664660187ac6a7ce62f00b06ba396841adf6cecaa11cc0558870c09eaabf1276"
+    },
+    {
+      "index": 73,
+      "group": 22,
+      "type": "VariableDeclaration",
+      "ids": [
+        "FS_fileDataToTypedArray"
+      ],
+      "byte_start": 1125640,
+      "byte_end_exclusive": 1125794,
+      "sha256": "142e8909f342ee3171f82371c1d651b1548b4717cd02dd7b159217324fdc12ad"
+    },
+    {
+      "index": 74,
+      "group": 22,
+      "type": "VariableDeclaration",
+      "ids": [
+        "FS_getMode"
+      ],
+      "byte_start": 1125794,
+      "byte_end_exclusive": 1125900,
+      "sha256": "48542221de69500915f56a68600b20711d12ed62e65dd10875080e8d242e686b"
+    },
+    {
+      "index": 75,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "asyncLoad"
+      ],
+      "byte_start": 1125900,
+      "byte_end_exclusive": 1125999,
+      "sha256": "e841b260955eee16df9a9c53dcb498335899f688755dbed34fee2ff8eb16eeba"
+    },
+    {
+      "index": 76,
+      "group": 26,
+      "type": "VariableDeclaration",
+      "ids": [
+        "FS_createDataFile"
+      ],
+      "byte_start": 1125999,
+      "byte_end_exclusive": 1126059,
+      "sha256": "85f3f9173fc286a62d248112a31171107a87c6784bf7e942a95b5115a5422da0"
+    },
+    {
+      "index": 77,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "getUniqueRunDependency"
+      ],
+      "byte_start": 1126059,
+      "byte_end_exclusive": 1126093,
+      "sha256": "877c7c0a19b71c0669e7b644734f072b82d10f2d2d4792d1c1104dbe3b39fb50"
+    },
+    {
+      "index": 78,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "runDependencies"
+      ],
+      "byte_start": 1126093,
+      "byte_end_exclusive": 1126115,
+      "sha256": "726f31c27d9cb0c627ab3066e1ec2e9e74a18e92e7c10cbfab1258e0077f4227"
+    },
+    {
+      "index": 79,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "dependenciesFulfilled"
+      ],
+      "byte_start": 1126115,
+      "byte_end_exclusive": 1126146,
+      "sha256": "4b54e8016f610fbcb534a45010de5495317fc6243ca6d17a052c30530e0c94fd"
+    },
+    {
+      "index": 80,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "removeRunDependency"
+      ],
+      "byte_start": 1126146,
+      "byte_end_exclusive": 1126318,
+      "sha256": "4a42e16324ec51db29c1b2c812c1e519e42bfda855c3910cc655c14716afa067"
+    },
+    {
+      "index": 81,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "addRunDependency"
+      ],
+      "byte_start": 1126318,
+      "byte_end_exclusive": 1126363,
+      "sha256": "424d7425360dd78efe14dce0e2fe0f8188a0c6fd158fe3850f01cf6a54e2a1b9"
+    },
+    {
+      "index": 82,
+      "group": 22,
+      "type": "VariableDeclaration",
+      "ids": [
+        "preloadPlugins"
+      ],
+      "byte_start": 1126363,
+      "byte_end_exclusive": 1126385,
+      "sha256": "787dbc01c2162af03f71ac22830c145ac4204b03157842c2e06344007d9a3b9d"
+    },
+    {
+      "index": 83,
+      "group": 22,
+      "type": "VariableDeclaration",
+      "ids": [
+        "FS_handledByPreloadPlugin"
+      ],
+      "byte_start": 1126385,
+      "byte_end_exclusive": 1126620,
+      "sha256": "a611802238efdc9a8c4b30497beb9c2794820004c1d941ed89b666619f5313ba"
+    },
+    {
+      "index": 84,
+      "group": 22,
+      "type": "VariableDeclaration",
+      "ids": [
+        "FS_preloadFile"
+      ],
+      "byte_start": 1126620,
+      "byte_end_exclusive": 1127125,
+      "sha256": "0f5f9542c160b809aefa2e71120d423734e61650c4d5220a524ab04a8df385aa"
+    },
+    {
+      "index": 85,
+      "group": 22,
+      "type": "VariableDeclaration",
+      "ids": [
+        "FS_createPreloadedFile"
+      ],
+      "byte_start": 1127125,
+      "byte_end_exclusive": 1127346,
+      "sha256": "9be0d3fb12fe50ad2091d78cc663c7222d79be5c200ae790460427e492bdcc8a"
+    },
+    {
+      "index": 86,
+      "group": 26,
+      "type": "VariableDeclaration",
+      "ids": [
+        "FS"
+      ],
+      "byte_start": 1127346,
+      "byte_end_exclusive": 1155528,
+      "sha256": "690b0192eb1bbe3c6b0153d8c84422e102e1abff32fd51ab8c0b58f399c7acd9"
+    },
+    {
+      "index": 87,
+      "group": 27,
+      "type": "VariableDeclaration",
+      "ids": [
+        "SYSCALLS"
+      ],
+      "byte_start": 1155528,
+      "byte_end_exclusive": 1157208,
+      "sha256": "5e3af2c6913189bca79d2a245fb50b04a1ae92b9e0ba34a39393a558333e1da1"
+    },
+    {
+      "index": 88,
+      "group": 27,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "___syscall_faccessat"
+      ],
+      "byte_start": 1157208,
+      "byte_end_exclusive": 1157664,
+      "sha256": "beb34e0cdc07f415fc40059eb58a108da0fa062b5ca1140730a21bbd6d403564"
+    },
+    {
+      "index": 89,
+      "group": 27,
+      "type": "VariableDeclaration",
+      "ids": [
+        "syscallGetVarargI"
+      ],
+      "byte_start": 1157664,
+      "byte_end_exclusive": 1157760,
+      "sha256": "375753966aed9939d56830bd3a29200ac7e21f3279bae17aa07dd58754c98845"
+    },
+    {
+      "index": 90,
+      "group": 27,
+      "type": "VariableDeclaration",
+      "ids": [
+        "syscallGetVarargP"
+      ],
+      "byte_start": 1157760,
+      "byte_end_exclusive": 1157800,
+      "sha256": "6bedcfcac3c3beb14059f88f1540869e4423db650c25dd2a036633b3b25346e2"
+    },
+    {
+      "index": 91,
+      "group": 27,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "___syscall_fcntl64"
+      ],
+      "byte_start": 1157800,
+      "byte_end_exclusive": 1158434,
+      "sha256": "d1da279cc61d5f9c4dc007e5a6916710f12b84ca9a4a104313ed47301c654217"
+    },
+    {
+      "index": 92,
+      "group": 27,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "___syscall_fstat64"
+      ],
+      "byte_start": 1158434,
+      "byte_end_exclusive": 1158603,
+      "sha256": "ab14e929ff2e703380866b057462a8059bbe66a35b3b84f2a912645f36617cfe"
+    },
+    {
+      "index": 93,
+      "group": 27,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "___syscall_ioctl"
+      ],
+      "byte_start": 1158603,
+      "byte_end_exclusive": 1160249,
+      "sha256": "be1e16340fba3b3d54b88e97eaa27510523085fedad77e0f77c4c2e4fead4487"
+    },
+    {
+      "index": 94,
+      "group": 27,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "___syscall_newfstatat"
+      ],
+      "byte_start": 1160249,
+      "byte_end_exclusive": 1160603,
+      "sha256": "0c04cdf1914af73e2d2a01624de3935a7829a6c7c0a4a78a6be32fe6e0d60aba"
+    },
+    {
+      "index": 95,
+      "group": 27,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "___syscall_openat"
+      ],
+      "byte_start": 1160603,
+      "byte_end_exclusive": 1160951,
+      "sha256": "b4e65e9cb619de7e239291daaf411c4dc8018bd505fb331322b1483b064d004f"
+    },
+    {
+      "index": 96,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "__abort_js"
+      ],
+      "byte_start": 1160951,
+      "byte_end_exclusive": 1160980,
+      "sha256": "e7ed0af9a4888a417187ff54ba755db18268ab57e639916603d1ca07ebfcd04b"
+    },
+    {
+      "index": 97,
+      "group": 28,
+      "type": "VariableDeclaration",
+      "ids": [
+        "isLeapYear"
+      ],
+      "byte_start": 1160980,
+      "byte_end_exclusive": 1161042,
+      "sha256": "9f22221bb95035f1ce92c4abe730f286d561cea0259d347ac102de3786e07f1a"
+    },
+    {
+      "index": 98,
+      "group": 28,
+      "type": "VariableDeclaration",
+      "ids": [
+        "MONTH_DAYS_LEAP_CUMULATIVE"
+      ],
+      "byte_start": 1161042,
+      "byte_end_exclusive": 1161118,
+      "sha256": "e53f589fccb0482b2ff51280f6c20efd864e58e0743ebfd12cfede53c26ce9ff"
+    },
+    {
+      "index": 99,
+      "group": 28,
+      "type": "VariableDeclaration",
+      "ids": [
+        "MONTH_DAYS_REGULAR_CUMULATIVE"
+      ],
+      "byte_start": 1161118,
+      "byte_end_exclusive": 1161197,
+      "sha256": "9bdbe5f93026a19c952541d7aac640b28981eec9743ec957a13ed7a73b87912b"
+    },
+    {
+      "index": 100,
+      "group": 28,
+      "type": "VariableDeclaration",
+      "ids": [
+        "ydayFromDate"
+      ],
+      "byte_start": 1161197,
+      "byte_end_exclusive": 1161423,
+      "sha256": "363f132c7836dd7a00ce98beea91d29abe320d626c6a140d86f28aadc64a3d47"
+    },
+    {
+      "index": 101,
+      "group": 29,
+      "type": "VariableDeclaration",
+      "ids": [
+        "INT53_MAX"
+      ],
+      "byte_start": 1161423,
+      "byte_end_exclusive": 1161454,
+      "sha256": "928a4fe6df6cfeee4b0d68697fea24a887936c142715bf557f15186af0c371a9"
+    },
+    {
+      "index": 102,
+      "group": 29,
+      "type": "VariableDeclaration",
+      "ids": [
+        "INT53_MIN"
+      ],
+      "byte_start": 1161454,
+      "byte_end_exclusive": 1161486,
+      "sha256": "5f0695c3de10bc0921b4408c260828fbf8463d1a2c1f068d8d6bdceb39e2bdb6"
+    },
+    {
+      "index": 103,
+      "group": 29,
+      "type": "VariableDeclaration",
+      "ids": [
+        "bigintToI53Checked"
+      ],
+      "byte_start": 1161486,
+      "byte_end_exclusive": 1161559,
+      "sha256": "5934da4a5108edcc1bee079164360a67b840896fcfd6a6b9a533e0af0828f5d1"
+    },
+    {
+      "index": 104,
+      "group": 28,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "__localtime_js"
+      ],
+      "byte_start": 1161559,
+      "byte_end_exclusive": 1162297,
+      "sha256": "1793f510e8778a7ef694e49882535f21469fa09b21be3e31a032bc3064ce39fd"
+    },
+    {
+      "index": 105,
+      "group": 27,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "__mmap_js"
+      ],
+      "byte_start": 1162297,
+      "byte_end_exclusive": 1162647,
+      "sha256": "8a1f741fb6ddc3cf21e6f740f265e9d0f53dca1ab382f1e8e723ad399c3ae071"
+    },
+    {
+      "index": 106,
+      "group": 27,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "__munmap_js"
+      ],
+      "byte_start": 1162647,
+      "byte_end_exclusive": 1162921,
+      "sha256": "8c665ee6730bbcc372b601702149ccef58f1ecd0b265e850ba2907b5d3a7c4f9"
+    },
+    {
+      "index": 107,
+      "group": 21,
+      "type": "VariableDeclaration",
+      "ids": [
+        "stringToUTF8"
+      ],
+      "byte_start": 1162921,
+      "byte_end_exclusive": 1163021,
+      "sha256": "502d68ea235e6199589f8349298f77e59842e407787db5dba8f43bf59d7a4de3"
+    },
+    {
+      "index": 108,
+      "group": 28,
+      "type": "VariableDeclaration",
+      "ids": [
+        "__tzset_js"
+      ],
+      "byte_start": 1163021,
+      "byte_end_exclusive": 1163954,
+      "sha256": "93263aa24f31f21720ac97dfb07d2d93df0a33344dde646a09f7fdd873693ce8"
+    },
+    {
+      "index": 109,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "_emscripten_get_now"
+      ],
+      "byte_start": 1163954,
+      "byte_end_exclusive": 1164000,
+      "sha256": "59f85806cb7d34fdc0cfc1aed78ed95d3c1af82716399be412d2bf45638f5216"
+    },
+    {
+      "index": 110,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "_emscripten_date_now"
+      ],
+      "byte_start": 1164000,
+      "byte_end_exclusive": 1164040,
+      "sha256": "16bede683730d4802e7582c60afb428f4222dedb5288b7ca56fa339b9b0ad6b3"
+    },
+    {
+      "index": 111,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "nowIsMonotonic"
+      ],
+      "byte_start": 1164040,
+      "byte_end_exclusive": 1164061,
+      "sha256": "f3fcde6c45abe6490402dee545a8a31e8d1541c88d6bfc01e294cf9e4430862f"
+    },
+    {
+      "index": 112,
+      "group": 30,
+      "type": "VariableDeclaration",
+      "ids": [
+        "checkWasiClock"
+      ],
+      "byte_start": 1164061,
+      "byte_end_exclusive": 1164115,
+      "sha256": "817b774455bc1bc5a18f3218affff3b7bc418181fa2a434572d31a7796aa009a"
+    },
+    {
+      "index": 113,
+      "group": 30,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "_clock_time_get"
+      ],
+      "byte_start": 1164115,
+      "byte_end_exclusive": 1164453,
+      "sha256": "a48d8e4c10327555ab5f817b4482e1aef36c241c6b3e2404bc9335c8861a3619"
+    },
+    {
+      "index": 114,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "getHeapMax"
+      ],
+      "byte_start": 1164453,
+      "byte_end_exclusive": 1164483,
+      "sha256": "3d7991650a63d933132e0b6507a7419bf7bc0e76bfe34a70445260f8e019638e"
+    },
+    {
+      "index": 115,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "growMemory"
+      ],
+      "byte_start": 1164483,
+      "byte_end_exclusive": 1164661,
+      "sha256": "71901795b90b312946d8a41ad9c27b4094eb448138ec85a6ca3ff44644253f51"
+    },
+    {
+      "index": 116,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "_emscripten_resize_heap"
+      ],
+      "byte_start": 1164661,
+      "byte_end_exclusive": 1165152,
+      "sha256": "f222bd0321612a634e871c46305da80f805e770dff24c9ffb0ba8cfc6b38cedc"
+    },
+    {
+      "index": 117,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "ENV"
+      ],
+      "byte_start": 1165152,
+      "byte_end_exclusive": 1165163,
+      "sha256": "51e7b00c6cd2c1c0e24e23b7743f8ac45651d5c505ebc103a60aa9fb057625e2"
+    },
+    {
+      "index": 118,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "getExecutableName"
+      ],
+      "byte_start": 1165163,
+      "byte_end_exclusive": 1165219,
+      "sha256": "eb8858d86f728955597cebfae5453a5696a69a060c1e204620b3f0982238664a"
+    },
+    {
+      "index": 119,
+      "group": 30,
+      "type": "VariableDeclaration",
+      "ids": [
+        "getEnvStrings"
+      ],
+      "byte_start": 1165219,
+      "byte_end_exclusive": 1165655,
+      "sha256": "81de219d443985ff3d74282b718bd06de9d572d85868b4cd97a0d867b3d2d586"
+    },
+    {
+      "index": 120,
+      "group": 30,
+      "type": "VariableDeclaration",
+      "ids": [
+        "_environ_get"
+      ],
+      "byte_start": 1165655,
+      "byte_end_exclusive": 1165880,
+      "sha256": "30d6b61dd52906aaf33fd963e6ef252b48fa92a7ef9c9acd36c29bfc8eb153b0"
+    },
+    {
+      "index": 121,
+      "group": 30,
+      "type": "VariableDeclaration",
+      "ids": [
+        "_environ_sizes_get"
+      ],
+      "byte_start": 1165880,
+      "byte_end_exclusive": 1166134,
+      "sha256": "742be720910472bb910830c47fdfc9dc23d9a0ae1821a7f894d545e906fb51e5"
+    },
+    {
+      "index": 122,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "keepRuntimeAlive"
+      ],
+      "byte_start": 1166134,
+      "byte_end_exclusive": 1166164,
+      "sha256": "d72457dc3362cc32a539fbd7030954c5a988388c9ef6557b69ebd4d0b508c58c"
+    },
+    {
+      "index": 123,
+      "group": 30,
+      "type": "VariableDeclaration",
+      "ids": [
+        "_proc_exit"
+      ],
+      "byte_start": 1166164,
+      "byte_end_exclusive": 1166271,
+      "sha256": "f897fedca08eb2c634d6483c0f7e02ea536773f73b6b1ce89263c8c218fc6576"
+    },
+    {
+      "index": 124,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "exitJS"
+      ],
+      "byte_start": 1166271,
+      "byte_end_exclusive": 1166340,
+      "sha256": "823ccf8fbdbbf8d4a6ec31f99dec7d27907f36319326dd2ddd0c14af594479e8"
+    },
+    {
+      "index": 125,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "_exit"
+      ],
+      "byte_start": 1166340,
+      "byte_end_exclusive": 1166357,
+      "sha256": "dcb56181ce22e2ca6cae39f62fc6fa8c9d5c34ec5f7924b44483bc5494bcb049"
+    },
+    {
+      "index": 126,
+      "group": 30,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "_fd_close"
+      ],
+      "byte_start": 1166357,
+      "byte_end_exclusive": 1166535,
+      "sha256": "12011bd8d8fef1bf6185093dcf256edbceb71e6e052e77d72a16289ca50c02de"
+    },
+    {
+      "index": 127,
+      "group": 30,
+      "type": "VariableDeclaration",
+      "ids": [
+        "doReadv"
+      ],
+      "byte_start": 1166535,
+      "byte_end_exclusive": 1166819,
+      "sha256": "4658b0d68cc3672591aa242bca65cc226f6471ff240244800df8c643eff36451"
+    },
+    {
+      "index": 128,
+      "group": 30,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "_fd_read"
+      ],
+      "byte_start": 1166819,
+      "byte_end_exclusive": 1167051,
+      "sha256": "e4bb430c4362c70078b49d4c1b4604ad9e87715d70a52b3d30ee9f60a54713d9"
+    },
+    {
+      "index": 129,
+      "group": 30,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "_fd_seek"
+      ],
+      "byte_start": 1167051,
+      "byte_end_exclusive": 1167437,
+      "sha256": "5d91d440f0fda9ed20776853c2dc49d1cea6025fdc151832cb97fa596234cc62"
+    },
+    {
+      "index": 130,
+      "group": 30,
+      "type": "VariableDeclaration",
+      "ids": [
+        "doWritev"
+      ],
+      "byte_start": 1167437,
+      "byte_end_exclusive": 1167724,
+      "sha256": "6ab496d5119fc9ca592060da90bc924895c4da6579772b629f3ae40f91860153"
+    },
+    {
+      "index": 131,
+      "group": 30,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "_fd_write"
+      ],
+      "byte_start": 1167724,
+      "byte_end_exclusive": 1167958,
+      "sha256": "572b7e4bfaa47b466046cdc5af3fd142529734c08da50d173332c4de4f9ede4f"
+    },
+    {
+      "index": 132,
+      "group": 30,
+      "type": "VariableDeclaration",
+      "ids": [
+        "_random_get"
+      ],
+      "byte_start": 1167958,
+      "byte_end_exclusive": 1168037,
+      "sha256": "5550796298c83e3a1f0f933061c06c1f9fd15ddcc90f081eeac1ffd64e485567"
+    },
+    {
+      "index": 133,
+      "group": 31,
+      "type": "VariableDeclaration",
+      "ids": [
+        "getCFunc"
+      ],
+      "byte_start": 1168037,
+      "byte_end_exclusive": 1168098,
+      "sha256": "c6d954d2f3beaa308b7a1f7ae82adc81cd627cb49963d78840c89bde7486704f"
+    },
+    {
+      "index": 134,
+      "group": 21,
+      "type": "VariableDeclaration",
+      "ids": [
+        "writeArrayToMemory"
+      ],
+      "byte_start": 1168098,
+      "byte_end_exclusive": 1168163,
+      "sha256": "ec10043f508f79f2904dd7ea2f903bdb8f71382c8ad251ec7bf3c740592b8687"
+    },
+    {
+      "index": 135,
+      "group": 24,
+      "type": "VariableDeclaration",
+      "ids": [
+        "stackAlloc"
+      ],
+      "byte_start": 1168163,
+      "byte_end_exclusive": 1168211,
+      "sha256": "dffbe96315caea8636440ba87db5369d77ef4569afc145825a70fb302e2a180d"
+    },
+    {
+      "index": 136,
+      "group": 21,
+      "type": "VariableDeclaration",
+      "ids": [
+        "stringToUTF8OnStack"
+      ],
+      "byte_start": 1168211,
+      "byte_end_exclusive": 1168337,
+      "sha256": "7a614c975c6c0fff7081ac38edbbcc4296e1c3deb0d2a9a3e1dea40a2ef0f72c"
+    },
+    {
+      "index": 137,
+      "group": 31,
+      "type": "VariableDeclaration",
+      "ids": [
+        "ccall"
+      ],
+      "byte_start": 1168337,
+      "byte_end_exclusive": 1169080,
+      "sha256": "c2e4ee9753ff99f51a89c5d552dbe3e56809dbe9961e143d470dae96de6fa51f"
+    },
+    {
+      "index": 138,
+      "group": 26,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1169080,
+      "byte_end_exclusive": 1169126,
+      "sha256": "c8d5bb7c26dfb67bcc0bbdf1cfa2a1f557e568e2e9475d9b3229ec5946841718"
+    },
+    {
+      "index": 139,
+      "group": 26,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1169126,
+      "byte_end_exclusive": 1169156,
+      "sha256": "f5096c1537558b3f553b380f332cb1ca5c7772f75e09a2c85bdfea1e6c8e40f7"
+    },
+    {
+      "index": 140,
+      "group": 26,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1169156,
+      "byte_end_exclusive": 1169172,
+      "sha256": "13fde3427562c6f889a144f03d780fb5f04e6e20d4d406b3e2ad2344a8cc46f1"
+    },
+    {
+      "index": 141,
+      "group": 32,
+      "type": "BlockStatement",
+      "ids": [],
+      "byte_start": 1169172,
+      "byte_end_exclusive": 1169174,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "index": 142,
+      "group": 33,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1169174,
+      "byte_end_exclusive": 1169196,
+      "sha256": "9d03441214e4f030f16dd3030555b4c0f1c441ecc4c925cc42a64003ca329382"
+    },
+    {
+      "index": 143,
+      "group": 33,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1169196,
+      "byte_end_exclusive": 1169224,
+      "sha256": "b7357d0d4aa526e8b38984b0902bc5229dc1e0568f0ca75c5692673e9ccc8339"
+    },
+    {
+      "index": 144,
+      "group": 33,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1169224,
+      "byte_end_exclusive": 1169244,
+      "sha256": "81bf9c1463db02ca47eb1094d70961e6036da19f1d62e3a2e2d09272fc65b787"
+    },
+    {
+      "index": 145,
+      "group": 33,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1169244,
+      "byte_end_exclusive": 1169280,
+      "sha256": "5c0ac29ccff7bcb3a60588d6d2bdd910ffe657c42841c2ad54a88437918b4570"
+    },
+    {
+      "index": 146,
+      "group": 33,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1169280,
+      "byte_end_exclusive": 1169316,
+      "sha256": "0472c68e6d67a4343ee0a1e8797f8079bce22397bfb8b03ce4ed3f1d7f26eb30"
+    },
+    {
+      "index": 147,
+      "group": 33,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1169316,
+      "byte_end_exclusive": 1169358,
+      "sha256": "5db3d8f29c18f917f57e1fe567400e6d5aea5c7651fdf9563e029cfd091ed677"
+    },
+    {
+      "index": 148,
+      "group": 33,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1169358,
+      "byte_end_exclusive": 1169374,
+      "sha256": "8289f3ca4aed7b66f928b1dd94cb7be8ee5b89cc36ce9a6a4bbc4d94a1c87636"
+    },
+    {
+      "index": 149,
+      "group": 34,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "viz_errorf"
+      ],
+      "byte_start": 1169374,
+      "byte_end_exclusive": 1169458,
+      "sha256": "4f8d0f75b670139fd0bbf8a08089981b49f2afd05f95ca1bd1adb827091d05e5"
+    },
+    {
+      "index": 150,
+      "group": 35,
+      "type": "VariableDeclaration",
+      "ids": [
+        "_viz_set_y_invert",
+        "_viz_set_reduce",
+        "_viz_get_graphviz_version",
+        "_free",
+        "_malloc",
+        "_viz_get_plugin_list",
+        "_viz_create_graph",
+        "_viz_read_one_graph",
+        "_viz_string_dup",
+        "_viz_string_dup_html",
+        "_viz_string_free",
+        "_viz_string_free_html",
+        "_viz_add_node",
+        "_viz_add_edge",
+        "_viz_add_subgraph",
+        "_viz_set_default_graph_attribute",
+        "_viz_set_default_node_attribute",
+        "_viz_set_default_edge_attribute",
+        "_viz_set_attribute",
+        "_viz_free_graph",
+        "_viz_create_context",
+        "_viz_free_context",
+        "_viz_layout",
+        "_viz_free_layout",
+        "_viz_reset_errors",
+        "_viz_render",
+        "_emscripten_builtin_memalign",
+        "__emscripten_stack_restore",
+        "__emscripten_stack_alloc",
+        "_emscripten_stack_get_current",
+        "memory",
+        "__indirect_function_table",
+        "wasmMemory"
+      ],
+      "byte_start": 1169458,
+      "byte_end_exclusive": 1170101,
+      "sha256": "f611d915996f6ee4ad5a1003ba59b23ab646ab31ed8a6de7e4af9716af1bb786"
+    },
+    {
+      "index": 151,
+      "group": 35,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "assignWasmExports"
+      ],
+      "byte_start": 1170101,
+      "byte_end_exclusive": 1172095,
+      "sha256": "3a4c12d02aa7f1ca1b279a7a81c9d2f4bab0249c72573d82ebc9bbd3faf91a3e"
+    },
+    {
+      "index": 152,
+      "group": 35,
+      "type": "VariableDeclaration",
+      "ids": [
+        "wasmImports"
+      ],
+      "byte_start": 1172095,
+      "byte_end_exclusive": 1172526,
+      "sha256": "98f1a2d58ee3efd0dfad181613b64685bd2dfcc2d4521ad785a956ba3102bef0"
+    },
+    {
+      "index": 153,
+      "group": 36,
+      "type": "FunctionDeclaration",
+      "ids": [
+        "run"
+      ],
+      "byte_start": 1172526,
+      "byte_end_exclusive": 1172782,
+      "sha256": "68122bf3984de2622f3d3f8e43235fc8e2afb78fbc90c338bc2a76fb884f0f9f"
+    },
+    {
+      "index": 154,
+      "group": 36,
+      "type": "VariableDeclaration",
+      "ids": [
+        "wasmExports"
+      ],
+      "byte_start": 1172782,
+      "byte_end_exclusive": 1172798,
+      "sha256": "e3093e3ed3ebfcd37c46bab00d58af1507d57d1629c7b66a5b3955dd764622fe"
+    },
+    {
+      "index": 155,
+      "group": 36,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1172798,
+      "byte_end_exclusive": 1172831,
+      "sha256": "579416affcf035e9534d6c0e8fbfc10e8c208b2f1eb0bd2010dcb771ab533493"
+    },
+    {
+      "index": 156,
+      "group": 36,
+      "type": "ExpressionStatement",
+      "ids": [],
+      "byte_start": 1172831,
+      "byte_end_exclusive": 1172837,
+      "sha256": "bd438495b4c72e9d54c71195fc8ead7897e9095e6f81a6ac6231213ca3767ea4"
+    },
+    {
+      "index": 157,
+      "group": 37,
+      "type": "IfStatement",
+      "ids": [],
+      "byte_start": 1172837,
+      "byte_end_exclusive": 1172979,
+      "sha256": "8f4e92a146405ad8ea6482bbefcc64ce8250e416f208a6e243f34fd755087433"
+    },
+    {
+      "index": 158,
+      "group": 32,
+      "type": "EmptyStatement",
+      "ids": [],
+      "byte_start": 1172980,
+      "byte_end_exclusive": 1172981,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "index": 159,
+      "group": 38,
+      "type": "ReturnStatement",
+      "ids": [],
+      "byte_start": 1172981,
+      "byte_end_exclusive": 1172997,
+      "sha256": "e4b4152fe9e8054f06a0b231141b902740085478001b6e27b7dbb95aaf3811ff"
+    }
+  ]
+}

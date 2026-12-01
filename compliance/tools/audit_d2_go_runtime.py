@@ -63,7 +63,7 @@ class Reader:
             raise ValueError('unconsumed section bytes')
 
 
-def inspect_wasm(data):
+def inspect_wasm(data, symbols=SYMBOLS, forbidden=()):
     module = Reader(data)
     if module.take(8) != b'\0asm\x01\0\0\0':
         raise ValueError('unexpected WASM header')
@@ -149,7 +149,9 @@ def inspect_wasm(data):
         if terminator < 0:
             raise ValueError('unterminated function name')
         symbol = memory[address:terminator].decode('utf-8')
-        if symbol not in SYMBOLS:
+        if symbol in forbidden:
+            raise ValueError('Unexpected retained Go function: ' + symbol)
+        if symbol not in symbols:
             continue
         slot = ((entry + text_start) >> 16) - table_start
         if symbol in found or not 0 <= slot < len(table):
@@ -159,7 +161,7 @@ def inspect_wasm(data):
         found[symbol] = {'go_pc': entry + text_start, 'table_index': slot + table_start,
                          'wasm_function_index': function_index, 'code_bytes': len(body),
                          'code_sha256': digest(body)}
-    if set(found) != set(SYMBOLS):
+    if set(found) != set(symbols):
         raise ValueError('required Go functions lack defined code linkage')
     return {'imported_functions': imported, 'defined_functions': defined,
             'go_function_records': count, 'data_segments': segment_count,

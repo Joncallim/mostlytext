@@ -58,6 +58,13 @@ BSD-style terms. Their scoped attribution and remaining source-review limits
 are in the generated third-party notices and compliance evidence. This notice
 does not resolve uncertain original adaptation histories or approve release.
 
+Current browser and native source overlays replace the earlier Bézier
+geometry routines and apply distinct names to the remaining three Adobe
+subset input faces. Original full-font fallbacks are retained. The
+bundled notices include the scoped gofpdf, Fontello, Pixel and Unicode
+credits for D2's font, text and layout code. See the geometry and subset
+evidence in the matching source package.
+
 Corresponding-source location for this version:
 https://mostlytext.app/opensource/1.0.0/d2/
 The matching source package includes the modified D2 files under MPL-2.0 and the embedded

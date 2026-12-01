@@ -1,0 +1,464 @@
+{
+  "upstream_publisher_revision": "dcb694ddb58dc5ad3502e7e903cac05fd812eac3",
+  "historical_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "historical_map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
+  "current_sha256": "8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6",
+  "mermaid_build_script_sha256": "a53c133aa5b41a17ad4f1784292e64559349ffe87c78ac66fedda3d288cc5217",
+  "mermaid_build_options_sha256": "e7d3fe160447830de3b7f304d87d6ce943136cb6054cc8dfc0a78cfc4f186d23",
+  "jison_transformer_sha256": "5ea6e87bcf8b391bb54b14081ec467b81fa720d72540af50a9b9dfa91a18a2ba",
+  "package_inputs": {
+    "jison": {
+      "version": "0.4.18",
+      "url": "https://registry.npmjs.org/jison/-/jison-0.4.18.tgz",
+      "integrity": "sha512-FKkCiJvozgC7VTHhMJ00a0/IApSxhlGsFIshLW6trWJ8ONX2TQJBBz6DlcO1Gffy4w9LT+uL+PA+CVnUSJMF7w==",
+      "archive_sha256": "b3b241d97c27514766524d8e455020b038dcffc1c1232689d8f65876c057d4c9",
+      "revision": "bcf986e180359aa2404b1b73ecbfef1df4c6b011",
+      "source_path": "lib/jison.js",
+      "source_sha256": "1141e132bc6070e015e380028f95f8b23ea5e4dc35fbfe781c251f48f698e653",
+      "readme_sha256": "2ee1e38d7595b9374250180550bd4dd1b1fff396682bea87c05af5480e70b267"
+    },
+    "jison-lex": {
+      "version": "0.3.4",
+      "url": "https://registry.npmjs.org/jison-lex/-/jison-lex-0.3.4.tgz",
+      "integrity": "sha512-EBh5wrXhls1cUwROd5DcDHR1sG7CdsCFSqY1027+YA1RGxz+BX2TDLAhdsQf40YEtFDGoiO0Qm8PpnBl2EzDJw==",
+      "archive_sha256": "871a664d52eb7407a542e3eb45a2a19f1fd0049d5640ee228dcea01b1ad784be",
+      "revision": "28aa5ac329310ac74eff0d4259fcf594429134f7",
+      "source_path": "regexp-lexer.js",
+      "source_sha256": "c1755996e566dfd20a4c4767b115227f3848ba5e0c59ffc1ffc87a5640102ab1",
+      "readme_sha256": "3826df7925c1fb652ac7394b924d13dd199e527f457fdea251f0d227819eb8b8"
+    },
+    "esbuild": {
+      "version": "0.25.12",
+      "url": "https://registry.npmjs.org/esbuild/-/esbuild-0.25.12.tgz",
+      "integrity": "sha512-bbPBYYrtZbkt6Os6FiTLCTFxvq4tt3JKall1vRwshA3fdVztsLAatFaZobhkBC8/BrPetoa0oksYoKXoG4ryJg==",
+      "archive_sha256": "227584145829e5c4782734b3fb7b91b49c6aa12876d6cf070e6a3d9d4de543f9",
+      "revision": "208f539945b145e7c9d6d844290f81c3fe5af320",
+      "source_path": "LICENSE.md",
+      "source_sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+    }
+  },
+  "jison_grammar_reproduction": {
+    "../src/diagrams/c4/parser/c4Diagram.jison": {
+      "sha256": "5a5054b08f05a02b805a8959b78d733bec2c8c74156bfd924be8d37c7df17582",
+      "generated_sha256": "f2a92ad361d721f4a56361da77f16ae15d9569317cc2d7fa74117d404df7046f",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 974
+      },
+      "runtime_ranges": {
+        "parser": [
+          257,
+          398
+        ],
+        "lexer": [
+          398,
+          722
+        ]
+      }
+    },
+    "../src/diagrams/flowchart/parser/flow.jison": {
+      "sha256": "b95d5a12271ece39b9be35fdc082801ed73c179e54f2903b472452394991e384",
+      "generated_sha256": "420221eb97c0b4975f2de93af459211b9baf1a23782acb5ea20e535edd637e41",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 974
+      },
+      "runtime_ranges": {
+        "parser": [
+          385,
+          527
+        ],
+        "lexer": [
+          527,
+          851
+        ]
+      }
+    },
+    "../src/diagrams/er/parser/erDiagram.jison": {
+      "sha256": "4f7c96b05d15bcc9c0e753bb106a5b8a67cfa4c8b2e13faab1d7098b92f9e5be",
+      "generated_sha256": "c4f7f9449599d1c4f8f9d6542302cfa86a626c795432d6345dffdff77166ac77",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          326,
+          468
+        ],
+        "lexer": [
+          468,
+          792
+        ]
+      }
+    },
+    "../src/diagrams/gantt/parser/gantt.jison": {
+      "sha256": "14d325aa626a7fa220c341a75faecc712d0121203e0f88db6c11e68f0bc7e82f",
+      "generated_sha256": "a645a04d8b0227705dd017fc853380c7a069c52c68b3adf8eb085034159d7d80",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          209,
+          351
+        ],
+        "lexer": [
+          351,
+          675
+        ]
+      }
+    },
+    "../src/diagrams/quadrant-chart/parser/quadrant.jison": {
+      "sha256": "50ee71fea6f3ee64bbe25e41c1b20a5e93a41b895544f94fca43afe28a7d12bb",
+      "generated_sha256": "3f1e55ea5c43e234d89217a1709237ff644f74e50307cafbdb098063c3f5b18e",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          191,
+          333
+        ],
+        "lexer": [
+          333,
+          657
+        ]
+      }
+    },
+    "../src/diagrams/xychart/parser/xychart.jison": {
+      "sha256": "ce1e4904b3c2036ac29cc62b6e6561058b00e4bc9c9bbf661873451bb55bf0fc",
+      "generated_sha256": "bdd19aaa3d37e8d5530a73179b29f988597119b9313cecad35a0e0538bc99f19",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          182,
+          324
+        ],
+        "lexer": [
+          324,
+          648
+        ]
+      }
+    },
+    "../src/diagrams/requirement/parser/requirementDiagram.jison": {
+      "sha256": "32030ae34660128966d31ecc25e5ce224ce9bf947e1e31bd3961f3879ae26ae7",
+      "generated_sha256": "34c7224d1b1e5834b23c7c8fe8be9a41748adb89498662a0de1d6ffab05a4009",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          242,
+          384
+        ],
+        "lexer": [
+          384,
+          708
+        ]
+      }
+    },
+    "../src/diagrams/sequence/parser/sequenceDiagram.jison": {
+      "sha256": "8771148ef56c2b98b021597a53585e45acc088cb321a3d457d265eca352fb40f",
+      "generated_sha256": "ff4991942d1cdcc45f78c01bc67e094f0a8bc1ec4cfc8f04f8f13eadabdfe783",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          416,
+          557
+        ],
+        "lexer": [
+          557,
+          881
+        ]
+      }
+    },
+    "../src/diagrams/class/parser/classDiagram.jison": {
+      "sha256": "c2ea20022e4adf501dbbcda909a1bdb74e05a2ac53ff5276d09d00fd54a3e21e",
+      "generated_sha256": "468e8cc7abcaa2a99babd58045966acbb19850eada6649dc09a18c1cfb4d0425",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 974
+      },
+      "runtime_ranges": {
+        "parser": [
+          326,
+          468
+        ],
+        "lexer": [
+          468,
+          792
+        ]
+      }
+    },
+    "../src/diagrams/state/parser/stateDiagram.jison": {
+      "sha256": "94d4715707c3b35192b8586fa271e843f2c084e9ff70dd8db07c510c1a23e231",
+      "generated_sha256": "5d4e6bf04ed6daa180306bf3523ff2d78dffdf18665345fc5f19902ba6b12c57",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          265,
+          406
+        ],
+        "lexer": [
+          406,
+          730
+        ]
+      }
+    },
+    "../src/diagrams/user-journey/parser/journey.jison": {
+      "sha256": "2230b9f958f7c2f2381149b0e484cd203ff919cf43abd065beba7ab6b5a660a5",
+      "generated_sha256": "ea7baf00c15cae511301b5f3536880cc02e676373259a35f1390fe038e7e60c7",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          128,
+          270
+        ],
+        "lexer": [
+          270,
+          594
+        ]
+      }
+    },
+    "../src/diagrams/timeline/parser/timeline.jison": {
+      "sha256": "65a1aaa24f2a9f5416b89b9774847e832cc2e810bb4233d77ad756c94f8baf8f",
+      "generated_sha256": "119d604eed2ceffb5aff1124cf6df4e3d04d2af86995dd373fc3a3d7a5e7d0a3",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          137,
+          279
+        ],
+        "lexer": [
+          279,
+          603
+        ]
+      }
+    },
+    "../src/diagrams/mindmap/parser/mindmap.jison": {
+      "sha256": "1114fbccc641f2ad59a56eec452e21dfb947d78283adf571a6ce24b09dce6993",
+      "generated_sha256": "41ab4ccd92b97155c3a4490f9d8b12b9cddc40800e71c485da70d846bb50041f",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          140,
+          282
+        ],
+        "lexer": [
+          282,
+          606
+        ]
+      }
+    },
+    "../src/diagrams/kanban/parser/kanban.jison": {
+      "sha256": "e9e8bb8c6938e9abf7f47b496f57cafa6b6c5f1288e1aeeae2951e9efb096b81",
+      "generated_sha256": "f2f3894723fb499cf0e0b8285439024d2f5cb8e6a2a2f521d611e0bdd41381f8",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          152,
+          294
+        ],
+        "lexer": [
+          294,
+          618
+        ]
+      }
+    },
+    "../src/diagrams/sankey/parser/sankey.jison": {
+      "sha256": "1f5b7bf55f5cf1c9149543678aa827f5ab5340998dd33fbdeaaf73921b49cff0",
+      "generated_sha256": "7efac6447f39003a5ea20abfba417a8d01954001e52ba98e9fab7a3bac8eb6b3",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          112,
+          253
+        ],
+        "lexer": [
+          253,
+          577
+        ]
+      }
+    },
+    "../src/diagrams/block/parser/block.jison": {
+      "sha256": "323acca843736b66334fa088b97519ef96c22aa5a1a1eed4f468379ebecf09f2",
+      "generated_sha256": "b1be2aa0487900848a88f2aab6939bb6af57c73e4ae71fa34ea070b7f02d9f71",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 974
+      },
+      "runtime_ranges": {
+        "parser": [
+          203,
+          345
+        ],
+        "lexer": [
+          345,
+          669
+        ]
+      }
+    },
+    "../src/diagrams/ishikawa/parser/ishikawa.jison": {
+      "sha256": "d830768515552cb082bf94743930808b478800ae3491565fc6d00d35f66460d9",
+      "generated_sha256": "3621e58c6ca73bbe5ea31570ca222b293a8a94bc7fcf124a43eef2424040c718",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          107,
+          249
+        ],
+        "lexer": [
+          249,
+          573
+        ]
+      }
+    },
+    "../src/diagrams/venn/parser/venn.jison": {
+      "sha256": "63b984882e29432bfcbb99083043d3118c103834a531199a962ef399ebee437f",
+      "generated_sha256": "aad6751e91f336e806b5f14230c19ec0e059bdc00639b00e5919fe4ab4dec9cf",
+      "runtime_counts": {
+        "parser": 579,
+        "lexer": 976
+      },
+      "runtime_ranges": {
+        "parser": [
+          176,
+          318
+        ],
+        "lexer": [
+          318,
+          642
+        ]
+      }
+    }
+  },
+  "jison_pnpm_lock_slice_sha256": "dabc50d123cc371794ae82df7c09824fed1fbfbe8aac392b4b34690f11b17e06",
+  "esbuild_outer": {
+    "start": 88,
+    "end": 823,
+    "rawSha256": "3383e5c02a8b7d6734ae56fd0489a3fdc194c984de29de610ce6c3239bae8a49",
+    "referenceRawSha256": "4acd9b8ee8484f1f2e19d61d3058d7c88b584174db98e719b889a58f67ec8a80",
+    "normalizedAstSha256": "4880eeacd4e1bacf8ae3e692f5fb7752d0a0ec5619691e69e229ece364239861",
+    "declarations": [
+      "SGe",
+      "Ix",
+      "wGe",
+      "kGe",
+      "EGe",
+      "AGe",
+      "s",
+      "F",
+      "As",
+      "sr",
+      "OX",
+      "Rs",
+      "RGe"
+    ],
+    "changedControls": 3
+  },
+  "esbuild_reference": {
+    "registry_archive_sha256": "2e0d011f852e45046ca5c107db54cfc56338f77aca49d227a063696d958451d7",
+    "binary_sha256": "3e030ee2aa86ad3c33e5e95ae0e53bb03de40e0da35c9b1180a67de4a497cae5",
+    "runtime_go_sha256": "63a30c8dc21035d458787ecb77a216f01390f18bc88c035fce4b440a091943e2",
+    "acorn_archive_sha256": "c6fad21ffa1f2ba20338bf1dde1de911c2093c1aaf7b3af17c477661bd3bfaaf",
+    "acorn_mjs_sha256": "76254fc76529713b4dfd2532972d17a991ffd9aafeebb1f977445b5506b9fb0b"
+  },
+  "webpack_prebundle_screen": [
+    {
+      "path": "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js",
+      "counts": {
+        "webpack": 145
+      },
+      "ranges": [
+        11,
+        74
+      ]
+    },
+    {
+      "path": "../../../node_modules/.pnpm/cose-base@1.0.3/node_modules/cose-base/cose-base.js",
+      "counts": {
+        "webpack": 144
+      },
+      "ranges": [
+        11,
+        74
+      ]
+    },
+    {
+      "path": "../../../node_modules/.pnpm/cytoscape-cose-bilkent@4.1.0_cytoscape@3.34.0/node_modules/cytoscape-cose-bilkent/cytoscape-cose-bilkent.js",
+      "counts": {
+        "webpack": 144
+      },
+      "ranges": [
+        11,
+        74
+      ]
+    },
+    {
+      "path": "../../../node_modules/.pnpm/layout-base@2.0.1/node_modules/layout-base/layout-base.js",
+      "counts": {
+        "webpack": 145
+      },
+      "ranges": [
+        11,
+        74
+      ]
+    },
+    {
+      "path": "../../../node_modules/.pnpm/cose-base@2.2.0/node_modules/cose-base/cose-base.js",
+      "counts": {
+        "webpack": 43
+      },
+      "ranges": [
+        3179,
+        3206
+      ]
+    },
+    {
+      "path": "../../../node_modules/.pnpm/cytoscape-fcose@2.2.0_cytoscape@3.34.0/node_modules/cytoscape-fcose/cytoscape-fcose.js",
+      "counts": {
+        "webpack": 43
+      },
+      "ranges": [
+        1514,
+        1541
+      ]
+    }
+  ],
+  "notice_hashes": {
+    "mermaid-jison-runtime--MIT.txt": "c7ec791e1e16055a204b8d7b47b7590c1bd744e1c61b0bf0e5578570739157ce",
+    "mermaid-jison-lex--MIT.txt": "e443fa122465ddceac361e1e7629482b2f315def24b02f5455978882e576c960",
+    "esbuild-parser-runtime--MIT.txt": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+  }
+}

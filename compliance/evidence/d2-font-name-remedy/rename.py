@@ -48,37 +48,59 @@ def renamed(data):
                          'tables_changed': diff, 'name_ids': sorted(set(changed_names))}
 
 
-directory = Path('d2-source/d2renderers/d2fonts')
-receipt = {}
-reviewed = ('SourceCodePro-Bold', 'SourceCodePro-Italic', 'SourceSansPro-Bold',
-            'SourceSansPro-Italic', 'SourceSansPro-Regular')
-for face in reviewed:
-    ttf = directory / 'ttf' / (face + '.ttf')
-    updated_ttf, ttf_proof = renamed(ttf.read_bytes())
-    uri_path = directory / 'encoded' / (ttf.stem + '.txt')
-    old_uri = uri_path.read_bytes()
-    header, literal = old_uri.split(b',', 1)
-    assert header == b'data:application/font-woff;base64'
-    old_encoded = base64.b64decode(literal.rstrip(), validate=True)
-    if sha(old_encoded) == ttf_proof['old']:
-        updated_encoded, encoded_proof = updated_ttf, ttf_proof
-    else:
-        assert face in ('SourceCodePro-Bold', 'SourceCodePro-Italic')
-        official = {
-            'SourceCodePro-Bold': '575210677e1cf04dbff5e7b8d955a9845ab088f173ce420df350e2712f440a01',
-            'SourceCodePro-Italic': '7f9d7db7a9a6b74b6d5eb5df2299abfb17c3dbae8276a4fe1328bbbf11a79f12',
-        }
-        assert sha(old_encoded) == official[face] and old_encoded.startswith(b'wOFF')
+def rename_subset_inputs(directory):
+    # The corresponding original full-font fallbacks remain unchanged.
+    for face in ('SourceCodePro-Regular', 'SourceCodePro-Semibold', 'SourceSansPro-Semibold'):
+        ttf = directory / 'ttf' / (face + '.ttf')
+        updated, proof = renamed(ttf.read_bytes())
+        ttf.write_bytes(updated)
+        print(face, proof['new'])
+
+
+def rename_bundled_faces(directory):
+    receipt = {}
+    reviewed = ('SourceCodePro-Bold', 'SourceCodePro-Italic', 'SourceSansPro-Bold',
+                'SourceSansPro-Italic', 'SourceSansPro-Regular')
+    for face in reviewed:
+        ttf = directory / 'ttf' / (face + '.ttf')
+        updated_ttf, ttf_proof = renamed(ttf.read_bytes())
+        uri_path = directory / 'encoded' / (ttf.stem + '.txt')
+        old_uri = uri_path.read_bytes()
+        header, literal = old_uri.split(b',', 1)
+        assert header == b'data:application/font-woff;base64'
+        old_encoded = base64.b64decode(literal.rstrip(), validate=True)
+        if sha(old_encoded) == ttf_proof['old']:
+            updated_encoded, encoded_proof = updated_ttf, ttf_proof
+        else:
+            assert face in ('SourceCodePro-Bold', 'SourceCodePro-Italic')
+            official = {
+                'SourceCodePro-Bold': '575210677e1cf04dbff5e7b8d955a9845ab088f173ce420df350e2712f440a01',
+                'SourceCodePro-Italic': '7f9d7db7a9a6b74b6d5eb5df2299abfb17c3dbae8276a4fe1328bbbf11a79f12',
+            }
+            assert sha(old_encoded) == official[face] and old_encoded.startswith(b'wOFF')
+            ttf.write_bytes(updated_ttf)
+            receipt[ttf.name] = {'ttf': ttf_proof, 'official_encoded_woff_unchanged': sha(old_encoded)}
+            continue
+        uri = header + b',' + base64.b64encode(updated_encoded) + literal[len(literal.rstrip()):]
+        packed = subprocess.run(['node', '-e',
+            "const z=require('node:zlib');const fs=require('node:fs');const b=fs.readFileSync(0);const c=z.brotliCompressSync(b);if(!z.brotliDecompressSync(c).equals(b))throw Error('round trip');process.stdout.write(c)"],
+            input=uri, stdout=subprocess.PIPE, check=True).stdout
         ttf.write_bytes(updated_ttf)
-        receipt[ttf.name] = {'ttf': ttf_proof, 'official_encoded_woff_unchanged': sha(old_encoded)}
-        continue
-    uri = header + b',' + base64.b64encode(updated_encoded) + literal[len(literal.rstrip()):]
-    packed = subprocess.run(['node', '-e',
-        "const z=require('node:zlib');const fs=require('node:fs');const b=fs.readFileSync(0);const c=z.brotliCompressSync(b);if(!z.brotliDecompressSync(c).equals(b))throw Error('round trip');process.stdout.write(c)"],
-        input=uri, stdout=subprocess.PIPE, check=True).stdout
-    ttf.write_bytes(updated_ttf)
-    uri_path.write_bytes(uri)
-    uri_path.with_suffix('.txt.br').write_bytes(packed)
-    receipt[ttf.name] = {'ttf': ttf_proof, 'encoded': encoded_proof, 'brotli': sha(packed)}
-assert len(receipt) == 5
-print(json.dumps(receipt, indent=2))
+        uri_path.write_bytes(uri)
+        uri_path.with_suffix('.txt.br').write_bytes(packed)
+        receipt[ttf.name] = {'ttf': ttf_proof, 'encoded': encoded_proof, 'brotli': sha(packed)}
+    assert len(receipt) == 5
+    print(json.dumps(receipt, indent=2))
+
+
+if __name__ == '__main__':
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--subset-inputs', action='store_true')
+    args = parser.parse_args()
+    directory = Path('d2-source/d2renderers/d2fonts')
+    if args.subset_inputs:
+        rename_subset_inputs(directory)
+    else:
+        rename_bundled_faces(directory)

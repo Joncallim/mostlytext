@@ -1,0 +1,62 @@
+{
+  "cytoscape_publisher_revision": "22716bfb75834b56fa6679648b0abb06f4ae691c",
+  "source_archive_sha256": "eebf710f3458619017f88b23054f7c1b9f301adc86f075c1a8b1de55c319efcb",
+  "cytoscape_build_input_sha256": {
+    "package-lock.json": "77313c9711350bdfbcd2a669f5a4d2dc1cc3fd8c7d6fe3e0641bd134761927e5",
+    "rollup.config.mjs": "e1a1385b6088a3e87cffadc2241160bbd86e616bcde82f92d7714cc66dab67a4"
+  },
+  "versions": {
+    "cytoscape": "3.34.0",
+    "@babel/helpers": "7.29.2",
+    "rollup": "4.60.2",
+    "@rollup/plugin-commonjs": "28.0.2",
+    "lodash": "4.18.1",
+    "heap": "0.2.7",
+    "gl-matrix": "3.4.3"
+  },
+  "npm_nested_archives": {
+    "lodash": {
+      "version": "4.18.1",
+      "url": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz",
+      "integrity": "sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==",
+      "archive_sha256": "696942c2a488c9d7428e9ca5f12ccf03b52de01dcdbfe4d4751d392f0491ae16",
+      "license_sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
+      "license_member": "package/LICENSE"
+    },
+    "heap": {
+      "version": "0.2.7",
+      "url": "https://registry.npmjs.org/heap/-/heap-0.2.7.tgz",
+      "integrity": "sha512-2bsegYkkHO+h/9MGbn6KWcE45cHZgPANo5LXF7EvWdT0yT2EguSVO1nDgU5c8+ZOPwp2vMNa7YFsJhVcDR9Sdg==",
+      "archive_sha256": "091e62101e93e9a8089ca14c833c958fb1b8225f59086bb6e2b72110ec1de42a",
+      "license_sha256": "e78f28382ac236a42dcbc16caaaaf2e76da55ddc67053a8bcb3aabdfc72df9cc",
+      "license_member": "package/LICENSE"
+    },
+    "gl-matrix": {
+      "version": "3.4.3",
+      "url": "https://registry.npmjs.org/gl-matrix/-/gl-matrix-3.4.3.tgz",
+      "integrity": "sha512-wcCp8vu8FT22BnvKVPjXa/ICBWRq/zjFfdofZy1WSpQZpphblv12/bOQLBC1rMM7SGOFS9ltVmKOHil5+Ml7gA==",
+      "archive_sha256": "b1ec4d97dc97f9884f5f017b7f9c3555884b4d3191534cdc59b7ede27dc4ea75",
+      "license_sha256": "f87e6877ea01390f34e32b1a618c3e5a718d0d57c4730d8195681419bcdc64d3",
+      "license_member": "package/LICENSE.md"
+    },
+    "@rollup/plugin-commonjs": {
+      "version": "28.0.2",
+      "url": "https://registry.npmjs.org/@rollup/plugin-commonjs/-/plugin-commonjs-28.0.2.tgz",
+      "integrity": "sha512-BEFI2EDqzl+vA1rl97IDRZ61AIwGH093d9nz8+dThxJNH8oSoB7MjWvPCX3dkaK1/RCJ/1v/R1XB15FuSs0fQw==",
+      "archive_sha256": "3183d47aa33dfa1c6e90d2b3655d55168289ed16d3aac54db7d509419f24674d",
+      "license_sha256": "7b8136f76c483d03597500bfa991aae9be68d4629e1121cbf9b93aa727efe305",
+      "license_member": "package/LICENSE"
+    }
+  },
+  "heap_coffee_script": "1.8.0",
+  "heap_preferred_source_sha256": "5bcdd6ebd8dbf16cd94f25c0c8084b77e214c092383cd65123f111970ae37e1d",
+  "heap_expected_generated_sha256": "d1bfdc13a1284d4f8a107fb0c89bf84df3d503c6528592bdf312d0ba8835bca1",
+  "python_reference": "377510d2d9e6cb111383e124f753c73b571e577b",
+  "python_original_license_sha256": "c3a54c7cab0f15f2505942cfc6f13cdd08a5ba22acfd8dfeded7acd60cac67ee",
+  "notice_sha256": {
+    "mermaid-rollup-commonjs--MIT.txt": "7b8136f76c483d03597500bfa991aae9be68d4629e1121cbf9b93aa727efe305",
+    "mermaid-heap-python--Python-2.0.txt": "c2f4b664be48c0c99dcd55549d37b723b32f19a03972a1494fa99a3903cb0a9b",
+    "mermaid-cytoscape-heap--MIT.txt": "e78f28382ac236a42dcbc16caaaaf2e76da55ddc67053a8bcb3aabdfc72df9cc",
+    "mermaid-cytoscape-gl-matrix--MIT.txt": "f87e6877ea01390f34e32b1a618c3e5a718d0d57c4730d8195681419bcdc64d3"
+  }
+}

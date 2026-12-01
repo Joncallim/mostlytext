@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "upstream": "581c91096b62d644fb5168313142c836b7e68e74",
+  "files": {
+    "d2renderers/d2fonts/ttf/SourceCodePro-Regular.ttf": {
+      "original": "f144137f557805c7327fc4b14d1d730f6e1822e0124170251ff1bcd723a693f1",
+      "replacement": "692ba3952bc2962bf95fa1c7f2d84894cadbf711af77953b3e22f3a761b9548f"
+    },
+    "d2renderers/d2fonts/ttf/SourceCodePro-Semibold.ttf": {
+      "original": "1b61c980d75de8216228a2603bcabe51394013452df26a04c99326bbc035c5a5",
+      "replacement": "329b5a986099087ded19eeda27b00a113f274ee7434621611a9065cd6b4b9e79"
+    },
+    "d2renderers/d2fonts/ttf/SourceSansPro-Semibold.ttf": {
+      "original": "72bf9aa2e78b8c78444ae74b6be09411d5fb5bf0eb9bcdfd47082cc5d9b536df",
+      "replacement": "3c5053b14b45a5f5a324c7d6745cd03d4e35e23da34efc6849be2be0361124dc"
+    },
+    "lib/geo/bezier.go": {
+      "original": "43664ba06e906f660a50219e51a8b78e18fb511ae4efab3a469b8e8c5ce8077e",
+      "replacement": "4537a9d484bf4cee703e7b56ecd16e8a4c36f1702ea6b4396e869917af636d94"
+    },
+    "lib/svg/path.go": {
+      "original": "d0ae1e98b00aade059a82559f7586d09df8b4389b5f366fdf065ea09ebcc5163",
+      "replacement": "edabc640c61be1aa658c2565fa02659ef7b48e8f5c59d0532825a9b7c11e1c51"
+    }
+  },
+  "font_zip_sha256": "220ff3bed88d38e79962019dba7adc77a56c94c3c654dfff855d9e2c6e4a730d"
+}

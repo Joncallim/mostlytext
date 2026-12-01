@@ -1,0 +1,10 @@
+{
+  "name": "mostlytext-webpack-reference-replay",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "webpack-2": "npm:webpack@2.7.0",
+    "webpack-5": "npm:webpack@5.75.0",
+    "webpack-5-early": "npm:webpack@5.37.0"
+  }
+}

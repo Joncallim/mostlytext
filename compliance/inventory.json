@@ -97,7 +97,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "9f3ac65f6eeeb0b550692b9c66a385d5577f3384a819a733765957087baa7600"
+          "sha256": "abd5175a9c1c753a0ea43f9974de2b5ba0ad111af64d52c4a1e56afc7d74ead6"
         }
       ],
       "owns": [
@@ -114,7 +114,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
-          "sha256": "7c6891572ba3b3d99e31bc5f46f567877fd0100a5a93bc8f16cfb702a7bdb29a"
+          "sha256": "321d27cfc111f63f597fe6de8dee8b2e84db18dcc9c1e9cf74cbc8ffdc08d0d4"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/Info.plist",
@@ -122,7 +122,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a",
-          "sha256": "e393336bf80eeb52e50b3f91f8f82b356d57ef1cd13de6a083453dda3053c56d"
+          "sha256": "39a0b7a579dddd71a096c4e02a3cbd058ddbce53360abffb6c991ee920ade071"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/D2NativeQuickLook.h",
@@ -134,9 +134,9 @@
         }
       ],
       "npm_file_sha256": "9898965444a940cdbedda3b039f717e96a86ffe9b3170bf30f8fea94ffb66e8a",
-      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step.",
+      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned.",
       "provenance": "review-required",
-      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending.",
+      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending. The current D2 geometry/font-subset overlays and runtime receipt are in compliance/evidence/d2-geometry-and-subsets/.",
       "lc": [
         "LC-01",
         "LC-03",
@@ -149,7 +149,7 @@
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open."
       ],
       "runtime_resources": [
         {
@@ -159,7 +159,7 @@
         },
         {
           "name": "d2.wasm",
-          "sha256": "7c6891572ba3b3d99e31bc5f46f567877fd0100a5a93bc8f16cfb702a7bdb29a",
+          "sha256": "321d27cfc111f63f597fe6de8dee8b2e84db18dcc9c1e9cf74cbc8ffdc08d0d4",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm"
         }
       ]
@@ -904,7 +904,7 @@
         }
       ],
       "open_items": [
-        "Complete remaining embedded/generated Mermaid attribution and independent IP/runtime review. All 74 mapped package records have complete selected texts distributed; the signed publisher source and complete 192-file parser JS/map reproduction identify the outer esbuild 0.25.12 and vscode-uri 3.1.0 input. The complete tagged vscode-uri 3.1.0 npm archive reproduces byte for byte from frozen Webpack 5.94.0 and path-browserify 1.0.1 inputs; this establishes a technical reconstruction, not the publisher's historical execution or a unique origin for equivalent helper bytes. Four retained Webpack runtime bodies have a qualified 5.88.2 reference/full MIT notice with 125 mapped references and 42 body-operation probes; that older comparison reference does not replace the frozen 5.94.0 build input. Remaining nested-helper obligations, IP/rights review of the original parser positions and exact final artifact proof remain open. Technical syntax dispositions now account for every position left by the initial scoped runtime packet, including the final 100; they do not clear any original independent-review requirement. The original content-only reports are preserved. Root notices, a matching reference and technical reproduction do not complete independent nested-code review or publication/native acceptance."
+        "Complete embedded/generated Mermaid attribution and final runtime review. All 74 mapped package records and the scoped Jison parser/lexer emitters have distributed notices. The original parser positions, 192-file esbuild reproduction, exact vscode-uri reconstruction with Webpack 5.94.0 and path-browserify 1.0.1, and qualified Webpack 5.88.2 reference remain in the record. The outer Mermaid esbuild preamble matches the pinned emitter AST. All six additional Cytoscape Webpack bootstrap shells match licensed generated references, with 1,595 bound source-map positions. The Cytoscape generated-runtime proof accounts for all 114,954 outer references and traces Heap through its CoffeeScript and CPython sources. Complete the integrated remaining nested-scope and exact final-artifact review."
       ],
       "runtime_resources": [
         {
@@ -2723,7 +2723,7 @@
       },
       "open_items": [
         "LC-02: exact Graphviz 16.0.0, Viz.js 3.30.0 and Expat 2.8.4 source/build inputs have a reproducible local source-review package. Complete independent corresponding-source/compiler-input review, approval and LC-09 publication/anonymous retrieval remain open; a prepared review package is not a complete approved offer.",
-        "Expat, red-black tree, ellipse, Random kit and CPL-covered VPSC candidate notices remain registered. The distributed Bison skeleton copyright/exception/full GPL text and Emscripten/musl root and scoped file headers now have conservative source-build references. The 24 named Emscripten imports and five startup functions with their hooks are attributed. The three generated parser/scanner routes have 21 exact tables in the final WASM, with preferred grammars and scoped Bison/Flex terms. Complete remaining generated functions, glue, native and per-file runtime obligations and the scoped CPL/EPL distribution interpretation; neither root notices nor direct linker lists prove exhaustive linked-code coverage."
+        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser/scanner routes have 21 exact tables in the final WebAssembly. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. Complete conservative deeper generated/inline and native per-file runtime coverage and final artifact verification. The linked external-label R-tree has verified archived source and a historical Graphviz attribution statement, but no independently preserved original grant. Hacker’s Delight permits reuse of its code while separately reserving site text. The adapted Graphviz source contains an exact explanatory comment block that needs disposition before source publication."
       ],
       "runtime_resources": [
         {
@@ -5801,6 +5801,131 @@
       "notes": "Conservative source-build attribution. Not an independent rebuild, proof that every package file was emitted, or exhaustive nested-code review."
     },
     {
+      "id": "d2-gofpdf-font-subsetting",
+      "name": "gofpdf TrueType subsetting routines in D2",
+      "kind": "attribution",
+      "version": "a2a0e7f8a28b2eabe1a32097f0071a0f715a8102",
+      "upstream": "https://github.com/jung-kurt/gofpdf/blob/a2a0e7f8a28b2eabe1a32097f0071a0f715a8102/utf8fontfile.go",
+      "licence": "ISC",
+      "copyright": [
+        "Arteom Korotkiy (see original notice)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--GOFPDF-FONT-SUBSETTING-NOTICE.txt",
+          "sha256": "703692d74ffae65329e76db6b8a8e758f7c39473597e62cf09539d73ec75c760",
+          "upstream": "https://github.com/jung-kurt/gofpdf/blob/a2a0e7f8a28b2eabe1a32097f0071a0f715a8102/utf8fontfile.go",
+          "upstream_revision": "a2a0e7f8a28b2eabe1a32097f0071a0f715a8102",
+          "upstream_path": "utf8fontfile.go"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-runtime-origins/README.md",
+      "notes": "The scoped Go routines in lib/font/subsetFont.go retain the original per-file grant. The full gofpdf library is outside this attribution."
+    },
+    {
+      "id": "d2-fontello-ttf2woff",
+      "name": "Fontello TrueType-to-WOFF converter port in D2",
+      "kind": "attribution",
+      "version": "1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2",
+      "upstream": "https://github.com/fontello/ttf2woff/blob/1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2/ttf2woff.js",
+      "licence": "MIT",
+      "copyright": [
+        "Vitaly Puzrin (see original notice)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--FONTELLO-TTF2WOFF-LICENSE.txt",
+          "sha256": "3048446bcc4ac3bb8f91a7cc5336a10de7b87477262e47f202364d3a5258ff6f",
+          "upstream": "https://github.com/fontello/ttf2woff/blob/1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2/LICENSE",
+          "upstream_revision": "1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2",
+          "upstream_path": "LICENSE",
+          "assembly": "Complete upstream text with a single final newline."
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-runtime-origins/README.md",
+      "notes": "The Go port in lib/font/font.go retains the converter design and has its own original MIT credit. This runtime converter is separate from the offline Liberation Mono WOFF preparation."
+    },
+    {
+      "id": "d2-faiface-pixel-text",
+      "name": "Pixel text measurement routines in D2",
+      "kind": "attribution",
+      "version": "fd73dd5216fc15d19d39df97838f107f6a28ce04",
+      "upstream": "https://github.com/faiface/pixel/blob/fd73dd5216fc15d19d39df97838f107f6a28ce04/text/text.go",
+      "licence": "MIT",
+      "copyright": [
+        "Michal Štrba (see original notice)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--FAIFACE-PIXEL-LICENSE.txt",
+          "sha256": "cf169f83e2cecbc3e5ed7a0c91ecebf2cfe1ed41916830e665f17f8d98d30b07",
+          "upstream": "https://github.com/faiface/pixel/blob/fd73dd5216fc15d19d39df97838f107f6a28ce04/LICENSE",
+          "upstream_revision": "fd73dd5216fc15d19d39df97838f107f6a28ce04",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-runtime-origins/README.md",
+      "notes": "The Go port in lib/textmeasure/textmeasure.go keeps the scoped Pixel text flow. The full Pixel library is outside this attribution."
+    },
+    {
+      "id": "d2-go-unicode-data",
+      "name": "Unicode character and locale tables selected by D2 Go builds",
+      "kind": "attribution",
+      "version": "UCD 15.0.0 and CLDR 32",
+      "upstream": "https://www.unicode.org/Public/15.0.0/ucd/",
+      "licence": "Unicode-DFS-2016",
+      "copyright": [
+        "Unicode, Inc. (see the applicable original notices)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--UNICODE-15-DATA-NOTICE.txt",
+          "sha256": "af3e84c401f1a35e8d32d6eb1a33fe587c3981aa5cd206033d9527c1855b57a2",
+          "upstream": "https://github.com/unicode-org/icu/blob/ff3514f257ea10afe7e710e9f946f68d256704b1/icu4c/LICENSE",
+          "upstream_revision": "ff3514f257ea10afe7e710e9f946f68d256704b1",
+          "upstream_path": "icu4c/LICENSE (Unicode data terms before ICU-LICENSE)",
+          "assembly": "Contemporaneous Unicode 15 permission text from the official ICU 72.1 release."
+        },
+        {
+          "path": "compliance/licenses/d2-elk-gwt-locale--UNICODE.txt",
+          "sha256": "6a6976a5da6ac21a6a001c685c057f4a6e619be11f5465371088ecd80c7fbe06",
+          "upstream": "https://github.com/unicode-org/cldr/blob/5dfac9269ed58eeaeddd6ca887bdc7eb43a481fd/unicode-license.txt",
+          "upstream_revision": "5dfac9269ed58eeaeddd6ca887bdc7eb43a481fd",
+          "upstream_path": "unicode-license.txt"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-runtime-origins/README.md",
+      "notes": "Conservative licensed-data attribution for source tables named by Go 1.24.6, x/text v0.22.0 and uniseg v0.4.7. Covers the data notices alongside each Go component’s own notice. The earlier CLDR locale notice is also applicable to CLDR 32.0."
+    },
+    {
       "id": "d2-native-go-amd64-memmove",
       "name": "Go x86_64 memory move routine in D2 Quick Look",
       "kind": "attribution",
@@ -6073,6 +6198,64 @@
       "notes": "Five named startup functions and three generated filesystem/terminal hooks are bound to MIT-marked source files that match the publisher compiler image. The complete MIT grant is bundled in Emscripten and musl root notices. Other generated glue and native terms are tracked separately."
     },
     {
+      "id": "graphviz-emscripten-js-glue",
+      "name": "Emscripten JavaScript glue in Viz.js",
+      "kind": "attribution",
+      "upstream": "https://github.com/emscripten-core/emscripten",
+      "version": "5.0.7",
+      "licence": "MIT",
+      "copyright": [
+        "The Emscripten Authors (exact source headers below)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-emscripten-js-glue--MIT-HEADERS.txt",
+          "sha256": "93a00beb72fbd86808ccc081ed8a016ba6bfd3aaf5fb9a1747f39e6c9c82b8a2",
+          "upstream": "https://github.com/emscripten-core/emscripten",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "src/ (ten additional exact retained-code headers; see evidence)"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "viz-js",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/graphviz-link-inputs/backend-js-origin-map.json",
+      "notes": "The exact backend review maps all 160 immediate Module-body nodes to Emscripten library or template source routes, Viz.js source inputs, generated bindings/settings, or empty source syntax. The image-matched Emscripten sources and separately pinned Viz.js inputs support complete top-level accounting. Scoped PATH and PATH_FS expressions also match the historic Node POSIX path implementation. The complete Emscripten root licence already contains the Joyent and Node contributors MIT notice for this code. This row preserves exact additional file headers, without implying that every part of those files or every descendant AST node is present."
+    },
+    {
+      "id": "graphviz-taper-moskowitz",
+      "name": "Denis Moskowitz tapered-stroke routines in Graphviz",
+      "kind": "attribution",
+      "version": "Author’s 2008 lines.ps reference",
+      "upstream": "https://suberic.net/~dmm/graphics/lines/lines.html",
+      "licence": "LicenseRef-Moskowitz-Lines-Permission",
+      "copyright": [
+        "Denis Moskowitz (see original notice)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-taper--DENIS-MOSKOWITZ-NOTICE.txt",
+          "sha256": "f2aa8f1143aca993870e7de8e46e2f19c34cf82c023097c0abb4425843486845",
+          "upstream": "https://suberic.net/~dmm/graphics/lines/lines.html",
+          "upstream_path": "Share and Enjoy and authored credit",
+          "assembly": "Exact author permission and credit from the page that links the adapted code."
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/graphviz-link-inputs/taper-review.md",
+      "notes": "Scoped original permission accompanies the adapted C implementation and the Graphviz EPL-2.0 notice."
+    },
+    {
       "id": "cytoscape-thenable",
       "name": "Ralf S. Engelschall Thenable (via Cytoscape/Mermaid)",
       "kind": "attribution",
@@ -6132,6 +6315,95 @@
       "notes": "The complete parser JavaScript/source-map output is reproduced from verified publisher source with pinned esbuild 0.25.12. The earlier v0.27.7 body comparison remains a licensed reference. No whole compiler package, full runtime reachability or complete nested audit is claimed."
     },
     {
+      "id": "mermaid-jison-runtime",
+      "name": "Jison generated parser runtime",
+      "kind": "attribution",
+      "version": "0.4.18 (emitted runtime only)",
+      "upstream": "https://github.com/zaach/jison",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2009-2014 Zachary Carter"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-jison-runtime--MIT.txt",
+          "sha256": "c7ec791e1e16055a204b8d7b47b7590c1bd744e1c61b0bf0e5578570739157ce",
+          "upstream": "https://registry.npmjs.org/jison/-/jison-0.4.18.tgz",
+          "upstream_archive_sha256": "b3b241d97c27514766524d8e455020b038dcffc1c1232689d8f65876c057d4c9",
+          "upstream_revision": "bcf986e180359aa2404b1b73ecbfef1df4c6b011",
+          "upstream_path": "package/README.md (License section)",
+          "assembly": "Upstream complete License section without Markdown blockquote markers."
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/scope.json",
+      "notes": "The parser and lexer outputs in all 18 mapped Mermaid grammar sources reproduce exactly with the original grammar transformer and frozen dependency slice. This entry covers Jison parser template code retained in the emitted modules."
+    },
+    {
+      "id": "mermaid-jison-lex-runtime",
+      "name": "jison-lex generated lexer runtime",
+      "kind": "attribution",
+      "version": "0.3.4 (emitted runtime only)",
+      "upstream": "https://github.com/zaach/jison-lex",
+      "licence": "MIT",
+      "copyright": [
+        "Zach Carter, original package author"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-jison-lex--MIT.txt",
+          "sha256": "e443fa122465ddceac361e1e7629482b2f315def24b02f5455978882e576c960",
+          "upstream": "https://registry.npmjs.org/jison-lex/-/jison-lex-0.3.4.tgz",
+          "upstream_archive_sha256": "871a664d52eb7407a542e3eb45a2a19f1fd0049d5640ee228dcea01b1ad784be",
+          "upstream_revision": "28aa5ac329310ac74eff0d4259fcf594429134f7",
+          "upstream_path": "package/regexp-lexer.js and package/README.md",
+          "assembly": "Original MIT declarations and package author, with standard MIT terms from the corresponding Jison package. Neither original declares a separate copyright line or contains a full standalone licence."
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/scope.json",
+      "notes": "The emitted runtime before the grammar-owned lexical action section is bound to the reproduced grammar modules. The original lexer package has an explicit MIT declaration in its source and README."
+    },
+    {
+      "id": "esbuild-mermaid-outer-runtime",
+      "name": "esbuild outer Mermaid runtime helpers",
+      "kind": "attribution",
+      "version": "0.25.12 (emitted runtime only)",
+      "upstream": "https://github.com/evanw/esbuild",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2020 Evan Wallace"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/esbuild-parser-runtime--MIT.txt",
+          "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+          "upstream": "https://registry.npmjs.org/esbuild/-/esbuild-0.25.12.tgz",
+          "upstream_archive_sha256": "227584145829e5c4782734b3fb7b91b49c6aa12876d6cf070e6a3d9d4de543f9",
+          "upstream_path": "package/LICENSE.md"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "pinned-emitter-reference-with-retained-ast-match",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/scope.json",
+      "notes": "The 735-byte outer Mermaid helper preamble matches the native esbuild 0.25.12 reference after local identifier normalization. This covers generated runtime declarations in the outer resource, separate from the already recorded parser package helpers.",
+      "embedded_in": "mermaid"
+    },
+    {
       "id": "webpack-parser-runtime",
       "name": "Webpack parser runtime helpers (matching licensed reference; emitting version unresolved)",
       "kind": "attribution",
@@ -6159,6 +6431,232 @@
       ],
       "evidence": "compliance/evidence/webpack-parser-runtime/mapping.json",
       "notes": "Four complete retained runtime source bodies match a generated Webpack 5.88.2 reference byte-for-byte without normalization, with actual composed body-operation probes. This does not identify the earlier emitting Webpack version, imply whole compiler package inclusion or complete nested attribution."
+    },
+    {
+      "id": "mermaid-cytoscape-webpack-runtime",
+      "name": "Webpack bootstrap code in Mermaid Cytoscape prebundles",
+      "kind": "attribution",
+      "version": "2.7.0 and 5.37.0 verified emitter references",
+      "upstream": "https://github.com/webpack/webpack",
+      "licence": "MIT",
+      "copyright": [
+        "JS Foundation and other contributors (see original notice)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/webpack-parser-runtime--MIT.txt",
+          "sha256": "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e",
+          "upstream": "https://registry.npmjs.org/webpack/-/webpack-5.88.2.tgz",
+          "upstream_archive_sha256": "4d92a947dbc855289a1a33a9a77dd9a2cf04606d721a74b18104de29aa1f8279",
+          "upstream_revision": "1f99ad6367f2b8a6ef17cce0e058f7a67fb7db18",
+          "upstream_path": "package/LICENSE"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/webpack-bootstrap/provenance.json",
+      "notes": "All six shipped bootstrap shells match generated references under the same complete upstream MIT terms. The four older release locks pin 2.7.0; the two modern release locks name 5.75.0 while the emitted body matches the 5.37.0 reference. This identifies applicable runtime sources and terms without claiming which build actually executed."
+    },
+    {
+      "id": "mermaid-babel-6-runtime",
+      "name": "Babel 6 generated JavaScript helpers in Mermaid",
+      "kind": "attribution",
+      "version": "6.24.1 (emitted runtime only)",
+      "upstream": "https://github.com/babel/babel",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2014-2017 Sebastian McKenzie <sebmck@gmail.com>"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-babel-6--MIT.txt",
+          "sha256": "f533455c5981c9213689ee68bcc54fb717d8396739781b7e30c344e94323d752",
+          "upstream": "https://github.com/babel/babel/blob/f8da5e345798c8a5db98302bfbc2621187b0d4ac/LICENSE",
+          "upstream_revision": "f8da5e345798c8a5db98302bfbc2621187b0d4ac",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/babel/mapping-final.json",
+      "notes": "Twenty-two retained helper bodies match the Babel 6 template package used by original layout and CoSE build configurations."
+    },
+    {
+      "id": "mermaid-babel-7-runtime",
+      "name": "Babel 7 generated JavaScript helpers in Mermaid",
+      "kind": "attribution",
+      "version": "7.29.2 (emitted runtime only)",
+      "upstream": "https://github.com/babel/babel",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-babel-7--MIT.txt",
+          "sha256": "4be9d87b56a306293223b490c0d0b245e9e94f39884147bf051a6c7b825aeb30",
+          "upstream": "https://registry.npmjs.org/@babel/helpers/-/helpers-7.29.2.tgz",
+          "upstream_archive_sha256": "edb7d97489daa002fb0fd74ca2ae4491dc118df6c589a098a42a7d3f31375813",
+          "upstream_path": "package/LICENSE"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/babel/mapping-final.json",
+      "notes": "Eighteen retained Cytoscape helper bodies match the Babel 7 template package with three checked call-site reductions."
+    },
+    {
+      "id": "mermaid-cytoscape-heap",
+      "name": "Heap 0.2.7 in Cytoscape",
+      "kind": "attribution",
+      "version": "0.2.7",
+      "upstream": "https://github.com/qiao/heap.js",
+      "licence": "MIT",
+      "copyright": [
+        "Xueqiao Xu, Heap.js package author"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-cytoscape-heap--MIT.txt",
+          "sha256": "e78f28382ac236a42dcbc16caaaaf2e76da55ddc67053a8bcb3aabdfc72df9cc",
+          "upstream": "https://registry.npmjs.org/heap/-/heap-0.2.7.tgz",
+          "upstream_archive_sha256": "091e62101e93e9a8089ca14c833c958fb1b8225f59086bb6e2b72110ec1de42a",
+          "upstream_path": "package/LICENSE"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/cytoscape/cytoscape-runtime-complete.json",
+      "notes": "The original CoffeeScript regenerates the shipped JavaScript exactly using CoffeeScript 1.8.0. The Python source port grant is preserved in a separate entry."
+    },
+    {
+      "id": "mermaid-cytoscape-gl-matrix",
+      "name": "gl-matrix 3.4.3 in Cytoscape",
+      "kind": "attribution",
+      "version": "3.4.3",
+      "upstream": "https://github.com/toji/gl-matrix",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2015-2021, Brandon Jones, Colin MacKenzie IV."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-cytoscape-gl-matrix--MIT.txt",
+          "sha256": "f87e6877ea01390f34e32b1a618c3e5a718d0d57c4730d8195681419bcdc64d3",
+          "upstream": "https://registry.npmjs.org/gl-matrix/-/gl-matrix-3.4.3.tgz",
+          "upstream_archive_sha256": "b1ec4d97dc97f9884f5f017b7f9c3555884b4d3191534cdc59b7ede27dc4ea75",
+          "upstream_path": "package/LICENSE.md"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/cytoscape/cytoscape-runtime-complete.json",
+      "notes": "The generated Cytoscape companion map binds the common and mat3 sources to positive shipped positions."
+    },
+    {
+      "id": "mermaid-rollup-commonjs-runtime",
+      "name": "Rollup CommonJS plugin runtime in Cytoscape",
+      "kind": "attribution",
+      "version": "28.0.2",
+      "upstream": "https://github.com/rollup/plugins",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2019 RollupJS Plugin Contributors (https://github.com/rollup/plugins/graphs/contributors)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-rollup-commonjs--MIT.txt",
+          "sha256": "7b8136f76c483d03597500bfa991aae9be68d4629e1121cbf9b93aa727efe305",
+          "upstream": "https://registry.npmjs.org/@rollup/plugin-commonjs/-/plugin-commonjs-28.0.2.tgz",
+          "upstream_archive_sha256": "3183d47aa33dfa1c6e90d2b3655d55168289ed16d3aac54db7d509419f24674d",
+          "upstream_path": "package/LICENSE"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/cytoscape/cytoscape-runtime-complete.json",
+      "notes": "The 67 emitted lazy CommonJS wrappers, two generic helpers and actual bridge/import scaffolding match the immutable plugin templates. Only generated runtime is covered."
+    },
+    {
+      "id": "mermaid-cytoscape-lodash-commonjs",
+      "name": "Lodash CommonJS 4.18.1 in Cytoscape",
+      "kind": "attribution",
+      "version": "4.18.1",
+      "upstream": "https://github.com/lodash/lodash",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright OpenJS Foundation and other contributors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-package-lodash-es-4.18.1--1.txt",
+          "sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
+          "upstream": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz",
+          "upstream_archive_sha256": "696942c2a488c9d7428e9ca5f12ccf03b52de01dcdbfe4d4751d392f0491ae16",
+          "upstream_path": "package/LICENSE"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/cytoscape/cytoscape-runtime-complete.json",
+      "notes": "The 65 CommonJS files are positively mapped from the exact Cytoscape prebundle. This is distinct from both already mapped lodash-es package entries. Their 4.18.1 license files match exactly."
+    },
+    {
+      "id": "mermaid-heap-python-port",
+      "name": "CPython heapq and bisect fragments in Heap.js",
+      "kind": "attribution",
+      "version": "historical 2.7.2 reference",
+      "upstream": "https://github.com/python/cpython",
+      "licence": "Python-2.0",
+      "copyright": [
+        "Python Software Foundation; heapq credits Kevin O'Connor, Tim Peters and Raymond Hettinger."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-heap-python--Python-2.0.txt",
+          "sha256": "c2f4b664be48c0c99dcd55549d37b723b32f19a03972a1494fa99a3903cb0a9b",
+          "upstream": "https://github.com/python/cpython/blob/377510d2d9e6cb111383e124f753c73b571e577b/LICENSE",
+          "upstream_revision": "377510d2d9e6cb111383e124f753c73b571e577b",
+          "upstream_path": "LICENSE",
+          "assembly": "Complete original historical license with the actual Heap.js port and modification notice prepended."
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/cytoscape/heap-origin.json",
+      "notes": "Heap.js explicitly identifies the port. The pre-import CPython reference supports both the retained heap operations and the matching binary insertion body and documentation. The exact copied revision is undetermined."
     },
     {
       "id": "d2-go-runtime",

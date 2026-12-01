@@ -18,11 +18,13 @@ from urllib.parse import urlsplit
 
 import apply_d2_elk_replacement as elk_replacement
 import apply_d2_font_remedy as font_remedy
+import apply_d2_geometry_and_subsets as geometry_remedy
 from convert_lossless_woff import convert
 
 PINNED_BASE_SHA = '07de46d856b3e7bbc1d455651fe7045be73083e1d072530e8a1cca99a7b65c02'
 PRE_SPLIT_BROWSER_REVISION = '2f349bd6e28dd50b6921cadd41945912d6466768'
 ELK_PREDECESSOR_REVISION = 'c80adbd184b94ef66117ab32fa46684c3a88b1a1'
+GEOMETRY_PREDECESSOR_REVISION = 'e93452767e991ea8c680aab02310592c8eecac04'
 ELK_EVIDENCE_FILES = (
     'README.md', 'android-libcore-NOTICE.txt', 'android-libcore-OutputStream.java',
     'android-libcore-FilterOutputStream.java', 'android-libcore-notice.json', 'browser-repack.json', 'browser-worker-test.cjs', 'build-gwt.py', 'build-wasm.sh', 'build.gradle',
@@ -78,6 +80,26 @@ EXTRA_INPUTS = {
     'LiberationMono-Regular-2.00.5.ttf': ('source/LiberationMono-Regular-2.00.5.ttf', '816a2a46416a2d3550b401ff8d0c084ba7e8138782f7057b1e537446012f769a'),
 }
 REPO_FILES = {
+    'compliance/tools/apply_d2_geometry_and_subsets.py': 'build/apply_d2_geometry_and_subsets.py',
+    'compliance/evidence/d2-geometry-and-subsets/README.md': 'evidence/d2-geometry-and-subsets/README.md',
+    'compliance/evidence/d2-geometry-and-subsets/bezier.go': 'evidence/d2-geometry-and-subsets/bezier.go',
+    'compliance/evidence/d2-geometry-and-subsets/path.go': 'evidence/d2-geometry-and-subsets/path.go',
+    'compliance/evidence/d2-geometry-and-subsets/geometry_test.go': 'evidence/d2-geometry-and-subsets/geometry_test.go',
+    'compliance/evidence/d2-geometry-and-subsets/path_test.go': 'evidence/d2-geometry-and-subsets/path_test.go',
+    'compliance/evidence/d2-geometry-and-subsets/fonts.zip': 'evidence/d2-geometry-and-subsets/fonts.zip',
+    'compliance/evidence/d2-geometry-and-subsets/patch.json': 'evidence/d2-geometry-and-subsets/patch.json',
+    'compliance/evidence/d2-geometry-and-subsets/fixtures.json': 'evidence/d2-geometry-and-subsets/fixtures.json',
+    'compliance/evidence/d2-geometry-and-subsets/runtime-receipt.json': 'evidence/d2-geometry-and-subsets/runtime-receipt.json',
+    'compliance/evidence/d2-geometry-and-subsets/verify.py': 'evidence/d2-geometry-and-subsets/verify.py',
+    'compliance/evidence/d2-geometry-and-subsets/code-bodies.json': 'evidence/d2-geometry-and-subsets/code-bodies.json',
+    'compliance/evidence/d2-geometry-and-subsets/render-result.json': 'evidence/d2-geometry-and-subsets/render-result.json',
+    'compliance/evidence/d2-runtime-origins/README.md': 'evidence/d2-runtime-origins/README.md',
+    'compliance/evidence/d2-runtime-origins/verify.py': 'evidence/d2-runtime-origins/verify.py',
+    'compliance/evidence/d2-runtime-origins/result.json': 'evidence/d2-runtime-origins/result.json',
+    'compliance/licenses/d2--GOFPDF-FONT-SUBSETTING-NOTICE.txt': 'licences/d2--GOFPDF-FONT-SUBSETTING-NOTICE.txt',
+    'compliance/licenses/d2--FONTELLO-TTF2WOFF-LICENSE.txt': 'licences/d2--FONTELLO-TTF2WOFF-LICENSE.txt',
+    'compliance/licenses/d2--FAIFACE-PIXEL-LICENSE.txt': 'licences/d2--FAIFACE-PIXEL-LICENSE.txt',
+    'compliance/licenses/d2--UNICODE-15-DATA-NOTICE.txt': 'licences/d2--UNICODE-15-DATA-NOTICE.txt',
     'compliance/evidence/d2-font-name-remedy/README.md': 'evidence/d2-font-name-remedy/README.md',
     'compliance/evidence/d2-font-name-remedy/manifest.json': 'evidence/d2-font-name-remedy/manifest.json',
     'compliance/evidence/d2-font-name-remedy/font-files.zip': 'evidence/d2-font-name-remedy/font-files.zip',
@@ -557,10 +579,26 @@ def members(root, inputs, base, publisher_browser, native_supplement):
                 raise ValueError('Invalid D2 source member: ' + relative)
             return d2_source.extractfile(member).read()
 
+        origins = json.loads(result['evidence/d2-runtime-origins/result.json'])
+        for path, record in origins['source'].items():
+            body = original_file(path)
+            if len(body) != record['bytes'] or sha(body) != record['sha256']:
+                raise ValueError('D2 runtime origin source differs: ' + path)
+        subset = original_file('lib/font/subsetFont.go')
+        subset_header = subset.partition(b' */\n')[0].splitlines(keepends=True)
+        credit = b''.join(subset_header[:1] + subset_header[3:]) + b' */\n'
+        if (credit != result['licences/d2--GOFPDF-FONT-SUBSETTING-NOTICE.txt']
+                or sha(historical_file(root, GEOMETRY_PREDECESSOR_REVISION, RESOURCE_PATH + 'd2.wasm'))
+                != origins['wasm_sha256']
+                or sha(historical_file(root, GEOMETRY_PREDECESSOR_REVISION, NATIVE_ARCHIVE_PATH))
+                != origins['native_sha256']):
+            raise ValueError('D2 scoped notice or runtime identity differs')
         font_remedy.verify_originals(remedy, original_file)
         font_remedy.verify_builds(remedy, font_files, previous_wasm, previous_native, original_file)
         font_remedy.verify_retained_fonts(font_files, current_wasm, current_native, original_file)
         elk_files = elk_replacement.replacements(elk_evidence, original_file)
+        updated = geometry_remedy.replacements(root / geometry_remedy.EVIDENCE, original_file)
+        geometry_remedy.verify_fonts(updated, current_wasm, current_native, original_file)
     if current_wasm.count(base64.b64encode(woff)) != 1:
         raise ValueError('split D2 WASM does not contain the exact attributed WOFF')
     with tempfile.TemporaryDirectory() as temporary:
@@ -601,11 +639,12 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         recorded_repack.pop('node')
         if observed_repack != recorded_repack or rebuilt.read_bytes() != current_browser:
             raise ValueError('Controlled ELK browser assembly differs')
+        runtime_receipt = root / geometry_remedy.EVIDENCE / 'runtime-receipt.json'
         runtime = subprocess.run(['node', str(elk_evidence / 'verify-runtime.cjs'),
-                                  str(rebuilt), str(wasm_path), str(native_path), str(worker)],
-                                 check=True, stdout=subprocess.PIPE).stdout
-        if json.loads(runtime) != json.loads(result['evidence/d2-elk-replacement/runtime-receipt.json']):
-            raise ValueError('Controlled ELK runtime correspondence differs')
+                                  str(rebuilt), str(wasm_path), str(native_path), str(worker),
+                                  str(runtime_receipt)], check=True, stdout=subprocess.PIPE).stdout
+        if json.loads(runtime) != json.loads(runtime_receipt.read_bytes()):
+            raise ValueError('Geometry and font-subset renderer correspondence differs')
     result['distribution-snapshot/d2-browser-pre-split.js'] = reviewed
     result['distribution-snapshot/d2-browser.js'] = current_browser
     result['distribution-snapshot/d2.wasm'] = current_wasm
@@ -639,7 +678,9 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         '--evidence evidence/d2-font-name-remedy before rebuilding D2.\n'
         'Apply build/apply_d2_elk_replacement.py with --evidence evidence/d2-elk-replacement\n'
         'after the font patch. That directory records exact ELK Java/GWT assembly and\n'
-        'verification. Further per-file rights and required source scope review remain open.\n'
+        'verification. Apply build/apply_d2_geometry_and_subsets.py with --evidence\n'
+        'evidence/d2-geometry-and-subsets after these overlays. Corresponding-source\n'
+        'review and signed acceptance remain open.\n'
         'Native per-file/runtime rights and final signed-worker correspondence\n'
         'remain open. This is not an approved complete corresponding-source\n'
         'offer. Public upload is not authorized. No MostlyText app binary is included.\n'
@@ -657,7 +698,7 @@ def members(root, inputs, base, publisher_browser, native_supplement):
         'v0.6.10-0.20250817190149-581c91096b62+dirty. This version string\n'
         'matches the pinned publisher metadata; it is an explicit controlled\n'
         'linker input and does not reproduce the publisher Git checkout.\n'
-        'The current three executable hashes are in evidence/d2-elk-replacement/runtime-receipt.json.\n'
+        'The current executable hashes are in evidence/d2-geometry-and-subsets/runtime-receipt.json.\n'
         'The font-only builds remain pinned in evidence/d2-font-name-remedy/manifest.json.\n'
         'The predecessor and its historical Node Brotli build are recorded in\n'
         'evidence/browser-payload-replacement.json. The publisher optimizer\n'
@@ -679,7 +720,7 @@ def package_contents(bodies):
     report = json.loads(bodies['evidence/browser-payload-replacement.json'])
     native_closure = json.loads(bodies['native-source/evidence/native-module-closure.json'])
     remedy = json.loads(bodies['evidence/d2-font-name-remedy/manifest.json'])
-    elk = json.loads(bodies['evidence/d2-elk-replacement/runtime-receipt.json'])
+    runtime = json.loads(bodies['evidence/d2-geometry-and-subsets/runtime-receipt.json'])
     manifest = json.dumps({'schema': 1, 'status': 'local-review-only; source and rights approval pending',
                            'distribution_resource_sha256': sha(bodies['distribution-snapshot/d2-browser.js']),
                            'distribution_pre_split_browser_sha256': report['output_browser_sha256'],
@@ -687,7 +728,7 @@ def package_contents(bodies):
                            'font_only_wasm_sha256': remedy['wasm_sha256'],
                            'previous_wasm_sha256': report['replacement_wasm_sha256'],
                            'official_ttf_sha256': '816a2a46416a2d3550b401ff8d0c084ba7e8138782f7057b1e537446012f769a',
-                           'native_archive_sha256': elk['universal_archive_sha256'],
+                           'native_archive_sha256': runtime['universal_archive_sha256'],
                            'font_only_native_archive_sha256': remedy['native_sha256'],
                            'previous_native_archive_sha256': native_closure['archive_sha256'],
                            'native_supplement_sha256': NATIVE_SUPPLEMENT_SHA,

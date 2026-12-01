@@ -1,0 +1,158 @@
+[
+  {
+    "source": "src/binaryDecode.js",
+    "bytes": 480,
+    "sha256": "be0bb43c62f8982705ae30f0343093fc335204fcea6bec77bc0a08543ec9f276",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/jsifier.mjs",
+    "bytes": 34292,
+    "sha256": "4c436b0c0bd2c062594089625e8b5803cb1a0cbc6154fcf7697d8cb322672e11",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libccall.js",
+    "bytes": 5018,
+    "sha256": "4fa1515026b9fcebf3fce55e0157d15f8b611e004756da7e4d4d59813c50e5d0",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libcore.js",
+    "bytes": 91202,
+    "sha256": "ac27ff5f2a329a7d0244117fc33a9484b0fa711546d083b3e7699982dba761e4",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libexceptions.js",
+    "bytes": 17265,
+    "sha256": "b757817af644c823f39f1e90fe10ec519d0ed63ad1dc4d746788ccc1467a0fc5",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libfs.js",
+    "bytes": 61598,
+    "sha256": "fc31524525ba187d976991b4f2803135747189e86ab7a4577e215574b5fa17d2",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libfs_shared.js",
+    "bytes": 7322,
+    "sha256": "5ec440749621f42aaf7dba9ae5027b25589f8ac3cb4bb2ba55ab12de7b5c6ce1",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libgetvalue.js",
+    "bytes": 2125,
+    "sha256": "a270f6401911845af7c50b20dc81234557ab7b4b0e2c23b722c576ca6af7e532",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libint53.js",
+    "bytes": 6134,
+    "sha256": "112a7befc83784aee813dbe528d2e89e569e40624cbd185bb34f08ddef965e03",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libmemfs.js",
+    "bytes": 13677,
+    "sha256": "22d2c83da1ab315629ce5e119bea0c29e8828eebe604e1d52b93565b34013c69",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libpath.js",
+    "bytes": 4485,
+    "sha256": "6c6244b89ce194d50b25f277e5688e8729937aff77a57b8d6aca49174bf87140",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libstrings.js",
+    "bytes": 20058,
+    "sha256": "5e29d229b2f78d99a915c2c101c0262b8f7c0a60e1c599349f46e4ff067f8128",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libsyscall.js",
+    "bytes": 38218,
+    "sha256": "359dc9e82a285895d4ba03d410dd8801a0623f45acccc002b02f81e641d610cb",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libtime.js",
+    "bytes": 23309,
+    "sha256": "f1daa2f0321659052e972b5435aa29cadc2e0764bae22ebf50bb11cd7288db2f",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libtty.js",
+    "bytes": 5394,
+    "sha256": "37a28d3808e631732292c165bc5aeeedfb9f6734ba5ce503a70a52f8cdb809e7",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/lib/libwasi.js",
+    "bytes": 20627,
+    "sha256": "6cfe49d66c3a955537e196e8131cd90686f7f63e582fd7586529613c49efd5a0",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/modularize.js",
+    "bytes": 3776,
+    "sha256": "c2defb6097efa9320711fd56bfa7467e352ce5eff0459118f2561659d976011b",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/modules.mjs",
+    "bytes": 17382,
+    "sha256": "3e7ffba631fe0091d179e55142f0c459fec36ccc6cc46a2c325bae511ae2f925",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/postamble.js",
+    "bytes": 9509,
+    "sha256": "f7d4e8bf0a20d535ca7bf56fb6ddfea15deea0fd821f2097f1bf15156ace1ca9",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/postamble_modularize.js",
+    "bytes": 1193,
+    "sha256": "d119960122cdf04a4812df2e16df42c406f3328640659e47bb1ae19c0ded2923",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/preamble.js",
+    "bytes": 28396,
+    "sha256": "aa8eae8557affc7792a42dee59d0f12bad9da097384cff2b7cfdd0e9d76aaedd",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/runtime_common.js",
+    "bytes": 4592,
+    "sha256": "71c0c38afea3e0deb20d663e633d7c7e5f31695a90d5215578ae53400f006189",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/runtime_exceptions.js",
+    "bytes": 746,
+    "sha256": "a381d1190c951d9a7b5de71c06ff50a174948eaabf2614bc58cf2a2ebb5920ae",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "src/shell.js",
+    "bytes": 14980,
+    "sha256": "64b8a15e5794c8bf2517f4239893665e98b9bbc1f1f259c79d8dd82fd9be8e73",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "tools/emscripten.py",
+    "bytes": 47939,
+    "sha256": "85ab346d7035fc61f604c9d85233008ff83c569e0053f6bbca6702274d84b374",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  },
+  {
+    "source": "tools/link.py",
+    "bytes": 131010,
+    "sha256": "30c4c4fe52c8f8a367d0878e360dea80494bb20d51710e45132bc3f58940dc17",
+    "compiler_image_layer": "sha256:9fb8c7e631563d57e6d2670b1e49fa040d90b0894590d8b3da21385383f048da"
+  }
+]

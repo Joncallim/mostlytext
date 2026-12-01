@@ -1,0 +1,98 @@
+{
+  "native_functions": {
+    "arm64": {
+      "oss.terrastruct.com/d2/d2renderers/d2svg.styleToSVG": 6775296,
+      "oss.terrastruct.com/d2/lib/font.(*utf8FontFile).GenerateCutFont": 1686240,
+      "oss.terrastruct.com/d2/lib/font.Sfnt2Woff": 1675248,
+      "oss.terrastruct.com/d2/lib/geo.ComputeIntersections": 1426544,
+      "oss.terrastruct.com/d2/lib/log.(*LevelHandler).Enabled": 5910672,
+      "oss.terrastruct.com/d2/lib/textmeasure.(*Ruler).drawBuf": 5744176
+    },
+    "x86_64": {
+      "oss.terrastruct.com/d2/d2renderers/d2svg.styleToSVG": 7375264,
+      "oss.terrastruct.com/d2/lib/font.(*utf8FontFile).GenerateCutFont": 1786400,
+      "oss.terrastruct.com/d2/lib/font.Sfnt2Woff": 1773088,
+      "oss.terrastruct.com/d2/lib/geo.ComputeIntersections": 1498240,
+      "oss.terrastruct.com/d2/lib/log.(*LevelHandler).Enabled": 6376768,
+      "oss.terrastruct.com/d2/lib/textmeasure.(*Ruler).drawBuf": 6189696
+    }
+  },
+  "native_sha256": "e393336bf80eeb52e50b3f91f8f82b356d57ef1cd13de6a083453dda3053c56d",
+  "source": {
+    "d2renderers/d2svg/code.go": {
+      "bytes": 1761,
+      "sha256": "45caa7d3ce82583d8865debf8862af5b75e6abb2f37ee4b93dd0d79104779968",
+      "symbol": "oss.terrastruct.com/d2/d2renderers/d2svg.styleToSVG"
+    },
+    "lib/font/font.go": {
+      "bytes": 6727,
+      "sha256": "f24c053503e97f92edccd78bb95778e0752c38496280db9f7c37451cf322e894",
+      "symbol": "oss.terrastruct.com/d2/lib/font.Sfnt2Woff"
+    },
+    "lib/font/subsetFont.go": {
+      "bytes": 24897,
+      "sha256": "40caa12508a1d953aa87befd1e10cc359150e96eba5db8f8e58ff397cb76b1d3",
+      "symbol": "oss.terrastruct.com/d2/lib/font.(*utf8FontFile).GenerateCutFont"
+    },
+    "lib/geo/bezier.go": {
+      "bytes": 6469,
+      "sha256": "43664ba06e906f660a50219e51a8b78e18fb511ae4efab3a469b8e8c5ce8077e",
+      "symbol": "oss.terrastruct.com/d2/lib/geo.ComputeIntersections"
+    },
+    "lib/log/levelhandler.go": {
+      "bytes": 1421,
+      "sha256": "0c69087d8af94e770943f140a22a26a466b9dc10461651384c0364ab88a7a027",
+      "symbol": "oss.terrastruct.com/d2/lib/log.(*LevelHandler).Enabled"
+    },
+    "lib/textmeasure/textmeasure.go": {
+      "bytes": 8946,
+      "sha256": "74966247a125a9b858ca69146a518e3a3bcab37651423f80e661eee32c2fc485",
+      "symbol": "oss.terrastruct.com/d2/lib/textmeasure.(*Ruler).drawBuf"
+    }
+  },
+  "wasm_functions": {
+    "oss.terrastruct.com/d2/d2renderers/d2svg.styleToSVG": {
+      "code_bytes": 1092,
+      "code_sha256": "c29b6c297e95cf6e2b33344481d4f1c91ec1eead1252b031d51ee47dd3250da4",
+      "go_pc": 750059520,
+      "table_index": 11445,
+      "wasm_function_index": 7372
+    },
+    "oss.terrastruct.com/d2/lib/font.(*utf8FontFile).GenerateCutFont": {
+      "code_bytes": 41173,
+      "code_sha256": "03c8c8c331759cdf1592d95a5b2a79f240b98525124105cf13e798ccde9be011",
+      "go_pc": 485818368,
+      "table_index": 7413,
+      "wasm_function_index": 3340
+    },
+    "oss.terrastruct.com/d2/lib/font.Sfnt2Woff": {
+      "code_bytes": 15606,
+      "code_sha256": "318be440feff4ad9bbf61664a612a4b9db4aaf6e5116b96168881f0c49bf7500",
+      "go_pc": 485294080,
+      "table_index": 7405,
+      "wasm_function_index": 3332
+    },
+    "oss.terrastruct.com/d2/lib/geo.ComputeIntersections": {
+      "code_bytes": 3583,
+      "code_sha256": "e3c1f9ead24bb6f4a1dca44483f251bda773bd7ae32fb852d8841dd1cff4b492",
+      "go_pc": 445513728,
+      "table_index": 6798,
+      "wasm_function_index": 2725
+    },
+    "oss.terrastruct.com/d2/lib/log.(*LevelHandler).Enabled": {
+      "code_bytes": 285,
+      "code_sha256": "dbff11b64055995af4d99b6e16f98dbd6b5f03d4b096dadefb9e003f8adf9449",
+      "go_pc": 708706304,
+      "table_index": 10814,
+      "wasm_function_index": 6741
+    },
+    "oss.terrastruct.com/d2/lib/textmeasure.(*Ruler).drawBuf": {
+      "code_bytes": 2585,
+      "code_sha256": "d9819816b81857d4d3406f034bfea1eb93e63d2eae914cbf863534cdc37b2274",
+      "go_pc": 682426368,
+      "table_index": 10413,
+      "wasm_function_index": 6340
+    }
+  },
+  "wasm_sha256": "7c6891572ba3b3d99e31bc5f46f567877fd0100a5a93bc8f16cfb702a7bdb29a"
+}

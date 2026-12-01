@@ -1,0 +1,7 @@
+Tapered-stroke routines adapted from lines.ps
+
+This page, code, and images by Denis Moskowitz.
+Please feel free to use this code however you like.
+
+Original code and permission:
+https://suberic.net/~dmm/graphics/lines/lines.html

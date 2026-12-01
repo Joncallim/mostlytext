@@ -1,0 +1,54 @@
+{
+  "baseline_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
+  "shipped_sha256": "8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6",
+  "row_counts": {
+    "layout-base-1.0.2": {
+      "bootstrapAndUMD": 206,
+      "moduleTableStructure": 2,
+      "moduleFactoryWrapper": 168,
+      "authoredModuleBody": 11084
+    },
+    "layout-base-2.0.1": {
+      "bootstrapAndUMD": 206,
+      "moduleTableStructure": 2,
+      "moduleFactoryWrapper": 180,
+      "authoredModuleBody": 13667
+    },
+    "cose-base-1.0.3": {
+      "bootstrapAndUMD": 211,
+      "moduleTableStructure": 2,
+      "externalBridge": 8,
+      "moduleFactoryWrapper": 42,
+      "authoredModuleBody": 4037
+    },
+    "cytoscape-cose-bilkent-4.1.0": {
+      "bootstrapAndUMD": 211,
+      "moduleTableStructure": 2,
+      "externalBridge": 8,
+      "moduleFactoryWrapper": 6,
+      "authoredModuleBody": 1077
+    },
+    "cose-base-2.2.0": {
+      "bootstrapAndUMD": 114,
+      "moduleTableStructure": 11,
+      "moduleFactoryWrapper": 48,
+      "authoredModuleBody": 10290,
+      "externalBridge": 6
+    },
+    "cytoscape-fcose-2.2.0": {
+      "bootstrapAndUMD": 114,
+      "moduleTableStructure": 9,
+      "moduleFactoryWrapper": 33,
+      "authoredModuleBody": 4973,
+      "externalBridge": 6
+    }
+  },
+  "generated_counts": {
+    "bootstrapAndUMD": 1062,
+    "moduleTableStructure": 28,
+    "moduleFactoryWrapper": 477,
+    "authoredModuleBody": 45128,
+    "externalBridge": 28
+  }
+}

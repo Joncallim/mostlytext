@@ -261,7 +261,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b76d0743bea8a00734dcf1b8720a164fdfa76892326312f2b34d4d9d002d1c04"
+          "content": "ff09a96772cc6920707d0e84b75330dc8dda254369ffd3fd80d400a0a53f4e87"
         }
       ],
       "licenses": [
@@ -271,7 +271,7 @@
       ],
       "name": "D2 (@terrastruct/d2)",
       "pedigree": {
-        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step."
+        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned."
       },
       "properties": [
         {
@@ -981,6 +981,37 @@
       "version": "ELK 0.8.1 and elkjs 0.8.2, controlled GWT 2.9.0 build"
     },
     {
+      "bom-ref": "d2-faiface-pixel-text",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/faiface/pixel/blob/fd73dd5216fc15d19d39df97838f107f6a28ce04/text/text.go"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Pixel text measurement routines in D2",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "fd73dd5216fc15d19d39df97838f107f6a28ce04"
+    },
+    {
       "bom-ref": "d2-font-fuzzy-bubbles",
       "externalReferences": [
         {
@@ -1074,6 +1105,37 @@
       "version": "Adobe font reference 2.045R / 1.095R"
     },
     {
+      "bom-ref": "d2-fontello-ttf2woff",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/fontello/ttf2woff/blob/1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2/ttf2woff.js"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Fontello TrueType-to-WOFF converter port in D2",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2"
+    },
+    {
       "bom-ref": "d2-go-js-runtime",
       "externalReferences": [
         {
@@ -1165,6 +1227,68 @@
       ],
       "type": "library",
       "version": "go1.24.6 selected source inputs"
+    },
+    {
+      "bom-ref": "d2-go-unicode-data",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.unicode.org/Public/15.0.0/ucd/"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Unicode-DFS-2016"
+        }
+      ],
+      "name": "Unicode character and locale tables selected by D2 Go builds",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "UCD 15.0.0 and CLDR 32"
+    },
+    {
+      "bom-ref": "d2-gofpdf-font-subsetting",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/jung-kurt/gofpdf/blob/a2a0e7f8a28b2eabe1a32097f0071a0f715a8102/utf8fontfile.go"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "name": "gofpdf TrueType subsetting routines in D2",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "a2a0e7f8a28b2eabe1a32097f0071a0f715a8102"
     },
     {
       "bom-ref": "d2-js-brotli",
@@ -1353,6 +1477,37 @@
       "version": "Go 1.24.6, Darwin x86_64"
     },
     {
+      "bom-ref": "esbuild-mermaid-outer-runtime",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "esbuild outer Mermaid runtime helpers",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "pinned-emitter-reference-with-retained-ast-match"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12 (emitted runtime only)"
+    },
+    {
       "bom-ref": "esbuild-parser-runtime",
       "externalReferences": [
         {
@@ -1476,6 +1631,37 @@
       ],
       "type": "library",
       "version": "Graphviz 16.0.0 source snapshot"
+    },
+    {
+      "bom-ref": "graphviz-emscripten-js-glue",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/emscripten-core/emscripten"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Emscripten JavaScript glue in Viz.js",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "5.0.7"
     },
     {
       "bom-ref": "graphviz-emscripten-js-imports",
@@ -1788,6 +1974,37 @@
       "version": "Graphviz 16.0.0 source snapshot"
     },
     {
+      "bom-ref": "graphviz-taper-moskowitz",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://suberic.net/~dmm/graphics/lines/lines.html"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Moskowitz-Lines-Permission"
+        }
+      ],
+      "name": "Denis Moskowitz tapered-stroke routines in Graphviz",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Author’s 2008 lines.ps reference"
+    },
+    {
       "bom-ref": "graphviz-vpsc-cpl-candidate-notice",
       "externalReferences": [
         {
@@ -1989,6 +2206,223 @@
       "version": "11.17.2"
     },
     {
+      "bom-ref": "mermaid-babel-6-runtime",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/babel/babel"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Babel 6 generated JavaScript helpers in Mermaid",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "6.24.1 (emitted runtime only)"
+    },
+    {
+      "bom-ref": "mermaid-babel-7-runtime",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/babel/babel"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Babel 7 generated JavaScript helpers in Mermaid",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "7.29.2 (emitted runtime only)"
+    },
+    {
+      "bom-ref": "mermaid-cytoscape-gl-matrix",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/toji/gl-matrix"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "gl-matrix 3.4.3 in Cytoscape",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "3.4.3"
+    },
+    {
+      "bom-ref": "mermaid-cytoscape-heap",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/qiao/heap.js"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Heap 0.2.7 in Cytoscape",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "0.2.7"
+    },
+    {
+      "bom-ref": "mermaid-cytoscape-lodash-commonjs",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/lodash/lodash"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Lodash CommonJS 4.18.1 in Cytoscape",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "4.18.1"
+    },
+    {
+      "bom-ref": "mermaid-cytoscape-webpack-runtime",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/webpack/webpack"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Webpack bootstrap code in Mermaid Cytoscape prebundles",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2.7.0 and 5.37.0 verified emitter references"
+    },
+    {
+      "bom-ref": "mermaid-heap-python-port",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/python/cpython"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Python-2.0"
+        }
+      ],
+      "name": "CPython heapq and bisect fragments in Heap.js",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "historical 2.7.2 reference"
+    },
+    {
       "bom-ref": "mermaid-intersection-graphics-gems",
       "externalReferences": [
         {
@@ -2049,6 +2483,68 @@
       ],
       "type": "library",
       "version": "layout-base 2.0.1 adaptation; JamaJS source reference 6d24a590"
+    },
+    {
+      "bom-ref": "mermaid-jison-lex-runtime",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/zaach/jison-lex"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "jison-lex generated lexer runtime",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "0.3.4 (emitted runtime only)"
+    },
+    {
+      "bom-ref": "mermaid-jison-runtime",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/zaach/jison"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Jison generated parser runtime",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "0.4.18 (emitted runtime only)"
     },
     {
       "bom-ref": "mermaid-package-braintree-sanitize-url-7.1.2",
@@ -4386,6 +4882,37 @@
       "version": "3.1.0"
     },
     {
+      "bom-ref": "mermaid-rollup-commonjs-runtime",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/rollup/plugins"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Rollup CommonJS plugin runtime in Cytoscape",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "28.0.2"
+    },
+    {
       "bom-ref": "neon",
       "externalReferences": [
         {
@@ -6045,22 +6572,28 @@
         "d2-elk-gwt-stacktrace",
         "d2-elk-xbase",
         "d2-elkjs",
+        "d2-faiface-pixel-text",
         "d2-font-fuzzy-bubbles",
         "d2-font-source-code",
         "d2-font-source-sans",
+        "d2-fontello-ttf2woff",
         "d2-go-js-runtime",
         "d2-go-runtime",
         "d2-go-stdlib-source-notices",
+        "d2-go-unicode-data",
+        "d2-gofpdf-font-subsetting",
         "d2-js-brotli",
         "d2-liberation-mono",
         "d2-native-github.com-dop251-goja",
         "d2-native-github.com-go-sourcemap-sourcemap",
         "d2-native-github.com-google-pprof",
         "d2-native-go-amd64-memmove",
+        "esbuild-mermaid-outer-runtime",
         "esbuild-parser-runtime",
         "expat",
         "graphviz-dlmalloc-public-domain-notice",
         "graphviz-ellipse-maisonobe",
+        "graphviz-emscripten-js-glue",
         "graphviz-emscripten-js-imports",
         "graphviz-emscripten-js-startup",
         "graphviz-emscripten-newer-header-candidate-notice",
@@ -6071,14 +6604,24 @@
         "graphviz-musl-sun-math-candidate-notices",
         "graphviz-randomkit",
         "graphviz-rbtree",
+        "graphviz-taper-moskowitz",
         "graphviz-vpsc-cpl-candidate-notice",
         "katex-react-helpers",
         "libcxx-recorded-image-root-notices",
         "libcxxabi-recorded-image-root-notices",
         "libyaml",
         "mermaid",
+        "mermaid-babel-6-runtime",
+        "mermaid-babel-7-runtime",
+        "mermaid-cytoscape-gl-matrix",
+        "mermaid-cytoscape-heap",
+        "mermaid-cytoscape-lodash-commonjs",
+        "mermaid-cytoscape-webpack-runtime",
+        "mermaid-heap-python-port",
         "mermaid-intersection-graphics-gems",
         "mermaid-jamajs-svd",
+        "mermaid-jison-lex-runtime",
+        "mermaid-jison-runtime",
         "mermaid-package-braintree-sanitize-url-7.1.2",
         "mermaid-package-chevrotain-11.1.2",
         "mermaid-package-chevrotain-allstar-0.3.1",
@@ -6152,6 +6695,7 @@
         "mermaid-package-vscode-languageserver-textdocument-1.0.12",
         "mermaid-package-vscode-languageserver-types-3.17.5",
         "mermaid-package-vscode-uri-3.1.0",
+        "mermaid-rollup-commonjs-runtime",
         "neon",
         "nvim-treesitter-markdown-queries",
         "prismjs-textual",
@@ -6218,7 +6762,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:450de2b3-b99a-5582-bb7b-ff415cacaed1",
+  "serialNumber": "urn:uuid:fb8fd523-cc5e-54bb-83c3-42af629a3568",
   "specVersion": "1.5",
   "version": 1
 }
