@@ -10,15 +10,15 @@
     },
     "common-HTMLlat1.ent": {
       "original": null,
-      "replacement": "5f5a45717c291a590a815c8c74022736cf76896cf0e5431d74330d2d59064988"
+      "replacement": "bfb513fc45ce86e68361f3a11893bcbd1063c585ef693939a5a70014ef89fe4a"
     },
     "common-HTMLspecial.ent": {
       "original": null,
-      "replacement": "be3cebe7da285b0ed8b37f0d3759b80564d2552bc989f977ae87ba79a5625f3f"
+      "replacement": "85e168c5057a0db368d36df1841c87132a5eaca89663cbd86f63b1c192d283d3"
     },
     "common-HTMLsymbol.ent": {
       "original": null,
-      "replacement": "c628b0dec1bc5b54326025fd5cc4c7b2e7002551ad732012def9f37f32bc77ba"
+      "replacement": "b0d99924bd738f4dee504e1f640a5cec163e66ea2a87b180159ae71c0ab2551d"
     },
     "common-Makefile.am": {
       "original": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a",
@@ -30,15 +30,15 @@
     },
     "demo-HTMLlat1.ent": {
       "original": null,
-      "replacement": "5f5a45717c291a590a815c8c74022736cf76896cf0e5431d74330d2d59064988"
+      "replacement": "bfb513fc45ce86e68361f3a11893bcbd1063c585ef693939a5a70014ef89fe4a"
     },
     "demo-HTMLspecial.ent": {
       "original": null,
-      "replacement": "be3cebe7da285b0ed8b37f0d3759b80564d2552bc989f977ae87ba79a5625f3f"
+      "replacement": "85e168c5057a0db368d36df1841c87132a5eaca89663cbd86f63b1c192d283d3"
     },
     "demo-HTMLsymbol.ent": {
       "original": null,
-      "replacement": "c628b0dec1bc5b54326025fd5cc4c7b2e7002551ad732012def9f37f32bc77ba"
+      "replacement": "b0d99924bd738f4dee504e1f640a5cec163e66ea2a87b180159ae71c0ab2551d"
     },
     "demo-Makefile.am": {
       "original": "e4577450afc8b0ed74e27d2cd22a811f758a2ea2e352694c0d888cff792706fe",
@@ -71,10 +71,6 @@
     "graphviz.spec.rhel": {
       "original": "7c1f252444bbc10a3d47816d78bb4d438efe877515ab5fb6ba0d313aec9e59b1",
       "replacement": "32d59bd21c78e57aa83e26cbe3f1bdc88c44ed5d40869d93af53d1fd6cabbad8"
-    },
-    "graphviz.spec.rhel.in": {
-      "original": "ba38ad73558fb6ab1d3000971578bf68cfedc27082774db657c4a2ffe2ddeda6",
-      "replacement": "c62ecfc89e24ae9740c244364a92c0e19cb347249dd96016625060e448e18f5b"
     },
     "gvrender_core_pov.c": {
       "original": "e0feedb36146a3d324315b9d15f07ae63ef15573eed8d5b392b4f12dbe989304",
@@ -116,8 +112,7 @@
     "graphviz.spec": "graphviz.spec",
     "graphviz.spec.fedora": "redhat/graphviz.spec.fedora",
     "graphviz.spec.fedora.in": "redhat/graphviz.spec.fedora.in",
-    "graphviz.spec.rhel": "redhat/graphviz.spec.rhel",
-    "graphviz.spec.rhel.in": "redhat/graphviz.spec.rhel.in"
+    "graphviz.spec.rhel": "redhat/graphviz.spec.rhel"
   },
   "removed": {
     "common-entities.html": "d90554950424a27e062eedaf43683132886dfe31570d5b0c5a2cb97ced46ba2a",

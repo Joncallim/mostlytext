@@ -28,7 +28,6 @@ EXTRA_PATHS = {
     'graphviz.spec.fedora': 'redhat/graphviz.spec.fedora',
     'graphviz.spec.fedora.in': 'redhat/graphviz.spec.fedora.in',
     'graphviz.spec.rhel': 'redhat/graphviz.spec.rhel',
-    'graphviz.spec.rhel.in': 'redhat/graphviz.spec.rhel.in',
 }
 PATCH_PATHS = {name: 'graphviz-16.0.0/' + relative for name, relative in EXTRA_PATHS.items()}
 PATCH_PATHS['gvrender_core_pov.c'] = 'graphviz-16.0.0/plugin/core/gvrender_core_pov.c'

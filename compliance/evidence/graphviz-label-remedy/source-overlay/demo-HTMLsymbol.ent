@@ -16,7 +16,7 @@
      existing ISO 8879 entity names. ISO 10646 character numbers
      are given for each character, in hex. CDATA values are decimal
      conversions of the ISO 10646 values and refer to the document
-     character set. Names are Unicode 2.0 names. 
+     character set. Names are ISO 10646 names. 
 
 -->
 
@@ -137,13 +137,13 @@
 <!ENTITY crarr    CDATA "&#8629;" -- downwards arrow with corner leftwards
                                      = carriage return, U+21B5 NEW -->
 <!ENTITY lArr     CDATA "&#8656;" -- leftwards double arrow, U+21D0 ISOtech -->
-<!-- Unicode does not say that lArr is the same as the 'is implied by' arrow
+<!-- ISO 10646 does not say that lArr is the same as the 'is implied by' arrow
     but also does not have any other character for that function. So ? lArr can
     be used for 'is implied by' as ISOtech suggests -->
 <!ENTITY uArr     CDATA "&#8657;" -- upwards double arrow, U+21D1 ISOamsa -->
 <!ENTITY rArr     CDATA "&#8658;" -- rightwards double arrow,
                                      U+21D2 ISOtech -->
-<!-- Unicode does not say this is the 'implies' character but does not have 
+<!-- ISO 10646 does not say this is the 'implies' character but does not have 
      another character with this function so ?
      rArr can be used for 'implies' as ISOtech suggests -->
 <!ENTITY dArr     CDATA "&#8659;" -- downwards double arrow, U+21D3 ISOamsa -->
