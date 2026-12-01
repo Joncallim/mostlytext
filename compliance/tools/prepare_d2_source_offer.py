@@ -7,10 +7,12 @@ import gzip
 import hashlib
 import io
 import json
+import re
 import subprocess
 import tarfile
 import tempfile
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
@@ -24,12 +26,18 @@ ELK_PREDECESSOR_REVISION = 'c80adbd184b94ef66117ab32fa46684c3a88b1a1'
 ELK_EVIDENCE_FILES = (
     'README.md', 'android-libcore-NOTICE.txt', 'android-libcore-OutputStream.java',
     'android-libcore-FilterOutputStream.java', 'android-libcore-notice.json', 'browser-repack.json', 'browser-worker-test.cjs', 'build-gwt.py', 'build-wasm.sh', 'build.gradle',
-    'candidate-receipt.json', 'compound-crossing.d2', 'dependencies0.xml.gz',
-    'elk-worker.js.gz', 'fixtures.json',
+    'candidate-receipt.json', 'cldr-32.0.1-en.xml.gz', 'cldr-32.0.1-root.xml.gz',
+    'compound-crossing.d2', 'dependencies0.xml.gz',
+    'elk-worker.js.gz', 'fixtures.json', 'generated-source-index.json.gz',
+    'generated-statement-review.json', 'gwt-generated-locale-data.json', 'generated-code-review.md',
+    'gwt-cldr-import-source.tar.gz',
+    'gwt-EcorePluginProperties_.java.gz', 'gwt-LocaleInfoImpl_.java.gz',
+    'gwt-org_00046eclipse_00046elk_00046js_00046ElkJs__EntryMethodHolder.java.gz',
     'gradle-receipt.json', 'gwt-class-owners.json', 'harmony-classlib-NOTICE.txt.gz',
     'harmony-java-emulation-notice.json', 'native-reuse.log', 'prepare-source-roots.py',
     'prepared-inputs.json', 'repack-browser.cjs', 'repeated-quicklook.c', 'runtime-receipt.json', 'settings.gradle',
     'splitPoints0.xml.gz', 'stories0.xml.gz', 'sync-adapter.js', 'test-native-reuse.sh', 'verify-runtime.cjs',
+    'verify-generated-statements.cjs',
 )
 RESOURCE_PATH = 'MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/'
 NATIVE_HISTORICAL_FILES = {'notices/THIRD_PARTY_NOTICES.md', 'notices/sbom.cdx.json',
@@ -141,6 +149,8 @@ REPO_FILES = {
     'compliance/licenses/d2-elk-gwt-stacktrace--APACHE-2.0.txt': 'licences/gwt-core-COPYING.txt',
     'compliance/licenses/d2-elk-gwt--ANDROID-HARMONY-NOTICE.txt': 'licences/gwt-ANDROID-HARMONY-NOTICE.txt',
     'compliance/licenses/d2-elk-gwt--JAVA-EMULATION-HEADER.txt': 'licences/gwt-JAVA-EMULATION-HEADER.txt',
+    'compliance/licenses/d2-elk-gwt-locale--UNICODE.txt': 'licences/gwt-locale-UNICODE.txt',
+    'compliance/licenses/d2-elk-gwt-locale--ICU-NOTICE.txt': 'licences/gwt-locale-ICU-NOTICE.txt',
     'compliance/licenses/d2-elk-gwt--HARMONY-CLASSLIB-NOTICE.txt': 'licences/gwt-HARMONY-CLASSLIB-NOTICE.txt',
     'compliance/evidence/d2-elk-history/declared-source-inputs.json': 'evidence/d2-elk-history/declared-source-inputs.json',
     'compliance/licenses/d2--LIBERATION-MONO-2.00.5-OFL.txt': 'licences/Liberation-Mono-2.00.5-OFL.txt',
@@ -284,6 +294,62 @@ def verify_elk_compiler_sources(result, elkjs, selected_sources):
             jar.close()
 
 
+def verify_elk_generated_sources(result, gwt_sources, selected_sources):
+    prefix = 'evidence/d2-elk-replacement/'
+    locale = json.loads(result[prefix + 'gwt-generated-locale-data.json'])
+    statements = json.loads(result[prefix + 'generated-statement-review.json'])
+    source_index = json.loads(gzip.decompress(result[prefix + 'generated-source-index.json.gz']))
+    prepared = json.loads(result[prefix + 'prepared-inputs.json'])
+    locale_source = gwt_sources.read(locale['gwt_source'])
+    generator = result[prefix + 'gwt-cldr-import-source.tar.gz']
+    archive_prefix = 'upstream/elk-java-replay-candidates/'
+    if (sha(selected_sources[archive_prefix + 'gwt-user-2.9.0-sources.jar']) != locale['gwt_user_sources_sha256']
+            or sha(locale_source) != locale['gwt_source_sha256']
+            or sha(result['licences/gwt-locale-UNICODE.txt']) != locale['cldr_licence_sha256']
+            or sha(result['licences/gwt-locale-ICU-NOTICE.txt']) != locale['icu_notice_sha256']
+            or sha(generator) != locale['cldr_import_subset_sha256']
+            or source_index['source_map_sha256'] != statements['compiler_map_sha256']
+            or len(source_index['source_candidates']) + len(source_index['generated']) != statements['allSourcePaths']
+            or locale['gwt_source'] not in source_index['source_candidates']):
+        raise ValueError('GWT generated locale source or licence evidence differs')
+    with tarfile.open(fileobj=io.BytesIO(generator), mode='r:gz') as archive:
+        if len(archive.getmembers()) != locale['cldr_import_subset_files']:
+            raise ValueError('GWT CLDR generator source changed')
+    cldr = {}
+    for name, row in locale['data_inputs'].items():
+        data = gzip.decompress(result[prefix + 'cldr-32.0.1-' + name + '.gz'])
+        if len(data) != row['size'] or sha(data) != row['sha256']:
+            raise ValueError('CLDR reference changed: ' + name)
+        cldr[name] = ET.fromstring(data)
+    java = locale_source.decode()
+    for row in locale['emitted_arrays']:
+        declaration = r'public String\[\] ' + re.escape(row['java_method']) + r'\(\)\s*\{\s*return new String\[\] \{(.*?)\}'
+        method = re.search(declaration, java, re.S)
+        names = [entry.text for entry in cldr[row['cldr_file']].findall(row['xpath'])
+                 if 'alt' not in entry.attrib]
+        if not method or re.findall(r'"([^"]+)"', method[1]) != names or row['values'] != names:
+            raise ValueError('GWT locale array changed: ' + row['java_method'])
+    jars = {Path(name).name: zipfile.ZipFile(io.BytesIO(body)) for name, body in selected_sources.items()}
+    try:
+        for candidates in source_index['source_candidates'].values():
+            for row in candidates:
+                source = row['archive_or_root']
+                member = row['member']
+                digest = prepared[member] if source == 'prepared ELK tree' else sha(jars[source].read(member))
+                if digest != row['sha256']:
+                    raise ValueError('GWT mapped source changed: ' + member)
+        for row in source_index['generated']:
+            generated = gzip.decompress(result[prefix + 'gwt-' + Path(row['source']).name + '.gz'])
+            if sha(generated) != row['generated_sha256']:
+                raise ValueError('GWT generated source changed: ' + row['source'])
+            for dependency in row['generator_inputs']:
+                if sha(jars[dependency['source']].read(dependency['member'])) != dependency['sha256']:
+                    raise ValueError('GWT generator input changed: ' + dependency['member'])
+    finally:
+        for jar in jars.values():
+            jar.close()
+
+
 def members(root, inputs, base, publisher_browser, native_supplement):
     if sha(base.read_bytes()) != PINNED_BASE_SHA:
         raise ValueError('D2 base review archive changed')
@@ -391,6 +457,7 @@ def members(root, inputs, base, publisher_browser, native_supplement):
             header, marker, _ = retained.partition(package.encode())
             if not marker or sha(retained) != row['sha256'] or header.split() != emulation_header.split():
                 raise ValueError('GWT Java emulation source or licence differs: ' + row['owner'])
+        verify_elk_generated_sources(result, source_jar, selected_sources)
     if (sha(stack_source) != gwt['sha256'] or gwt['copyright'].encode() not in stack_source
             or b'Licensed under the Apache License, Version 2.0' not in stack_source):
         raise ValueError('GWT stack-trace source or licence header differs')

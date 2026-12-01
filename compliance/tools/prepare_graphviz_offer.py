@@ -56,7 +56,9 @@ REPRODUCTION_FILES = {
                              'selected-source-review.json', 'js-import-source-map.json', 'verify-js-imports.py',
                              'js-startup-source-map.json', 'verify-js-startup.py', 'vpsc-grant-scope.md',
                              'verify-generated-parsers.py', 'generated-parsers.json',
-                             'generated-parsers-review.md', 'flex-copying.txt'),
+                             'generated-parsers-review.md', 'flex-copying.txt',
+                             'spacing-review.md', 'spacing-tables.json', 'spacing-font-references.json',
+                             'measure-font-widths.swift', 'verify-spacing-tables.py'),
     'libcxx-image-notices': ('README.md', 'manifest.json'),
 }
 

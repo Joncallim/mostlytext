@@ -854,6 +854,37 @@
       "version": "27.1-jre"
     },
     {
+      "bom-ref": "d2-elk-gwt-locale-data",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/unicode-org/cldr"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Unicode-DFS-2016"
+        }
+      ],
+      "name": "Unicode locale data generated into the GWT layout worker",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "CLDR 32.0.1"
+    },
+    {
       "bom-ref": "d2-elk-gwt-stacktrace",
       "externalReferences": [
         {
@@ -939,7 +970,7 @@
         },
         {
           "name": "mostlytext:provenance",
-          "value": "review-required"
+          "value": "verified"
         },
         {
           "name": "mostlytext:resolution",
@@ -6010,6 +6041,7 @@
         "d2-build-oss.terrastruct.com-util-go",
         "d2-elk-emf",
         "d2-elk-guava",
+        "d2-elk-gwt-locale-data",
         "d2-elk-gwt-stacktrace",
         "d2-elk-xbase",
         "d2-elkjs",
@@ -6186,7 +6218,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:79fcbca5-0c29-5312-a137-e42b3fe641fe",
+  "serialNumber": "urn:uuid:450de2b3-b99a-5582-bb7b-ff415cacaed1",
   "specVersion": "1.5",
   "version": 1
 }

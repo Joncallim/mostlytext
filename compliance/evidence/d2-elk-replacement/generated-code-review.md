@@ -1,0 +1,70 @@
+# Generated code in the controlled ELK worker
+
+The shipped browser and Quick Look workers use the exact ELK worker
+`9cfdc0f2318b646b7e37f7bb96c961ceacf57e882b85ee9489bdaf52b6417469`.
+Its 562-byte wrapper is reproduced from the EPL-2.0
+`NodeJsModuleLinker.java` in elkjs. The GWT fragment is 1,508,771 bytes.
+
+## Compiler source coverage
+
+The ordinary GWT report identifies outer class owners. The detailed
+`-XenableJsonSoyc` report also identifies sources behind inlined code and
+emulated runtime data. Its reporting build reorders top-level JavaScript but
+does not change the text of any statement. `verify-generated-statements.cjs`
+checked matching hashes and multiplicities for all 15,499 statements in the
+GWT fragment. The six statements in the separate ELK linker wrapper make
+15,505 statements across the entire worker. Equal duplicate statements are
+checked for consistent mapping presence and receive the union of their
+source candidates.
+
+The [statement receipt](generated-statement-review.json) binds all 934 map
+source paths to matching statement text. The compressed
+`generated-source-index.json.gz` links 931 paths to the verified ELK prepared
+tree or an exact member of a pinned source JAR. It separately maps the three
+compiler-generated Java files to their original inputs. The Java output shown
+with `-gen` is retained alongside its compiler and input references.
+`EcorePluginProperties_` also depends on the EPL-1.0 EMF interface with its
+English default strings. The GWT generators are under Apache-2.0.
+
+The map omits 14 statements, totalling 417 bytes. The exact symbol map and
+GWT 2.9.0 generator sources cover them:
+
+| Emitted statements | Source route |
+| --- | --- |
+| Two `goog` assignments and the runtime bootstrap call | `GenerateJavaScriptAST.generateGoogGlobalInitialization` and `generatePreamble`, with `Runtime.bootstrap` |
+| Eight Java primitive class declarations | `ImplementClassLiteralsAsFields` and the GWT emulated `Class.createForPrimitive` |
+| The on-load assignment, init-function registration and written permutation properties | `GenerateJavaScriptAST.setupGwtOnLoad` and `embedBindingProperties`, with `ModuleUtils` and the generated ELK entry-point holder |
+
+The source map tracks attribution points within statements. It does not
+promise one attribution point per character. Reordering is useful for mapping
+identical statement text and does not verify interchangeable execution order.
+
+## Unicode locale data
+
+The map identified retained day, month and era names from GWT's generated
+`DefaultDateTimeFormatInfo.java`. The source has Google's Apache-2.0 header.
+[GWT's import record](https://github.com/gwtproject/gwt/commit/f81fc698d51cf26f89faca5dde7cf4d1276cce85)
+identifies CLDR 32.0.1 and the CLDR distribution records the ICU4J build input.
+All 11 mapped arrays match the Unicode inputs in order. AM/PM comes from
+`root.xml`. Era, month, quarter and weekday names come from `en.xml`. The package
+includes both files, the exact GWT locale generator subtree and the ICU4J source
+revision. The app carries the Unicode data terms and scoped ICU Unicode
+notice. The source map has no ICU4J runtime code. [Exact locale evidence](gwt-generated-locale-data.json)
+
+## Replay
+
+Use the pinned source trees, JARs and tools in [the worker build](README.md).
+Run the normal build with `--report-directory BASE_REPORT`, and a separate
+reporting build with `--report-directory DETAIL_REPORT --attribution-map`.
+The reporting output must match
+`bb44136951bb4b105966eb3063f721c6fa273aa067756e4e50cbc2df11f53de6`.
+Install the repo's frozen Acorn reference under the existing
+`d2-go-js-runtime-review/js-tokenizer` recipe and point `NODE_PATH` to its
+`node_modules`. Then run
+`node verify-generated-statements.cjs SHIPPED.js DIAGNOSTIC.js DETAIL_REPORT/symbolMaps/*_sourceMap0.json`.
+
+The first experiment enabling `compiler.useSourceMaps=true` introduced a
+second GWT permutation, reported one missing debugger Java file and produced
+`2f21ce2dd7f26fc73f00c85bfc1709b4c3bb4fd62552d3955f70736dd8b2b0f8`.
+That experiment was discarded as an attribution match. The exact shipped
+worker and its normal and reporting receipts remain distinct.

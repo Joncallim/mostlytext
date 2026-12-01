@@ -149,7 +149,7 @@
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, controlled ELK Java/GWT full preferred-source and per-file notice scope, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness; approve/publish the reviewed package through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior."
       ],
       "runtime_resources": [
         {
@@ -356,14 +356,14 @@
         }
       ],
       "embedded_in": "d2",
-      "provenance": "review-required",
+      "provenance": "verified",
       "lc": [
         "LC-01",
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-elk-replacement/runtime-receipt.json",
-      "notes": "The browser payload and both native slices contain the same byte-verified controlled worker with a MostlyText adapter. An independent local browser Worker replay matched seven layout/SVG results and malformed input recovery. The Java/GWT report identifies contributing code families. Review full preferred source and per-file notice scope before a source offer. The former historical worker, D2 modification history and unreproduced publisher bytes remain in compliance/evidence/d2-elk-history/ and compliance/evidence/d2-elk-compiler/. The upstream Eclipse Layout Kernel project notice describes the full upstream project; the installed nested runtime inventory identifies the actual shipped inputs separately."
+      "evidence": "compliance/evidence/d2-elk-replacement/generated-code-review.md",
+      "notes": "The browser payload and both native slices contain the same byte-verified controlled worker with a MostlyText adapter. An independent local browser Worker replay matched seven layout/SVG results and malformed input recovery. The detailed GWT report maps 934 source paths to exact statement text, including 931 preferred-source routes and three generated Java files. GWT generator and symbol evidence accounts for the 14 unmapped statements. The corresponding ELK, EMF, Xbase, Guava, GWT, Harmony and Unicode locale notices and source inputs are recorded. Public source publication and final signed-artifact checks stay with the D2 source offer. The former historical worker, D2 modification history and unreproduced publisher bytes remain in compliance/evidence/d2-elk-history/ and compliance/evidence/d2-elk-compiler/. The upstream Eclipse Layout Kernel project notice describes the full upstream project; the installed nested runtime inventory identifies the actual shipped inputs separately."
     },
     {
       "id": "d2-elk-gwt-stacktrace",
@@ -417,6 +417,42 @@
       "evidence": "compliance/evidence/d2-elk-replacement/gwt-class-owners.json",
       "modifications": "The earlier D2 bundle omitted the stackTraceLimit assignment. The controlled build uses the pinned GWT generator and source.",
       "notes": "The controlled compiler report names GWT and JRE emulation owners. The official GWT user jar has the same Apache text in all six core, emulation, i18n, JSON, user and XML COPYING files. The historical stack routine review and exact source link remain preserved separately. Includes the scoped Android and Apache Harmony NOTICE for the retained GWT emulation of OutputStream and FilterOutputStream. The original libcore text and the GWT source mapping are recorded separately. The six compiled GWT java.math owners and java.util.Random retain the original Google/Apache and Richard Zschech modification credit and the relevant Apache Harmony Class Library NOTICE sections. The exact GWT class and qualified historical source references are in compliance/evidence/d2-elk-replacement/harmony-java-emulation-notice.json."
+    },
+    {
+      "id": "d2-elk-gwt-locale-data",
+      "name": "Unicode locale data generated into the GWT layout worker",
+      "kind": "attribution",
+      "version": "CLDR 32.0.1",
+      "upstream": "https://github.com/unicode-org/cldr",
+      "licence": "Unicode-DFS-2016",
+      "copyright": [
+        "Copyright © 1991-2017 Unicode, Inc."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-elk-gwt-locale--UNICODE.txt",
+          "sha256": "6a6976a5da6ac21a6a001c685c057f4a6e619be11f5465371088ecd80c7fbe06",
+          "upstream": "https://github.com/unicode-org/cldr",
+          "upstream_revision": "05619fc41c2eb3d59fc16751af124b87715591d3",
+          "upstream_path": "unicode-license.txt"
+        },
+        {
+          "path": "compliance/licenses/d2-elk-gwt-locale--ICU-NOTICE.txt",
+          "sha256": "dd4a051db472f45ad4e162e6a9081c2d5fb400d8f229e6a925841896de995234",
+          "upstream": "https://github.com/unicode-org/cldr",
+          "upstream_revision": "05619fc41c2eb3d59fc16751af124b87715591d3",
+          "upstream_path": "ICU-LICENSE"
+        }
+      ],
+      "embedded_in": "d2-elkjs",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-elk-replacement/gwt-generated-locale-data.json",
+      "notes": "Eleven emitted day-period, era, month, quarter and weekday arrays match pinned CLDR English or root inputs in order. The source package identifies the historic GWT/ICU4J generator inputs. The Unicode data terms and scoped ICU Unicode copyright and permission notice accompany the generated locale data."
     },
     {
       "id": "d2-elk-guava",
