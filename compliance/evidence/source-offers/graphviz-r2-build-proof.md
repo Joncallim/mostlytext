@@ -26,9 +26,12 @@ uncompressed tar hash
 The accompanying overlay retains the local source changes. The published
 Dockerfile, Expat and Viz.js source archives, `viz.c`, and `pre.js` matched
 the hosted build context byte for byte. The compiler image is pinned in
-the recipe. The Node distribution reference and all 523 pinned registry
-objects matched the hosted dependency ledger, and that ledger covered
-every distinct registry URL and integrity pair in the shipped wrapper lock.
+the recipe and matched the hosted image receipt. The Node distribution
+reference and all 523 registry records matched the hosted ledger, which
+covered every distinct registry URL and integrity pair in the wrapper lock.
+A fresh anonymous download of all 523 objects (290,577,307 bytes) matched
+the pinned sizes, SHA-256 and npm SHA-512 integrity values. The Node archive
+and publisher checksum file also matched their pinned digests.
 
 The archive's verification commands replayed the active link trace and
 installed compiler headers. An additional byte check read the nested
