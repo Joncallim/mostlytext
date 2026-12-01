@@ -9,6 +9,14 @@ response, permission or completed review.
 
 ## Current origin dispositions
 
+- **Current follow-up.** The [Graphviz label-index replacement](evidence/graphviz-label-remedy/)
+  removes the historical R-tree and the reused Hilbert explanation. The current
+  renderer and all five generated outputs have a separate source/build receipt.
+  The [D2 in-engine scripts](evidence/d2-embedded-javascript/) now carry direct
+  and nested notices. The custom MathJax/Rough.js source paths and the Dagre
+  rectangle-intersection citation are still under review. Source offer,
+  conservative linked-code coverage and exact signed-artifact gates stay open.
+
 - **D2.** The pinned Go distribution now carries the [gofpdf, Fontello,
   Pixel and Unicode input credits](evidence/d2-runtime-origins/README.md).
   The current exact browser and both native builds use the [curve and

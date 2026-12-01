@@ -248,7 +248,7 @@ class CapturedGraphvizRebuildTests(unittest.TestCase):
             names = [proof.PACKET + "/upstream-Dockerfile", proof.PACKET + "/UPSTREAM-LICENSE.txt",
                      "compliance/evidence/viz-js-3.30.0/source-audit.json",
                      "compliance/tools/rebuild_graphviz_backend.py",
-                     "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js"]
+                     "compliance/evidence/viz-renderer-reproduction/historical-viz-global.js"]
             for name in names:
                 p = root / name
                 p.parent.mkdir(parents=True, exist_ok=True)

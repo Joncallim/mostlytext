@@ -155,7 +155,7 @@ def verify(root, archive, flex_copying):
             and b'for them, you are not even bound by the above copyright.' in copying,
             'Flex generated-output grant differs')
     sources = source_files(archive)
-    count, memory = initial_memory(wasm_payload(pinned((root / ROOT_PATH).read_bytes(), VIZ, ROOT_PATH)))
+    count, memory = initial_memory(wasm_payload(pinned((root / "compliance/evidence/viz-renderer-reproduction/historical-viz-global.js").read_bytes(), VIZ, ROOT_PATH)))
     notice = (root / NOTICE).read_bytes().rstrip()
     link = (root / EVIDENCE / 'backend.map').read_bytes()
     extraction = (root / EVIDENCE / 'why-extract.tsv').read_bytes()

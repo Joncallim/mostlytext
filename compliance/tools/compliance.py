@@ -35,6 +35,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import patch_mermaid_remedies
+import verify_graphviz_label_renderer
 
 INVENTORY = "compliance/inventory.json"
 GENERATED = "compliance/generated"
@@ -492,6 +493,12 @@ def check(root: Path, release: bool = False, artifact: Path | None = None) -> Re
                     report.error("mermaid: verified replacement is missing from the artifact contract")
             except (OSError, ValueError) as error:
                 report.error(f"mermaid: scoped replacement verification failed: {error}")
+
+        if cid == "viz-js":
+            try:
+                verify_graphviz_label_renderer.verify(root)
+            except (OSError, ValueError) as error:
+                report.error(f"viz-js: verified label renderer differs: {error}")
 
         for entry in component.get("files", []):
             path = root / entry["path"]

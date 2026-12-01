@@ -1,0 +1,76 @@
+{
+  "hosted": {
+    "run_id": "46606539449",
+    "source_head": "2ab768c0cca6a39db91f1d85c17473eea0aee339",
+    "url": "https://github.com/Joncallim/mostlytext/actions/runs/46606539449"
+  },
+  "inherited_context": {
+    "Dockerfile": {
+      "bytes": 3520,
+      "sha256": "293d1da4e96be460e0fb4f6f464f7109a87318334d6bc877376492905f7146b0"
+    },
+    "expat-2.8.4.tar.gz": {
+      "bytes": 825689,
+      "sha256": "b8ece2437692dad44d851c4532723390a5a330990007706be9c8d2b90d294f36"
+    },
+    "graphviz-16.0.0.tar.gz": {
+      "bytes": 26847233,
+      "sha256": "36a1de1aaf5a2023b14f95170a5f8f0b12522d1c305b517fc261966597050749"
+    },
+    "node-v24.19.0-linux-x64.tar.xz": {
+      "bytes": 31633904,
+      "sha256": "14b342e71204f811bde6153be8e04b62aef63c236fef92b55f9c83154b409647"
+    },
+    "pre.js": {
+      "bytes": 112,
+      "sha256": "3f32afc091724733008e0dd5dd58f0da51fdbc74e2a129a6efb39d90f5dcc510"
+    },
+    "viz-source-99da545.tar.gz": {
+      "bytes": 108597,
+      "sha256": "27d1aed976e66e56dee2ad9491415c8d3e2a2132d8c7a1372220f17321bf766c"
+    },
+    "viz.c": {
+      "bytes": 5274,
+      "sha256": "98a136782d13a293f2ecea4f5f7e0dbf7f5ee34ccc7c5d1da6cb07cfad7d1492"
+    }
+  },
+  "measurements": {
+    "bytes": 2174,
+    "sha256": "74acf7876fb183468048cfb0ba418030fc160b49e2101ba5bb1663c47e06686c"
+  },
+  "outputs": {
+    "backend.js": {
+      "bytes": 1167344,
+      "sha256": "231b4cf7c8a4c260afb2c1e7200322eddff69449f7c6580d5b22df936bb2b873"
+    },
+    "metadata.js": {
+      "bytes": 390,
+      "sha256": "93aaf62515bbabe886fa45c8bb69fe123101ff348bdf125c0605d1bfae448560"
+    },
+    "viz-global.js": {
+      "bytes": 1318275,
+      "sha256": "da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa"
+    },
+    "viz.cjs": {
+      "bytes": 1178982,
+      "sha256": "67297ddb1fcd9a2d349f759a261ec46a8426d8d615e475ae0d3c7338cbca3439"
+    },
+    "viz.js": {
+      "bytes": 1178569,
+      "sha256": "fc557e3fa3a12ef8b8e8414e29d0ba34d4040fbb24cfa24d05cb316ef350d372"
+    }
+  },
+  "overlay": {
+    "bytes": 1942,
+    "sha256": "a9910e23662febbfb7262f3bc8527bf583c472e4ea2b36840b497116074ac176"
+  },
+  "schema": 1,
+  "source": {
+    "bytes": 26827476,
+    "sha256": "b433bcfaaf48dadc68ef8d94dde464d03ac1d2a47456220d201ed7bd2f48511c"
+  },
+  "versions": [
+    "v24.19.0",
+    "11.17.0"
+  ]
+}

@@ -186,8 +186,8 @@ def descriptor(output, root=ROOT):
         dependencies = checked_packages(dependency_plan(data, root), context / "package-tarballs")
     outputs = published_outputs(npm_archive)
     backend.require(outputs["backend.js"] == prior["expected_backend"], "Backend subject differs")
-    resource = root / "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js"
-    backend.require(backend.record(resource.read_bytes()) == outputs["viz-global.js"], "Current shipped renderer differs")
+    resource = root / "compliance/evidence/viz-renderer-reproduction/historical-viz-global.js"
+    backend.require(backend.record(resource.read_bytes()) == outputs["viz-global.js"], "Historical distributed renderer differs")
     return {"schema": 1, "backend_preparation": prior, "node": node, "lock": lock,
             "context": expected, "dependencies": dependencies, "expected_outputs": outputs,
             "tool_sha256": backend.sha(Path(__file__).read_bytes())}

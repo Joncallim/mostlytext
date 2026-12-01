@@ -1,5 +1,9 @@
 # Complete shipped Viz.js renderer reproduction
 
+The historical npm bundle is preserved here as `historical-viz-global.js` for
+byte comparisons. See [the current renderer](../graphviz-label-remedy/) for the
+active resource and its distinct correspondence proof.
+
 All five generated runtime files in `@viz-js/viz` 3.30.0 reproduce byte for byte
 from the recorded Graphviz/Expat/Viz.js source, compiler image, frozen npm lock
 and an explicit Node reference. This includes the exact `viz-global.js` bundled

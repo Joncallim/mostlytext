@@ -67,7 +67,8 @@ def audit(inputs, repo):
     resource = repo / "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources"
     with tarfile.open(inputs / "viz-3.30.0.tgz") as npm_archive, tarfile.open(inputs / "viz-source-99da545.tar.gz") as source:
         bundle = member(npm_archive, "package/dist/viz-global.js")
-        require(bundle == (resource / "viz-global.js").read_bytes(), "Shipped bundle differs from npm")
+        require(bundle == (repo / "compliance/evidence/viz-renderer-reproduction/historical-viz-global.js").read_bytes(),
+                "Historical distributed bundle differs from npm")
         backend = member(npm_archive, "package/lib/backend.js")
         provenance_bytes = member(npm_archive, "package/lib/provenance.json")
         provenance = json.loads(provenance_bytes)

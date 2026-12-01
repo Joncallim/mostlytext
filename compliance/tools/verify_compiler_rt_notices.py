@@ -38,8 +38,8 @@ def verify_installed(root):
             audit['build_source_sha256']['packages/viz/backend/Dockerfile'] != report['publisher_build_source_sha256']):
         raise ValueError('qualified publisher build binding changed')
     renderer = next(row for row in inventory['components'] if row['id'] == 'viz-js')
-    if report['shipped_renderer_sha256'] not in {row['sha256'] for row in renderer['files']}:
-        raise ValueError('qualified renderer bytes changed')
+    if report['shipped_renderer_sha256'] != renderer['npm_file_sha256']:
+        raise ValueError('qualified publisher renderer binding changed')
     for anchor in report['source_anchors']:
         if sha(anchor['text'].encode()) != anchor['sha256'] or len(anchor['text'].encode()) != anchor['bytes']:
             raise ValueError('captured source anchor changed')
