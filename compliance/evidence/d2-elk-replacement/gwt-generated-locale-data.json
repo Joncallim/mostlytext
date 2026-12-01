@@ -1,0 +1,205 @@
+{
+  "gwt_source": "com/google/gwt/i18n/shared/DefaultDateTimeFormatInfo.java",
+  "gwt_source_sha256": "edca8de480039ab8431a0a9b7e518fa01d009c625ac8fd8912bbd0bced297b11",
+  "gwt_user_sources_sha256": "ba6aae23211ac53ed4efe60b1cb3fd74a9fb1862d18142d6c526a04a8dbbe084",
+  "gwt_import": "https://github.com/gwtproject/gwt/commit/f81fc698d51cf26f89faca5dde7cf4d1276cce85",
+  "cldr_revision": "05619fc41c2eb3d59fc16751af124b87715591d3",
+  "cldr_version": "32.0.1",
+  "icu4j_version_record": "icu4j r40636 2017-10-25",
+  "data_inputs": {
+    "root.xml": {
+      "size": 191348,
+      "sha256": "f2c3ed3d0aac2659a30c4cb1bb5758f45ace07012f5cb20a6e1f42489507dfa7"
+    },
+    "en.xml": {
+      "size": 329915,
+      "sha256": "08ee6477d0970ff2db9ed76255a5c8b47ff14e9f698792e16cfa1798b73d2fcf"
+    }
+  },
+  "emitted_comparison": [
+    {
+      "source_line": 90,
+      "value": "Before Christ"
+    },
+    {
+      "source_line": 91,
+      "value": "Anno Domini"
+    },
+    {
+      "source_line": 221,
+      "value": "January"
+    },
+    {
+      "source_line": 335,
+      "value": "Sunday"
+    }
+  ],
+  "cldr_licence_sha256": "6a6976a5da6ac21a6a001c685c057f4a6e619be11f5465371088ecd80c7fbe06",
+  "icu_notice_sha256": "dd4a051db472f45ad4e162e6a9081c2d5fb400d8f229e6a925841896de995234",
+  "icu4j_source_revision": "225365d30ae1deb08352edaa60083dda348c5473",
+  "cldr_import_source_archive_sha256": "fbe5a6a90e5113e937b65fccdc6e35c24158044e53fe093c9981c3eef5bc0a49",
+  "cldr_import_source_path": "tools/cldr-import/",
+  "cldr_import_subset_sha256": "2c2855f31dfcf149d35342f4289bccf3235f79af502c56fb35b8675f36244050",
+  "cldr_import_subset_files": 13,
+  "emitted_arrays": [
+    {
+      "java_method": "ampms",
+      "source_line": 31,
+      "cldr_file": "root.xml",
+      "xpath": "dates/calendars/calendar[@type='gregorian']/dayPeriods/dayPeriodContext[@type='format']/dayPeriodWidth[@type='abbreviated']/dayPeriod",
+      "values": [
+        "AM",
+        "PM"
+      ]
+    },
+    {
+      "java_method": "erasFull",
+      "source_line": 89,
+      "cldr_file": "en.xml",
+      "xpath": "dates/calendars/calendar[@type='gregorian']/eras/eraNames/era",
+      "values": [
+        "Before Christ",
+        "Anno Domini"
+      ]
+    },
+    {
+      "java_method": "erasShort",
+      "source_line": 97,
+      "cldr_file": "en.xml",
+      "xpath": "dates/calendars/calendar[@type='gregorian']/eras/eraAbbr/era",
+      "values": [
+        "BC",
+        "AD"
+      ]
+    },
+    {
+      "java_method": "monthsFull",
+      "source_line": 220,
+      "cldr_file": "en.xml",
+      "xpath": "dates/calendars/calendar[@type='gregorian']/months/monthContext[@type='format']/monthWidth[@type='wide']/month",
+      "values": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+      ]
+    },
+    {
+      "java_method": "monthsNarrow",
+      "source_line": 243,
+      "cldr_file": "en.xml",
+      "xpath": "dates/calendars/calendar[@type='gregorian']/months/monthContext[@type='stand-alone']/monthWidth[@type='narrow']/month",
+      "values": [
+        "J",
+        "F",
+        "M",
+        "A",
+        "M",
+        "J",
+        "J",
+        "A",
+        "S",
+        "O",
+        "N",
+        "D"
+      ]
+    },
+    {
+      "java_method": "monthsShort",
+      "source_line": 266,
+      "cldr_file": "en.xml",
+      "xpath": "dates/calendars/calendar[@type='gregorian']/months/monthContext[@type='format']/monthWidth[@type='abbreviated']/month",
+      "values": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ]
+    },
+    {
+      "java_method": "quartersFull",
+      "source_line": 289,
+      "cldr_file": "en.xml",
+      "xpath": "dates/calendars/calendar[@type='gregorian']/quarters/quarterContext[@type='format']/quarterWidth[@type='wide']/quarter",
+      "values": [
+        "1st quarter",
+        "2nd quarter",
+        "3rd quarter",
+        "4th quarter"
+      ]
+    },
+    {
+      "java_method": "quartersShort",
+      "source_line": 299,
+      "cldr_file": "en.xml",
+      "xpath": "dates/calendars/calendar[@type='gregorian']/quarters/quarterContext[@type='format']/quarterWidth[@type='abbreviated']/quarter",
+      "values": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4"
+      ]
+    },
+    {
+      "java_method": "weekdaysFull",
+      "source_line": 334,
+      "cldr_file": "en.xml",
+      "xpath": "dates/calendars/calendar[@type='gregorian']/days/dayContext[@type='format']/dayWidth[@type='wide']/day",
+      "values": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ]
+    },
+    {
+      "java_method": "weekdaysNarrow",
+      "source_line": 352,
+      "cldr_file": "en.xml",
+      "xpath": "dates/calendars/calendar[@type='gregorian']/days/dayContext[@type='stand-alone']/dayWidth[@type='narrow']/day",
+      "values": [
+        "S",
+        "M",
+        "T",
+        "W",
+        "T",
+        "F",
+        "S"
+      ]
+    },
+    {
+      "java_method": "weekdaysShort",
+      "source_line": 370,
+      "cldr_file": "en.xml",
+      "xpath": "dates/calendars/calendar[@type='gregorian']/days/dayContext[@type='format']/dayWidth[@type='abbreviated']/day",
+      "values": [
+        "Sun",
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ]
+    }
+  ]
+}

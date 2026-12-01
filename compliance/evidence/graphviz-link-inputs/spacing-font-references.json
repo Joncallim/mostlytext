@@ -1,0 +1,460 @@
+{
+  "first_graphviz_commit": "7aa0dcc03ea20b544b2463d97fe4a78af699589c",
+  "scope": "Independent advance measurements from the named font references. Equal measurements do not identify the actual font binaries used by the Graphviz contributor.",
+  "family_checks": [
+    {
+      "family_aliases": [
+        "times",
+        "timesroman",
+        "timesnewroman",
+        "freeserif",
+        "liberationserif",
+        "nimbusroman",
+        "texgyretermes",
+        "tinos",
+        "thorndale"
+      ],
+      "reference": "Liberation Serif",
+      "upstream": "https://github.com/liberationfonts/liberation-fonts/files/2926169/liberation-fonts-ttf-2.00.5.tar.gz",
+      "comparisons": [
+        {
+          "face": "Regular",
+          "file": "LiberationSerif-Regular.ttf",
+          "file_sha256": "f64a2e5b3a840d1ee16706051686debbdd8cdb21b4df775b0cd84932022624ed",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Bold",
+          "file": "LiberationSerif-Bold.ttf",
+          "file_sha256": "e4414e9ebbdd4a8c05502edce9dfac2864b63784a052aba736ab65200cb1326d",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Italic",
+          "file": "LiberationSerif-Italic.ttf",
+          "file_sha256": "6b9f39ce46b1f4436b7105198284e465f2e4a1dc12fa83c4c9312120647e208e",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "BoldItalic",
+          "file": "LiberationSerif-BoldItalic.ttf",
+          "file_sha256": "61f5eddc0afa75e7cbd99073529edb706a8e144eb0872ffe33a0be1e4199c4ed",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        }
+      ]
+    },
+    {
+      "family_aliases": [
+        "helvetica",
+        "arial",
+        "arialmt",
+        "freesans",
+        "liberationsans",
+        "arimo",
+        "albany",
+        "nimbussans",
+        "nimbussansa",
+        "texgyreheros",
+        "albany",
+        "arimo"
+      ],
+      "reference": "Liberation Sans",
+      "upstream": "https://github.com/liberationfonts/liberation-fonts/files/2926169/liberation-fonts-ttf-2.00.5.tar.gz",
+      "comparisons": [
+        {
+          "face": "Regular",
+          "file": "LiberationSans-Regular.ttf",
+          "file_sha256": "4d92708b98c4f61e0288cee4524152f41e552853c64cb2a86b298fb6082f7874",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Bold",
+          "file": "LiberationSans-Bold.ttf",
+          "file_sha256": "f277d81c40976a72fe6785ccf1a61630dcf44106714acc810742bacb57916ce4",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Italic",
+          "file": "LiberationSans-Italic.ttf",
+          "file_sha256": "e2a5a28949a05d6721877746ba9dc6c1cb3fca17aab92c69f458419b3884e8ae",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "BoldItalic",
+          "file": "LiberationSans-BoldItalic.ttf",
+          "file_sha256": "a9c61da170a4bdfc8f615ec94a3ddb11af4d2b0786e85a47d2768ffea794a376",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        }
+      ]
+    },
+    {
+      "family_aliases": [
+        "cour",
+        "courier",
+        "couriernew",
+        "nimbusmono",
+        "texgyrecursor",
+        "freemono",
+        "liberationmono",
+        "cousine",
+        "cumberland"
+      ],
+      "reference": "Liberation Mono",
+      "upstream": "https://github.com/liberationfonts/liberation-fonts/files/2926169/liberation-fonts-ttf-2.00.5.tar.gz",
+      "comparisons": [
+        {
+          "face": "Regular",
+          "file": "LiberationMono-Regular.ttf",
+          "file_sha256": "816a2a46416a2d3550b401ff8d0c084ba7e8138782f7057b1e537446012f769a",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Bold",
+          "file": "LiberationMono-Bold.ttf",
+          "file_sha256": "5a49fcecefa06c933d84067a6940686a383a3ef9d78900528d0c02e5310bfd4c",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Italic",
+          "file": "LiberationMono-Italic.ttf",
+          "file_sha256": "2d9fd358fdd5f97d8f995657bee46d0b732da22b032a6d868a44d6cf66e0fc97",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "BoldItalic",
+          "file": "LiberationMono-BoldItalic.ttf",
+          "file_sha256": "9bda4031f4622202c98e5d653137232657a2fb8e4ea0b28bc8b81624ae59f2bd",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        }
+      ]
+    },
+    {
+      "family_aliases": [
+        "Nunito"
+      ],
+      "reference": "Nunito",
+      "upstream": "https://github.com/google/fonts/tree/57661967c8617c151bfbb804945cf64b21d5dad6/ofl/nunito",
+      "comparisons": [
+        {
+          "face": "Regular",
+          "file": "Nunito-Regular.ttf",
+          "file_sha256": "880ead818af373b0da8c2a3e493f7d0a9c1db149a67a867b04f0952c475d667a",
+          "reference_units_per_em": 1000,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Bold",
+          "file": "Nunito-Bold.ttf",
+          "file_sha256": "f922b74ed5cca7c8675d352fd5ed197e0f38b3ac4a427c15b7a3db039dc6294c",
+          "reference_units_per_em": 1000,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Italic",
+          "file": "Nunito-Italic.ttf",
+          "file_sha256": "2e19528ebd89ae7bc0442744206730319a03b40d550ac3711c49b691286e7e10",
+          "reference_units_per_em": 1000,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "BoldItalic",
+          "file": "Nunito-BoldItalic.ttf",
+          "file_sha256": "e34e5bc2560aa0cd5254d7b1c6433f151b6a8dd36fd6f9096527f99fa36496fb",
+          "reference_units_per_em": 1000,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        }
+      ]
+    },
+    {
+      "family_aliases": [
+        "dejavusans"
+      ],
+      "reference": "DejaVu Sans",
+      "upstream": "https://github.com/dejavu-fonts/dejavu-fonts/releases/tag/version_2_37",
+      "comparisons": [
+        {
+          "face": "Regular",
+          "file": "DejaVuSans.ttf",
+          "file_sha256": "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Bold",
+          "file": "DejaVuSans-Bold.ttf",
+          "file_sha256": "e6476c1b80502924294eed40894c5b18e06c181444ca953e5334262df9c27724",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Italic",
+          "file": "DejaVuSans-Oblique.ttf",
+          "file_sha256": "4af75fa16ee6d3ad43e1ecec41862c24954af26a55c6bb1ebb27bd486a50f5f4",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "BoldItalic",
+          "file": "DejaVuSans-BoldOblique.ttf",
+          "file_sha256": "eb436dca0c2594b73d8b603b892e374fdfd8d885d25ffb4f18df4c4c0b49e50f",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        }
+      ]
+    },
+    {
+      "family_aliases": [
+        "consola",
+        "consolas"
+      ],
+      "reference": "DMCA Sans Serif 9.0-20252",
+      "upstream": "https://typedesign.replit.app/dmcasansserif.html",
+      "archive_url": "https://typedesign.replit.app/DMCAsansserif9.0-20252.zip",
+      "archive_sha256": "ee9a205e84fd8913f53e6845cfdbe7a915104d7d1989761bd0e0cd43ca5d436d",
+      "comparisons": [
+        {
+          "face": "Regular",
+          "file": "DMCAsansserif-v0900-400.ttf",
+          "file_sha256": "f6eba9d5541a124c49267baa5980bd1f49ecb239f77371d389d620796f485d72",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Bold",
+          "file": "DMCAsansserif-v0900-700.ttf",
+          "file_sha256": "6c8c769c1bb121c3237ab78788ed78c69f90fbe18218ccd9c82650b1c8b7fd77",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Italic",
+          "file": "DMCAsansserif-v0900-400-i.ttf",
+          "file_sha256": "9e9c8a781ffd1f70bdb1b6fdcd0a56142a79114c1aeac36e7ee8c6a351ff3f31",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "BoldItalic",
+          "file": "DMCAsansserif-v0900-700-i.ttf",
+          "file_sha256": "4b49a9d1547850da29afc5957809a4c8c6e81504d24bc501446b85d5a80b4553",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        }
+      ]
+    },
+    {
+      "family_aliases": [
+        "Trebuchet MS",
+        "Trebuchet"
+      ],
+      "comparison": "none"
+    },
+    {
+      "family_aliases": [
+        "Verdana"
+      ],
+      "comparison": "none"
+    },
+    {
+      "family_aliases": [
+        "OpenSans"
+      ],
+      "reference": "Open Sans",
+      "upstream": "https://github.com/google/fonts/tree/4e24bf1805f1526cd1ce3e39447d5f8e6f1f6b67/apache/opensans",
+      "comparisons": [
+        {
+          "face": "Regular",
+          "file": "OpenSans-Regular.ttf",
+          "file_sha256": "13c03e22a633919beb2847c58c8285fb8a735ee97097d7c48fd403f8294b05f8",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Bold",
+          "file": "OpenSans-Bold.ttf",
+          "file_sha256": "1b43de2449d39b65ff6f63315d4afda585f72fbbec2e3d9a56f59de6c75149d3",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Italic",
+          "file": "OpenSans-Italic.ttf",
+          "file_sha256": "6cb918a707a06c4f98221d09344af4b98c9cb6184b13309a579caf0418d5eb74",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "BoldItalic",
+          "file": "OpenSans-BoldItalic.ttf",
+          "file_sha256": "3575d2afaaad69970380237a5d6357b6db241f53b77607482eaf9f299b8c07ec",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        }
+      ]
+    },
+    {
+      "family_aliases": [
+        "Georgia"
+      ],
+      "reference": "Gelasio",
+      "upstream": "https://github.com/google/fonts/tree/e23cd10a54ee518f3913ba485e9373ce4d977976/ofl/gelasio",
+      "comparisons": [
+        {
+          "face": "Regular",
+          "file": "Gelasio-Regular.ttf",
+          "file_sha256": "a0a1c727f15f40b52ff4fee3242c59684cbfcd27ade40f7a21e5d0aaaa5d99d5",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Bold",
+          "file": "Gelasio-Bold.ttf",
+          "file_sha256": "3f046687ebea8ff3d01ab8101b7fa1954a8599ab66d0dfa0b3ef76907f340455",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Italic",
+          "file": "Gelasio-Italic.ttf",
+          "file_sha256": "7318bcf4e379e0dadddbd70d2042b357015d4bf9dcf6e505c8bace1443fc1e39",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "BoldItalic",
+          "file": "Gelasio-BoldItalic.ttf",
+          "file_sha256": "d94a0f5c188a8d41fda829fcc2d05d0d42050d60c8076e833ad37960330ff940",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 94,
+          "differences": [
+            {
+              "character": "j",
+              "shipped": 747,
+              "reference": 748
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "family_aliases": [
+        "Calibri"
+      ],
+      "reference": "Carlito",
+      "upstream": "https://github.com/google/fonts/tree/605c9f29dd5770762bd7ee8ea8ac4ae7664b2b7b/ofl/carlito",
+      "comparisons": [
+        {
+          "face": "Regular",
+          "file": "Carlito-Regular.ttf",
+          "file_sha256": "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Bold",
+          "file": "Carlito-Bold.ttf",
+          "file_sha256": "bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "Italic",
+          "file": "Carlito-Italic.ttf",
+          "file_sha256": "0b019225e58d702bfedcbd35c21696769f8ee115cb6343f84c2f240312450d1c",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        },
+        {
+          "face": "BoldItalic",
+          "file": "Carlito-BoldItalic.ttf",
+          "file_sha256": "b32928186c119599e03ca6a1ffc680fdcb7fac95772f4b95d989cf6cd3861517",
+          "reference_units_per_em": 2048,
+          "applicable_widths": 95,
+          "matching": 95,
+          "differences": []
+        }
+      ]
+    }
+  ]
+}
