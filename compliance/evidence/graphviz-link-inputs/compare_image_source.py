@@ -81,10 +81,57 @@ def compare(root, inputs, source_archive):
             'overlay_events': events, 'candidate_comparisons': comparisons}
 
 
+HEADER_ROOTS = ('system/include/', 'system/lib/libcxx/include/',
+                'system/lib/libcxxabi/include/', 'system/lib/compiler-rt/include/')
+
+
+def verify_headers(root, inputs, source_archive):
+    """Recheck the source-side header inventory against the exact image layers."""
+    scope = root / 'compliance/evidence/graphviz-link-inputs'
+    receipt = json.loads((scope / 'compiler-header-sources.json').read_bytes())
+    data = (scope / 'compiler-header-sources.tsv').read_bytes()
+    if (sha(data) != receipt['file_ledger_sha256'] or receipt['source_sha256'] != SOURCE_SHA
+            or sha(source_archive.read_bytes()) != SOURCE_SHA or receipt['image_index_sha256'] != image.INDEX_SHA):
+        raise ValueError('Compiler header receipt or inputs differ')
+    expected = {}
+    for line in data.decode().splitlines()[1:]:
+        name, size, digest, layer = line.split('\t')
+        if not name.startswith(HEADER_ROOTS) or name in expected:
+            raise ValueError('Unexpected compiler header ledger path')
+        expected[name] = (int(size), digest, layer)
+    seen = set()
+    with tarfile.open(source_archive, 'r:gz') as archive:
+        for member in archive:
+            path = member.name.partition('/')[2]
+            if not member.isfile() or not path.startswith(HEADER_ROOTS):
+                continue
+            if (path in seen or path not in expected or member.size != expected[path][0]
+                    or sha(archive.extractfile(member).read()) != expected[path][1]):
+                raise ValueError(f'Compiler header source differs: {path}')
+            seen.add(path)
+    if seen != expected.keys() or len(seen) != receipt['source_files']:
+        raise ValueError('Compiler header source set differs')
+    rows = json.loads((root / 'compliance/evidence/viz-compiler-image/layer-verification.json').read_text())
+    layers = [(row['digest'], inputs / (row['digest'].removeprefix('sha256:') + '.tar.gz'))
+              for row in rows]
+    image_files, events = image.read_selected(layers, {image.PREFIX + key for key in expected}, maximum=8 * 1024 * 1024)
+    if len(image_files) != receipt['image_matches'] or events != receipt['overlay']:
+        raise ValueError('Compiler header image set differs')
+    for name, (size, digest, layer) in expected.items():
+        content, observed_layer = image_files[image.PREFIX + name]
+        if len(content) != size or sha(content) != digest or observed_layer != layer:
+            raise ValueError(f'Compiler header image differs: {name}')
+    return receipt
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inputs', type=Path, required=True)
     parser.add_argument('--emscripten-source', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--headers', action='store_true')
     args = parser.parse_args()
-    args.output.write_text(json.dumps(compare(ROOT, args.inputs, args.emscripten_source), indent=2) + '\n')
+    if args.headers:
+        image.verify_installed(ROOT, args.inputs)
+    action = verify_headers if args.headers else compare
+    args.output.write_text(json.dumps(action(ROOT, args.inputs, args.emscripten_source), indent=2) + '\n')

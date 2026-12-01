@@ -197,6 +197,7 @@ This file is generated from `compliance/inventory.json` by
 | SwiftTreeSitter | 7cf83c59 | BSD-3-Clause |
 | SwiftUIMath | 2a89c2b4 | MIT |
 | Textual | 4bc5a45e | MIT |
+| Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines | 82325b965f0c4043815e513954a426ba50de903b | MIT |
 | tree-sitter (runtime) | 0.25.10+mostlytext.1884982a | MIT |
 | tree-sitter-bash | 0.25.1 | MIT |
 | tree-sitter-cpp | 0.23.4 | MIT |
@@ -16301,6 +16302,41 @@ SOFTWARE.
 MIT License
 
 Copyright (c) 2024 Guille Gonzalez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
+## Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines
+
+- Version: 82325b965f0c4043815e513954a426ba50de903b
+- Upstream: https://github.com/pornin/ecgfp5
+- Licence: MIT
+- Copyright (c) 2022 Thomas Pornin
+
+### d2--ECGFP5-MIT.txt
+
+```text
+MIT License
+
+Copyright (c) 2022 Thomas Pornin
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

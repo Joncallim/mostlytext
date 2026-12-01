@@ -65,7 +65,8 @@ REPRODUCTION_FILES = {
                              'taper-review.md', 'rtree-hilbert-review.md', 'backend-js-review.md', 'backend-js-origin-map.json', 'backend-js-route-data.json',
                              'backend-js-statement-index.json', 'verify-backend-js-origin.cjs',
                              'js-backend-template-source-image-matches.json', 'js-path-lineage.json',
-                             'verify-node-path-lineage.cjs', 'node-v0.10.0-PATH-HEADER.txt', 'refstr-murmurhash.json'),
+                             'verify-node-path-lineage.cjs', 'node-v0.10.0-PATH-HEADER.txt', 'refstr-murmurhash.json', 'active-renderer-link-delta.json',
+                             'compiler-header-sources.json', 'compiler-header-sources.tsv'),
     'libcxx-image-notices': ('README.md', 'manifest.json'),
 }
 
@@ -231,6 +232,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     startup_verifier.verify(root, inputs, emscripten_source, image_inputs)
     if fresh_comparison != committed_comparison:
         raise ValueError('Compiler-image source comparison differs from committed evidence')
+    image_comparator.verify_headers(root, image_inputs, emscripten_source)
     for name in audit.ARCHIVES:
         bodies['upstream/' + name] = (inputs / name).read_bytes()
     if emscripten_source is not None:

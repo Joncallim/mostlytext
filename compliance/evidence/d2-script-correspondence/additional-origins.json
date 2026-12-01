@@ -22,5 +22,13 @@
       "compress/flate/deflatefast.go",
       "github.com/andybalholm/brotli/matchfinder/m0.go"
     ]
+  },
+  "ecgfp5": {
+    "revision": "82325b965f0c4043815e513954a426ba50de903b",
+    "source": "rust/src/field.rs",
+    "source_sha256": "fb046a64143da38828fe193d6eeceedb307d2c3e9537846a833fbade02485922",
+    "licence_sha256": "d06f9a7ebc5b45b87679dd1804eb3f0ed3b21df434f3289cbea66e43a3866ae6",
+    "go_source": "go/src/crypto/internal/fips140/nistec/p224_sqrt.go",
+    "go_source_sha256": "406c33177e0db01283f57ed849c89e1765ce3b108cc13b1a415f0265ed387376"
   }
 }

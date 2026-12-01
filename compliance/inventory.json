@@ -7515,6 +7515,35 @@
       ],
       "notes": "The historical C++ Snappy match-skipping explanation and heuristic are credited in Go compress/flate and andybalholm/brotli. This preserves the publisher BSD terms conservatively without asserting compiler retention of both routes.",
       "evidence": "compliance/evidence/d2-script-correspondence/additional-origins.json"
+    },
+    {
+      "id": "d2-go-ecgfp5-reference",
+      "name": "Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines",
+      "kind": "attribution",
+      "version": "82325b965f0c4043815e513954a426ba50de903b",
+      "upstream": "https://github.com/pornin/ecgfp5",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 Thomas Pornin"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--ECGFP5-MIT.txt",
+          "sha256": "d06f9a7ebc5b45b87679dd1804eb3f0ed3b21df434f3289cbea66e43a3866ae6",
+          "upstream": "https://github.com/pornin/ecgfp5",
+          "upstream_revision": "82325b965f0c4043815e513954a426ba50de903b",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Go 1.24.6 p224_sqrt.go explicitly identifies this revision of ecGFp5 as its constant-time Tonelli–Shanks implementation reference. The credit conservatively covers the selected native source graph; no exact optimized retention claim is made.",
+      "evidence": "compliance/evidence/d2-script-correspondence/additional-origins.json"
     }
   ]
 }

@@ -93,3 +93,14 @@ across browser and native. Goja is native only. The [D2 source review
 assembler](../../tools/prepare_current_d2_source.py) verifies current browser
 and native payload identities. The remaining compiled Go and Graphviz
 source/notice reviews, anonymous retrieval and signed acceptance stay open.
+
+The three current Go build selections contain the same 1,355 standard-library
+files as the preceding audited graph. [The current source ledger](go-stdlib-current.tsv)
+records the bytes and per-target membership. 1,354 of those files exactly
+match the official Go 1.24.6 source release. The remaining generated version
+file is preserved and pinned from the SDK. Existing Sun, Cephes, Fiat Crypto
+and Plan 9 notices remain applicable. Additional scoped credits bind Go’s
+P-224 reference to the original ecGFp5 MIT grant and the match-skipping
+source to Google’s Snappy BSD licence. Mathematical and socket-behavior
+references in the standard library were reviewed as such. The source
+selection is conservative and can include code removed by optimization.

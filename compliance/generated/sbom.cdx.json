@@ -1136,6 +1136,37 @@
       "version": "1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2"
     },
     {
+      "bom-ref": "d2-go-ecgfp5-reference",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/pornin/ecgfp5"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "82325b965f0c4043815e513954a426ba50de903b"
+    },
+    {
       "bom-ref": "d2-go-js-runtime",
       "externalReferences": [
         {
@@ -6921,6 +6952,7 @@
         "d2-font-source-code",
         "d2-font-source-sans",
         "d2-fontello-ttf2woff",
+        "d2-go-ecgfp5-reference",
         "d2-go-js-runtime",
         "d2-go-playground-colors",
         "d2-go-runtime",
@@ -7117,7 +7149,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:f61c0e55-3689-5d5d-b3d0-6e0c68b03bf4",
+  "serialNumber": "urn:uuid:d1156870-c168-59ce-b1da-8db3b3d3839b",
   "specVersion": "1.5",
   "version": 1
 }

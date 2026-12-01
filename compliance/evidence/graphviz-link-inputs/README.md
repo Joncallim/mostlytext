@@ -277,3 +277,25 @@ confirms the same 21 exact bodies at their new offsets. The historical source pa
 the generated and preferred sources, link traces and scoped skeleton terms.
 Exact function-level correspondence and the remaining native input reviews
 are still tracked separately.
+
+## Active renderer after the label-index replacement
+
+The [Active link capture](https://github.com/Joncallim/mostlytext/actions/runs/46617312899)
+matches the current backend hash. Both the map and extraction sets remove the
+four historical R-tree objects and add only `libgvc.a(spatial.o)`. The complete
+union changes from 489 to 486. The existing sysroot and Expat object candidate
+membership is unchanged. The entire generated backend JavaScript outside the
+single embedded WASM literal is byte-identical, so the verified JavaScript
+source and notice routes still apply. The [active receipt](active-renderer-link-delta.json)
+records member set differences and raw sidecar digests. Map stages do not
+assert exact optimized Wasm retention of every candidate.
+
+[The compiler-header ledger](compiler-header-sources.tsv) additionally binds
+all 1,355 regular source-side header/template inputs in the Emscripten system,
+libc++, libc++abi and compiler-rt include trees to byte-identical files in the
+pinned image. The first bounded read exceeded its 512 KiB cap on the 5,094,083-byte
+`arm_neon.h` compatibility header. The verified retry used an 8 MiB bound.
+This broad input capture includes architecture-specific and optional headers.
+Its [receipt](compiler-header-sources.json) establishes source correspondence
+for the archived header scope, with no assertion about exact inclusion in the
+compiler’s generated sysroot cache or the optimized rendering binary.

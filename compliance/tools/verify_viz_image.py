@@ -60,6 +60,7 @@ def validate_layer_receipt(rows, image, config):
 
 def read_selected(layers, wanted, maximum=4 * 1024 * 1024):
     """Read selected regular files with overlay whiteouts; never apply a rootfs."""
+    parents = {str(parent) for path in wanted for parent in PurePosixPath(path).parents}
     final, events = {}, []
     for layer, archive in layers:
         seen, additions = set(), {}
@@ -81,7 +82,7 @@ def read_selected(layers, wanted, maximum=4 * 1024 * 1024):
                     target = str(path.parent / leaf[4:])
                     removed = [k for k in final if k == target or k.startswith(target + '/')]
                 else:
-                    ancestors = any(k.startswith(name + '/') for k in wanted)
+                    ancestors = name in parents
                     if (name in wanted or ancestors) and (member.issym() or member.islnk()):
                         raise ValueError('Selected image path traverses a link')
                     if ancestors and not member.isdir():
