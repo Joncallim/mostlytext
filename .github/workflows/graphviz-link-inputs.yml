@@ -34,6 +34,7 @@ jobs:
           python3 "$overlay/apply-source-overlay.py" "$RUNNER_TEMP/link-capture/context/graphviz-16.0.0.tar.gz" \
             "$overlay/source-overlay" "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz"
           cp "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz" "$RUNNER_TEMP/link-capture/link-context/graphviz-16.0.0.tar.gz"
+          cp compliance/evidence/graphviz-header-probe/headers.py "$RUNNER_TEMP/link-capture/link-context/headers.py"
           python3 - <<'PYTHON'
           import os
           from pathlib import Path
@@ -42,8 +43,8 @@ jobs:
           anchor='FROM emscripten/emsdk'
           first=text.index(anchor)
           second=text.index(anchor, first+1)
-          text=text[:second]+"RUN mkdir /header-capture && find graphviz/lib graphviz/plugin expat/lib -type f -name '*.Plo' -size +20c -print0 | tar --null -T - -czf /header-capture/automake-deps.tar.gz\n\n"+text[second:]
-          text=text.replace('FROM scratch AS export', 'RUN emcc -M -I"${PREFIX}/include" -I"${PREFIX}/include/graphviz" viz.c > /output/viz.d\n\nFROM scratch AS export')
+          text=text[:second]+"COPY headers.py /headers.py\nRUN mkdir /header-capture && find graphviz/lib graphviz/plugin expat/lib -type f -name '*.Plo' -size +20c -print0 | tar --null -T - -czf /header-capture/automake-deps.tar.gz\nRUN python3 /headers.py /header-capture/automake-headers.json graphviz/lib graphviz/plugin expat/lib\n\n"+text[second:]
+          text=text.replace('FROM scratch AS export', 'COPY headers.py /headers.py\nRUN emcc -M -I"${PREFIX}/include" -I"${PREFIX}/include/graphviz" viz.c > /output/viz.d && python3 /headers.py /output/viz-headers.json /output/viz.d\n\nFROM scratch AS export')
           text+='\nCOPY --from=graphviz /header-capture/ /\n'
           path.write_text(text)
           PYTHON
@@ -76,6 +77,8 @@ jobs:
           cp "$RUNNER_TEMP/link-built/why-extract.tsv" "$RUNNER_TEMP/link-capture/why-extract.tsv"
           cp "$RUNNER_TEMP/link-built/automake-deps.tar.gz" "$RUNNER_TEMP/link-capture/automake-deps.tar.gz"
           cp "$RUNNER_TEMP/link-built/viz.d" "$RUNNER_TEMP/link-capture/viz.d"
+          cp "$RUNNER_TEMP/link-built/automake-headers.json" "$RUNNER_TEMP/link-capture/automake-headers.json"
+          cp "$RUNNER_TEMP/link-built/viz-headers.json" "$RUNNER_TEMP/link-capture/viz-headers.json"
       - name: Retain public text diagnostics and receipts only
         if: always()
         uses: actions/upload-artifact@v4
@@ -89,5 +92,7 @@ jobs:
             ${{ runner.temp }}/link-capture/why-extract.tsv
             ${{ runner.temp }}/link-capture/automake-deps.tar.gz
             ${{ runner.temp }}/link-capture/viz.d
+            ${{ runner.temp }}/link-capture/automake-headers.json
+            ${{ runner.temp }}/link-capture/viz-headers.json
             ${{ runner.temp }}/link-capture/image-inspect.json
             ${{ runner.temp }}/link-capture/build.log
