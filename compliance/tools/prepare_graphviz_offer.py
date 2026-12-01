@@ -312,6 +312,13 @@ Compare the five outputs and Node/npm versions with the current result.json.
 The uncompressed Graphviz tar hash binds exact source content and metadata across
 hosts with different gzip implementations. The hosted compressed hash remains
 recorded separately. The predecessor npm output is unnecessary for this build.
+
+To replay the active source-route and installed compiler-header evidence from
+this package without the application repository, run:
+
+  python3 evidence/current-renderer/verify-active-link.py evidence/graphviz-link-inputs evidence/current-renderer/overlay evidence/current-renderer
+  python3 evidence/installed-headers/verify-installed-headers.py upstream/emscripten-263db4cf-source-reference.tar.gz
+
 """
 
 
