@@ -55,7 +55,8 @@ jobs:
             "$graphviz/label/spatial.c" "$graphviz/label/spatial.h" \
             "$graphviz/util/alloc.h" "$graphviz/util/exit.h" "$graphviz/util/prisize_t.h"
           lib="$RUNNER_TEMP/spatial-oracle/$graphviz"
-          clang -std=c17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all \
+          clang -std=c17 -D_POSIX_C_SOURCE=200809L -O1 -g \
+            -fsanitize=address,undefined -fno-sanitize-recover=all \
             -I "$lib" "$lib/label/spatial.c" "$evidence/spatial-oracle.c" -lm \
             -o "$RUNNER_TEMP/spatial-oracle/test"
           "$RUNNER_TEMP/spatial-oracle/test" | tee "$RUNNER_TEMP/viz-label/spatial-oracle.log"

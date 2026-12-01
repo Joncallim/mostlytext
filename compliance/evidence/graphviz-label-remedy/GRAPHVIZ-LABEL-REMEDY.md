@@ -64,3 +64,8 @@ labels with no missing output labels. Median raw SVG render time over six warm
 samples was 443 ms before and 226 ms after for a dense grid. The sparse grid
 was 533 ms before and 193 ms after. These fixtures and measurements differ
 from the smaller native runs. WebKit and app rendering retain their own gates.
+
+The [first hosted oracle attempt](https://github.com/Joncallim/mostlytext/actions/runs/46610434163)
+verified the source tar, then hit missing glibc declarations for `strdup` and
+`strndup` in strict C17 mode. The oracle build now explicitly selects POSIX
+2008 declarations. Neither the source overlay nor the renderer changed.
