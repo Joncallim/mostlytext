@@ -6,8 +6,10 @@ and the direct Viz wrapper compile. The backend output still matched the active
 release backend, SHA-256
 `231b4cf7c8a4c260afb2c1e7200322eddff69449f7c6580d5b22df936bb2b873`.
 The companion [active link trace](active-renderer-link-delta.json) identifies
-the changed direct and archive inputs. The dependency graph here describes the
-compiler input set, including inline and template sources. It does not measure
+the changed direct and archive inputs. The dependency graph here describes the installed
+compiler headers, including inline and template sources. Graphviz and Expat
+project headers remain in their respective source archives. These captures do
+not recapture the compilation of the SDK’s prebuilt sysroot archives. It does not measure
 which source statements survive final optimisation.
 
 | Installed header set | Count | Corresponding source |
@@ -37,3 +39,11 @@ the pinned Emscripten source archive. All other matched installed header inputs
 use the recorded Emscripten, musl, libc++, and LLVM-libc source families and
 their retained root terms. This source record covers the current renderer
 build without redistributing the compiler container.
+
+The current archive-member source routes are replayed by
+[verify-active-link.py](verify-active-link.py) from the retained raw map and
+extraction trace and the predecessor’s checked source routes. This produces
+486 current source routes in the Graphviz source packet, accounting for the
+four deletions, the updated `xlabels.o` source and the new `spatial.o` source.
+The review conservatively retains applicable notices for candidate code rather
+than requiring statement-level optimizer retention evidence.

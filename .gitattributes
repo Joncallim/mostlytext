@@ -18,3 +18,4 @@ compliance/licenses/d2-font--*-OFL.txt -text whitespace=cr-at-eol,-blank-at-eol,
 compliance/evidence/graphviz-link-inputs/clang-header-source/** -text whitespace=-blank-at-eol,-blank-at-eof
 compliance/evidence/graphviz-link-inputs/wasi-api-upstream.h -text whitespace=-blank-at-eol,-blank-at-eof
 compliance/licenses/graphviz-clang-headers--LICENSE.txt -text whitespace=-blank-at-eol,-blank-at-eof
+compliance/licenses/d2--GO-PLAYGROUND-COLORS.txt -text whitespace=-blank-at-eol,-blank-at-eof

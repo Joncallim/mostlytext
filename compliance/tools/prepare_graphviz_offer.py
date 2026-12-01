@@ -332,6 +332,18 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
         for item in sorted((header_folder / name).iterdir()):
             bodies[f'evidence/installed-headers/{name}/{item.name}'] = item.read_bytes()
     folder = root / label_renderer.PACKET
+    path = header_folder / 'verify-active-link.py'
+    spec = importlib.util.spec_from_file_location('graphviz_current_link', path)
+    active_link = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(active_link)
+    routes = active_link.verify(header_folder, folder / 'source-overlay')
+    lines = ['archive-member\tsource-family\tsource-path\tsha256\tselection']
+    for member, row in sorted(routes.items()):
+        lines.append('\t'.join([member, row['source_family'], row['source_path'],
+                                row['source_sha256'], row['route']]))
+    bodies['evidence/current-renderer/source-routes.tsv'] = ('\n'.join(lines) + '\n').encode()
+    for name in ('backend.map.gz', 'why-extract.tsv.gz', 'verify-active-link.py'):
+        bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
     path = folder / 'apply-source-overlay.py'
     spec = importlib.util.spec_from_file_location('graphviz_current_source_overlay', path)
     overlay = importlib.util.module_from_spec(spec)
