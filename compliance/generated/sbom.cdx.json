@@ -1912,6 +1912,37 @@
       "version": "2.8.4"
     },
     {
+      "bom-ref": "graphviz-clang-compiler-headers",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/llvm/llvm-project"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception"
+        }
+      ],
+      "name": "Clang resource headers in the Graphviz build",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "7b58716d96c3ae4c0c4e6f72e29b16137bb6224b"
+    },
+    {
       "bom-ref": "graphviz-dlmalloc-public-domain-notice",
       "externalReferences": [
         {
@@ -2406,6 +2437,37 @@
       ],
       "type": "library",
       "version": "Graphviz 16.0.0 source reference"
+    },
+    {
+      "bom-ref": "graphviz-wasi-api-header",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/emscripten-core/emscripten"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "CC0-1.0"
+        }
+      ],
+      "name": "WASI API header in the Emscripten Graphviz sysroot",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "263db4cffa6f9fc2ec514a70abac81362ea41849"
     },
     {
       "bom-ref": "katex-react-helpers",
@@ -6977,6 +7039,7 @@
         "esbuild-mermaid-outer-runtime",
         "esbuild-parser-runtime",
         "expat",
+        "graphviz-clang-compiler-headers",
         "graphviz-dlmalloc-public-domain-notice",
         "graphviz-ellipse-maisonobe",
         "graphviz-emscripten-js-glue",
@@ -6993,6 +7056,7 @@
         "graphviz-rbtree",
         "graphviz-taper-moskowitz",
         "graphviz-vpsc-cpl-candidate-notice",
+        "graphviz-wasi-api-header",
         "katex-react-helpers",
         "libcxx-recorded-image-root-notices",
         "libcxxabi-recorded-image-root-notices",
@@ -7149,7 +7213,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:d1156870-c168-59ce-b1da-8db3b3d3839b",
+  "serialNumber": "urn:uuid:9dd79ed8-9fde-526d-83c0-9f0c7c84a576",
   "specVersion": "1.5",
   "version": 1
 }

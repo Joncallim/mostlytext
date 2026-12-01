@@ -250,6 +250,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
         bodies['distribution-snapshot/' + name] = (root / 'compliance/generated' / name).read_bytes()
     inv = json.loads((root / 'compliance/inventory.json').read_text())
     ids = {'viz-js', 'expat', 'graphviz-rbtree', 'graphviz-ellipse-maisonobe',
+           'graphviz-clang-compiler-headers', 'graphviz-wasi-api-header',
            'graphviz-randomkit', 'graphviz-murmurhash64a', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports', 'graphviz-emscripten-js-startup',
            'graphviz-emscripten-js-glue', 'graphviz-taper-moskowitz',
            'compiler-rt-publisher-root-notices', 'libcxx-recorded-image-root-notices', 'libcxxabi-recorded-image-root-notices',
@@ -293,8 +294,10 @@ This archive is private review material. Check the member hashes in manifest.jso
 It contains the modified Graphviz sources, Viz.js wrapper, Expat and the
 reviewed Emscripten source reference. It omits the predecessor Graphviz source
 archive, precompiled npm renderer and the old external-label index files.
-Historical licence and audit receipts are supplied as review evidence.
-Compiler/sysroot file coverage and anonymous published retrieval remain open.
+Historical licence and audit receipts are supplied as review evidence. The
+current compiler-dependency ledger covers Viz, Graphviz and Expat sources. It
+includes the exact Clang resource headers and the pinned Emscripten header inputs.
+Anonymous retrieval remains to be verified for any public location.
 
 To rebuild on Linux amd64 with Docker, use wrapper-context as the build context.
 Add the exact Node archive described by the node-reference receipt. Download
@@ -315,6 +318,19 @@ recorded separately. The predecessor npm output is unnecessary for this build.
 def current_payload(root, inputs, emscripten_source, image_inputs):
     bodies, manifest = payload(root, inputs, emscripten_source, image_inputs)
     receipt = label_renderer.verify(root)
+    header_folder = root / 'compliance/evidence/graphviz-link-inputs'
+    path = header_folder / 'verify-installed-headers.py'
+    spec = importlib.util.spec_from_file_location('graphviz_installed_headers', path)
+    installed_headers = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(installed_headers)
+    if installed_headers.verify(header_folder, emscripten_source) != 731:
+        raise ValueError('Active Graphviz installed header set changed')
+    for name in ('installed-header-inputs.json', 'installed-header-review.md',
+                 'verify-installed-headers.py', 'wasi-api-upstream.h', 'clang-header-origin.json'):
+        bodies['evidence/installed-headers/' + name] = (header_folder / name).read_bytes()
+    for name in ('clang-header-source', 'installed-header-capture'):
+        for item in sorted((header_folder / name).iterdir()):
+            bodies[f'evidence/installed-headers/{name}/{item.name}'] = item.read_bytes()
     folder = root / label_renderer.PACKET
     path = folder / 'apply-source-overlay.py'
     spec = importlib.util.spec_from_file_location('graphviz_current_source_overlay', path)

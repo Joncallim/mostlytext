@@ -1,0 +1,215 @@
+{
+  "clang": "clang version 23.0.0git (https:/github.com/llvm/llvm-project 7b58716d96c3ae4c0c4e6f72e29b16137bb6224b)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /emsdk/upstream/bin\n",
+  "headers": {
+    "/emsdk/upstream/emscripten/cache/sysroot/include/alloca.h": {
+      "bytes": 219,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/alloca.h",
+      "sha256": "8768404d7cf4af5fb135b1a2ca91765bd2be311ac072e0ec8b68f5cb3e6e0f3e"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/assert.h": {
+      "bytes": 428,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/assert.h",
+      "sha256": "477f9fcf67e8eccb59dea935f0dc7abd40829f8d61a3e73e4151ff6a18ef25f9"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/bits/alltypes.h": {
+      "bytes": 13872,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/bits/alltypes.h",
+      "sha256": "13617a7828b5661c4c86eae277e7cac17e4ed7392380c04b504b4c9d743db338"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/bits/limits.h": {
+      "bytes": 24,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/bits/limits.h",
+      "sha256": "b9358162a3bdf8a203cc3e24195fe3a0b3f27ec58669a596cbba96ba0c855e70"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/bits/signal.h": {
+      "bytes": 2796,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/bits/signal.h",
+      "sha256": "efc3603f0b1d17a4802c1b5ff7f38d763b85e40eb8bfc8d3eceb212a305abc55"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/compat/math.h": {
+      "bytes": 196,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/compat/math.h",
+      "sha256": "4e014c8d3ada95dca4ea31ed403f0b11998e5c8ad462e6321de5579ad8aad7e0"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/compat/stdlib.h": {
+      "bytes": 199,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/compat/stdlib.h",
+      "sha256": "600a360d3e667af0a0272601a32f57d40db2c64f9ce844ebca1b8bf5960dccdb"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/compat/string.h": {
+      "bytes": 212,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/compat/string.h",
+      "sha256": "482ccfcd1db700c2fd91136dcf74e248bf038e3696431f49bd19b14046b631cf"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten.h": {
+      "bytes": 35,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten.h",
+      "sha256": "09aa28d477911733e68c8d4e83f3d319922db3fadbb6b91adb6253c4bcbacdb9"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_asm.h": {
+      "bytes": 14555,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_asm.h",
+      "sha256": "b1abd1db490734c0a834150380d0a10d7bfb53e3b91a3238cbab643d13e5d08d"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_js.h": {
+      "bytes": 3928,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_js.h",
+      "sha256": "36e396b1a5616eb1f23a5aab003dd45e857ef6c83e2e026ac0104229b7ca52a1"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_macros.h": {
+      "bytes": 1865,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_macros.h",
+      "sha256": "2fb1dac0626934fef12ed844e4825a6021482cabcc6af2fd38877aba3376beea"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_types.h": {
+      "bytes": 1871,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/em_types.h",
+      "sha256": "bc3ae71ad08f1ae0c987d7efec0fbc7eaa2d4c504ee113fadb0025013c912d57"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/emscripten.h": {
+      "bytes": 9239,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/emscripten.h",
+      "sha256": "6650ff82f88bd07786188a95cdf3bd27aaaa5ec6982d0727d8eae0e390c48d6e"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/promise.h": {
+      "bytes": 7460,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/promise.h",
+      "sha256": "04a794dc4a3fa6c127057b4e4cd784ace14012eb0410785231767440467cd5a8"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/version.h": {
+      "bytes": 571,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/version.h",
+      "sha256": "0f89da867c3a8cfe4932374314f7e5028a2e3c55d67696d284371e9da2462cd2"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/wget.h": {
+      "bytes": 1928,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/emscripten/wget.h",
+      "sha256": "7bcf5e98180ee6e733264d651489bcf330e5bd53ed815efa67dfacf219306295"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/features.h": {
+      "bytes": 1123,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/features.h",
+      "sha256": "078acf7161200b03710cdf93f039f6dbfed993ec619f16ea902a41871c228603"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/inttypes.h": {
+      "bytes": 4818,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/inttypes.h",
+      "sha256": "68064c64ec3303bd27ee6ff514b945bcf910b82c3d63c5ddd6c351a836d78543"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/limits.h": {
+      "bytes": 4412,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/limits.h",
+      "sha256": "54d66aac63111f27a6b6584ee91711ecdcfbb26b730ab0cf744d8a05503b27c7"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/math.h": {
+      "bytes": 11491,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/math.h",
+      "sha256": "5559892c51d9625616fde0c4d25609f1e68e0aa3aee090d1842c6f894e63352a"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/signal.h": {
+      "bytes": 7565,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/signal.h",
+      "sha256": "18a55cd40db16c4ee993521d53f288e1a4537b9ccb31ab43c35c9a1e2a24f947"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/stdbool.h": {
+      "bytes": 167,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/stdbool.h",
+      "sha256": "5cd1f701b5e927e4e39bcc69f4b7e437a98c8821168e69171c626502a6fc13d9"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/stddef.h": {
+      "bytes": 575,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/stddef.h",
+      "sha256": "b1e3361a23c44b7d7e9b5911b5d87fe822f172192c2bae816f14e64431ff701b"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/stdint.h": {
+      "bytes": 3601,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/stdint.h",
+      "sha256": "385a3978d180e2c4e934e27f38d1b0d67abd0d3ff8bc7a03c1d4ce830e2152a5"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/stdio.h": {
+      "bytes": 6097,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/stdio.h",
+      "sha256": "14d89974ef0227b6ea8f000ef93a283efcdc8c852b511c00a9850b5b0a1689b9"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/stdlib.h": {
+      "bytes": 4903,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/stdlib.h",
+      "sha256": "8f732c241f6d2f0a56dbaeb98ea044d5c2aec8e78fb5e734bb67c910cb954632"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/string.h": {
+      "bytes": 3041,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/string.h",
+      "sha256": "75aabfb7b9dc14788dcb2a89bf21b371eeb2b29eb4af6b8374f1ffd682447ccf"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/strings.h": {
+      "bytes": 964,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/strings.h",
+      "sha256": "b8fde0a141ac481de1f88abafbf5678ddfd8d89b309e3253adea1fa0ecb8d9e4"
+    },
+    "/emsdk/upstream/emscripten/cache/sysroot/include/wasi/api.h": {
+      "bytes": 67211,
+      "resolved": "/emsdk/upstream/emscripten/cache/sysroot/include/wasi/api.h",
+      "sha256": "ed9dd6b6c20a48aab7c4d2b3eb9e2444543c49d22ae625da80532427caae964b"
+    },
+    "/emsdk/upstream/lib/clang/23/include/__stddef_header_macro.h": {
+      "bytes": 417,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/__stddef_header_macro.h",
+      "sha256": "4cf46e8fbb809df048eecbbd63686fa741da27afa8db4245bd1f61c1fb1611dc"
+    },
+    "/emsdk/upstream/lib/clang/23/include/__stddef_max_align_t.h": {
+      "bytes": 857,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/__stddef_max_align_t.h",
+      "sha256": "3c1e4de47f4f06b35e2c5890d670052e84f716760505ff51b022fc8b21a9400f"
+    },
+    "/emsdk/upstream/lib/clang/23/include/__stddef_null.h": {
+      "bytes": 875,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/__stddef_null.h",
+      "sha256": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69"
+    },
+    "/emsdk/upstream/lib/clang/23/include/__stddef_offsetof.h": {
+      "bytes": 708,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/__stddef_offsetof.h",
+      "sha256": "e5f0f4ff8ff5fc6a1cc8b535f5065f1728eadd2bf1e1401f021f803ec7b4222f"
+    },
+    "/emsdk/upstream/lib/clang/23/include/__stddef_ptrdiff_t.h": {
+      "bytes": 717,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/__stddef_ptrdiff_t.h",
+      "sha256": "b4178a57f3711b7013cba747a72a2f178c29fa9364e77d75b2159754072ced43"
+    },
+    "/emsdk/upstream/lib/clang/23/include/__stddef_size_t.h": {
+      "bytes": 708,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/__stddef_size_t.h",
+      "sha256": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad"
+    },
+    "/emsdk/upstream/lib/clang/23/include/__stddef_wchar_t.h": {
+      "bytes": 853,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/__stddef_wchar_t.h",
+      "sha256": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001"
+    },
+    "/emsdk/upstream/lib/clang/23/include/inttypes.h": {
+      "bytes": 2427,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/inttypes.h",
+      "sha256": "eb8a7b2e17d57e9321043282bf0267fedd2ca58aadb11b04929ddbf8100fc3bc"
+    },
+    "/emsdk/upstream/lib/clang/23/include/limits.h": {
+      "bytes": 3794,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/limits.h",
+      "sha256": "6b59cc1b6f86c901bf41ce942b8434530e852eb16e79e6e9287f89441f71efca"
+    },
+    "/emsdk/upstream/lib/clang/23/include/stdbool.h": {
+      "bytes": 1172,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/stdbool.h",
+      "sha256": "48655faf4ebd4ca0af26a1ee8e3e16f8dc68385c9cd550ffb3629320681305b3"
+    },
+    "/emsdk/upstream/lib/clang/23/include/stddef.h": {
+      "bytes": 5053,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/stddef.h",
+      "sha256": "b3e62a046ddf28d09eedebe6eb9461cb7060e47cad2c69964b222c4eea10347e"
+    },
+    "/emsdk/upstream/lib/clang/23/include/stdint.h": {
+      "bytes": 27519,
+      "resolved": "/emsdk/upstream/lib/clang/23/include/stdint.h",
+      "sha256": "f43783466c93f77a6464274ebf18f9e4cc46f0d90770ddee2993c6cf39f7514f"
+    }
+  }
+}

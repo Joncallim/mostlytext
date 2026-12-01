@@ -7488,6 +7488,64 @@
       "evidence": "compliance/evidence/graphviz-link-inputs/refstr-murmurhash.json"
     },
     {
+      "id": "graphviz-clang-compiler-headers",
+      "name": "Clang resource headers in the Graphviz build",
+      "kind": "attribution",
+      "version": "7b58716d96c3ae4c0c4e6f72e29b16137bb6224b",
+      "upstream": "https://github.com/llvm/llvm-project",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "copyright": [
+        "The LLVM Project and contributors (complete upstream licence retained)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-clang-headers--LICENSE.txt",
+          "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+          "upstream": "https://github.com/llvm/llvm-project",
+          "upstream_revision": "7b58716d96c3ae4c0c4e6f72e29b16137bb6224b",
+          "upstream_path": "llvm/LICENSE.TXT"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "All 27 compiler resource headers in the captured Graphviz/Viz dependency set match the pinned Clang source exactly. The source packet supplies those headers and the full upstream text.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/installed-header-inputs.json"
+    },
+    {
+      "id": "graphviz-wasi-api-header",
+      "name": "WASI API header in the Emscripten Graphviz sysroot",
+      "kind": "attribution",
+      "version": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+      "upstream": "https://github.com/emscripten-core/emscripten",
+      "licence": "CC0-1.0",
+      "copyright": [
+        "WebAssembly WASI contributors (see the retained origin and dedication)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-wasi-api--CC0-NOTICE.txt",
+          "sha256": "40df946a21c166e9bb4bcfd4e4f7fdb87582872bcab5e01efe27b5df19193244",
+          "upstream": "https://github.com/emscripten-core/emscripten",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "system/include/wasi/api.h"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "Emscripten documents wasi-libc revision 2c2fc9a2fddd0927a66f1c142e65c8dab6f5c5d7 and CC0 for this generated header. The source packet includes the exact modified header in Emscripten and the verified original comparison.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/installed-header-inputs.json"
+    },
+    {
       "id": "d2-go-snappy-matchfinder",
       "name": "Google Snappy match-skipping source in D2’s Go build inputs",
       "kind": "attribution",
