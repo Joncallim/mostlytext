@@ -97,7 +97,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "abd5175a9c1c753a0ea43f9974de2b5ba0ad111af64d52c4a1e56afc7d74ead6"
+          "sha256": "b7dab31a32d15a54c59ad72d95871fb8fef213f847d6e22508640246d8632f3a"
         }
       ],
       "owns": [
@@ -114,7 +114,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
-          "sha256": "321d27cfc111f63f597fe6de8dee8b2e84db18dcc9c1e9cf74cbc8ffdc08d0d4"
+          "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/Info.plist",
@@ -122,7 +122,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a",
-          "sha256": "39a0b7a579dddd71a096c4e02a3cbd058ddbce53360abffb6c991ee920ade071"
+          "sha256": "fdfd5052ab3a2b51ad843d4340dcf84cb805a3d8d21eedd984aa26ac72ce64e1"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/D2NativeQuickLook.h",
@@ -145,11 +145,11 @@
       "source_offer": {
         "required": true,
         "reason": "MPL-2.0 modified file",
-        "location": "https://mostlytext.app/opensource/1.0.0/d2/",
+        "location": "https://mostlytext.app/opensource/1.0.0/d2-r2/",
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. The custom Rough.js and MathJax preferred-source transformations and Dagre geometry citation remain under review."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. A controlled D2 rebuild replaces the old custom MathJax/Rough.js transformation and Dagre’s cited rectangle routine. The current input/byte and offline fixture records are scoped in compliance/evidence/d2-script-correspondence/. Current source-offer and exact signed-artifact gates remain open."
       ],
       "runtime_resources": [
         {
@@ -159,7 +159,7 @@
         },
         {
           "name": "d2.wasm",
-          "sha256": "321d27cfc111f63f597fe6de8dee8b2e84db18dcc9c1e9cf74cbc8ffdc08d0d4",
+          "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm"
         }
       ]
@@ -5833,8 +5833,8 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
-      "notes": "D2 dagre.js matches the 0.8.5 publisher distribution on every executable line. Eight comments differ. The pinned D2 layout-directory NOTICE and the publisher MIT text are preserved."
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md",
+      "notes": "D2 uses the exact 0.8.5 publisher Dagre implementation with a bounded independent ray/slab rectangle intersection replacing the original cited expression. The historical bundle differs from publisher bytes on eight comment lines. Both the D2 directory notice and publisher MIT terms accompany the layer."
     },
     {
       "id": "d2-js-graphlib",
@@ -5957,8 +5957,8 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
-      "notes": "D2 ships a modified 4.0.4 variant with the MIT header and exact pinned JavaScript checked into its source. The official TypeScript revision and Rollup build are identified. D2’s custom changes and formatting remain to be accounted for in preferred source."
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md",
+      "notes": "Rebuilt from the pinned 4.0.4 TypeScript sources with D2’s explicit match-array interpretation and a small global binding. The shipped script is matched to the patch and controlled esbuild recipe."
     },
     {
       "id": "d2-js-mathjax-full",
@@ -5986,8 +5986,8 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
-      "notes": "The D2 WASM and native library embed the same modified MathJax 3.2.2 bundle; the WASM copy is Brotli-compressed. The upstream source and Apache licence correspond to the identified version. The custom bundle recipe and generated-runtime origins remain in the aggregate D2 review."
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md",
+      "notes": "Rebuilt the MathJax 3.2.2 SVG functionality and exact D2 TeX extensions from the pinned publisher package. Goja and WebAssembly use the same source-built code. The old browser shim has been removed."
     },
     {
       "id": "d2-js-mhchemparser",
@@ -6015,8 +6015,8 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
-      "notes": "The first 1,143 bytes of the publisher’s mhchemParser.ts source occur once in the D2 MathJax payload, preserving the 4.1.1 attribution and Apache source header. The complete original licence accompanies it."
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md",
+      "notes": "Publisher mhchemParser 4.1.1 is included from its pinned npm package in the new controlled MathJax SVG bundle. The full original Apache terms and source header credit accompany the build."
     },
     {
       "id": "d2-gofpdf-font-subsetting",
@@ -7399,6 +7399,122 @@
       ],
       "evidence": "compliance/evidence/graphviz-link-inputs/candidate-notices.json",
       "notes": "The source comments grant use/copy/modification/distribution provided the notice is preserved. Seven exact distinct notice blocks cover all 17 candidate files named in the evidence. This is conservative candidate coverage, not proof of final optimizer retention or full compiler-source closure."
+    },
+    {
+      "id": "d2-go-slog-level-handler",
+      "name": "Go slog LevelHandler example in D2",
+      "kind": "attribution",
+      "version": "go1.24.6",
+      "upstream": "https://github.com/golang/go",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright 2022 The Go Authors. All rights reserved."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--GO-SLOG-LEVEL-HANDLER.txt",
+          "sha256": "75a74ba50cf6f8a38db2a2488b0443f02c023266a8f52e18cf962c092284c193",
+          "upstream": "https://github.com/golang/go",
+          "upstream_revision": "go1.24.6",
+          "upstream_path": "src/log/slog/example_level_handler_test.go and LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "D2 retains the handler methods from the Go example and its BSD grant. The Go source archive and PATENTS accompany the scoped credit.",
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md"
+    },
+    {
+      "id": "d2-go-playground-colors",
+      "name": "go-playground RGB brightness helper in D2 sources",
+      "kind": "attribution",
+      "version": "8186a8f54c7eb3904494d6bd7deeb96151463e95",
+      "upstream": "https://github.com/go-playground/colors",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2015 Dean Karn"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--GO-PLAYGROUND-COLORS.txt",
+          "sha256": "9e321f6a1db81616a6c344d3aefddf9834fef23bdd913eae0db283dfa6753dff",
+          "upstream": "https://github.com/go-playground/colors",
+          "upstream_revision": "8186a8f54c7eb3904494d6bd7deeb96151463e95",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The IsLight method adapts channel access and preserves the exact HSP calculation and threshold. Attribution covers the known source excerpt without a claim of optimizer retention.",
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md"
+    },
+    {
+      "id": "graphviz-murmurhash64a",
+      "name": "Austin Appleby MurmurHash64A in Graphviz",
+      "kind": "attribution",
+      "version": "07bb4de10a63e8cc2e1724865454eba635742383",
+      "upstream": "https://github.com/aappleby/smhasher",
+      "licence": "LicenseRef-MurmurHash2-Public-Domain",
+      "copyright": [
+        "Austin Appleby (see the original public-domain declaration)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz--MURMURHASH2-DISCLAIMER.txt",
+          "sha256": "50e13b0a1963f0b382255d2425df245dbdfd209201621e8c157687caedbbb949",
+          "upstream": "https://github.com/aappleby/smhasher",
+          "upstream_revision": "07bb4de10a63e8cc2e1724865454eba635742383",
+          "upstream_path": "src/MurmurHash2.cpp"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "Graphviz’s reference-string dictionary adapts the MurmurHash64A mixing core. Appleby expressly places MurmurHash2 source in the public domain. Graphviz’s file retains its EPL-2.0 notice and Appleby attribution.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/refstr-murmurhash.json"
+    },
+    {
+      "id": "d2-go-snappy-matchfinder",
+      "name": "Google Snappy match-skipping source in D2’s Go build inputs",
+      "kind": "attribution",
+      "version": "dc05e026488865bc69313a68bcc03ef2e4ea8e83",
+      "upstream": "https://github.com/google/snappy",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright 2011 Google Inc. All Rights Reserved."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--SNAPPY-MATCHFINDER.txt",
+          "sha256": "55172044f7e241207117448a4d9d6ba1d0925c8ad66b5d4c08c70adfa9cc3de6",
+          "upstream": "https://github.com/google/snappy",
+          "upstream_revision": "dc05e026488865bc69313a68bcc03ef2e4ea8e83",
+          "upstream_path": "COPYING"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The historical C++ Snappy match-skipping explanation and heuristic are credited in Go compress/flate and andybalholm/brotli. This preserves the publisher BSD terms conservatively without asserting compiler retention of both routes.",
+      "evidence": "compliance/evidence/d2-script-correspondence/additional-origins.json"
     }
   ]
 }

@@ -65,7 +65,7 @@ REPRODUCTION_FILES = {
                              'taper-review.md', 'rtree-hilbert-review.md', 'backend-js-review.md', 'backend-js-origin-map.json', 'backend-js-route-data.json',
                              'backend-js-statement-index.json', 'verify-backend-js-origin.cjs',
                              'js-backend-template-source-image-matches.json', 'js-path-lineage.json',
-                             'verify-node-path-lineage.cjs', 'node-v0.10.0-PATH-HEADER.txt'),
+                             'verify-node-path-lineage.cjs', 'node-v0.10.0-PATH-HEADER.txt', 'refstr-murmurhash.json'),
     'libcxx-image-notices': ('README.md', 'manifest.json'),
 }
 
@@ -248,7 +248,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
         bodies['distribution-snapshot/' + name] = (root / 'compliance/generated' / name).read_bytes()
     inv = json.loads((root / 'compliance/inventory.json').read_text())
     ids = {'viz-js', 'expat', 'graphviz-rbtree', 'graphviz-ellipse-maisonobe',
-           'graphviz-randomkit', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports', 'graphviz-emscripten-js-startup',
+           'graphviz-randomkit', 'graphviz-murmurhash64a', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports', 'graphviz-emscripten-js-startup',
            'graphviz-emscripten-js-glue', 'graphviz-taper-moskowitz',
            'compiler-rt-publisher-root-notices', 'libcxx-recorded-image-root-notices', 'libcxxabi-recorded-image-root-notices',
            'graphviz-vpsc-cpl-candidate-notice', 'graphviz-emscripten-newer-header-candidate-notice',

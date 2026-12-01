@@ -24,6 +24,7 @@ This file is generated from `compliance/inventory.json` by
 | @mermaid-js/parser (via Mermaid) | 1.2.1 | MIT |
 | @upsetjs/venn.js (via Mermaid) | 2.0.0 | MIT |
 | Arm MIT math headers in Viz.js musl source candidates | Emscripten 263db4cf source reference | MIT |
+| Austin Appleby MurmurHash64A in Graphviz | 07bb4de10a63e8cc2e1724865454eba635742383 | LicenseRef-MurmurHash2-Public-Domain |
 | Babel 6 generated JavaScript helpers in Mermaid | 6.24.1 (emitted runtime only) | MIT |
 | Babel 7 generated JavaScript helpers in Mermaid | 7.29.2 (emitted runtime only) | MIT |
 | Bezier easing helper credited to Gaetan Renaudeau (via Cytoscape/Mermaid) | Cytoscape 3.34.0; licensed reference v2.0.3 | MIT |
@@ -119,14 +120,17 @@ This file is generated from `compliance/inventory.json` by
 | gl-matrix 3.4.3 in Cytoscape | 3.4.3 | MIT |
 | Go JavaScript WASM runtime embedded in D2 browser loader | Go 1.24.6 BSD source reference and exact D2 vendored runtime at 581c9109 | BSD-3-Clause |
 | Go runtime and standard library (embedded in D2 WebAssembly) | go1.24.6 | BSD-3-Clause |
+| Go slog LevelHandler example in D2 | go1.24.6 | BSD-3-Clause |
 | Go standard-library supplemental source-build notices | go1.24.6 selected source inputs | LicenseRef-Go-Standard-Library-Source-Notices |
 | Go x86_64 memory move routine in D2 Quick Look | Go 1.24.6, Darwin x86_64 | MIT |
+| go-playground RGB brightness helper in D2 sources | 8186a8f54c7eb3904494d6bd7deeb96151463e95 | MIT |
 | gofpdf TrueType subsetting routines in D2 | a2a0e7f8a28b2eabe1a32097f0071a0f715a8102 | ISC |
 | golang.org/x/exp (D2 publisher-build attribution) | publisher source-build input v0.0.0-20240909161429-701f63a606c0 | BSD-3-Clause |
 | golang.org/x/image (D2 publisher-build attribution) | publisher source-build input v0.20.0 | BSD-3-Clause |
 | golang.org/x/net (D2 publisher-build attribution) | publisher source-build input v0.35.0 | BSD-3-Clause |
 | golang.org/x/text (D2 publisher-build attribution) | publisher source-build input v0.22.0 | BSD-3-Clause |
 | golang.org/x/xerrors (D2 publisher-build attribution) | publisher source-build input v0.0.0-20240903120638-7835f813f4da | BSD-3-Clause |
+| Google Snappy match-skipping source in D2’s Go build inputs | dc05e026488865bc69313a68bcc03ef2e4ea8e83 | BSD-3-Clause |
 | Graphics Gems II line intersection via Dagre and Mermaid | Graphics Gems II | Graphics-Gems |
 | Graphlib graph data structures in D2 Dagre | 2.1.8 | MIT AND BSD-3-Clause |
 | Graphviz red-black tree library (via Viz.js) | Graphviz 16.0.0 source snapshot | LicenseRef-Graphviz-RBTree |
@@ -1042,6 +1046,22 @@ Source: system/lib/libc/musl/src/math/exp_data.c
  * Copyright (c) 2018, Arm Limited.
  * SPDX-License-Identifier: MIT
  */
+```
+
+---
+
+## Austin Appleby MurmurHash64A in Graphviz
+
+- Version: 07bb4de10a63e8cc2e1724865454eba635742383
+- Upstream: https://github.com/aappleby/smhasher
+- Licence: LicenseRef-MurmurHash2-Public-Domain
+- Austin Appleby (see the original public-domain declaration)
+
+### graphviz--MURMURHASH2-DISCLAIMER.txt
+
+```text
+// MurmurHash2 was written by Austin Appleby, and is placed in the public
+// domain. The author hereby disclaims copyright to this source code.
 ```
 
 ---
@@ -3552,7 +3572,7 @@ SOFTWARE.
 - Licence: MPL-2.0
 - Copyright Terrastruct, Inc.
 - Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned.
-- Source code: https://mostlytext.app/opensource/1.0.0/d2/
+- Source code: https://mostlytext.app/opensource/1.0.0/d2-r2/
 
 ### D2-LICENSE.txt
 
@@ -3970,6 +3990,11 @@ MostlyText makes these changes to the published browser resource:
    generated worker. The pinned Java inputs, generated code report, patch
    and executable digests are recorded in compliance/evidence/d2-elk-replacement/.
 
+6. Rebuild MathJax and Rough.js from their pinned sources and replace the
+   cited Dagre rectangle-intersection routine. The font, ELK and renderer
+   interfaces remain the same. The source inputs and exact browser/native
+   outputs are recorded in compliance/evidence/d2-script-correspondence/.
+
 MostlyText also statically links a separate native D2 renderer into the
 deadline-bound Quick Look worker. It is built from the same pinned D2 source
 commit, ELK worker and patched D2 and Chroma font inputs, with Go 1.24.6 for macOS arm64 and
@@ -4005,7 +4030,7 @@ credits for D2's font, text and layout code. See the geometry and subset
 evidence in the matching source package.
 
 Corresponding-source location for this version:
-https://mostlytext.app/opensource/1.0.0/d2/
+https://mostlytext.app/opensource/1.0.0/d2-r2/
 The matching source package includes the modified D2 files under MPL-2.0 and the embedded
 ELK/elkjs source under EPL-2.0, including the scoped EPL-1.0 source used
 by that worker. The app notices preserve the separate terms and credits
@@ -9049,6 +9074,51 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
+## Go slog LevelHandler example in D2
+
+- Version: go1.24.6
+- Upstream: https://github.com/golang/go
+- Licence: BSD-3-Clause
+- Copyright 2022 The Go Authors. All rights reserved.
+
+### d2--GO-SLOG-LEVEL-HANDLER.txt
+
+```text
+// Copyright 2022 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+---
+
 ## Go standard-library supplemental source-build notices
 
 - Version: go1.24.6 selected source inputs
@@ -9300,6 +9370,41 @@ fiat-crypto source notice
 
 ---
 
+## go-playground RGB brightness helper in D2 sources
+
+- Version: 8186a8f54c7eb3904494d6bd7deeb96151463e95
+- Upstream: https://github.com/go-playground/colors
+- Licence: MIT
+- Copyright (c) 2015 Dean Karn
+
+### d2--GO-PLAYGROUND-COLORS.txt
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2015 Dean Karn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
 ## gofpdf TrueType subsetting routines in D2
 
 - Version: a2a0e7f8a28b2eabe1a32097f0071a0f715a8102
@@ -9530,6 +9635,74 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+---
+
+## Google Snappy match-skipping source in D2’s Go build inputs
+
+- Version: dc05e026488865bc69313a68bcc03ef2e4ea8e83
+- Upstream: https://github.com/google/snappy
+- Licence: BSD-3-Clause
+- Copyright 2011 Google Inc. All Rights Reserved.
+
+### d2--SNAPPY-MATCHFINDER.txt
+
+```text
+Copyright 2011, Google Inc.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+    * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+===
+
+Some of the benchmark data in testdata/ is licensed differently:
+
+ - fireworks.jpeg is Copyright 2013 Steinar H. Gunderson, and
+   is licensed under the Creative Commons Attribution 3.0 license
+   (CC-BY-3.0). See https://creativecommons.org/licenses/by/3.0/
+   for more information.
+
+ - kppkn.gtb is taken from the Gaviota chess tablebase set, and
+   is licensed under the MIT License. See
+   https://sites.google.com/site/gaviotachessengine/Home/endgame-tablebases-1
+   for more information.
+
+ - paper-100k.pdf is an excerpt (bytes 92160 to 194560) from the paper
+   “Combinatorial Modeling of Chromatin Features Quantitatively Predicts DNA
+   Replication Timing in _Drosophila_” by Federico Comoglio and Renato Paro,
+   which is licensed under the CC-BY license. See
+   http://www.ploscompbiol.org/static/license for more ifnormation.
+
+ - alice29.txt, asyoulik.txt, plrabn12.txt and lcet10.txt are from Project
+   Gutenberg. The first three have expired copyrights and are in the public
+   domain; the latter does not have expired copyright, but is still in the
+   public domain according to the license information
+   (http://www.gutenberg.org/ebooks/53).
 ```
 
 ---

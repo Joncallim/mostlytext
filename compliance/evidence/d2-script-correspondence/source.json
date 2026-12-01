@@ -1,0 +1,163 @@
+{
+  "archives": {
+    "mathjax-full-3.2.2.tgz": {
+      "bytes": 8530863,
+      "sha256": "d8f080d2e4bdfb75284aac34d5eff155002eca47798b1d4e4bde31453e653f87"
+    },
+    "mhchemparser-4.1.1.tgz": {
+      "bytes": 33653,
+      "sha256": "d4e417c405ba3bfea4fbee1ee06e2cb17563f285546fe121ac2b95025f7007c6"
+    },
+    "rough-source-gitHead-35302b8f.tar.gz": {
+      "bytes": 24846,
+      "sha256": "cee213f887d598b21c5d99b830ab47f98fb0cda453d7c6d2e23d444923ddb295"
+    }
+  },
+  "brotli": "1.2.0",
+  "d2_base": "581c91096b62d644fb5168313142c836b7e68e74",
+  "dagre_function": {
+    "bytes": 563,
+    "offset": 66108,
+    "sha256": "08fd4de3e1bdc1e229cd1c98db8233918bce38844573f278b43e7e95c7084ffd"
+  },
+  "esbuild": {
+    "package": {
+      "bytes": 4191694,
+      "sha256": "2e0d011f852e45046ca5c107db54cfc56338f77aca49d227a063696d958451d7"
+    },
+    "platform": "darwin-arm64",
+    "sha256": "3e030ee2aa86ad3c33e5e95ae0e53bb03de40e0da35c9b1180a67de4a497cae5",
+    "version": "0.25.12"
+  },
+  "files": {
+    "d2layouts/d2dagrelayout/NOTICE.txt": {
+      "current": {
+        "bytes": 133,
+        "sha256": "fdf6ccf49764391537e91641fcaabc1a8847c21854c4ea0e03f458298f7683ec"
+      },
+      "original": {
+        "bytes": 133,
+        "sha256": "fdf6ccf49764391537e91641fcaabc1a8847c21854c4ea0e03f458298f7683ec"
+      }
+    },
+    "d2layouts/d2dagrelayout/dagre.js": {
+      "current": {
+        "bytes": 283987,
+        "sha256": "39ed0c9b04c5d3d2e9b92ca65616336d1a722dd415f19f77359f47e9d65ccab2"
+      },
+      "original": {
+        "bytes": 283796,
+        "sha256": "29fcf281d9ac3ba841b3302ca7ee4266647da381e42add2ea640001b60bd4ea4"
+      }
+    },
+    "d2layouts/d2dagrelayout/dagre.js.br": {
+      "current": {
+        "bytes": 54115,
+        "sha256": "5b31f61ffcb35a8e07f9dc400d30e3a321bef154941f55202256f7ec1e38a800"
+      },
+      "original": {
+        "bytes": 54030,
+        "sha256": "b90687a855dc73e3192890dc6c097a838a8dba2ae04ad1460535f359708f93dd"
+      }
+    },
+    "d2renderers/d2latex/latex_common.go": {
+      "current": {
+        "bytes": 1981,
+        "sha256": "11fcef379857bddae4beaab79ce74cabb58da8784753ddd3c0e8fa6b9a918c88"
+      },
+      "original": {
+        "bytes": 2205,
+        "sha256": "3be8e6f60b76dc81ca69c103a1a36307541dc69f31f0f5a9ebe14ef364dbbc1d"
+      }
+    },
+    "d2renderers/d2latex/latex_embed.go": {
+      "current": {
+        "bytes": 148,
+        "sha256": "4c88250b0f813d40e257f80049a43a0fb53c60ec2a61cbff913119827af0c8c3"
+      },
+      "original": {
+        "bytes": 196,
+        "sha256": "c3d7747b01b3c0be6afc331ffd49c395c4525741a06f66aa4c875674fb2c1f1f"
+      }
+    },
+    "d2renderers/d2latex/latex_embed_wasm.go": {
+      "current": {
+        "bytes": 436,
+        "sha256": "11b4053e2fdcf8f54f578393cbfe0abf5e463983e59ce8b967aab2390a273e14"
+      },
+      "original": {
+        "bytes": 484,
+        "sha256": "74cee5f466f2e56b00faf427dc5f062d830faea36828927e28e25862a84c286b"
+      }
+    },
+    "d2renderers/d2latex/mathjax.js": {
+      "current": {
+        "bytes": 1756253,
+        "sha256": "1b3bad650d10cb10df961533466d6d103896a646a26234080ff4f20f1c9bacef"
+      },
+      "original": {
+        "bytes": 1798602,
+        "sha256": "cbbc1051a1f8abb1a181b6aa0fe927c020e3631ca630d19f52d9abb65b5ee869"
+      }
+    },
+    "d2renderers/d2latex/mathjax.js.br": {
+      "current": {
+        "bytes": 452248,
+        "sha256": "4a8d745866560a97ff7127f44972fb313bef1b460f903fbc09996b713fe0c703"
+      },
+      "original": {
+        "bytes": 451686,
+        "sha256": "beb5d5054fd8112e4ab8cf8f902e34d1ed4f56e448bdd9b6484b1155a3927529"
+      }
+    },
+    "d2renderers/d2latex/polyfills.js": {
+      "current": null,
+      "original": {
+        "bytes": 66992,
+        "sha256": "7fe1d048c78b0e09854c1259f7413868a51cc8f0c822489eb1ac36ae6c85ce01"
+      }
+    },
+    "d2renderers/d2sketch/rough.js": {
+      "current": {
+        "bytes": 29245,
+        "sha256": "45f4b3f1a6a834460196bdde6779adadf41c3cc4c63bcff7a544e0bbada3980d"
+      },
+      "original": {
+        "bytes": 48051,
+        "sha256": "5601a7c6046815613316d882ffbaede24261bfec295e3502ae7539abb1814820"
+      }
+    },
+    "lib/color/color.go": {
+      "current": {
+        "bytes": 14425,
+        "sha256": "f2fcb969fe8ef4f2a44718949bf9a8387bc2c0b1704cca9648501eabc9a618ab"
+      },
+      "original": {
+        "bytes": 14349,
+        "sha256": "ff6bb433b9066e9ed5346dde694bd2850205617cdc65debc3856d59b3ab3f22c"
+      }
+    },
+    "lib/geo/point.go": {
+      "current": {
+        "bytes": 6504,
+        "sha256": "6044dfb84c8eabc494daf70865b395104a99c749ea6fd83362d8602b333ee1b3"
+      },
+      "original": {
+        "bytes": 6601,
+        "sha256": "69a1d50d478a9d4a17776d29bc71736d1adf6711682171cc0d232d5d20f6df06"
+      }
+    },
+    "lib/log/levelhandler.go": {
+      "current": {
+        "bytes": 1563,
+        "sha256": "0df2671d5b8d97b777df3735e6db3a89e8d848c8cb47843154820c0ad332bd79"
+      },
+      "original": {
+        "bytes": 1421,
+        "sha256": "0c69087d8af94e770943f140a22a26a466b9dc10461651384c0364ab88a7a027"
+      }
+    }
+  },
+  "node": "v26.11.1",
+  "schema": 1
+}

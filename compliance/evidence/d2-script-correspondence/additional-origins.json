@@ -1,0 +1,26 @@
+{
+  "go_slog": {
+    "revision": "go1.24.6",
+    "path": "src/log/slog/example_level_handler_test.go",
+    "sha256": "3be4888dc6d13e82c4e137007ddd13fd6f4fe66691827cc10fad10b7493fd5e1",
+    "licence_sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "patents_sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+  },
+  "go_playground_rgb": {
+    "revision": "8186a8f54c7eb3904494d6bd7deeb96151463e95",
+    "path": "rgb.go",
+    "sha256": "c5b1dd593e636c677a8fb771d0137cb33c5596585e6d0abab695de65675023d6",
+    "matched_body_sha256": "67d107a05a16a72af2c653d9643cf9d770c8d8820f6af2cf18ae3e93f0efc29b",
+    "licence_sha256": "9e321f6a1db81616a6c344d3aefddf9834fef23bdd913eae0db283dfa6753dff"
+  },
+  "google_snappy": {
+    "version": "dc05e026488865bc69313a68bcc03ef2e4ea8e83",
+    "path": "snappy.cc",
+    "sha256": "dcdc2fbfc8900b0cd742d486ffeda55d295f0ca37187c8696430afdeb931d400",
+    "licence_sha256": "55172044f7e241207117448a4d9d6ba1d0925c8ad66b5d4c08c70adfa9cc3de6",
+    "routes": [
+      "compress/flate/deflatefast.go",
+      "github.com/andybalholm/brotli/matchfinder/m0.go"
+    ]
+  }
+}

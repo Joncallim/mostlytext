@@ -1,8 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 
+preferred=false
+if [[ ${1:-} == --preferred-source ]]; then
+  preferred=true
+  shift
+fi
 if [[ $# != 4 ]]; then
-  echo "usage: $0 GO_ROOT D2_GIT_CHECKOUT_OR_ARCHIVE GO_MODULE_CACHE OUTPUT_XCFRAMEWORK" >&2
+  echo "usage: $0 [--preferred-source] GO_ROOT D2_SOURCE_ARCHIVE_OR_CHECKOUT GO_MODULE_CACHE OUTPUT_XCFRAMEWORK" >&2
   exit 2
 fi
 
@@ -13,6 +18,7 @@ output=$4
 script_dir=$(cd "$(dirname "$0")" && pwd)
 if [[ -f "$script_dir/apply_d2_font_remedy.py" ]]; then
   review_root=$(cd "$script_dir/.." && pwd)
+  preferred_receipt=$review_root/preferred-source/replay.json
   bridge=$review_root/native-source/bridge
   elk_tool=$script_dir/apply_d2_elk_replacement.py
   elk_evidence=$review_root/evidence/d2-elk-replacement
@@ -23,6 +29,7 @@ if [[ -f "$script_dir/apply_d2_font_remedy.py" ]]; then
   font_patch=$review_root/patches/chroma-liberation-mono.patch
 else
   repo_root=$(cd "$script_dir/../.." && pwd)
+  preferred_receipt=$repo_root/compliance/evidence/d2-script-correspondence/replay.json
   bridge=$repo_root/compliance/evidence/d2-native-quicklook/bridge
   elk_tool=$repo_root/compliance/tools/apply_d2_elk_replacement.py
   elk_evidence=$repo_root/compliance/evidence/d2-elk-replacement
@@ -37,7 +44,13 @@ fi
   echo 'Expected Go 1.24.6 darwin/arm64' >&2
   exit 1
 }
-if [[ -f "$d2_source" ]]; then
+if [[ "$preferred" == true ]]; then
+  expected=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["archive_sha256"])' "$preferred_receipt")
+  [[ -f "$d2_source" && "$(shasum -a 256 "$d2_source" | awk '{print $1}')" == "$expected" ]] || {
+    echo 'Preferred D2 source archive identity differs' >&2
+    exit 1
+  }
+elif [[ -f "$d2_source" ]]; then
   [[ "$(shasum -a 256 "$d2_source" | awk '{print $1}')" == \
     '91e4234ad509b7e673a19541feda2b66f88311b3c6dd9f8257a0d2e350922391' ]] || {
     echo 'D2 source archive differs from the pinned input' >&2
@@ -67,9 +80,13 @@ if [[ -f "$d2_source" ]]; then
 else
   git -C "$d2_source" archive HEAD | tar -xf - -C "$stage/d2-source"
 fi
-python3 "$font_tool" "$stage/d2-source" --evidence "$font_evidence"
-python3 "$elk_tool" "$stage/d2-source" --evidence "$elk_evidence"
-python3 "$geometry_tool" "$stage/d2-source" --evidence "$geometry_evidence"
+if [[ "$preferred" == false ]]; then
+  # This branch preserves the previous geometry-only build. Use the verified
+  # current preferred archive for the new JavaScript correspondence build.
+  python3 "$font_tool" "$stage/d2-source" --evidence "$font_evidence"
+  python3 "$elk_tool" "$stage/d2-source" --evidence "$elk_evidence"
+  python3 "$geometry_tool" "$stage/d2-source" --evidence "$geometry_evidence"
+fi
 unzip -q "$chroma_zip" -d "$stage"
 mv "$stage/github.com/alecthomas/chroma/v2@v2.14.0" "$stage/chroma-v2.14.0"
 patch -s -d "$stage/chroma-v2.14.0" -p1 < "$font_patch"
@@ -79,6 +96,16 @@ patch -s -d "$stage/chroma-v2.14.0" -p1 < "$font_patch"
   exit 1
 }
 cp "$bridge/main.go" "$bridge/go.mod" "$bridge/go.sum" "$stage/bridge/"
+if [[ "$preferred" == true ]]; then
+  cat >> "$stage/bridge/go.mod" <<'EOF'
+
+replace github.com/lucasb-eyer/go-colorful => ../d2-source/module-overrides/go-colorful
+
+replace github.com/mazznoer/csscolorparser => ../d2-source/module-overrides/csscolorparser
+
+replace github.com/dop251/goja => ../d2-source/module-overrides/goja
+EOF
+fi
 cat >> "$stage/bridge/go.mod" <<'EOF'
 
 replace oss.terrastruct.com/d2 => ../d2-source
@@ -113,6 +140,13 @@ done
 mkdir "$stage/universal"
 lipo -create "$stage/arm64/libd2.a" "$stage/amd64/libd2.a" \
   -output "$stage/universal/libd2.a"
+if [[ "$preferred" == true ]]; then
+  expected=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["universal_archive_sha256"])' "$preferred_receipt")
+  [[ "$(shasum -a 256 "$stage/universal/libd2.a" | awk '{print $1}')" == "$expected" ]] || {
+    echo 'Rebuilt current D2 native library digest differs' >&2
+    exit 1
+  }
+fi
 cat > "$stage/headers/module.modulemap" <<'EOF'
 module D2NativeQuickLook {
   header "D2NativeQuickLook.h"

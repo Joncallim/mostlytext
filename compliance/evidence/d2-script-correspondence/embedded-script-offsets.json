@@ -1,0 +1,42 @@
+{
+  "runtime_receipt": "runtime-receipt.json",
+  "files": {
+    "d2renderers/d2latex/mathjax.js": {
+      "wasm_source_path": "d2renderers/d2latex/mathjax.js.br",
+      "wasm_bytes": 452248,
+      "wasm_offset": 23020433,
+      "wasm_input_sha256": "4a8d745866560a97ff7127f44972fb313bef1b460f903fbc09996b713fe0c703",
+      "native_bytes": 1756253,
+      "native_input_sha256": "1b3bad650d10cb10df961533466d6d103896a646a26234080ff4f20f1c9bacef",
+      "native_offsets": {
+        "x86_64": 16006328,
+        "arm64": 15251944
+      }
+    },
+    "d2layouts/d2dagrelayout/dagre.js": {
+      "wasm_source_path": "d2layouts/d2dagrelayout/dagre.js.br",
+      "wasm_bytes": 54115,
+      "wasm_offset": 21563057,
+      "wasm_input_sha256": "5b31f61ffcb35a8e07f9dc400d30e3a321bef154941f55202256f7ec1e38a800",
+      "native_bytes": 283987,
+      "native_input_sha256": "39ed0c9b04c5d3d2e9b92ca65616336d1a722dd415f19f77359f47e9d65ccab2",
+      "native_offsets": {
+        "x86_64": 13114232,
+        "arm64": 12359848
+      }
+    },
+    "d2renderers/d2sketch/rough.js": {
+      "wasm_source_path": "d2renderers/d2sketch/rough.js",
+      "wasm_bytes": 29245,
+      "wasm_offset": 15022202,
+      "wasm_input_sha256": "45f4b3f1a6a834460196bdde6779adadf41c3cc4c63bcff7a544e0bbada3980d",
+      "native_bytes": 29245,
+      "native_input_sha256": "45f4b3f1a6a834460196bdde6779adadf41c3cc4c63bcff7a544e0bbada3980d",
+      "native_offsets": {
+        "x86_64": 9830712,
+        "arm64": 9076328
+      }
+    }
+  },
+  "historical_polyfills_absent": true
+}

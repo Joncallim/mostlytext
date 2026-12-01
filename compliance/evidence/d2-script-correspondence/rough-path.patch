@@ -1,0 +1,28 @@
+--- a/src/path.ts
++++ b/src/path.ts
+@@ -53,14 +53,17 @@
+   private tokenize(d: string): PathToken[] {
+     const tokens: PathToken[] = new Array();
+     while (d !== '') {
+-      if (d.match(/^([ \t\r\n,]+)/)) {
+-        d = d.substr(RegExp.$1.length);
+-      } else if (d.match(/^([aAcChHlLmMqQsStTvVzZ])/)) {
+-        tokens[tokens.length] = { type: this.COMMAND, text: RegExp.$1 };
+-        d = d.substr(RegExp.$1.length);
+-      } else if (d.match(/^(([-+]?[0-9]+(\.[0-9]*)?|[-+]?\.[0-9]+)([eE][-+]?[0-9]+)?)/)) {
+-        tokens[tokens.length] = { type: this.NUMBER, text: `${parseFloat(RegExp.$1)}` };
+-        d = d.substr(RegExp.$1.length);
++      const whitespace = d.match(/^[ \t\r\n,]+/);
++      const command = d.match(/^[aAcChHlLmMqQsStTvVzZ]/);
++      const number = d.match(/^[-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?/);
++      if (whitespace) {
++        d = d.slice(whitespace[0].length);
++      } else if (command) {
++        tokens.push({ type: this.COMMAND, text: command[0] });
++        d = d.slice(command[0].length);
++      } else if (number) {
++        tokens.push({ type: this.NUMBER, text: `${parseFloat(number[0])}` });
++        d = d.slice(number[0].length);
+       } else {
+         return [];
+       }

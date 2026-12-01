@@ -261,7 +261,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ff09a96772cc6920707d0e84b75330dc8dda254369ffd3fd80d400a0a53f4e87"
+          "content": "c8e1145d27880986c1038cdd7b9c98fab39eb358cb223bf31f041f39b63bcce3"
         }
       ],
       "licenses": [
@@ -1167,6 +1167,37 @@
       "version": "Go 1.24.6 BSD source reference and exact D2 vendored runtime at 581c9109"
     },
     {
+      "bom-ref": "d2-go-playground-colors",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/go-playground/colors"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "go-playground RGB brightness helper in D2 sources",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "8186a8f54c7eb3904494d6bd7deeb96151463e95"
+    },
+    {
       "bom-ref": "d2-go-runtime",
       "externalReferences": [
         {
@@ -1196,6 +1227,68 @@
       ],
       "type": "library",
       "version": "go1.24.6"
+    },
+    {
+      "bom-ref": "d2-go-slog-level-handler",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/golang/go"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "Go slog LevelHandler example in D2",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "go1.24.6"
+    },
+    {
+      "bom-ref": "d2-go-snappy-matchfinder",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/google/snappy"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "Google Snappy match-skipping source in D2’s Go build inputs",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "dc05e026488865bc69313a68bcc03ef2e4ea8e83"
     },
     {
       "bom-ref": "d2-go-stdlib-source-notices",
@@ -2034,6 +2127,37 @@
       ],
       "type": "library",
       "version": "Emscripten 263db4cf source reference"
+    },
+    {
+      "bom-ref": "graphviz-murmurhash64a",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/aappleby/smhasher"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-MurmurHash2-Public-Domain"
+        }
+      ],
+      "name": "Austin Appleby MurmurHash64A in Graphviz",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "07bb4de10a63e8cc2e1724865454eba635742383"
     },
     {
       "bom-ref": "graphviz-musl-arm-math-candidate-notice",
@@ -6798,7 +6922,10 @@
         "d2-font-source-sans",
         "d2-fontello-ttf2woff",
         "d2-go-js-runtime",
+        "d2-go-playground-colors",
         "d2-go-runtime",
+        "d2-go-slog-level-handler",
+        "d2-go-snappy-matchfinder",
         "d2-go-stdlib-source-notices",
         "d2-go-unicode-data",
         "d2-gofpdf-font-subsetting",
@@ -6826,6 +6953,7 @@
         "graphviz-emscripten-newer-header-candidate-notice",
         "graphviz-llvm-libc-candidate-notice",
         "graphviz-mimalloc-candidate-notice",
+        "graphviz-murmurhash64a",
         "graphviz-musl-arm-math-candidate-notice",
         "graphviz-musl-qsort-candidate-notice",
         "graphviz-musl-sun-math-candidate-notices",
@@ -6989,7 +7117,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:605d24b7-d3f7-5505-8f81-31d9ddce7333",
+  "serialNumber": "urn:uuid:f61c0e55-3689-5d5d-b3d0-6e0c68b03bf4",
   "specVersion": "1.5",
   "version": 1
 }
