@@ -2,7 +2,12 @@ viz-global.js is the unmodified dist/viz-global.js from @viz-js/viz 3.30.0.
 Its SHA-256 is c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab.
 
 The JavaScript wrapper is by Michael Daines under MIT (VIZJS-LICENSE.txt).
-The bundle embeds Graphviz 16.0.0 under EPL-2.0 (GRAPHVIZ-EPL-LICENSE.txt).
+The bundle embeds Graphviz 16.0.0. Graphviz's general terms are EPL-2.0
+(GRAPHVIZ-EPL-LICENSE.txt). The separately marked VPSC source files carry
+CPL-1.0. The app's THIRD_PARTY_NOTICES.md includes the CPL text and those
+file notices as well as the Viz.js and Graphviz terms. The component terms,
+including their copyright, warranty and liability provisions, accompany
+the component code and source.
 The upstream build also statically links Expat 2.8.4 under MIT; its original
 COPYING text is included in the app's THIRD_PARTY_NOTICES.md.
 
@@ -11,6 +16,9 @@ Revision: 99da545270e6e7b127a5c7ba65974b8a604a6358 (release-viz-3.30.0)
 Graphviz source: https://gitlab.com/graphviz/graphviz
 Expat source: https://github.com/libexpat/libexpat
 
-The matching upstream source archives and build records are documented in
-compliance/evidence/viz-js-3.30.0/. Public corresponding-source availability
-and final release-artifact verification remain separate release gates.
+Corresponding-source location for this version:
+https://mostlytext.app/opensource/1.0.0/graphviz/
+The offer covers the Graphviz sources under EPL-2.0 and the marked VPSC
+sources under CPL-1.0, with the Viz.js build sources and related notices.
+The matching upstream archives and build records are documented in
+compliance/evidence/viz-js-3.30.0/.

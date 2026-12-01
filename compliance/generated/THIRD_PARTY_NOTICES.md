@@ -110,6 +110,7 @@ This file is generated from `compliance/inventory.json` by
 | Go JavaScript WASM runtime embedded in D2 browser loader | Go 1.24.6 BSD source reference and exact D2 vendored runtime at 581c9109 | BSD-3-Clause |
 | Go runtime and standard library (embedded in D2 WebAssembly) | go1.24.6 | BSD-3-Clause |
 | Go standard-library supplemental source-build notices | go1.24.6 selected source inputs | LicenseRef-Go-Standard-Library-Source-Notices |
+| Go x86_64 memory move routine in D2 Quick Look | Go 1.24.6, Darwin x86_64 | MIT |
 | golang.org/x/exp (D2 publisher-build attribution) | publisher source-build input v0.0.0-20240909161429-701f63a606c0 | BSD-3-Clause |
 | golang.org/x/image (D2 publisher-build attribution) | publisher source-build input v0.20.0 | BSD-3-Clause |
 | golang.org/x/net (D2 publisher-build attribution) | publisher source-build input v0.35.0 | BSD-3-Clause |
@@ -3565,6 +3566,13 @@ JavaScript Brotli decoder under MIT and a Go JavaScript/WASM runtime under
 BSD-style terms. Their scoped attribution and remaining source-review limits
 are in the generated third-party notices and compliance evidence. This notice
 does not resolve uncertain original adaptation histories or approve release.
+
+Corresponding-source location for this version:
+https://mostlytext.app/opensource/1.0.0/d2/
+The offer covers the modified D2 files under MPL-2.0 and the embedded
+ELK/elkjs source under EPL-2.0, including the scoped EPL-1.0 source used
+by that worker. The app notices preserve the separate terms and credits
+for those inputs.
 ```
 
 ---
@@ -5864,6 +5872,82 @@ version(s), and exceptions or additional permissions here}.”
 > look for such a notice.
 >
 > You may add additional accurate notices of copyright ownership.
+```
+
+### d2-elk--UPSTREAM-NOTICE.txt
+
+```text
+# Notices for Eclipse Layout Kernel
+
+This content is produced and maintained by the Eclipse Layout Kernel project.
+
+* Project home: https://projects.eclipse.org/projects/modeling.elk
+
+## Trademarks
+
+ Eclipse Layout Kernel is a trademark of the Eclipse Foundation.
+
+## Copyright
+
+All content is the property of the respective authors or their employers. For
+more information regarding authorship of content, please consult the listed
+source code repository logs.
+
+## Declared Project Licenses
+
+This program and the accompanying materials are made available under the
+terms of the Eclipse Public License 2.0 which is available at
+http://www.eclipse.org/legal/epl-2.0.
+
+SPDX-License-Identifier: EPL-2.0
+
+## Source Code
+
+The project maintains the following source code repositories:
+
+* https://github.com/eclipse/elk
+* https://github.com/eclipse/elk-models
+
+## Third-party Content
+
+This project leverages the following third party content.
+
+ANTLR Runtime only: (3.2)
+
+* License: New BSD license
+
+Apache Commons Logging Jar (1.1.1)
+
+* License: Apache License, 2.0
+
+Apache Log4J (1.2.8)
+
+* License: Apache License, 2.0
+
+ASM (5.0.1)
+
+* License: New BSD license
+
+Google Guava (15.0.0)
+
+* License: Apache License 2.0
+
+Google Guice / Inject Core API (3.0.0)
+
+* License: Apache License, 2.0
+
+Ptolemy demo models (n/a)
+
+* License: Ptolemy License (Custom)
+
+## Cryptography
+
+Content may contain encryption software. The country in which you are currently
+may have restrictions on the import, possession, and use, and/or re-export to
+another country, of encryption software. BEFORE using any encryption software,
+please check the country's laws, regulations and policies concerning the import,
+possession, or use, and re-export of encryption software, to see if this is
+permitted.
 ```
 
 ---
@@ -8481,6 +8565,44 @@ fiat-crypto source notice
 //     NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 //     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
+```
+
+---
+
+## Go x86_64 memory move routine in D2 Quick Look
+
+- Version: Go 1.24.6, Darwin x86_64
+- Upstream: https://github.com/golang/go/blob/go1.24.6/src/runtime/memmove_amd64.s
+- Licence: MIT
+- Lucent Technologies Inc., Vita Nuova Holdings Limited and The Go Authors (see exact notice)
+
+### d2-native-go--AMD64-MEMMOVE-NOTICE.txt
+
+```text
+// Derived from Inferno's libkern/memmove-386.s (adapted for amd64)
+// https://bitbucket.org/inferno-os/inferno-os/src/master/libkern/memmove-386.s
+//
+//         Copyright © 1994-1999 Lucent Technologies Inc. All rights reserved.
+//         Revisions Copyright © 2000-2007 Vita Nuova Holdings Limited (www.vitanuova.com).  All rights reserved.
+//         Portions Copyright 2009 The Go Authors. All rights reserved.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+// THE SOFTWARE.
 ```
 
 ---
@@ -15415,7 +15537,12 @@ viz-global.js is the unmodified dist/viz-global.js from @viz-js/viz 3.30.0.
 Its SHA-256 is c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab.
 
 The JavaScript wrapper is by Michael Daines under MIT (VIZJS-LICENSE.txt).
-The bundle embeds Graphviz 16.0.0 under EPL-2.0 (GRAPHVIZ-EPL-LICENSE.txt).
+The bundle embeds Graphviz 16.0.0. Graphviz's general terms are EPL-2.0
+(GRAPHVIZ-EPL-LICENSE.txt). The separately marked VPSC source files carry
+CPL-1.0. The app's THIRD_PARTY_NOTICES.md includes the CPL text and those
+file notices as well as the Viz.js and Graphviz terms. The component terms,
+including their copyright, warranty and liability provisions, accompany
+the component code and source.
 The upstream build also statically links Expat 2.8.4 under MIT; its original
 COPYING text is included in the app's THIRD_PARTY_NOTICES.md.
 
@@ -15424,9 +15551,12 @@ Revision: 99da545270e6e7b127a5c7ba65974b8a604a6358 (release-viz-3.30.0)
 Graphviz source: https://gitlab.com/graphviz/graphviz
 Expat source: https://github.com/libexpat/libexpat
 
-The matching upstream source archives and build records are documented in
-compliance/evidence/viz-js-3.30.0/. Public corresponding-source availability
-and final release-artifact verification remain separate release gates.
+Corresponding-source location for this version:
+https://mostlytext.app/opensource/1.0.0/graphviz/
+The offer covers the Graphviz sources under EPL-2.0 and the marked VPSC
+sources under CPL-1.0, with the Viz.js build sources and related notices.
+The matching upstream archives and build records are documented in
+compliance/evidence/viz-js-3.30.0/.
 ```
 
 ---

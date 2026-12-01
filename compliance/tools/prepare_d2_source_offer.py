@@ -129,6 +129,8 @@ REPO_FILES = {
     'compliance/evidence/d2-elk-compiler/setup-pom.py': 'evidence/d2-elk-compiler/setup-pom.py',
     'compliance/evidence/d2-elk-compiler/strict-settings.xml': 'evidence/d2-elk-compiler/strict-settings.xml',
     'compliance/evidence/d2-elk-compiler/zulu-meta-detail.json': 'evidence/d2-elk-compiler/zulu-meta-detail.json',
+    'compliance/licenses/d2-elk--UPSTREAM-NOTICE.txt': 'licences/elk-upstream-NOTICE.txt',
+    'compliance/licenses/d2-native-go--AMD64-MEMMOVE-NOTICE.txt': 'licences/go-native-amd64-memmove-NOTICE.txt',
     'compliance/licenses/d2-elk-guava--APACHE-2.0.txt': 'licences/d2-elk-guava--APACHE-2.0.txt',
     'compliance/licenses/d2-elk-emf-xbase--EPL-1.0.txt': 'licences/d2-elk-emf-xbase--EPL-1.0.txt',
     'compliance/licenses/d2-elk-emf--DataValue-HEADER.txt': 'licences/d2-elk-emf--DataValue-HEADER.txt',
@@ -310,6 +312,14 @@ def members(root, inputs, base, publisher_browser, native_supplement):
     elk_evidence = root / elk_replacement.EVIDENCE
     for name in ELK_EVIDENCE_FILES:
         result['evidence/d2-elk-replacement/' + name] = (elk_evidence / name).read_bytes()
+    with tarfile.open(fileobj=io.BytesIO(result['upstream/elk-java-v0.8.1-source.tar.gz']), mode='r:gz') as elk:
+        if elk.extractfile('elk-0.8.1/NOTICE.md').read() != result['licences/elk-upstream-NOTICE.txt']:
+            raise ValueError('ELK upstream notice differs from pinned Java source')
+    with tarfile.open(fileobj=io.BytesIO(result['build-inputs/go1.24.6.darwin-arm64.tar.gz']), mode='r:gz') as go:
+        memmove = go.extractfile('go/src/runtime/memmove_amd64.s').read()
+        notice = memmove.partition(b'\n\n//go:build')[0] + b'\n'
+        if notice != result['licences/go-native-amd64-memmove-NOTICE.txt']:
+            raise ValueError('Go x86_64 runtime notice differs from pinned source')
     font_release = result['upstream/liberation-fonts-ttf-2.00.5.tar.gz']
     with tarfile.open(fileobj=io.BytesIO(font_release), mode='r:gz') as release:
         official = 'liberation-fonts-ttf-2.00.5/'
