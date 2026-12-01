@@ -28,12 +28,12 @@ mostlytext.app/opensource/
     THIRD_PARTY_NOTICES.md          byte-identical to the copy inside the app
     sbom.cdx.json                   byte-identical to the release SBOM
     SHA256SUMS                      digests of every file in this folder and every linked package
-    graphviz/index.html             Graphviz + Viz.js corresponding source (LC-02)
+    graphviz-r2/index.html          Modified Graphviz + Viz.js corresponding source (LC-02)
     d2/index.html                   D2 corresponding source and our patch (LC-03)
 ```
 
 Large packages are published with the source-only publication described under "Order of work" (not as assets of an unpublished draft release). The
-`graphviz/` and `d2/` pages link to them and list their SHA-256 digests.
+`graphviz-r2/` and `d2/` pages link to them and list their SHA-256 digests.
 
 ## What each source page contains
 

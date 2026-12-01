@@ -272,7 +272,8 @@ remain tracked separately.
 
 The [generated parser review](generated-parsers-review.md) binds the released
 DOT parser, HTML parser and Flex scanner to 21 exact initialization tables
-in the shipped WebAssembly resource. The source package validates this receipt against
+in the predecessor WebAssembly resource. The replacement’s [current table receipt](../graphviz-label-remedy/current-parser-tables.json)
+confirms the same 21 exact bodies at their new offsets. The historical source package validates its receipt against
 the generated and preferred sources, link traces and scoped skeleton terms.
 Exact function-level correspondence and the remaining native input reviews
 are still tracked separately.

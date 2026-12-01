@@ -64,7 +64,8 @@ gh workflow run graphviz-reproduction.yml --repo Joncallim/mostlytext --ref main
 Comparison records both complete-file identities and fails on any byte difference.
 Refusal controls cover changed archives/flags/context/receipts, selected duplicate,
 linked, oversized or unsafe members, protected scratch, hosted identity and output
-differences. Current shipped renderer bytes remain bound to the prior npm audit.
+differences. The renderer shipped at this checkpoint was bound to the prior npm audit.
+The active replacement has [a separate receipt](../graphviz-label-remedy/).
 
 ## Failed-first evidence and limits
 

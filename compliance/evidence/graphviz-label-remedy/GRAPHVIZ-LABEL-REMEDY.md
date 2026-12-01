@@ -29,7 +29,8 @@ the legacy upper-bound bug drops genuine overlaps. The replacement keeps all
 65 labels and the estimated overlap count falls from 54 to 31. At 66 and 128
 objects it falls from 55 to 32 and 109 to 70. The 11,264 native rectangle
 queries match a brute-force oracle under AddressSanitizer and UndefinedBehavior
-Sanitizer. A comment-only compile from a stable filename produces an identical
+Sanitizer. The renderer reproduction workflow reruns the oracle from the
+checked source overlay. A comment-only compile from a stable filename produces an identical
 native object.
 
 The [hosted build](https://github.com/Joncallim/mostlytext/actions/runs/46606539449)
@@ -38,7 +39,9 @@ The five output hashes are in [result.json](result.json). The resulting
 WebAssembly passed offline ordinary and tapered cases, all five external-label
 cases and a malformed-input/retry. The corresponding global bundle is the app
 resource. The Node comparison does not serve as signed macOS, preview/export or
-licence-window evidence. The app’s existing hosted renderer and notice lanes
+licence-window evidence. The [current parser table receipt](current-parser-tables.json)
+accounts for all 21 exact grammar and scanner tables at their new offsets.
+The app’s existing hosted renderer and notice lanes
 qualify the integrated bundle and notices separately.
 
 The [historical replay](../viz-renderer-reproduction/) retains the prior npm
@@ -55,3 +58,9 @@ split. The replacement restores the overlap contract. A 2,048-object dense
 native fixture increased from 7.59 to 42.58 ms median process wall time over
 six calls. The sparse fixture was 7.66 ms before and 7.39 ms after. Measure
 the exact WebAssembly renderer separately.
+
+A separate Node run through the exact two WebAssembly builds rendered 2,048
+labels with no missing output labels. Median raw SVG render time over six warm
+samples was 443 ms before and 226 ms after for a dense grid. The sparse grid
+was 533 ms before and 193 ms after. These fixtures and measurements differ
+from the smaller native runs. WebKit and app rendering retain their own gates.

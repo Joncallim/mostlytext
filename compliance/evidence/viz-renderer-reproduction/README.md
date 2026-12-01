@@ -6,8 +6,8 @@ active resource and its distinct correspondence proof.
 
 All five generated runtime files in `@viz-js/viz` 3.30.0 reproduce byte for byte
 from the recorded Graphviz/Expat/Viz.js source, compiler image, frozen npm lock
-and an explicit Node reference. This includes the exact `viz-global.js` bundled
-with MostlyText. [Hosted run41822550855](https://github.com/Joncallim/mostlytext/actions/runs/41822550855)
+and an explicit Node reference. This includes the exact historical
+`viz-global.js` used by MostlyText before its label-index replacement. [Hosted run41822550855](https://github.com/Joncallim/mostlytext/actions/runs/41822550855)
 at `d8134ba0340896a47eaceb2caac0b0a060adc863` passed the complete comparison.
 The [actual receipt](result.json) preserves every full hash and build input.
 
@@ -118,9 +118,9 @@ The build retains frozen-package deprecation/Browserslist messages; dependency
 updates would invalidate this historical-input reproduction and are not applied.
 
 This completes technical correspondence of every generated runtime file, including
-the shipped renderer. It does not reproduce the entire npm archive/provenance,
+the renderer shipped at that revision. It does not reproduce the entire npm archive/provenance,
 attest unique historical publisher execution, clear exhaustive linked-code/per-file
 or independent rights review, approve complete corresponding source, authorize
 source publication/anonymous retrieval, or establish native/exact signed-artifact
-acceptance. Product/runtime, inventory, distributed notices/SBOM, pins, source-offer
-state, release guards and all six strict failure messages remain unchanged.
+acceptance. At that checkpoint, product/runtime, notices, source-offer state and all six
+strict findings were unchanged.

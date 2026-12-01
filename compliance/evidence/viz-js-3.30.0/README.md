@@ -27,7 +27,7 @@ evidence archive.
 On 2026-10-19, against the renderer in candidate `ad79f2773f2cbaf8bb78bdb796b1d11b411be79b`:
 
 - The downloaded `@viz-js/viz@3.30.0` tarball matches npm's SHA-512 integrity
-  value. Its `dist/viz-global.js` equals the shipped 1,324,675-byte file,
+  value. Its `dist/viz-global.js` equals the 1,324,675-byte file shipped at that revision,
   SHA-256 `c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab`.
 - npm's `gitHead` and the `release-viz-3.30.0` tag name commit
   `99da545270e6e7b127a5c7ba65974b8a604a6358`. All published wrapper sources

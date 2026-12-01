@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the three Graphviz generated parsers' exact tables in the shipped WASM."""
+"""Verify exact Graphviz parser tables in historical and current renderer bytes."""
 
 import argparse
 import hashlib
@@ -9,6 +9,7 @@ import re
 import struct
 import tarfile
 
+HISTORICAL_BUNDLE = 'compliance/evidence/viz-renderer-reproduction/historical-viz-global.js'
 ROOT_PATH = 'MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js'
 EVIDENCE = 'compliance/evidence/graphviz-link-inputs'
 NOTICE = 'compliance/licenses/renderer-build-bison-skeleton--NOTICE.txt'
@@ -55,7 +56,7 @@ def wasm_payload(wrapper):
 
     literal = re.sub(r'\\(x[0-9a-fA-F]{2}|.)', unescape, matches[0])
     wasm = bytes(~ord(character) >> 8 & ord(character) for character in literal)
-    return pinned(wasm, WASM, 'embedded WASM')
+    return wasm
 
 
 def initial_memory(wasm):
@@ -155,7 +156,10 @@ def verify(root, archive, flex_copying):
             and b'for them, you are not even bound by the above copyright.' in copying,
             'Flex generated-output grant differs')
     sources = source_files(archive)
-    count, memory = initial_memory(wasm_payload(pinned((root / "compliance/evidence/viz-renderer-reproduction/historical-viz-global.js").read_bytes(), VIZ, ROOT_PATH)))
+    # Preserve the original receipt's path key, which named the shipped file at
+    # the historical revision. The bytes are now outside the app resources.
+    wrapper = pinned((root / HISTORICAL_BUNDLE).read_bytes(), VIZ, HISTORICAL_BUNDLE)
+    count, memory = initial_memory(pinned(wasm_payload(wrapper), WASM, 'historical embedded WASM'))
     notice = (root / NOTICE).read_bytes().rstrip()
     link = (root / EVIDENCE / 'backend.map').read_bytes()
     extraction = (root / EVIDENCE / 'why-extract.tsv').read_bytes()
@@ -220,11 +224,39 @@ def verify(root, archive, flex_copying):
     return report
 
 
+def verify_current(root, archive):
+    pinned(archive.read_bytes(), GRAPHVIZ, 'Graphviz 16.0.0 source archive')
+    sources = source_files(archive)
+    wrapper = (root / ROOT_PATH).read_bytes()
+    wasm = wasm_payload(wrapper)
+    count, memory = initial_memory(wasm)
+    historic = json.loads((root / EVIDENCE / 'generated-parsers.json').read_bytes())
+    report = {
+        'schema': 1,
+        'scope': 'Current WASM table correspondence. Historical link offsets do not describe this resource.',
+        'graphviz_generated_source_archive_sha256': GRAPHVIZ,
+        'resource': ROOT_PATH,
+        'renderer_sha256': sha(wrapper),
+        'wasm_sha256': sha(wasm),
+        'data_segments': count,
+        'tables': {},
+    }
+    for path, header, _, _, _, _ in PARSERS:
+        old_tables = historic['parsers'][path]['exact_retained_tables']
+        new_tables = tables(sources[path], BISON_TABLES if header else FLEX_TABLES, memory)
+        require({k: v['sha256'] for k, v in old_tables.items()} ==
+                {k: v['sha256'] for k, v in new_tables.items()}, f'Current parser table body differs: {path}')
+        report['tables'][path] = new_tables
+    return report
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--graphviz-source', required=True, type=Path)
     parser.add_argument('--flex-copying', required=True, type=Path)
+    parser.add_argument('--current', action='store_true')
     args = parser.parse_args()
-    report = verify(args.root, args.graphviz_source, args.flex_copying)
+    report = (verify_current(args.root, args.graphviz_source) if args.current
+              else verify(args.root, args.graphviz_source, args.flex_copying))
     print(json.dumps(report, indent=2, sort_keys=True))

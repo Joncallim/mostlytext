@@ -1,5 +1,12 @@
 # Graphviz local source-review package — 4 November 2026
 
+For the active [Graphviz renderer](../graphviz-label-remedy/), use the same
+review command below with `--current-renderer` and a new archive destination.
+This mode verifies historical evidence and assembles the patched Graphviz
+source and pinned Viz.js build context. It excludes the old npm renderer and
+unmodified Graphviz archive. Its local review still requires scoped linked-code
+completeness and a publication receipt. The dated archive below is historical.
+
 > Private-path review — 9 November 2026: the dated archive below copied five
 > reproduction READMEs with local build-machine paths. It remains historical
 > review evidence and must not be used as the public source package. The current

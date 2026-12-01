@@ -1,0 +1,122 @@
+{
+  "data_segments": 405,
+  "graphviz_generated_source_archive_sha256": "36a1de1aaf5a2023b14f95170a5f8f0b12522d1c305b517fc261966597050749",
+  "renderer_sha256": "da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa",
+  "resource": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
+  "schema": 1,
+  "scope": "Current WASM table correspondence. Historical link offsets do not describe this resource.",
+  "tables": {
+    "lib/cgraph/grammar.c": {
+      "yycheck": {
+        "bytes": 60,
+        "memory_offset": 84240,
+        "sha256": "7277d3b4f6338eb8922e6c65d1379e68176c78d1c1457a08ace6af53a4031827"
+      },
+      "yydefact": {
+        "bytes": 76,
+        "memory_offset": 84368,
+        "sha256": "015763dcb23f56b5a4343fc4a0104628d1bd4ddebed0d13d91771993712fbeb8"
+      },
+      "yypact": {
+        "bytes": 76,
+        "memory_offset": 83888,
+        "sha256": "489b2709358e3015ee86f67c09d046784a8201bc170d4fb58f3abacb0e1ece7c"
+      },
+      "yyr1": {
+        "bytes": 60,
+        "memory_offset": 84512,
+        "sha256": "2aa13ef67bd8071555dd8ba95dbeef46a7cf9e79154b4372e0efc31a3d7c52a7"
+      },
+      "yyr2": {
+        "bytes": 60,
+        "memory_offset": 84448,
+        "sha256": "ce1ff5aade1e019ca7483abab90c09fc13e6ef0db45f67183289ca356f595140"
+      },
+      "yytable": {
+        "bytes": 60,
+        "memory_offset": 84304,
+        "sha256": "7a24ef0a658d440f83590bf7a43cf94e152c235611d8184b68095deb972d7e35"
+      },
+      "yytranslate": {
+        "bytes": 269,
+        "memory_offset": 83968,
+        "sha256": "2b4a7e40f6ac82e541c14544eab5370e015511917a2e1aed0e5adec84365df3d"
+      }
+    },
+    "lib/cgraph/scan.c": {
+      "yy_accept": {
+        "bytes": 186,
+        "memory_offset": 82080,
+        "sha256": "8a6aa3798db5b7f85661363a06c080b1f431a8375919073d9733a013f388180c"
+      },
+      "yy_base": {
+        "bytes": 210,
+        "memory_offset": 82816,
+        "sha256": "d48890d6b4e8978175b7afc8c8673dab27d8ccd4175b138ecac8eae19f7859bf"
+      },
+      "yy_chk": {
+        "bytes": 536,
+        "memory_offset": 82272,
+        "sha256": "99a0192afd518ac151f0279015b7e5caa0f23280711570c7c732f0900a6c7ece"
+      },
+      "yy_def": {
+        "bytes": 210,
+        "memory_offset": 83040,
+        "sha256": "a1565cb9c6af9555c946b323c8f5863804d60cf32cd1a9679f5bcaf00a0da9aa"
+      },
+      "yy_ec": {
+        "bytes": 256,
+        "memory_offset": 81824,
+        "sha256": "6595c37a7b34ab5c46d3d64de09faa8e389b335991ce6da1296537544c23605e"
+      },
+      "yy_meta": {
+        "bytes": 49,
+        "memory_offset": 83264,
+        "sha256": "015c0c6f91a1ad16b6bb4b43c249ffe1f68437439b2977faaf21c3d26251de06"
+      },
+      "yy_nxt": {
+        "bytes": 536,
+        "memory_offset": 83328,
+        "sha256": "9dfb179511a84692d388932f946d5cef477ab72c36917d61ea1ca9b672dedb60"
+      }
+    },
+    "lib/common/htmlparse.c": {
+      "yycheck": {
+        "bytes": 272,
+        "memory_offset": 138464,
+        "sha256": "db42441e2fdd43d8160dd5af2d791695a25e7ae8cbcf82987f7b7c270546003b"
+      },
+      "yydefact": {
+        "bytes": 116,
+        "memory_offset": 139008,
+        "sha256": "f3b34faf6a503ab024104f9606fb8dd50b478a2b7b958f6c7a20e1867bf1d241"
+      },
+      "yypact": {
+        "bytes": 232,
+        "memory_offset": 137920,
+        "sha256": "c74de2a8cd0fd25df339868bb3a3817a419751b004b033e535b5a9f54a4f2bbb"
+      },
+      "yyr1": {
+        "bytes": 70,
+        "memory_offset": 139216,
+        "sha256": "c6fefaef161a902fb8ed7ab03c2fccdd7d46bd90bbfe20c11353fbebfdb0234d"
+      },
+      "yyr2": {
+        "bytes": 70,
+        "memory_offset": 139136,
+        "sha256": "b1d9a5d3f6d8d6565b3c256378feda72092f3ccd0d2f5889754bab2845f4d0f5"
+      },
+      "yytable": {
+        "bytes": 272,
+        "memory_offset": 138736,
+        "sha256": "9a079e14b75565156093655239b81be5d68729b6b424dd686866fef2eeb553b0"
+      },
+      "yytranslate": {
+        "bytes": 296,
+        "memory_offset": 138160,
+        "sha256": "c5b613c5f66ed3a80f6c929f588ccd52dd904cd1472e01c324f127f8284d25de"
+      }
+    }
+  },
+  "wasm_sha256": "3ea63e64744aacc108e6f6431aa82eac8781b008d2c5d86114a44130e55ef963"
+}

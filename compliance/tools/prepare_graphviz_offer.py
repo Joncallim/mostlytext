@@ -13,8 +13,10 @@ import io
 import json
 from pathlib import Path
 import tarfile
+from tempfile import TemporaryDirectory
 
 import verify_libcxx_notices
+import verify_graphviz_label_renderer as label_renderer
 import verify_viz_renderer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -162,7 +164,6 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     candidate_inputs = {'graphviz-16.0.0.tar.gz': inputs / 'graphviz-16.0.0.tar.gz',
                         'expat-2.8.4.tar.gz': inputs / 'expat-2.8.4.tar.gz',
                         'emscripten-263db4cf.tar.gz': emscripten_source}
-    from tempfile import TemporaryDirectory
     with TemporaryDirectory() as candidate_dir:
         for name, source in candidate_inputs.items():
             (Path(candidate_dir) / name).symlink_to(source.resolve())
@@ -284,6 +285,84 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     return bodies, manifest
 
 
+CURRENT_TAR_SHA256 = '66cbe1045f7e6ef626c0dcc3df50540ea6894c5bdecbca57407a80cb2f29e4d5'
+CURRENT_LIMITS = """MostlyText Graphviz source review, current label-index renderer.
+This archive is private review material. Check the member hashes in manifest.json.
+It contains the modified Graphviz sources, Viz.js wrapper, Expat and the
+reviewed Emscripten source reference. It omits the predecessor Graphviz source
+archive, precompiled npm renderer and the old external-label index files.
+Historical licence and audit receipts are supplied as review evidence.
+Compiler/sysroot file coverage and anonymous published retrieval remain open.
+
+To rebuild on Linux amd64 with Docker, use wrapper-context as the build context.
+Add the exact Node archive described by the node-reference receipt. Download
+all pinned npm objects listed in dependencies.json to wrapper-context/package-tarballs,
+using each object key as the filename. Check size and SHA-256 before building.
+The npm lock, Graphviz/Viz/Expat inputs and exact compiler image are already
+pinned by the supplied context. Run this command from the package root:
+
+  docker build --platform linux/amd64 --no-cache --network=none --output type=local,dest=out wrapper-context
+
+Compare the five outputs and Node/npm versions with the current result.json.
+The uncompressed Graphviz tar hash binds exact source content and metadata across
+hosts with different gzip implementations. The hosted compressed hash remains
+recorded separately. The predecessor npm output is unnecessary for this build.
+"""
+
+
+def current_payload(root, inputs, emscripten_source, image_inputs):
+    bodies, manifest = payload(root, inputs, emscripten_source, image_inputs)
+    receipt = label_renderer.verify(root)
+    folder = root / label_renderer.PACKET
+    path = folder / 'apply-source-overlay.py'
+    spec = importlib.util.spec_from_file_location('graphviz_current_source_overlay', path)
+    overlay = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(overlay)
+    original = inputs / 'graphviz-16.0.0.tar.gz'
+    with TemporaryDirectory() as temp:
+        modified = Path(temp) / 'graphviz-16.0.0.tar.gz'
+        overlay.apply(original, folder / 'source-overlay', modified)
+        with gzip.open(modified) as uncompressed:
+            if hashlib.file_digest(uncompressed, 'sha256').hexdigest() != CURRENT_TAR_SHA256:
+                raise ValueError('Current Graphviz uncompressed source tar differs')
+        bodies['wrapper-context/graphviz-16.0.0.tar.gz'] = modified.read_bytes()
+    del bodies['upstream/graphviz-16.0.0.tar.gz']
+    del bodies['upstream/viz-3.30.0.tgz']
+    for name in ('viz-source-99da545.tar.gz', 'expat-2.8.4.tar.gz'):
+        bodies['wrapper-context/' + name] = bodies.pop('upstream/' + name)
+    renderer = label_renderer.renderer
+    original_recipe = root / 'compliance/evidence/graphviz-backend-reproduction/upstream-Dockerfile'
+    recipe = renderer.recipe(original_recipe.read_bytes(), root)
+    if renderer.backend.record(recipe) != receipt['inherited_context']['Dockerfile']:
+        raise ValueError('Current Graphviz build recipe differs')
+    bodies['wrapper-context/Dockerfile'] = recipe
+    with tarfile.open(fileobj=io.BytesIO(bodies['wrapper-context/viz-source-99da545.tar.gz'])) as upstream:
+        for name in ('viz.c', 'pre.js'):
+            path = f'viz-js-{renderer.backend.REVISION}/packages/viz/backend/{name}'
+            body = renderer.backend.selected_member(upstream, path)
+            if renderer.backend.record(body) != receipt['inherited_context'][name]:
+                raise ValueError(f'Current Viz wrapper input differs: {name}')
+            bodies['wrapper-context/' + name] = body
+    for name in ('result.json', 'renderer-result.json', 'current-parser-tables.json',
+                 'current-spacing-tables.json', 'GRAPHVIZ-LABEL-REMEDY.md', 'apply-source-overlay.py'):
+        bodies['evidence/current-renderer/' + name] = (folder / name).read_bytes()
+    for name in ('node-reference.json', 'dependencies.json'):
+        bodies[name] = (root / renderer.PACKET / name).read_bytes()
+    for path in sorted((folder / 'source-overlay').iterdir()):
+        if not path.is_file() or path.is_symlink():
+            raise ValueError('Unexpected Graphviz source overlay member')
+        bodies['evidence/current-renderer/overlay/' + path.name] = path.read_bytes()
+    bodies['README.txt'] = CURRENT_LIMITS.encode()
+    del bodies['manifest.json']
+    require_no_private_paths(bodies)
+    manifest['status'] = 'local-review-only; current runtime; incomplete source and publication review'
+    manifest['renderer_sha256'] = receipt['outputs']['viz-global.js']['sha256']
+    manifest['source_tar_sha256'] = CURRENT_TAR_SHA256
+    manifest['files'] = [{'path': k, 'size': len(v), 'sha256': sha(v)} for k, v in sorted(bodies.items())]
+    bodies['manifest.json'] = (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode()
+    return bodies, manifest
+
+
 def encode(bodies):
     result = io.BytesIO()
     with gzip.GzipFile(fileobj=result, mode='wb', filename='', mtime=0) as compressed:
@@ -316,8 +395,10 @@ def main():
     parser.add_argument('--image-inputs', type=Path, required=True,
                         help='Retained raw compiler image graph and layers for source replay')
     parser.add_argument('--verify-only', action='store_true')
+    parser.add_argument('--current-renderer', action='store_true', help='Prepare the modified Graphviz source and current Viz.js recipe')
     args = parser.parse_args()
-    bodies, manifest = payload(args.root, args.inputs, args.emscripten_source, args.image_inputs)
+    prepare = current_payload if args.current_renderer else payload
+    bodies, manifest = prepare(args.root, args.inputs, args.emscripten_source, args.image_inputs)
     if not args.verify_only:
         body = encode(bodies)
         if args.output.exists() and args.output.read_bytes() != body:

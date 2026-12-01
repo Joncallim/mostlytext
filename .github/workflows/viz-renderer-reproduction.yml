@@ -8,6 +8,9 @@ on:
       - 'compliance/tools/rebuild_viz_renderer.py'
       - 'compliance/tools/verify_viz_renderer.py'
       - 'compliance/tools/verify_graphviz_label_renderer.py'
+      - 'compliance/tools/verify_graphviz_rebuild.py'
+      - 'compliance/evidence/graphviz-link-inputs/verify-generated-parsers.py'
+      - 'compliance/evidence/viz-js-3.30.0/source-audit.json'
       - 'compliance/evidence/graphviz-label-remedy/**'
       - 'MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js'
       - 'compliance/tests/test_viz_renderer_rebuild.py'
@@ -38,6 +41,29 @@ jobs:
           evidence=compliance/evidence/graphviz-label-remedy
           python3 "$evidence/prepare-label-wrapper.py" "$PWD" "$RUNNER_TEMP/viz-wrapper" \
             "$evidence/apply-source-overlay.py" "$evidence/source-overlay" "$RUNNER_TEMP/viz-label"
+      - name: Verify patched source, parser tables and the spatial-index oracle
+        run: |
+          set -o pipefail
+          evidence=compliance/evidence/graphviz-label-remedy
+          source="$RUNNER_TEMP/viz-label/graphviz-label-source.tar.gz"
+          gzip -dc "$source" | sha256sum | cut -d' ' -f1 | tee "$RUNNER_TEMP/viz-label/tar-sha256.txt"
+          test "$(cat "$RUNNER_TEMP/viz-label/tar-sha256.txt")" = \
+            66cbe1045f7e6ef626c0dcc3df50540ea6894c5bdecbca57407a80cb2f29e4d5
+          mkdir "$RUNNER_TEMP/spatial-oracle"
+          graphviz=graphviz-16.0.0/lib
+          tar -xzf "$source" -C "$RUNNER_TEMP/spatial-oracle" \
+            "$graphviz/label/spatial.c" "$graphviz/label/spatial.h" \
+            "$graphviz/util/alloc.h" "$graphviz/util/exit.h" "$graphviz/util/prisize_t.h"
+          lib="$RUNNER_TEMP/spatial-oracle/$graphviz"
+          clang -std=c17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all \
+            -I "$lib" "$lib/label/spatial.c" "$evidence/spatial-oracle.c" -lm \
+            -o "$RUNNER_TEMP/spatial-oracle/test"
+          "$RUNNER_TEMP/spatial-oracle/test" | tee "$RUNNER_TEMP/viz-label/spatial-oracle.log"
+          parser=compliance/evidence/graphviz-link-inputs
+          python3 "$parser/verify-generated-parsers.py" --current --root . \
+            --graphviz-source "$RUNNER_TEMP/viz-wrapper/wrapper-context/graphviz-16.0.0.tar.gz" \
+            --flex-copying "$parser/flex-copying.txt" > "$RUNNER_TEMP/viz-label/parser-tables.json"
+          cmp "$evidence/current-parser-tables.json" "$RUNNER_TEMP/viz-label/parser-tables.json"
       - name: Rebuild backend and all generated wrapper formats
         run: |
           set -o pipefail
@@ -64,5 +90,8 @@ jobs:
             ${{ runner.temp }}/viz-wrapper/wrapper-prepared.json
             ${{ runner.temp }}/viz-label/label-prepared.json
             ${{ runner.temp }}/viz-label/rendered.json
+            ${{ runner.temp }}/viz-label/tar-sha256.txt
+            ${{ runner.temp }}/viz-label/spatial-oracle.log
+            ${{ runner.temp }}/viz-label/parser-tables.json
             ${{ runner.temp }}/viz-wrapper/image-inspect.json
             ${{ runner.temp }}/viz-wrapper/build.log
