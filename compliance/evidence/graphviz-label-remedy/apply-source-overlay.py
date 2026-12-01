@@ -9,7 +9,9 @@ from pathlib import Path
 import tarfile
 
 PREFIX = 'graphviz-16.0.0/lib/label/'
-REPLACED = {'xlabels.c', 'xlabels.h', 'spatial.c', 'spatial.h', 'Makefile.am', 'Makefile.in'}
+POV_NAME = 'gvrender_core_pov.c'
+POV_PATH = 'graphviz-16.0.0/plugin/core/' + POV_NAME
+REPLACED = {POV_NAME, 'xlabels.c', 'xlabels.h', 'spatial.c', 'spatial.h', 'Makefile.am', 'Makefile.in'}
 REMOVED = {'index.c', 'index.h', 'node.c', 'node.h', 'rectangle.c', 'rectangle.h', 'split.q.c', 'split.q.h'}
 
 
@@ -31,7 +33,7 @@ def apply(upstream, source, destination):
         if len(set(names)) != len(names):
             raise ValueError('Repeated Graphviz source member')
         for rel in REPLACED | REMOVED:
-            name = PREFIX+rel
+            name = POV_PATH if rel == POV_NAME else PREFIX + rel
             expected = patch['removed'][rel] if rel in REMOVED else patch['changes'][rel]['original']
             if expected is None:
                 if name in names:
@@ -43,7 +45,7 @@ def apply(upstream, source, destination):
         with destination.open('xb') as raw, gzip.GzipFile(filename='',fileobj=raw,mode='wb',mtime=0) as gz:
             with tarfile.open(fileobj=gz,mode='w',format=tarfile.PAX_FORMAT) as out:
                 for member in original:
-                    rel = member.name.removeprefix(PREFIX)
+                    rel = POV_NAME if member.name == POV_PATH else member.name.removeprefix(PREFIX)
                     if rel in REMOVED:
                         continue
                     if rel in replacements:
