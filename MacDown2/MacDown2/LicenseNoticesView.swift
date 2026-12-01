@@ -86,7 +86,7 @@ struct LicenseTextView: NSViewRepresentable {
         view.isSelectable = true
         view.isRichText = false
         view.allowsUndo = false
-        view.usesFindPanel = true
+        view.usesFindBar = true
         view.isAutomaticLinkDetectionEnabled = false
         view.isVerticallyResizable = true
         view.isHorizontallyResizable = false
@@ -109,7 +109,7 @@ struct LicenseTextView: NSViewRepresentable {
     static func showFind(in view: NSTextView) {
         view.window?.makeFirstResponder(view)
         let sender = NSMenuItem()
-        sender.tag = Int(NSFindPanelAction.showFindPanel.rawValue)
-        view.performFindPanelAction(sender)
+        sender.tag = NSTextFinder.Action.showFindInterface.rawValue
+        view.performTextFinderAction(sender)
     }
 }

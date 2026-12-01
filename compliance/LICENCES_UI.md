@@ -15,7 +15,9 @@ preview renderer. This supersedes the old unstarted/Textual design.
   from the selected bundle. Each resource is bounded at 2 MiB; empty, invalid UTF-8,
   missing and oversized resources fail. No source-tree or network fallback exists.
 - `LicenseNoticesView.swift` switches the two documents, exposes read-only selectable
-  native text, and routes Find through `FocusedLicenseFind.swift`. Automatic link
+  native text, and routes Find through `FocusedLicenseFind.swift`. The native find
+  bar belongs to the licence scroll view, so Find searches the selected licence
+  document even when editor windows are also open. Automatic link
   detection and editing are disabled. Labels and surrounding strings use catalogs;
   original third-party texts are not translated.
 - `project.yml` copies the canonical root license and generated notice file into

@@ -19,9 +19,10 @@ extension PublicFocusTests {
         let content = window.textViews.matching(identifier: "licenses.content").firstMatch
         XCTAssertTrue(content.waitForExistence(timeout: 5))
         try requireLicenseCopy(product, app: app, content: content)
+        try requireNativeLicenseFind("Permission", in: product, window: window, app: app, content: content)
         window.radioButtons["Third-party notices"].click()
         try requireLicenseCopy(notices, app: app, content: content)
-        try requireNativeLicenseFind(app, content: content, notices: notices)
+        try requireNativeLicenseFind("Yams", in: notices, window: window, app: app, content: content)
         app.typeKey("w", modifierFlags: .command)
         XCTAssertTrue(window.waitForNonExistence(timeout: 5))
         app.menuBars.menuBarItems["MostlyText"].click()
@@ -56,25 +57,31 @@ extension PublicFocusTests {
         XCTAssertEqual(content.value as? String, text)
     }
 
-    private func requireNativeLicenseFind(_ app: XCUIApplication, content: XCUIElement, notices: String) throws {
+    private func requireNativeLicenseFind(
+        _ term: String,
+        in text: String,
+        window: XCUIElement,
+        app: XCUIApplication,
+        content: XCUIElement
+    ) throws {
+        XCTAssertTrue(text.contains(term))
+        content.click()
         app.typeKey("f", modifierFlags: .command)
-        let panel = app.dialogs["Find"]
-        XCTAssertTrue(panel.waitForExistence(timeout: 5))
-        let query = panel.comboBoxes["_NS:167"]
+        let query = window.searchFields.firstMatch
         XCTAssertTrue(query.waitForExistence(timeout: 5))
         query.click()
         app.typeKey("a", modifierFlags: .command)
-        query.typeText("Graphviz")
-        XCTAssertEqual(query.value as? String, "Graphviz")
-        panel.buttons["Next"].click()
-        app.typeKey(.escape, modifierFlags: [])
-        XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
+        query.typeText(term)
+        XCTAssertEqual(query.value as? String, term)
+        query.typeKey(.return, modifierFlags: [])
+        window.buttons["Done"].click()
+        XCTAssertTrue(query.waitForNonExistence(timeout: 5))
         NSPasteboard.general.clearContents()
         app.typeKey("c", modifierFlags: .command)
         XCTAssertTrue(waitForLicensePublication {
-            NSPasteboard.general.string(forType: .string)?.lowercased() == "graphviz"
-        }, "Native Find must select the matched notice text for actual Copy")
-        XCTAssertEqual(content.value as? String, notices)
+            NSPasteboard.general.string(forType: .string)?.lowercased() == term.lowercased()
+        }, "Find must select the matching text in the open notice for Copy")
+        XCTAssertEqual(content.value as? String, text)
     }
 
     private func waitForLicensePublication(_ predicate: () -> Bool) -> Bool {
