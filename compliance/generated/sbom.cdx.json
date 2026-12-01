@@ -1291,6 +1291,37 @@
       "version": "v0.0.0-20240927180334-d43a67379298"
     },
     {
+      "bom-ref": "d2-native-go-amd64-memmove",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/golang/go/blob/go1.24.6/src/runtime/memmove_amd64.s"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Go x86_64 memory move routine in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Go 1.24.6, Darwin x86_64"
+    },
+    {
       "bom-ref": "esbuild-parser-runtime",
       "externalReferences": [
         {
@@ -5993,6 +6024,7 @@
         "d2-native-github.com-dop251-goja",
         "d2-native-github.com-go-sourcemap-sourcemap",
         "d2-native-github.com-google-pprof",
+        "d2-native-go-amd64-memmove",
         "esbuild-parser-runtime",
         "expat",
         "graphviz-dlmalloc-public-domain-notice",
@@ -6154,7 +6186,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:e7c36a06-72d4-5b3e-a026-024bd68f209b",
+  "serialNumber": "urn:uuid:79fcbca5-0c29-5312-a137-e42b3fe641fe",
   "specVersion": "1.5",
   "version": 1
 }

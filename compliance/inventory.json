@@ -97,7 +97,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "66b4bbff007396c7c3091c6d901d3f96b3c12eb3bc5ec1ec680cc75332efad35"
+          "sha256": "9f3ac65f6eeeb0b550692b9c66a385d5577f3384a819a733765957087baa7600"
         }
       ],
       "owns": [
@@ -345,6 +345,14 @@
           "upstream": "https://github.com/kieler/elkjs",
           "upstream_revision": "cd0dc6b4e4bf1f221db04147f88b4d7c7041b834",
           "upstream_path": "LICENSE.md"
+        },
+        {
+          "path": "compliance/licenses/d2-elk--UPSTREAM-NOTICE.txt",
+          "sha256": "acfe79df7c7dff7340529ea2181bfdc9a4a7b8f9146bffc14d75c9c2a2d6f62f",
+          "upstream": "https://github.com/eclipse-elk/elk/tree/v0.8.1",
+          "upstream_revision": "v0.8.1",
+          "upstream_path": "NOTICE.md",
+          "upstream_archive_sha256": "248af2867977e08eb9d91ebb90fbb7b0a1b71f4e8ec020bfc04fe81e44f5dcdd"
         }
       ],
       "embedded_in": "d2",
@@ -355,7 +363,7 @@
         "LC-07"
       ],
       "evidence": "compliance/evidence/d2-elk-replacement/runtime-receipt.json",
-      "notes": "The browser payload and both native slices contain the same byte-verified controlled worker with a MostlyText adapter. An independent local browser Worker replay matched seven layout/SVG results and malformed input recovery. The Java/GWT report identifies contributing code families. Review full preferred source and per-file notice scope before a source offer. The former historical worker, D2 modification history and unreproduced publisher bytes remain in compliance/evidence/d2-elk-history/ and compliance/evidence/d2-elk-compiler/."
+      "notes": "The browser payload and both native slices contain the same byte-verified controlled worker with a MostlyText adapter. An independent local browser Worker replay matched seven layout/SVG results and malformed input recovery. The Java/GWT report identifies contributing code families. Review full preferred source and per-file notice scope before a source offer. The former historical worker, D2 modification history and unreproduced publisher bytes remain in compliance/evidence/d2-elk-history/ and compliance/evidence/d2-elk-compiler/. The upstream Eclipse Layout Kernel project notice describes the full upstream project; the installed nested runtime inventory identifies the actual shipped inputs separately."
     },
     {
       "id": "d2-elk-gwt-stacktrace",
@@ -383,6 +391,20 @@
           "upstream": "https://android.googlesource.com/platform/libcore",
           "upstream_revision": "1872f348c4fe99929898ccde33ff84d26711ba76",
           "upstream_path": "NOTICE"
+        },
+        {
+          "path": "compliance/licenses/d2-elk-gwt--JAVA-EMULATION-HEADER.txt",
+          "sha256": "7f2dc500c7ca3c26caa056e00d40e748cc586bf4785253b43b1bb05e91debb67",
+          "upstream": "https://github.com/gwtproject/gwt",
+          "upstream_revision": "8188fd9f8e1b70396ba02ce01b1d73a467225a64",
+          "upstream_path": "user/super/com/google/gwt/emul/java/math/BigDecimal.java"
+        },
+        {
+          "path": "compliance/licenses/d2-elk-gwt--HARMONY-CLASSLIB-NOTICE.txt",
+          "sha256": "21b18ef185ac14339245ed342aaa1a5fc57583a9fbf3cf4193cb4bb2e4ffed3a",
+          "upstream": "https://github.com/apache/harmony-classlib",
+          "upstream_revision": "60d988624e359b8cce9a3b93a6b2301511511567",
+          "upstream_path": "NOTICE"
         }
       ],
       "embedded_in": "d2-elkjs",
@@ -394,7 +416,7 @@
       ],
       "evidence": "compliance/evidence/d2-elk-replacement/gwt-class-owners.json",
       "modifications": "The earlier D2 bundle omitted the stackTraceLimit assignment. The controlled build uses the pinned GWT generator and source.",
-      "notes": "The controlled compiler report names GWT and JRE emulation owners. The official GWT user jar has the same Apache text in all six core, emulation, i18n, JSON, user and XML COPYING files. The historical stack routine review and exact source link remain preserved separately. Includes the scoped Android and Apache Harmony NOTICE for the retained GWT emulation of OutputStream and FilterOutputStream. The original libcore text and the GWT source mapping are recorded separately."
+      "notes": "The controlled compiler report names GWT and JRE emulation owners. The official GWT user jar has the same Apache text in all six core, emulation, i18n, JSON, user and XML COPYING files. The historical stack routine review and exact source link remain preserved separately. Includes the scoped Android and Apache Harmony NOTICE for the retained GWT emulation of OutputStream and FilterOutputStream. The original libcore text and the GWT source mapping are recorded separately. The six compiled GWT java.math owners and java.util.Random retain the original Google/Apache and Richard Zschech modification credit and the relevant Apache Harmony Class Library NOTICE sections. The exact GWT class and qualified historical source references are in compliance/evidence/d2-elk-replacement/harmony-java-emulation-notice.json."
     },
     {
       "id": "d2-elk-guava",
@@ -2590,7 +2612,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
-          "sha256": "d463e0d074d10cd5cb61034729d11790c7cce11120763d538678ae97e2a06466"
+          "sha256": "afa9ee8592da5eade6daa25710896404caec3a28df6dd2d26e4c0de3b49a1923"
         }
       ],
       "owns": [
@@ -2659,7 +2681,7 @@
       ],
       "source_offer": {
         "required": true,
-        "reason": "EPL-2.0 object-code distribution of Graphviz (compiled to WebAssembly)",
+        "reason": "EPL-2.0 Graphviz and CPL-1.0 VPSC object-code distribution via Viz.js WebAssembly",
         "location": "https://mostlytext.app/opensource/1.0.0/graphviz/",
         "status": "planned"
       },
@@ -5741,6 +5763,35 @@
       ],
       "evidence": "compliance/evidence/nested-build-attribution/manifest.json",
       "notes": "Conservative source-build attribution. Not an independent rebuild, proof that every package file was emitted, or exhaustive nested-code review."
+    },
+    {
+      "id": "d2-native-go-amd64-memmove",
+      "name": "Go x86_64 memory move routine in D2 Quick Look",
+      "kind": "attribution",
+      "version": "Go 1.24.6, Darwin x86_64",
+      "upstream": "https://github.com/golang/go/blob/go1.24.6/src/runtime/memmove_amd64.s",
+      "licence": "MIT",
+      "copyright": [
+        "Lucent Technologies Inc., Vita Nuova Holdings Limited and The Go Authors (see exact notice)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go--AMD64-MEMMOVE-NOTICE.txt",
+          "sha256": "115b35d4c33d49499560fed05811e006e92db5c1416c6ac0f417753b416d5449",
+          "upstream_revision": "go1.24.6",
+          "upstream_path": "go/src/runtime/memmove_amd64.s",
+          "upstream_archive_sha256": "4e29202c49573b953be7cc3500e1f8d9e66ddd12faa8cf0939a4951411e09a2a"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/source-offers/review-2026-12-01.md",
+      "notes": "The pinned native Go x86_64 build selects this assembly file and the shipped archive contains the runtime.memmove symbol in its x86_64 text. Its original complete Inferno-derived notice is distinct from goja’s floating-point notice."
     },
     {
       "id": "d2-native-github.com-dop251-goja",

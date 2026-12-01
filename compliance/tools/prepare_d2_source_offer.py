@@ -26,7 +26,8 @@ ELK_EVIDENCE_FILES = (
     'android-libcore-FilterOutputStream.java', 'android-libcore-notice.json', 'browser-repack.json', 'browser-worker-test.cjs', 'build-gwt.py', 'build-wasm.sh', 'build.gradle',
     'candidate-receipt.json', 'compound-crossing.d2', 'dependencies0.xml.gz',
     'elk-worker.js.gz', 'fixtures.json',
-    'gradle-receipt.json', 'gwt-class-owners.json', 'native-reuse.log', 'prepare-source-roots.py',
+    'gradle-receipt.json', 'gwt-class-owners.json', 'harmony-classlib-NOTICE.txt.gz',
+    'harmony-java-emulation-notice.json', 'native-reuse.log', 'prepare-source-roots.py',
     'prepared-inputs.json', 'repack-browser.cjs', 'repeated-quicklook.c', 'runtime-receipt.json', 'settings.gradle',
     'splitPoints0.xml.gz', 'stories0.xml.gz', 'sync-adapter.js', 'test-native-reuse.sh', 'verify-runtime.cjs',
 )
@@ -129,6 +130,8 @@ REPO_FILES = {
     'compliance/evidence/d2-elk-compiler/setup-pom.py': 'evidence/d2-elk-compiler/setup-pom.py',
     'compliance/evidence/d2-elk-compiler/strict-settings.xml': 'evidence/d2-elk-compiler/strict-settings.xml',
     'compliance/evidence/d2-elk-compiler/zulu-meta-detail.json': 'evidence/d2-elk-compiler/zulu-meta-detail.json',
+    'compliance/licenses/d2-elk--UPSTREAM-NOTICE.txt': 'licences/elk-upstream-NOTICE.txt',
+    'compliance/licenses/d2-native-go--AMD64-MEMMOVE-NOTICE.txt': 'licences/go-native-amd64-memmove-NOTICE.txt',
     'compliance/licenses/d2-elk-guava--APACHE-2.0.txt': 'licences/d2-elk-guava--APACHE-2.0.txt',
     'compliance/licenses/d2-elk-emf-xbase--EPL-1.0.txt': 'licences/d2-elk-emf-xbase--EPL-1.0.txt',
     'compliance/licenses/d2-elk-emf--DataValue-HEADER.txt': 'licences/d2-elk-emf--DataValue-HEADER.txt',
@@ -137,6 +140,8 @@ REPO_FILES = {
     'compliance/evidence/d2-elk-history/declaration-comparison.json': 'evidence/d2-elk-history/declaration-comparison.json',
     'compliance/licenses/d2-elk-gwt-stacktrace--APACHE-2.0.txt': 'licences/gwt-core-COPYING.txt',
     'compliance/licenses/d2-elk-gwt--ANDROID-HARMONY-NOTICE.txt': 'licences/gwt-ANDROID-HARMONY-NOTICE.txt',
+    'compliance/licenses/d2-elk-gwt--JAVA-EMULATION-HEADER.txt': 'licences/gwt-JAVA-EMULATION-HEADER.txt',
+    'compliance/licenses/d2-elk-gwt--HARMONY-CLASSLIB-NOTICE.txt': 'licences/gwt-HARMONY-CLASSLIB-NOTICE.txt',
     'compliance/evidence/d2-elk-history/declared-source-inputs.json': 'evidence/d2-elk-history/declared-source-inputs.json',
     'compliance/licenses/d2--LIBERATION-MONO-2.00.5-OFL.txt': 'licences/Liberation-Mono-2.00.5-OFL.txt',
     'compliance/evidence/d2-elk-history/history.json': 'evidence/d2-elk-history/history.json',
@@ -310,6 +315,14 @@ def members(root, inputs, base, publisher_browser, native_supplement):
     elk_evidence = root / elk_replacement.EVIDENCE
     for name in ELK_EVIDENCE_FILES:
         result['evidence/d2-elk-replacement/' + name] = (elk_evidence / name).read_bytes()
+    with tarfile.open(fileobj=io.BytesIO(result['upstream/elk-java-v0.8.1-source.tar.gz']), mode='r:gz') as elk:
+        if elk.extractfile('elk-0.8.1/NOTICE.md').read() != result['licences/elk-upstream-NOTICE.txt']:
+            raise ValueError('ELK upstream notice differs from pinned Java source')
+    with tarfile.open(fileobj=io.BytesIO(result['build-inputs/go1.24.6.darwin-arm64.tar.gz']), mode='r:gz') as go:
+        memmove = go.extractfile('go/src/runtime/memmove_amd64.s').read()
+        notice = memmove.partition(b'\n\n//go:build')[0] + b'\n'
+        if notice != result['licences/go-native-amd64-memmove-NOTICE.txt']:
+            raise ValueError('Go x86_64 runtime notice differs from pinned source')
     font_release = result['upstream/liberation-fonts-ttf-2.00.5.tar.gz']
     with tarfile.open(fileobj=io.BytesIO(font_release), mode='r:gz') as release:
         official = 'liberation-fonts-ttf-2.00.5/'
@@ -358,6 +371,26 @@ def members(root, inputs, base, publisher_browser, native_supplement):
                     or sha(comparison) != row['comparison_sha256']
                     or sha(header) != row['shared_header_sha256'] or retained.count(header) != 1):
                 raise ValueError('GWT Android emulation source or licence differs: ' + row['owner'])
+        harmony = json.loads(result[prefix + 'harmony-java-emulation-notice.json'])
+        harmony_notice = gzip.decompress(result[prefix + 'harmony-classlib-NOTICE.txt.gz'])
+        emulation_notice = result['licences/gwt-HARMONY-CLASSLIB-NOTICE.txt']
+        emulation_header = result['licences/gwt-JAVA-EMULATION-HEADER.txt']
+        harmony_owners = {owner for owner in owners
+                          if owner.startswith('java.math.') or owner == 'java.util.Random'}
+        if (sha(gwt_archive) != harmony['gwt_user_source_jar_sha256']
+                or sha(harmony_notice) != harmony['harmony_notice_sha256']
+                or emulation_notice != harmony_notice[:harmony['notice_bytes']]
+                or sha(emulation_notice) != harmony['notice_sha256']
+                or sha(emulation_header) != harmony['header_sha256']
+                or len(harmony['classes']) != len(harmony_owners)
+                or {row['owner'] for row in harmony['classes']} != harmony_owners):
+            raise ValueError('GWT Java emulation Apache Harmony notice evidence differs')
+        for row in harmony['classes']:
+            retained = source_jar.read(row['source'])
+            package = 'package ' + row['owner'].rsplit('.', 1)[0] + ';'
+            header, marker, _ = retained.partition(package.encode())
+            if not marker or sha(retained) != row['sha256'] or header.split() != emulation_header.split():
+                raise ValueError('GWT Java emulation source or licence differs: ' + row['owner'])
     if (sha(stack_source) != gwt['sha256'] or gwt['copyright'].encode() not in stack_source
             or b'Licensed under the Apache License, Version 2.0' not in stack_source):
         raise ValueError('GWT stack-trace source or licence header differs')
