@@ -3569,7 +3569,7 @@ does not resolve uncertain original adaptation histories or approve release.
 
 Corresponding-source location for this version:
 https://mostlytext.app/opensource/1.0.0/d2/
-The offer covers the modified D2 files under MPL-2.0 and the embedded
+The matching source package includes the modified D2 files under MPL-2.0 and the embedded
 ELK/elkjs source under EPL-2.0, including the scoped EPL-1.0 source used
 by that worker. The app notices preserve the separate terms and credits
 for those inputs.
@@ -15553,7 +15553,7 @@ Expat source: https://github.com/libexpat/libexpat
 
 Corresponding-source location for this version:
 https://mostlytext.app/opensource/1.0.0/graphviz/
-The offer covers the Graphviz sources under EPL-2.0 and the marked VPSC
+The matching source package includes the Graphviz sources under EPL-2.0 and the marked VPSC
 sources under CPL-1.0, with the Viz.js build sources and related notices.
 The matching upstream archives and build records are documented in
 compliance/evidence/viz-js-3.30.0/.

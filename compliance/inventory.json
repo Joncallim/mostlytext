@@ -97,7 +97,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "75311af078a75e0fb46b34cf8a561ddc05fa3b0a41d7fdcd0c3b4cb31d8dae99"
+          "sha256": "9f3ac65f6eeeb0b550692b9c66a385d5577f3384a819a733765957087baa7600"
         }
       ],
       "owns": [
@@ -2598,7 +2598,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
-          "sha256": "13d3f92f5130f3c911f2ea6656da32772144ac072ca3c5e4ba997f7d6c82ba18"
+          "sha256": "afa9ee8592da5eade6daa25710896404caec3a28df6dd2d26e4c0de3b49a1923"
         }
       ],
       "owns": [

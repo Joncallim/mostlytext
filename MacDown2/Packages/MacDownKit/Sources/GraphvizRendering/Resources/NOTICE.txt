@@ -18,7 +18,7 @@ Expat source: https://github.com/libexpat/libexpat
 
 Corresponding-source location for this version:
 https://mostlytext.app/opensource/1.0.0/graphviz/
-The offer covers the Graphviz sources under EPL-2.0 and the marked VPSC
+The matching source package includes the Graphviz sources under EPL-2.0 and the marked VPSC
 sources under CPL-1.0, with the Viz.js build sources and related notices.
 The matching upstream archives and build records are documented in
 compliance/evidence/viz-js-3.30.0/.
