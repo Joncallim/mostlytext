@@ -2660,11 +2660,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
-          "sha256": "da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa"
+          "sha256": "ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef"
         }
       ],
       "npm_file_sha256": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab",
-      "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert source comments. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved.",
+      "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved.",
       "provenance": "verified",
       "evidence": "The historical npm global bundle is preserved for immutable comparison. The five current generated outputs and modified Graphviz source archive are bound to a hosted build in compliance/evidence/graphviz-label-remedy/result.json. The runtime and its replacement sources are checked directly.",
       "lc": [
@@ -2728,7 +2728,7 @@
       "runtime_resources": [
         {
           "name": "viz-global.js",
-          "sha256": "da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa",
+          "sha256": "ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js"
         }
       ],
@@ -7486,6 +7486,160 @@
       ],
       "notes": "Graphviz’s reference-string dictionary adapts the MurmurHash64A mixing core. Appleby expressly places MurmurHash2 source in the public domain. Graphviz’s file retains its EPL-2.0 notice and Appleby attribution.",
       "evidence": "compliance/evidence/graphviz-link-inputs/refstr-murmurhash.json"
+    },
+    {
+      "id": "graphviz-colorbrewer-palettes",
+      "name": "ColorBrewer palettes in Graphviz",
+      "kind": "attribution",
+      "version": "1.1",
+      "upstream": "https://colorbrewer2.org/",
+      "licence": "LicenseRef-ColorBrewer-1.1",
+      "copyright": [
+        "Copyright (c) 2002 Cynthia Brewer, Mark Harrower, and The Pennsylvania State University. All rights reserved.",
+        "This product includes color specifications and designs developed by Cynthia Brewer (http://colorbrewer.org/)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-colorbrewer--LICENSE.txt",
+          "sha256": "cf11af7aeacbfcb4ddd126a6e68160c2dd6d5ed8817203de0df05bcb46712316",
+          "upstream": "https://gitlab.com/graphviz/graphviz",
+          "upstream_revision": "06fff22d8e1a2aead6de0042e5e5ec2f7749be29",
+          "upstream_path": "lib/common/brewer_colors"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "The exact Graphviz source carries the Apache-style ColorBrewer version 1.1 terms. The generator contributes 1,689 palette entries to the actual renderer; this record retains the applicable notice and acknowledgement.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/generated-data-review.md"
+    },
+    {
+      "id": "graphviz-graphics-gems-root-finder",
+      "name": "Philip J. Schneider’s Graphics Gems Bézier root-finder in Graphviz",
+      "kind": "attribution",
+      "version": "Graphics Gems (1990)",
+      "upstream": "https://github.com/erich666/GraphicsGems",
+      "licence": "Graphics-Gems",
+      "copyright": [
+        "Philip J. Schneider, A Bézier Curve-Based Root-Finder, Graphics Gems, Academic Press (1990)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-graphics-gems--LICENSE.txt",
+          "sha256": "7205a055fc9b7e2d3345724e9e0b181212c7730e2f6356ce3a0a1dbfe9045294",
+          "upstream": "https://github.com/erich666/GraphicsGems",
+          "upstream_revision": "aed3c42de96bb34c6ed5d517040a86c93ff9e5f1",
+          "upstream_path": "LICENSE.md"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "Graphviz adapts the sign-crossing and recursive subdivision shape from NearestPoint.c for cubic edge clipping. Its changed endpoint and sign rules remain in the existing Graphviz source.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/generated-data-review.md"
+    },
+    {
+      "id": "graphviz-xorg-rgb-table",
+      "name": "X.Org RGB named-colour data in Graphviz",
+      "kind": "attribution",
+      "version": "2b2019cabfe5697f54fde2f95c5d00395909458f",
+      "upstream": "https://gitlab.freedesktop.org/xorg/app/rgb",
+      "licence": "LicenseRef-Xorg-RGB-Complete",
+      "copyright": [
+        "The Open Group and Oracle and/or its affiliates, as stated in COPYING."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-xorg-rgb--COPYING.txt",
+          "sha256": "eb3b0a2c9810a0a364cd813377713a223651c17ae8be97c62c2e5d680f71f843",
+          "upstream": "https://gitlab.freedesktop.org/xorg/app/rgb",
+          "upstream_revision": "2b2019cabfe5697f54fde2f95c5d00395909458f",
+          "upstream_path": "COPYING"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "The pinned upstream RGB records reproduce Graphviz’s 679 rows after normalizing names, changing two gray values to Graphviz’s 192 convention and adding three Graphviz transparent sentinels.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/generated-data-review.md"
+    },
+    {
+      "id": "graphviz-w3c-svg-colour-keywords",
+      "name": "W3C SVG 1.1 colour keywords in Graphviz",
+      "kind": "attribution",
+      "version": "W3C Recommendation 14 January 2003",
+      "upstream": "https://www.w3.org/TR/2003/REC-SVG11-20030114/types.html#ColorKeywords",
+      "licence": "LicenseRef-W3C-1999-Document-Notice",
+      "copyright": [
+        "Copyright © 2003 W3C (MIT, ERCIM, Keio). All rights reserved. W3C Recommendation."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-w3c-svg-color-data--NOTICE.txt",
+          "sha256": "b99e3bc0c1cce07a80777ae8559ec06259d21541a2c03b95a864276b757b94e2",
+          "upstream": "https://www.w3.org/Consortium/Legal/copyright-documents-19990405",
+          "upstream_revision": "1999-04-05",
+          "upstream_path": "W3C Document Notice and License"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "Graphviz implements the 147 specified SVG names and RGB values with its own namespacing and alpha channel. The generator uses the normalized data and the corresponding source includes no copy of the SVG specification prose.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/generated-data-review.md"
+    },
+    {
+      "id": "graphviz-w3c-iso-html4-entities",
+      "name": "W3C HTML 4.01 and ISO SGML character entities in Graphviz",
+      "kind": "attribution",
+      "version": "W3C Recommendation 24 December 1999",
+      "upstream": "https://www.w3.org/TR/1999/REC-html401-19991224/sgml/entities.html",
+      "licence": "W3C-19980720 AND LicenseRef-ISO-8879-Entity-Notice",
+      "copyright": [
+        "Copyright © 1999 W3C (MIT, INRIA, Keio).",
+        "Portions (C) International Organization for Standardization 1986."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-w3c-html4-entities--SOFTWARE-NOTICE.txt",
+          "sha256": "c8d96a9a180422b53df2ae861a1b6b0682e0e4f7a053c28e4fcab4bd07b8f709",
+          "upstream": "https://www.w3.org/Consortium/Legal/copyright-software-19980720",
+          "upstream_revision": "1998-08-14",
+          "upstream_path": "W3C Software Notice and License"
+        },
+        {
+          "path": "compliance/licenses/graphviz-iso-html4-entities--NOTICE.txt",
+          "sha256": "df71508de2c3556420aa133097c07b60a1518983e6a6d567f21453c9038fcfc8",
+          "upstream": "https://www.w3.org/TR/1999/REC-html401-19991224/sgml/entities.html",
+          "upstream_revision": "1999-12-24",
+          "upstream_path": "HTMLlat1.ent, HTMLsymbol.ent, HTMLspecial.ent"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "On 1 December 2026 the source recipe switched from two saved copies of the W3C document page to the three unmodified entity definitions provided for the HTML 4.01 application of ISO 8879. The generators preserve the original 252 names and code points.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/generated-data-review.md"
     },
     {
       "id": "graphviz-clang-compiler-headers",

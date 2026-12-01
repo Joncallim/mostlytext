@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "workflow": "https://github.com/Joncallim/mostlytext/actions/runs/46620839878",
-  "workflow_head": "41906aa550a8d20717e3cfb766b45bacca3ad77e",
+  "workflow": "https://github.com/Joncallim/mostlytext/actions/runs/46625898786",
+  "workflow_head": "81ca6c0603bd215597368106f97db2f181b14807",
   "clang_revision": "7b58716d96c3ae4c0c4e6f72e29b16137bb6224b",
-  "release_backend_sha256": "231b4cf7c8a4c260afb2c1e7200322eddff69449f7c6580d5b22df936bb2b873",
+  "release_backend_sha256": "7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7",
   "capture_artifacts": {
-    "automake-deps.tar.gz": "df10d6525e5ca76ab8557261b6bf31d63c641e541b004eb7c9ec64db4f79f04d",
+    "automake-deps.tar.gz": "ac29d7ea896749ac050cc5ffa14bf19025df2f3ef43d74b1be0680342706cc6b",
     "automake-headers.json": "8a9f4f2dab9e301521abc331eb88e0006d8d8623491dcd92d479d76f50ce7252",
     "viz-headers.json": "b8897372dbcc4b0d04f9d5f9f57beb2294405709166c30e2c05ec24d171e3d1f",
     "viz.d": "05fc82b7a247811f843cd68989b0f6d96255cbdea33bd1748700e04d5623b497"

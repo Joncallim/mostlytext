@@ -48,7 +48,7 @@ jobs:
           source="$RUNNER_TEMP/viz-label/graphviz-label-source.tar.gz"
           gzip -dc "$source" | sha256sum | cut -d' ' -f1 | tee "$RUNNER_TEMP/viz-label/tar-sha256.txt"
           test "$(cat "$RUNNER_TEMP/viz-label/tar-sha256.txt")" = \
-            66cbe1045f7e6ef626c0dcc3df50540ea6894c5bdecbca57407a80cb2f29e4d5
+            68d4fadcabfbab2936bb524f22c4448a9d2ef6421b8a57f67e975c4521bd5d46
           mkdir "$RUNNER_TEMP/spatial-oracle"
           graphviz=graphviz-16.0.0/lib
           tar -xzf "$source" -C "$RUNNER_TEMP/spatial-oracle" \
@@ -81,6 +81,16 @@ jobs:
           node compliance/evidence/graphviz-label-remedy/qualify-label-renderer.cjs \
             "$PWD/compliance/evidence/viz-renderer-reproduction/historical-viz-global.js" \
             "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" > "$RUNNER_TEMP/viz-label/rendered.json"
+      - name: Compare shipped SVG output after the colour source changes
+        run: |
+          source_url=https://raw.githubusercontent.com/Joncallim/mostlytext/66b1bc69b21b257655015780ab6a8a4b4bb20a5c
+          resource=MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js
+          before="$RUNNER_TEMP/viz-label/before-colours.js"
+          curl --proto '=https' --fail --silent --show-error --max-time 30 \
+            "$source_url/$resource" --output "$before"
+          printf '%s  %s\n' da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa "$before" | sha256sum -c -
+          node compliance/evidence/graphviz-label-remedy/qualify-colour-origin.cjs \
+            "$before" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" > "$RUNNER_TEMP/viz-label/colour-origin.json"
       - name: Retain receipts and logs only
         if: always()
         uses: actions/upload-artifact@v4
@@ -91,6 +101,7 @@ jobs:
             ${{ runner.temp }}/viz-wrapper/wrapper-prepared.json
             ${{ runner.temp }}/viz-label/label-prepared.json
             ${{ runner.temp }}/viz-label/rendered.json
+            ${{ runner.temp }}/viz-label/colour-origin.json
             ${{ runner.temp }}/viz-label/tar-sha256.txt
             ${{ runner.temp }}/viz-label/spatial-oracle.log
             ${{ runner.temp }}/viz-label/parser-tables.json

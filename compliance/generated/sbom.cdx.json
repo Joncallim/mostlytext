@@ -1943,6 +1943,37 @@
       "version": "7b58716d96c3ae4c0c4e6f72e29b16137bb6224b"
     },
     {
+      "bom-ref": "graphviz-colorbrewer-palettes",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://colorbrewer2.org/"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-ColorBrewer-1.1"
+        }
+      ],
+      "name": "ColorBrewer palettes in Graphviz",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "1.1"
+    },
+    {
       "bom-ref": "graphviz-dlmalloc-public-domain-notice",
       "externalReferences": [
         {
@@ -2127,6 +2158,37 @@
       ],
       "type": "library",
       "version": "Emscripten 263db4cf source reference"
+    },
+    {
+      "bom-ref": "graphviz-graphics-gems-root-finder",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/erich666/GraphicsGems"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Graphics-Gems"
+        }
+      ],
+      "name": "Philip J. Schneider’s Graphics Gems Bézier root-finder in Graphviz",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Graphics Gems (1990)"
     },
     {
       "bom-ref": "graphviz-llvm-libc-candidate-notice",
@@ -2439,6 +2501,68 @@
       "version": "Graphviz 16.0.0 source reference"
     },
     {
+      "bom-ref": "graphviz-w3c-iso-html4-entities",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.w3.org/TR/1999/REC-html401-19991224/sgml/entities.html"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "W3C-19980720 AND LicenseRef-ISO-8879-Entity-Notice"
+        }
+      ],
+      "name": "W3C HTML 4.01 and ISO SGML character entities in Graphviz",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "W3C Recommendation 24 December 1999"
+    },
+    {
+      "bom-ref": "graphviz-w3c-svg-colour-keywords",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.w3.org/TR/2003/REC-SVG11-20030114/types.html#ColorKeywords"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-W3C-1999-Document-Notice"
+        }
+      ],
+      "name": "W3C SVG 1.1 colour keywords in Graphviz",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "W3C Recommendation 14 January 2003"
+    },
+    {
       "bom-ref": "graphviz-wasi-api-header",
       "externalReferences": [
         {
@@ -2468,6 +2592,37 @@
       ],
       "type": "library",
       "version": "263db4cffa6f9fc2ec514a70abac81362ea41849"
+    },
+    {
+      "bom-ref": "graphviz-xorg-rgb-table",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://gitlab.freedesktop.org/xorg/app/rgb"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Xorg-RGB-Complete"
+        }
+      ],
+      "name": "X.Org RGB named-colour data in Graphviz",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2b2019cabfe5697f54fde2f95c5d00395909458f"
     },
     {
       "bom-ref": "katex-react-helpers",
@@ -6877,7 +7032,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3efe38d8a4bd72c3544ef36116a8a7f2cf33f35ff92a11a2c3ff90d2f24017d3"
+          "content": "47c88c593eeb97f9745765446965a9a6ba1650f26bfe0b2280baed245a7493b9"
         }
       ],
       "licenses": [
@@ -6887,7 +7042,7 @@
       ],
       "name": "Viz.js (@viz-js/viz)",
       "pedigree": {
-        "notes": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert source comments. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved."
+        "notes": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved."
       },
       "properties": [
         {
@@ -7040,12 +7195,14 @@
         "esbuild-parser-runtime",
         "expat",
         "graphviz-clang-compiler-headers",
+        "graphviz-colorbrewer-palettes",
         "graphviz-dlmalloc-public-domain-notice",
         "graphviz-ellipse-maisonobe",
         "graphviz-emscripten-js-glue",
         "graphviz-emscripten-js-imports",
         "graphviz-emscripten-js-startup",
         "graphviz-emscripten-newer-header-candidate-notice",
+        "graphviz-graphics-gems-root-finder",
         "graphviz-llvm-libc-candidate-notice",
         "graphviz-mimalloc-candidate-notice",
         "graphviz-murmurhash64a",
@@ -7056,7 +7213,10 @@
         "graphviz-rbtree",
         "graphviz-taper-moskowitz",
         "graphviz-vpsc-cpl-candidate-notice",
+        "graphviz-w3c-iso-html4-entities",
+        "graphviz-w3c-svg-colour-keywords",
         "graphviz-wasi-api-header",
+        "graphviz-xorg-rgb-table",
         "katex-react-helpers",
         "libcxx-recorded-image-root-notices",
         "libcxxabi-recorded-image-root-notices",
@@ -7213,7 +7373,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:9dd79ed8-9fde-526d-83c0-9f0c7c84a576",
+  "serialNumber": "urn:uuid:2af34393-9235-5303-8a9a-51d88e42867c",
   "specVersion": "1.5",
   "version": 1
 }

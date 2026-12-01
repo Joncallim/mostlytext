@@ -53,6 +53,9 @@ def verify(folder, overlay, captures=None):
         'source_path': 'lib/label/spatial.c', 'source_sha256': digest((overlay / 'spatial.c').read_bytes()),
         'route': 'new-label-index-written-for-MostlyText',
     }
+    source['libgvplugin_core.a(gvrender_core_pov.o)'].update(
+        source_sha256=digest((overlay / 'gvrender_core_pov.c').read_bytes()),
+        route='active-colour-source-overlay')
     if len(current) != delta['current_union'] or set(source) != current:
         raise ValueError('The active Graphviz source route set differs')
     return source

@@ -33,6 +33,7 @@ This file is generated from `compliance/inventory.json` by
 | chevrotain (via Mermaid) | 11.1.2 | Apache-2.0 |
 | chevrotain-allstar (via Mermaid) | 0.3.1 | MIT |
 | Clang resource headers in the Graphviz build | 7b58716d96c3ae4c0c4e6f72e29b16137bb6224b | Apache-2.0 WITH LLVM-exception |
+| ColorBrewer palettes in Graphviz | 1.1 | LicenseRef-ColorBrewer-1.1 |
 | compiler-rt root licence and credits (Emscripten publisher-build reference) | Emscripten 5.0.7 source reference | LicenseRef-CompilerRT-Complete-Root |
 | cose-base (via Mermaid) | 1.0.3 | MIT |
 | cose-base (via Mermaid) | 2.2.0 | MIT |
@@ -174,6 +175,7 @@ This file is generated from `compliance/inventory.json` by
 | oss.terrastruct.com/util-go (D2 publisher-build attribution) | publisher source-build input v0.0.0-20250213174338-243d8661088a | ISC |
 | path-browserify (content-matched reference via Mermaid; original version unresolved) | original unresolved; content matches 1.0.1 | MIT |
 | path-data-parser (Rough.js publisher-build attribution) | publisher source-build input 0.1.0 | MIT |
+| Philip J. Schneider’s Graphics Gems Bézier root-finder in Graphviz | Graphics Gems (1990) | Graphics-Gems |
 | Pixel text measurement routines in D2 | fd73dd5216fc15d19d39df97838f107f6a28ce04 | MIT |
 | points-on-curve (Rough.js publisher-build attribution) | publisher source-build input 0.2.0 | MIT |
 | points-on-path (Rough.js publisher-build attribution) | publisher source-build input 0.2.1 | MIT |
@@ -227,10 +229,13 @@ This file is generated from `compliance/inventory.json` by
 | vscode-languageserver-textdocument (via Mermaid) | 1.0.12 | MIT |
 | vscode-languageserver-types (via Mermaid) | 3.17.5 | MIT |
 | vscode-uri (reproduced publisher input via Mermaid) | 3.1.0 | MIT |
+| W3C HTML 4.01 and ISO SGML character entities in Graphviz | W3C Recommendation 24 December 1999 | W3C-19980720 AND LicenseRef-ISO-8879-Entity-Notice |
+| W3C SVG 1.1 colour keywords in Graphviz | W3C Recommendation 14 January 2003 | LicenseRef-W3C-1999-Document-Notice |
 | WASI API header in the Emscripten Graphviz sysroot | 263db4cffa6f9fc2ec514a70abac81362ea41849 | CC0-1.0 |
 | Webpack bootstrap code in Mermaid Cytoscape prebundles | 2.7.0 and 5.37.0 verified emitter references | MIT |
 | Webpack parser runtime helpers (matching licensed reference; emitting version unresolved) | emitting version unresolved; reference 5.88.2 | MIT |
 | WICG EventListenerOptions feature probe via Cytoscape | 2015 licence; pinned explainer | W3C-20150513 |
+| X.Org RGB named-colour data in Graphviz | 2b2019cabfe5697f54fde2f95c5d00395909458f | LicenseRef-Xorg-RGB-Complete |
 | Yams | 6.2.2 | MIT |
 
 ---
@@ -2469,6 +2474,55 @@ CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE
 SOFTWARE.
+```
+
+---
+
+## ColorBrewer palettes in Graphviz
+
+- Version: 1.1
+- Upstream: https://colorbrewer2.org/
+- Licence: LicenseRef-ColorBrewer-1.1
+- Copyright (c) 2002 Cynthia Brewer, Mark Harrower, and The Pennsylvania State University. All rights reserved.
+- This product includes color specifications and designs developed by Cynthia Brewer (http://colorbrewer.org/).
+
+### graphviz-colorbrewer--LICENSE.txt
+
+```text
+# Apache-Style Software License for ColorBrewer software and ColorBrewer
+# Color Schemes, Version 1.1
+#
+# Copyright (c) 2002 Cynthia Brewer, Mark Harrower, and The Pennsylvania
+# State University. All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#   1. Redistributions as source code must retain the above copyright notice,
+# this list of conditions and the following disclaimer.
+#   2. The end-user documentation included with the redistribution, if any,
+# must include the following acknowledgment:
+#      This product includes color specifications and designs developed
+#      by Cynthia Brewer (http://colorbrewer.org/).
+# Alternately, this acknowledgment may appear in the software itself, if and
+# wherever such third-party acknowledgments normally appear.
+#   4. The name "ColorBrewer" must not be used to endorse or promote products
+# derived from this software without prior written permission. For written
+# permission, please contact Cynthia Brewer at cbrewer@psu.edu.
+#   5. Products derived from this software may not be called "ColorBrewer", nor
+# may "ColorBrewer" appear in their name, without prior written permission
+# of Cynthia Brewer.
+#
+# THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESSED OR IMPLIED WARRANTIES,
+# INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+# FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL CYNTHIA
+# BREWER, MARK HARROWER, OR THE PENNSYLVANIA STATE UNIVERSITY BE LIABLE FOR
+# ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
 ```
 
 ---
@@ -14561,6 +14615,25 @@ SOFTWARE.
 
 ---
 
+## Philip J. Schneider’s Graphics Gems Bézier root-finder in Graphviz
+
+- Version: Graphics Gems (1990)
+- Upstream: https://github.com/erich666/GraphicsGems
+- Licence: Graphics-Gems
+- Philip J. Schneider, A Bézier Curve-Based Root-Finder, Graphics Gems, Academic Press (1990).
+
+### graphviz-graphics-gems--LICENSE.txt
+
+```text
+LICENSE
+
+This code repository predates the concept of Open Source, and predates most licenses along such lines. As such, the official license truly is:
+
+EULA: The Graphics Gems code is copyright-protected. In other words, you cannot claim the text of the code as your own and resell it. Using the code is permitted in any program, product, or library, non-commercial or commercial. Giving credit is not required, though is a nice gesture. The code comes as-is, and if there are any flaws or problems with any Gems code, nobody involved with Gems - authors, editors, publishers, or webmasters - are to be held responsible. Basically, don't be a jerk, and remember that anything free comes with no guarantee.
+```
+
+---
+
 ## Pixel text measurement routines in D2
 
 - Version: fd73dd5216fc15d19d39df97838f107f6a28ce04
@@ -18069,7 +18142,7 @@ SOFTWARE.
 - Licence: MIT AND EPL-2.0
 - Copyright (c) Michael Daines (wrapper)
 - Graphviz: Copyright AT&T Research and the Graphviz authors
-- Local modifications: Rebuilt with an independently written external-label spatial index and rewritten Hilbert source comments. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved.
+- Local modifications: Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved.
 - Source code: https://mostlytext.app/opensource/1.0.0/graphviz-r2/
 
 ### VIZJS-LICENSE.txt
@@ -18536,6 +18609,152 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ---
 
+## W3C HTML 4.01 and ISO SGML character entities in Graphviz
+
+- Version: W3C Recommendation 24 December 1999
+- Upstream: https://www.w3.org/TR/1999/REC-html401-19991224/sgml/entities.html
+- Licence: W3C-19980720 AND LicenseRef-ISO-8879-Entity-Notice
+- Copyright © 1999 W3C (MIT, INRIA, Keio).
+- Portions (C) International Organization for Standardization 1986.
+
+### graphviz-w3c-html4-entities--SOFTWARE-NOTICE.txt
+
+```text
+W3C® SOFTWARE NOTICE AND LICENSE
+
+Copyright © 1994-2002 World Wide Web Consortium, (Massachusetts Institute of
+Technology, Institut National de Recherche en Informatique et en Automatique,
+Keio University). All Rights Reserved. http://www.w3.org/Consortium/Legal/
+
+This W3C work (including software, documents, or other related items) is being
+provided by the copyright holders under the following license. By obtaining,
+using and/or copying this work, you (the licensee) agree that you have read,
+understood, and will comply with the following terms and conditions:
+
+Permission to use, copy, modify, and distribute this software and its
+documentation, with or without modification, for any purpose and without fee
+or royalty is hereby granted, provided that you include the following on ALL
+copies of the software and documentation or portions thereof, including
+modifications, that you make:
+
+• The full text of this NOTICE in a location viewable to users of the
+redistributed or derivative work.
+
+• Any pre-existing intellectual property disclaimers, notices, or terms and
+conditions. If none exist, a short notice of the following form (hypertext is
+preferred, text is permitted) should be used within the body of any
+redistributed or derivative code: "Copyright © [$date-of-software] World Wide
+Web Consortium, (Massachusetts Institute of Technology, Institut National de
+Recherche en Informatique et en Automatique, Keio University). All Rights
+Reserved. http://www.w3.org/Consortium/Legal/"
+
+• Notice of any changes or modifications to the W3C files, including the date
+changes were made. (We recommend you provide URIs to the location from which
+the code is derived.)
+
+THIS SOFTWARE AND DOCUMENTATION IS PROVIDED "AS IS," AND COPYRIGHT HOLDERS
+MAKE NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO, WARRANTIES OF MERCHANTABILITY OR FITNESS FOR ANY PARTICULAR
+PURPOSE OR THAT THE USE OF THE SOFTWARE OR DOCUMENTATION WILL NOT INFRINGE ANY
+THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+
+COPYRIGHT HOLDERS WILL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, SPECIAL OR
+CONSEQUENTIAL DAMAGES ARISING OUT OF ANY USE OF THE SOFTWARE OR DOCUMENTATION.
+
+The name and trademarks of copyright holders may NOT be used in advertising or
+publicity pertaining to the software without specific, written prior
+permission. Title to copyright in this software and any associated
+documentation will at all times remain with copyright holders.
+```
+
+### graphviz-iso-html4-entities--NOTICE.txt
+
+```text
+<!-- Portions (C) International Organization for Standardization 1986
+     Permission to copy in any form is granted for use with
+     conforming SGML systems and applications as defined in
+     ISO 8879, provided this notice is included in all copies.
+-->
+
+<!-- Portions (C) International Organization for Standardization 1986:
+     Permission to copy in any form is granted for use with
+     conforming SGML systems and applications as defined in
+     ISO 8879, provided this notice is included in all copies.
+-->
+```
+
+---
+
+## W3C SVG 1.1 colour keywords in Graphviz
+
+- Version: W3C Recommendation 14 January 2003
+- Upstream: https://www.w3.org/TR/2003/REC-SVG11-20030114/types.html#ColorKeywords
+- Licence: LicenseRef-W3C-1999-Document-Notice
+- Copyright © 2003 W3C (MIT, ERCIM, Keio). All rights reserved. W3C Recommendation.
+
+### graphviz-w3c-svg-color-data--NOTICE.txt
+
+```text
+W3C® DOCUMENT NOTICE AND LICENSE
+
+Copyright © 1994-2002 World Wide Web Consortium, (Massachusetts Institute of
+Technology, Institut National de Recherche en Informatique et en Automatique,
+Keio University). All Rights Reserved. http://www.w3.org/Consortium/Legal/
+
+Public documents on the W3C site are provided by the copyright holders under
+the following license. The software or Document Type Definitions (DTDs)
+associated with W3C specifications are governed by the Software Notice. By
+using and/or copying this document, or the W3C document from which this
+statement is linked, you (the licensee) agree that you have read, understood,
+and will comply with the following terms and conditions:
+
+Permission to use, copy, and distribute the contents of this document, or the
+W3C document from which this statement is linked, in any medium for any
+purpose and without fee or royalty is hereby granted, provided that you
+include the following on ALL copies of the document, or portions thereof, that
+you use:
+
+• A link or URL to the original W3C document.
+
+• The pre-existing copyright notice of the original author, or if it doesn't
+exist, a notice of the form: "Copyright © [$date-of-document] World Wide Web
+Consortium, (Massachusetts Institute of Technology, Institut National de
+Recherche en Informatique et en Automatique, Keio University). All Rights
+Reserved. http://www.w3.org/Consortium/Legal/" (Hypertext is preferred, but a
+textual representation is permitted.)
+
+• If it exists, the STATUS of the W3C document.
+
+When space permits, inclusion of the full text of this NOTICE should be
+provided. We request that authorship attribution be provided in any software,
+documents, or other items or products that you create pursuant to the
+implementation of the contents of this document, or any portion thereof.
+
+No right to create modifications or derivatives of W3C documents is granted
+pursuant to this license. However, if additional requirements (documented in
+the Copyright FAQ) are satisfied, the right to create modifications or
+derivatives is sometimes granted by the W3C to individuals complying with
+those requirements.
+
+THIS DOCUMENT IS PROVIDED "AS IS," AND COPYRIGHT HOLDERS MAKE NO
+REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED, INCLUDING, BUT NOT LIMITED
+TO, WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-
+INFRINGEMENT, OR TITLE; THAT THE CONTENTS OF THE DOCUMENT ARE SUITABLE FOR ANY
+PURPOSE; NOR THAT THE IMPLEMENTATION OF SUCH CONTENTS WILL NOT INFRINGE ANY
+THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+
+COPYRIGHT HOLDERS WILL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, SPECIAL OR
+CONSEQUENTIAL DAMAGES ARISING OUT OF ANY USE OF THE DOCUMENT OR THE
+PERFORMANCE OR IMPLEMENTATION OF THE CONTENTS THEREOF.
+
+The name and trademarks of copyright holders may NOT be used in advertising or
+publicity pertaining to this document or its contents without specific,
+written prior permission. Title to copyright in this document will at all
+times remain with copyright holders.
+```
+
+---
+
 ## WASI API header in the Emscripten Graphviz sysroot
 
 - Version: 263db4cffa6f9fc2ec514a70abac81362ea41849
@@ -18670,6 +18889,64 @@ THIS WORK IS PROVIDED "AS IS," AND COPYRIGHT HOLDERS MAKE NO REPRESENTATIONS OR 
 COPYRIGHT HOLDERS WILL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, SPECIAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF ANY USE OF THE SOFTWARE OR DOCUMENT.
 
 The name and trademarks of copyright holders may NOT be used in advertising or publicity pertaining to the work without specific, written prior permission. Title to copyright in this work will at all times remain with copyright holders.
+```
+
+---
+
+## X.Org RGB named-colour data in Graphviz
+
+- Version: 2b2019cabfe5697f54fde2f95c5d00395909458f
+- Upstream: https://gitlab.freedesktop.org/xorg/app/rgb
+- Licence: LicenseRef-Xorg-RGB-Complete
+- The Open Group and Oracle and/or its affiliates, as stated in COPYING.
+
+### graphviz-xorg-rgb--COPYING.txt
+
+```text
+Copyright 1985, 1989, 1998  The Open Group
+
+Permission to use, copy, modify, distribute, and sell this software and its
+documentation for any purpose is hereby granted without fee, provided that
+the above copyright notice appear in all copies and that both that
+copyright notice and this permission notice appear in supporting
+documentation.
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE OPEN GROUP BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+Except as contained in this notice, the name of The Open Group shall
+not be used in advertising or otherwise to promote the sale, use or
+other dealings in this Software without prior written authorization
+from The Open Group.
+
+Copyright (c) 1994, 2008, Oracle and/or its affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice (including the next
+paragraph) shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 ```
 
 ---
