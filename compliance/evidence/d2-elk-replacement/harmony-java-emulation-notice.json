@@ -1,0 +1,56 @@
+{
+  "gwt_user_source_jar_sha256": "ba6aae23211ac53ed4efe60b1cb3fd74a9fb1862d18142d6c526a04a8dbbe084",
+  "gwt_import": "https://github.com/gwtproject/gwt/commit/23914426866a0a96b9ee7aa1d98ddcb7d6c09ccc",
+  "harmony_reference_revision": "60d988624e359b8cce9a3b93a6b2301511511567",
+  "harmony_reference": "https://github.com/apache/harmony-classlib/tree/60d988624e359b8cce9a3b93a6b2301511511567/modules/math/src/main/java/java/math",
+  "harmony_notice_sha256": "1bba23c69bb37b0c04c42c99a599d68219b733f1527794514641218804da90e6",
+  "notice_bytes": 563,
+  "notice_sha256": "21b18ef185ac14339245ed342aaa1a5fc57583a9fbf3cf4193cb4bb2e4ffed3a",
+  "header_sha256": "7f2dc500c7ca3c26caa056e00d40e748cc586bf4785253b43b1bb05e91debb67",
+  "classes": [
+    {
+      "owner": "java.math.BigDecimal",
+      "source": "com/google/gwt/emul/java/math/BigDecimal.java",
+      "sha256": "d20dcf3b792f01d67102e361881a1a7d83fe4562ad852d3c18e10452cf72736e",
+      "harmony_reference_sha256": "f4b7f858c3460cec89e4860b1a2c3e312eb4b648ff8a05b09edc22f299c51dc4"
+    },
+    {
+      "owner": "java.math.BigInteger",
+      "source": "com/google/gwt/emul/java/math/BigInteger.java",
+      "sha256": "5f3e21819126e4e24863dccfb05efce1421f4b7116f988e52e1213c24c6729aa",
+      "harmony_reference_sha256": "81ef317500eb87c40098c8bd111b1b84bc5c980bd024838984c4c8fcb373c8a4"
+    },
+    {
+      "owner": "java.math.BitLevel",
+      "source": "com/google/gwt/emul/java/math/BitLevel.java",
+      "sha256": "eece21ce8f4067dd5277868ca2cd79bdff31695cea7fea86ba3741a7a916b46d",
+      "harmony_reference_sha256": "09265e070368c06c86d38faf3fe699231fad0b474987fa4b4a7684752e99a291"
+    },
+    {
+      "owner": "java.math.Conversion",
+      "source": "com/google/gwt/emul/java/math/Conversion.java",
+      "sha256": "83de6f596a26c01524005c5be8073d2c48a4d18656db1a8f5fb066e2fd4704a6",
+      "harmony_reference_sha256": "5f52e9ca875712747e80e280783de7cf7a9c62cf1bb46881936403a835fc5c28"
+    },
+    {
+      "owner": "java.math.Elementary",
+      "source": "com/google/gwt/emul/java/math/Elementary.java",
+      "sha256": "8e6a86a05dc0642ffeff845b64b67c41883b5bb53787a9c0c2052e897eb848a1",
+      "harmony_reference_sha256": "32fb1f2d1f75eac1d7a05e908bfdfb34b61f23cbb0955e0621d5c75fd13cb32d"
+    },
+    {
+      "owner": "java.math.Multiplication",
+      "source": "com/google/gwt/emul/java/math/Multiplication.java",
+      "sha256": "fa4175a4d609705e8c9268069b49d91486b6d598d8f6cda609448b33347e1528",
+      "harmony_reference_sha256": "4af126cfed2f5c2f74572725dcab2806cce9638d767bbeafb30225d801d39d5b"
+    },
+    {
+      "owner": "java.util.Random",
+      "source": "com/google/gwt/emul/java/util/Random.java",
+      "sha256": "f9a862bd85bcac2039f030480820b497666f471060555c6d739dd160aaae5cd9",
+      "harmony_reference_path": "modules/luni/src/main/java/java/util/Random.java",
+      "harmony_reference_sha256": "76f65b574edc07e8ab149a78bd30c79fd6d11884a93fe7c974a128739a458c3b"
+    }
+  ],
+  "scope": "All six compiler-reported java.math outer owners and java.util.Random share the same Apache-2.0 headers and modification attribution after whitespace normalization. The Apache Harmony Class Library comparison supports lineage rather than a uniquely identified imported revision."
+}

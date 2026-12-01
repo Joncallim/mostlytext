@@ -391,6 +391,20 @@
           "upstream": "https://android.googlesource.com/platform/libcore",
           "upstream_revision": "1872f348c4fe99929898ccde33ff84d26711ba76",
           "upstream_path": "NOTICE"
+        },
+        {
+          "path": "compliance/licenses/d2-elk-gwt--JAVA-EMULATION-HEADER.txt",
+          "sha256": "7f2dc500c7ca3c26caa056e00d40e748cc586bf4785253b43b1bb05e91debb67",
+          "upstream": "https://github.com/gwtproject/gwt",
+          "upstream_revision": "8188fd9f8e1b70396ba02ce01b1d73a467225a64",
+          "upstream_path": "user/super/com/google/gwt/emul/java/math/BigDecimal.java"
+        },
+        {
+          "path": "compliance/licenses/d2-elk-gwt--HARMONY-CLASSLIB-NOTICE.txt",
+          "sha256": "21b18ef185ac14339245ed342aaa1a5fc57583a9fbf3cf4193cb4bb2e4ffed3a",
+          "upstream": "https://github.com/apache/harmony-classlib",
+          "upstream_revision": "60d988624e359b8cce9a3b93a6b2301511511567",
+          "upstream_path": "NOTICE"
         }
       ],
       "embedded_in": "d2-elkjs",
@@ -402,7 +416,7 @@
       ],
       "evidence": "compliance/evidence/d2-elk-replacement/gwt-class-owners.json",
       "modifications": "The earlier D2 bundle omitted the stackTraceLimit assignment. The controlled build uses the pinned GWT generator and source.",
-      "notes": "The controlled compiler report names GWT and JRE emulation owners. The official GWT user jar has the same Apache text in all six core, emulation, i18n, JSON, user and XML COPYING files. The historical stack routine review and exact source link remain preserved separately. Includes the scoped Android and Apache Harmony NOTICE for the retained GWT emulation of OutputStream and FilterOutputStream. The original libcore text and the GWT source mapping are recorded separately."
+      "notes": "The controlled compiler report names GWT and JRE emulation owners. The official GWT user jar has the same Apache text in all six core, emulation, i18n, JSON, user and XML COPYING files. The historical stack routine review and exact source link remain preserved separately. Includes the scoped Android and Apache Harmony NOTICE for the retained GWT emulation of OutputStream and FilterOutputStream. The original libcore text and the GWT source mapping are recorded separately. The six compiled GWT java.math owners and java.util.Random retain the original Google/Apache and Richard Zschech modification credit and the relevant Apache Harmony Class Library NOTICE sections. The exact GWT class and qualified historical source references are in compliance/evidence/d2-elk-replacement/harmony-java-emulation-notice.json."
     },
     {
       "id": "d2-elk-guava",
