@@ -8,6 +8,74 @@
       "original": "a6d80c0820b65b17a6d9102d7aca9f623571c8db46cfac50fe789e001b6e29ee",
       "replacement": "e68f42bd3041b1a767e62ed9084895ad252602643fdc879760efc613a1c85ff9"
     },
+    "common-HTMLlat1.ent": {
+      "original": null,
+      "replacement": "5f5a45717c291a590a815c8c74022736cf76896cf0e5431d74330d2d59064988"
+    },
+    "common-HTMLspecial.ent": {
+      "original": null,
+      "replacement": "be3cebe7da285b0ed8b37f0d3759b80564d2552bc989f977ae87ba79a5625f3f"
+    },
+    "common-HTMLsymbol.ent": {
+      "original": null,
+      "replacement": "c628b0dec1bc5b54326025fd5cc4c7b2e7002551ad732012def9f37f32bc77ba"
+    },
+    "common-Makefile.am": {
+      "original": "88c0cf3d14f85a2c17f2f69af3ae1b7ce8ea288d792efbfef8b778606a51859a",
+      "replacement": "0fb2637538c6199ee276fa8c1ad8770f558e4e82be1325375b44ed5a18da6577"
+    },
+    "common-Makefile.in": {
+      "original": "2873ed7c820578a4c56c8b29ed15b4227cc7d3918173aad6ebf5edbf16173015",
+      "replacement": "3305a058f39050e97e7b9c2da7c768790bd844279693f362cb44701e8a04b2f8"
+    },
+    "demo-HTMLlat1.ent": {
+      "original": null,
+      "replacement": "5f5a45717c291a590a815c8c74022736cf76896cf0e5431d74330d2d59064988"
+    },
+    "demo-HTMLspecial.ent": {
+      "original": null,
+      "replacement": "be3cebe7da285b0ed8b37f0d3759b80564d2552bc989f977ae87ba79a5625f3f"
+    },
+    "demo-HTMLsymbol.ent": {
+      "original": null,
+      "replacement": "c628b0dec1bc5b54326025fd5cc4c7b2e7002551ad732012def9f37f32bc77ba"
+    },
+    "demo-Makefile.am": {
+      "original": "e4577450afc8b0ed74e27d2cd22a811f758a2ea2e352694c0d888cff792706fe",
+      "replacement": "33fbafe643a5e0c4c0021c32ba3bcbc1cdbc6030d4283eb771d3a8e8e516c6fd"
+    },
+    "demo-Makefile.in": {
+      "original": "1f564c3317ad9218717e33dc3a5481adb236d103a808dd2c83a7e54bdb15dc77",
+      "replacement": "e48a0b36677415f1c7814cd6812c7f51a4f2cef3acb4c98e36f7cfb318b8681d"
+    },
+    "entities.py": {
+      "original": "dd4f74ea85a0ab1edf842aec4e19503bd1e0dd8ba8ce66ed408fd66c9239fd00",
+      "replacement": "55e8d39bccc468b7c590c27f7e204ddbfadb83b464bf881c4957cd4013a7fc14"
+    },
+    "entities.tcl": {
+      "original": "5a0a956094dfdc328c7f31b070af0ec8c8d7da53bb50785753f96fce67fe75bb",
+      "replacement": "71bf6415b3e56d67d3ddf7b42ed7d850ad0c0017050424d2fe3da514c2960ad4"
+    },
+    "graphviz.spec": {
+      "original": "1bba85d493cc68312e3a965e1fcb65c824ffe3f57186f4060e35ff3b29eef846",
+      "replacement": "5bf091313d040cd92c0c4cd3b70bf7b620706e1939344f5e8f3c33b1cc3bfa63"
+    },
+    "graphviz.spec.fedora": {
+      "original": "1bba85d493cc68312e3a965e1fcb65c824ffe3f57186f4060e35ff3b29eef846",
+      "replacement": "5bf091313d040cd92c0c4cd3b70bf7b620706e1939344f5e8f3c33b1cc3bfa63"
+    },
+    "graphviz.spec.fedora.in": {
+      "original": "ba38ad73558fb6ab1d3000971578bf68cfedc27082774db657c4a2ffe2ddeda6",
+      "replacement": "c62ecfc89e24ae9740c244364a92c0e19cb347249dd96016625060e448e18f5b"
+    },
+    "graphviz.spec.rhel": {
+      "original": "7c1f252444bbc10a3d47816d78bb4d438efe877515ab5fb6ba0d313aec9e59b1",
+      "replacement": "32d59bd21c78e57aa83e26cbe3f1bdc88c44ed5d40869d93af53d1fd6cabbad8"
+    },
+    "graphviz.spec.rhel.in": {
+      "original": "ba38ad73558fb6ab1d3000971578bf68cfedc27082774db657c4a2ffe2ddeda6",
+      "replacement": "c62ecfc89e24ae9740c244364a92c0e19cb347249dd96016625060e448e18f5b"
+    },
     "gvrender_core_pov.c": {
       "original": "e0feedb36146a3d324315b9d15f07ae63ef15573eed8d5b392b4f12dbe989304",
       "replacement": "13eb5aea49a46eb233dfc0e1fc592de7c974b7787c5efca4adb2052061e1577c"
@@ -30,7 +98,30 @@
     }
   },
   "original_sha256": "36a1de1aaf5a2023b14f95170a5f8f0b12522d1c305b517fc261966597050749",
+  "overlay_paths": {
+    "common-HTMLlat1.ent": "lib/common/HTMLlat1.ent",
+    "common-HTMLspecial.ent": "lib/common/HTMLspecial.ent",
+    "common-HTMLsymbol.ent": "lib/common/HTMLsymbol.ent",
+    "common-Makefile.am": "lib/common/Makefile.am",
+    "common-Makefile.in": "lib/common/Makefile.in",
+    "common-entities.html": "lib/common/entities.html",
+    "demo-HTMLlat1.ent": "tclpkg/gdtclft/demo/HTMLlat1.ent",
+    "demo-HTMLspecial.ent": "tclpkg/gdtclft/demo/HTMLspecial.ent",
+    "demo-HTMLsymbol.ent": "tclpkg/gdtclft/demo/HTMLsymbol.ent",
+    "demo-Makefile.am": "tclpkg/gdtclft/demo/Makefile.am",
+    "demo-Makefile.in": "tclpkg/gdtclft/demo/Makefile.in",
+    "demo-entities.html": "tclpkg/gdtclft/demo/entities.html",
+    "entities.py": "lib/common/entities.py",
+    "entities.tcl": "tclpkg/gdtclft/demo/entities.tcl",
+    "graphviz.spec": "graphviz.spec",
+    "graphviz.spec.fedora": "redhat/graphviz.spec.fedora",
+    "graphviz.spec.fedora.in": "redhat/graphviz.spec.fedora.in",
+    "graphviz.spec.rhel": "redhat/graphviz.spec.rhel",
+    "graphviz.spec.rhel.in": "redhat/graphviz.spec.rhel.in"
+  },
   "removed": {
+    "common-entities.html": "d90554950424a27e062eedaf43683132886dfe31570d5b0c5a2cb97ced46ba2a",
+    "demo-entities.html": "79b316a37dda88a2389584125adafeb3a3c896830b8ac02168fc678b905f86a1",
     "index.c": "32d0a190ba2c03025a278f511135a2fab445e0bcd0b5ad1fa637409f379379d7",
     "index.h": "68bca82d917b74f887644b77c480a0816a4e2d5a0e41ecf43741166ad79bae20",
     "node.c": "28ad22f16c58090abb937d09b1d826ce7e16fdddbb06d89ca4637a66e0597002",

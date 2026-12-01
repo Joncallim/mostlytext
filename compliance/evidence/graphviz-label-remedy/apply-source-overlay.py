@@ -9,10 +9,34 @@ from pathlib import Path
 import tarfile
 
 PREFIX = 'graphviz-16.0.0/lib/label/'
-POV_NAME = 'gvrender_core_pov.c'
-POV_PATH = 'graphviz-16.0.0/plugin/core/' + POV_NAME
-REPLACED = {POV_NAME, 'xlabels.c', 'xlabels.h', 'spatial.c', 'spatial.h', 'Makefile.am', 'Makefile.in'}
-REMOVED = {'index.c', 'index.h', 'node.c', 'node.h', 'rectangle.c', 'rectangle.h', 'split.q.c', 'split.q.h'}
+EXTRA_PATHS = {
+    'common-HTMLlat1.ent': 'lib/common/HTMLlat1.ent',
+    'common-HTMLspecial.ent': 'lib/common/HTMLspecial.ent',
+    'common-HTMLsymbol.ent': 'lib/common/HTMLsymbol.ent',
+    'common-Makefile.am': 'lib/common/Makefile.am',
+    'common-Makefile.in': 'lib/common/Makefile.in',
+    'common-entities.html': 'lib/common/entities.html',
+    'demo-HTMLlat1.ent': 'tclpkg/gdtclft/demo/HTMLlat1.ent',
+    'demo-HTMLspecial.ent': 'tclpkg/gdtclft/demo/HTMLspecial.ent',
+    'demo-HTMLsymbol.ent': 'tclpkg/gdtclft/demo/HTMLsymbol.ent',
+    'demo-Makefile.am': 'tclpkg/gdtclft/demo/Makefile.am',
+    'demo-Makefile.in': 'tclpkg/gdtclft/demo/Makefile.in',
+    'demo-entities.html': 'tclpkg/gdtclft/demo/entities.html',
+    'entities.py': 'lib/common/entities.py',
+    'entities.tcl': 'tclpkg/gdtclft/demo/entities.tcl',
+    'graphviz.spec': 'graphviz.spec',
+    'graphviz.spec.fedora': 'redhat/graphviz.spec.fedora',
+    'graphviz.spec.fedora.in': 'redhat/graphviz.spec.fedora.in',
+    'graphviz.spec.rhel': 'redhat/graphviz.spec.rhel',
+    'graphviz.spec.rhel.in': 'redhat/graphviz.spec.rhel.in',
+}
+PATCH_PATHS = {name: 'graphviz-16.0.0/' + relative for name, relative in EXTRA_PATHS.items()}
+PATCH_PATHS['gvrender_core_pov.c'] = 'graphviz-16.0.0/plugin/core/gvrender_core_pov.c'
+PATCH_FILES = {value: name for name, value in PATCH_PATHS.items()}
+REMOVED = {'index.c', 'index.h', 'node.c', 'node.h', 'rectangle.c', 'rectangle.h', 'split.q.c', 'split.q.h',
+           'common-entities.html', 'demo-entities.html'}
+REPLACED = {'xlabels.c', 'xlabels.h', 'spatial.c', 'spatial.h', 'Makefile.am', 'Makefile.in'}
+REPLACED.update(set(PATCH_PATHS) - REMOVED)
 
 
 def digest(data):
@@ -23,7 +47,8 @@ def apply(upstream, source, destination):
     archive = upstream.read_bytes()
     patch = json.loads((source/'patch.json').read_text())
     if (digest(archive) != patch['original_sha256']
-            or set(patch['changes']) != REPLACED or set(patch['removed']) != REMOVED):
+            or set(patch['changes']) != REPLACED or set(patch['removed']) != REMOVED
+            or patch['overlay_paths'] != EXTRA_PATHS):
         raise ValueError('Graphviz label source identities or scope differ')
     replacements = {name: (source/name).read_bytes() for name in REPLACED}
     if any(digest(body) != patch['changes'][name]['replacement'] for name, body in replacements.items()):
@@ -33,7 +58,7 @@ def apply(upstream, source, destination):
         if len(set(names)) != len(names):
             raise ValueError('Repeated Graphviz source member')
         for rel in REPLACED | REMOVED:
-            name = POV_PATH if rel == POV_NAME else PREFIX + rel
+            name = PATCH_PATHS.get(rel, PREFIX + rel)
             expected = patch['removed'][rel] if rel in REMOVED else patch['changes'][rel]['original']
             if expected is None:
                 if name in names:
@@ -45,7 +70,7 @@ def apply(upstream, source, destination):
         with destination.open('xb') as raw, gzip.GzipFile(filename='',fileobj=raw,mode='wb',mtime=0) as gz:
             with tarfile.open(fileobj=gz,mode='w',format=tarfile.PAX_FORMAT) as out:
                 for member in original:
-                    rel = POV_NAME if member.name == POV_PATH else member.name.removeprefix(PREFIX)
+                    rel = PATCH_FILES.get(member.name, member.name.removeprefix(PREFIX))
                     if rel in REMOVED:
                         continue
                     if rel in replacements:
@@ -55,7 +80,7 @@ def apply(upstream, source, destination):
                     else:
                         out.addfile(member, original.extractfile(member) if member.isfile() else None)
                 for rel,data in sorted(replacements.items()):
-                    member = tarfile.TarInfo(PREFIX+rel)
+                    member = tarfile.TarInfo(PATCH_PATHS.get(rel, PREFIX + rel))
                     member.size = len(data)
                     member.mode = 0o644
                     out.addfile(member, io.BytesIO(data))
