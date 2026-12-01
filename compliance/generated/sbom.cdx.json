@@ -1136,6 +1136,37 @@
       "version": "1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2"
     },
     {
+      "bom-ref": "d2-go-curve25519-dalek-naf",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/dalek-cryptography/curve25519-dalek"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "curve25519-dalek scalar non-adjacent form adapted by Go",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "f630041af28e9a405255f98a8a93adca18e4315b"
+    },
+    {
       "bom-ref": "d2-go-ecgfp5-reference",
       "externalReferences": [
         {
@@ -7169,6 +7200,7 @@
         "d2-font-source-code",
         "d2-font-source-sans",
         "d2-fontello-ttf2woff",
+        "d2-go-curve25519-dalek-naf",
         "d2-go-ecgfp5-reference",
         "d2-go-js-runtime",
         "d2-go-playground-colors",
@@ -7373,7 +7405,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:2af34393-9235-5303-8a9a-51d88e42867c",
+  "serialNumber": "urn:uuid:5e491a54-7aaf-50cf-ab94-1b6e1cc078a3",
   "specVersion": "1.5",
   "version": 1
 }

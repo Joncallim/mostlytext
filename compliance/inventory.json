@@ -7857,6 +7857,36 @@
       ],
       "notes": "Go 1.24.6 p224_sqrt.go explicitly identifies this revision of ecGFp5 as its constant-time Tonelli–Shanks implementation reference. The credit conservatively covers the selected native source graph; no exact optimized retention claim is made.",
       "evidence": "compliance/evidence/d2-script-correspondence/additional-origins.json"
+    },
+    {
+      "id": "d2-go-curve25519-dalek-naf",
+      "name": "curve25519-dalek scalar non-adjacent form adapted by Go",
+      "kind": "attribution",
+      "version": "f630041af28e9a405255f98a8a93adca18e4315b",
+      "upstream": "https://github.com/dalek-cryptography/curve25519-dalek",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright (c) 2016-2018 Isis Agora Lovecruft, Henry de Valence.",
+        "Copyright (c) 2012 The Go Authors (upstream nested notice)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--CURVE25519-DALEK-LICENSE.txt",
+          "sha256": "5c5185f08a52890a283f02678cd7d985a03923961bbb616a50ead7bb75d9c1f3",
+          "upstream": "https://github.com/dalek-cryptography/curve25519-dalek/blob/f630041af28e9a405255f98a8a93adca18e4315b/LICENSE",
+          "upstream_revision": "f630041af28e9a405255f98a8a93adca18e4315b",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Go 1.24.6 explicitly cites this scalar routine and preserves its window and carry logic. The routine is defined in the D2 browser Wasm and both native archive slices. This credit includes the complete pinned licence and its nested Go notice.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-retained-origins.json"
     }
   ]
 }

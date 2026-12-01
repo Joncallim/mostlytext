@@ -1,0 +1,245 @@
+{
+  "historical_sleef_constants_equal_to_first_go_import": [
+    [
+      "LN2",
+      "0.6931471805599453094172321214581766"
+    ],
+    [
+      "LOG2E",
+      "1.4426950408889634073599246810018920"
+    ],
+    [
+      "LN2U",
+      "0.69314718055966295651160180568695068359375"
+    ],
+    [
+      "LN2L",
+      "0.28235290563031577122588448175013436025525412068e-12"
+    ]
+  ],
+  "native_archive_sha256": "fdfd5052ab3a2b51ad843d4340dcf84cb805a3d8d21eedd984aa26ac72ce64e1",
+  "native_slices": {
+    "arm64": {
+      "object_symbols": {
+        "crypto/internal/fips140/aes.decryptBlockGeneric": {
+          "symbol_type": "t",
+          "symbol_value_hex": "000000000069ce90"
+        },
+        "crypto/internal/fips140/aes.encryptBlockGeneric": {
+          "symbol_type": "t",
+          "symbol_value_hex": "000000000069ca40"
+        },
+        "crypto/internal/fips140/aes.expandKeyGeneric": {
+          "symbol_type": "t",
+          "symbol_value_hex": "000000000069d2e0"
+        },
+        "crypto/internal/fips140/edwards25519.(*Scalar).nonAdjacentForm": {
+          "symbol_type": "t",
+          "symbol_value_hex": "00000000006c79a0"
+        },
+        "crypto/internal/fips140/sha3.keccakF1600Generic": {
+          "symbol_type": "t",
+          "symbol_value_hex": "00000000006971c0"
+        },
+        "math.archExp.abi0": {
+          "symbol_type": "t",
+          "symbol_value_hex": "00000000000a99c0"
+        },
+        "runtime.fillAligned": {
+          "symbol_type": "t",
+          "symbol_value_hex": "00000000000280e0"
+        }
+      },
+      "sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8"
+    },
+    "x86_64": {
+      "object_symbols": {
+        "crypto/internal/fips140/aes.decryptBlockGeneric": {
+          "symbol_type": "t",
+          "symbol_value_hex": "0000000000745160"
+        },
+        "crypto/internal/fips140/aes.encryptBlockGeneric": {
+          "symbol_type": "t",
+          "symbol_value_hex": "0000000000744cc0"
+        },
+        "crypto/internal/fips140/aes.expandKeyGeneric": {
+          "symbol_type": "t",
+          "symbol_value_hex": "0000000000745620"
+        },
+        "crypto/internal/fips140/edwards25519.(*Scalar).nonAdjacentForm": {
+          "symbol_type": "t",
+          "symbol_value_hex": "000000000077e5a0"
+        },
+        "crypto/internal/fips140/sha3.keccakF1600.abi0": {
+          "symbol_type": "t",
+          "symbol_value_hex": "0000000000738700"
+        },
+        "exprodata": {
+          "symbol_type": "s",
+          "symbol_value_hex": "00000000011aa0a0"
+        },
+        "math.archExp.abi0": {
+          "symbol_type": "t",
+          "symbol_value_hex": "00000000000ac640"
+        },
+        "runtime.fillAligned": {
+          "symbol_type": "t",
+          "symbol_value_hex": "0000000000029c20"
+        }
+      },
+      "sha256": "80719d91a432fe270fbb4f0ca1809ff31f392b41e91a552d35957d191c9e3858"
+    }
+  },
+  "references": {
+    "anderson_bit_hacks": {
+      "sha256": "e0512583dfeecaca042064a38f4f2050f59fbb60a07ccc209de302613f5dcf69",
+      "url": "https://graphics.stanford.edu/~seander/bithacks.html"
+    },
+    "dalek_licence": {
+      "sha256": "5c5185f08a52890a283f02678cd7d985a03923961bbb616a50ead7bb75d9c1f3",
+      "url": "https://github.com/dalek-cryptography/curve25519-dalek/blob/f630041af28e9a405255f98a8a93adca18e4315b/LICENSE"
+    },
+    "dalek_naf": {
+      "sha256": "1ac13e0e09e7af8cc3ba77cccac68eceb1702304fa31025b8c067eb19afc6daf",
+      "url": "https://github.com/dalek-cryptography/curve25519-dalek/blob/f630041af28e9a405255f98a8a93adca18e4315b/src/scalar.rs"
+    },
+    "first_go_amd64_exp": {
+      "sha256": "146cbb8444050e0292ce7bdf97ceaf2f97d1452f02d4c36cbab7bcbb8d3ab68d",
+      "url": "https://github.com/golang/go/blob/a0117bafa0ddba85a063b958111b1989e39b1a43/src/pkg/math/exp_amd64.s"
+    },
+    "initial_go_aes": {
+      "sha256": "3c28f74d887c835b849aa71d29d573f9c88d57bf3ba164457459660fb32590a0",
+      "url": "https://github.com/golang/go/blob/d90e7cbac65c5792ce312ee82fbe03a5dfc98c6f/src/pkg/crypto/aes/block.go"
+    },
+    "keccak_source": {
+      "member": "KeccakReferenceAndOptimized/Sources/Keccak-inplace.c",
+      "member_sha256": "078615bcf8e624dc88a35e897a03e290aebd7de158c3d916cff02eebff04ff9c",
+      "sha256": "086205a4e9de244f7d4c12fccfd02be11b281e9b12bf3759d0f27e35a9846664",
+      "url": "https://keccak.team/obsolete/KeccakReferenceAndOptimized-3.2.zip"
+    },
+    "rijndael_v3_reference": {
+      "sha256": "4764fe238f5a3b454c71b9b9e59dad8e728b38e4e4134d1491b11cac61e476f3",
+      "url": "https://github.com/NetBSD/src/blob/ff429f5fc36ffb7dde3075f36cb49580b833f727/sys/crypto/rijndael/rijndael-alg-fst.c"
+    },
+    "sleef_release_history": {
+      "sha256": "92b034c0141c75af34696766ae2418bd5660efad6a0ac95eee5cffbbb23ab763",
+      "url": "https://github.com/shibatch/sleef/blob/50515558e25c942671983bbd5377543fe42467e4/CHANGELOG.adoc"
+    }
+  },
+  "rijndael_notice_lines_match": 22,
+  "rijndael_table_words_compared": 2048,
+  "rijndael_tables_compared": 8,
+  "source_archive_sha256": "e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdbd",
+  "source_files": [
+    {
+      "bytes": 6527,
+      "path": "go/src/crypto/internal/fips140/aes/aes_generic.go",
+      "sha256": "a33d0a61c315c185f168987c7a2f4035d78b1059e9981cf750b7bdf15f91af08",
+      "targets": [
+        "wasm",
+        "arm64",
+        "amd64"
+      ]
+    },
+    {
+      "bytes": 29409,
+      "path": "go/src/crypto/internal/fips140/aes/const.go",
+      "sha256": "1e425707426f310a093c92512a88c134f508801dae0326b1deea4c7e135fdf38",
+      "targets": [
+        "wasm",
+        "arm64",
+        "amd64"
+      ]
+    },
+    {
+      "bytes": 4344,
+      "path": "go/src/math/exp_amd64.s",
+      "sha256": "6b0b9ca5b73d27e457fa3ce283dec9fdbc8411ac3b28afe262059330c32e9980",
+      "targets": [
+        "amd64"
+      ]
+    },
+    {
+      "bytes": 11103,
+      "path": "go/src/crypto/internal/fips140/edwards25519/scalar.go",
+      "sha256": "30d0eb5d57d0c9f2dab796e06690f4fa6c8ffc06d31bfeedd3ed9daa9de3ed92",
+      "targets": [
+        "wasm",
+        "arm64",
+        "amd64"
+      ]
+    },
+    {
+      "bytes": 10850,
+      "path": "go/src/crypto/internal/fips140/sha3/keccakf.go",
+      "sha256": "4bb1be9fa0904272790ad452bafb18d4fb8adfb14075555692a3415ca7391c4e",
+      "targets": [
+        "wasm",
+        "arm64",
+        "amd64"
+      ]
+    },
+    {
+      "bytes": 53512,
+      "path": "go/src/runtime/mgcscavenge.go",
+      "sha256": "809c6b1738c31d8e6acaee363fbb73653c895d56b2284b89b2dd085f2fa12f27",
+      "targets": [
+        "wasm",
+        "arm64",
+        "amd64"
+      ]
+    }
+  ],
+  "wasm": {
+    "data_segments": 100000,
+    "defined_functions": 7605,
+    "go_function_records": 7605,
+    "imported_functions": 23,
+    "initialized_memory_bytes": 12293984,
+    "runtime_functions": {
+      "crypto/internal/fips140/aes.decryptBlockGeneric": {
+        "code_bytes": 2856,
+        "code_sha256": "57132c632b0cfa5ca1673b4e65415e9ebc3f578e67403ee1e7dd309551290e0f",
+        "go_pc": 494796800,
+        "table_index": 7550,
+        "wasm_function_index": 3477
+      },
+      "crypto/internal/fips140/aes.encryptBlockGeneric": {
+        "code_bytes": 2851,
+        "code_sha256": "8b05f35ab61731b35df428b52733d3a827d47968be7c2a0520cf879da6fd9ad7",
+        "go_pc": 494731264,
+        "table_index": 7549,
+        "wasm_function_index": 3476
+      },
+      "crypto/internal/fips140/aes.expandKeyGeneric": {
+        "code_bytes": 1998,
+        "code_sha256": "a6b14ad8283796704ca53a75445774dbacfa382dd94770af522c86f7aee56e5c",
+        "go_pc": 494862336,
+        "table_index": 7551,
+        "wasm_function_index": 3478
+      },
+      "crypto/internal/fips140/edwards25519.(*Scalar).nonAdjacentForm": {
+        "code_bytes": 1628,
+        "code_sha256": "aa66576dfa612069689e8001176ee11f88b981ccb7ca9ed2341b328012dc57ec",
+        "go_pc": 510918656,
+        "table_index": 7796,
+        "wasm_function_index": 3723
+      },
+      "crypto/internal/fips140/sha3.keccakF1600Generic": {
+        "code_bytes": 4600,
+        "code_sha256": "8b8e44bd59a22b686dd3f38dd8a0c0a9f8e4171b04904594244dfc29ac0ba1b4",
+        "go_pc": 491651072,
+        "table_index": 7502,
+        "wasm_function_index": 3429
+      },
+      "runtime.fillAligned": {
+        "code_bytes": 867,
+        "code_sha256": "4d14fccef0843fe9a08b94db303412c9ee99b0f0669c50e9d0e44fb2199d7b23",
+        "go_pc": 298123264,
+        "table_index": 4549,
+        "wasm_function_index": 476
+      }
+    }
+  },
+  "wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
+}

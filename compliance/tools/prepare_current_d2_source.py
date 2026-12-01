@@ -41,6 +41,7 @@ CANDIDATE_EVIDENCE = (
     'runtime-receipt.json', 'source.json', 'verify-browser.cjs',
     'colors.go', 'colorparser.go', 'ipow.go', 'module-overrides.json',
     'ipow-compare.go', 'verify-ipow.py', 'go-stdlib-current.json', 'go-stdlib-current.tsv',
+    'go-retained-origins.json',
 )
 
 
@@ -249,7 +250,8 @@ def project(args):
             args.dagre, (folder / 'dagre-intersect.js').read_bytes(), Path(directory) / 'dagre.tar.gz')
     source_inventory = json.loads((args.root / 'compliance/inventory.json').read_bytes())['components']
     for item in source_inventory:
-        if item['id'].startswith(('d2-js-', 'd2-go-slog-', 'd2-go-playground-', 'd2-go-snappy-', 'd2-go-ecgfp5-')):
+        if item['id'].startswith(('d2-js-', 'd2-go-slog-', 'd2-go-playground-', 'd2-go-snappy-',
+                                  'd2-go-ecgfp5-', 'd2-go-curve25519-dalek-')):
             for licence in item['licence_texts']:
                 path = Path(licence['path'])
                 files['licences/' + path.name] = checked(args.root / path, licence['sha256'])
