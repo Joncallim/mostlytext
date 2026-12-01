@@ -2717,7 +2717,7 @@
       "npm_file_sha256": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab",
       "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved.",
       "provenance": "verified",
-      "evidence": "The historical npm global bundle is preserved for immutable comparison. The five current generated outputs and modified Graphviz source archive are bound to a hosted build in compliance/evidence/graphviz-label-remedy/result.json. The runtime and its replacement sources are checked directly.",
+      "evidence": "The historical npm global bundle is preserved for immutable comparison. The five current generated outputs and modified Graphviz source archive are bound to a hosted build in compliance/evidence/graphviz-label-remedy/result.json. The runtime and its replacement sources are checked directly. The public revision 2 archive matches the hosted build inputs and all five outputs; see compliance/evidence/source-offers/graphviz-r2-build-proof.md.",
       "lc": [
         "LC-01",
         "LC-02",
@@ -2824,7 +2824,6 @@
         }
       },
       "open_items": [
-        "LC-02: the exact modified Graphviz 16.0.0, Viz.js 3.30.0 and Expat 2.8.4 source and renderer outputs are bound by the label-index rebuild receipt. Complete compiler-input/source coverage and LC-09 publication with anonymous retrieval remain open.",
         "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser/scanner routes have 21 exact tables in the final WebAssembly. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. Complete conservative deeper generated/inline and native per-file runtime coverage and final artifact verification. The previous R-tree and copied Hilbert commentary were removed from the new build. The original Graphviz and Viz.js materials remain in the historical review only."
       ],
       "runtime_resources": [
