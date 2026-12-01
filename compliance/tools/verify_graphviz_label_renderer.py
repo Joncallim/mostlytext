@@ -10,7 +10,7 @@ import rebuild_viz_renderer as renderer
 ROOT = renderer.ROOT
 PACKET = Path('compliance/evidence/graphviz-label-remedy')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js')
-RECEIPT_SHA256 = 'c23ef32505a36923df0f3fa69dc3bda9082d6d8f0865266508e27710c5b2f413'
+RECEIPT_SHA256 = '42cf4ee476d05a1620feace28b5aef8e76b41901311a94cd4e40c7a74a8dc4b6'
 
 
 def verify(root=ROOT):
@@ -28,6 +28,8 @@ def verify(root=ROOT):
         require(renderer.backend.sha(body) == change['replacement'], f'Graphviz overlay source changed: {name}')
     require(record((folder / 'renderer-result.json').read_bytes()) == receipt['measurements'],
             'Graphviz fixture receipt changed')
+    require(record((folder / 'colour-origin-result.json').read_bytes()) == receipt['colour_origin'],
+            'Graphviz colour-origin fixture receipt changed')
     require(record((root / RESOURCE).read_bytes()) == receipt['outputs']['viz-global.js'],
             'Current Graphviz resource changed')
     return receipt

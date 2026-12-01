@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Project the verified D2 review into a current source-only candidate."""
+
+import argparse
+import gzip
+import hashlib
+import io
+import json
+from pathlib import Path, PurePosixPath
+import tarfile
+from tempfile import TemporaryDirectory
+
+import prepare_d2_source_offer as historical
+from seed_d2_module_proxy import CURRENT_OVERRIDES
+
+ROOT = Path(__file__).resolve().parents[2]
+EVIDENCE = Path('compliance/evidence/d2-script-correspondence')
+HISTORICAL_REVIEW_SHA = 'c0d4d4757033f01ff7b8df28c414c5efded6c6b804f84ace85ad545a6bc06ce9'
+GO_SOURCE_SHA = 'e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdbd'
+DAGRE_SHA = '4f4f0d00f3779fead136569073926ab6e2a8e6f4e0db41f6575e36ae2f7e98ad'
+OMIT = {
+    'build-inputs/go1.24.6.darwin-arm64.tar.gz',
+    'original-review/publisher/d2-0.1.33.tgz',
+    'original-review/upstream/d2-source-581c9109.tar.gz',
+    'original-review/manifest.json',
+    'native-source/manifest.json',
+    'native-source/notices/THIRD_PARTY_NOTICES.md',
+    'native-source/notices/sbom.cdx.json',
+    'distribution-snapshot/d2-browser.js',
+    'distribution-snapshot/d2-browser-pre-split.js',
+    'distribution-snapshot/d2.wasm',
+    'upstream/google-brotli-v1.1.0-git-snapshot.tar.gz',
+    'upstream/google-brotli-v1.1.0-source.tar.gz',
+}
+
+CANDIDATE_EVIDENCE = (
+    'README.md', 'additional-origins.json', 'color.go', 'dagre-intersect.js',
+    'embedded-script-offsets.json', 'fixtures.json', 'latex_common.go', 'latex_embed.go',
+    'latex_embed_wasm.go', 'levelhandler.go', 'mathjax-entry.cjs', 'point.go',
+    'render-result.json', 'replay.json', 'rough-entry.ts', 'rough-path.patch',
+    'runtime-receipt.json', 'source.json', 'verify-browser.cjs',
+    'colors.go', 'colorparser.go', 'ipow.go', 'module-overrides.json',
+    'ipow-compare.go', 'verify-ipow.py', 'go-stdlib-current.json', 'go-stdlib-current.tsv',
+)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def checked(path, expected):
+    data = path.read_bytes()
+    if sha(data) != expected:
+        raise ValueError(f'Reviewed source input differs: {path.name}')
+    return data
+
+
+def manifest_files(files):
+    return {key: {'path': key, 'size': len(body), 'sha256': sha(body)}
+            for key, body in sorted(files.items())}
+
+
+def encode(path, contents):
+    with path.open('xb') as raw, gzip.GzipFile(fileobj=raw, mode='wb', mtime=0, filename='') as gz:
+        with tarfile.open(fileobj=gz, mode='w', format=tarfile.PAX_FORMAT) as out:
+            for name, body in sorted(contents.items()):
+                item = tarfile.TarInfo(name)
+                item.size, item.mode = len(body), 0o644
+                out.addfile(item, io.BytesIO(body))
+
+
+def read_review(path):
+    checked(path, HISTORICAL_REVIEW_SHA)
+    payload = {}
+    with tarfile.open(path, 'r:gz') as archive:
+        for entry in archive:
+            name = PurePosixPath(entry.name)
+            if (name.is_absolute() or str(name) != entry.name or '..' in name.parts
+                    or entry.name in payload or not entry.isfile()):
+                raise ValueError(f'Unsafe review archive entry: {entry.name}')
+            payload[entry.name] = archive.extractfile(entry).read()
+    declared = json.loads(payload.pop('manifest.json'))['files']
+    if sorted(declared, key=lambda row: row['path']) != list(manifest_files(payload).values()):
+        raise ValueError('Historical review manifest differs')
+    return payload
+
+
+def read_preferred(path, receipt):
+    archive_body = checked(path, receipt['archive_sha256'])
+    hashes = receipt['verified_member_paths']
+    with tarfile.open(fileobj=io.BytesIO(archive_body)) as archive:
+        if archive.getnames() != sorted('d2-source/' + name for name in hashes):
+            raise ValueError('Unexpected current preferred source member set')
+        for item in archive:
+            if not item.isfile() or sha(archive.extractfile(item).read()) != hashes[item.name[10:]]:
+                raise ValueError(f'Current preferred source member differs: {item.name}')
+    return archive_body
+
+
+def verify_go_sources(source, generated, evidence):
+    receipt = json.loads((evidence / 'go-stdlib-current.json').read_bytes())
+    ledger = checked(evidence / 'go-stdlib-current.tsv', receipt['file_ledger_sha256'])
+    lines = ledger.decode().splitlines()
+    expected = {}
+    for line in lines[1:]:
+        path, size, digest, targets = line.split('\t')
+        if path in expected or not path.startswith('go/src/') or not targets:
+            raise ValueError('Unexpected standard-library source ledger path')
+        expected[path] = (int(size), digest)
+    marker = 'go/src/internal/runtime/sys/zversion.go'
+    if (len(expected) != receipt['files'] or receipt['sdk_generated'] != [marker]
+            or sha(source) != receipt['go_release_source_sha256']
+            or expected.pop(marker) != (len(generated), sha(generated))):
+        raise ValueError('Current Go source identity differs')
+    with tarfile.open(fileobj=io.BytesIO(source)) as archive:
+        for member in archive:
+            expected_file = expected.pop(member.name, None)
+            if expected_file and (not member.isfile() or member.size != expected_file[0]
+                                  or sha(archive.extractfile(member).read()) != expected_file[1]):
+                raise ValueError(f'Go source file differs: {member.name}')
+    if expected:
+        raise ValueError('Official Go source omits selected standard-library inputs')
+
+
+def preferred_dagre(archive_path, intersection, destination):
+    original = checked(archive_path, DAGRE_SHA)
+    files = {}
+    with tarfile.open(fileobj=io.BytesIO(original)) as archive:
+        for item in archive:
+            name = item.name.partition('/')[2]
+            if item.isfile() and name and not name.startswith('dist/'):
+                files['dagre-source/' + name] = archive.extractfile(item).read()
+    path = 'dagre-source/lib/util.js'
+    util = files[path]
+    begin = util.index(b'/*\n * Finds where a line')
+    end = util.index(b'\n}', util.index(b'function intersectRect(', begin)) + 2
+    if b'math.stackexchange.com/questions/108113' not in util[begin:end]:
+        raise ValueError('Dagre preferred source range differs')
+    files[path] = util[:begin] + intersection.rstrip() + util[end:]
+    encode(destination, files)
+    historical.verify_archive(destination, files)
+    return destination.read_bytes()
+
+
+README = b"""MostlyText 1.0.0 D2 current corresponding-source review
+
+This source-only archive is still under review. Its manifest records all
+files and the exact browser and native renderer hashes. The 332 selected
+files include controlled script, geometry and font changes and the three
+modified module source projections. The old
+D2 publisher bundle, old browser shims, Go SDK binaries and Mac app binaries
+are outside the package. Evidence marked historical is retained for traceability.
+
+Unpack preferred-source/mostlytext-d2-source.tar.gz alongside the reviewed
+Chroma v2.14.0 source, after applying patches/chroma-liberation-mono.patch to
+Chroma. Run the module-proxy seeder against the complete archive. The report lists
+16 exact unmodified module/version pairs. The other three build from
+the patched source directories in the preferred D2 archive. Populate an empty cache from that local
+proxy with only the reported pairs before either offline build. For example:
+
+  python3 build/seed_d2_module_proxy.py --archive ARCHIVE --include-native --output PROXY > modules.json
+  python3 -c 'import json; print("\\n".join(m["module"]+"@"+m["version"] for m in json.load(open("modules.json"))["modules"]))' > modules.txt
+  GOPROXY=file:///ABSOLUTE/PROXY GOMODCACHE=/ABSOLUTE/MODULE_CACHE GOSUMDB=off \
+    GOTOOLCHAIN=local GOWORK=off GOENV=off xargs GO_ROOT/bin/go mod download < modules.txt
+
+The included Go source is the runtime and toolchain reference. Verify the
+compiler separately. Use the same populated cache for both offline builds:
+
+  sh evidence/d2-elk-replacement/build-wasm.sh GO_ROOT MODULE_CACHE d2-source \
+    OUTPUT.wasm preferred-source/replay.json
+
+  bash build/build-d2-native-quicklook.sh --preferred-source GO_ROOT \
+    preferred-source/mostlytext-d2-source.tar.gz MODULE_CACHE OUTPUT.xcframework
+
+The native recipe checks the complete preferred archive and resulting
+universal library. The frozen JavaScript build inputs, entry sources and
+recipe are under upstream/javascript and evidence/d2-script-correspondence.
+For optional independent overlay replay, obtain the pinned D2 source from
+https://codeload.github.com/d2lang/d2/tar.gz/581c91096b62d644fb5168313142c836b7e68e74 .
+The exact publisher archive hash is documented in the prior source audit.
+Obtain Node v26.11.1 (Brotli 1.2.0) from https://nodejs.org/dist/v26.11.1/ and
+esbuild 0.25.12 for Darwin arm64 from the npm registry package @esbuild/darwin-arm64.
+Check the archive and executable digests in evidence/d2-script-correspondence/source.json.
+Run build/apply_d2_script_replacements.py with --evidence evidence/d2-script-correspondence,
+--inputs upstream/javascript and --esbuild PINNED_EXECUTABLE.
+The preferred source already includes the updates and needs no JavaScript build tool.
+For optional replay of the three Go overlays, obtain the official module ZIPs
+listed in module-overrides.json and pass --module-zips. The source-only
+package includes the patched preferred files in place of those original ZIPs.
+The MathJax package contains TypeScript source, as does the separate
+publisher source archive. The Rough.js Git archive contains its source,
+licence and build configuration. Dagre preferred source incorporates the
+ray/slab replacement and omits the predecessor generated distributions.
+
+The loader was unchanged by the current overlay. Its predecessor extraction
+and repack evidence is historical and requires the publisher npm input and
+reviewed predecessor JavaScript, both outside this source-only archive.
+The ELK Java and GWT inputs, replay instructions and notices are preserved.
+This review does not establish anonymous retrieval or signed-app acceptance.
+"""
+
+
+def project(args):
+    folder = args.root / EVIDENCE
+    replay = json.loads((folder / 'replay.json').read_bytes())
+    runtime = json.loads((folder / 'runtime-receipt.json').read_bytes())
+    audit = json.loads((folder / 'source.json').read_bytes())
+    resources = {'browser_sha256': historical.RESOURCE_PATH + 'd2-browser.js',
+                 'wasm_sha256': historical.RESOURCE_PATH + 'd2.wasm',
+                 'universal_archive_sha256': historical.NATIVE_ARCHIVE_PATH}
+    for key, path in resources.items():
+        if runtime[key] != replay[key]:
+            raise ValueError('Current source and renderer receipts disagree')
+        checked(args.root / path, runtime[key])
+    files = read_review(args.review)
+    sdk_bytes = files['build-inputs/go1.24.6.darwin-arm64.tar.gz']
+    go_source = checked(args.go_source, GO_SOURCE_SHA)
+    zversion = 'go/src/internal/runtime/sys/zversion.go'
+    with tarfile.open(fileobj=io.BytesIO(sdk_bytes)) as sdk:
+        version = sdk.extractfile(zversion).read()
+    if b'Code generated by go tool dist' not in version:
+        raise ValueError('Missing generated Go toolchain source')
+    verify_go_sources(go_source, version, folder)
+    for name in OMIT | set(CURRENT_OVERRIDES):
+        del files[name]
+    files['preferred-source/mostlytext-d2-source.tar.gz'] = read_preferred(args.preferred, replay)
+    files['preferred-source/replay.json'] = (folder / 'replay.json').read_bytes()
+    files['upstream/go1.24.6.src.tar.gz'] = go_source
+    files['upstream/go1.24.6-generated/internal/runtime/sys/zversion.go'] = version
+    files['build/seed_d2_module_proxy.py'] = (args.root / 'compliance/tools/seed_d2_module_proxy.py').read_bytes()
+    files['build/build-d2-native-quicklook.sh'] = (args.root / 'MacDown2/scripts/build-d2-native-quicklook.sh').read_bytes()
+    files['build/apply_d2_script_replacements.py'] = (args.root / 'compliance/tools/apply_d2_script_replacements.py').read_bytes()
+    for name in CANDIDATE_EVIDENCE:
+        path = folder / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f'Current D2 evidence is missing or linked: {name}')
+        files['evidence/d2-script-correspondence/' + name] = path.read_bytes()
+    for name, expected in audit['archives'].items():
+        files['upstream/javascript/' + name] = checked(args.js_inputs / name, expected['sha256'])
+    previous = json.loads((args.root / 'compliance/evidence/d2-embedded-javascript/result.json').read_bytes())
+    for name, component in previous['packages'].items():
+        if name in ('graphlib', 'lodash', 'browser-pack'):
+            archive = f"{name}-{component['version']}.tgz"
+            files['upstream/javascript/' + archive] = checked(args.js_inputs / archive, component['archive']['sha256'])
+    mathjax = 'MathJax-src-ad8f5c21cb810236551da8c6512ba733e67357ee.tar.gz'
+    files['upstream/javascript/' + mathjax] = checked(args.js_inputs / mathjax, previous['mathjax_source']['sha256'])
+    with TemporaryDirectory() as directory:
+        files['upstream/javascript/dagre-preferred-0.8.5.tar.gz'] = preferred_dagre(
+            args.dagre, (folder / 'dagre-intersect.js').read_bytes(), Path(directory) / 'dagre.tar.gz')
+    source_inventory = json.loads((args.root / 'compliance/inventory.json').read_bytes())['components']
+    for item in source_inventory:
+        if item['id'].startswith(('d2-js-', 'd2-go-slog-', 'd2-go-playground-', 'd2-go-snappy-', 'd2-go-ecgfp5-')):
+            for licence in item['licence_texts']:
+                path = Path(licence['path'])
+                files['licences/' + path.name] = checked(args.root / path, licence['sha256'])
+    for name in ('THIRD_PARTY_NOTICES.md', 'sbom.cdx.json'):
+        files['distribution-snapshot/' + name] = (args.root / 'compliance/generated' / name).read_bytes()
+    installed_notice = (args.root / historical.RESOURCE_PATH / 'NOTICE.txt').read_bytes()
+    files['notices/NOTICE.txt'] = installed_notice
+    files['native-source/notices/D2-NOTICE.txt'] = installed_notice
+    files['native-source/README.txt'] = (b'Native supplement source and notices. This projection uses the top-level manifest. '
+                                          b'Current build instructions are in the archive root README.txt.\n')
+    files['README.txt'] = README
+    files['original-review/README.txt'] = (b'Historical review inputs retained selectively. The original manifest lives '
+                                            b'in the historical archive; this candidate has its own manifest.\n')
+    for name, body in files.items():
+        if any(marker in body for marker in (b'/Volumes/Fast SSD/', b'/Users/jonathanlim/', b'/private/tmp/mostlytext-')):
+            raise ValueError(f'Local private path in source scope: {name}')
+    manifest = {'schema': 1, 'status': 'local source-only review', 'runtime': runtime,
+                'module_overrides': CURRENT_OVERRIDES,
+                'files': list(manifest_files(files).values())}
+    files['manifest.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
+    return files, manifest
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', type=Path, default=ROOT)
+    for name in ('review', 'preferred', 'go-source', 'js-inputs', 'dagre', 'output'):
+        parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--verify-only', action='store_true')
+    args = parser.parse_args()
+    files, manifest = project(args)
+    if not args.verify_only:
+        encode(args.output, files)
+    historical.verify_archive(args.output, files)
+    print(json.dumps({'archive_sha256': sha(args.output.read_bytes()), 'archive_bytes': args.output.stat().st_size,
+                      'files': len(manifest['files']), 'manifest_sha256': sha(files['manifest.json'])}, indent=2))
+
+
+if __name__ == '__main__':
+    main()

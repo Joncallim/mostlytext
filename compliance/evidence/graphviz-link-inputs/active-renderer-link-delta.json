@@ -1,0 +1,70 @@
+{
+  "backend": {
+    "bytes": 1166218,
+    "sha256": "7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7"
+  },
+  "current_union": 486,
+  "graphviz_source": {
+    "bytes": 26815909,
+    "sha256": "688917b0681549f66c17af87fc1c0512e3724073f1f5c3aa1760abb668bf8110"
+  },
+  "historical_union": 489,
+  "hosted_run": "https://github.com/Joncallim/mostlytext/actions/runs/46625898786",
+  "javascript": {
+    "backend": [
+      "231b4cf7c8a4c260afb2c1e7200322eddff69449f7c6580d5b22df936bb2b873",
+      "7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7"
+    ],
+    "scope": "Complete generated backend JS with the embedded WASM string replaced by the literal <WASM>",
+    "wrapper": [
+      {
+        "bytes": 64963,
+        "sha256": "5ef4bba4d6f1572860550fd1833d697dbc0b59ab4b8a20a626b113da757db214"
+      },
+      {
+        "bytes": 64963,
+        "sha256": "5ef4bba4d6f1572860550fd1833d697dbc0b59ab4b8a20a626b113da757db214"
+      }
+    ],
+    "wrapper_equal": true
+  },
+  "member_set_delta": {
+    "extracted_archive_members": {
+      "added": [
+        "libgvc.a(spatial.o)"
+      ],
+      "current_count": 454,
+      "removed": [
+        "libgvc.a(index.o)",
+        "libgvc.a(node.o)",
+        "libgvc.a(rectangle.o)",
+        "libgvc.a(split.q.o)"
+      ]
+    },
+    "map_archive_members": {
+      "added": [
+        "libgvc.a(spatial.o)"
+      ],
+      "current_count": 423,
+      "removed": [
+        "libgvc.a(index.o)",
+        "libgvc.a(node.o)",
+        "libgvc.a(rectangle.o)",
+        "libgvc.a(split.q.o)"
+      ]
+    }
+  },
+  "prior_label_index_capture": "https://github.com/Joncallim/mostlytext/actions/runs/46617312899",
+  "raw": {
+    "backend.map": {
+      "bytes": 1026781,
+      "sha256": "82a996fc8b607de358ac953e3fc5eb4192cee348706bdc3ff915073240b0c553"
+    },
+    "why-extract.tsv": {
+      "bytes": 77782,
+      "sha256": "42f24cc337edf7ef8ac87bb11a51d12fee0a2bc40b5bc05783485a5b27c8221e"
+    }
+  },
+  "scope": "Wasm linker evidence before Emscripten/Binaryen final optimization",
+  "source_head": "81ca6c0603bd215597368106f97db2f181b14807"
+}

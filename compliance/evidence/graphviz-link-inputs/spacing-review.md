@@ -14,7 +14,7 @@ WebAssembly memory. The contribution and its source archive retain the Graphviz
 project licence and attribution. The [historical table receipt](spacing-tables.json)
 records the source identities and memory offsets for the preceding renderer.
 The [current receipt](../graphviz-label-remedy/current-spacing-tables.json)
-finds all 44 exact bodies in the replacement, each 608 bytes earlier in memory.
+finds all 44 exact bodies in the current renderer.
 Equal tables can have multiple matching offsets.
 
 ## Independent width measurements

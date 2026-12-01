@@ -12,10 +12,12 @@ response, permission or completed review.
 - **Current follow-up.** The [Graphviz label-index replacement](evidence/graphviz-label-remedy/)
   removes the historical R-tree and the reused Hilbert explanation. The current
   renderer and all five generated outputs have a separate source/build receipt.
-  The [D2 in-engine scripts](evidence/d2-embedded-javascript/) now carry direct
-  and nested notices. The custom MathJax/Rough.js source paths and the Dagre
-  rectangle-intersection citation are still under review. Source offer,
-  conservative linked-code coverage and exact signed-artifact gates stay open.
+  The [D2 rebuild](evidence/d2-script-correspondence/) replaces the custom
+  MathJax and Rough.js builds, Dagre’s cited intersection code and three
+  nested Go module routines. The exact browser and native payloads rebuild
+  from the current source projection. Direct and nested notices are recorded.
+  Source publication, conservative linked-code coverage and signed-artifact
+  acceptance remain open.
 
 - **D2.** The pinned Go distribution now carries the [gofpdf, Fontello,
   Pixel and Unicode input credits](evidence/d2-runtime-origins/README.md).
@@ -34,8 +36,10 @@ response, permission or completed review.
   and the reviewed Viz inputs. The [system font comparison](evidence/graphviz-link-inputs/spacing-review.md)
   completes measured printable-ASCII width correspondence for all 11
   families, with no system font binaries packaged. The [taper record](evidence/graphviz-link-inputs/taper-review.md)
-  identifies the author's grant for that port. Distinct R-tree, Hilbert
-  routine comment, deeper compiler and corresponding-source work remains.
+  identifies the author's grant for that port. The R-tree and Hilbert
+  dispositions are in the current rebuild above. The [MurmurHash receipt](evidence/graphviz-link-inputs/refstr-murmurhash.json)
+  binds the publisher’s public-domain declaration to Graphviz’s retained route.
+  Deeper compiler and corresponding-source review remains.
 
 The review history below records the state of its individual evidence
 checkpoints. Current dispositions above take precedence over older

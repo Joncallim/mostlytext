@@ -1,0 +1,118 @@
+{
+  "revision": "7b58716d96c3ae4c0c4e6f72e29b16137bb6224b",
+  "commit_tree": "34cd378b6fba47d5bd42003cdaf9505179879004",
+  "files": {
+    "__float_float.h": {
+      "source": "clang/lib/Headers/__float_float.h",
+      "blob": "267c0721a7ee466d386d141bd49a8d5662295311"
+    },
+    "__float_header_macro.h": {
+      "source": "clang/lib/Headers/__float_header_macro.h",
+      "blob": "11b270e90deb92feac141877418afc9051539565"
+    },
+    "__float_infinity_nan.h": {
+      "source": "clang/lib/Headers/__float_infinity_nan.h",
+      "blob": "7e253d0bc59b92d85668aa7a698b8a1322c97754"
+    },
+    "__stdarg___gnuc_va_list.h": {
+      "source": "clang/lib/Headers/__stdarg___gnuc_va_list.h",
+      "blob": "2a0a7e8cc6c054d9f40b43ad085df06954de2ab5"
+    },
+    "__stdarg___va_copy.h": {
+      "source": "clang/lib/Headers/__stdarg___va_copy.h",
+      "blob": "e433e18a7082662d18181e6ee7ae2868d315cc7c"
+    },
+    "__stdarg_header_macro.h": {
+      "source": "clang/lib/Headers/__stdarg_header_macro.h",
+      "blob": "beb92ee02526799984ffd8ea31cf5138289841ec"
+    },
+    "__stdarg_va_arg.h": {
+      "source": "clang/lib/Headers/__stdarg_va_arg.h",
+      "blob": "ebdb6f9d4b1eb4518bd01db247dd03dd22b51851"
+    },
+    "__stdarg_va_copy.h": {
+      "source": "clang/lib/Headers/__stdarg_va_copy.h",
+      "blob": "8645328c2c68fba66ad964cd172173c754425918"
+    },
+    "__stdarg_va_list.h": {
+      "source": "clang/lib/Headers/__stdarg_va_list.h",
+      "blob": "20c2e2cad94049d9271b98902dcb34ac08e61bbf"
+    },
+    "__stddef_header_macro.h": {
+      "source": "clang/lib/Headers/__stddef_header_macro.h",
+      "blob": "db5fb3c0abc1bf849d604edcac9332f919ec20eb"
+    },
+    "__stddef_max_align_t.h": {
+      "source": "clang/lib/Headers/__stddef_max_align_t.h",
+      "blob": "512606a877288bfece0fa2efd134dafa77a1f27f"
+    },
+    "__stddef_null.h": {
+      "source": "clang/lib/Headers/__stddef_null.h",
+      "blob": "c10bd2d7d9887c65c3c67c7b10ba485be9dd605f"
+    },
+    "__stddef_nullptr_t.h": {
+      "source": "clang/lib/Headers/__stddef_nullptr_t.h",
+      "blob": "7f3fbe6fe0d3a8ebc353d89833a43800fd61d478"
+    },
+    "__stddef_offsetof.h": {
+      "source": "clang/lib/Headers/__stddef_offsetof.h",
+      "blob": "84172c6cd27352222e7cb89af8933a2e6000c24e"
+    },
+    "__stddef_ptrdiff_t.h": {
+      "source": "clang/lib/Headers/__stddef_ptrdiff_t.h",
+      "blob": "fd3c893c66c97940c7197d05286b34aaaac1ecd7"
+    },
+    "__stddef_size_t.h": {
+      "source": "clang/lib/Headers/__stddef_size_t.h",
+      "blob": "3dd7b1f37929498cf574b72d62966c448a47c7c4"
+    },
+    "__stddef_wchar_t.h": {
+      "source": "clang/lib/Headers/__stddef_wchar_t.h",
+      "blob": "bd69f6322541637ab3cfbfbb9d09dca5393c5c5c"
+    },
+    "endian.h": {
+      "source": "clang/lib/Headers/endian.h",
+      "blob": "aa30d8fc5c49b19d23b897f924d7b349892d5b0c"
+    },
+    "float.h": {
+      "source": "clang/lib/Headers/float.h",
+      "blob": "82974f60048c91bbab9e87b98e6ece25ed56af6a"
+    },
+    "inttypes.h": {
+      "source": "clang/lib/Headers/inttypes.h",
+      "blob": "5150d22f8b2e4ed1cae2d738c8a369541ec40cc5"
+    },
+    "limits.h": {
+      "source": "clang/lib/Headers/limits.h",
+      "blob": "d08227fe4d3d487f829f969f643f4488833d079d"
+    },
+    "stdalign.h": {
+      "source": "clang/lib/Headers/stdalign.h",
+      "blob": "158508e65d2b34c4fe725be55492bb1348e48661"
+    },
+    "stdarg.h": {
+      "source": "clang/lib/Headers/stdarg.h",
+      "blob": "6203d7a600a237e000e114b42b891f640c28d1f9"
+    },
+    "stdatomic.h": {
+      "source": "clang/lib/Headers/stdatomic.h",
+      "blob": "1991351f9e9efed0fc4154afe02c9a9faf200c73"
+    },
+    "stdbool.h": {
+      "source": "clang/lib/Headers/stdbool.h",
+      "blob": "dfaad2b65a9b533f338dee48975e2062050487c6"
+    },
+    "stddef.h": {
+      "source": "clang/lib/Headers/stddef.h",
+      "blob": "99b275aebf5aa0cec0bb2dad8dbfce77d7f408b8"
+    },
+    "stdint.h": {
+      "source": "clang/lib/Headers/stdint.h",
+      "blob": "96c2ccace13d09b57eacb9982f052b4cf94f768c"
+    },
+    "LICENSE.txt": {
+      "source": "llvm/LICENSE.TXT",
+      "blob": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe"
+    }
+  }
+}

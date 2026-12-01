@@ -18,7 +18,7 @@ class D2FontNameRemedyTests(unittest.TestCase):
     def test_current_renderers_contain_the_bound_replacement_files(self):
         _, files = read_patch(ROOT / EVIDENCE)
         current = ROOT / EVIDENCE.parent / 'd2-geometry-and-subsets'
-        receipt = json.loads((current / 'runtime-receipt.json').read_text())
+        receipt = json.loads((current.parent / 'd2-script-correspondence/runtime-receipt.json').read_text())
         with zipfile.ZipFile(current / 'fonts.zip') as archive:
             files.update({name: archive.read(name) for name in archive.namelist()})
         kit = ROOT / 'MacDown2/Packages/MacDownKit'

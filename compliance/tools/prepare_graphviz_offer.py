@@ -65,7 +65,8 @@ REPRODUCTION_FILES = {
                              'taper-review.md', 'rtree-hilbert-review.md', 'backend-js-review.md', 'backend-js-origin-map.json', 'backend-js-route-data.json',
                              'backend-js-statement-index.json', 'verify-backend-js-origin.cjs',
                              'js-backend-template-source-image-matches.json', 'js-path-lineage.json',
-                             'verify-node-path-lineage.cjs', 'node-v0.10.0-PATH-HEADER.txt'),
+                             'verify-node-path-lineage.cjs', 'node-v0.10.0-PATH-HEADER.txt', 'refstr-murmurhash.json', 'active-renderer-link-delta.json',
+                             'compiler-header-sources.json', 'compiler-header-sources.tsv'),
     'libcxx-image-notices': ('README.md', 'manifest.json'),
 }
 
@@ -231,6 +232,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     startup_verifier.verify(root, inputs, emscripten_source, image_inputs)
     if fresh_comparison != committed_comparison:
         raise ValueError('Compiler-image source comparison differs from committed evidence')
+    image_comparator.verify_headers(root, image_inputs, emscripten_source)
     for name in audit.ARCHIVES:
         bodies['upstream/' + name] = (inputs / name).read_bytes()
     if emscripten_source is not None:
@@ -248,7 +250,10 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
         bodies['distribution-snapshot/' + name] = (root / 'compliance/generated' / name).read_bytes()
     inv = json.loads((root / 'compliance/inventory.json').read_text())
     ids = {'viz-js', 'expat', 'graphviz-rbtree', 'graphviz-ellipse-maisonobe',
-           'graphviz-randomkit', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports', 'graphviz-emscripten-js-startup',
+           'graphviz-clang-compiler-headers', 'graphviz-wasi-api-header',
+           'graphviz-colorbrewer-palettes', 'graphviz-graphics-gems-root-finder',
+           'graphviz-xorg-rgb-table', 'graphviz-w3c-svg-colour-keywords', 'graphviz-w3c-iso-html4-entities',
+           'graphviz-randomkit', 'graphviz-murmurhash64a', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports', 'graphviz-emscripten-js-startup',
            'graphviz-emscripten-js-glue', 'graphviz-taper-moskowitz',
            'compiler-rt-publisher-root-notices', 'libcxx-recorded-image-root-notices', 'libcxxabi-recorded-image-root-notices',
            'graphviz-vpsc-cpl-candidate-notice', 'graphviz-emscripten-newer-header-candidate-notice',
@@ -285,14 +290,19 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     return bodies, manifest
 
 
-CURRENT_TAR_SHA256 = '66cbe1045f7e6ef626c0dcc3df50540ea6894c5bdecbca57407a80cb2f29e4d5'
+CURRENT_TAR_SHA256 = '68d4fadcabfbab2936bb524f22c4448a9d2ef6421b8a57f67e975c4521bd5d46'
 CURRENT_LIMITS = """MostlyText Graphviz source review, current label-index renderer.
 This archive is private review material. Check the member hashes in manifest.json.
 It contains the modified Graphviz sources, Viz.js wrapper, Expat and the
 reviewed Emscripten source reference. It omits the predecessor Graphviz source
 archive, precompiled npm renderer and the old external-label index files.
-Historical licence and audit receipts are supplied as review evidence.
-Compiler/sysroot file coverage and anonymous published retrieval remain open.
+Historical licence and audit receipts are supplied as review evidence. The
+current compiler-dependency ledger covers Viz, Graphviz and Expat sources. It
+includes the exact Clang resource headers and the pinned Emscripten header inputs.
+The original W3C HTML 4.01 DTD entity data and scoped colour attributions
+accompany the Graphviz sources. Both historical HTML document mirrors
+and the older POV-Ray palette are excluded.
+Anonymous retrieval remains to be verified for any public location.
 
 To rebuild on Linux amd64 with Docker, use wrapper-context as the build context.
 Add the exact Node archive described by the node-reference receipt. Download
@@ -307,13 +317,45 @@ Compare the five outputs and Node/npm versions with the current result.json.
 The uncompressed Graphviz tar hash binds exact source content and metadata across
 hosts with different gzip implementations. The hosted compressed hash remains
 recorded separately. The predecessor npm output is unnecessary for this build.
+
+To replay the active source-route and installed compiler-header evidence from
+this package without the application repository, run:
+
+  python3 evidence/current-renderer/verify-active-link.py evidence/reproduction/compliance/evidence/graphviz-link-inputs evidence/current-renderer/overlay evidence/current-renderer
+  python3 evidence/installed-headers/verify-installed-headers.py upstream/emscripten-263db4cf-source-reference.tar.gz
+
 """
 
 
 def current_payload(root, inputs, emscripten_source, image_inputs):
     bodies, manifest = payload(root, inputs, emscripten_source, image_inputs)
     receipt = label_renderer.verify(root)
+    header_folder = root / 'compliance/evidence/graphviz-link-inputs'
+    path = header_folder / 'verify-installed-headers.py'
+    spec = importlib.util.spec_from_file_location('graphviz_installed_headers', path)
+    installed_headers = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(installed_headers)
+    if installed_headers.verify(header_folder, emscripten_source) != 731:
+        raise ValueError('Active Graphviz installed header set changed')
+    for name in ('installed-header-inputs.json', 'installed-header-review.md',
+                 'verify-installed-headers.py', 'wasi-api-upstream.h', 'clang-header-origin.json'):
+        bodies['evidence/installed-headers/' + name] = (header_folder / name).read_bytes()
+    for name in ('clang-header-source', 'installed-header-capture'):
+        for item in sorted((header_folder / name).iterdir()):
+            bodies[f'evidence/installed-headers/{name}/{item.name}'] = item.read_bytes()
     folder = root / label_renderer.PACKET
+    path = header_folder / 'verify-active-link.py'
+    spec = importlib.util.spec_from_file_location('graphviz_current_link', path)
+    active_link = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(active_link)
+    routes = active_link.verify(header_folder, folder / 'source-overlay')
+    lines = ['archive-member\tsource-family\tsource-path\tsha256\tselection']
+    for member, row in sorted(routes.items()):
+        lines.append('\t'.join([member, row['source_family'], row['source_path'],
+                                row['source_sha256'], row['route']]))
+    bodies['evidence/current-renderer/source-routes.tsv'] = ('\n'.join(lines) + '\n').encode()
+    for name in ('backend.map.gz', 'why-extract.tsv.gz', 'verify-active-link.py'):
+        bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
     path = folder / 'apply-source-overlay.py'
     spec = importlib.util.spec_from_file_location('graphviz_current_source_overlay', path)
     overlay = importlib.util.module_from_spec(spec)
@@ -325,6 +367,15 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
         with gzip.open(modified) as uncompressed:
             if hashlib.file_digest(uncompressed, 'sha256').hexdigest() != CURRENT_TAR_SHA256:
                 raise ValueError('Current Graphviz uncompressed source tar differs')
+        verify_path = header_folder / 'verify-generated-data.py'
+        spec = importlib.util.spec_from_file_location('graphviz_generated_data', verify_path)
+        generated_data = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(generated_data)
+        expected = json.loads((header_folder / 'generated-data.json').read_text())
+        del expected['pov_removal']
+        if generated_data.verify(modified, root / label_renderer.RESOURCE,
+                                 header_folder / 'xorg-reference-rgb.txt') != expected:
+            raise ValueError('Graphviz emitted colour or entity table receipt differs')
         bodies['wrapper-context/graphviz-16.0.0.tar.gz'] = modified.read_bytes()
     del bodies['upstream/graphviz-16.0.0.tar.gz']
     del bodies['upstream/viz-3.30.0.tgz']
@@ -343,7 +394,11 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
             if renderer.backend.record(body) != receipt['inherited_context'][name]:
                 raise ValueError(f'Current Viz wrapper input differs: {name}')
             bodies['wrapper-context/' + name] = body
-    for name in ('result.json', 'renderer-result.json', 'current-parser-tables.json',
+    for name in ('verify-generated-data.py', 'verify-generated-parsers.py', 'generated-data.json',
+                 'generated-data-review.md', 'xorg-reference-rgb.txt'):
+        bodies['evidence/generated-data/' + name] = (header_folder / name).read_bytes()
+    for name in ('result.json', 'renderer-result.json', 'colour-origin-result.json',
+                 'qualify-colour-origin.cjs', 'current-parser-tables.json',
                  'current-spacing-tables.json', 'GRAPHVIZ-LABEL-REMEDY.md', 'apply-source-overlay.py'):
         bodies['evidence/current-renderer/' + name] = (folder / name).read_bytes()
     for name in ('node-reference.json', 'dependencies.json'):

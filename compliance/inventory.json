@@ -97,7 +97,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "abd5175a9c1c753a0ea43f9974de2b5ba0ad111af64d52c4a1e56afc7d74ead6"
+          "sha256": "b7dab31a32d15a54c59ad72d95871fb8fef213f847d6e22508640246d8632f3a"
         }
       ],
       "owns": [
@@ -114,7 +114,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
-          "sha256": "321d27cfc111f63f597fe6de8dee8b2e84db18dcc9c1e9cf74cbc8ffdc08d0d4"
+          "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/Info.plist",
@@ -122,7 +122,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a",
-          "sha256": "39a0b7a579dddd71a096c4e02a3cbd058ddbce53360abffb6c991ee920ade071"
+          "sha256": "fdfd5052ab3a2b51ad843d4340dcf84cb805a3d8d21eedd984aa26ac72ce64e1"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/D2NativeQuickLook.h",
@@ -145,11 +145,11 @@
       "source_offer": {
         "required": true,
         "reason": "MPL-2.0 modified file",
-        "location": "https://mostlytext.app/opensource/1.0.0/d2/",
+        "location": "https://mostlytext.app/opensource/1.0.0/d2-r2/",
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. The custom Rough.js and MathJax preferred-source transformations and Dagre geometry citation remain under review."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. A controlled D2 rebuild replaces the old custom MathJax/Rough.js transformation and Dagre’s cited rectangle routine. The current input/byte and offline fixture records are scoped in compliance/evidence/d2-script-correspondence/. Current source-offer and exact signed-artifact gates remain open."
       ],
       "runtime_resources": [
         {
@@ -159,7 +159,7 @@
         },
         {
           "name": "d2.wasm",
-          "sha256": "321d27cfc111f63f597fe6de8dee8b2e84db18dcc9c1e9cf74cbc8ffdc08d0d4",
+          "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm"
         }
       ]
@@ -2660,11 +2660,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
-          "sha256": "da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa"
+          "sha256": "ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef"
         }
       ],
       "npm_file_sha256": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab",
-      "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert source comments. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved.",
+      "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved.",
       "provenance": "verified",
       "evidence": "The historical npm global bundle is preserved for immutable comparison. The five current generated outputs and modified Graphviz source archive are bound to a hosted build in compliance/evidence/graphviz-label-remedy/result.json. The runtime and its replacement sources are checked directly.",
       "lc": [
@@ -2728,7 +2728,7 @@
       "runtime_resources": [
         {
           "name": "viz-global.js",
-          "sha256": "da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa",
+          "sha256": "ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js"
         }
       ],
@@ -5833,8 +5833,8 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
-      "notes": "D2 dagre.js matches the 0.8.5 publisher distribution on every executable line. Eight comments differ. The pinned D2 layout-directory NOTICE and the publisher MIT text are preserved."
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md",
+      "notes": "D2 uses the exact 0.8.5 publisher Dagre implementation with a bounded independent ray/slab rectangle intersection replacing the original cited expression. The historical bundle differs from publisher bytes on eight comment lines. Both the D2 directory notice and publisher MIT terms accompany the layer."
     },
     {
       "id": "d2-js-graphlib",
@@ -5957,8 +5957,8 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
-      "notes": "D2 ships a modified 4.0.4 variant with the MIT header and exact pinned JavaScript checked into its source. The official TypeScript revision and Rollup build are identified. D2’s custom changes and formatting remain to be accounted for in preferred source."
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md",
+      "notes": "Rebuilt from the pinned 4.0.4 TypeScript sources with D2’s explicit match-array interpretation and a small global binding. The shipped script is matched to the patch and controlled esbuild recipe."
     },
     {
       "id": "d2-js-mathjax-full",
@@ -5986,8 +5986,8 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
-      "notes": "The D2 WASM and native library embed the same modified MathJax 3.2.2 bundle; the WASM copy is Brotli-compressed. The upstream source and Apache licence correspond to the identified version. The custom bundle recipe and generated-runtime origins remain in the aggregate D2 review."
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md",
+      "notes": "Rebuilt the MathJax 3.2.2 SVG functionality and exact D2 TeX extensions from the pinned publisher package. Goja and WebAssembly use the same source-built code. The old browser shim has been removed."
     },
     {
       "id": "d2-js-mhchemparser",
@@ -6015,8 +6015,8 @@
         "LC-03",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
-      "notes": "The first 1,143 bytes of the publisher’s mhchemParser.ts source occur once in the D2 MathJax payload, preserving the 4.1.1 attribution and Apache source header. The complete original licence accompanies it."
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md",
+      "notes": "Publisher mhchemParser 4.1.1 is included from its pinned npm package in the new controlled MathJax SVG bundle. The full original Apache terms and source header credit accompany the build."
     },
     {
       "id": "d2-gofpdf-font-subsetting",
@@ -7399,6 +7399,363 @@
       ],
       "evidence": "compliance/evidence/graphviz-link-inputs/candidate-notices.json",
       "notes": "The source comments grant use/copy/modification/distribution provided the notice is preserved. Seven exact distinct notice blocks cover all 17 candidate files named in the evidence. This is conservative candidate coverage, not proof of final optimizer retention or full compiler-source closure."
+    },
+    {
+      "id": "d2-go-slog-level-handler",
+      "name": "Go slog LevelHandler example in D2",
+      "kind": "attribution",
+      "version": "go1.24.6",
+      "upstream": "https://github.com/golang/go",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright 2022 The Go Authors. All rights reserved."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--GO-SLOG-LEVEL-HANDLER.txt",
+          "sha256": "75a74ba50cf6f8a38db2a2488b0443f02c023266a8f52e18cf962c092284c193",
+          "upstream": "https://github.com/golang/go",
+          "upstream_revision": "go1.24.6",
+          "upstream_path": "src/log/slog/example_level_handler_test.go and LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "D2 retains the handler methods from the Go example and its BSD grant. The Go source archive and PATENTS accompany the scoped credit.",
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md"
+    },
+    {
+      "id": "d2-go-playground-colors",
+      "name": "go-playground RGB brightness helper in D2 sources",
+      "kind": "attribution",
+      "version": "8186a8f54c7eb3904494d6bd7deeb96151463e95",
+      "upstream": "https://github.com/go-playground/colors",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2015 Dean Karn"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--GO-PLAYGROUND-COLORS.txt",
+          "sha256": "9e321f6a1db81616a6c344d3aefddf9834fef23bdd913eae0db283dfa6753dff",
+          "upstream": "https://github.com/go-playground/colors",
+          "upstream_revision": "8186a8f54c7eb3904494d6bd7deeb96151463e95",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The IsLight method adapts channel access and preserves the exact HSP calculation and threshold. Attribution covers the known source excerpt without a claim of optimizer retention.",
+      "evidence": "compliance/evidence/d2-script-correspondence/README.md"
+    },
+    {
+      "id": "graphviz-murmurhash64a",
+      "name": "Austin Appleby MurmurHash64A in Graphviz",
+      "kind": "attribution",
+      "version": "07bb4de10a63e8cc2e1724865454eba635742383",
+      "upstream": "https://github.com/aappleby/smhasher",
+      "licence": "LicenseRef-MurmurHash2-Public-Domain",
+      "copyright": [
+        "Austin Appleby (see the original public-domain declaration)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz--MURMURHASH2-DISCLAIMER.txt",
+          "sha256": "50e13b0a1963f0b382255d2425df245dbdfd209201621e8c157687caedbbb949",
+          "upstream": "https://github.com/aappleby/smhasher",
+          "upstream_revision": "07bb4de10a63e8cc2e1724865454eba635742383",
+          "upstream_path": "src/MurmurHash2.cpp"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "Graphviz’s reference-string dictionary adapts the MurmurHash64A mixing core. Appleby expressly places MurmurHash2 source in the public domain. Graphviz’s file retains its EPL-2.0 notice and Appleby attribution.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/refstr-murmurhash.json"
+    },
+    {
+      "id": "graphviz-colorbrewer-palettes",
+      "name": "ColorBrewer palettes in Graphviz",
+      "kind": "attribution",
+      "version": "1.1",
+      "upstream": "https://colorbrewer2.org/",
+      "licence": "LicenseRef-ColorBrewer-1.1",
+      "copyright": [
+        "Copyright (c) 2002 Cynthia Brewer, Mark Harrower, and The Pennsylvania State University. All rights reserved.",
+        "This product includes color specifications and designs developed by Cynthia Brewer (http://colorbrewer.org/)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-colorbrewer--LICENSE.txt",
+          "sha256": "cf11af7aeacbfcb4ddd126a6e68160c2dd6d5ed8817203de0df05bcb46712316",
+          "upstream": "https://gitlab.com/graphviz/graphviz",
+          "upstream_revision": "06fff22d8e1a2aead6de0042e5e5ec2f7749be29",
+          "upstream_path": "lib/common/brewer_colors"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "The exact Graphviz source carries the Apache-style ColorBrewer version 1.1 terms. The generator contributes 1,689 palette entries to the actual renderer; this record retains the applicable notice and acknowledgement.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/generated-data-review.md"
+    },
+    {
+      "id": "graphviz-graphics-gems-root-finder",
+      "name": "Philip J. Schneider’s Graphics Gems Bézier root-finder in Graphviz",
+      "kind": "attribution",
+      "version": "Graphics Gems (1990)",
+      "upstream": "https://github.com/erich666/GraphicsGems",
+      "licence": "Graphics-Gems",
+      "copyright": [
+        "Philip J. Schneider, A Bézier Curve-Based Root-Finder, Graphics Gems, Academic Press (1990)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-graphics-gems--LICENSE.txt",
+          "sha256": "7205a055fc9b7e2d3345724e9e0b181212c7730e2f6356ce3a0a1dbfe9045294",
+          "upstream": "https://github.com/erich666/GraphicsGems",
+          "upstream_revision": "aed3c42de96bb34c6ed5d517040a86c93ff9e5f1",
+          "upstream_path": "LICENSE.md"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "Graphviz adapts the sign-crossing and recursive subdivision shape from NearestPoint.c for cubic edge clipping. Its changed endpoint and sign rules remain in the existing Graphviz source.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/generated-data-review.md"
+    },
+    {
+      "id": "graphviz-xorg-rgb-table",
+      "name": "X.Org RGB named-colour data in Graphviz",
+      "kind": "attribution",
+      "version": "2b2019cabfe5697f54fde2f95c5d00395909458f",
+      "upstream": "https://gitlab.freedesktop.org/xorg/app/rgb",
+      "licence": "LicenseRef-Xorg-RGB-Complete",
+      "copyright": [
+        "The Open Group and Oracle and/or its affiliates, as stated in COPYING."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-xorg-rgb--COPYING.txt",
+          "sha256": "eb3b0a2c9810a0a364cd813377713a223651c17ae8be97c62c2e5d680f71f843",
+          "upstream": "https://gitlab.freedesktop.org/xorg/app/rgb",
+          "upstream_revision": "2b2019cabfe5697f54fde2f95c5d00395909458f",
+          "upstream_path": "COPYING"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "The pinned upstream RGB records reproduce Graphviz’s 679 rows after normalizing names, changing two gray values to Graphviz’s 192 convention and adding three Graphviz transparent sentinels.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/generated-data-review.md"
+    },
+    {
+      "id": "graphviz-w3c-svg-colour-keywords",
+      "name": "W3C SVG 1.1 colour keywords in Graphviz",
+      "kind": "attribution",
+      "version": "W3C Recommendation 14 January 2003",
+      "upstream": "https://www.w3.org/TR/2003/REC-SVG11-20030114/types.html#ColorKeywords",
+      "licence": "LicenseRef-W3C-1999-Document-Notice",
+      "copyright": [
+        "Copyright © 2003 W3C (MIT, ERCIM, Keio). All rights reserved. W3C Recommendation."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-w3c-svg-color-data--NOTICE.txt",
+          "sha256": "b99e3bc0c1cce07a80777ae8559ec06259d21541a2c03b95a864276b757b94e2",
+          "upstream": "https://www.w3.org/Consortium/Legal/copyright-documents-19990405",
+          "upstream_revision": "1999-04-05",
+          "upstream_path": "W3C Document Notice and License"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "Graphviz implements the 147 specified SVG names and RGB values with its own namespacing and alpha channel. The generator uses the normalized data and the corresponding source includes no copy of the SVG specification prose.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/generated-data-review.md"
+    },
+    {
+      "id": "graphviz-w3c-iso-html4-entities",
+      "name": "W3C HTML 4.01 and ISO SGML character entities in Graphviz",
+      "kind": "attribution",
+      "version": "W3C Recommendation 24 December 1999",
+      "upstream": "https://www.w3.org/TR/1999/REC-html401-19991224/sgml/entities.html",
+      "licence": "W3C-19980720 AND LicenseRef-ISO-8879-Entity-Notice",
+      "copyright": [
+        "Copyright © 1999 W3C (MIT, INRIA, Keio).",
+        "Portions (C) International Organization for Standardization 1986."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-w3c-html4-entities--SOFTWARE-NOTICE.txt",
+          "sha256": "c8d96a9a180422b53df2ae861a1b6b0682e0e4f7a053c28e4fcab4bd07b8f709",
+          "upstream": "https://www.w3.org/Consortium/Legal/copyright-software-19980720",
+          "upstream_revision": "1998-08-14",
+          "upstream_path": "W3C Software Notice and License"
+        },
+        {
+          "path": "compliance/licenses/graphviz-iso-html4-entities--NOTICE.txt",
+          "sha256": "df71508de2c3556420aa133097c07b60a1518983e6a6d567f21453c9038fcfc8",
+          "upstream": "https://www.w3.org/TR/1999/REC-html401-19991224/sgml/entities.html",
+          "upstream_revision": "1999-12-24",
+          "upstream_path": "HTMLlat1.ent, HTMLsymbol.ent, HTMLspecial.ent"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "On 1 December 2026 the source recipe switched from two saved copies of the W3C document page to the three unmodified entity definitions provided for the HTML 4.01 application of ISO 8879. The generators preserve the original 252 names and code points.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/generated-data-review.md"
+    },
+    {
+      "id": "graphviz-clang-compiler-headers",
+      "name": "Clang resource headers in the Graphviz build",
+      "kind": "attribution",
+      "version": "7b58716d96c3ae4c0c4e6f72e29b16137bb6224b",
+      "upstream": "https://github.com/llvm/llvm-project",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "copyright": [
+        "The LLVM Project and contributors (complete upstream licence retained)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-clang-headers--LICENSE.txt",
+          "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+          "upstream": "https://github.com/llvm/llvm-project",
+          "upstream_revision": "7b58716d96c3ae4c0c4e6f72e29b16137bb6224b",
+          "upstream_path": "llvm/LICENSE.TXT"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "All 27 compiler resource headers in the captured Graphviz/Viz dependency set match the pinned Clang source exactly. The source packet supplies those headers and the full upstream text.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/installed-header-inputs.json"
+    },
+    {
+      "id": "graphviz-wasi-api-header",
+      "name": "WASI API header in the Emscripten Graphviz sysroot",
+      "kind": "attribution",
+      "version": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+      "upstream": "https://github.com/emscripten-core/emscripten",
+      "licence": "CC0-1.0",
+      "copyright": [
+        "WebAssembly WASI contributors (see the retained origin and dedication)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-wasi-api--CC0-NOTICE.txt",
+          "sha256": "40df946a21c166e9bb4bcfd4e4f7fdb87582872bcab5e01efe27b5df19193244",
+          "upstream": "https://github.com/emscripten-core/emscripten",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "system/include/wasi/api.h"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "Emscripten documents wasi-libc revision 2c2fc9a2fddd0927a66f1c142e65c8dab6f5c5d7 and CC0 for this generated header. The source packet includes the exact modified header in Emscripten and the verified original comparison.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/installed-header-inputs.json"
+    },
+    {
+      "id": "d2-go-snappy-matchfinder",
+      "name": "Google Snappy match-skipping source in D2’s Go build inputs",
+      "kind": "attribution",
+      "version": "dc05e026488865bc69313a68bcc03ef2e4ea8e83",
+      "upstream": "https://github.com/google/snappy",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright 2011 Google Inc. All Rights Reserved."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--SNAPPY-MATCHFINDER.txt",
+          "sha256": "55172044f7e241207117448a4d9d6ba1d0925c8ad66b5d4c08c70adfa9cc3de6",
+          "upstream": "https://github.com/google/snappy",
+          "upstream_revision": "dc05e026488865bc69313a68bcc03ef2e4ea8e83",
+          "upstream_path": "COPYING"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The historical C++ Snappy match-skipping explanation and heuristic are credited in Go compress/flate and andybalholm/brotli. This preserves the publisher BSD terms conservatively without asserting compiler retention of both routes.",
+      "evidence": "compliance/evidence/d2-script-correspondence/additional-origins.json"
+    },
+    {
+      "id": "d2-go-ecgfp5-reference",
+      "name": "Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines",
+      "kind": "attribution",
+      "version": "82325b965f0c4043815e513954a426ba50de903b",
+      "upstream": "https://github.com/pornin/ecgfp5",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 Thomas Pornin"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--ECGFP5-MIT.txt",
+          "sha256": "d06f9a7ebc5b45b87679dd1804eb3f0ed3b21df434f3289cbea66e43a3866ae6",
+          "upstream": "https://github.com/pornin/ecgfp5",
+          "upstream_revision": "82325b965f0c4043815e513954a426ba50de903b",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Go 1.24.6 p224_sqrt.go explicitly identifies this revision of ecGFp5 as its constant-time Tonelli–Shanks implementation reference. The credit conservatively covers the selected native source graph; no exact optimized retention claim is made.",
+      "evidence": "compliance/evidence/d2-script-correspondence/additional-origins.json"
     }
   ]
 }

@@ -13,3 +13,16 @@ legacy-reference/** linguist-vendored
 compliance/licenses/d2--LIBERATION-MONO-2.00.5-OFL.txt whitespace=-blank-at-eol,-blank-at-eof
 # Keep the publisher bytes of the diagram font licences, including CRLF.
 compliance/licenses/d2-font--*-OFL.txt -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
+
+# Keep the precise copyright and source bytes from the pinned compiler inputs.
+compliance/evidence/graphviz-link-inputs/clang-header-source/** -text whitespace=-blank-at-eol,-blank-at-eof
+compliance/evidence/graphviz-link-inputs/wasi-api-upstream.h -text whitespace=-blank-at-eol,-blank-at-eof
+compliance/licenses/graphviz-clang-headers--LICENSE.txt -text whitespace=-blank-at-eol,-blank-at-eof
+compliance/licenses/d2--GO-PLAYGROUND-COLORS.txt -text whitespace=-blank-at-eol,-blank-at-eof
+compliance/licenses/graphviz-colorbrewer--LICENSE.txt -text whitespace=-blank-at-eol,-blank-at-eof
+compliance/evidence/graphviz-link-inputs/xorg-reference-rgb.txt -text whitespace=-blank-at-eol,-blank-at-eof
+compliance/evidence/graphviz-label-remedy/source-overlay/*.ent -text whitespace=-blank-at-eol,-blank-at-eof
+compliance/evidence/graphviz-label-remedy/source-overlay/*Makefile.in whitespace=-blank-at-eol
+compliance/evidence/graphviz-label-remedy/source-overlay/graphviz.spec* whitespace=-blank-at-eol
+compliance/evidence/graphviz-label-remedy/source-overlay/entities.py whitespace=-space-before-tab
+compliance/evidence/graphviz-label-remedy/source-overlay/gvrender_core_pov.c whitespace=-blank-at-eof

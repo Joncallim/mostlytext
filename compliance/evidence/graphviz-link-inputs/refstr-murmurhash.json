@@ -1,0 +1,11 @@
+{
+  "scope": "MurmurHash64A inside the Graphviz reference-string dictionary",
+  "origin_revision": "07bb4de10a63e8cc2e1724865454eba635742383",
+  "origin_source": "src/MurmurHash2.cpp",
+  "origin_sha256": "8cdec1fed73de41e4ee91ab78fe5ba76110582263064dcdcc0b770a25c0573f3",
+  "declaration_sha256": "50e13b0a1963f0b382255d2425df245dbdfd209201621e8c157687caedbbb949",
+  "graphviz_revision": "06fff22d8e1a2aead6de0042e5e5ec2f7749be29",
+  "graphviz_source": "lib/cgraph/refstr.c",
+  "graphviz_sha256": "242e01992fe455d3bd70d597e8c8977f2e150004b86bf4ecf111afccd19dc820",
+  "reuse": "Same multiplier, rotation and mixing core. Graphviz uses unaligned-safe loads and adds an optional byte. Scope is the source input; link retention is conservative."
+}

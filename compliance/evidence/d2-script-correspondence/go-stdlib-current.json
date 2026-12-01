@@ -1,0 +1,12 @@
+{
+  "file_ledger_sha256": "34cfdc8aede0fcedc8184cb65c844e52025b46441544ffbf2067e043abcc595a",
+  "files": 1355,
+  "go_release_source_sha256": "e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdbd",
+  "matches_publisher_source": 1354,
+  "schema": 1,
+  "scope": "Go compiler-selected standard-library source and embed inputs for current browser and native D2 targets. Selection is conservative source coverage, independent of final optimized retention.",
+  "sdk_generated": [
+    "go/src/internal/runtime/sys/zversion.go"
+  ],
+  "sdk_generated_sha256": "f69c03727973664529c2e6fa2d2c53b2d3440c887938d0d9b22254f7984052f2"
+}

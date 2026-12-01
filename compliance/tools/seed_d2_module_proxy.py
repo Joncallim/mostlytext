@@ -9,6 +9,12 @@ import tarfile
 import zipfile
 from pathlib import Path
 
+CURRENT_OVERRIDES = {
+    'original-review/modules/07/source.zip': 'go-colorful',
+    'original-review/modules/08/source.zip': 'csscolorparser',
+    'native-source/modules/goja/source.zip': 'goja',
+}
+
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -47,6 +53,12 @@ def main():
         if args.include_native:
             entries.extend(f'native-source/modules/{name}/source.zip'
                            for name in ('goja', 'pprof', 'sourcemap'))
+        overrides = manifest.get('module_overrides', {})
+        if overrides:
+            if (overrides != CURRENT_OVERRIDES or set(overrides) & set(names)
+                    or 'preferred-source/mostlytext-d2-source.tar.gz' not in names):
+                raise ValueError('Unexpected D2 source override set')
+            entries = [entry for entry in entries if entry not in overrides]
         for entry in entries:
             body = source.extractfile(entry).read()
             with zipfile.ZipFile(io.BytesIO(body)) as module_zip:
