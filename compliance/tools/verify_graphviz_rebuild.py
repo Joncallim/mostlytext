@@ -45,8 +45,8 @@ def validate(result, root=rebuild.ROOT):
     require(re.fullmatch(r"[0-9a-f]{40}", hosted["source_head"]) and re.fullmatch(r"[0-9]+", hosted["run_id"]), "Invalid hosted identity")
     require(hosted["url"] == "https://github.com/Joncallim/mostlytext/actions/runs/" + hosted["run_id"], "Hosted URL differs")
     require(set(result) == {"schema", "inputs", "built_backend", "backend_equal", "scope", "hosted"}, "Unexpected receipt fields")
-    resource = root / "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js"
-    require(rebuild.sha(resource.read_bytes()) == expected["shipped_bundle_sha256"], "Shipped Graphviz bundle differs")
+    resource = root / "compliance/evidence/viz-renderer-reproduction/historical-viz-global.js"
+    require(rebuild.sha(resource.read_bytes()) == expected["shipped_bundle_sha256"], "Historical distributed Graphviz bundle differs")
     verify_viz_image.verify_installed(root)
     return {"status": "passed", "backend": backend, "hosted": hosted, "scope": result["scope"]}
 

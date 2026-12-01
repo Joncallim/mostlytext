@@ -1322,6 +1322,223 @@
       "version": "Google Brotli 3efb30f and D2 vendored decoder at 581c9109"
     },
     {
+      "bom-ref": "d2-js-browser-pack",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/browser-pack/-/browser-pack-6.1.0.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Browser Pack module prelude in D2 Dagre",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "6.1.0"
+    },
+    {
+      "bom-ref": "d2-js-dagre",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/dagre/-/dagre-0.8.5.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Dagre layout in the D2 renderer",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "0.8.5"
+    },
+    {
+      "bom-ref": "d2-js-graphlib",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/graphlib/-/graphlib-2.1.8.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND BSD-3-Clause"
+        }
+      ],
+      "name": "Graphlib graph data structures in D2 Dagre",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2.1.8"
+    },
+    {
+      "bom-ref": "d2-js-lodash",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/lodash/-/lodash-4.17.15.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Lodash modules in D2 Dagre",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "4.17.15"
+    },
+    {
+      "bom-ref": "d2-js-mathjax-full",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/mathjax-full/-/mathjax-full-3.2.2.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "MathJax in D2 LaTeX rendering",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "3.2.2"
+    },
+    {
+      "bom-ref": "d2-js-mhchemparser",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/mhchemparser/-/mhchemparser-4.1.1.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "mhchemParser chemistry notation in D2 MathJax",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "4.1.1"
+    },
+    {
+      "bom-ref": "d2-js-roughjs",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/roughjs/-/roughjs-4.0.4.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Rough.js sketch rendering in D2",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "4.0.4"
+    },
+    {
       "bom-ref": "d2-liberation-mono",
       "externalReferences": [
         {
@@ -6443,7 +6660,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ae6930127530c568c6b5ababad77ee1a266dc4486183f661f7194b3ad8071df5"
+          "content": "3efe38d8a4bd72c3544ef36116a8a7f2cf33f35ff92a11a2c3ff90d2f24017d3"
         }
       ],
       "licenses": [
@@ -6452,6 +6669,9 @@
         }
       ],
       "name": "Viz.js (@viz-js/viz)",
+      "pedigree": {
+        "notes": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert source comments. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved."
+      },
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -6583,6 +6803,13 @@
         "d2-go-unicode-data",
         "d2-gofpdf-font-subsetting",
         "d2-js-brotli",
+        "d2-js-browser-pack",
+        "d2-js-dagre",
+        "d2-js-graphlib",
+        "d2-js-lodash",
+        "d2-js-mathjax-full",
+        "d2-js-mhchemparser",
+        "d2-js-roughjs",
         "d2-liberation-mono",
         "d2-native-github.com-dop251-goja",
         "d2-native-github.com-go-sourcemap-sourcemap",
@@ -6762,7 +6989,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:fb8fd523-cc5e-54bb-83c3-42af629a3568",
+  "serialNumber": "urn:uuid:605d24b7-d3f7-5505-8f81-31d9ddce7333",
   "specVersion": "1.5",
   "version": 1
 }

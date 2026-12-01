@@ -12,6 +12,7 @@ import rebuild_viz_renderer as renderer
 import verify_graphviz_rebuild
 
 RECEIPT_SHA256 = "86dba0eb97b420ba7792da52c48c57580e2730654c94a520d19d004eac50a762"
+HISTORICAL_TOOL_SHA256 = "6f58e03b63fd6e82086660eb2e70fa9eb7e5045afc46d7e4bacef94a092d92c3"
 DEPENDENCIES_SHA256 = "a6acbcb96c8dbd765799f942677966e41a07726d22fa27cc890b2bb1f18cc43a"
 OUTPUTS = {
     "backend.js": {"bytes": 1173021, "sha256": "d2d18f488ffbf12fd3ae68d3899d6911051b9bfc3b4240eebe9883ca17d58903"},
@@ -59,7 +60,7 @@ def expected_inputs(root=renderer.ROOT):
     return {"schema": 1, "backend_preparation": prior, "node": node,
             "lock": {"bytes": 294054, "sha256": lock_sha, "resolved_registry_inputs": 546},
             "context": context, "dependencies": dependency_receipt(root), "expected_outputs": OUTPUTS,
-            "tool_sha256": backend.sha((root / "compliance/tools/rebuild_viz_renderer.py").read_bytes())}
+            "tool_sha256": HISTORICAL_TOOL_SHA256}
 
 
 def validate(result, root=renderer.ROOT):
@@ -75,9 +76,9 @@ def validate(result, root=renderer.ROOT):
     require(re.fullmatch(r"[0-9a-f]{40}", hosted["source_head"]) and re.fullmatch(r"[0-9]+", hosted["run_id"]), "Invalid hosted identity")
     require(hosted["url"] == "https://github.com/Joncallim/mostlytext/actions/runs/" + hosted["run_id"], "Hosted URL differs")
     require(set(result) == {"schema", "inputs", "actual_outputs", "all_outputs_equal", "scope", "measured_versions", "hosted"}, "Unexpected renderer receipt fields")
-    resource = root / "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js"
-    require(renderer.backend.record(resource.read_bytes()) == OUTPUTS["viz-global.js"], "Shipped renderer differs")
-    return {"status": "passed", "generated_files": 5, "shipped_renderer": OUTPUTS["viz-global.js"],
+    resource = root / "compliance/evidence/viz-renderer-reproduction/historical-viz-global.js"
+    require(renderer.backend.record(resource.read_bytes()) == OUTPUTS["viz-global.js"], "Historical distributed renderer differs")
+    return {"status": "passed", "generated_files": 5, "historical_distributed_renderer": OUTPUTS["viz-global.js"],
             "measured_versions": versions, "hosted": hosted, "scope": result["scope"]}
 
 

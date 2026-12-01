@@ -1,0 +1,456 @@
+{
+  "introduced_source_sha256": "80694d324499b9a1cb732c434ef293f47ec5b1fee296f61689e668b151dbe99d",
+  "released_source_sha256": "80217378185e50ef9d0a756f82d81bc4a59f3d7e6a128085611ac9a9c587ec67",
+  "wasm_sha256": "3ea63e64744aacc108e6f6431aa82eac8781b008d2c5d86114a44130e55ef963",
+  "families": [
+    {
+      "aliases": [
+        "times",
+        "timesroman",
+        "timesnewroman",
+        "freeserif",
+        "liberationserif",
+        "nimbusroman",
+        "texgyretermes",
+        "tinos",
+        "thorndale"
+      ],
+      "units_per_em": 2048,
+      "faces": [
+        {
+          "face": "regular",
+          "sha256": "0db082f4513d2a54d17f72b7078b37ce053f332531489def3165a181e8df86ca",
+          "offsets": [
+            114928
+          ]
+        },
+        {
+          "face": "bold",
+          "sha256": "211f73da0fadc3e49cb9a6cef8f58d9202a363137ac9002dcd6ac9894e3e447d",
+          "offsets": [
+            115184
+          ]
+        },
+        {
+          "face": "italic",
+          "sha256": "97c4302c11cfec764a96d921d958af88d7f51c1ce5a1bfdd0df0bdbadf5398c4",
+          "offsets": [
+            115440
+          ]
+        },
+        {
+          "face": "bold-italic",
+          "sha256": "6199a1f11c47a4ad2fa1df7f2ff9b4b4c9974738c167845788ee0e16385a30c2",
+          "offsets": [
+            115696
+          ]
+        }
+      ]
+    },
+    {
+      "aliases": [
+        "helvetica",
+        "arial",
+        "arialmt",
+        "freesans",
+        "liberationsans",
+        "arimo",
+        "albany",
+        "nimbussans",
+        "nimbussansa",
+        "texgyreheros",
+        "albany",
+        "arimo"
+      ],
+      "units_per_em": 2048,
+      "faces": [
+        {
+          "face": "regular",
+          "sha256": "80abc9be07fdd5bec6c6e416ee98e95ec3414467d60026da2be3b7e3fc12fc1e",
+          "offsets": [
+            115968,
+            116480
+          ]
+        },
+        {
+          "face": "bold",
+          "sha256": "8607adc42c97ddc169632cc66ba71269c3159e753230ae7d20b1139456bbecc7",
+          "offsets": [
+            116224,
+            116736
+          ]
+        },
+        {
+          "face": "italic",
+          "sha256": "80abc9be07fdd5bec6c6e416ee98e95ec3414467d60026da2be3b7e3fc12fc1e",
+          "offsets": [
+            115968,
+            116480
+          ]
+        },
+        {
+          "face": "bold-italic",
+          "sha256": "8607adc42c97ddc169632cc66ba71269c3159e753230ae7d20b1139456bbecc7",
+          "offsets": [
+            116224,
+            116736
+          ]
+        }
+      ]
+    },
+    {
+      "aliases": [
+        "cour",
+        "courier",
+        "couriernew",
+        "nimbusmono",
+        "texgyrecursor",
+        "freemono",
+        "liberationmono",
+        "cousine",
+        "cumberland"
+      ],
+      "units_per_em": 2048,
+      "faces": [
+        {
+          "face": "regular",
+          "sha256": "76e6df6e18efd4fd18e62be221a0ce0de297b7bac8ca0a1da3882efd5f07f3e5",
+          "offsets": [
+            117008,
+            117264,
+            117520,
+            117776
+          ]
+        },
+        {
+          "face": "bold",
+          "sha256": "76e6df6e18efd4fd18e62be221a0ce0de297b7bac8ca0a1da3882efd5f07f3e5",
+          "offsets": [
+            117008,
+            117264,
+            117520,
+            117776
+          ]
+        },
+        {
+          "face": "italic",
+          "sha256": "76e6df6e18efd4fd18e62be221a0ce0de297b7bac8ca0a1da3882efd5f07f3e5",
+          "offsets": [
+            117008,
+            117264,
+            117520,
+            117776
+          ]
+        },
+        {
+          "face": "bold-italic",
+          "sha256": "76e6df6e18efd4fd18e62be221a0ce0de297b7bac8ca0a1da3882efd5f07f3e5",
+          "offsets": [
+            117008,
+            117264,
+            117520,
+            117776
+          ]
+        }
+      ]
+    },
+    {
+      "aliases": [
+        "Nunito"
+      ],
+      "units_per_em": 1000,
+      "faces": [
+        {
+          "face": "regular",
+          "sha256": "6dbfc3d7c7ca2cd6aca66d777a6159e1ff2d88fe313aaf190c27b6e08db197ee",
+          "offsets": [
+            118048
+          ]
+        },
+        {
+          "face": "bold",
+          "sha256": "679b4f15755e1e2701fa70e3bf671e611fcd4a608062f5e06369990cf936393f",
+          "offsets": [
+            118304
+          ]
+        },
+        {
+          "face": "italic",
+          "sha256": "eb76b5389abbd46cc143f5edf7a57da6bb00d0e1314cf2cc2c01d3b694cff223",
+          "offsets": [
+            118560
+          ]
+        },
+        {
+          "face": "bold-italic",
+          "sha256": "077819891580702bbcf68a0056f961145bdd1769bfa4409e1ed0a0bb53b96dc8",
+          "offsets": [
+            118816
+          ]
+        }
+      ]
+    },
+    {
+      "aliases": [
+        "dejavusans"
+      ],
+      "units_per_em": 2048,
+      "faces": [
+        {
+          "face": "regular",
+          "sha256": "f0e5dbf3d5fa10f8818c50419f7720ee705b793cdb2b1306d00d64190e8d5373",
+          "offsets": [
+            119088,
+            119600
+          ]
+        },
+        {
+          "face": "bold",
+          "sha256": "9ca9bde0e7bb9c315e2497b7c06d4feb070aead1545363eaed6e28dea607aa10",
+          "offsets": [
+            119344
+          ]
+        },
+        {
+          "face": "italic",
+          "sha256": "f0e5dbf3d5fa10f8818c50419f7720ee705b793cdb2b1306d00d64190e8d5373",
+          "offsets": [
+            119088,
+            119600
+          ]
+        },
+        {
+          "face": "bold-italic",
+          "sha256": "375f46479e20310049250ec7e10ca586126b6d42950d38da6e1e2921258288ad",
+          "offsets": [
+            119856
+          ]
+        }
+      ]
+    },
+    {
+      "aliases": [
+        "consola",
+        "consolas"
+      ],
+      "units_per_em": 2048,
+      "faces": [
+        {
+          "face": "regular",
+          "sha256": "15f66f550e2c862f42c8bdde43346a8f8e9c12eb86c584dea3cd06831253df49",
+          "offsets": [
+            120128,
+            120384,
+            120640
+          ]
+        },
+        {
+          "face": "bold",
+          "sha256": "15f66f550e2c862f42c8bdde43346a8f8e9c12eb86c584dea3cd06831253df49",
+          "offsets": [
+            120128,
+            120384,
+            120640
+          ]
+        },
+        {
+          "face": "italic",
+          "sha256": "15f66f550e2c862f42c8bdde43346a8f8e9c12eb86c584dea3cd06831253df49",
+          "offsets": [
+            120128,
+            120384,
+            120640
+          ]
+        },
+        {
+          "face": "bold-italic",
+          "sha256": "3ef70b3897360a0bf76493941d1c5e09b663f789a7a9b3f127612aabd7dfd3dd",
+          "offsets": [
+            120896
+          ]
+        }
+      ]
+    },
+    {
+      "aliases": [
+        "Trebuchet MS",
+        "Trebuchet"
+      ],
+      "units_per_em": 2048,
+      "faces": [
+        {
+          "face": "regular",
+          "sha256": "bf211fbd62346abf3234e3756ee0994a0f8a2f68e4ee306f5ded5314c3272e54",
+          "offsets": [
+            121168
+          ]
+        },
+        {
+          "face": "bold",
+          "sha256": "7d4d4890b860632b52809380c372acc9876218590efd60107e1f6f872dad6966",
+          "offsets": [
+            121424
+          ]
+        },
+        {
+          "face": "italic",
+          "sha256": "35bb6223d24c838c9af48b4d7f4f82f57a97a6ab4ca2d4f16753ed325fa2e9d3",
+          "offsets": [
+            121680
+          ]
+        },
+        {
+          "face": "bold-italic",
+          "sha256": "7e9c232630baaadc5619fda0bc9ef604d7d4cc009b1daff679c6aae5db6501a5",
+          "offsets": [
+            121936
+          ]
+        }
+      ]
+    },
+    {
+      "aliases": [
+        "Verdana"
+      ],
+      "units_per_em": 2048,
+      "faces": [
+        {
+          "face": "regular",
+          "sha256": "b66b7134424abe54cd078b07406ddc36d063ce9d217dfc8ee4a8192de58efc4c",
+          "offsets": [
+            122208
+          ]
+        },
+        {
+          "face": "bold",
+          "sha256": "ac1dda11949b74910556710769c5f4212b3aed33fafca41220e8db5016bcd505",
+          "offsets": [
+            122464
+          ]
+        },
+        {
+          "face": "italic",
+          "sha256": "0a51df8093c9c4ecd946b3a038f80fc9180b14cd00085f23bab5b7712765abf2",
+          "offsets": [
+            122720
+          ]
+        },
+        {
+          "face": "bold-italic",
+          "sha256": "1ab8835e5316c8be3a224143a26dd026ef4e372cdd3973332aa07dea82ae603f",
+          "offsets": [
+            122976
+          ]
+        }
+      ]
+    },
+    {
+      "aliases": [
+        "OpenSans"
+      ],
+      "units_per_em": 2048,
+      "faces": [
+        {
+          "face": "regular",
+          "sha256": "e0c2095591445c59ea0ee4f72e44afd2ca5220491e2bba3af5be0c1cdb4029c8",
+          "offsets": [
+            123248
+          ]
+        },
+        {
+          "face": "bold",
+          "sha256": "88cda195586929396786572161ca04b3c9816618df67a823f46684b15b9ff429",
+          "offsets": [
+            123504
+          ]
+        },
+        {
+          "face": "italic",
+          "sha256": "f4bf865d7e9b4988bca2f496555e4b8879b559354558e814cc2482699a2fdf48",
+          "offsets": [
+            123760
+          ]
+        },
+        {
+          "face": "bold-italic",
+          "sha256": "e2e9f273adf6d08190f2d6b9aea852195ca067e5687ae9e4a013f168f280b796",
+          "offsets": [
+            124016
+          ]
+        }
+      ]
+    },
+    {
+      "aliases": [
+        "Georgia"
+      ],
+      "units_per_em": 2048,
+      "faces": [
+        {
+          "face": "regular",
+          "sha256": "614fc2548d0484d2dafe80f27118b66f84784257450f754856699d14ec74effb",
+          "offsets": [
+            124288
+          ]
+        },
+        {
+          "face": "bold",
+          "sha256": "c1ae8aa4b257c8fd60f37a68604e900982619daab04ac9b46399a6b9838deff4",
+          "offsets": [
+            124544
+          ]
+        },
+        {
+          "face": "italic",
+          "sha256": "7df4df5ad8419033d21e99ce7fa894289cf36d5afa6ce86ba0714071e02687e7",
+          "offsets": [
+            124800
+          ]
+        },
+        {
+          "face": "bold-italic",
+          "sha256": "f0b4ecb7dd55d20f048026442c330c7e6fc1e2dbf7d3267618c9f01c978e8b22",
+          "offsets": [
+            125056
+          ]
+        }
+      ]
+    },
+    {
+      "aliases": [
+        "Calibri"
+      ],
+      "units_per_em": 2048,
+      "faces": [
+        {
+          "face": "regular",
+          "sha256": "5dbe7420f0b409e5f72fbe0c8082f0456ea0cfa5bd8ce6399ecf4a759a38dc19",
+          "offsets": [
+            125328
+          ]
+        },
+        {
+          "face": "bold",
+          "sha256": "d9696da6d7f39b3f9dd7edefa49cc2db3d9b35c2b938829447f88a261568571f",
+          "offsets": [
+            125584
+          ]
+        },
+        {
+          "face": "italic",
+          "sha256": "c87cda1e86d827f0466f0b52e8dfc1aee26a742322c6fe50ebb2e89d2411c4c6",
+          "offsets": [
+            125840
+          ]
+        },
+        {
+          "face": "bold-italic",
+          "sha256": "6273396170f2cb2681f61ee669b78b6ff3f2bfe8ca6f5ab70ceebf021c667fa4",
+          "offsets": [
+            126096
+          ]
+        }
+      ]
+    }
+  ]
+}

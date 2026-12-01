@@ -149,7 +149,7 @@
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. The custom Rough.js and MathJax preferred-source transformations and Dagre geometry citation remain under review."
       ],
       "runtime_resources": [
         {
@@ -2648,7 +2648,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
-          "sha256": "afa9ee8592da5eade6daa25710896404caec3a28df6dd2d26e4c0de3b49a1923"
+          "sha256": "b62b10acb0b3ae90e668dbb683bcb572b2a6039fa8cf86c8e8bea7e94ba628fe"
         }
       ],
       "owns": [
@@ -2660,13 +2660,13 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
-          "sha256": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab"
+          "sha256": "da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa"
         }
       ],
       "npm_file_sha256": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab",
-      "modifications": null,
+      "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert source comments. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved.",
       "provenance": "verified",
-      "evidence": "2026-10-19: shipped bundle equals the integrity-checked npm tarball; npm gitHead, release tag, wrapper sources and backend publisher provenance agree on revision 99da545270e6e7b127a5c7ba65974b8a604a6358. Graphviz and Expat archive digests match the bundled backend build record. See compliance/evidence/viz-js-3.30.0/. This is not an independent rebuild or signature verification.",
+      "evidence": "The historical npm global bundle is preserved for immutable comparison. The five current generated outputs and modified Graphviz source archive are bound to a hosted build in compliance/evidence/graphviz-label-remedy/result.json. The runtime and its replacement sources are checked directly.",
       "lc": [
         "LC-01",
         "LC-02",
@@ -2717,18 +2717,18 @@
       ],
       "source_offer": {
         "required": true,
-        "reason": "EPL-2.0 Graphviz and CPL-1.0 VPSC object-code distribution via Viz.js WebAssembly",
-        "location": "https://mostlytext.app/opensource/1.0.0/graphviz/",
+        "reason": "EPL-2.0 Graphviz and owner-elected EPL-2.0 terms for the identified VPSC files shipped as Viz.js WebAssembly object code",
+        "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r2/",
         "status": "planned"
       },
       "open_items": [
-        "LC-02: exact Graphviz 16.0.0, Viz.js 3.30.0 and Expat 2.8.4 source/build inputs have a reproducible local source-review package. Complete independent corresponding-source/compiler-input review, approval and LC-09 publication/anonymous retrieval remain open; a prepared review package is not a complete approved offer.",
-        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser/scanner routes have 21 exact tables in the final WebAssembly. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. Complete conservative deeper generated/inline and native per-file runtime coverage and final artifact verification. The linked external-label R-tree has verified archived source and a historical Graphviz attribution statement, but no independently preserved original grant. Hacker’s Delight permits reuse of its code while separately reserving site text. The adapted Graphviz source contains an exact explanatory comment block that needs disposition before source publication."
+        "LC-02: the exact modified Graphviz 16.0.0, Viz.js 3.30.0 and Expat 2.8.4 source and renderer outputs are bound by the label-index rebuild receipt. Complete compiler-input/source coverage and LC-09 publication with anonymous retrieval remain open.",
+        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser/scanner routes have 21 exact tables in the final WebAssembly. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. Complete conservative deeper generated/inline and native per-file runtime coverage and final artifact verification. The previous R-tree and copied Hilbert commentary were removed from the new build. The original Graphviz and Viz.js materials remain in the historical review only."
       ],
       "runtime_resources": [
         {
           "name": "viz-global.js",
-          "sha256": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab",
+          "sha256": "da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js"
         }
       ],
@@ -2736,7 +2736,7 @@
       "source_inputs": {
         "record": "compliance/evidence/viz-js-3.30.0/source-audit.json",
         "downloads": "compliance/evidence/viz-js-3.30.0/downloads.json",
-        "scope": "Exact downloaded upstream source and publisher build metadata; public source offer and exhaustive linked-code attribution remain unverified."
+        "scope": "Historical npm/source inputs and current overlay/build output receipt in compliance/evidence/graphviz-label-remedy/result.json. Public source offer and exhaustive linked-code attribution remain open."
       }
     },
     {
@@ -5799,6 +5799,224 @@
       ],
       "evidence": "compliance/evidence/nested-build-attribution/manifest.json",
       "notes": "Conservative source-build attribution. Not an independent rebuild, proof that every package file was emitted, or exhaustive nested-code review."
+    },
+    {
+      "id": "d2-js-dagre",
+      "name": "Dagre layout in the D2 renderer",
+      "kind": "attribution",
+      "version": "0.8.5",
+      "upstream": "https://registry.npmjs.org/dagre/-/dagre-0.8.5.tgz",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2012-2014 Chris Pettitt"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--DAGRE.txt",
+          "sha256": "6a349742a6cb219d5a2fc8d0844f6d89a6efc62e20c664450d884fc7ff2d6015",
+          "upstream": "https://registry.npmjs.org/dagre/-/dagre-0.8.5.tgz",
+          "upstream_revision": "0.8.5",
+          "upstream_path": "LICENSE"
+        },
+        {
+          "path": "compliance/licenses/d2--DAGRE-NOTICE.txt",
+          "sha256": "fdf6ccf49764391537e91641fcaabc1a8847c21854c4ea0e03f458298f7683ec",
+          "upstream": "https://github.com/d2lang/d2/blob/581c91096b62d644fb5168313142c836b7e68e74/d2layouts/d2dagrelayout/NOTICE.txt",
+          "upstream_revision": "581c91096b62d644fb5168313142c836b7e68e74",
+          "upstream_path": "d2layouts/d2dagrelayout/NOTICE.txt"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
+      "notes": "D2 dagre.js matches the 0.8.5 publisher distribution on every executable line. Eight comments differ. The pinned D2 layout-directory NOTICE and the publisher MIT text are preserved."
+    },
+    {
+      "id": "d2-js-graphlib",
+      "name": "Graphlib graph data structures in D2 Dagre",
+      "kind": "attribution",
+      "version": "2.1.8",
+      "upstream": "https://registry.npmjs.org/graphlib/-/graphlib-2.1.8.tgz",
+      "licence": "MIT AND BSD-3-Clause",
+      "copyright": [
+        "Copyright (c) 2012-2014 Chris Pettitt",
+        "Copyright (c) 2014, Chris Pettitt"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--GRAPHLIB.txt",
+          "sha256": "6a349742a6cb219d5a2fc8d0844f6d89a6efc62e20c664450d884fc7ff2d6015",
+          "upstream": "https://registry.npmjs.org/graphlib/-/graphlib-2.1.8.tgz",
+          "upstream_revision": "2.1.8",
+          "upstream_path": "LICENSE"
+        },
+        {
+          "path": "compliance/licenses/d2--GRAPHLIB-INDEX.txt",
+          "sha256": "5658fe07b56a91a4364bcbe25c0ea9e4a0ba9722879272b757f4f84b857d4956",
+          "upstream": "https://registry.npmjs.org/graphlib/-/graphlib-2.1.8.tgz",
+          "upstream_revision": "2.1.8",
+          "upstream_path": "index.js"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
+      "notes": "Dagre’s publisher package pins Graphlib 2.1.8. Its root MIT licence and the separate BSD-3-Clause header in index.js both occur in the Dagre bundle retained by D2."
+    },
+    {
+      "id": "d2-js-lodash",
+      "name": "Lodash modules in D2 Dagre",
+      "kind": "attribution",
+      "version": "4.17.15",
+      "upstream": "https://registry.npmjs.org/lodash/-/lodash-4.17.15.tgz",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright JS Foundation and other contributors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--LODASH.txt",
+          "sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
+          "upstream": "https://registry.npmjs.org/lodash/-/lodash-4.17.15.tgz",
+          "upstream_revision": "4.17.15",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
+      "notes": "All 238 Lodash module ranges in the readable Dagre publisher bundle match 4.17.15 source bodies after trimming newline boundaries; one has the standard global shim. Module identities and candidate paths are recorded. The full Lodash licence includes its stated derivative credits."
+    },
+    {
+      "id": "d2-js-browser-pack",
+      "name": "Browser Pack module prelude in D2 Dagre",
+      "kind": "attribution",
+      "version": "6.1.0",
+      "upstream": "https://registry.npmjs.org/browser-pack/-/browser-pack-6.1.0.tgz",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright James Halliday and contributors as specified in the original licence"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--BROWSER-PACK.txt",
+          "sha256": "435a6722c786b0a56fbe7387028f1d9d3f3a2d0fb615bb8fee118727c3f59b7b",
+          "upstream": "https://registry.npmjs.org/browser-pack/-/browser-pack-6.1.0.tgz",
+          "upstream_revision": "6.1.0",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
+      "notes": "The 459-byte publisher Browser Pack prelude occurs once in the readable Dagre distribution. The retained minified Dagre corresponds to that distribution. This covers the runtime prelude, not the entire bundler."
+    },
+    {
+      "id": "d2-js-roughjs",
+      "name": "Rough.js sketch rendering in D2",
+      "kind": "attribution",
+      "version": "4.0.4",
+      "upstream": "https://registry.npmjs.org/roughjs/-/roughjs-4.0.4.tgz",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2019 Preet Shihn"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--ROUGHJS.txt",
+          "sha256": "dca9a392272606ac748ac0976a2a1133f14eef841c27beaa51a844d53c56a09d",
+          "upstream": "https://registry.npmjs.org/roughjs/-/roughjs-4.0.4.tgz",
+          "upstream_revision": "4.0.4",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
+      "notes": "D2 ships a modified 4.0.4 variant with the MIT header and exact pinned JavaScript checked into its source. The official TypeScript revision and Rollup build are identified. D2’s custom changes and formatting remain to be accounted for in preferred source."
+    },
+    {
+      "id": "d2-js-mathjax-full",
+      "name": "MathJax in D2 LaTeX rendering",
+      "kind": "attribution",
+      "version": "3.2.2",
+      "upstream": "https://registry.npmjs.org/mathjax-full/-/mathjax-full-3.2.2.tgz",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Copyright (c) 2017-2022 The MathJax Consortium"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--MATHJAX-FULL.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "upstream": "https://registry.npmjs.org/mathjax-full/-/mathjax-full-3.2.2.tgz",
+          "upstream_revision": "3.2.2",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
+      "notes": "The D2 WASM and native library embed the same modified MathJax 3.2.2 bundle; the WASM copy is Brotli-compressed. The upstream source and Apache licence correspond to the identified version. The custom bundle recipe and generated-runtime origins remain in the aggregate D2 review."
+    },
+    {
+      "id": "d2-js-mhchemparser",
+      "name": "mhchemParser chemistry notation in D2 MathJax",
+      "kind": "attribution",
+      "version": "4.1.1",
+      "upstream": "https://registry.npmjs.org/mhchemparser/-/mhchemparser-4.1.1.tgz",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Copyright (c) 2015-2021 Martin Hensel"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--MHCHEMPARSER.txt",
+          "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+          "upstream": "https://registry.npmjs.org/mhchemparser/-/mhchemparser-4.1.1.tgz",
+          "upstream_revision": "4.1.1",
+          "upstream_path": "LICENSE.txt"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
+      "notes": "The first 1,143 bytes of the publisher’s mhchemParser.ts source occur once in the D2 MathJax payload, preserving the 4.1.1 attribution and Apache source header. The complete original licence accompanies it."
     },
     {
       "id": "d2-gofpdf-font-subsetting",

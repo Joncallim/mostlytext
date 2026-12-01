@@ -11,9 +11,11 @@ merged at `7aa0dcc03ea20b544b2463d97fe4a78af699589c`. The 44 numeric arrays
 match from the introduction through the exact 16.0.0 source revision
 `06fff22d8e1a2aead6de0042e5e5ec2f7749be29` and the compiled renderer's initial
 WebAssembly memory. The contribution and its source archive retain the Graphviz
-project licence and attribution. The [table receipt](spacing-tables.json)
-records the source identities, each table's hash and all matching memory
-offsets. Equal tables can have multiple matching offsets.
+project licence and attribution. The [historical table receipt](spacing-tables.json)
+records the source identities and memory offsets for the preceding renderer.
+The [current receipt](../graphviz-label-remedy/current-spacing-tables.json)
+finds all 44 exact bodies in the replacement, each 608 bytes earlier in memory.
+Equal tables can have multiple matching offsets.
 
 ## Independent width measurements
 
