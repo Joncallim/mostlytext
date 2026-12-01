@@ -1,0 +1,77 @@
+{
+  "baseline_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
+  "shipped_sha256": "8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6",
+  "row_counts": {
+    "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js": {
+      "createClass": 204,
+      "classCallCheck": 54,
+      "typeof": 33,
+      "toConsumableArray": 80
+    },
+    "../../../node_modules/.pnpm/layout-base@2.0.1/node_modules/layout-base/layout-base.js": {
+      "createClass": 204,
+      "classCallCheck": 54,
+      "typeof": 33,
+      "toConsumableArray": 80
+    },
+    "../../../node_modules/.pnpm/cose-base@2.2.0/node_modules/cose-base/cose-base.js": {
+      "toConsumableArray": 40
+    },
+    "../../../node_modules/.pnpm/cytoscape-fcose@2.2.0_cytoscape@3.34.0/node_modules/cytoscape-fcose/cytoscape-fcose.js": {
+      "slicedToArray": 111,
+      "createClass": 68,
+      "classCallCheck": 18
+    },
+    "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs": {
+      "_arrayLikeToArray": 35,
+      "_arrayWithHoles": 15,
+      "_arrayWithoutHoles": 17,
+      "_classCallCheck": 18,
+      "_defineProperties": 45,
+      "_createClass": 27,
+      "_createForOfIteratorHelper": 163,
+      "_defineProperty": 36,
+      "_iterableToArray": 26,
+      "_iterableToArrayLimit": 119,
+      "_nonIterableRest": 13,
+      "_nonIterableSpread": 13,
+      "_slicedToArray": 23,
+      "_toConsumableArray": 20,
+      "_toPrimitive": 50,
+      "_toPropertyKey": 21,
+      "_typeof": 46,
+      "_unsupportedIterableToArray": 62
+    }
+  },
+  "generated_counts": {
+    "createClass": 476,
+    "classCallCheck": 126,
+    "typeof": 66,
+    "toConsumableArray": 200,
+    "slicedToArray": 111,
+    "_arrayLikeToArray": 35,
+    "_arrayWithHoles": 15,
+    "_arrayWithoutHoles": 17,
+    "_classCallCheck": 18,
+    "_defineProperties": 45,
+    "_createClass": 27,
+    "_createForOfIteratorHelper": 163,
+    "_defineProperty": 36,
+    "_iterableToArray": 26,
+    "_iterableToArrayLimit": 119,
+    "_nonIterableRest": 13,
+    "_nonIterableSpread": 13,
+    "_slicedToArray": 23,
+    "_toConsumableArray": 20,
+    "_toPrimitive": 50,
+    "_toPropertyKey": 21,
+    "_typeof": 46,
+    "_unsupportedIterableToArray": 62
+  },
+  "positions_by_version": {
+    "babel7": 749,
+    "babel6": 979
+  },
+  "helpers_with_mappings": 40
+}

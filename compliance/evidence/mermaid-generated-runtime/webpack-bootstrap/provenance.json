@@ -1,0 +1,72 @@
+{
+  "upstream_builds": [
+    {
+      "id": "layout-base-1.0.2",
+      "github_repo": "iVis-at-Bilkent/layout-base",
+      "published_githead": "836898aa4a88e2794774997d7128b383108a3d5a",
+      "upstream_lock_sha256": "37085edcb9ba370811b5140d2764069913133fbd47bd2c65c9fa666d58a90a0b",
+      "upstream_build_config_sha256": "389ffe73d92c273fd691f9565c1a19160703461ca00077262cb9af0b676295c9",
+      "upstream_webpack_lock_entry": "2.7.0"
+    },
+    {
+      "id": "layout-base-2.0.1",
+      "github_repo": "iVis-at-Bilkent/layout-base",
+      "published_githead": "3f7549940feef31416cc35ef8256282ebc4d1ecd",
+      "upstream_lock_sha256": "6b020d9987e24ba18fcf2efe083a9687359a10c60fac1bd87cc28d6fea6ed03c",
+      "upstream_build_config_sha256": "389ffe73d92c273fd691f9565c1a19160703461ca00077262cb9af0b676295c9",
+      "upstream_webpack_lock_entry": "2.7.0"
+    },
+    {
+      "id": "cose-base-1.0.3",
+      "github_repo": "iVis-at-Bilkent/cose-base",
+      "published_githead": "914bfe712991534af1d8b795d6f262687edc2563",
+      "upstream_lock_sha256": "3b88922f71cc00a562c6def17b2aff483f8485172216f9f38f33b0c597bc6eac",
+      "upstream_build_config_sha256": "59759a55a440781fce8bbf45f5de16c8cb616e9d5b474fda2ca8e34b0e73b082",
+      "upstream_webpack_lock_entry": "2.7.0"
+    },
+    {
+      "id": "cose-base-2.2.0",
+      "github_repo": "iVis-at-Bilkent/cose-base",
+      "published_githead": "37f07ed2b8803211ec6c74110574cc47c156a136",
+      "upstream_lock_sha256": "9f202236adf8aab91663280fb793d135e51b2b2e55b53cb6122323d9dd270c4d",
+      "upstream_build_config_sha256": "da9021bd6c3318701c47be5b2812012cb189690499e3a232a5aaf3146f125711",
+      "upstream_webpack_lock_entry": "5.75.0"
+    },
+    {
+      "id": "cytoscape-cose-bilkent-4.1.0",
+      "github_repo": "cytoscape/cytoscape.js-cose-bilkent",
+      "published_githead": "999090a8438b4f14788d636ef4fd7a5355e29e8c",
+      "upstream_lock_sha256": "3b33e0221daf21d2438620192242514d9aeb9a4dee4d76504f5d7b31d4fbbd77",
+      "upstream_build_config_sha256": "2c0af7d123036b65ca7ed8e0ce65bafb65f57ab6bf62a1743e6f69be84f5142a",
+      "upstream_webpack_lock_entry": "2.7.0"
+    },
+    {
+      "id": "cytoscape-fcose-2.2.0",
+      "github_repo": "iVis-at-Bilkent/cytoscape.js-fcose",
+      "published_githead": "78afcf96512a409abc903699277ad616c02dfad9",
+      "upstream_lock_sha256": "78159e21bfb631d72094bb7b96b2b0d976c5789983c2ec5584d180febbfdf5b7",
+      "upstream_build_config_sha256": "9b411d7577188402097805226f9474472834e94690adcd096061c0075691ba6e",
+      "upstream_webpack_lock_entry": "5.75.0"
+    }
+  ],
+  "matching_reference_builds": {
+    "2.7.0": {
+      "commit": "eeea490e8ec0e2341cd4bb6da82aabf6ca139322",
+      "archive_sha256": "7d13cefacca55be0a560bd8c8fe96bd6c9f2330ca8cb59d5755a8a65f50a97cd",
+      "licence_sha256": "779c29bfeac6f3acbb9cd58d800d22d31f3f2b3e1bd736379bd1cc6cdf9b888a"
+    },
+    "5.37.0": {
+      "commit": "a5821c74568d59a330043900328a018c5d3a4af7",
+      "archive_sha256": "469a51c164d69576f948b7599f968eddf0c444f7f6bc4db917ae0bc9a7765bf8",
+      "licence_sha256": "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e"
+    }
+  },
+  "comparison_lock_sha256": "de8283ec065a701e37b20def3141d98cadb7fb0ac54223ac76faa7cb720da170",
+  "ast_manifest_sha256": "a0690acc7f7a8c7f8dc0a85f5891f2a606de4f49fc23b34e3e612247283425e8",
+  "source_map_receipt_sha256": "d0edce332cc1192904dfbc17ecb614df316f9249cf35d019cf706a7e3f165c88",
+  "archived_first_control": {
+    "matched": false,
+    "candidate": "5.75.0",
+    "reason": "emits arrow UMD factory, shipped outer factory is a FunctionExpression"
+  }
+}

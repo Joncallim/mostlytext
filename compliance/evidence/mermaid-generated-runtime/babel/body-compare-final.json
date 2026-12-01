@@ -1,0 +1,409 @@
+{
+  "omittedArgumentDirectUses": {
+    "_createClass": 8,
+    "_createForOfIteratorHelper": 14,
+    "_toPrimitiveStringMode": 1
+  },
+  "helpers": [
+    {
+      "kind": "babel6",
+      "name": "createClass",
+      "file": "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js",
+      "range": [
+        55344,
+        55903
+      ],
+      "sha256": "1cf7a32b0e676d58144e1f38e4e45b270cfee2e7d5364ae8bd27f014c6b6be36"
+    },
+    {
+      "kind": "babel6",
+      "name": "classCallCheck",
+      "file": "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js",
+      "range": [
+        55906,
+        56059
+      ],
+      "sha256": "14a23cd0992d8ed675e01d169020ab9cfc872bbae13f61886e91c3d85308157f"
+    },
+    {
+      "kind": "babel6",
+      "name": "typeof",
+      "file": "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js",
+      "range": [
+        63062,
+        63326
+      ],
+      "sha256": "af6456ec2607ec159ce55f08ba19f3d004673e17adc71c419c343c40a56df247"
+    },
+    {
+      "kind": "babel6",
+      "name": "toConsumableArray",
+      "file": "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js",
+      "range": [
+        64112,
+        64307
+      ],
+      "sha256": "f9fd200a6900ecb06e6f3b863982a4d45743d0fb990d1cb2f3ed88946c77216d"
+    },
+    {
+      "kind": "babel6",
+      "name": "toConsumableArray",
+      "file": "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js",
+      "range": [
+        84787,
+        84982
+      ],
+      "sha256": "f9fd200a6900ecb06e6f3b863982a4d45743d0fb990d1cb2f3ed88946c77216d"
+    },
+    {
+      "kind": "babel6",
+      "name": "createClass",
+      "file": "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js",
+      "range": [
+        105182,
+        105741
+      ],
+      "sha256": "1cf7a32b0e676d58144e1f38e4e45b270cfee2e7d5364ae8bd27f014c6b6be36"
+    },
+    {
+      "kind": "babel6",
+      "name": "classCallCheck",
+      "file": "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js",
+      "range": [
+        105744,
+        105897
+      ],
+      "sha256": "14a23cd0992d8ed675e01d169020ab9cfc872bbae13f61886e91c3d85308157f"
+    },
+    {
+      "kind": "babel6",
+      "name": "createClass",
+      "file": "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js",
+      "range": [
+        108270,
+        108829
+      ],
+      "sha256": "1cf7a32b0e676d58144e1f38e4e45b270cfee2e7d5364ae8bd27f014c6b6be36"
+    },
+    {
+      "kind": "babel6",
+      "name": "classCallCheck",
+      "file": "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js",
+      "range": [
+        108832,
+        108985
+      ],
+      "sha256": "14a23cd0992d8ed675e01d169020ab9cfc872bbae13f61886e91c3d85308157f"
+    },
+    {
+      "kind": "babel6",
+      "name": "createClass",
+      "file": "../../../node_modules/.pnpm/layout-base@2.0.1/node_modules/layout-base/layout-base.js",
+      "range": [
+        57593,
+        58152
+      ],
+      "sha256": "1cf7a32b0e676d58144e1f38e4e45b270cfee2e7d5364ae8bd27f014c6b6be36"
+    },
+    {
+      "kind": "babel6",
+      "name": "classCallCheck",
+      "file": "../../../node_modules/.pnpm/layout-base@2.0.1/node_modules/layout-base/layout-base.js",
+      "range": [
+        58155,
+        58308
+      ],
+      "sha256": "14a23cd0992d8ed675e01d169020ab9cfc872bbae13f61886e91c3d85308157f"
+    },
+    {
+      "kind": "babel6",
+      "name": "typeof",
+      "file": "../../../node_modules/.pnpm/layout-base@2.0.1/node_modules/layout-base/layout-base.js",
+      "range": [
+        65311,
+        65575
+      ],
+      "sha256": "af6456ec2607ec159ce55f08ba19f3d004673e17adc71c419c343c40a56df247"
+    },
+    {
+      "kind": "babel6",
+      "name": "toConsumableArray",
+      "file": "../../../node_modules/.pnpm/layout-base@2.0.1/node_modules/layout-base/layout-base.js",
+      "range": [
+        66361,
+        66556
+      ],
+      "sha256": "f9fd200a6900ecb06e6f3b863982a4d45743d0fb990d1cb2f3ed88946c77216d"
+    },
+    {
+      "kind": "babel6",
+      "name": "toConsumableArray",
+      "file": "../../../node_modules/.pnpm/layout-base@2.0.1/node_modules/layout-base/layout-base.js",
+      "range": [
+        87036,
+        87231
+      ],
+      "sha256": "f9fd200a6900ecb06e6f3b863982a4d45743d0fb990d1cb2f3ed88946c77216d"
+    },
+    {
+      "kind": "babel6",
+      "name": "createClass",
+      "file": "../../../node_modules/.pnpm/layout-base@2.0.1/node_modules/layout-base/layout-base.js",
+      "range": [
+        111083,
+        111642
+      ],
+      "sha256": "1cf7a32b0e676d58144e1f38e4e45b270cfee2e7d5364ae8bd27f014c6b6be36"
+    },
+    {
+      "kind": "babel6",
+      "name": "classCallCheck",
+      "file": "../../../node_modules/.pnpm/layout-base@2.0.1/node_modules/layout-base/layout-base.js",
+      "range": [
+        111645,
+        111798
+      ],
+      "sha256": "14a23cd0992d8ed675e01d169020ab9cfc872bbae13f61886e91c3d85308157f"
+    },
+    {
+      "kind": "babel6",
+      "name": "createClass",
+      "file": "../../../node_modules/.pnpm/layout-base@2.0.1/node_modules/layout-base/layout-base.js",
+      "range": [
+        138391,
+        138950
+      ],
+      "sha256": "1cf7a32b0e676d58144e1f38e4e45b270cfee2e7d5364ae8bd27f014c6b6be36"
+    },
+    {
+      "kind": "babel6",
+      "name": "classCallCheck",
+      "file": "../../../node_modules/.pnpm/layout-base@2.0.1/node_modules/layout-base/layout-base.js",
+      "range": [
+        138953,
+        139106
+      ],
+      "sha256": "14a23cd0992d8ed675e01d169020ab9cfc872bbae13f61886e91c3d85308157f"
+    },
+    {
+      "kind": "babel6",
+      "name": "toConsumableArray",
+      "file": "../../../node_modules/.pnpm/cose-base@2.2.0/node_modules/cose-base/cose-base.js",
+      "range": [
+        77543,
+        77738
+      ],
+      "sha256": "f9fd200a6900ecb06e6f3b863982a4d45743d0fb990d1cb2f3ed88946c77216d"
+    },
+    {
+      "kind": "babel6",
+      "name": "slicedToArray",
+      "file": "../../../node_modules/.pnpm/cytoscape-fcose@2.2.0_cytoscape@3.34.0/node_modules/cytoscape-fcose/cytoscape-fcose.js",
+      "range": [
+        1162,
+        1821
+      ],
+      "sha256": "3228298b1cb45107b1093fe9b06e7fec70e07e26bac7be3ff494e82cb0989a5a"
+    },
+    {
+      "kind": "babel6",
+      "name": "createClass",
+      "file": "../../../node_modules/.pnpm/cytoscape-fcose@2.2.0_cytoscape@3.34.0/node_modules/cytoscape-fcose/cytoscape-fcose.js",
+      "range": [
+        22488,
+        23047
+      ],
+      "sha256": "1cf7a32b0e676d58144e1f38e4e45b270cfee2e7d5364ae8bd27f014c6b6be36"
+    },
+    {
+      "kind": "babel6",
+      "name": "classCallCheck",
+      "file": "../../../node_modules/.pnpm/cytoscape-fcose@2.2.0_cytoscape@3.34.0/node_modules/cytoscape-fcose/cytoscape-fcose.js",
+      "range": [
+        23050,
+        23203
+      ],
+      "sha256": "14a23cd0992d8ed675e01d169020ab9cfc872bbae13f61886e91c3d85308157f"
+    },
+    {
+      "kind": "babel7",
+      "name": "_arrayLikeToArray",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        1138,
+        1292
+      ],
+      "sha256": "6c14c60871e3762add73cdfa2fe11f2ec270e599d605c6ad0f1dcabe70fd6594"
+    },
+    {
+      "kind": "babel7",
+      "name": "_arrayWithHoles",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        1293,
+        1358
+      ],
+      "sha256": "be3e26b446574ae5606ec11186aab322127cfdbf3b1a0cb00516c8dcf18909d9"
+    },
+    {
+      "kind": "babel7",
+      "name": "_arrayWithoutHoles",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        1359,
+        1446
+      ],
+      "sha256": "6f4445b987b48053b30fe09fe581d103dbefa4081d89651891123eae627e9342"
+    },
+    {
+      "kind": "babel7",
+      "name": "_classCallCheck",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        1447,
+        1564
+      ],
+      "sha256": "a2ed0170a9e0c17d7c1f293d4a238b285282278dda19660a53ab28dedf81070e"
+    },
+    {
+      "kind": "babel7",
+      "name": "_defineProperties",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        1565,
+        1816
+      ],
+      "sha256": "5e575ac8d4f0c5b2c6521a344928d6607dd34645315b11cc4eb117e3bed89261"
+    },
+    {
+      "kind": "babel7",
+      "name": "_createClass",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        1817,
+        1969
+      ],
+      "sha256": "f7979d036cd4b9670f0ecfd396ad772ee5bdb8feac9f8c3343c3489a5541803e"
+    },
+    {
+      "kind": "babel7",
+      "name": "_createForOfIteratorHelper",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        1970,
+        3068
+      ],
+      "sha256": "808c72138c055bfc1e03adbb397679a1c84882706acf9592ba548c073c9da846"
+    },
+    {
+      "kind": "babel7",
+      "name": "_defineProperty",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        3069,
+        3277
+      ],
+      "sha256": "c6ac2520571763ca93e358272524a3e38304932c5313e2f85ba649022752d27d"
+    },
+    {
+      "kind": "babel7",
+      "name": "_iterableToArray",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        3278,
+        3425
+      ],
+      "sha256": "71a40bf5b4d7c7480c14fb4d62d7c58e5b8c761ec4e3fe22a8056614723448be"
+    },
+    {
+      "kind": "babel7",
+      "name": "_iterableToArrayLimit",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        3426,
+        4099
+      ],
+      "sha256": "cc483dae11b101ad007ade45ad881229c047440e5aa983bb5a7a181a289e7f2e"
+    },
+    {
+      "kind": "babel7",
+      "name": "_nonIterableRest",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        4100,
+        4295
+      ],
+      "sha256": "a9904e963b651486d2a82e923a4bd2102b04681f4dfd32538da3c7d822161402"
+    },
+    {
+      "kind": "babel7",
+      "name": "_nonIterableSpread",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        4296,
+        4488
+      ],
+      "sha256": "dd92a880143910db06ffb783cae7148f06d03328162ea883eab1addf5b21fb7c"
+    },
+    {
+      "kind": "babel7",
+      "name": "_slicedToArray",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        4489,
+        4641
+      ],
+      "sha256": "e6e41f0b9d4b97084b76dc144ff7c1df34f087de25e3bb5747fa1f4daf76d473"
+    },
+    {
+      "kind": "babel7",
+      "name": "_toConsumableArray",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        4642,
+        4789
+      ],
+      "sha256": "94ea9b38e7fb759acad9a0789a3b786276c3e4bb05a806b57db7f7fd89ef0399"
+    },
+    {
+      "kind": "babel7",
+      "name": "_toPrimitive",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        4790,
+        5086
+      ],
+      "sha256": "6aa65e915f0e46367c1aa7f555fed749adb532a07da896cb004e3d6dbb63edf8"
+    },
+    {
+      "kind": "babel7",
+      "name": "_toPropertyKey",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        5087,
+        5198
+      ],
+      "sha256": "26ee180242d878ba8aa5e92d5d8a72ceea691194d52be4180384f8aa10e3fe71"
+    },
+    {
+      "kind": "babel7",
+      "name": "_typeof",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        5199,
+        5534
+      ],
+      "sha256": "e16a61601eb7480b551890302ea6b6a60789a6a99a52745178a9e7018f1e0fc6"
+    },
+    {
+      "kind": "babel7",
+      "name": "_unsupportedIterableToArray",
+      "file": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "range": [
+        5535,
+        5929
+      ],
+      "sha256": "8c80e51ef985cc54d54bf7a215dde2ad29d714df68404dde725ed22f1d1ad8ba"
+    }
+  ]
+}

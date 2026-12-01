@@ -1,0 +1,28 @@
+{
+  "browser_defined_bodies": {
+    "oss.terrastruct.com/d2/lib/geo.ComputeIntersections": {
+      "code_bytes": 4431,
+      "code_sha256": "6d6f6d6e1d2e28ae4e16b91878e3062630908c9ac00119253e2b1817ad1f7abb",
+      "go_pc": 446103552,
+      "table_index": 6807,
+      "wasm_function_index": 2734
+    },
+    "oss.terrastruct.com/d2/lib/svg.BezierCurveSegment": {
+      "code_bytes": 1335,
+      "code_sha256": "9627a5e2628dd990e739811225d7ab37c391e333dbdac766120f1547b69e2260",
+      "go_pc": 547946496,
+      "table_index": 8361,
+      "wasm_function_index": 4288
+    }
+  },
+  "native_text_symbols": {
+    "arm64": {
+      "oss.terrastruct.com/d2/lib/geo.ComputeIntersections": 1430640,
+      "oss.terrastruct.com/d2/lib/svg.BezierCurveSegment": 4029232
+    },
+    "x86_64": {
+      "oss.terrastruct.com/d2/lib/geo.ComputeIntersections": 1502048,
+      "oss.terrastruct.com/d2/lib/svg.BezierCurveSegment": 4348896
+    }
+  }
+}

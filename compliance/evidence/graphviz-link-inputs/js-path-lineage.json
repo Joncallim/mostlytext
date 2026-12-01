@@ -1,0 +1,76 @@
+{
+  "scope": "Retained Emscripten POSIX PATH/PATH_FS expressions and a pinned historical Node source reference, not a uniquely identified historical import event",
+  "backend_sha256": "d2d18f488ffbf12fd3ae68d3899d6911051b9bfc3b4240eebe9883ca17d58903",
+  "emscripten_libpath_sha256": "6c6244b89ce194d50b25f277e5688e8729937aff77a57b8d6aca49174bf87140",
+  "node_0_10_0_path_source_sha256": "17cb1ec7353545c43aee9521d8c1e0069532776718528057ce380381df6834fc",
+  "original_node_mit_notice_sha256": "2196d3c9a86bd2fb76fa4fa0f2d1df4aa8412143ab258b177c496bd458c8bf75",
+  "identical_split_path_regular_expression": "^(\\/?|)([\\s\\S]*?)((?:\\.{1,2}|[^\\/]+?|)(\\.[^.\\/]*|))(?:[\\/]*)$",
+  "routes": [
+    {
+      "method": "splitPath",
+      "node_source_line": 298,
+      "emscripten_source_line": 12,
+      "backend_ast_child": 57,
+      "matched_consecutive_node_to_emscripten_tokens": 13,
+      "matched_consecutive_emscripten_to_shipped_tokens": 19,
+      "matched_consecutive_node_to_shipped_tokens": 13,
+      "backend_byte_start": 1113144,
+      "backend_source_sha256": "26e70b8a635a79df802a4258195f6b4e4c63f4668d6c2b39796b4ea6195b7fff"
+    },
+    {
+      "method": "normalizeArray",
+      "node_source_line": 31,
+      "emscripten_source_line": 16,
+      "backend_ast_child": 57,
+      "matched_consecutive_node_to_emscripten_tokens": 90,
+      "matched_consecutive_emscripten_to_shipped_tokens": 111,
+      "matched_consecutive_node_to_shipped_tokens": 90,
+      "backend_byte_start": 1113294,
+      "backend_source_sha256": "45162e1c684f8d97194d5f54260287229716c514c377b80d1ad0c503a36b643b"
+    },
+    {
+      "method": "normalize",
+      "node_source_line": 335,
+      "emscripten_source_line": 39,
+      "backend_ast_child": 57,
+      "matched_consecutive_node_to_emscripten_tokens": 45,
+      "matched_consecutive_emscripten_to_shipped_tokens": 49,
+      "matched_consecutive_node_to_shipped_tokens": 45,
+      "backend_byte_start": 1113572,
+      "backend_source_sha256": "a73507c7df73cf10e227ce582a648174b0023f0a5dbb6d0c5cc26b8972690cf2"
+    },
+    {
+      "method": "dirname",
+      "node_source_line": 415,
+      "emscripten_source_line": 52,
+      "backend_ast_child": 57,
+      "matched_consecutive_node_to_emscripten_tokens": 39,
+      "matched_consecutive_emscripten_to_shipped_tokens": 59,
+      "matched_consecutive_node_to_shipped_tokens": 39,
+      "backend_byte_start": 1113831,
+      "backend_source_sha256": "f2617fda209db5abf93f389b82201b3c6e826432bba8cb25970516dca7fb1f6f"
+    },
+    {
+      "method": "resolve",
+      "node_source_line": 304,
+      "emscripten_source_line": 84,
+      "backend_ast_child": 60,
+      "matched_consecutive_node_to_emscripten_tokens": 25,
+      "matched_consecutive_emscripten_to_shipped_tokens": 67,
+      "matched_consecutive_node_to_shipped_tokens": 18,
+      "backend_byte_start": 1114251,
+      "backend_source_sha256": "0c01028cc6340b35b387c0f06904049ff3437da47dc545874421034518a633ed"
+    },
+    {
+      "method": "relative",
+      "node_source_line": 369,
+      "emscripten_source_line": 103,
+      "backend_ast_child": 60,
+      "matched_consecutive_node_to_emscripten_tokens": 209,
+      "matched_consecutive_emscripten_to_shipped_tokens": 239,
+      "matched_consecutive_node_to_shipped_tokens": 209,
+      "backend_byte_start": 1114736,
+      "backend_source_sha256": "53cdc095fdad90c37d8c642ad163d3ad399cfc76a6e1ca25fa076090fe4e6545"
+    }
+  ]
+}

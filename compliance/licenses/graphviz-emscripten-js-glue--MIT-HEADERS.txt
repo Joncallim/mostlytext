@@ -1,0 +1,74 @@
+Emscripten JavaScript infrastructure retained in the Viz.js backend
+Emscripten 5.0.7 source revision 263db4cffa6f9fc2ec514a70abac81362ea41849.
+The full Emscripten MIT grant and scoped Node/Joyent notice are in
+renderer-build-emscripten--LICENSE.txt.
+
+src/lib/libccall.js
+/**
+ * @license
+ * Copyright 2022 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libfs_shared.js
+/**
+ * @license
+ * Copyright 2032 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libgetvalue.js
+/**
+ * @license
+ * Copyright 2022 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libint53.js
+/**
+ * @license
+ * Copyright 2020 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libmemfs.js
+/**
+ * @license
+ * Copyright 2013 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libpath.js
+/**
+ * @license
+ * Copyright 2013 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/lib/libstrings.js
+/**
+ * @license
+ * Copyright 2020 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/modularize.js
+/**
+ * @license
+ * Copyright 2025 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/runtime_exceptions.js
+/**
+ * @license
+ * Copyright 2023 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+
+src/shell.js
+/**
+ * @license
+ * Copyright 2010 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */

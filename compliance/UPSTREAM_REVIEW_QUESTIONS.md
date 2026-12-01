@@ -7,6 +7,33 @@ license, or relabelling a source/compile pass as independent review. This is a
 review packet for MostlyText #14; it is not a record of an external submission,
 response, permission or completed review.
 
+## Current origin dispositions
+
+- **D2.** The pinned Go distribution now carries the [gofpdf, Fontello,
+  Pixel and Unicode input credits](evidence/d2-runtime-origins/README.md).
+  The current exact browser and both native builds use the [curve and
+  font-subset remedy](evidence/d2-geometry-and-subsets/README.md).
+  The original Particle In Cell/Schmitt, Graphics Gems/Gonum and Stack
+  Overflow geometry routes remain predecessor evidence. The current
+  app, browser worker and linked fixtures have separate acceptance.
+- **Mermaid.** [The generated runtime audit](evidence/mermaid-generated-runtime/README.md)
+  identifies the 18 reproduced Jison grammar outputs, outer esbuild AST,
+  six complete Webpack bootstrap shells and 40 retained Babel helpers.
+  The broader nested-code and exact installed notice checks retain
+  their own evidence boundary.
+- **Graphviz.** [The generated backend ledger](evidence/graphviz-link-inputs/backend-js-review.md)
+  binds 160 JavaScript statements to 26 matching compiler-image files
+  and the reviewed Viz inputs. The [system font comparison](evidence/graphviz-link-inputs/spacing-review.md)
+  completes measured printable-ASCII width correspondence for all 11
+  families, with no system font binaries packaged. The [taper record](evidence/graphviz-link-inputs/taper-review.md)
+  identifies the author's grant for that port. Distinct R-tree, Hilbert
+  routine comment, deeper compiler and corresponding-source work remains.
+
+The review history below records the state of its individual evidence
+checkpoints. Current dispositions above take precedence over older
+summaries. The release checker still requires compliant source offers
+and exact signed-artifact verification.
+
 | Question | Current evidence | Missing input or decision |
 |---|---|---|
 | Framer/Koen spring origin | [The historical comparison](evidence/framer-spring-history/README.md) identifies Cytoscape's August 2015 addition and a matching contemporary Velocity generator. The retained Framer 0.5.0/2.0 BSD-style and 2014 Koen MIT reference texts are preserved. The matching historical Velocity contribution now has a scoped Julian Shapiro MIT notice and provenance; no whole-Velocity dependency is asserted. | The complete retained factory comparison below supports keeping it under the recorded texts. Preserve the earlier references and keep the wider Mermaid nested-code review open. |

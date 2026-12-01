@@ -16,6 +16,8 @@ if [[ -f "$script_dir/apply_d2_font_remedy.py" ]]; then
   bridge=$review_root/native-source/bridge
   elk_tool=$script_dir/apply_d2_elk_replacement.py
   elk_evidence=$review_root/evidence/d2-elk-replacement
+  geometry_tool=$script_dir/apply_d2_geometry_and_subsets.py
+  geometry_evidence=$review_root/evidence/d2-geometry-and-subsets
   font_tool=$script_dir/apply_d2_font_remedy.py
   font_evidence=$review_root/evidence/d2-font-name-remedy
   font_patch=$review_root/patches/chroma-liberation-mono.patch
@@ -24,6 +26,8 @@ else
   bridge=$repo_root/compliance/evidence/d2-native-quicklook/bridge
   elk_tool=$repo_root/compliance/tools/apply_d2_elk_replacement.py
   elk_evidence=$repo_root/compliance/evidence/d2-elk-replacement
+  geometry_tool=$repo_root/compliance/tools/apply_d2_geometry_and_subsets.py
+  geometry_evidence=$repo_root/compliance/evidence/d2-geometry-and-subsets
   font_tool=$repo_root/compliance/tools/apply_d2_font_remedy.py
   font_evidence=$repo_root/compliance/evidence/d2-font-name-remedy
   font_patch=$repo_root/compliance/evidence/d2-font-replacement/chroma-liberation-mono.patch
@@ -65,6 +69,7 @@ else
 fi
 python3 "$font_tool" "$stage/d2-source" --evidence "$font_evidence"
 python3 "$elk_tool" "$stage/d2-source" --evidence "$elk_evidence"
+python3 "$geometry_tool" "$stage/d2-source" --evidence "$geometry_evidence"
 unzip -q "$chroma_zip" -d "$stage"
 mv "$stage/github.com/alecthomas/chroma/v2@v2.14.0" "$stage/chroma-v2.14.0"
 patch -s -d "$stage/chroma-v2.14.0" -p1 < "$font_patch"

@@ -1,0 +1,86 @@
+[
+  {
+    "file": "Georgia Bold Italic.ttf",
+    "font_sha256": "a2036878f47d0da1765869a8747cfb0079b6125776675bad352468b59ca4493d",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  },
+  {
+    "file": "Georgia Bold.ttf",
+    "font_sha256": "1cfa9abd55be746c798c22ef4eba88fce82257934897404be2dae53ed0a4142a",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  },
+  {
+    "file": "Georgia Italic.ttf",
+    "font_sha256": "7758840cacb7382db65aa038e9fd1194d077ba9b55fe748f9cfb196d2773ac4e",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  },
+  {
+    "file": "Georgia.ttf",
+    "font_sha256": "4f54eb299fccea7f103edeb0d92437359bfd4441811d53222b82b335369f6218",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  },
+  {
+    "file": "Trebuchet MS Bold Italic.ttf",
+    "font_sha256": "7ea9e6c68ffd1ac74639277fece1b4258a2e51aa8d54d1cae4688b6f39953385",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  },
+  {
+    "file": "Trebuchet MS Bold.ttf",
+    "font_sha256": "c7df0daa11665420461614fc22682c687852b2e1cf5c6ff9188096f5d2a8d0b2",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  },
+  {
+    "file": "Trebuchet MS Italic.ttf",
+    "font_sha256": "15012b4dfe5470d0f8b75d98b38c461cf81b295485061e1382dc30030c00f2cd",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  },
+  {
+    "file": "Trebuchet MS.ttf",
+    "font_sha256": "ff1d49fde63aabd7f4fc7cd0a80ac7cdb1b9540058988fcbb64d7c23639a7386",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  },
+  {
+    "file": "Verdana Bold Italic.ttf",
+    "font_sha256": "252ef50efa09218d77d83311b531c14d7c0d45230e79389bd3db78448bc942f4",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  },
+  {
+    "file": "Verdana Bold.ttf",
+    "font_sha256": "480f66b66430bdfa6e9a2199e4bf8f79d915221e60d58e7a32b4ff50645de2e0",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  },
+  {
+    "file": "Verdana Italic.ttf",
+    "font_sha256": "a1149e84da9e5c0a9b4cad68b62542b8503cb16ed8d1d7efd2640b36ce202b44",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  },
+  {
+    "file": "Verdana.ttf",
+    "font_sha256": "0da8c12f3e15d95585434d2cf294b3113a3e3fc84bf9ba9d64f2ef834ef4bd98",
+    "units_per_em": 2048,
+    "match": 95,
+    "differences": []
+  }
+]

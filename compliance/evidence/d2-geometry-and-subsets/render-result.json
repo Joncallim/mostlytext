@@ -1,0 +1,183 @@
+{
+  "fixture_sha256": "eea764c2f17b5f663dea75cbbbb64aea7d19dd9fb2b3224a7d7aa52503aca21a",
+  "scope": "Exact browser resource and both linked Quick Look bridge slices. SVG equality after removing only embedded font payloads.",
+  "browser": {
+    "compound-crossing": {
+      "previous_sha256": "0317dc48f82b15b61f10465c0d814a86161d3d826064e7444cfab3d3eb53dc71",
+      "current_sha256": "0317dc48f82b15b61f10465c0d814a86161d3d826064e7444cfab3d3eb53dc71",
+      "geometry_equal": true
+    },
+    "curves-and-nested-shapes": {
+      "previous_sha256": "91d50a289f9f86f402551400c5b272befe02efe7a7b2bbcb3de596a04589f69f",
+      "current_sha256": "91d50a289f9f86f402551400c5b272befe02efe7a7b2bbcb3de596a04589f69f",
+      "geometry_equal": true
+    },
+    "empty": {
+      "previous_sha256": "a8a6b07519fd510754799003500c5bf1ae5f519bde128cd28982dfef81238d02",
+      "current_sha256": "a8a6b07519fd510754799003500c5bf1ae5f519bde128cd28982dfef81238d02",
+      "geometry_equal": true
+    },
+    "font-subset": {
+      "previous_sha256": "ac1a117b1a51173e4a839a5f2331cb09def9ffbc96192b576f6168bd5517f97f",
+      "current_sha256": "5e7ad9d63cb70c9875dd36ec74706946b17db0a631126cd23db757989eab80f8",
+      "geometry_equal": true
+    },
+    "grid-layout": {
+      "previous_sha256": "985b2d9fc4dcfef55def83ce52bddbda9f5998da80cf05dd265e0caf154b4ce0",
+      "current_sha256": "985b2d9fc4dcfef55def83ce52bddbda9f5998da80cf05dd265e0caf154b4ce0",
+      "geometry_equal": true
+    },
+    "layered-labelled": {
+      "previous_sha256": "6a64ce811a4023f7eb0f67b7d9e930ad319f9fd1cbd724319d6b22f351416edb",
+      "current_sha256": "6a64ce811a4023f7eb0f67b7d9e930ad319f9fd1cbd724319d6b22f351416edb",
+      "geometry_equal": true
+    },
+    "many-crossing-edges": {
+      "previous_sha256": "2e009a434d666b3873d501c21f6df77c3fab829bff1723d15575bd26c1b257f0",
+      "current_sha256": "2e009a434d666b3873d501c21f6df77c3fab829bff1723d15575bd26c1b257f0",
+      "geometry_equal": true
+    },
+    "rounded-shape-trimming": {
+      "previous_sha256": "453f6a27304cd602bde6eb540f909b6da171dcb647b99fe1f2200b914843b392",
+      "current_sha256": "453f6a27304cd602bde6eb540f909b6da171dcb647b99fe1f2200b914843b392",
+      "geometry_equal": true
+    },
+    "sql-ports": {
+      "previous_sha256": "7d180331069900f9947b2a393c75aa304ebfb5e4ff7250123cf320c69743d033",
+      "current_sha256": "7d180331069900f9947b2a393c75aa304ebfb5e4ff7250123cf320c69743d033",
+      "geometry_equal": true
+    },
+    "unicode-and-self-loop": {
+      "previous_sha256": "7b46f3389e926c5c5f0148e8043fc86675a19dec0a273c5a964d1682b1d5d397",
+      "current_sha256": "7b46f3389e926c5c5f0148e8043fc86675a19dec0a273c5a964d1682b1d5d397",
+      "geometry_equal": true
+    }
+  },
+  "native": {
+    "arm64": {
+      "layered-labelled": {
+        "previous_sha256": "207e5a0c058f60703d85c9a8456794f03ab566b62ca78c8259650416b919bcfa",
+        "current_sha256": "207e5a0c058f60703d85c9a8456794f03ab566b62ca78c8259650416b919bcfa",
+        "geometry_equal": true
+      },
+      "compound-crossing": {
+        "previous_sha256": "c44b12f1332326c23faa07d93cdf28bc3bac99351b1195afc4bf8b92b20bb91d",
+        "current_sha256": "c44b12f1332326c23faa07d93cdf28bc3bac99351b1195afc4bf8b92b20bb91d",
+        "geometry_equal": true
+      },
+      "sql-ports": {
+        "previous_sha256": "a26c0144f93d88ec8f7aad68003c2e10fb3b938963760e874736bbbe38920452",
+        "current_sha256": "a26c0144f93d88ec8f7aad68003c2e10fb3b938963760e874736bbbe38920452",
+        "geometry_equal": true
+      },
+      "grid-layout": {
+        "previous_sha256": "685e582a3f5d7f13cb4fdb4fd2222fb902a64737bd92eb88f4e8e8b4ffb6339f",
+        "current_sha256": "685e582a3f5d7f13cb4fdb4fd2222fb902a64737bd92eb88f4e8e8b4ffb6339f",
+        "geometry_equal": true
+      },
+      "unicode-and-self-loop": {
+        "previous_sha256": "b38903b2eb8da5334effb7cf23bac1d27bb9dff9ba8909e75a42f48ae01fe194",
+        "current_sha256": "b38903b2eb8da5334effb7cf23bac1d27bb9dff9ba8909e75a42f48ae01fe194",
+        "geometry_equal": true
+      },
+      "many-crossing-edges": {
+        "previous_sha256": "0a1c50f952e4a3889dc44d6f21f83e223b9e9b28dbe1032e3a83041529e67ee7",
+        "current_sha256": "0a1c50f952e4a3889dc44d6f21f83e223b9e9b28dbe1032e3a83041529e67ee7",
+        "geometry_equal": true
+      },
+      "font-subset": {
+        "previous_sha256": "c0f41a51ad81e53b05d8a06fe979ecaedf4f93def56727c2488c28abf7d98e93",
+        "current_sha256": "c83b37bb30964e9e1891a163cf7571ccb7c073e40b225ef0aea810e703193297",
+        "geometry_equal": true
+      },
+      "rounded-shape-trimming": {
+        "previous_sha256": "9f769b2a4855941c8bfbcf8bb03fa38347049bdbc0b911fc69934aab6ccc7ae0",
+        "current_sha256": "9f769b2a4855941c8bfbcf8bb03fa38347049bdbc0b911fc69934aab6ccc7ae0",
+        "geometry_equal": true
+      },
+      "curves-and-nested-shapes": {
+        "previous_sha256": "641686e110eba2beb243896d7ffe9326cdc940fff208c97a770327ed85b9a7ee",
+        "current_sha256": "641686e110eba2beb243896d7ffe9326cdc940fff208c97a770327ed85b9a7ee",
+        "geometry_equal": true
+      },
+      "invalid": {
+        "status": 106,
+        "output_empty": true
+      }
+    },
+    "x86_64": {
+      "layered-labelled": {
+        "previous_sha256": "207e5a0c058f60703d85c9a8456794f03ab566b62ca78c8259650416b919bcfa",
+        "current_sha256": "207e5a0c058f60703d85c9a8456794f03ab566b62ca78c8259650416b919bcfa",
+        "geometry_equal": true
+      },
+      "compound-crossing": {
+        "previous_sha256": "c44b12f1332326c23faa07d93cdf28bc3bac99351b1195afc4bf8b92b20bb91d",
+        "current_sha256": "c44b12f1332326c23faa07d93cdf28bc3bac99351b1195afc4bf8b92b20bb91d",
+        "geometry_equal": true
+      },
+      "sql-ports": {
+        "previous_sha256": "a26c0144f93d88ec8f7aad68003c2e10fb3b938963760e874736bbbe38920452",
+        "current_sha256": "a26c0144f93d88ec8f7aad68003c2e10fb3b938963760e874736bbbe38920452",
+        "geometry_equal": true
+      },
+      "grid-layout": {
+        "previous_sha256": "685e582a3f5d7f13cb4fdb4fd2222fb902a64737bd92eb88f4e8e8b4ffb6339f",
+        "current_sha256": "685e582a3f5d7f13cb4fdb4fd2222fb902a64737bd92eb88f4e8e8b4ffb6339f",
+        "geometry_equal": true
+      },
+      "unicode-and-self-loop": {
+        "previous_sha256": "b38903b2eb8da5334effb7cf23bac1d27bb9dff9ba8909e75a42f48ae01fe194",
+        "current_sha256": "b38903b2eb8da5334effb7cf23bac1d27bb9dff9ba8909e75a42f48ae01fe194",
+        "geometry_equal": true
+      },
+      "many-crossing-edges": {
+        "previous_sha256": "0a1c50f952e4a3889dc44d6f21f83e223b9e9b28dbe1032e3a83041529e67ee7",
+        "current_sha256": "0a1c50f952e4a3889dc44d6f21f83e223b9e9b28dbe1032e3a83041529e67ee7",
+        "geometry_equal": true
+      },
+      "font-subset": {
+        "previous_sha256": "c0f41a51ad81e53b05d8a06fe979ecaedf4f93def56727c2488c28abf7d98e93",
+        "current_sha256": "c83b37bb30964e9e1891a163cf7571ccb7c073e40b225ef0aea810e703193297",
+        "geometry_equal": true
+      },
+      "rounded-shape-trimming": {
+        "previous_sha256": "9f769b2a4855941c8bfbcf8bb03fa38347049bdbc0b911fc69934aab6ccc7ae0",
+        "current_sha256": "9f769b2a4855941c8bfbcf8bb03fa38347049bdbc0b911fc69934aab6ccc7ae0",
+        "geometry_equal": true
+      },
+      "curves-and-nested-shapes": {
+        "previous_sha256": "641686e110eba2beb243896d7ffe9326cdc940fff208c97a770327ed85b9a7ee",
+        "current_sha256": "641686e110eba2beb243896d7ffe9326cdc940fff208c97a770327ed85b9a7ee",
+        "geometry_equal": true
+      },
+      "invalid": {
+        "status": 106,
+        "output_empty": true
+      }
+    }
+  },
+  "failing_predecessor": "The fixture embedded the modified 41-glyph SourceCodePro-Regular WOFF under its reserved name.",
+  "embedded_subset_names_and_hashes": [
+    {
+      "name": "MostlySansPro-Bold",
+      "glyphs": 41,
+      "sha256": "750dad8497821be11a1bdccec70b784583ad5bef81c5d243502d496b3c0731aa"
+    },
+    {
+      "name": "MostlyCodePro-Regular",
+      "glyphs": 41,
+      "sha256": "7937012f9e0aee38f2c69ecd2799a53106d423196bfbf0ba2d69af73d5306506"
+    },
+    {
+      "name": "MostlyCodePro-Bold",
+      "glyphs": 41,
+      "sha256": "b0c4686293a256aa8b3af999486fd20fed48046c34b9942b80f08d501f1a0ce7"
+    },
+    {
+      "name": "MostlyCodePro-Italic",
+      "glyphs": 41,
+      "sha256": "bd648333996a7b368315825737f142453ee41b53b27be672110f42a60b3619a1"
+    }
+  ]
+}

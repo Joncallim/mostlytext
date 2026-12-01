@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 const sha = body => crypto.createHash('sha256').update(body).digest('hex');
 
-const [browserPath, wasmPath, nativePath, sourcePath] = process.argv.slice(2);
+const [browserPath, wasmPath, nativePath, sourcePath, receiptPath] = process.argv.slice(2);
 assert.ok(browserPath && wasmPath && nativePath && sourcePath, 'requires browser bundle, wasm, universal archive, and assembled elk.js');
 const browser = fs.readFileSync(browserPath);
 const wasm = fs.readFileSync(wasmPath);
@@ -28,8 +28,14 @@ assert.ok(wasmSetupOffset >= 0);
 assert.equal(wasm.indexOf(setup, wasmSetupOffset + 1), -1);
 assert.equal(wasm.indexOf(source), -1);
 assert.equal(sha(browser), 'd2dcda2735c3e30c340b54b069c9f7c0be13f24d9a61d455763c34e9e659f84b');
-assert.equal(sha(wasm), '7c6891572ba3b3d99e31bc5f46f567877fd0100a5a93bc8f16cfb702a7bdb29a');
-assert.equal(sha(archive), 'e393336bf80eeb52e50b3f91f8f82b356d57ef1cd13de6a083453dda3053c56d');
+if (receiptPath) {
+  const expected = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+  assert.equal(sha(wasm), expected.wasm_sha256);
+  assert.equal(sha(archive), expected.universal_archive_sha256);
+} else {
+  assert.equal(sha(wasm), '7c6891572ba3b3d99e31bc5f46f567877fd0100a5a93bc8f16cfb702a7bdb29a');
+  assert.equal(sha(archive), 'e393336bf80eeb52e50b3f91f8f82b356d57ef1cd13de6a083453dda3053c56d');
+}
 
 assert.equal(archive.readUInt32BE(0), 0xcafebabe);
 assert.equal(archive.readUInt32BE(4), 2);

@@ -1,0 +1,1276 @@
+[
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "moduleRtn"
+    ],
+    "prefix": "var moduleRtn;",
+    "length": 14
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "Module"
+    ],
+    "prefix": "var Module=moduleArg;",
+    "length": 21
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "ENVIRONMENT_IS_WEB"
+    ],
+    "prefix": "var ENVIRONMENT_IS_WEB=true;",
+    "length": 28
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "ENVIRONMENT_IS_WORKER"
+    ],
+    "prefix": "var ENVIRONMENT_IS_WORKER=false;",
+    "length": 32
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "Module[\"agerrMessages\"]=[];",
+    "length": 27
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "Module[\"stderrMessages\"]=[];",
+    "length": 28
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "err=text=>Module[\"stderrMessages\"].push(text);",
+    "length": 46
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "thisProgram"
+    ],
+    "prefix": "var thisProgram=\"./this.program\";",
+    "length": 33
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "quit_"
+    ],
+    "prefix": "var quit_=(status,toThrow)=>{throw toThrow};",
+    "length": 44
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "_scriptName"
+    ],
+    "prefix": "var _scriptName=import.meta.url;",
+    "length": 32
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "scriptDirectory"
+    ],
+    "prefix": "var scriptDirectory=\"\";",
+    "length": 23
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "readAsync",
+      "readBinary"
+    ],
+    "prefix": "var readAsync,readBinary;",
+    "length": 25
+  },
+  {
+    "kind": "IfStatement",
+    "ids": [],
+    "prefix": "if(ENVIRONMENT_IS_WEB||ENVIRONMENT_IS_WORKER){try{scriptDirectory=new URL(\".\",_scriptName).href}catc",
+    "length": 290
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "out"
+    ],
+    "prefix": "var out=console.log.bind(console);",
+    "length": 34
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "err"
+    ],
+    "prefix": "var err=console.error.bind(console);",
+    "length": 36
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "wasmBinary"
+    ],
+    "prefix": "var wasmBinary;",
+    "length": 15
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "ABORT"
+    ],
+    "prefix": "var ABORT=false;",
+    "length": 16
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "EXITSTATUS"
+    ],
+    "prefix": "var EXITSTATUS;",
+    "length": 15
+  },
+  {
+    "kind": "ClassDeclaration",
+    "ids": [
+      "EmscriptenEH"
+    ],
+    "prefix": "class EmscriptenEH{}",
+    "length": 20
+  },
+  {
+    "kind": "ClassDeclaration",
+    "ids": [
+      "EmscriptenSjLj"
+    ],
+    "prefix": "class EmscriptenSjLj extends EmscriptenEH{}",
+    "length": 43
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "binaryDecode"
+    ],
+    "prefix": "function binaryDecode(bin){for(var i=0,l=bin.length,o=new Uint8Array(l),c;i<l;++i){c=bin.charCodeAt(",
+    "length": 125
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "readyPromiseResolve",
+      "readyPromiseReject"
+    ],
+    "prefix": "var readyPromiseResolve,readyPromiseReject;",
+    "length": 43
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "runtimeInitialized"
+    ],
+    "prefix": "var runtimeInitialized=false;",
+    "length": 29
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "updateMemoryViews"
+    ],
+    "prefix": "function updateMemoryViews(){var b=wasmMemory.buffer;HEAP8=new Int8Array(b);HEAP16=new Int16Array(b)",
+    "length": 319
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "preRun"
+    ],
+    "prefix": "function preRun(){}",
+    "length": 19
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "initRuntime"
+    ],
+    "prefix": "function initRuntime(){runtimeInitialized=true;if(!Module[\"noFSInit\"]&&!FS.initialized)FS.init();TTY",
+    "length": 154
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "postRun"
+    ],
+    "prefix": "function postRun(){}",
+    "length": 20
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "abort"
+    ],
+    "prefix": "function abort(what){what=`Aborted(${what})`;err(what);ABORT=true;what+=\". Build with -sASSERTIONS f",
+    "length": 188
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "wasmBinaryFile"
+    ],
+    "prefix": "var wasmBinaryFile;",
+    "length": 19
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "findWasmBinary"
+    ],
+    "prefix": "function findWasmBinary(){return binaryDecode('\u0000asm\u0001\u0000\u0000\u0000\u0001Ö\u0006n`\u0002\u0001`\u0001\u0000`\u0003\u0001`\u0001\u0001`\u0002\u0000`\u0003\u0000`\u0004\u0001",
+    "length": 1020768
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "getBinarySync"
+    ],
+    "prefix": "function getBinarySync(file){return file}",
+    "length": 41
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "getWasmBinary"
+    ],
+    "prefix": "async function getWasmBinary(binaryFile){return getBinarySync(binaryFile)}",
+    "length": 74
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "instantiateArrayBuffer"
+    ],
+    "prefix": "async function instantiateArrayBuffer(binaryFile,imports){try{var binary=await getWasmBinary(binaryF",
+    "length": 265
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "instantiateAsync"
+    ],
+    "prefix": "async function instantiateAsync(binary,binaryFile,imports){return instantiateArrayBuffer(binaryFile,",
+    "length": 109
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "getWasmImports"
+    ],
+    "prefix": "function getWasmImports(){var imports={a:wasmImports};return imports}",
+    "length": 69
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "createWasm"
+    ],
+    "prefix": "async function createWasm(){function receiveInstance(instance,module){wasmExports=instance.exports;a",
+    "length": 444
+  },
+  {
+    "kind": "ClassDeclaration",
+    "ids": [
+      "ExitStatus"
+    ],
+    "prefix": "class ExitStatus{name=\"ExitStatus\";constructor(status){this.message=`Program terminated with exit(${",
+    "length": 130
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "HEAP16"
+    ],
+    "prefix": "var HEAP16;",
+    "length": 11
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "HEAP32"
+    ],
+    "prefix": "var HEAP32;",
+    "length": 11
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "HEAP64"
+    ],
+    "prefix": "var HEAP64;",
+    "length": 11
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "HEAP8"
+    ],
+    "prefix": "var HEAP8;",
+    "length": 10
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "HEAPF32"
+    ],
+    "prefix": "var HEAPF32;",
+    "length": 12
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "HEAPF64"
+    ],
+    "prefix": "var HEAPF64;",
+    "length": 12
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "HEAPU16"
+    ],
+    "prefix": "var HEAPU16;",
+    "length": 12
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "HEAPU32"
+    ],
+    "prefix": "var HEAPU32;",
+    "length": 12
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "HEAPU64"
+    ],
+    "prefix": "var HEAPU64;",
+    "length": 12
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "HEAPU8"
+    ],
+    "prefix": "var HEAPU8;",
+    "length": 11
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "getValue"
+    ],
+    "prefix": "function getValue(ptr,type=\"i8\"){if(type.endsWith(\"*\"))type=\"*\";switch(type){case\"i1\":return HEAP8[p",
+    "length": 382
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "stackRestore"
+    ],
+    "prefix": "var stackRestore=val=>__emscripten_stack_restore(val);",
+    "length": 54
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "stackSave"
+    ],
+    "prefix": "var stackSave=()=>_emscripten_stack_get_current();",
+    "length": 50
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "UTF8Decoder"
+    ],
+    "prefix": "var UTF8Decoder=new TextDecoder;",
+    "length": 32
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "findStringEnd"
+    ],
+    "prefix": "var findStringEnd=(heapOrArray,idx,maxBytesToRead,ignoreNul)=>{var maxIdx=idx+maxBytesToRead;if(igno",
+    "length": 177
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "UTF8ToString"
+    ],
+    "prefix": "var UTF8ToString=(ptr,maxBytesToRead,ignoreNul)=>{if(!ptr)return\"\";var end=findStringEnd(HEAPU8,ptr,",
+    "length": 179
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "___assert_fail"
+    ],
+    "prefix": "var ___assert_fail=(condition,filename,line,func)=>abort(`Assertion failed: ${UTF8ToString(condition",
+    "length": 212
+  },
+  {
+    "kind": "ClassDeclaration",
+    "ids": [
+      "ExceptionInfo"
+    ],
+    "prefix": "class ExceptionInfo{constructor(excPtr){this.excPtr=excPtr;this.ptr=excPtr-24}set_type(type){HEAPU32",
+    "length": 708
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "uncaughtExceptionCount"
+    ],
+    "prefix": "var uncaughtExceptionCount=0;",
+    "length": 29
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "___cxa_throw"
+    ],
+    "prefix": "var ___cxa_throw=(ptr,type,destructor)=>{var info=new ExceptionInfo(ptr);info.init(type,destructor);",
+    "length": 134
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "PATH"
+    ],
+    "prefix": "var PATH={isAbs:path=>path.charAt(0)===\"/\",splitPath:filename=>{var splitPathRe=/^(\\/?|)([\\s\\S]*?)((",
+    "length": 1020
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "initRandomFill"
+    ],
+    "prefix": "var initRandomFill=()=>view=>(crypto.getRandomValues(view),0);",
+    "length": 62
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "randomFill"
+    ],
+    "prefix": "var randomFill=view=>(randomFill=initRandomFill())(view);",
+    "length": 57
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "PATH_FS"
+    ],
+    "prefix": "var PATH_FS={resolve:(...args)=>{var resolvedPath=\"\",resolvedAbsolute=false;for(var i=args.length-1;",
+    "length": 1209
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "UTF8ArrayToString"
+    ],
+    "prefix": "var UTF8ArrayToString=(heapOrArray,idx=0,maxBytesToRead,ignoreNul)=>{var endPtr=findStringEnd(heapOr",
+    "length": 262
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "FS_stdin_getChar_buffer"
+    ],
+    "prefix": "var FS_stdin_getChar_buffer=[];",
+    "length": 31
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "lengthBytesUTF8"
+    ],
+    "prefix": "var lengthBytesUTF8=str=>{var len=0;for(var i=0;i<str.length;++i){var c=str.charCodeAt(i);if(c<=127)",
+    "length": 195
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "stringToUTF8Array"
+    ],
+    "prefix": "var stringToUTF8Array=(str,heap,outIdx,maxBytesToWrite)=>{if(!(maxBytesToWrite>0))return 0;var start",
+    "length": 644
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "intArrayFromString"
+    ],
+    "prefix": "var intArrayFromString=(stringy,dontAddNull,length)=>{var len=length>0?length:lengthBytesUTF8(string",
+    "length": 266
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "FS_stdin_getChar"
+    ],
+    "prefix": "var FS_stdin_getChar=()=>{if(!FS_stdin_getChar_buffer.length){var result=null;if(globalThis.window?.",
+    "length": 298
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "TTY"
+    ],
+    "prefix": "var TTY={ttys:[],init(){},shutdown(){},register(dev,ops){TTY.ttys[dev]={input:[],output:[],ops};FS.r",
+    "length": 1874
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "zeroMemory"
+    ],
+    "prefix": "var zeroMemory=(ptr,size)=>HEAPU8.fill(0,ptr,ptr+size);",
+    "length": 55
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "alignMemory"
+    ],
+    "prefix": "var alignMemory=(size,alignment)=>Math.ceil(size/alignment)*alignment;",
+    "length": 70
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "mmapAlloc"
+    ],
+    "prefix": "var mmapAlloc=size=>{size=alignMemory(size,65536);var ptr=_emscripten_builtin_memalign(65536,size);i",
+    "length": 139
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "MEMFS"
+    ],
+    "prefix": "var MEMFS={ops_table:null,mount(mount){return MEMFS.createNode(null,\"/\",16895,0)},createNode(parent,",
+    "length": 6103
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "FS_modeStringToFlags"
+    ],
+    "prefix": "var FS_modeStringToFlags=str=>{if(typeof str!=\"string\")return str;var flagModes={r:0,\"r+\":2,w:512|64",
+    "length": 264
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "FS_fileDataToTypedArray"
+    ],
+    "prefix": "var FS_fileDataToTypedArray=data=>{if(typeof data==\"string\"){data=intArrayFromString(data,true)}if(!",
+    "length": 154
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "FS_getMode"
+    ],
+    "prefix": "var FS_getMode=(canRead,canWrite)=>{var mode=0;if(canRead)mode|=292|73;if(canWrite)mode|=146;return ",
+    "length": 106
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "asyncLoad"
+    ],
+    "prefix": "var asyncLoad=async url=>{var arrayBuffer=await readAsync(url);return new Uint8Array(arrayBuffer)};",
+    "length": 99
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "FS_createDataFile"
+    ],
+    "prefix": "var FS_createDataFile=(...args)=>FS.createDataFile(...args);",
+    "length": 60
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "getUniqueRunDependency"
+    ],
+    "prefix": "var getUniqueRunDependency=id=>id;",
+    "length": 34
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "runDependencies"
+    ],
+    "prefix": "var runDependencies=0;",
+    "length": 22
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "dependenciesFulfilled"
+    ],
+    "prefix": "var dependenciesFulfilled=null;",
+    "length": 31
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "removeRunDependency"
+    ],
+    "prefix": "var removeRunDependency=id=>{runDependencies--;if(runDependencies==0){if(dependenciesFulfilled){var ",
+    "length": 172
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "addRunDependency"
+    ],
+    "prefix": "var addRunDependency=id=>{runDependencies++};",
+    "length": 45
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "preloadPlugins"
+    ],
+    "prefix": "var preloadPlugins=[];",
+    "length": 22
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "FS_handledByPreloadPlugin"
+    ],
+    "prefix": "var FS_handledByPreloadPlugin=async(byteArray,fullname)=>{if(typeof Browser!=\"undefined\")Browser.ini",
+    "length": 235
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "FS_preloadFile"
+    ],
+    "prefix": "var FS_preloadFile=async(parent,name,url,canRead,canWrite,dontCreateFile,canOwn,preFinish)=>{var ful",
+    "length": 505
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "FS_createPreloadedFile"
+    ],
+    "prefix": "var FS_createPreloadedFile=(parent,name,url,canRead,canWrite,onload,onerror,dontCreateFile,canOwn,pr",
+    "length": 221
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "FS"
+    ],
+    "prefix": "var FS={root:null,mounts:[],devices:{},streams:[],nextInode:1,nameTable:null,currentPath:\"/\",initial",
+    "length": 28182
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "SYSCALLS"
+    ],
+    "prefix": "var SYSCALLS={currentUmask:18,calculateAt(dirfd,path,allowEmpty){if(PATH.isAbs(path)){return path}va",
+    "length": 1680
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "___syscall_faccessat"
+    ],
+    "prefix": "function ___syscall_faccessat(dirfd,path,amode,flags){try{path=SYSCALLS.getStr(path);path=SYSCALLS.c",
+    "length": 456
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "syscallGetVarargI"
+    ],
+    "prefix": "var syscallGetVarargI=()=>{var ret=HEAP32[+SYSCALLS.varargs>>2];SYSCALLS.varargs+=4;return ret};",
+    "length": 96
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "syscallGetVarargP"
+    ],
+    "prefix": "var syscallGetVarargP=syscallGetVarargI;",
+    "length": 40
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "___syscall_fcntl64"
+    ],
+    "prefix": "function ___syscall_fcntl64(fd,cmd,varargs){SYSCALLS.varargs=varargs;try{var stream=SYSCALLS.getStre",
+    "length": 634
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "___syscall_fstat64"
+    ],
+    "prefix": "function ___syscall_fstat64(fd,buf){try{return SYSCALLS.writeStat(buf,FS.fstat(fd))}catch(e){if(type",
+    "length": 169
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "___syscall_ioctl"
+    ],
+    "prefix": "function ___syscall_ioctl(fd,op,varargs){SYSCALLS.varargs=varargs;try{var stream=SYSCALLS.getStreamF",
+    "length": 1646
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "___syscall_newfstatat"
+    ],
+    "prefix": "function ___syscall_newfstatat(dirfd,path,buf,flags){try{path=SYSCALLS.getStr(path);var nofollow=fla",
+    "length": 354
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "___syscall_openat"
+    ],
+    "prefix": "function ___syscall_openat(dirfd,path,flags,varargs){SYSCALLS.varargs=varargs;try{path=SYSCALLS.getS",
+    "length": 348
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "__abort_js"
+    ],
+    "prefix": "var __abort_js=()=>abort(\"\");",
+    "length": 29
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "isLeapYear"
+    ],
+    "prefix": "var isLeapYear=year=>year%4===0&&(year%100!==0||year%400===0);",
+    "length": 62
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "MONTH_DAYS_LEAP_CUMULATIVE"
+    ],
+    "prefix": "var MONTH_DAYS_LEAP_CUMULATIVE=[0,31,60,91,121,152,182,213,244,274,305,335];",
+    "length": 76
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "MONTH_DAYS_REGULAR_CUMULATIVE"
+    ],
+    "prefix": "var MONTH_DAYS_REGULAR_CUMULATIVE=[0,31,59,90,120,151,181,212,243,273,304,334];",
+    "length": 79
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "ydayFromDate"
+    ],
+    "prefix": "var ydayFromDate=date=>{var leap=isLeapYear(date.getFullYear());var monthDaysCumulative=leap?MONTH_D",
+    "length": 226
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "INT53_MAX"
+    ],
+    "prefix": "var INT53_MAX=9007199254740992;",
+    "length": 31
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "INT53_MIN"
+    ],
+    "prefix": "var INT53_MIN=-9007199254740992;",
+    "length": 32
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "bigintToI53Checked"
+    ],
+    "prefix": "var bigintToI53Checked=num=>num<INT53_MIN||num>INT53_MAX?NaN:Number(num);",
+    "length": 73
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "__localtime_js"
+    ],
+    "prefix": "function __localtime_js(time,tmPtr){time=bigintToI53Checked(time);var date=new Date(time*1e3);HEAP32",
+    "length": 738
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "__mmap_js"
+    ],
+    "prefix": "function __mmap_js(len,prot,flags,fd,offset,allocated,addr){offset=bigintToI53Checked(offset);try{va",
+    "length": 350
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "__munmap_js"
+    ],
+    "prefix": "function __munmap_js(addr,len,prot,flags,fd,offset){offset=bigintToI53Checked(offset);try{var stream",
+    "length": 274
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "stringToUTF8"
+    ],
+    "prefix": "var stringToUTF8=(str,outPtr,maxBytesToWrite)=>stringToUTF8Array(str,HEAPU8,outPtr,maxBytesToWrite);",
+    "length": 100
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "__tzset_js"
+    ],
+    "prefix": "var __tzset_js=(timezone,daylight,std_name,dst_name)=>{var currentYear=(new Date).getFullYear();var ",
+    "length": 933
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "_emscripten_get_now"
+    ],
+    "prefix": "var _emscripten_get_now=()=>performance.now();",
+    "length": 46
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "_emscripten_date_now"
+    ],
+    "prefix": "var _emscripten_date_now=()=>Date.now();",
+    "length": 40
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "nowIsMonotonic"
+    ],
+    "prefix": "var nowIsMonotonic=1;",
+    "length": 21
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "checkWasiClock"
+    ],
+    "prefix": "var checkWasiClock=clock_id=>clock_id>=0&&clock_id<=3;",
+    "length": 54
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "_clock_time_get"
+    ],
+    "prefix": "function _clock_time_get(clk_id,ignored_precision,ptime){ignored_precision=bigintToI53Checked(ignore",
+    "length": 338
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "getHeapMax"
+    ],
+    "prefix": "var getHeapMax=()=>2147483648;",
+    "length": 30
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "growMemory"
+    ],
+    "prefix": "var growMemory=size=>{var oldHeapSize=wasmMemory.buffer.byteLength;var pages=(size-oldHeapSize+65535",
+    "length": 178
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "_emscripten_resize_heap"
+    ],
+    "prefix": "var _emscripten_resize_heap=requestedSize=>{var oldSize=HEAPU8.length;requestedSize>>>=0;var maxHeap",
+    "length": 491
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "ENV"
+    ],
+    "prefix": "var ENV={};",
+    "length": 11
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "getExecutableName"
+    ],
+    "prefix": "var getExecutableName=()=>thisProgram||\"./this.program\";",
+    "length": 56
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "getEnvStrings"
+    ],
+    "prefix": "var getEnvStrings=()=>{if(!getEnvStrings.strings){var lang=(globalThis.navigator?.language??\"C\").rep",
+    "length": 436
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "_environ_get"
+    ],
+    "prefix": "var _environ_get=(__environ,environ_buf)=>{var bufSize=0;var envp=0;for(var string of getEnvStrings(",
+    "length": 225
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "_environ_sizes_get"
+    ],
+    "prefix": "var _environ_sizes_get=(penviron_count,penviron_buf_size)=>{var strings=getEnvStrings();HEAPU32[penv",
+    "length": 254
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "keepRuntimeAlive"
+    ],
+    "prefix": "var keepRuntimeAlive=()=>true;",
+    "length": 30
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "_proc_exit"
+    ],
+    "prefix": "var _proc_exit=code=>{EXITSTATUS=code;if(!keepRuntimeAlive()){ABORT=true}quit_(code,new ExitStatus(c",
+    "length": 107
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "exitJS"
+    ],
+    "prefix": "var exitJS=(status,implicit)=>{EXITSTATUS=status;_proc_exit(status)};",
+    "length": 69
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "_exit"
+    ],
+    "prefix": "var _exit=exitJS;",
+    "length": 17
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "_fd_close"
+    ],
+    "prefix": "function _fd_close(fd){try{var stream=SYSCALLS.getStreamFromFD(fd);FS.close(stream);return 0}catch(e",
+    "length": 178
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "doReadv"
+    ],
+    "prefix": "var doReadv=(stream,iov,iovcnt,offset)=>{var ret=0;for(var i=0;i<iovcnt;i++){var ptr=HEAPU32[iov>>2]",
+    "length": 284
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "_fd_read"
+    ],
+    "prefix": "function _fd_read(fd,iov,iovcnt,pnum){try{var stream=SYSCALLS.getStreamFromFD(fd);var num=doReadv(st",
+    "length": 232
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "_fd_seek"
+    ],
+    "prefix": "function _fd_seek(fd,offset,whence,newOffset){offset=bigintToI53Checked(offset);try{if(isNaN(offset)",
+    "length": 386
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "doWritev"
+    ],
+    "prefix": "var doWritev=(stream,iov,iovcnt,offset)=>{var ret=0;for(var i=0;i<iovcnt;i++){var ptr=HEAPU32[iov>>2",
+    "length": 287
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "_fd_write"
+    ],
+    "prefix": "function _fd_write(fd,iov,iovcnt,pnum){try{var stream=SYSCALLS.getStreamFromFD(fd);var num=doWritev(",
+    "length": 234
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "_random_get"
+    ],
+    "prefix": "var _random_get=(buffer,size)=>randomFill(HEAPU8.subarray(buffer,buffer+size));",
+    "length": 79
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "getCFunc"
+    ],
+    "prefix": "var getCFunc=ident=>{var func=Module[\"_\"+ident];return func};",
+    "length": 61
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "writeArrayToMemory"
+    ],
+    "prefix": "var writeArrayToMemory=(array,buffer)=>{HEAP8.set(array,buffer)};",
+    "length": 65
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "stackAlloc"
+    ],
+    "prefix": "var stackAlloc=sz=>__emscripten_stack_alloc(sz);",
+    "length": 48
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "stringToUTF8OnStack"
+    ],
+    "prefix": "var stringToUTF8OnStack=str=>{var size=lengthBytesUTF8(str)+1;var ret=stackAlloc(size);stringToUTF8(",
+    "length": 126
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "ccall"
+    ],
+    "prefix": "var ccall=(ident,returnType,argTypes,args,opts)=>{var toC={string:str=>{var ret=0;if(str!==null&&str",
+    "length": 743
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "FS.createPreloadedFile=FS_createPreloadedFile;",
+    "length": 46
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "FS.preloadFile=FS_preloadFile;",
+    "length": 30
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "FS.staticInit();",
+    "length": 16
+  },
+  {
+    "kind": "BlockStatement",
+    "ids": [],
+    "prefix": "{}",
+    "length": 2
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "Module[\"ccall\"]=ccall;",
+    "length": 22
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "Module[\"getValue\"]=getValue;",
+    "length": 28
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "Module[\"PATH\"]=PATH;",
+    "length": 20
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "Module[\"UTF8ToString\"]=UTF8ToString;",
+    "length": 36
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "Module[\"stringToUTF8\"]=stringToUTF8;",
+    "length": 36
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "Module[\"lengthBytesUTF8\"]=lengthBytesUTF8;",
+    "length": 42
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "Module[\"FS\"]=FS;",
+    "length": 16
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "viz_errorf"
+    ],
+    "prefix": "function viz_errorf(text){Module[\"agerrMessages\"].push(UTF8ToString(text));return 0}",
+    "length": 84
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "_viz_set_y_invert",
+      "_viz_set_reduce",
+      "_viz_get_graphviz_version",
+      "_free",
+      "_malloc",
+      "_viz_get_plugin_list",
+      "_viz_create_graph",
+      "_viz_read_one_graph",
+      "_viz_string_dup",
+      "_viz_string_dup_html",
+      "_viz_string_free",
+      "_viz_string_free_html",
+      "_viz_add_node",
+      "_viz_add_edge",
+      "_viz_add_subgraph",
+      "_viz_set_default_graph_attribute",
+      "_viz_set_default_node_attribute",
+      "_viz_set_default_edge_attribute",
+      "_viz_set_attribute",
+      "_viz_free_graph",
+      "_viz_create_context",
+      "_viz_free_context",
+      "_viz_layout",
+      "_viz_free_layout",
+      "_viz_reset_errors",
+      "_viz_render",
+      "_emscripten_builtin_memalign",
+      "__emscripten_stack_restore",
+      "__emscripten_stack_alloc",
+      "_emscripten_stack_get_current",
+      "memory",
+      "__indirect_function_table",
+      "wasmMemory"
+    ],
+    "prefix": "var _viz_set_y_invert,_viz_set_reduce,_viz_get_graphviz_version,_free,_malloc,_viz_get_plugin_list,_",
+    "length": 643
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "assignWasmExports"
+    ],
+    "prefix": "function assignWasmExports(wasmExports){_viz_set_y_invert=Module[\"_viz_set_y_invert\"]=wasmExports[\"B",
+    "length": 1994
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "wasmImports"
+    ],
+    "prefix": "var wasmImports={a:___assert_fail,b:___cxa_throw,y:___syscall_faccessat,f:___syscall_fcntl64,w:___sy",
+    "length": 431
+  },
+  {
+    "kind": "FunctionDeclaration",
+    "ids": [
+      "run"
+    ],
+    "prefix": "function run(){if(runDependencies>0){dependenciesFulfilled=run;return}preRun();if(runDependencies>0)",
+    "length": 256
+  },
+  {
+    "kind": "VariableDeclaration",
+    "ids": [
+      "wasmExports"
+    ],
+    "prefix": "var wasmExports;",
+    "length": 16
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "wasmExports=await (createWasm());",
+    "length": 33
+  },
+  {
+    "kind": "ExpressionStatement",
+    "ids": [],
+    "prefix": "run();",
+    "length": 6
+  },
+  {
+    "kind": "IfStatement",
+    "ids": [],
+    "prefix": "if(runtimeInitialized){moduleRtn=Module}else{moduleRtn=new Promise((resolve,reject)=>{readyPromiseRe",
+    "length": 142
+  },
+  {
+    "kind": "EmptyStatement",
+    "ids": [],
+    "prefix": ";",
+    "length": 1
+  },
+  {
+    "kind": "ReturnStatement",
+    "ids": [],
+    "prefix": "return moduleRtn",
+    "length": 16
+  }
+]
