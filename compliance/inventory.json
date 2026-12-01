@@ -146,7 +146,58 @@
         "required": true,
         "reason": "MPL-2.0 modified file",
         "location": "https://mostlytext.app/opensource/1.0.0/d2-r2/",
-        "status": "planned"
+        "status": "verified",
+        "materials": [
+          {
+            "sha256": "063d60f824f0cac7fe6180dedfa3c2e8d688f170fa740ab862eb062edac605a3",
+            "size": 637,
+            "url": "https://mostlytext.app/opensource/1.0.0/d2-r2/"
+          },
+          {
+            "sha256": "718655bebbbe04fb25752075c5f56017c8b47fe4b8f5b68dc6fce47a76ef9fcf",
+            "size": 474,
+            "url": "https://mostlytext.app/opensource/1.0.0/r2/"
+          },
+          {
+            "sha256": "3ec36b1f06c3c307b8d3f53dab698dd030ce237720310de0de7ba15f4f315507",
+            "size": 885440,
+            "url": "https://mostlytext.app/opensource/1.0.0/r2/THIRD_PARTY_NOTICES.md"
+          },
+          {
+            "sha256": "9a48a781def244d0dd29ea0d3b331d23fc087da6e335a9cb91e018dad0cca787",
+            "size": 185442,
+            "url": "https://mostlytext.app/opensource/1.0.0/r2/sbom.cdx.json"
+          },
+          {
+            "sha256": "3ec36b1f06c3c307b8d3f53dab698dd030ce237720310de0de7ba15f4f315507",
+            "size": 885440,
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r2/THIRD_PARTY_NOTICES.md"
+          },
+          {
+            "sha256": "c2f22100104e68f22560c972872181050d1198d05c7eb59d4c4d31e133dd300c",
+            "size": 133805402,
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r2/mostlytext-1.0.0-r2-d2-source.tar.gz"
+          },
+          {
+            "sha256": "9a48a781def244d0dd29ea0d3b331d23fc087da6e335a9cb91e018dad0cca787",
+            "size": 185442,
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r2/sbom.cdx.json"
+          },
+          {
+            "sha256": "10c23b899febe8f2f1c439dd0c12f89407ef12ffa3d04132d38fa673a2d20996",
+            "size": 1338,
+            "url": "https://mostlytext.app/opensource/1.0.0/r2/SHA256SUMS"
+          },
+          {
+            "sha256": "10c23b899febe8f2f1c439dd0c12f89407ef12ffa3d04132d38fa673a2d20996",
+            "size": 1338,
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r2/SHA256SUMS"
+          }
+        ],
+        "verification": {
+          "receipt": "compliance/evidence/source-offers/d2-r2-anonymous-retrieval.json",
+          "sha256": "8f0f09b42205d301ec5fd5e81a16808f997d2dbe8b4589faa1295ff5ea4e2b9e"
+        }
       },
       "open_items": [
         "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. A controlled D2 rebuild replaces the old custom MathJax/Rough.js transformation and Dagre’s cited rectangle routine. The current input/byte and offline fixture records are scoped in compliance/evidence/d2-script-correspondence/. Current source-offer and exact signed-artifact gates remain open."
@@ -2719,7 +2770,58 @@
         "required": true,
         "reason": "EPL-2.0 Graphviz and owner-elected EPL-2.0 terms for the identified VPSC files shipped as Viz.js WebAssembly object code",
         "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r2/",
-        "status": "planned"
+        "status": "verified",
+        "materials": [
+          {
+            "sha256": "b90baad4ffcb781d43a113ca25aca79acc7b7063f807a3f6c70c888afe6541f2",
+            "size": 676,
+            "url": "https://mostlytext.app/opensource/1.0.0/graphviz-r2/"
+          },
+          {
+            "sha256": "718655bebbbe04fb25752075c5f56017c8b47fe4b8f5b68dc6fce47a76ef9fcf",
+            "size": 474,
+            "url": "https://mostlytext.app/opensource/1.0.0/r2/"
+          },
+          {
+            "sha256": "3ec36b1f06c3c307b8d3f53dab698dd030ce237720310de0de7ba15f4f315507",
+            "size": 885440,
+            "url": "https://mostlytext.app/opensource/1.0.0/r2/THIRD_PARTY_NOTICES.md"
+          },
+          {
+            "sha256": "9a48a781def244d0dd29ea0d3b331d23fc087da6e335a9cb91e018dad0cca787",
+            "size": 185442,
+            "url": "https://mostlytext.app/opensource/1.0.0/r2/sbom.cdx.json"
+          },
+          {
+            "sha256": "3ec36b1f06c3c307b8d3f53dab698dd030ce237720310de0de7ba15f4f315507",
+            "size": 885440,
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r2/THIRD_PARTY_NOTICES.md"
+          },
+          {
+            "sha256": "8aa81dae9e646d44d23f69757480ab4ddcf47329694ac61315c9a08f884f1b89",
+            "size": 63687042,
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r2/mostlytext-1.0.0-r2-graphviz-source.tar.gz"
+          },
+          {
+            "sha256": "9a48a781def244d0dd29ea0d3b331d23fc087da6e335a9cb91e018dad0cca787",
+            "size": 185442,
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r2/sbom.cdx.json"
+          },
+          {
+            "sha256": "10c23b899febe8f2f1c439dd0c12f89407ef12ffa3d04132d38fa673a2d20996",
+            "size": 1338,
+            "url": "https://mostlytext.app/opensource/1.0.0/r2/SHA256SUMS"
+          },
+          {
+            "sha256": "10c23b899febe8f2f1c439dd0c12f89407ef12ffa3d04132d38fa673a2d20996",
+            "size": 1338,
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r2/SHA256SUMS"
+          }
+        ],
+        "verification": {
+          "receipt": "compliance/evidence/source-offers/graphviz-r2-anonymous-retrieval.json",
+          "sha256": "896b19aaacbe209aaf629eecd855be04fbf86287655f462ebf7958f747e1a055"
+        }
       },
       "open_items": [
         "LC-02: the exact modified Graphviz 16.0.0, Viz.js 3.30.0 and Expat 2.8.4 source and renderer outputs are bound by the label-index rebuild receipt. Complete compiler-input/source coverage and LC-09 publication with anonymous retrieval remain open.",
