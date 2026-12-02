@@ -10,6 +10,7 @@ from pathlib import Path
 
 EVIDENCE = Path(__file__).resolve().parent
 RECEIPT_SHA = 'c2d8c6a48d2b30245134f232e5b29f234a0350fb994d6e3db484521c5c83b98a'
+REVIEWED_REMEDIATED_SHA = '8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78'
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 
 
@@ -24,7 +25,17 @@ def require(condition, message):
 
 def verify_runtime(root, notices, record):
     shipped = (root / RESOURCE).read_bytes()
-    require(sha(shipped) == record['current_sha256'], 'Mermaid generated runtime resource changed')
+    shipped_sha = sha(shipped)
+    if shipped_sha != record['current_sha256']:
+        require(shipped_sha == REVIEWED_REMEDIATED_SHA,
+                'Mermaid generated runtime resource changed')
+        # Bind the reviewed successor to the same pinned publisher bundle.
+        sys.path.insert(0, str(EVIDENCE.parents[1] / 'tools'))
+        from patch_mermaid_remedies import BASE_SHA, verify as verify_remedies
+
+        require(record['historical_sha256'] == BASE_SHA,
+                'Mermaid generated runtime publisher baseline changed')
+        verify_remedies(root, shipped)
     outer = record['esbuild_outer']
     require(sha(shipped[outer['start']:outer['end']]) == outer['rawSha256'],
             'Mermaid outer esbuild runtime changed')

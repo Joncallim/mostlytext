@@ -1,0 +1,22 @@
+{
+  "go_archive_sha256": "e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdbd",
+  "source_selection_sha256": "34cfdc8aede0fcedc8184cb65c844e52025b46441544ffbf2067e043abcc595a",
+  "omitted_files": {
+    "go/src/crypto/internal/boring/syso/goboringcrypto_linux_amd64.syso": {
+      "size": 2429120,
+      "sha256": "2ace5a99ae43b388845592472026b0225cf1f07c9b28124c23f0f3fef77f0210"
+    },
+    "go/src/crypto/internal/boring/syso/goboringcrypto_linux_arm64.syso": {
+      "size": 2107832,
+      "sha256": "396762b4e072e0d9dd1668a9c6fbb2fae3226d5e4c26a8b09cf871ee53b9ca72"
+    },
+    "go/src/debug/pe/testdata/vmlinuz-4.15.0-47-generic": {
+      "size": 474,
+      "sha256": "8dc489079133c761f3a8b070180cf370ca4b21fdb6645f22e36aa0a1bf0dedca"
+    }
+  },
+  "origin_references": {
+    "boringcrypto_objects": "https://github.com/golang/go/blob/go1.24.6/src/crypto/internal/boring/README.md",
+    "linux_kernel_excerpt": "https://github.com/golang/go/blob/go1.24.6/src/debug/pe/file_test.go#L214-L221"
+  }
+}

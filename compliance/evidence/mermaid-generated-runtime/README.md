@@ -73,6 +73,11 @@ python3 compliance/evidence/mermaid-generated-runtime/verify.py
 python3 compliance/evidence/mermaid-generated-runtime/verify.py --replay-maps /path/to/original-npm-capture
 ```
 
+The historical receipt remains pinned. The verifier also accepts the
+individually pinned successor when the exact reviewed remedy splices bind
+it to the same publisher bundle. Both paths compare the original outer
+helper byte range and notices.
+
 For the map replay, the capture must contain the original `mermaid.min.js`
 and its `mermaid.min.js.map`. For Jison reproduction, copy the lock and
 `check-jison.cjs` into an owned replay folder next to a folder named

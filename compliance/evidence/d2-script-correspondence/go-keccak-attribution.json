@@ -1,0 +1,67 @@
+{
+  "assembly_replay_sha256": "4a79a3d20c40ef03913caa68372b6e86ad867a292a297a49f057eee03f2a94fb",
+  "assembly_upstream": {
+    "sha256": "8af5a44f2c52b9107ee333db0aa0338e8b1aa6b044faf8784c74da5490256eba",
+    "url": "https://github.com/XKCP/XKCP/blob/543b3c53ba402efd8c7e5382cbf58eeb269e6a3c/SnP/KeccakF-1600/OptimizedAsmX86-64/KeccakF-1600-x86-64-gas.s"
+  },
+  "browser": {
+    "functions": {
+      "crypto/internal/fips140/sha3.keccakF1600Generic": {
+        "code_bytes": 4600,
+        "code_sha256": "8b8e44bd59a22b686dd3f38dd8a0c0a9f8e4171b04904594244dfc29ac0ba1b4",
+        "go_pc": 491651072,
+        "table_index": 7502,
+        "wasm_function_index": 3429
+      }
+    },
+    "wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
+  },
+  "go_files": {
+    "go/src/crypto/internal/fips140/sha3/keccakf.go": {
+      "bytes": 10850,
+      "sha256": "4bb1be9fa0904272790ad452bafb18d4fb8adfb14075555692a3415ca7391c4e"
+    },
+    "go/src/crypto/internal/fips140/sha3/sha3_amd64.s": {
+      "bytes": 81661,
+      "sha256": "1819fe8ad5360a3df9c8504aeb9d1320c1394eecb259a192b3798a9983100870"
+    }
+  },
+  "native": {
+    "archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+    "slices": {
+      "arm64": {
+        "slice_sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8",
+        "symbol": "crypto/internal/fips140/sha3.keccakF1600Generic",
+        "symbol_type": "t",
+        "symbol_value": 6910400
+      },
+      "x86_64": {
+        "slice_sha256": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa",
+        "symbol": "crypto/internal/fips140/sha3.keccakF1600.abi0",
+        "symbol_type": "t",
+        "symbol_value": 7570304
+      }
+    }
+  },
+  "notices": {
+    "d2-go-keccak-c--CC0-NOTICE.txt": {
+      "bytes": 498,
+      "sha256": "911e43299fb6b111b4bb860d96b47a8a98d024575542a6cb8fb7f2a76c7c252c"
+    },
+    "d2-go-keccak-xkcp--CC0-NOTICE.txt": {
+      "bytes": 556,
+      "sha256": "fc034ab739d494741160ebf01a5663cf0e43687907f824a3fb8743f7b31f8534"
+    },
+    "d2-iana-registry-data--CC0-1.0.txt": {
+      "bytes": 7048,
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    }
+  },
+  "portable_upstream": {
+    "member": "KeccakReferenceAndOptimized/Sources/Keccak-inplace.c",
+    "member_sha256": "078615bcf8e624dc88a35e897a03e290aebd7de158c3d916cff02eebff04ff9c",
+    "sha256": "086205a4e9de244f7d4c12fccfd02be11b281e9b12bf3759d0f27e35a9846664",
+    "url": "https://keccak.team/obsolete/KeccakReferenceAndOptimized-3.2.zip"
+  },
+  "schema": 1
+}

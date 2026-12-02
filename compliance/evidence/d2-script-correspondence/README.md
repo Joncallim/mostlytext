@@ -105,7 +105,9 @@ from the SDK. The archive manifest binds the offered bytes. The
 files in the preferred Go source archive. Existing Sun, Cephes, Fiat Crypto
 and Plan 9 notices remain applicable. Additional scoped credits bind Go’s
 P-224 reference to the original ecGFp5 MIT grant and the match-skipping
-source to Google’s Snappy BSD licence. The source selection is conservative
+source to Google’s Snappy BSD licence. The [Go encoder record](go-snappy-encoder-origin.md)
+adds the separate BSD terms for the Go Snappy adaptation retained in the
+browser and both native slices. The source selection is conservative
 and can include code removed by optimization.
 
 ### Native Client browser error table
@@ -146,6 +148,42 @@ and handles C digest errors. The shared formula and cipher metadata explain
 the comparison. The three compiled targets have X.509 positive-control
 symbols and no named legacy PEM derivation, encryption or decryption function.
 
+The [Go Huffman table review](go-inflate-table-origin.json) compares the
+retained inflater with its original 2009 Go implementation, the
+[2013 Go table change](https://github.com/golang/go/commit/ebf35167eed54afb75332f879351dffdc5615e5d)
+and the period [zlib 1.2.7 source](https://github.com/madler/zlib/blob/30a1c7065dc1dc2c2ed68ed403792b660bfdd805/inftrees.c).
+The Go change credits zlib's two-level lookup design. Go keeps its existing
+per-length code assignment, selects a fixed nine-bit root, reserves equal-size
+overflow tables and reverses each canonical code before filling entries by
+symbol. The C reference sorts into a workspace, sizes sub-tables using the
+remaining codes for each prefix, and advances an already-reversed counter
+inside its fill loop. It stores an operation, bit count and value as three
+fields. The compared source supports a design citation with Go's separate
+implementation. Both native slices and the browser WebAssembly retain the Go
+table constructor.
+
+### Unicode bidirectional reference ports
+
+The Go 1.24.6 source offer includes two files from vendored
+[`golang.org/x/text` v0.21.0](https://github.com/golang/text/tree/v0.21.0/unicode/bidi).
+They port the Java paragraph and paired-bracket reference implementations.
+Both Go files preserve commentary and control flow from the
+[2013 references](https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/archive-2013-09-16/).
+The 63-entry pairing limit matches the updated Java reference published for
+Unicode 8. The [origin record](go-unicode-bidi-origin.json) pins the two
+source generations, the Go module files and their original terms.
+
+The Java files apply Unicode's [Terms of Use](https://www.unicode.org/copyright.html)
+to the code. Those terms define programs in this directory as Unicode
+Software and apply [Unicode License v3](https://www.unicode.org/license.txt).
+The source offer preserves the original IBM, Google, ASMUS and Deepak Jois
+credits, the complete Unicode licence and the existing Go vendor terms.
+The browser retains two bidi lookup functions and both native slices retain
+three. The comparison recognized their `vendor/` prefix and found no named
+paragraph or bracket routine from either adapted file. The notice covers the
+two Java ports in the source archive. The symbol evidence covers named
+functions and does not measure inlined code.
+
 ## Retained standard-library adaptations
 
 The [binary and source record](go-retained-origins.json) compares the exact
@@ -160,7 +198,10 @@ to the exact archive slices in the runtime receipt.
   step. Go adapted the routine's types, bounds checks and byte reading. Its
   code body is present in WebAssembly and as a text symbol in both native
   slices. The exact revision's BSD-3-Clause licence and nested Go licence
-  are included in the app notices and current source-package recipe.
+  are included in the app notices and current source-package recipe. The
+  [non-adjacent form change](https://github.com/dalek-cryptography/curve25519-dalek/commit/7e0ddf6b98ea1b357d1653eae31e797789501849)
+  is by Henry de Valence. Brian Smith's separate file-header credit traces to
+  [scalar inversion](https://github.com/dalek-cryptography/curve25519-dalek/commit/91a7c641c26c79a653130f0a319439145026c1b6).
 - **Rijndael.** The original AES attribution in Go matches the notice in
   the pinned NetBSD copy of the December 2000 reference. All eight lookup
   arrays match that comparison source, covering 2,048 table entries. The
@@ -186,6 +227,10 @@ to the exact archive slices in the runtime receipt.
   the generated header when invoked with the recorded output filename.
   Avo emitted the assembly during generation. Its emitter module inputs
   are separate from the Go package selections used to build D2.
+  The [current attribution record](go-keccak-attribution.json) binds both
+  donor dedications and the CC0 legal text to the two exact Go sources,
+  the browser code body and the two native slice symbols. The 3.1 and 3.2
+  reference archives have identical `Keccak-inplace.c` bytes.
 - **Bit Twiddling Hacks.** Go's page-scavenger routine credits the
   byte-detection technique and includes a short quotation from the
   accompanying explanation. Sean Eron Anderson's page dedicates its

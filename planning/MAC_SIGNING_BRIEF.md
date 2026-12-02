@@ -22,11 +22,12 @@ remains `MacDown2.app`. The public CLI is `mostlytext`, built with scheme
 `MostlyTextCLI` (target/module `MostlyTextCommand`), with required embedded
 helper `Contents/MacOS/mostlytext-cli`.
 
-Actual CORTANA checks found a valid **Developer ID Application: Jonathan Lim
-(968BRM85G5)** identity. The documented script's `--preflight-only` mode then
-stopped because keychain profile `mostlytext-notary` is absent. Certificate
-presence completes discovery, not an actual signing/notarization proof. No new
-certificate or key export is needed merely to repeat this discovery.
+The [3 December CORTANA preflight](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7352689107)
+found the valid **Developer ID Application: Jonathan Lim (968BRM85G5)**
+identity and authenticated a read-only history request with the
+`mostlytext-notary` Keychain profile. This supersedes the earlier missing-profile
+result. The private candidate still needs signing, notarization and protected
+installation evidence.
 
 Native acceptance is also blocked in the current session: UID501 is the console
 user, mostlytexttest (UID502) has no GUI domain, protected staging is absent and
