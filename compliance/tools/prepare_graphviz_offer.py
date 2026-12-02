@@ -254,6 +254,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
            'graphviz-libcxx-unicode-format-tables', 'graphviz-libcxx-atomic-sandia',
            'graphviz-libunwind-sdk-header', 'graphviz-musl-arm-parameter-header',
            'graphviz-colorbrewer-palettes', 'graphviz-graphics-gems-root-finder',
+           'graphviz-ortho-seidel',
            'graphviz-xorg-rgb-table', 'graphviz-w3c-svg-colour-keywords', 'graphviz-w3c-iso-html4-entities',
            'graphviz-randomkit', 'graphviz-murmurhash64a', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports', 'graphviz-emscripten-js-startup',
            'graphviz-emscripten-js-glue', 'graphviz-emscripten-installed-header-notices',
@@ -481,6 +482,22 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
             if renderer.backend.record(body) != receipt['inherited_context'][name]:
                 raise ValueError(f'Current Viz wrapper input differs: {name}')
             bodies['wrapper-context/' + name] = body
+    project_path = header_folder / 'verify-project-inputs.py'
+    spec = importlib.util.spec_from_file_location('graphviz_project_inputs', project_path)
+    project_inputs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(project_inputs)
+    project_ledger, project_receipt = project_inputs.verify(
+        header_folder, bodies['wrapper-context/graphviz-16.0.0.tar.gz'],
+        bodies['wrapper-context/expat-2.8.4.tar.gz'], bodies['wrapper-context/viz.c'])
+    if (project_ledger != (header_folder / 'project-inputs.tsv').read_bytes()
+            or project_receipt != json.loads((header_folder / 'project-inputs.json').read_bytes())):
+        raise ValueError('Graphviz project dependency evidence differs')
+    project_inputs.verify_ortho_origin(
+        header_folder, project_ledger, active_map, receipt['outputs']['viz-global.js']['sha256'],
+        bodies['notices/graphviz-ortho-seidel--PUBLIC-DOMAIN.txt'])
+    for name in ('verify-project-inputs.py', 'project-inputs.tsv', 'project-inputs.json',
+                 'project-input-review.md', 'ortho-origin.json', 'ortho-runtime.json', 'verify-ortho.cjs'):
+        add_body(bodies, 'evidence/installed-headers/' + name, (header_folder / name).read_bytes())
     for name in ('verify-generated-data.py', 'verify-generated-parsers.py', 'generated-data.json',
                  'generated-data-review.md', 'xorg-reference-rgb.txt'):
         bodies['evidence/generated-data/' + name] = (header_folder / name).read_bytes()

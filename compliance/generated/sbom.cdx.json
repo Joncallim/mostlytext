@@ -2944,6 +2944,37 @@
       "version": "Emscripten 263db4cf source reference"
     },
     {
+      "bom-ref": "graphviz-ortho-seidel",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/erich666/GraphicsGems"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Public domain"
+        }
+      ],
+      "name": "Graphics Gems V trapezoid routing in Graphviz",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Graphics Gems V (1995)"
+    },
+    {
       "bom-ref": "graphviz-randomkit",
       "externalReferences": [
         {
@@ -7949,6 +7980,7 @@
         "graphviz-musl-arm-parameter-header",
         "graphviz-musl-qsort-candidate-notice",
         "graphviz-musl-sun-math-candidate-notices",
+        "graphviz-ortho-seidel",
         "graphviz-randomkit",
         "graphviz-rbtree",
         "graphviz-taper-moskowitz",
@@ -8118,7 +8150,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:add645ed-0c25-5da4-8857-d65cc29e8fa1",
+  "serialNumber": "urn:uuid:f49bbd86-0014-59ba-9040-b7000a9e6907",
   "specVersion": "1.5",
   "version": 1
 }

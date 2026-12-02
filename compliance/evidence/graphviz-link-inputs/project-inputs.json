@@ -1,0 +1,28 @@
+{
+  "compile_rules": 267,
+  "generated_configuration_inputs": {
+    "expat/expat_config.h": {
+      "compiler_rules": 6,
+      "recipe_inputs": {
+        "configure": "ed20d9e96113ba86be1583de1d3d838fe5ff60377ef98b500f9cf3576977301f",
+        "configure.ac": "c31754181da186c537b84672360ec3da82ac786df51e3fb4553c33a450a8fbb8",
+        "expat_config.h.in": "a3f4ac17acb61fbb3cfa7e03a34250c1ea26a95c779f967a4b7e0db718bb6a41"
+      }
+    },
+    "graphviz/config.h": {
+      "compiler_rules": 255,
+      "recipe_inputs": {
+        "config.h.in": "f6ea028f49afea26ceef82f35d66c5e1ac4891fa299942ba1d6f75eacefe1a30",
+        "configure": "4e4144b6fb58d1ff53bd08811a136256a90ede694089f30a12d761643954e096",
+        "configure.ac": "9d0b0a33a3de6db2b7556c61ca50838c3c71769e2732038fb9e8276b7157f7d0"
+      }
+    }
+  },
+  "installed_aliases": 13,
+  "ledger_sha256": "bd69e4b112d7ef7947ad7413570761b7c3e27155974ff32c7c02dae7ea56e010",
+  "source_inputs": {
+    "expat": 25,
+    "graphviz": 456,
+    "viz": 1
+  }
+}

@@ -55,8 +55,12 @@ response, permission or completed review.
   the original Unicode, Sandia, libunwind and Arm notices. The
   [optimized parser and scanner review](evidence/graphviz-link-inputs/parser-function-review.md)
   binds all 21 source-matched table offsets to three shipped Wasm bodies
-  and verifies the parser and scanner paths through offline replay.
-  The wider linked-code and exact-artifact review stay open.
+  and verifies the parser and scanner paths through offline replay. The
+  [project compiler ledger](evidence/graphviz-link-inputs/project-input-review.md)
+  binds 482 source files and 13 installed names to the packaged sources.
+  It records the Graphics Gems V author dedication for the adapted
+  orthogonal-routing code. The wider linked-code and exact-artifact review
+  stay open.
 
 The review history below records the state of its individual evidence
 checkpoints. Current dispositions above take precedence over older

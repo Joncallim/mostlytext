@@ -1,0 +1,29 @@
+{
+  "renderer_sha256": "e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c",
+  "results": [
+    {
+      "fixture": "diamond",
+      "source_sha256": "9cb9b2532bd0d195c58a89f20a214b4b58e40345735b8248f3e5e39c4495f62a",
+      "output_sha256": "f2f650845e86aeeead29d4352f877eaa8e8bea6cafd7cc799cb32f6c75fd9cca",
+      "nodes": 4,
+      "edges": 4,
+      "corners": 0
+    },
+    {
+      "fixture": "route",
+      "source_sha256": "34a05e2b937d6bf4fb9093dd4bba9c41ce5dd1b227d27cea83c2edfc2fe3d2e7",
+      "output_sha256": "b2624a3a11a3b657306a034e0e3472b29a119524e325ae0066a1aa59e7a2fb95",
+      "nodes": 4,
+      "edges": 5,
+      "corners": 2
+    },
+    {
+      "fixture": "cluster",
+      "source_sha256": "b6a65691e9561ff4f2938b10c24f05f508aeed5be1ad2f7ec39e086c366d8b03",
+      "output_sha256": "bd291b7b83ec1fcc482f4c9883b4a952854b7fec02c1e52cc9ea5541a78864c1",
+      "nodes": 4,
+      "edges": 3,
+      "corners": 1
+    }
+  ]
+}
