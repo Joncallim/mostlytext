@@ -1539,6 +1539,68 @@
       "version": "go1.24.6 selected source inputs"
     },
     {
+      "bom-ref": "d2-go-swiss-abseil",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/abseil/abseil-cpp"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "Abseil Swiss Table control-byte routines adapted by Go",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "dc3ef2950e7ce08b53ead824cc81b3287e2b74ac"
+    },
+    {
+      "bom-ref": "d2-go-swiss-cockroach",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/cockroachdb/swiss"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "CockroachDB Swiss map code adapted by Go",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "c161743eb608d46af8535256198948fef3df5545"
+    },
+    {
       "bom-ref": "d2-go-unicode-bidi-java",
       "externalReferences": [
         {
@@ -8090,6 +8152,8 @@
         "d2-go-snappy-encoder",
         "d2-go-snappy-matchfinder",
         "d2-go-stdlib-source-notices",
+        "d2-go-swiss-abseil",
+        "d2-go-swiss-cockroach",
         "d2-go-unicode-bidi-java",
         "d2-go-unicode-data",
         "d2-gofpdf-font-subsetting",
@@ -8310,7 +8374,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:61baacfa-d45b-522a-8178-62c70e141fd1",
+  "serialNumber": "urn:uuid:85fa1657-ca11-574a-a694-c525fd5cfe0c",
   "specVersion": "1.5",
   "version": 1
 }

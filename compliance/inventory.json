@@ -8913,6 +8913,78 @@
       ],
       "notes": "Go’s sorter adapts the Rust crate’s pivot selection and pattern-breaking logic. Verified against the published 1.0.3 reference and retained in browser WebAssembly and both native slices. Preserve the complete crate MIT alternative alongside Go’s BSD notice.",
       "evidence": "compliance/evidence/d2-script-correspondence/go-pdqsort-origin.json"
+    },
+    {
+      "id": "d2-go-swiss-cockroach",
+      "name": "CockroachDB Swiss map code adapted by Go",
+      "kind": "attribution",
+      "version": "c161743eb608d46af8535256198948fef3df5545",
+      "upstream": "https://github.com/cockroachdb/swiss",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Copyright 2024 The Cockroach Authors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-swiss-cockroach--NOTICE.txt",
+          "sha256": "1790a4e6b924ffd1588541e30cc55ad72089c2f81190d7e7af9bbf049e873dd6",
+          "upstream": "https://github.com/cockroachdb/swiss/blob/c161743eb608d46af8535256198948fef3df5545/map.go",
+          "upstream_revision": "c161743eb608d46af8535256198948fef3df5545",
+          "upstream_path": "map.go"
+        },
+        {
+          "path": "compliance/licenses/d2-go-swiss-cockroach--APACHE-2.0.txt",
+          "sha256": "2da5bcc8cff0ae5ba36d9923145e34eed3340a458a269f663c3582430f8c358f",
+          "upstream": "https://github.com/cockroachdb/swiss/blob/c161743eb608d46af8535256198948fef3df5545/LICENSE",
+          "upstream_revision": "c161743eb608d46af8535256198948fef3df5545",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The Go introduction names Peter Mattis’s CockroachDB Swiss implementation. Its portable control-byte search and vacancy masks preserve the original source and explanatory comments as scoped in the receipt.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-swiss-map-origin.json"
+    },
+    {
+      "id": "d2-go-swiss-abseil",
+      "name": "Abseil Swiss Table control-byte routines adapted by Go",
+      "kind": "attribution",
+      "version": "dc3ef2950e7ce08b53ead824cc81b3287e2b74ac",
+      "upstream": "https://github.com/abseil/abseil-cpp",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Copyright 2018 The Abseil Authors."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-swiss-abseil--NOTICE.txt",
+          "sha256": "9335f0dfd170e522b0d3c1c1e55230f244ff34fe2fc8977c9ee6e19f7550cc11",
+          "upstream": "https://github.com/abseil/abseil-cpp/blob/dc3ef2950e7ce08b53ead824cc81b3287e2b74ac/absl/container/internal/raw_hash_set.h",
+          "upstream_revision": "dc3ef2950e7ce08b53ead824cc81b3287e2b74ac",
+          "upstream_path": "absl/container/internal/raw_hash_set.h"
+        },
+        {
+          "path": "compliance/licenses/d2-go-swiss-abseil--APACHE-2.0.txt",
+          "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+          "upstream": "https://github.com/abseil/abseil-cpp/blob/dc3ef2950e7ce08b53ead824cc81b3287e2b74ac/LICENSE",
+          "upstream_revision": "dc3ef2950e7ce08b53ead824cc81b3287e2b74ac",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The portable control-byte routines in the Go map follow Abseil through CockroachDB. The source-body and mask comparison scopes the inherited adaptation. The wider Abseil library is a reference.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-swiss-map-origin.json"
     }
   ]
 }

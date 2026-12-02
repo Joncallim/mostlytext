@@ -29,6 +29,7 @@ GO_KECCAK_RECEIPT_SHA = 'de4bb63f78123ace8df92f9159e50b7e8e331cce2f93864d3544c49
 GO_INFLATE_RECEIPT_SHA = 'ac5eb8a5daa39baadb0c6fbc10cf4259a7b752a4d460dd313edae4ac4d03fa76'
 GO_BIDI_RECEIPT_SHA = '23954a7c14c1b94aa64b7efb94dfa09a04affa2943488e5d44359d4381b97ba8'
 GO_PDQSORT_RECEIPT_SHA = '653cec020b765e63ef4474c1917f04b58eb4585300578cf19b9d722393fb13da'
+GO_SWISS_MAP_RECEIPT_SHA = 'eac31e0e9e43b537c2ed89e9b71c5da15dc4cb75e33300011e26a409e7fb3f84'
 ELKJS_ARCHIVE = 'upstream/elkjs-0.8.2-source.tar.gz'
 ELKJS_SHA = 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'
 ELKJS_UNUSED_WRAPPER = {
@@ -74,6 +75,7 @@ CANDIDATE_EVIDENCE = (
     'go-snappy-encoder-origin.json', 'go-snappy-encoder-origin.md', 'go-inflate-table-origin.json',
     'go-unicode-bidi-origin.json',
     'go-pdqsort-origin.json', 'go-pdqsort-origin.md',
+    'go-swiss-map-origin.json', 'go-swiss-map-origin.md',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json',
@@ -493,8 +495,10 @@ The Native Client browser error table is attributed separately. Both compared
 upstream headers, their shared licence and the exact compiled Go evidence are included.
 The Go power routine's FreeBSD attribution and Sun notice accompany the
 standard-library source. The Rust sorter notice accompanies the generated
-Go sort and slices sources. The document font evidence identifies the SVG
-fixtures and the exact preferred fonts used to generate their subsets.
+Go sort and slices sources. The CockroachDB and Abseil notices accompany
+the Go map's inherited control-byte routines. The document font evidence
+identifies the SVG fixtures and the exact preferred fonts used to generate
+their subsets.
 This review does not establish anonymous retrieval or signed-app acceptance.
 """
 
@@ -601,6 +605,15 @@ def project(args):
     native_sources.update(pdqsort['go']['generated'])
     sort_generator = pdqsort['go']['generator']
     native_sources[sort_generator['path']] = sort_generator
+    swiss_map = json.loads(checked(folder / 'go-swiss-map-origin.json', GO_SWISS_MAP_RECEIPT_SHA))
+    map_callers = swiss_map['wasm']['callers']
+    if (swiss_map['wasm']['sha256'] != runtime['wasm_sha256']
+            or swiss_map['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or {arch: record['sha256'] for arch, record in swiss_map['native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(map_callers))['runtime_functions'] != map_callers):
+        raise ValueError('Swiss map attribution differs from the D2 builds')
+    swiss_go_source = swiss_map['go_current']
+    native_sources[swiss_go_source['path']] = swiss_go_source
     sun_notice = 'd2--GO-STDLIB-SUPPLEMENTAL.txt'
     files['licences/' + sun_notice] = checked(
         args.root / 'compliance/licenses' / sun_notice, power['notice']['file_sha256'])
@@ -757,6 +770,10 @@ def project(args):
                 pdqsort['rust']['selected_notice']['sha256'],
         },
     }
+    reviewed_go_licences.update({
+        component_id: {'compliance/licenses/' + name: digest for name, digest in source['notices'].items()}
+        for component_id, source in swiss_map['sources'].items()
+    })
     for component_id, reviewed_licences in reviewed_go_licences.items():
         component = next((item for item in source_inventory if item['id'] == component_id), None)
         if component is None or {
