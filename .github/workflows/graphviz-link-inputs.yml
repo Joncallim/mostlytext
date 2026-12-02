@@ -35,6 +35,7 @@ jobs:
             "$overlay/source-overlay" "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz"
           cp "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz" "$RUNNER_TEMP/link-capture/link-context/graphviz-16.0.0.tar.gz"
           cp compliance/evidence/graphviz-header-probe/headers.py "$RUNNER_TEMP/link-capture/link-context/headers.py"
+          cp compliance/evidence/graphviz-header-probe/sdk-dependencies.py "$RUNNER_TEMP/link-capture/link-context/sdk-dependencies.py"
           python3 - <<'PYTHON'
           import os
           from pathlib import Path
@@ -45,6 +46,10 @@ jobs:
           second=text.index(anchor, first+1)
           text=text[:second]+"COPY headers.py /headers.py\nRUN mkdir /header-capture && find graphviz/lib graphviz/plugin expat/lib -type f -name '*.Plo' -size +20c -print0 | tar --null -T - -czf /header-capture/automake-deps.tar.gz\nRUN python3 /headers.py /header-capture/automake-headers.json graphviz/lib graphviz/plugin expat/lib\n\n"+text[second:]
           text=text.replace('FROM scratch AS export', 'COPY headers.py /headers.py\nRUN emcc -M -I"${PREFIX}/include" -I"${PREFIX}/include/graphviz" viz.c > /output/viz.d && python3 /headers.py /output/viz-headers.json /output/viz.d\n\nFROM scratch AS export')
+          anchor='RUN emcc \\'
+          assert text.count(anchor) == 1
+          text=text.replace(anchor, 'COPY sdk-dependencies.py /sdk-dependencies.py\nENV EM_CACHE=/sdk-capture-cache EMCC_BATCH_BUILD=0\nRUN python3 /sdk-dependencies.py\n'+anchor)
+          text=text.replace('FROM scratch AS export', 'RUN python3 /sdk-dependencies.py --capture /output/sdk-dependencies.json.gz\n\nFROM scratch AS export')
           text+='\nCOPY --from=graphviz /header-capture/ /\n'
           path.write_text(text)
           PYTHON
@@ -79,6 +84,7 @@ jobs:
           cp "$RUNNER_TEMP/link-built/viz.d" "$RUNNER_TEMP/link-capture/viz.d"
           cp "$RUNNER_TEMP/link-built/automake-headers.json" "$RUNNER_TEMP/link-capture/automake-headers.json"
           cp "$RUNNER_TEMP/link-built/viz-headers.json" "$RUNNER_TEMP/link-capture/viz-headers.json"
+          cp "$RUNNER_TEMP/link-built/sdk-dependencies.json.gz" "$RUNNER_TEMP/link-capture/sdk-dependencies.json.gz"
       - name: Retain public text diagnostics and receipts only
         if: always()
         uses: actions/upload-artifact@v4
@@ -93,6 +99,7 @@ jobs:
             ${{ runner.temp }}/link-capture/automake-deps.tar.gz
             ${{ runner.temp }}/link-capture/viz.d
             ${{ runner.temp }}/link-capture/automake-headers.json
+            ${{ runner.temp }}/link-capture/sdk-dependencies.json.gz
             ${{ runner.temp }}/link-capture/viz-headers.json
             ${{ runner.temp }}/link-capture/image-inspect.json
             ${{ runner.temp }}/link-capture/build.log
