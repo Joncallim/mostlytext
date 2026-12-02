@@ -56,6 +56,24 @@ const origin = point(0, 0);
 const near = (actual, expected) => assert(Math.abs(actual - expected) < 1e-9,
   `expected ${expected}, got ${actual}`);
 
+const intersectRectangle = load('rectangle.js', 'intersectRectangle');
+const rectangle = { x: 3, y: 9, width: 8, height: 6 };
+const verticalSegment = { ...rectangle, width: 0 };
+for (const [box, sample, allowCenter, expected] of [
+  [rectangle, point(27, 27), true, point(7, 12)],
+  [rectangle, point(-1, -15), false, point(2.5, 6)],
+  [rectangle, point(3, 9), true, point(7, 9)],
+  [verticalSegment, point(3, 0), true, point(3, 9)],
+  [verticalSegment, point(3, 0), false, point(3, 6)],
+]) {
+  const hit = intersectRectangle(box, sample, allowCenter);
+  near(hit.x, expected.x);
+  near(hit.y, expected.y);
+}
+for (const sample of [point(3, 9), point(NaN, 9)]) {
+  assert.throws(() => intersectRectangle(rectangle, sample, false), /Not possible to find intersection/);
+}
+
 for (const sign of [1, -1]) {
   for (const trueRadius of [true, false]) {
     const corner = prepareCorner(point(-12, 0), origin, point(0, 10 * sign), 3, trueRadius);
@@ -230,4 +248,4 @@ assert.equal(decodeEntities('&percnt;41\u0000</textarea>\r\n&percnt;'), '%41\u00
 assert.deepEqual(entityWrites, ['&percnt;41', '&lt;/textarea>&#13;\n&percnt;']);
 assert.equal(decoderCreations, 1);
 
-console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, Gantt, color channels, YAML errors, and entity decoding.');
+console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, rectangle intersections, Gantt, color channels, YAML errors, and entity decoding.');

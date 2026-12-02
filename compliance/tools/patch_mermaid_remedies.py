@@ -10,12 +10,14 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
-PLAN_SHA = 'd511e73c2676d66d369a8b70627f6a099fdc5b29a30ac20b8e8919728adbf0c6'
+PLAN_SHA = 'ef346ee558c6f43ac4ed6af224bf2b002cee422c43d1b05db7906adb90deb14e'
 EXPECTED = {
     'khroma_color_channels': 'khroma-channel',
     'entity_decode': 'entity-decode',
+    'mermaid_rectangle': 'mermaid-rectangle',
     'rough_flatness': 'flatness',
     'yaml_exception': 'yaml-error',
+    'dagre_rectangle': 'dagre-rectangle',
     'rounded_wrappers': 'round',
     'affinity_declarations': 'remove',
     'rounded_scratch': 'remove',
@@ -41,6 +43,17 @@ def recipe(root, name):
         return b'zht={},'
     if name == 'hsl-use':
         return b'r=[...hslRgbChannels(n,i,a),o]'
+    if name in ('mermaid-rectangle', 'dagre-rectangle'):
+        body = (root / EVIDENCE / 'rectangle.js').read_bytes().strip()
+        signature = b'function intersectRectangle(rect, point, allowCenter)'
+        mermaid_guard = body.index(b'  if (allowCenter ')
+        dagre_guard = body.index(b'  if (!allowCenter ')
+        geometry = body.index(b'  const xTime ')
+        if name == 'mermaid-rectangle':
+            body = body[:dagre_guard] + body[geometry:]
+            return body.replace(signature, b'function(rect, point)').replace(b'if (allowCenter && ', b'if (')
+        body = body[:mermaid_guard] + body[dagre_guard:]
+        return body.replace(signature, b'function S9(rect, point)').replace(b'if (!allowCenter && ', b'if (')
     if name == 'cytoscape-webgl-shapes':
         source = (root / EVIDENCE / 'cytoscape-webgl-shapes.glsl').read_text().strip()
         shapes = source.removeprefix('float ').split('\n\nfloat ')

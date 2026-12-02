@@ -3451,7 +3451,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f6bfd2765d099444f75d101352c39f67608dd89d94f140c55a86e9a4392d76f3"
+          "content": "f6f866539fcc92184c4b07df54f52f44cdc6f3f41551756a4d5b690df3aef9ff"
         }
       ],
       "licenses": [
@@ -3461,7 +3461,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver."
       },
       "properties": [
         {
@@ -8246,7 +8246,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:3783fa88-2cf9-58a0-ae82-609981208f91",
+  "serialNumber": "urn:uuid:d348de47-1704-58ef-af06-0bf23007efc5",
   "specVersion": "1.5",
   "version": 1
 }

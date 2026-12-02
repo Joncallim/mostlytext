@@ -65,6 +65,35 @@ retaining this identified factory. The comparison does not establish a unique
 historical copying event or clear every other embedded Mermaid helper.
 
 
+## Rectangle boundary intersections
+
+The [historical map and replay receipt](rectangle-replay.json) identify two
+retained implementations that cite the same [2012 rectangle derivation](https://math.stackexchange.com/questions/108113/find-edge-between-two-boxes).
+Mermaid's `intersect-rect.js` accounts for 77 mappings in original bundle
+bytes `[795370, 795556)`. The Dagre-d3-es 7.0.14 layout utility accounts for
+83 mappings in `[1109969, 1110239)`. Both old bodies follow the answer's
+axis-selection inequality and signed coordinate branches. The map remains
+evidence for the original distribution.
+
+The [new source](rectangle.js) computes the ray parameter for reaching each
+axis-aligned boundary. It picks the earlier exit, then writes the boundary
+coordinate exactly and interpolates the other coordinate along the ray. The
+two production splices preserve the respective entry points. Mermaid still
+returns the right boundary for a coincident point and the centre for a
+vertical ray on a collapsed-width rectangle. Dagre keeps its original
+coincident-point error and returns a finite endpoint for the collapsed-width
+vertical case. The existing Dagre-d3 and Graphics Gems line-intersection
+notices still cover their respective retained code.
+
+The exact generated functions were compared on 18,225 inputs each. Finite
+predecessor positions agree within `2.85e-14`; 360 degenerate Dagre inputs
+that previously produced a nonfinite coordinate now produce a finite hit.
+The production browser harness rendered all six loopback fixtures with
+matching SVG and PNG hashes after fixing browser randomness for the paired
+comparison. An earlier byte comparison caught different random class-diagram
+stroke control points; the PNG and shape endpoints already matched. Native
+Preview and Export acceptance remains separate.
+
 ## Gantt section attribution remedy
 
 The pinned outer map traces 48 emitted positions to lines 888–899 in

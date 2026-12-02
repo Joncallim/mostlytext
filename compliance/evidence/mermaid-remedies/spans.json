@@ -20,12 +20,20 @@
       "leading_sha256": "20db187f7b94c1c84e0db2bef17c378c759919f9f5d2e9ebfc835e6102542c8b"
     },
     {
+      "id": "mermaid_rectangle",
+      "start": 795370,
+      "end": 795556,
+      "recipe": "mermaid-rectangle",
+      "original_sha256": "3d6b3164f197a00686e6e7813b6111e43c81332fa60b48f4d57ac567fdb7264a",
+      "leading_sha256": "7cd3b6da484e5af3e651d78ec2eb2757f3777b85cf966c504fe7c3ede497a3ea"
+    },
+    {
       "id": "rough_flatness",
       "start": 811863,
       "end": 812066,
       "recipe": "flatness",
       "original_sha256": "09073cf0979535a3f9191780a7c06977ace4ffb4bbb5864ab8d55c7c6b872599",
-      "leading_sha256": "da7ae0f796e36d0c89136c68b0e85ebe1f7a528903f87269e6b0935afdcd250b"
+      "leading_sha256": "c3d960cae5a8133e9faa1f432a23cd966a48c78cbd6ecca9efac96d4d7b9cadd"
     },
     {
       "id": "yaml_exception",
@@ -36,12 +44,20 @@
       "leading_sha256": "f7ee5afc5d006f5370080e68c78821e92747ae29fa65436267adc66c606660d8"
     },
     {
+      "id": "dagre_rectangle",
+      "start": 1109969,
+      "end": 1110239,
+      "recipe": "dagre-rectangle",
+      "original_sha256": "c391557a9c4f6108011752face22398b5cef999ada073f2f26275bdbac3dfab6",
+      "leading_sha256": "ca026440f37fdfaa6c06d2779654f20c0b61b163ea64a006ba270c4024fc5dc3"
+    },
+    {
       "id": "rounded_wrappers",
       "start": 1306842,
       "end": 1307360,
       "recipe": "round",
       "original_sha256": "dce59906f8eec9b7a7fccb0871628ad6bbc140392c418b0be9eb95339fe65be2",
-      "leading_sha256": "6e61d7e7791edbc8b3de050986aa816184507fda2c6de55b798173be0de8979c"
+      "leading_sha256": "8c3f1d134fbae4e82020a463faf6f01556ea5d25343eb279113485244567bb97"
     },
     {
       "id": "affinity_declarations",
