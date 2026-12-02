@@ -112,6 +112,36 @@ struct MarkdownSourceFactsTests {
         }
     }
 
+    @Test func asciiProjectionRejectsAnInvalidInteriorRange() throws {
+        let text = "a\r\nb\r\nc"
+        let source = MarkdownSourceFactProjection.Source(text: text, map: SourceMap(text: text), sha256: "fixture")
+        let point = MarkdownSourcePoint.init
+        for column in [2, 3] {
+            let ranges = [
+                point(1, 1) ..< point(1, 2),
+                point(2, 1) ..< point(2, column),
+                point(3, 1) ..< point(3, 2),
+            ]
+            let facts = MarkdownSourceFactProjection.project(
+                source: source,
+                root: 0,
+                reversedChildren: { $0 == 0 ? [3, 2, 1] : [] },
+                describe: { node in
+                    if node == 0 {
+                        MarkdownSourceNode(kind: .container, range: nil)
+                    } else {
+                        MarkdownSourceNode(kind: .inline, range: ranges[node - 1])
+                    }
+                }
+            )
+            if column == 2 {
+                #expect(try #require(facts).inlineRegions == [0 ..< 7])
+            } else {
+                #expect(facts == nil)
+            }
+        }
+    }
+
     @Test func coordinatesCountScalarsInsideAComposedCharacter() throws {
         let point = MarkdownSourcePoint.init
         let source = "é\u{0301}\r\né🐱\r"

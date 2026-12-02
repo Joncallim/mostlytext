@@ -58,13 +58,21 @@ enum MarkdownSourceFactProjection {
         referenceDefinitions: [MarkdownSourceReferenceDefinition] = [],
         reversedChildren: (Node) -> some Sequence<Node>, describe: (Node) -> MarkdownSourceNode
     ) -> MarkdownSourceFacts? {
-        guard let raw = collect(root: root, reversedChildren: reversedChildren, describe: describe)
-        else { return nil }
-        let points = raw.requestedPoints(for: referenceDefinitions)
-        guard let offsets = MarkdownSourceCoordinates.resolve(points, in: source.text, sourceMap: source.map)
+        // In ASCII, the existing line index can resolve each point as it is
+        // used. Validate collected ranges as they enter the projection, including interior
+        // points that would otherwise be hidden by merging a container's range.
+        let asciiOffset: ((MarkdownSourcePoint) -> Int?)? = if source.text.utf8.count == source.map.utf16Length {
+            { source.map.utf16Offset(ofLine: $0.line, asciiColumn: $0.column) }
+        } else {
+            nil
+        }
+        guard let raw = collect(
+            root: root, reversedChildren: reversedChildren, describe: describe, asciiOffset: asciiOffset
+        ) else { return nil }
+        guard let offset = asciiOffset ?? resolvedOffsets(for: raw, source: source, references: referenceDefinitions)
         else { return nil }
         func convert(_ range: Range<MarkdownSourcePoint>) -> Range<Int>? {
-            guard let lower = offsets[range.lowerBound], let upper = offsets[range.upperBound], lower <= upper
+            guard let lower = offset(range.lowerBound), let upper = offset(range.upperBound), lower <= upper
             else { return nil }
             return lower ..< upper
         }
@@ -73,7 +81,7 @@ enum MarkdownSourceFactProjection {
             raw.containers,
             sourceMap: source.map,
             units: units,
-            offsets: offsets,
+            offset: offset,
             convert: convert
         )
         else { return nil }
@@ -101,6 +109,15 @@ enum MarkdownSourceFactProjection {
         )
     }
 
+    private static func resolvedOffsets(
+        for raw: RawFacts, source: Source, references: [MarkdownSourceReferenceDefinition]
+    ) -> ((MarkdownSourcePoint) -> Int?)? {
+        let points = raw.requestedPoints(for: references)
+        guard let offsets = MarkdownSourceCoordinates.resolve(points, in: source.text, sourceMap: source.map)
+        else { return nil }
+        return { offsets[$0] }
+    }
+
     private static func resolveReferences(
         _ references: [MarkdownSourceReferenceDefinition], convert: (Range<MarkdownSourcePoint>) -> Range<Int>?
     ) -> [MarkdownReferenceDefinition]? {
@@ -117,7 +134,8 @@ enum MarkdownSourceFactProjection {
     }
 
     private static func collect<Node>(
-        root: Node, reversedChildren: (Node) -> some Sequence<Node>, describe: (Node) -> MarkdownSourceNode
+        root: Node, reversedChildren: (Node) -> some Sequence<Node>, describe: (Node) -> MarkdownSourceNode,
+        asciiOffset: ((MarkdownSourcePoint) -> Int?)?
     ) -> RawFacts? {
         var pending = [Pending(node: root, container: nil, depth: 0)]
         var raw = RawFacts()
@@ -125,9 +143,9 @@ enum MarkdownSourceFactProjection {
             guard item.depth <= 128 else { return nil }
             let node = describe(item.node)
             var container = item.container
-            guard append(node, container: &container, raw: &raw) else { return nil }
+            guard append(node, container: &container, raw: &raw, asciiOffset: asciiOffset) else { return nil }
             switch node.kind {
-            case .opaque, .literal, .image: continue
+            case .opaque, .text, .literal, .image: continue
             default: break
             }
             for child in reversedChildren(item.node) {
@@ -137,34 +155,51 @@ enum MarkdownSourceFactProjection {
         return raw
     }
 
-    private static func append(_ node: MarkdownSourceNode, container: inout Int?, raw: inout RawFacts) -> Bool {
+    private static func append(
+        _ node: MarkdownSourceNode, container: inout Int?, raw: inout RawFacts,
+        asciiOffset: ((MarkdownSourcePoint) -> Int?)?
+    ) -> Bool {
         switch node.kind {
         case .container:
             container = raw.containers.count
             raw.containers.append([])
-        case .inline, .literal, .link, .image:
-            guard let range = node.range else { return false }
-            if let container {
-                raw.containers[container].append(range)
-            }
-            switch node.kind {
-            case .literal: raw.literals.append(range)
-            case let .image(source, title):
-                raw.literals.append(range)
-                raw.images.append(RawLink(range: range, destination: source, title: title))
-            default: break
-            }
-            if case let .link(destination, title) = node.kind {
-                raw.links.append(RawLink(range: range, destination: destination, title: title))
-            }
+        case .inline where container == nil, .text where container == nil:
+            return node.range != nil
+        case .inline, .text, .literal, .link, .image:
+            return appendRange(node, container: container, raw: &raw, asciiOffset: asciiOffset)
         case .opaque, .lineBreak, .other: break
+        }
+        return true
+    }
+
+    private static func appendRange(
+        _ node: MarkdownSourceNode, container: Int?, raw: inout RawFacts,
+        asciiOffset: ((MarkdownSourcePoint) -> Int?)?
+    ) -> Bool {
+        guard let range = node.range else { return false }
+        if let asciiOffset, asciiOffset(range.lowerBound) == nil || asciiOffset(range.upperBound) == nil {
+            return false
+        }
+        if let container {
+            raw.containers[container].append(range)
+        }
+        switch node.kind {
+        case .literal:
+            raw.literals.append(range)
+        case let .image(source, title):
+            raw.literals.append(range)
+            raw.images.append(RawLink(range: range, destination: source, title: title))
+        case let .link(destination, title):
+            raw.links.append(RawLink(range: range, destination: destination, title: title))
+        default:
+            break
         }
         return true
     }
 
     private static func resolveContainers(
         _ containers: [[Range<MarkdownSourcePoint>]], sourceMap: SourceMap, units: [UInt16],
-        offsets: [MarkdownSourcePoint: Int],
+        offset: (MarkdownSourcePoint) -> Int?,
         convert: (Range<MarkdownSourcePoint>) -> Range<Int>?
     ) -> (regions: [Range<Int>], prefixes: [Range<Int>])? {
         var regions: [Range<Int>] = []
@@ -182,7 +217,7 @@ enum MarkdownSourceFactProjection {
             regions.append(region)
             if lower.line < upper.line {
                 guard let continuation = continuationPrefixes(container, firstLine: lower.line,
-                                                              sourceMap: sourceMap, units: units, offsets: offsets)
+                                                              sourceMap: sourceMap, units: units, offset: offset)
                 else { return nil }
                 prefixes.append(contentsOf: continuation)
             }
@@ -196,7 +231,7 @@ enum MarkdownSourceFactProjection {
 
     private static func continuationPrefixes(
         _ container: [Range<MarkdownSourcePoint>], firstLine: Int,
-        sourceMap: SourceMap, units: [UInt16], offsets: [MarkdownSourcePoint: Int]
+        sourceMap: SourceMap, units: [UInt16], offset: (MarkdownSourcePoint) -> Int?
     ) -> [Range<Int>]? {
         var starts: [Int: MarkdownSourcePoint] = [:]
         for range in container where range.lowerBound.line > firstLine {
@@ -205,7 +240,7 @@ enum MarkdownSourceFactProjection {
         }
         var prefixes: [Range<Int>] = []
         for (line, point) in starts {
-            guard line > 0, line <= sourceMap.lineCount, let end = offsets[point] else { return nil }
+            guard line > 0, line <= sourceMap.lineCount, let end = offset(point) else { return nil }
             let start = sourceMap.lineStartOffsets[line - 1]
             // A later node can follow a multiline link destination/title. That
             // authored syntax is not a removable container prefix.

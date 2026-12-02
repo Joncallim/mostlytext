@@ -178,6 +178,8 @@ public actor ParseEngine: ParseExecuting {
         }
 
         switch node {
+        case is Text:
+            return ranged(.text)
         case is Paragraph, is Heading, is Table.Cell:
             return MarkdownSourceNode(kind: .container, range: nil)
         case is CodeBlock, is HTMLBlock:
@@ -231,6 +233,7 @@ private struct BlockConverter {
         var blocks: [MarkdownBlock] = []
         var headings: [HeadingItem] = []
         let children = document.children.compactMap { $0 as? BlockMarkup }
+        blocks.reserveCapacity(children.count)
         // The document's own first line is the first line of the BODY, which sits
         // after any front matter.
         let bodyRange = min(parentRange.upperBound, bodyLineOffset + 1) ... parentRange.upperBound
@@ -290,38 +293,32 @@ private struct BlockConverter {
         clampsToParent: Bool = false
     ) -> [ClosedRange<Int>] {
         guard !children.isEmpty else { return [] }
-        let reportedRanges = children.map { originalLineRange(for: $0) }
-        let ends = reportedRanges.map { $0?.upperBound }
-        let starts: [Int?] = zip(children, reportedRanges).map { child, range in
-            let reported = range?.lowerBound
+        // Record each sibling's reported bounds and the next known start in
+        // one backward pass. The forward pass can then repair missing ranges
+        // using the end of the previous sibling.
+        var bounds: [(range: ClosedRange<Int>?, nextStart: Int?)] = []
+        bounds.reserveCapacity(children.count)
+        var following: Int?
+        for child in children.reversed() {
+            var range = originalLineRange(for: child)
             // A table's reported range starts at the preceding paragraph's first
             // line. Its real first line is its header row: one line per body row,
             // one delimiter line, then the header.
-            if let table = child as? Table, let end = range?.upperBound {
-                return max(reported ?? 1, end - (table.body.childCount + 1))
+            if let table = child as? Table, let reported = range {
+                let start = max(reported.lowerBound, reported.upperBound - (table.body.childCount + 1))
+                range = start ... reported.upperBound
             }
-            return reported
-        }
-
-        // The first known start after each sibling, computed once (a per-sibling
-        // forward scan would be quadratic on documents with many blocks).
-        var nextKnownStart = [Int?](repeating: nil, count: children.count)
-        var following: Int?
-        for index in children.indices.reversed() {
-            nextKnownStart[index] = following
-            if let start = starts[index] {
-                following = start
-            }
+            bounds.append((range, following))
+            following = range?.lowerBound ?? following
         }
 
         var resolved: [ClosedRange<Int>] = []
         resolved.reserveCapacity(children.count)
         var previousEnd = parent.lowerBound - 1
-        for index in children.indices {
-            let start = starts[index] ?? (previousEnd + 1)
-            let nextStart = nextKnownStart[index]
-            var end = ends[index] ?? ((nextStart ?? (parent.upperBound + 1)) - 1)
-            if let nextStart, end >= nextStart {
+        for sibling in bounds.reversed() {
+            let start = sibling.range?.lowerBound ?? (previousEnd + 1)
+            var end = sibling.range?.upperBound ?? ((sibling.nextStart ?? (parent.upperBound + 1)) - 1)
+            if let nextStart = sibling.nextStart, end >= nextStart {
                 end = nextStart - 1
             }
             // A child of a container never extends past it. swift-markdown reports an unterminated fence inside a

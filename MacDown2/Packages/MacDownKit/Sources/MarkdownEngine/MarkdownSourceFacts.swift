@@ -67,7 +67,7 @@ struct MarkdownSourcePoint: Sendable, Hashable, Comparable {
 
 struct MarkdownSourceNode {
     enum Kind {
-        case container, inline, lineBreak, literal, opaque, other
+        case container, inline, text, lineBreak, literal, opaque, other
         case link(destination: String?, title: String?)
         case image(source: String?, title: String?)
     }
@@ -142,11 +142,9 @@ enum MarkdownSourceCoordinates {
         var result: [MarkdownSourcePoint: Int] = [:]
         result.reserveCapacity(points.count)
         for point in points {
-            guard point.line > 0, point.line <= sourceMap.lineCount, point.column > 0 else { return nil }
-            let line = sourceMap.utf16Range(ofLines: point.line ... point.line)
-            let columnOffset = point.column - 1
-            guard columnOffset <= line.length else { return nil }
-            result[point] = line.location + columnOffset
+            guard let offset = sourceMap.utf16Offset(ofLine: point.line, asciiColumn: point.column)
+            else { return nil }
+            result[point] = offset
         }
         return result
     }
