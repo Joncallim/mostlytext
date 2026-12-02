@@ -322,8 +322,9 @@ recorded separately. The predecessor npm output is unnecessary for this build.
 To replay the active source-route and installed compiler-header evidence from
 this package without the application repository, run:
 
-  python3 evidence/current-renderer/verify-active-link.py evidence/reproduction/compliance/evidence/graphviz-link-inputs evidence/current-renderer/overlay evidence/current-renderer
+  python3 evidence/current-renderer/verify-active-link.py evidence/reproduction/compliance/evidence/graphviz-link-inputs evidence/current-renderer/overlay evidence/current-renderer --routes evidence/current-renderer/source-routes.tsv
   python3 evidence/installed-headers/verify-installed-headers.py upstream/emscripten-263db4cf-source-reference.tar.gz --notice notices/graphviz-emscripten-installed-headers--MIT-NCSA.txt
+  python3 evidence/current-renderer/verify-sdk-link-notices.py evidence/current-renderer/source-routes.tsv upstream/emscripten-263db4cf-source-reference.tar.gz evidence/reproduction/compliance/evidence/graphviz-link-inputs notices evidence/current-renderer/sdk-link-notices.tsv
 
 """
 
@@ -351,11 +352,18 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
     active_link = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(active_link)
     routes = active_link.verify(header_folder, folder / 'source-overlay')
-    lines = ['archive-member\tsource-family\tsource-path\tsha256\tselection']
-    for member, row in sorted(routes.items()):
-        lines.append('\t'.join([member, row['source_family'], row['source_path'],
-                                row['source_sha256'], row['route']]))
-    bodies['evidence/current-renderer/source-routes.tsv'] = ('\n'.join(lines) + '\n').encode()
+    source_routes = active_link.encode_routes(routes)
+    bodies['evidence/current-renderer/source-routes.tsv'] = source_routes
+    path = header_folder / 'verify-sdk-link-notices.py'
+    spec = importlib.util.spec_from_file_location('graphviz_sdk_notice_coverage', path)
+    sdk_notices = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sdk_notices)
+    notices = {Path(name).name: body for name, body in bodies.items() if name.startswith('notices/')}
+    reviewed = sdk_notices.verify(source_routes, emscripten_source, header_folder, notices)
+    if reviewed != (header_folder / 'sdk-link-notices.tsv').read_bytes():
+        raise ValueError('Active SDK notice ledger differs from the current source routes')
+    for name in ('verify-sdk-link-notices.py', 'sdk-link-notices.tsv', 'sdk-link-notices.md'):
+        bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
     for name in ('backend.map.gz', 'why-extract.tsv.gz', 'verify-active-link.py'):
         bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
     path = folder / 'apply-source-overlay.py'

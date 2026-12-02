@@ -61,10 +61,21 @@ def verify(folder, overlay, captures=None):
     return source
 
 
+def encode_routes(routes):
+    lines = ['archive-member\tsource-family\tsource-path\tsha256\tselection']
+    for member, row in sorted(routes.items()):
+        lines.append('\t'.join([member, row['source_family'], row['source_path'],
+                                row['source_sha256'], row['route']]))
+    return ('\n'.join(lines) + '\n').encode()
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('historical', 'overlay', 'captures'):
         parser.add_argument(name, type=Path)
+    parser.add_argument('--routes', type=Path)
     args = parser.parse_args()
-    print(f'{len(verify(args.historical, args.overlay, args.captures))} active linker source routes verified')
+    routes = verify(args.historical, args.overlay, args.captures)
+    if args.routes and encode_routes(routes) != args.routes.read_bytes():
+        raise ValueError('Active linker source-route ledger differs from the capture')
+    print(f'{len(routes)} active linker source routes verified')
