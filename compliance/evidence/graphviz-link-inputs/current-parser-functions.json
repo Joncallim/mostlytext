@@ -1,0 +1,422 @@
+{
+  "instrumented_wasm_sha256": "f31cb68bb12f74e93b9520ee8c129963f3ca31bdd65e41c8cb585ec951a1a251",
+  "link_map_sha256": "0ab47b78690cedd404f835ee56ad0bccdd40cbf784474746d64abc8071accf84",
+  "pre_optimization_symbols": {
+    "lib/cgraph/grammar.c": {
+      "archive_member": "libcgraph.a(grammar.o)",
+      "link_symbols": [
+        "aagparse"
+      ]
+    },
+    "lib/cgraph/scan.c": {
+      "archive_member": "libcgraph.a(scan.o)",
+      "link_symbols": [
+        "aaglex",
+        "yy_get_previous_state"
+      ]
+    },
+    "lib/common/htmlparse.c": {
+      "archive_member": "libgvc.a(libcommon_C_la-htmlparse.o)",
+      "link_symbols": [
+        "htmlparse"
+      ]
+    }
+  },
+  "probes": {
+    "dot_yytranslate": {
+      "body_bytes": 7173,
+      "body_offset": 310706,
+      "body_sha256": "104bb33d191b3b5dcc74ed23232f302b59758613d07d604b88cfe11282604db4",
+      "function": 902,
+      "instruction_hex": "2c00f08c05",
+      "instruction_offset": 315860
+    },
+    "helper_yy_ec": {
+      "body_bytes": 206,
+      "body_offset": 220184,
+      "body_sha256": "c5ada4e87bb795fe57f74732e0d2a98afc8623b72b936912b5c171ffc476ee45",
+      "function": 718,
+      "instruction_hex": "2d0090fc04",
+      "instruction_offset": 220249
+    },
+    "html_yytranslate": {
+      "body_bytes": 7047,
+      "body_offset": 60964,
+      "body_sha256": "1e2dd02b9408b3b0fd4728816425d479f64a88fb2f75b39f4f093cb1f24f3993",
+      "function": 293,
+      "instruction_hex": "2c00a0b408",
+      "instruction_offset": 64407
+    },
+    "scanner_yy_ec": {
+      "body_bytes": 7173,
+      "body_offset": 310706,
+      "body_sha256": "104bb33d191b3b5dcc74ed23232f302b59758613d07d604b88cfe11282604db4",
+      "function": 902,
+      "instruction_hex": "2d0090fc04",
+      "instruction_offset": 311407
+    }
+  },
+  "renderer_sha256": "e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c",
+  "replay": [
+    {
+      "calls": {
+        "dot_yytranslate": 16,
+        "helper_yy_ec": 0,
+        "html_yytranslate": 0,
+        "scanner_yy_ec": 26
+      },
+      "name": "dot-edge",
+      "result_sha256": "468a049b24e98476e023fe9cb6af60be6868a8943d2fdb3e60d806fec6748517",
+      "source_sha256": "0e2fa974fba5593ea27bfdd67c6a509bd3fbe4a6a495be874f715549d48e65e7",
+      "status": "success"
+    },
+    {
+      "calls": {
+        "dot_yytranslate": 30,
+        "helper_yy_ec": 0,
+        "html_yytranslate": 0,
+        "scanner_yy_ec": 79
+      },
+      "name": "dot-quoted-string",
+      "result_sha256": "5b2e63b3161a75c942b89b4a4535ab8fbfd708c2d22f6769752b9c03c7b65c2e",
+      "source_sha256": "444e3266dec98eebdbb62bb24eac488af1c0d3ab6c10972d116fb3a13bd6f5e3",
+      "status": "success"
+    },
+    {
+      "calls": {
+        "dot_yytranslate": 19,
+        "helper_yy_ec": 0,
+        "html_yytranslate": 13,
+        "scanner_yy_ec": 88
+      },
+      "name": "dot-html-label",
+      "result_sha256": "7096cd761b5e4b6e3c80f30717491978c4e58ce840465d805793bb8e1500fab7",
+      "source_sha256": "45032fc77ba3d70bf1cda61bae40231b2a201429327c6ead9395fa3b8d36dd70",
+      "status": "success"
+    },
+    {
+      "calls": {
+        "dot_yytranslate": 16,
+        "helper_yy_ec": 98277,
+        "html_yytranslate": 0,
+        "scanner_yy_ec": 40042
+      },
+      "name": "dot-scan-buffer",
+      "result_sha256": "468a049b24e98476e023fe9cb6af60be6868a8943d2fdb3e60d806fec6748517",
+      "source_sha256": "7cf60c2f2efa93d2ed0df91f588f8552fddd6b0fd73649a598f78dc1ec70ad01",
+      "status": "success"
+    },
+    {
+      "calls": {
+        "dot_yytranslate": 8,
+        "helper_yy_ec": 0,
+        "html_yytranslate": 0,
+        "scanner_yy_ec": 22
+      },
+      "name": "dot-incomplete",
+      "result_sha256": "776e63d3282e12c81dcdb4ead699445477b0f52adcdbc753d309a0d749820a32",
+      "source_sha256": "4d68a96c3f37054657858ee949d8e33795cebf17bfc908a235c7f5446d15be58",
+      "status": "failure"
+    },
+    {
+      "calls": {
+        "dot_yytranslate": 19,
+        "helper_yy_ec": 0,
+        "html_yytranslate": 9,
+        "scanner_yy_ec": 71
+      },
+      "name": "dot-invalid-html-label",
+      "result_sha256": "13344d2533c0b3230ec0cc27273084c906c547c24c4795bf2520e27a30f45ed1",
+      "source_sha256": "d3e0a3d67390b896fcdb58acfc45bf1b860ebde8e8184262d135b4b69842209a",
+      "status": "success"
+    },
+    {
+      "calls": {
+        "dot_yytranslate": 19,
+        "helper_yy_ec": 0,
+        "html_yytranslate": 7,
+        "scanner_yy_ec": 53
+      },
+      "name": "dot-recovery",
+      "result_sha256": "a850547064e0af8029a3b4f0c077df67f941999ba24f0e849ee4cd1276a5c2f4",
+      "source_sha256": "91d9a384a835b7f1cb6f658bdfba71d6319d822d86ad4d23d63c717aa2f286b6",
+      "status": "success"
+    }
+  ],
+  "schema": 1,
+  "source_archive_sha256": "36a1de1aaf5a2023b14f95170a5f8f0b12522d1c305b517fc261966597050749",
+  "table_operands": {
+    "293": {
+      "lib/common/htmlparse.c": [
+        {
+          "instruction_offset": 63395,
+          "memory_offset": 137520,
+          "opcode": "i32.const",
+          "table": "yypact"
+        },
+        {
+          "instruction_offset": 64407,
+          "memory_offset": 137760,
+          "opcode": "i32.load8_s",
+          "table": "yytranslate"
+        },
+        {
+          "instruction_offset": 64431,
+          "memory_offset": 138064,
+          "opcode": "i32.load8_s",
+          "table": "yycheck"
+        },
+        {
+          "instruction_offset": 64441,
+          "memory_offset": 138336,
+          "opcode": "i32.load8_s",
+          "table": "yytable"
+        },
+        {
+          "instruction_offset": 64493,
+          "memory_offset": 138608,
+          "opcode": "i32.const",
+          "table": "yydefact"
+        },
+        {
+          "instruction_offset": 64513,
+          "memory_offset": 138736,
+          "opcode": "i32.const",
+          "table": "yyr2"
+        },
+        {
+          "instruction_offset": 66327,
+          "memory_offset": 138816,
+          "opcode": "i32.const",
+          "table": "yyr1"
+        },
+        {
+          "instruction_offset": 66362,
+          "memory_offset": 138064,
+          "opcode": "i32.load8_u",
+          "table": "yycheck"
+        },
+        {
+          "instruction_offset": 66378,
+          "memory_offset": 138336,
+          "opcode": "i32.const",
+          "table": "yytable"
+        },
+        {
+          "instruction_offset": 66482,
+          "memory_offset": 137520,
+          "opcode": "i32.const",
+          "table": "yypact"
+        }
+      ]
+    },
+    "718": {
+      "lib/cgraph/scan.c": [
+        {
+          "instruction_offset": 220249,
+          "memory_offset": 81424,
+          "opcode": "i32.load8_u",
+          "table": "yy_ec"
+        },
+        {
+          "instruction_offset": 220265,
+          "memory_offset": 81680,
+          "opcode": "i32.const",
+          "table": "yy_accept"
+        },
+        {
+          "instruction_offset": 220305,
+          "memory_offset": 82416,
+          "opcode": "i32.const",
+          "table": "yy_base"
+        },
+        {
+          "instruction_offset": 220321,
+          "memory_offset": 81872,
+          "opcode": "i32.const",
+          "table": "yy_chk"
+        },
+        {
+          "instruction_offset": 220334,
+          "memory_offset": 82640,
+          "opcode": "i32.const",
+          "table": "yy_def"
+        },
+        {
+          "instruction_offset": 220353,
+          "memory_offset": 82864,
+          "opcode": "i32.load8_u",
+          "table": "yy_meta"
+        },
+        {
+          "instruction_offset": 220373,
+          "memory_offset": 82928,
+          "opcode": "i32.const",
+          "table": "yy_nxt"
+        }
+      ]
+    },
+    "902": {
+      "lib/cgraph/grammar.c": [
+        {
+          "instruction_offset": 311145,
+          "memory_offset": 83488,
+          "opcode": "i32.const",
+          "table": "yypact"
+        },
+        {
+          "instruction_offset": 315860,
+          "memory_offset": 83568,
+          "opcode": "i32.load8_s",
+          "table": "yytranslate"
+        },
+        {
+          "instruction_offset": 315883,
+          "memory_offset": 83840,
+          "opcode": "i32.load8_s",
+          "table": "yycheck"
+        },
+        {
+          "instruction_offset": 315893,
+          "memory_offset": 83904,
+          "opcode": "i32.load8_s",
+          "table": "yytable"
+        },
+        {
+          "instruction_offset": 315965,
+          "memory_offset": 83968,
+          "opcode": "i32.const",
+          "table": "yydefact"
+        },
+        {
+          "instruction_offset": 315985,
+          "memory_offset": 84048,
+          "opcode": "i32.const",
+          "table": "yyr2"
+        },
+        {
+          "instruction_offset": 317339,
+          "memory_offset": 84112,
+          "opcode": "i32.const",
+          "table": "yyr1"
+        },
+        {
+          "instruction_offset": 317367,
+          "memory_offset": 83840,
+          "opcode": "i32.load8_u",
+          "table": "yycheck"
+        },
+        {
+          "instruction_offset": 317383,
+          "memory_offset": 83904,
+          "opcode": "i32.const",
+          "table": "yytable"
+        },
+        {
+          "instruction_offset": 317493,
+          "memory_offset": 83488,
+          "opcode": "i32.const",
+          "table": "yypact"
+        }
+      ],
+      "lib/cgraph/scan.c": [
+        {
+          "instruction_offset": 311407,
+          "memory_offset": 81424,
+          "opcode": "i32.load8_u",
+          "table": "yy_ec"
+        },
+        {
+          "instruction_offset": 311419,
+          "memory_offset": 81680,
+          "opcode": "i32.const",
+          "table": "yy_accept"
+        },
+        {
+          "instruction_offset": 311467,
+          "memory_offset": 82416,
+          "opcode": "i32.const",
+          "table": "yy_base"
+        },
+        {
+          "instruction_offset": 311483,
+          "memory_offset": 81872,
+          "opcode": "i32.const",
+          "table": "yy_chk"
+        },
+        {
+          "instruction_offset": 311496,
+          "memory_offset": 82640,
+          "opcode": "i32.const",
+          "table": "yy_def"
+        },
+        {
+          "instruction_offset": 311515,
+          "memory_offset": 82864,
+          "opcode": "i32.load8_u",
+          "table": "yy_meta"
+        },
+        {
+          "instruction_offset": 311535,
+          "memory_offset": 82928,
+          "opcode": "i32.const",
+          "table": "yy_nxt"
+        },
+        {
+          "instruction_offset": 311548,
+          "memory_offset": 82416,
+          "opcode": "i32.const",
+          "table": "yy_base"
+        },
+        {
+          "instruction_offset": 311573,
+          "memory_offset": 81680,
+          "opcode": "i32.const",
+          "table": "yy_accept"
+        },
+        {
+          "instruction_offset": 311601,
+          "memory_offset": 81680,
+          "opcode": "i32.const",
+          "table": "yy_accept"
+        },
+        {
+          "instruction_offset": 314727,
+          "memory_offset": 81680,
+          "opcode": "i32.const",
+          "table": "yy_accept"
+        },
+        {
+          "instruction_offset": 314770,
+          "memory_offset": 82416,
+          "opcode": "i32.const",
+          "table": "yy_base"
+        },
+        {
+          "instruction_offset": 314788,
+          "memory_offset": 81872,
+          "opcode": "i32.const",
+          "table": "yy_chk"
+        },
+        {
+          "instruction_offset": 314801,
+          "memory_offset": 82640,
+          "opcode": "i32.const",
+          "table": "yy_def"
+        },
+        {
+          "instruction_offset": 314829,
+          "memory_offset": 82928,
+          "opcode": "i32.const",
+          "table": "yy_nxt"
+        }
+      ]
+    }
+  },
+  "tool": {
+    "npm_archive_integrity": "sha512-ba+dRL/75VQQY7RkU/CgriGbkoWAfS8TDyUlJfJhJ8KhtXgMl5dhNvoPNUcQ9IWRhW8u41glMSuZeTvsYq2rRg==",
+    "wabt_npm_version": "1.0.39",
+    "wasm_objdump_sha256": "a9e6a2c224afeecd347c7f931b9efc8a817c146bfdeae2598974d5797284d214"
+  },
+  "wasm_sha256": "e6546cd7e4f8ff55e8386cf0991fd4881785798f53102f5986bd7a70c733016f"
+}

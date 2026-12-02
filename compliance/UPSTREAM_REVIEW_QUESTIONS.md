@@ -52,8 +52,11 @@ response, permission or completed review.
   binds the publisher’s public-domain declaration to Graphviz’s retained route.
   The [SDK dependency capture](evidence/graphviz-link-inputs/sdk-dependency-review.md)
   accounts for the source paths of all 284 active SDK archive members and adds
-  the original Unicode, Sandia, libunwind and Arm notices. Remaining generated
-  code and exact-artifact review stay open.
+  the original Unicode, Sandia, libunwind and Arm notices. The
+  [optimized parser and scanner review](evidence/graphviz-link-inputs/parser-function-review.md)
+  binds all 21 source-matched table offsets to three shipped Wasm bodies
+  and verifies the parser and scanner paths through offline replay.
+  The wider linked-code and exact-artifact review stay open.
 
 The review history below records the state of its individual evidence
 checkpoints. Current dispositions above take precedence over older

@@ -1,0 +1,90 @@
+{
+  "active_wrapper_context_sha256": "f3ca05d49d9ee1353e1249ed1f9532bff03f2369d1381d02b6a59b1d88b96524",
+  "bison": {
+    "archive_sha256": "9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2",
+    "binary_sha256": "0cae31d3c834f3fca81670b1e5333ec182b188d7e0e706267854ef0d07432656",
+    "commands": [
+      "bison -y -Wno-yacc -dv --output=grammar.c ../../lib/cgraph/grammar.y",
+      "bison -y -Wno-yacc -dv ../../lib/common/htmlparse.y -o htmlparse.c"
+    ],
+    "version": "3.8.2"
+  },
+  "flex": {
+    "apple_variant_rejected_sha256": "fdecdfa262a75d063aeedc6ad9fae11fccd4d852101b7a0f5a76d16ffd0c911b",
+    "archive_sha256": "e87aae032bf07c26f85ac0ed3250998c37621d95f8bd748b31f15b33c45ee995",
+    "binary_sha256": "63b9ddabf3c26a09c898218bbf97239be36085e959a82ac7553449f33ce41c0a",
+    "command": "flex --case-insensitive --outfile=scan.c ../../lib/cgraph/scan.l",
+    "version": "2.6.4"
+  },
+  "generated_outputs": {
+    "lib/cgraph/grammar.c": {
+      "adjusted_self_line_directives": [],
+      "released_sha256": "cff31863b4dc52caddd4c43c09c3bdd75e18691cb6cc4e0158b2e7399e080a8f",
+      "replayed_sha256": "cff31863b4dc52caddd4c43c09c3bdd75e18691cb6cc4e0158b2e7399e080a8f"
+    },
+    "lib/cgraph/grammar.h": {
+      "adjusted_self_line_directives": [],
+      "released_sha256": "37785f667945d5b073a9ad047f8514717f1b7a1b72a856128c622a35c490a8aa",
+      "replayed_sha256": "37785f667945d5b073a9ad047f8514717f1b7a1b72a856128c622a35c490a8aa"
+    },
+    "lib/cgraph/scan.c": {
+      "adjusted_self_line_directives": [
+        {
+          "physical_line": 1,
+          "release_directive": 2,
+          "replay_directive": 1
+        },
+        {
+          "physical_line": 3,
+          "release_directive": 4,
+          "replay_directive": 3
+        },
+        {
+          "physical_line": 825,
+          "release_directive": 826,
+          "replay_directive": 825
+        },
+        {
+          "physical_line": 827,
+          "release_directive": 828,
+          "replay_directive": 827
+        },
+        {
+          "physical_line": 1107,
+          "release_directive": 1108,
+          "replay_directive": 1107
+        },
+        {
+          "physical_line": 1344,
+          "release_directive": 1345,
+          "replay_directive": 1344
+        }
+      ],
+      "released_sha256": "942cdc4af4067ecca11dc5ac6ff29879799520f989f4296d297e6e27548bba0e",
+      "replayed_sha256": "16047c27b85567f5960d3b0ca7449d3b36f057bf74dbb7abcf91ed6206b78fd7"
+    },
+    "lib/common/htmlparse.c": {
+      "adjusted_self_line_directives": [],
+      "released_sha256": "3004295044c446ce4c47ea74a457ce1f82c7908b6c9c1d89c8a0b80fe364f183",
+      "replayed_sha256": "3004295044c446ce4c47ea74a457ce1f82c7908b6c9c1d89c8a0b80fe364f183"
+    },
+    "lib/common/htmlparse.h": {
+      "adjusted_self_line_directives": [],
+      "released_sha256": "43f9eb116a41ca9f4579a0acef1e13c4f53cc9c16c8abd01dfa2187228f2e542",
+      "replayed_sha256": "43f9eb116a41ca9f4579a0acef1e13c4f53cc9c16c8abd01dfa2187228f2e542"
+    }
+  },
+  "schema": 1,
+  "scope": "Generated C and headers from the exact preferred upstream grammar and lexer inputs used in the current build.",
+  "source_files_identical_between_inputs": {
+    "lib/cgraph/grammar.c": "cff31863b4dc52caddd4c43c09c3bdd75e18691cb6cc4e0158b2e7399e080a8f",
+    "lib/cgraph/grammar.h": "37785f667945d5b073a9ad047f8514717f1b7a1b72a856128c622a35c490a8aa",
+    "lib/cgraph/grammar.y": "6ddf294c6b88096a9fdc2961cda16d19b06a512093af1588ee8bec31bcf3af6b",
+    "lib/cgraph/scan.c": "942cdc4af4067ecca11dc5ac6ff29879799520f989f4296d297e6e27548bba0e",
+    "lib/cgraph/scan.l": "de8b3b59bded5d246e22d22bd3058a8fa9ad92e79b95ba3eaf40643c13371d42",
+    "lib/common/htmlparse.c": "3004295044c446ce4c47ea74a457ce1f82c7908b6c9c1d89c8a0b80fe364f183",
+    "lib/common/htmlparse.h": "43f9eb116a41ca9f4579a0acef1e13c4f53cc9c16c8abd01dfa2187228f2e542",
+    "lib/common/htmlparse.y": "97dd193e79ae9a835872bdf1864ae9f8b04eb2006aa28a5e38bb3c7085975f70"
+  },
+  "upstream_graphviz_sha256": "36a1de1aaf5a2023b14f95170a5f8f0b12522d1c305b517fc261966597050749"
+}

@@ -433,8 +433,16 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
                  'js-emission-postclean.js.gz', 'js-emission-factory.js.gz',
                  'backend-js-emission-review.md', 'generated-data.json'):
         bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
-    for name in ('backend.map.gz', 'why-extract.tsv.gz', 'verify-active-link.py'):
+    for name in ('backend.map.gz', 'why-extract.tsv.gz', 'verify-active-link.py',
+                 'current-parser-functions.json', 'parser-function-review.md',
+                 'parser-generator-reproduction.json', 'replay-parser-functions.cjs',
+                 'verify-parser-functions.py'):
         bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
+    parser_functions = json.loads(bodies['evidence/current-renderer/current-parser-functions.json'])
+    active_map = gzip.decompress(bodies['evidence/current-renderer/backend.map.gz'])
+    if (parser_functions['renderer_sha256'] != receipt['outputs']['viz-global.js']['sha256']
+            or parser_functions['link_map_sha256'] != sha(active_map)):
+        raise ValueError('Graphviz parser function evidence differs from the active renderer or map')
     path = folder / 'apply-source-overlay.py'
     spec = importlib.util.spec_from_file_location('graphviz_current_source_overlay', path)
     overlay = importlib.util.module_from_spec(spec)
