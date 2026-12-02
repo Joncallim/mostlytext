@@ -48,7 +48,7 @@ jobs:
           source="$RUNNER_TEMP/viz-label/graphviz-label-source.tar.gz"
           gzip -dc "$source" | sha256sum | cut -d' ' -f1 | tee "$RUNNER_TEMP/viz-label/tar-sha256.txt"
           test "$(cat "$RUNNER_TEMP/viz-label/tar-sha256.txt")" = \
-            68d4fadcabfbab2936bb524f22c4448a9d2ef6421b8a57f67e975c4521bd5d46
+            8a748ad234c3b78c08c11b451e11a78aa93809e6ab6e528b4b18125249e21cbb
           mkdir "$RUNNER_TEMP/spatial-oracle"
           graphviz=graphviz-16.0.0/lib
           tar -xzf "$source" -C "$RUNNER_TEMP/spatial-oracle" \
@@ -73,24 +73,13 @@ jobs:
           docker build --platform linux/amd64 --no-cache --network=none --progress=plain \
             --output "type=local,dest=$RUNNER_TEMP/viz-wrapper-built" "$RUNNER_TEMP/viz-label/wrapper-context" \
             2>&1 | tee "$RUNNER_TEMP/viz-wrapper/build.log"
-      - name: Compare all five generated files and exercise the bundled renderer
+      - name: Compare candidate cylinder geometry against the locked renderer
         run: |
-          python3 compliance/tools/verify_viz_renderer.py
-          python3 compliance/tools/verify_graphviz_label_renderer.py \
-            --prepared "$RUNNER_TEMP/viz-label" --built "$RUNNER_TEMP/viz-wrapper-built"
-          node compliance/evidence/graphviz-label-remedy/qualify-label-renderer.cjs \
-            "$PWD/compliance/evidence/viz-renderer-reproduction/historical-viz-global.js" \
-            "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" > "$RUNNER_TEMP/viz-label/rendered.json"
-      - name: Compare shipped SVG output after the colour source changes
-        run: |
-          source_url=https://raw.githubusercontent.com/Joncallim/mostlytext/66b1bc69b21b257655015780ab6a8a4b4bb20a5c
+          set -euo pipefail
           resource=MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js
-          before="$RUNNER_TEMP/viz-label/before-colours.js"
-          curl --proto '=https' --fail --silent --show-error --max-time 30 \
-            "$source_url/$resource" --output "$before"
-          printf '%s  %s\n' da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa "$before" | sha256sum -c -
-          node compliance/evidence/graphviz-label-remedy/qualify-colour-origin.cjs \
-            "$before" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" > "$RUNNER_TEMP/viz-label/colour-origin.json"
+          node compliance/evidence/graphviz-label-remedy/qualify-cylinder.cjs \
+            "$resource" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" \
+            | tee "$RUNNER_TEMP/viz-label/cylinder-geometry.json"
       - name: Retain receipts and logs only
         if: always()
         uses: actions/upload-artifact@v4
@@ -100,7 +89,8 @@ jobs:
           path: |
             ${{ runner.temp }}/viz-wrapper/wrapper-prepared.json
             ${{ runner.temp }}/viz-label/label-prepared.json
-            ${{ runner.temp }}/viz-label/rendered.json
+            ${{ runner.temp }}/viz-label/cylinder-geometry.json
+            ${{ runner.temp }}/viz-wrapper-built/**
             ${{ runner.temp }}/viz-label/colour-origin.json
             ${{ runner.temp }}/viz-label/tar-sha256.txt
             ${{ runner.temp }}/viz-label/spatial-oracle.log

@@ -9,6 +9,9 @@ from pathlib import Path
 import tarfile
 
 PREFIX = 'graphviz-16.0.0/lib/label/'
+CYLINDER_SOURCE = 'graphviz-16.0.0/lib/common/shapes.c'
+CYLINDER_START = b'/* cylinder:\n * Code based on PostScript version by Brandon Rhodes.'
+CYLINDER_END = b'static const char *side_port[]'
 EXTRA_PATHS = {
     'common-HTMLlat1.ent': 'lib/common/HTMLlat1.ent',
     'common-HTMLspecial.ent': 'lib/common/HTMLspecial.ent',
@@ -66,13 +69,32 @@ def apply(upstream, source, destination):
                 member = original.getmember(name)
                 if not member.isfile() or digest(original.extractfile(member).read()) != expected:
                     raise ValueError('Graphviz source differs: '+name)
+        cylinder = patch.get('cylinder')
+        cylinder_body = None
+        if cylinder is not None:
+            body = original.extractfile(CYLINDER_SOURCE).read()
+            fragment = (source / 'cylinder.inc').read_bytes()
+            if (digest(body) != cylinder['original']
+                    or digest(fragment) != cylinder['fragment']
+                    or body.count(CYLINDER_START) != 1 or body.count(CYLINDER_END) != 1):
+                raise ValueError('Graphviz cylinder source differs')
+            before, _, legacy = body.partition(CYLINDER_START)
+            _, boundary, after = legacy.partition(CYLINDER_END)
+            if not boundary:
+                raise ValueError('Graphviz cylinder source boundary differs')
+            cylinder_body = before + fragment + boundary + after
+            if digest(cylinder_body) != cylinder['replacement']:
+                raise ValueError('Graphviz cylinder replacement differs')
         with destination.open('xb') as raw, gzip.GzipFile(filename='',fileobj=raw,mode='wb',mtime=0) as gz:
             with tarfile.open(fileobj=gz,mode='w',format=tarfile.PAX_FORMAT) as out:
                 for member in original:
                     rel = PATCH_FILES.get(member.name, member.name.removeprefix(PREFIX))
                     if rel in REMOVED:
                         continue
-                    if rel in replacements:
+                    if member.name == CYLINDER_SOURCE and cylinder_body is not None:
+                        member.size = len(cylinder_body)
+                        out.addfile(member, io.BytesIO(cylinder_body))
+                    elif rel in replacements:
                         data = replacements.pop(rel)
                         member.size = len(data)
                         out.addfile(member, io.BytesIO(data))
