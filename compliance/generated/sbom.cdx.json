@@ -1229,6 +1229,37 @@
       "version": "Go 1.24.6 BSD source reference and exact D2 vendored runtime at 581c9109"
     },
     {
+      "bom-ref": "d2-go-native-client-browser-errno",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://chromium.googlesource.com/native_client/src/native_client/+/cfda5219e36795539827cb3af36070d1256d1094/src/trusted/service_runtime/include/sys/errno.h"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "Native Client error table in the D2 browser build",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Go 1.24.6 / Native Client cfda5219"
+    },
+    {
       "bom-ref": "d2-go-playground-colors",
       "externalReferences": [
         {
@@ -7491,6 +7522,7 @@
         "d2-go-curve25519-dalek-naf",
         "d2-go-ecgfp5-reference",
         "d2-go-js-runtime",
+        "d2-go-native-client-browser-errno",
         "d2-go-playground-colors",
         "d2-go-runtime",
         "d2-go-slog-level-handler",
@@ -7702,7 +7734,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:6c14b696-e0d1-5f9b-9f87-99eecb818957",
+  "serialNumber": "urn:uuid:55eafcbb-db59-5f3f-af43-3309016fb546",
   "specVersion": "1.5",
   "version": 1
 }

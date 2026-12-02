@@ -97,7 +97,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "6c038da87e1920ccf3b24d7fb96438797dc00620545a42a1a7f378a28f60f3fe"
+          "sha256": "0e95d8b18901387dd114d885cdf384c818d3fe2899e491a8b75f9d4830b49311"
         }
       ],
       "owns": [
@@ -145,7 +145,7 @@
       "source_offer": {
         "required": true,
         "reason": "MPL-2.0 modified file",
-        "location": "https://mostlytext.app/opensource/1.0.0/d2-r5/",
+        "location": "https://mostlytext.app/opensource/1.0.0/d2-r6/",
         "status": "planned"
       },
       "open_items": [
@@ -178,7 +178,7 @@
         },
         {
           "name": "NOTICE.txt",
-          "sha256": "6c038da87e1920ccf3b24d7fb96438797dc00620545a42a1a7f378a28f60f3fe",
+          "sha256": "0e95d8b18901387dd114d885cdf384c818d3fe2899e491a8b75f9d4830b49311",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/NOTICE.txt"
@@ -2878,7 +2878,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
-          "sha256": "78e6585e3bb9ff395ad6885ba5b54a49cea24ee8ff37cdd04204a0460a1d97c7"
+          "sha256": "913d2429c9487af18c0e19975efbaf52c54cf72e59fad03a74685f6e9de07474"
         }
       ],
       "owns": [
@@ -2948,7 +2948,7 @@
       "source_offer": {
         "required": true,
         "reason": "EPL-2.0 Graphviz and owner-elected EPL-2.0 terms for the identified VPSC files shipped as Viz.js WebAssembly object code",
-        "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r5/",
+        "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r6/",
         "status": "planned"
       },
       "open_items": [
@@ -2981,7 +2981,7 @@
         },
         {
           "name": "NOTICE.txt",
-          "sha256": "78e6585e3bb9ff395ad6885ba5b54a49cea24ee8ff37cdd04204a0460a1d97c7",
+          "sha256": "913d2429c9487af18c0e19975efbaf52c54cf72e59fad03a74685f6e9de07474",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/NOTICE.txt"
@@ -7215,6 +7215,35 @@
       ],
       "evidence": "compliance/evidence/d2-go-runtime/binary-audit.json",
       "notes": "Complete Go 1.24.6 root text is preserved as conservative runtime/standard-library attribution. Runtime PC records resolve through the optimized WASM element table to defined nonempty code bodies. This does not independently rebuild D2 or resolve every nested/per-file compiler/runtime obligation, font/RFN question or source-offer approval."
+    },
+    {
+      "id": "d2-go-native-client-browser-errno",
+      "name": "Native Client error table in the D2 browser build",
+      "kind": "attribution",
+      "version": "Go 1.24.6 / Native Client cfda5219",
+      "upstream": "https://chromium.googlesource.com/native_client/src/native_client/+/cfda5219e36795539827cb3af36070d1256d1094/src/trusted/service_runtime/include/sys/errno.h",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright 2008, Google Inc. (see exact upstream licence)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-native-client--BSD.txt",
+          "sha256": "9702de7e4117a8e2b20dafab11ffda58c198aede066406496bef670d40a22138",
+          "upstream": "https://chromium.googlesource.com/native_client/src/native_client/+/cfda5219e36795539827cb3af36070d1256d1094/LICENSE",
+          "upstream_revision": "cfda5219e36795539827cb3af36070d1256d1094",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-browser-errno-origin.json",
+      "notes": "Go's WebAssembly-only error table cites this Native Client header and repeats 113 ordered constants with their accompanying comments. Its lowercased diagnostic table is retained in the D2 browser module. The same Go source retains 83 historical syscall constants from a second header with the same notice. The renderer uses the diagnostic table and the credit also covers the source-only constants."
     },
     {
       "id": "d2-go-stdlib-source-notices",

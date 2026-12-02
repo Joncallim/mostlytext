@@ -100,12 +100,51 @@ files as the preceding audited graph. The [upstream selection ledger](go-stdlib-
 records the original bytes and per-target membership. Of these, 1,354 match
 the official Go 1.24.6 source release and one generated version file comes
 from the SDK. The archive manifest binds the offered bytes. The
-[one-file projection](go-runtime-source-replay.json) records the only
-difference from the official source archive. Existing Sun, Cephes, Fiat Crypto
+[runtime comment projection](go-runtime-source-replay.json) and
+[Intel CRC32 fallback](go-amd64-ieee-crc32.json) record the three changed
+files in the preferred Go source archive. Existing Sun, Cephes, Fiat Crypto
 and Plan 9 notices remain applicable. Additional scoped credits bind Go’s
 P-224 reference to the original ecGFp5 MIT grant and the match-skipping
 source to Google’s Snappy BSD licence. The source selection is conservative
 and can include code removed by optimization.
+
+### Native Client browser error table
+
+Go 1.24.6's browser-only `syscall/tables_js.go` names the Native Client
+header and repeats 113 ordered error constants together with their
+comments. Its diagnostics mirror 112 of the header messages when casing
+is ignored. Go gives `ENOSYS` a separate platform-specific diagnostic.
+The [origin receipt](go-browser-errno-origin.json) binds the compared
+[upstream header](go-browser-errno-nacl.h), selected Go source, and D2
+WebAssembly. The renderer retains all 113 diagnostic strings and a
+defined `syscall.Errno.Error` code body. The Darwin builds select
+different platform error tables. The source projection checks these
+identities and includes the original Native Client BSD-3-Clause text
+alongside the Go notices.
+
+The same Go file retains 83 historical syscall constants in the order
+and with the values in [Native Client's syscall header](go-browser-syscalls-nacl.h).
+The other Go standard-library source files selected for WebAssembly do
+not refer to these private names. The source offer preserves their
+provenance under the same Native Client licence.
+
+Native Client cites Linux for the errno values below 2048. The receipt
+records comparisons with [Linux 2.6.32](https://github.com/torvalds/linux/tree/22763c5cf3690a681551162c15d34d935308c8d7/include/asm-generic)
+and the [Linux 6.12 userspace headers](https://github.com/torvalds/linux/tree/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic).
+Go and the historical Linux headers share 113 names and numbers, including
+80 matching brief labels. The six Native Client-specific numbers and the
+order of Go's definitions follow the Native Client table. No Linux header
+or implementation is an input to the browser build. The offered BSD text
+comes from Native Client. The Linux reference records its own
+[userspace-header terms](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/LICENSES/exceptions/Linux-syscall-note).
+
+The selected Go `crypto/x509/pem_decrypt.go` cites OpenSSL's PEM algorithm.
+Its fixed Go MD5 loop fills only a key, while the
+[OpenSSL reference](https://github.com/openssl/openssl/blob/f9885acc8cd1403afcd09570c89a009e8bd1dc19/crypto/evp/evp_key.c#L115)
+implements a general digest and iteration count, writes both key and IV,
+and handles C digest errors. The shared formula and cipher metadata explain
+the comparison. The three compiled targets have X.509 positive-control
+symbols and no named legacy PEM derivation, encryption or decryption function.
 
 ## Retained standard-library adaptations
 

@@ -7,11 +7,13 @@ import hashlib
 import io
 import json
 from pathlib import Path, PurePosixPath
+import re
 import tarfile
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 import prepare_d2_source_offer as historical
+from audit_d2_go_runtime import inspect_wasm
 from project_d2_cctld import project as project_cctld, verify_query as verify_cctld_query
 from seed_d2_module_proxy import CURRENT_OVERRIDES
 
@@ -47,6 +49,7 @@ CANDIDATE_EVIDENCE = (
     'go-runtime-source-replay.json', 'go-runtime-source-comment.txt',
     'go-keccak-source-replay.json', 'go-colorful-hsluv.json', 'go-softfloat-warren.json',
     'go-amd64-ieee-crc32.json', 'go-amd64-ieee-crc32.md', 'go-amd64-ieee-crc32-render.json',
+    'go-browser-errno-nacl.h', 'go-browser-syscalls-nacl.h', 'go-browser-errno-origin.json',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json',
@@ -133,6 +136,54 @@ def verify_go_sources(source, generated, evidence, softfloat):
     if expected:
         raise ValueError('Official Go source omits selected standard-library inputs')
 
+
+def verify_browser_errno_function(wasm, expected):
+    if (sha(wasm) != expected['sha256']
+            or inspect_wasm(wasm, symbols=('syscall.Errno.Error',))['runtime_functions'] != expected['functions']):
+        raise ValueError('Native Client error-table evidence differs from the WebAssembly module')
+
+
+def browser_errno_notice(root, source, wasm):
+    folder = root / EVIDENCE
+    review = json.loads((folder / 'go-browser-errno-origin.json').read_bytes())
+    recipient = review['recipient']
+    donor = review['donor']
+    header = checked(folder / donor['file'], donor['sha256'])
+    with tarfile.open(fileobj=io.BytesIO(source)) as archive:
+        go = archive.extractfile(recipient['path']).read()
+    ledger_row = '\t'.join((recipient['path'], str(recipient['bytes']), recipient['sha256'], 'wasm'))
+    if (sha(go) != recipient['sha256']
+            or ledger_row not in (folder / 'go-stdlib-current.tsv').read_text().splitlines()):
+        raise ValueError('Native Client evidence differs from the selected Go browser source')
+    go_rows = re.findall(rb'^\s*(E\w+)\s+Errno =\s*(\d+)\s*/\*\s*(.*?)\s*\*/', go, re.M)
+    header_rows = re.findall(rb'^#define NACL_ABI_(E\w+)\s+(\d+)\s*/\*\s*(.*?)\s*\*/', header, re.M)
+    go_messages = dict(re.findall(rb'^\s*(E\w+):\s+"([^"]+)"', go, re.M))
+    if go_rows != [row for row in header_rows if row[0] in go_messages]:
+        raise ValueError('Go error table differs from the recorded Native Client definitions')
+    differences = [name.decode() for name, _, message in go_rows if go_messages[name].lower() != message.lower()]
+    comparison = review['comparison']
+    if (len(go_rows) != comparison['exact_ordered_definition_matches']
+            or len(go_messages) != comparison['go_error_messages']
+            or len(go_rows) - len(differences) != comparison['case_insensitive_header_matches']
+            or differences != [comparison['message_override']]):
+        raise ValueError('Go diagnostic text differs from the reviewed Native Client comparison')
+    syscalls = review['syscall_donor']
+    syscall_header = checked(folder / syscalls['file'], syscalls['sha256'])
+    go_calls = re.findall(rb'^\s*(sys_\w+)\s+=\s+(\d+)\s*$', go, re.M)
+    nacl_calls = re.findall(rb'^#define NACL_(sys_\w+)\s+(\d+)\s*$', syscall_header, re.M)
+    go_call_names = {name for name, _ in go_calls}
+    if len(go_calls) != comparison['exact_ordered_syscall_matches'] or go_calls != [
+            row for row in nacl_calls if row[0] in go_call_names]:
+        raise ValueError('Go syscall definitions differ from the recorded Native Client definitions')
+    verify_browser_errno_function(wasm, review['wasm'])
+    if not re.search(rb'^\s*ENOSYS:\s+"not implemented on " \+ runtime\.GOOS,$', go, re.M):
+        raise ValueError('Go ENOSYS platform diagnostic differs')
+    go_messages[b'ENOSYS'] += b'js'
+    if (go_messages[b'ENOSYS'].decode() != comparison['wasm_enosys']
+            or sum(message in wasm for message in go_messages.values()) != comparison['wasm_strings_present']):
+        raise ValueError('Native Client diagnostic strings differ from the WebAssembly module')
+    licence = review['licence']
+    return licence['file'], checked(root / 'compliance/licenses' / licence['file'], licence['sha256'])
 
 
 def amd64_ieee_source(name, body, portable, receipt):
@@ -311,6 +362,8 @@ The loader was unchanged by the current overlay. Its predecessor extraction
 and repack evidence is historical and requires the publisher npm input and
 reviewed predecessor JavaScript, both outside this source-only archive.
 The ELK Java and GWT inputs, replay instructions and notices are preserved.
+The Native Client browser error table is attributed separately. Both compared
+upstream headers, their shared licence and the exact compiled Go evidence are included.
 This review does not establish anonymous retrieval or signed-app acceptance.
 """
 
@@ -346,6 +399,9 @@ def project(args):
     if any(previous_runtime[key] != value for key, value in warren['runtime_identities'].items()):
         raise ValueError('Warren notice evidence differs from the reviewed D2 runtime')
     verify_go_sources(go_source, version, folder, warren['go'])
+    errno_name, errno_licence = browser_errno_notice(
+        args.root, go_source, (args.root / resources['wasm_sha256']).read_bytes())
+    files['licences/' + errno_name] = errno_licence
     x_image = warren['x_image']
     with ZipFile(io.BytesIO(files[x_image['archive']])) as source_module:
         if sha(source_module.read(x_image['member'])) != x_image['sha256']:
