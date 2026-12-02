@@ -12,5 +12,20 @@
   "avo_port": "https://go.googlesource.com/crypto/+/e983fa27418787af5c51d172b508cd85bc6644d0",
   "stdlib_import": "https://go.googlesource.com/go/+/7557a24927080557fc9baec62786e8c1d1aaa4b5",
   "source_licence": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "emitter_module": "github.com/mmcloughlin/avo v0.6.0"
+  "emitter_module": "github.com/mmcloughlin/avo v0.6.0",
+  "generator": {
+    "go_version": "go1.24.6 darwin/arm64",
+    "source_directory": "src/crypto/internal/fips140/sha3/_asm",
+    "argv": [
+      "go",
+      "run",
+      "keccakf_amd64_asm.go",
+      "-out",
+      "../sha3_amd64.s"
+    ],
+    "module_sha256": {
+      "go.mod": "e1c228acd604982123e4c4d27e698668e986b8587d3cbefa74cf39944125e3ac",
+      "go.sum": "d34a420e4c96dd5a050f56f52b019713b19102818bbfeabac619d7bb2fa3c029"
+    }
+  }
 }
