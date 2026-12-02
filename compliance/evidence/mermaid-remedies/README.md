@@ -65,6 +65,29 @@ retaining this identified factory. The comparison does not establish a unique
 historical copying event or clear every other embedded Mermaid helper.
 
 
+## Venn label wrapping
+
+The shipped `@upsetjs/venn.js` 2.0.0 wrapper cites Mike Bostock's
+[D3 issue example](https://github.com/d3/d3/issues/1642). Its word stack,
+measured tentative line, overflow rollback and `tspan` creation follow the
+standalone example, with Venn-specific width and centring. The
+[example's latest gist revision](https://gist.github.com/mbostock/7555321/1b17baa35f75336a8d9f4c8292b1d1ab850f3d86)
+declares GPL-3.0. The earliest captured gist revision has no `.block`
+licence metadata. The exact grant of the historical adaptation was unresolved.
+
+The [replacement](venn-wrap.js) keeps a single temporary SVG measurement
+span. It finds the breaks by advancing over forward token ranges, then
+writes the final spans and their offsets. It preserves the caller's measured
+width, fallback radius, line balance and text-only insertion. The Venn
+package and separately attributed optimizer notices stay in the inventory.
+
+The [replay receipt](venn-wrap-replay.json) binds 185 source-map positions
+to original bundle bytes `[3460856, 3461511)`. The two emitted functions produced
+equal text, line breaks and coordinates in 6,048 real SVG comparisons,
+including 5,271 multi-line labels. The production harness matched SVG and
+PNG hashes on three loopback Venn fixtures. A separate instrumented replay
+observed the replacement binding in all three.
+
 ## Natural curves
 
 The [mapped natural-curve function](natural-spline-replay.json) from D3

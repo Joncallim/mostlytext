@@ -90,6 +90,39 @@ for (const knots of [[5, 8, 8, -3, 12], [4, 4, 4, 4], [1, 2, 3, 4, 5]]) {
   }
 }
 
+const wrapVennLabels = load('venn-wrap.js', 'wrapVennLabels');
+for (const [radius, label, expected] of [
+  [8, 'one two three', ['one two', 'three']],
+  [0, ' one   two  ', [' one two']],
+  [1, '', ['']],
+  [1, '<long-word>', ['<long-word>']],
+]) {
+  const text = {
+    children: [], namespaceURI: 'http://www.w3.org/2000/svg',
+    ownerDocument: {
+      createElementNS(namespace, name) {
+        assert.equal(namespace, text.namespaceURI);
+        assert.equal(name, 'tspan');
+        return {
+          attributes: {},
+          setAttribute(key, value) { this.attributes[key] = value; },
+          getComputedTextLength() { return this.textContent.length; },
+        };
+      },
+    },
+    getAttribute(name) { return name === 'x' ? '7' : '9'; },
+    replaceChildren(span) { this.children = [span]; },
+    append(span) { this.children.push(span); },
+  };
+  wrapVennLabels({ A: { radius } }, () => label).call(text, { sets: ['A'] });
+  assert.deepEqual(text.children.map(span => span.textContent), expected);
+  for (const [index, span] of text.children.entries()) {
+    assert.equal(span.attributes.x, '7');
+    assert.equal(span.attributes.y, '9');
+    near(parseFloat(span.attributes.dy), 0.35 + (index - (expected.length - 1) / 2) * 1.1);
+  }
+}
+
 for (const sign of [1, -1]) {
   for (const trueRadius of [true, false]) {
     const corner = prepareCorner(point(-12, 0), origin, point(0, 10 * sign), 3, trueRadius);
@@ -264,4 +297,4 @@ assert.equal(decodeEntities('&percnt;41\u0000</textarea>\r\n&percnt;'), '%41\u00
 assert.deepEqual(entityWrites, ['&percnt;41', '&lt;/textarea>&#13;\n&percnt;']);
 assert.equal(decoderCreations, 1);
 
-console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, rectangle intersections, natural splines, Gantt, color channels, YAML errors, and entity decoding.');
+console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, rectangle intersections, natural splines, Venn labels, Gantt, color channels, YAML errors, and entity decoding.');

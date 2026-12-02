@@ -3451,7 +3451,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2fba631e35889d4b9249e30cd880471105291e59bfbd39c787c2be077dcf1b7f"
+          "content": "22dfb20864b8efa83b768cfc06376eddcf236a2a900689690c625eb81e27d434"
         }
       ],
       "licenses": [
@@ -3461,7 +3461,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver."
       },
       "properties": [
         {
@@ -8246,7 +8246,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:891d654e-f7cb-5f22-acd8-e43d8316a9e0",
+  "serialNumber": "urn:uuid:621e1aa1-3673-5180-9def-876799716431",
   "specVersion": "1.5",
   "version": 1
 }

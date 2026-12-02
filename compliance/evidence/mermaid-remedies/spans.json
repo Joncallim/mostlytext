@@ -146,7 +146,15 @@
       "recipe": "seed",
       "original_sha256": "cc915bec3da30aced1cdd209fba3821a971168bfe4a915f39247b7db5d0f3d1a",
       "leading_sha256": "67f9b4349b0c5a39c48e6cdb046ef5d0d0f8302baeb1868f6659dd49c1f4429b"
+    },
+    {
+      "id": "venn_label_wrap",
+      "start": 3460856,
+      "end": 3461511,
+      "recipe": "venn-wrap",
+      "original_sha256": "11a9fbed9ac2e3c645ca4bf2d3c45c517412990d43a51445b34ce71642d8b796",
+      "leading_sha256": "dbb2369162ffdaa4a67446f4318d455acc653b4e756bc69323be7b458eec3375"
     }
   ],
-  "tail_sha256": "38c00a4cd2985734f046e38cf5185aa909134261f45c053d62c01a202f26bdc7"
+  "tail_sha256": "432b8202498bf7cb4642cf8d8793394622eaf6c4416db3626a0e085b988c97bc"
 }

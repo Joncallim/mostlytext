@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
-PLAN_SHA = 'a957e36c1eaff8ffe79f04f0c710e8121a66acb3b19cbc8f13abeda287cb92b1'
+PLAN_SHA = '9fa05eb7b338ef058c1fa3a97bab0f416a61586541f31b26442a16d476d91275'
 EXPECTED = {
     'khroma_color_channels': 'khroma-channel',
     'natural_spline': 'natural-spline',
@@ -30,6 +30,7 @@ EXPECTED = {
     'seed_1': 'seed',
     'gantt_unique_sections': 'gantt',
     'seed_2': 'seed',
+    'venn_label_wrap': 'venn-wrap',
 }
 
 
@@ -68,6 +69,8 @@ def recipe(root, name):
         return body
     if name == 'natural-spline':
         return body.replace(b'function naturalControlPoints(', b'function kie(')
+    if name == 'venn-wrap':
+        return body.replace(b'function wrapVennLabels(', b'function dX(')
     if name == 'entity-decode':
         return body.replace(b'function decodeEntities(', b'function(').replace(
             b'entityTextDecoder', b'r4')
