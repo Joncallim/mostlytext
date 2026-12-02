@@ -20882,7 +20882,7 @@ SOFTWARE.
 - Licence: MIT AND EPL-2.0
 - Copyright (c) Michael Daines (wrapper)
 - Graphviz: Copyright AT&T Research and the Graphviz authors
-- Local modifications: Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry.
+- Local modifications: Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry. Obstacle routing uses a new shortest-path implementation that keeps settled state separate from tentative distance.
 - Source code: https://mostlytext.app/opensource/1.0.0/graphviz-r6/
 
 ### VIZJS-LICENSE.txt
@@ -21198,8 +21198,8 @@ version(s), and exceptions or additional permissions here}."
 ```text
 viz-global.js is built from @viz-js/viz 3.30.0 with a MostlyText Graphviz
 16.0.0 label-index replacement, rewritten Hilbert comments, and independently
-derived cylinder geometry.
-Its SHA-256 is e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c.
+derived cylinder geometry and obstacle routing.
+Its SHA-256 is 2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92.
 
 The JavaScript wrapper is by Michael Daines under MIT (VIZJS-LICENSE.txt).
 The bundle embeds Graphviz 16.0.0. Graphviz's general terms are EPL-2.0

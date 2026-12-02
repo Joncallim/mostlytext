@@ -1,7 +1,7 @@
 {
   "introduced_source_sha256": "80694d324499b9a1cb732c434ef293f47ec5b1fee296f61689e668b151dbe99d",
   "released_source_sha256": "80217378185e50ef9d0a756f82d81bc4a59f3d7e6a128085611ac9a9c587ec67",
-  "wasm_sha256": "e6546cd7e4f8ff55e8386cf0991fd4881785798f53102f5986bd7a70c733016f",
+  "wasm_sha256": "dddf8833d5adbecfa4d3b687b6c0edac65987259fe4e09a3fba2e361413a0b39",
   "families": [
     {
       "aliases": [

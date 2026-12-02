@@ -9,7 +9,7 @@ import runpy
 import subprocess
 from pathlib import Path
 
-RENDERER_WASM = "e6546cd7e4f8ff55e8386cf0991fd4881785798f53102f5986bd7a70c733016f"
+RENDERER_WASM = "dddf8833d5adbecfa4d3b687b6c0edac65987259fe4e09a3fba2e361413a0b39"
 PROBES = {
     293: {0xfb97: ("html_yytranslate", "2c00a0b408")},
     718: {0x35c59: ("helper_yy_ec", "2d0090fc04")},
@@ -27,7 +27,7 @@ TABLE_OWNERS = {
     718: {"lib/cgraph/scan.c"},
     902: {"lib/cgraph/grammar.c", "lib/cgraph/scan.c"},
 }
-LINK_MAP_SHA256 = "0ab47b78690cedd404f835ee56ad0bccdd40cbf784474746d64abc8071accf84"
+LINK_MAP_SHA256 = "78241c2b7bcf80360eac83b73142ec56118e39e8afe528b4633fd3faa1b08a0b"
 WABT_OBJDUMP_SHA256 = "a9e6a2c224afeecd347c7f931b9efc8a817c146bfdeae2598974d5797284d214"
 WABT_NPM_INTEGRITY = "sha512-ba+dRL/75VQQY7RkU/CgriGbkoWAfS8TDyUlJfJhJ8KhtXgMl5dhNvoPNUcQ9IWRhW8u41glMSuZeTvsYq2rRg=="
 LINK_OBJECTS = {

@@ -12,9 +12,9 @@ import posixpath
 import re
 import tarfile
 
-CAPTURE_SHA = 'e9b53f005617a899a16d7879863001849cfaf78b075dbf5819725b593128751c'
+CAPTURE_SHA = 'f39777a7fdaed9d1106f84a83ab49f63226091d7e883620d4b84e7771cd7cd6c'
 VIZ_RULE_SHA = 'a6cedd25cfca1986fa9e5efbf4f42d53d672a01a9dce98b6e9e632324da15f40'
-GRAPHVIZ_TAR_SHA = '8a748ad234c3b78c08c11b451e11a78aa93809e6ab6e528b4b18125249e21cbb'
+GRAPHVIZ_TAR_SHA = '8abe6291c8bd33567cb5bd53bf426275c3332123987cb1be24b7dbff2fd4c051'
 EXPAT_SHA = 'b8ece2437692dad44d851c4532723390a5a330990007706be9c8d2b90d294f36'
 VIZ_C_SHA = '98a136782d13a293f2ecea4f5f7e0dbf7f5ee34ccc7c5d1da6cb07cfad7d1492'
 SYSTEM_PREFIXES = ('/emsdk/upstream/', '/sdk-capture-cache/sysroot/include/')
@@ -179,6 +179,24 @@ def verify_ortho_origin(folder, ledger, link_map, renderer_sha, notice):
         require(inputs.get(path) == record, f'Orthogonal Graphviz source differs: {path}')
     require(sha(notice) == origin['graphics_gems_files']['README']['sha256'],
             'Graphics Gems V author dedication differs')
+
+
+
+def verify_archived_ast_origin(folder, ledger, traces, notice):
+    origin = json.loads((folder / 'ast-source-only.json').read_bytes())
+    rows = [line.split('\t') for line in ledger.decode().splitlines()[1:]]
+    archived_source = next(({'bytes': int(size), 'sha256': digest}
+                            for path, size, digest, *_ in rows
+                            if path == 'graphviz/lib/ast/strmatch.c'), None)
+    require(archived_source == origin['graphviz'], 'Archived Graphviz shell matcher differs')
+    require(traces.keys() == origin['link_record'].keys(), 'Graphviz shell-matcher traces are incomplete')
+    symbols = rb'libast|libexpr|libgvpr|strmatch|strgrpmatch|exeval|exparse'
+    for name, body in traces.items():
+        require({'bytes': len(body), 'sha256': sha(body)} == origin['link_record'][name],
+                'Graphviz shell matcher link evidence differs')
+        require(re.search(symbols, body, re.I) is None, 'Graphviz shell matcher is in the active link')
+    require({'bytes': len(notice), 'sha256': sha(notice)} == origin['reference_license'],
+            'AT&T AST source terms differ')
 
 
 def main():

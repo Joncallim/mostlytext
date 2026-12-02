@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const resource = process.argv[2];
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const identity = hash(fs.readFileSync(resource));
-assert.equal(identity, 'e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c');
+assert.equal(identity, '2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92');
 const fixtures = {
   diamond: 'digraph { graph [splines=ortho]; node [shape=box]; Alpha -> Beta; Alpha -> Gamma; Beta -> Delta; Gamma -> Delta; }',
   route: 'digraph { graph [splines=ortho, rankdir=LR]; node [shape=box]; A -> B -> C -> D; D -> B; A -> D; }',

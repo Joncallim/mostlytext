@@ -10,7 +10,7 @@ Two generated configuration headers have separate entries. The archive
 includes their templates and configure recipes. The compiler capture
 names these headers but provides no exact hash for the generated copies.
 The [receipt](project-inputs.json) binds the graph to the source bytes.
-The [hosted capture](https://github.com/Joncallim/mostlytext/actions/runs/46802835766)
+The [hosted capture](https://github.com/Joncallim/mostlytext/actions/runs/46922039838)
 ties the graph to the reproduced backend. The [installed compiler](installed-header-review.md)
 and [SDK dependency](sdk-dependency-review.md) reviews cover the system paths
 separately. The compile input inventory accounts for candidates before

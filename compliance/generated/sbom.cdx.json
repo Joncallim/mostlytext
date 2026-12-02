@@ -7785,7 +7785,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "22d34808f6156e4a70a5cdede4c06201297896ecfedd9b96a2c20c34387c40f8"
+          "content": "4e6a878aec54636cf3477a5e64f02c8386a18d19e603b00bf4ee1c36af971ead"
         }
       ],
       "licenses": [
@@ -7795,7 +7795,7 @@
       ],
       "name": "Viz.js (@viz-js/viz)",
       "pedigree": {
-        "notes": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry."
+        "notes": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry. Obstacle routing uses a new shortest-path implementation that keeps settled state separate from tentative distance."
       },
       "properties": [
         {
@@ -8150,7 +8150,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:f49bbd86-0014-59ba-9040-b7000a9e6907",
+  "serialNumber": "urn:uuid:e582afd4-3015-5e2c-a8b2-080909ab84b7",
   "specVersion": "1.5",
   "version": 1
 }

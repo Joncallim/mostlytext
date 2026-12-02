@@ -1,5 +1,5 @@
 {
-  "active_link_map_sha256": "0ab47b78690cedd404f835ee56ad0bccdd40cbf784474746d64abc8071accf84",
+  "active_link_map_sha256": "78241c2b7bcf80360eac83b73142ec56118e39e8afe528b4633fd3faa1b08a0b",
   "active_link_member": "libgvc.a(trapezoid.o)",
   "active_link_symbols": [
     "add_segment",
@@ -57,5 +57,5 @@
       "sha256": "0a7603aec7564f981b621ccb8fa3a2b7396c1fbba62469898ccb909fe70f587f"
     }
   },
-  "runtime_receipt_sha256": "2e79cd188439d224c62bb6e03ef9a4c31da2675aadfdf16aa4628a858bea57df"
+  "runtime_receipt_sha256": "0da2d05a6a4a84e3c395ff9145468aa22f0f37ec669f34edad1d26290e65d628"
 }

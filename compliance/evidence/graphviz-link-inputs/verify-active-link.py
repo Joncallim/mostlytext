@@ -63,6 +63,12 @@ def verify(folder, overlay, captures=None):
             or digest((overlay / 'cylinder.inc').read_bytes()) != cylinder['fragment']):
         raise ValueError('Graphviz cylinder link source differs')
     shape.update(source_sha256=cylinder['replacement'], route='active-cylinder-source-overlay')
+    obstacle_route = patch['obstacle_route']
+    path = source['libpathplan.a(shortestpth.o)']
+    if (path['source_sha256'] != obstacle_route['original']
+            or digest((overlay / 'obstacle-shortest-path.inc').read_bytes()) != obstacle_route['fragment']):
+        raise ValueError('Graphviz obstacle route link source differs')
+    path.update(source_sha256=obstacle_route['replacement'], route='active-obstacle-route-source-overlay')
     if len(current) != delta['current_union'] or set(source) != current:
         raise ValueError('The active Graphviz source route set differs')
     return source

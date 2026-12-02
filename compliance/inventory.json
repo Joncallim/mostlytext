@@ -2948,7 +2948,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
-          "sha256": "913d2429c9487af18c0e19975efbaf52c54cf72e59fad03a74685f6e9de07474"
+          "sha256": "f165f8d5bb16bf571fb7fb77a8029db246ebae24d612430a379619f0a06fcfdc"
         }
       ],
       "owns": [
@@ -2960,11 +2960,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
-          "sha256": "e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c"
+          "sha256": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92"
         }
       ],
       "npm_file_sha256": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab",
-      "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry.",
+      "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry. Obstacle routing uses a new shortest-path implementation that keeps settled state separate from tentative distance.",
       "provenance": "verified",
       "evidence": "The historical npm global bundle is preserved for immutable comparison. The five current generated outputs and modified Graphviz source archive are bound to a hosted build in compliance/evidence/graphviz-label-remedy/result.json. The runtime and its replacement sources are checked directly. The public revision 2 archive matches the hosted build inputs and all five outputs; see compliance/evidence/source-offers/graphviz-r2-build-proof.md.",
       "lc": [
@@ -3022,12 +3022,12 @@
         "status": "planned"
       },
       "open_items": [
-        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser and scanner routes have 21 exact tables in the final WebAssembly. Three optimized bodies reference all 21 table offsets. Seven traced offline cases verify the DOT, HTML label and scanner paths. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. The 284 active SDK archive members have 1,326 captured compiler input paths with exact source matches and supplemental Unicode, Sandia, libunwind and Arm notices. The project compiler ledger maps 482 source inputs and 13 installed aliases to their source bytes. The Graphviz ortho implementation carries the Graphics Gems V README dedication. Complete remaining linked-code review, verify the updated corresponding-source offer and inspect the exact signed artifact. The previous R-tree and copied Hilbert commentary were removed from the new build. The original Graphviz and Viz.js materials remain in the historical review only."
+        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser and scanner routes have 21 exact tables in the final WebAssembly. Three optimized bodies reference all 21 table offsets. Seven traced offline cases verify the DOT, HTML label and scanner paths. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. The 284 active SDK archive members have 1,326 captured compiler input paths with exact source matches and supplemental Unicode, Sandia, libunwind and Arm notices. The project compiler ledger maps 482 source inputs and 13 installed aliases to their source bytes. The Graphviz ortho implementation carries the Graphics Gems V README dedication. The independently implemented obstacle router replaces the cited textbook adaptation. The new pinned build matches 36 ordinary layout fixtures and five renderer controls. Complete remaining linked-code review, verify the updated corresponding-source offer and inspect the exact signed artifact. The previous R-tree and copied Hilbert commentary were removed from the new build. The original Graphviz and Viz.js materials remain in the historical review only."
       ],
       "runtime_resources": [
         {
           "name": "viz-global.js",
-          "sha256": "e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c",
+          "sha256": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/viz-global.js"
@@ -3051,7 +3051,7 @@
         },
         {
           "name": "NOTICE.txt",
-          "sha256": "913d2429c9487af18c0e19975efbaf52c54cf72e59fad03a74685f6e9de07474",
+          "sha256": "f165f8d5bb16bf571fb7fb77a8029db246ebae24d612430a379619f0a06fcfdc",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/NOTICE.txt"
