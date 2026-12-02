@@ -1,0 +1,264 @@
+{
+  "scope": "Intel C bridge under Rosetta; positive cases run four valid renders and three malformed-input recoveries per process",
+  "fixture_sha256": "fb7b8e7fa87d6c4ba485414c8d2af0085ecb292ec7b3601f9dc2e0f778f89151",
+  "results": [
+    {
+      "fixture": "math-01",
+      "exit": 0,
+      "sha256": "f362eb03986eb3aaa73c306da6f14a4c14208ed058c72426c94f3ed6e2f8aad0",
+      "svg_bytes": 11206
+    },
+    {
+      "fixture": "math-02",
+      "exit": 0,
+      "sha256": "b8aa8f63b982ef95053870f81ce7c9e7b8e87b3bff6d2efa6bcf070e4d9790ed",
+      "svg_bytes": 13070
+    },
+    {
+      "fixture": "math-03",
+      "exit": 0,
+      "sha256": "cd0cd0022791041d97e284a89daf457fe8674096348a8787f9f8d6b2ed9a5a6c",
+      "svg_bytes": 14385
+    },
+    {
+      "fixture": "math-04",
+      "exit": 0,
+      "sha256": "da77f2f91673f90efc79d76510c642beba5c54a4cf879773c9db8e6641a203c1",
+      "svg_bytes": 15041
+    },
+    {
+      "fixture": "math-05",
+      "exit": 0,
+      "sha256": "190d22799e4b09a40fc09dc7e8d4d96e1f76780f077aa041c99f7543e1458fdc",
+      "svg_bytes": 12103
+    },
+    {
+      "fixture": "math-06",
+      "exit": 0,
+      "sha256": "2a552292d79271125e637bd755f31da0e6850ef9ee2f58dcd1d602a085d3320c",
+      "svg_bytes": 14355
+    },
+    {
+      "fixture": "math-07",
+      "exit": 0,
+      "sha256": "8bc0a80afee31b18dcb3f1caed0abc110b093806574c1ca0e186e437e4bfcf72",
+      "svg_bytes": 15308
+    },
+    {
+      "fixture": "math-08",
+      "exit": 0,
+      "sha256": "348d90066ff3093ec9e426a8eb8336efc8553c88c84179027e8b45786899e423",
+      "svg_bytes": 13395
+    },
+    {
+      "fixture": "math-09",
+      "exit": 0,
+      "sha256": "19d515ac17975fa6c2840a7cb343fa18d55e5cd3ebfdef77e4d303c62a457a19",
+      "svg_bytes": 11928
+    },
+    {
+      "fixture": "math-10",
+      "exit": 0,
+      "sha256": "7f5f53ef9817255b0564f85b7d3d5c90e9e33691a349c5f8f576705983a8c5f9",
+      "svg_bytes": 11313
+    },
+    {
+      "fixture": "math-11",
+      "exit": 0,
+      "sha256": "84603174eaf14d8bc7879aeee280046eb44d456e8c8954e94455aaeacb967f36",
+      "svg_bytes": 12744
+    },
+    {
+      "fixture": "math-12",
+      "exit": 0,
+      "sha256": "1a060b23e755c5a4f7b401dda6c6827ffd11e89bc4481deccf710501a0cfd65f",
+      "svg_bytes": 11477
+    },
+    {
+      "fixture": "math-13",
+      "exit": 0,
+      "sha256": "41a68d156f9dc99947c49173b803572cb4b76a5db7564f592f61e7c18ff47681",
+      "svg_bytes": 12873
+    },
+    {
+      "fixture": "math-14",
+      "exit": 0,
+      "sha256": "53551ba57b45efbb4b49cbb1a23475d20ce16c2e79a4cd155b4c10c0fc0514ab",
+      "svg_bytes": 21427
+    },
+    {
+      "fixture": "math-15",
+      "exit": 0,
+      "sha256": "7afc2a415f5c9cec50f18b4f012c1bb6d97df18f66a903962b09aa49ca873dd5",
+      "svg_bytes": 14900
+    },
+    {
+      "fixture": "math-16",
+      "exit": 0,
+      "sha256": "c9bdc2ca81810ffbd353b331602273bf36e9a6f0d5745371478d186bbb150462",
+      "svg_bytes": 14903
+    },
+    {
+      "fixture": "math-17",
+      "exit": 0,
+      "sha256": "f9035548830c372aeffb881c4777c80d0f4ac4e9d01b65fe5e0a525a762cf74d",
+      "svg_bytes": 14986
+    },
+    {
+      "fixture": "math-18",
+      "exit": 0,
+      "sha256": "dad4b38e5ca8dba2e97fa5556924eb02177134feb826463309ed4e2166ba9da1",
+      "svg_bytes": 11898
+    },
+    {
+      "fixture": "math-19",
+      "exit": 0,
+      "sha256": "8ae1a9dcf1363b1954d9454cfb04f3aa1bb06ccf231a59c304259353509a751c",
+      "svg_bytes": 12327
+    },
+    {
+      "fixture": "math-20",
+      "exit": 0,
+      "sha256": "feb81e7c10e9c335e408f43847674d1ce662fc9cb6fa68d141e67931bc89a364",
+      "svg_bytes": 11349
+    },
+    {
+      "fixture": "math-grid",
+      "exit": 0,
+      "sha256": "0183c4c6ae6ef0e8ddf2f24f8cabe19eb9baafba7c687f5c141b914a0f5647c8",
+      "svg_bytes": 29127,
+      "median_process_wall_ms_after_warmup": {
+        "before": 1577.017,
+        "after": 1582.276
+      },
+      "process_wall_ms_after_warmup": {
+        "before": [
+          1631.933,
+          1587.209,
+          1552.715,
+          1566.826
+        ],
+        "after": [
+          1556.781,
+          1575.456,
+          1602.153,
+          1589.096
+        ]
+      }
+    },
+    {
+      "fixture": "layered-labelled",
+      "exit": 0,
+      "sha256": "207e5a0c058f60703d85c9a8456794f03ab566b62ca78c8259650416b919bcfa",
+      "svg_bytes": 17328
+    },
+    {
+      "fixture": "compound-crossing",
+      "exit": 0,
+      "sha256": "c44b12f1332326c23faa07d93cdf28bc3bac99351b1195afc4bf8b92b20bb91d",
+      "svg_bytes": 16468,
+      "median_process_wall_ms_after_warmup": {
+        "before": 264.706,
+        "after": 258.408
+      },
+      "process_wall_ms_after_warmup": {
+        "before": [
+          262.713,
+          261.712,
+          270.076,
+          266.699
+        ],
+        "after": [
+          257.925,
+          258.89,
+          261.602,
+          256.065
+        ]
+      }
+    },
+    {
+      "fixture": "sql-ports",
+      "exit": 0,
+      "sha256": "a26c0144f93d88ec8f7aad68003c2e10fb3b938963760e874736bbbe38920452",
+      "svg_bytes": 13165
+    },
+    {
+      "fixture": "grid-layout",
+      "exit": 0,
+      "sha256": "685e582a3f5d7f13cb4fdb4fd2222fb902a64737bd92eb88f4e8e8b4ffb6339f",
+      "svg_bytes": 17342
+    },
+    {
+      "fixture": "unicode-and-self-loop",
+      "exit": 0,
+      "sha256": "b38903b2eb8da5334effb7cf23bac1d27bb9dff9ba8909e75a42f48ae01fe194",
+      "svg_bytes": 15868,
+      "median_process_wall_ms_after_warmup": {
+        "before": 218.257,
+        "after": 220.445
+      },
+      "process_wall_ms_after_warmup": {
+        "before": [
+          213.71,
+          217.472,
+          254.846,
+          219.042
+        ],
+        "after": [
+          212.879,
+          216.576,
+          259.859,
+          224.314
+        ]
+      }
+    },
+    {
+      "fixture": "empty",
+      "exit": 100,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "svg_bytes": 0,
+      "median_process_wall_ms_after_warmup": {
+        "before": 24.677,
+        "after": 25.659
+      },
+      "process_wall_ms_after_warmup": {
+        "before": [
+          22.606,
+          21.754,
+          39.529,
+          26.747
+        ],
+        "after": [
+          25.577,
+          24.028,
+          42.962,
+          25.74
+        ]
+      }
+    },
+    {
+      "fixture": "many-crossing-edges",
+      "exit": 0,
+      "sha256": "0a1c50f952e4a3889dc44d6f21f83e223b9e9b28dbe1032e3a83041529e67ee7",
+      "svg_bytes": 15010
+    },
+    {
+      "fixture": "font-subset",
+      "exit": 0,
+      "sha256": "c83b37bb30964e9e1891a163cf7571ccb7c073e40b225ef0aea810e703193297",
+      "svg_bytes": 33905
+    },
+    {
+      "fixture": "rounded-shape-trimming",
+      "exit": 0,
+      "sha256": "9f769b2a4855941c8bfbcf8bb03fa38347049bdbc0b911fc69934aab6ccc7ae0",
+      "svg_bytes": 20783
+    },
+    {
+      "fixture": "curves-and-nested-shapes",
+      "exit": 0,
+      "sha256": "641686e110eba2beb243896d7ffe9326cdc940fff208c97a770327ed85b9a7ee",
+      "svg_bytes": 15817
+    }
+  ]
+}

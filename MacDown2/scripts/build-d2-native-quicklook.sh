@@ -19,6 +19,7 @@ script_dir=$(cd "$(dirname "$0")" && pwd)
 if [[ -f "$script_dir/apply_d2_font_remedy.py" ]]; then
   review_root=$(cd "$script_dir/.." && pwd)
   preferred_receipt=$review_root/preferred-source/replay.json
+  crc_receipt=$review_root/evidence/d2-script-correspondence/go-amd64-ieee-crc32.json
   bridge=$review_root/native-source/bridge
   elk_tool=$script_dir/apply_d2_elk_replacement.py
   elk_evidence=$review_root/evidence/d2-elk-replacement
@@ -30,6 +31,7 @@ if [[ -f "$script_dir/apply_d2_font_remedy.py" ]]; then
 else
   repo_root=$(cd "$script_dir/../.." && pwd)
   preferred_receipt=$repo_root/compliance/evidence/d2-script-correspondence/replay.json
+  crc_receipt=$repo_root/compliance/evidence/d2-script-correspondence/go-amd64-ieee-crc32.json
   bridge=$repo_root/compliance/evidence/d2-native-quicklook/bridge
   elk_tool=$repo_root/compliance/tools/apply_d2_elk_replacement.py
   elk_evidence=$repo_root/compliance/evidence/d2-elk-replacement
@@ -50,6 +52,21 @@ if [[ "$preferred" == true ]]; then
     echo 'Preferred D2 source archive identity differs' >&2
     exit 1
   }
+  expected_native=$(python3 - "$go_root" "$crc_receipt" <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+sdk = Path(sys.argv[1])
+receipt = json.loads(Path(sys.argv[2]).read_bytes())
+for name, source in receipt['source_files'].items():
+    path = sdk / name.removeprefix('go/')
+    if hashlib.sha256(path.read_bytes()).hexdigest() != source['replacement_sha256']:
+        raise SystemExit(f'Go SDK does not contain the reviewed fallback: {name}')
+print(receipt['universal_archive_sha256'])
+PY
+)
 elif [[ -f "$d2_source" ]]; then
   [[ "$(shasum -a 256 "$d2_source" | awk '{print $1}')" == \
     '91e4234ad509b7e673a19541feda2b66f88311b3c6dd9f8257a0d2e350922391' ]] || {
@@ -141,8 +158,7 @@ mkdir "$stage/universal"
 lipo -create "$stage/arm64/libd2.a" "$stage/amd64/libd2.a" \
   -output "$stage/universal/libd2.a"
 if [[ "$preferred" == true ]]; then
-  expected=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["universal_archive_sha256"])' "$preferred_receipt")
-  [[ "$(shasum -a 256 "$stage/universal/libd2.a" | awk '{print $1}')" == "$expected" ]] || {
+  [[ "$(shasum -a 256 "$stage/universal/libd2.a" | awk '{print $1}')" == "$expected_native" ]] || {
     echo 'Rebuilt current D2 native library digest differs' >&2
     exit 1
   }

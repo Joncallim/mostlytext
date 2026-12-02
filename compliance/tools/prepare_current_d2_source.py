@@ -46,6 +46,7 @@ CANDIDATE_EVIDENCE = (
     'go-retained-origins.json',
     'go-runtime-source-replay.json', 'go-runtime-source-comment.txt',
     'go-keccak-source-replay.json', 'go-colorful-hsluv.json', 'go-softfloat-warren.json',
+    'go-amd64-ieee-crc32.json', 'go-amd64-ieee-crc32.md', 'go-amd64-ieee-crc32-render.json',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json',
@@ -134,7 +135,25 @@ def verify_go_sources(source, generated, evidence, softfloat):
 
 
 
-def reviewed_go_source(source, evidence):
+def amd64_ieee_source(name, body, portable, receipt):
+    record = receipt['source_files'][name]
+    if sha(body) != record['upstream_sha256']:
+        raise ValueError(f'Go IEEE CRC32 source differs: {name}')
+    if name.endswith('.go'):
+        start = body.index(b'// ieeeCLMUL is defined')
+        end = body.index(b'const castagnoliK1', start)
+        portable_start = portable.index(b'func archAvailableIEEE()')
+        portable_end = portable.index(b'func archAvailableCastagnoli()')
+        result = (body[:start] + body[end:body.index(b'func archAvailableIEEE()')]
+                  + portable[portable_start:portable_end].rstrip() + b'\n')
+    else:
+        result = body[:body.index(b'// CRC32 polynomial data\n')].rstrip() + b'\n'
+    if b'ieeeCLMUL' in result or sha(result) != record['replacement_sha256']:
+        raise ValueError(f'Go IEEE CRC32 fallback differs: {name}')
+    return result
+
+
+def reviewed_go_source(source, evidence, crc):
     replay = json.loads((evidence / 'go-runtime-source-replay.json').read_bytes())
     replacement = (evidence / 'go-runtime-source-comment.txt').read_bytes()
     location = replay['replaced_comment']
@@ -142,9 +161,15 @@ def reviewed_go_source(source, evidence):
     end = start + location['old_bytes']
     projected = io.BytesIO()
     replaced = False
+    crc_members = {'go/src/hash/crc32/crc32_amd64.go', 'go/src/hash/crc32/crc32_amd64.s'}
+    if set(crc['source_files']) != crc_members:
+        raise ValueError('Unexpected Go IEEE CRC32 source scope')
     with (tarfile.open(fileobj=io.BytesIO(source), mode='r:gz') as original,
           gzip.GzipFile(fileobj=projected, mode='wb', mtime=0, filename='') as compressed,
           tarfile.open(fileobj=compressed, mode='w', format=tarfile.PAX_FORMAT) as output):
+        portable = original.extractfile('go/src/hash/crc32/crc32_otherarch.go').read()
+        if sha(portable) != crc['portable_dispatch_source_sha256']:
+            raise ValueError('Go portable CRC32 dispatch source differs')
         for member in original:
             body = original.extractfile(member) if member.isfile() else None
             if member.name == replay['upstream_member']:
@@ -163,8 +188,13 @@ def reviewed_go_source(source, evidence):
                 member.size = len(candidate)
                 body = io.BytesIO(candidate)
                 replaced = True
+            elif member.name in crc_members:
+                candidate = amd64_ieee_source(member.name, body.read(), portable, crc)
+                member.size = len(candidate)
+                body = io.BytesIO(candidate)
+                crc_members.remove(member.name)
             output.addfile(member, body)
-    if not replaced:
+    if not replaced or crc_members:
         raise ValueError('Missing Go runtime source member')
     return projected.getvalue()
 
@@ -239,15 +269,17 @@ the two original files for comparison. From the copied module's internal/languag
 Compare both files with the unchanged module members and the full hashes in
 evidence/d2-script-correspondence/locale-table-replay.json.
 
-The included preferred Go source replaces one descriptive comment in
-src/runtime/mgcscavenge.go. The upstream selection ledger records the
-official Go files. The one-file difference in the preferred Go archive and
-its output hashes are in evidence/d2-script-correspondence/go-runtime-source-replay.json.
+The preferred Go source replaces one descriptive comment in
+src/runtime/mgcscavenge.go and selects Go's existing fallback for IEEE
+CRC32 on amd64. The upstream selection ledger records the official Go
+files. The three source changes and their hashes are recorded in
+evidence/d2-script-correspondence/go-runtime-source-replay.json and
+evidence/d2-script-correspondence/go-amd64-ieee-crc32.json.
 Use the verified Go 1.24.6 Darwin arm64 SDK from the official Go releases.
-Replace src/runtime/mgcscavenge.go in a disposable SDK copy with the
-matching member from preferred-source/go1.24.6-mostlytext.tar.gz. Verify
-its SHA-256 against replacement_sha256 in the replay record. Use this SDK
-and the same populated package cache for both offline builds:
+In a disposable SDK copy, replace those files with the matching members
+from preferred-source/go1.24.6-mostlytext.tar.gz. Verify each file against
+its replacement_sha256 receipt. Use this SDK and the same populated
+package cache for both offline builds:
 
   sh evidence/d2-elk-replacement/build-wasm.sh GO_ROOT MODULE_CACHE d2-source \
     OUTPUT.wasm preferred-source/replay.json
@@ -287,14 +319,21 @@ def project(args):
     folder = args.root / EVIDENCE
     replay = json.loads((folder / 'replay.json').read_bytes())
     runtime = json.loads((folder / 'runtime-receipt.json').read_bytes())
+    crc = json.loads((folder / 'go-amd64-ieee-crc32.json').read_bytes())
     audit = json.loads((folder / 'source.json').read_bytes())
     resources = {'browser_sha256': historical.RESOURCE_PATH + 'd2-browser.js',
                  'wasm_sha256': historical.RESOURCE_PATH + 'd2.wasm',
                  'universal_archive_sha256': historical.NATIVE_ARCHIVE_PATH}
     for key, path in resources.items():
-        if runtime[key] != replay[key]:
+        if key != 'universal_archive_sha256' and runtime[key] != replay[key]:
             raise ValueError('Current source and renderer receipts disagree')
         checked(args.root / path, runtime[key])
+    previous_runtime = {**runtime, 'universal_archive_sha256': replay['universal_archive_sha256']}
+    if (crc['previous_archive_sha256'] != previous_runtime['universal_archive_sha256']
+            or crc['universal_archive_sha256'] != runtime['universal_archive_sha256']
+            or crc['wasm_sha256'] != runtime['wasm_sha256']
+            or crc['native_slices'] != runtime['native_slices']):
+        raise ValueError('Current native CRC32 source and renderer receipts disagree')
     files = read_review(args.review)
     sdk_bytes = files['build-inputs/go1.24.6.darwin-arm64.tar.gz']
     go_source = checked(args.go_source, GO_SOURCE_SHA)
@@ -304,7 +343,7 @@ def project(args):
     if b'Code generated by go tool dist' not in version:
         raise ValueError('Missing generated Go toolchain source')
     warren = json.loads((folder / 'go-softfloat-warren.json').read_bytes())
-    if any(runtime[key] != value for key, value in warren['runtime_identities'].items()):
+    if any(previous_runtime[key] != value for key, value in warren['runtime_identities'].items()):
         raise ValueError('Warren notice evidence differs from the reviewed D2 runtime')
     verify_go_sources(go_source, version, folder, warren['go'])
     x_image = warren['x_image']
@@ -341,7 +380,7 @@ def project(args):
     ):
         files['licences/' + filename] = checked(args.root / 'compliance/licenses' / filename, digest)
     registries = json.loads((folder / 'registry-data-origins.json').read_bytes())
-    if any(runtime[key] != value for key, value in registries['runtime_identities'].items()):
+    if any(previous_runtime[key] != value for key, value in registries['runtime_identities'].items()):
         raise ValueError('Registry data evidence differs from the reviewed D2 runtime')
     for module in registries['modules']:
         with ZipFile(io.BytesIO(files[module['archive']])) as source_module:
@@ -377,7 +416,7 @@ def project(args):
     for licence in registries['licences']:
         name = licence['filename']
         files['licences/' + name] = checked(args.root / 'compliance/licenses' / name, licence['sha256'])
-    files['preferred-source/go1.24.6-mostlytext.tar.gz'] = reviewed_go_source(go_source, folder)
+    files['preferred-source/go1.24.6-mostlytext.tar.gz'] = reviewed_go_source(go_source, folder, crc)
     files['upstream/go1.24.6-generated/internal/runtime/sys/zversion.go'] = version
     files['build/seed_d2_module_proxy.py'] = (args.root / 'compliance/tools/seed_d2_module_proxy.py').read_bytes()
     files['build/build-d2-native-quicklook.sh'] = (args.root / 'MacDown2/scripts/build-d2-native-quicklook.sh').read_bytes()
