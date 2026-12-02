@@ -129,6 +129,58 @@ for (const [hue, saturation, lightness, expected] of [
   assert.deepEqual(Array.from(hslRgbChannels(hue, saturation, lightness)), expected);
 }
 
+const khromaSource = fs.readFileSync(path.join(__dirname, 'khroma-channel.js'), 'utf8');
+const khroma = vm.runInNewContext('({' + khromaSource + '})', { s: fn => fn }, { timeout: 1000 });
+for (const [hue, expected] of [
+  [0, [255, 0, 0]],
+  [30, [255, 127.5, 0]],
+  [60, [255, 255, 0]],
+  [120, [0, 255, 0]],
+  [180, [0, 255, 255]],
+  [240, [0, 0, 255]],
+  [300, [255, 0, 255]],
+  [-60, [255, 0, 255]],
+  [360, [255, 0, 0]],
+]) {
+  for (const [index, channel] of ['r', 'g', 'b'].entries()) {
+    near(khroma.hsl2rgb({ h: hue, s: 100, l: 50 }, channel), expected[index]);
+  }
+}
+for (const channel of ['r', 'g', 'b']) {
+  near(khroma.hsl2rgb({ h: 40, s: 0, l: 50 }, channel), 127.5);
+  near(khroma.hsl2rgb({ h: NaN, s: 40, l: 50 }, channel), 76.5);
+}
+assert.equal(khroma.hsl2rgb({ h: 0, s: 100, l: 50 }, 'invalid'), undefined);
+for (const [rgb, hsl] of [
+  [[255, 0, 0], [0, 100, 50]],
+  [[255, 255, 0], [60, 100, 50]],
+  [[0, 255, 255], [180, 100, 50]],
+  [[0, 0, 255], [240, 100, 50]],
+  [[255, 0, 255], [300, 100, 50]],
+  [[127.5, 127.5, 127.5], [0, 0, 50]],
+  [[255, 255, 255], [0, 0, 100]],
+  [[30, 50, 55], [192, 100 * 25 / 85, 100 * 42.5 / 255]],
+]) {
+  const [r, g, b] = rgb;
+  for (const [index, channel] of ['h', 's', 'l'].entries()) {
+    near(khroma.rgb2hsl({ r, g, b }, channel), hsl[index]);
+  }
+}
+
+
+for (const rgb of [
+  { r: 255, g: 254.99999999999997, b: 255 },
+  { r: 255, g: 254.999999999999, b: 255 },
+  { r: 1e-15, g: 0, b: 0 },
+]) {
+  // Each color touches a gamut boundary. Its saturation stays at 100%.
+  near(khroma.rgb2hsl(rgb, 's'), 100);
+}
+
+
+const twoNearWhiteChannels = { r: 254.99999999999997, g: 254.99999999999994, b: 254.99999999999997 };
+near(khroma.rgb2hsl(twoNearWhiteChannels, 's'), 50);
+
 const YAMLException = load('yaml-error.js', 'YAMLException', {
   Error,
   formatError: (error, compact) => {
@@ -153,4 +205,4 @@ assert.equal(new YAMLException().message, '(unknown reason)');
 class NestedYAMLException extends YAMLException {}
 assert(new NestedYAMLException('nested') instanceof NestedYAMLException);
 
-console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, Gantt, HSL and YAML errors.');
+console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, Gantt, Cytoscape and Khroma color channels, and YAML errors.');

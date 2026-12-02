@@ -1,7 +1,7 @@
 {
   "cytoscape_esm_sha256": "9ffbc8172ca3bd6723fba3513f96194f0e4c98225e00f380948f285869517803",
   "companion_map_sha256": "dc0cc1e3dbad8520cc7993d6759cdeba6b4d810bdbb899eb04ba48847e83e959",
-  "mermaid_shipped_sha256": "8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6",
+  "mermaid_shipped_sha256": "d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164",
   "packages": {
     "lodash": {
       "source_count": 65,
