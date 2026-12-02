@@ -161,7 +161,7 @@ public actor ParseEngine: ParseExecuting {
             })
         }
         return MarkdownSourceFactProjection.project(
-            source: original, sourceMap: sourceMap, sourceSHA256: fingerprint, root: document as any Markup,
+            source: .init(text: original, map: sourceMap, sha256: fingerprint), root: document as any Markup,
             referenceDefinitions: definitions,
             reversedChildren: { $0.children.reversed() },
             describe: { sourceNode($0, bodyLineOffset: bodyLineOffset) }

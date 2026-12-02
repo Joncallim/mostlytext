@@ -104,7 +104,7 @@ struct ReferenceDefinitionFactsTests {
             MarkdownSourcePoint(line: 1, column: 1) ..< MarkdownSourcePoint(line: 1, column: 1),
         ] {
             let facts = MarkdownSourceFactProjection.project(
-                source: source, sourceMap: SourceMap(text: source), sourceSHA256: "fixture", root: 0,
+                source: .init(text: source, map: SourceMap(text: source), sha256: "fixture"), root: 0,
                 referenceDefinitions: [.init(source: "[key]: /never", useRanges: [use])],
                 reversedChildren: { (_: Int) in [Int]() },
                 describe: { _ in MarkdownSourceNode(kind: .other, range: nil) }

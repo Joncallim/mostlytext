@@ -3,6 +3,12 @@ import Foundation
 /// Generic only to keep upstream AST types inside ParseEngine.swift. These
 /// synchronous closures cannot retain or export a parser node to a consumer.
 enum MarkdownSourceFactProjection {
+    struct Source {
+        let text: String
+        let map: SourceMap
+        let sha256: String
+    }
+
     private struct Pending<Node> {
         let node: Node
         let container: Int?
@@ -48,24 +54,24 @@ enum MarkdownSourceFactProjection {
     }
 
     static func project<Node>(
-        source: String, sourceMap: SourceMap, sourceSHA256: String, root: Node,
+        source: Source, root: Node,
         referenceDefinitions: [MarkdownSourceReferenceDefinition] = [],
         reversedChildren: (Node) -> some Sequence<Node>, describe: (Node) -> MarkdownSourceNode
     ) -> MarkdownSourceFacts? {
         guard let raw = collect(root: root, reversedChildren: reversedChildren, describe: describe)
         else { return nil }
         let points = raw.requestedPoints(for: referenceDefinitions)
-        guard let offsets = MarkdownSourceCoordinates.resolve(points, in: source, sourceMap: sourceMap)
+        guard let offsets = MarkdownSourceCoordinates.resolve(points, in: source.text, sourceMap: source.map)
         else { return nil }
         func convert(_ range: Range<MarkdownSourcePoint>) -> Range<Int>? {
             guard let lower = offsets[range.lowerBound], let upper = offsets[range.upperBound], lower <= upper
             else { return nil }
             return lower ..< upper
         }
-        let units = Array(source.utf16)
+        let units = Array(source.text.utf16)
         guard let containers = resolveContainers(
             raw.containers,
-            sourceMap: sourceMap,
+            sourceMap: source.map,
             units: units,
             offsets: offsets,
             convert: convert
@@ -87,7 +93,7 @@ enum MarkdownSourceFactProjection {
         }
         guard let definitions = resolveReferences(referenceDefinitions, convert: convert) else { return nil }
         return MarkdownSourceFacts(
-            sourceSHA256: sourceSHA256, inlineRegions: containers.regions, literalRanges: literals,
+            sourceSHA256: source.sha256, inlineRegions: containers.regions, literalRanges: literals,
             continuationPrefixes: containers.prefixes,
             links: links.sorted { $0.fullRange.lowerBound < $1.fullRange.lowerBound },
             referenceDefinitions: definitions,
