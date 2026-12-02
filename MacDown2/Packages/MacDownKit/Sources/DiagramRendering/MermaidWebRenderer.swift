@@ -18,7 +18,8 @@ public actor MermaidWebRenderer: MermaidDiagramRendering {
         poolSize: Int = 2,
         timeout: Duration = .seconds(5),
         maxOutputBytes: Int = MermaidWebRenderer.defaultMaxOutputBytes,
-        includeRaster: Bool = true
+        includeRaster: Bool = true,
+        runsWithoutWindowThrottling: Bool = false
     ) {
         let boundedSize = max(1, poolSize)
         makePool = {
@@ -26,7 +27,8 @@ public actor MermaidWebRenderer: MermaidDiagramRendering {
                 harnessResourceName: "harness",
                 bundle: Bundle.module,
                 poolSize: boundedSize,
-                timeout: timeout
+                timeout: timeout,
+                runsWithoutWindowThrottling: runsWithoutWindowThrottling
             )
         }
         self.maxOutputBytes = maxOutputBytes

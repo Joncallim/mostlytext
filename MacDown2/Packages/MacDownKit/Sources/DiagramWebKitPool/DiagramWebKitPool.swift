@@ -48,12 +48,14 @@ public actor DiagramWebKitPool {
         timeout: Duration = .seconds(5),
         admissionTimeout: Duration? = nil,
         bundledSchemeResourceNames: Set<String>? = nil,
+        runsWithoutWindowThrottling: Bool = false,
         preparePage: @escaping @Sendable (DiagramHarnessPage) async throws -> Void = { _ in }
     ) {
         self.init(poolSize: poolSize, timeout: timeout, admissionTimeout: admissionTimeout) {
             let page = try await DiagramHarnessPage.make(
                 harnessResourceName: harnessResourceName, bundle: bundle,
-                bundledSchemeResourceNames: bundledSchemeResourceNames
+                bundledSchemeResourceNames: bundledSchemeResourceNames,
+                runsWithoutWindowThrottling: runsWithoutWindowThrottling
             )
             do {
                 try await preparePage(page)

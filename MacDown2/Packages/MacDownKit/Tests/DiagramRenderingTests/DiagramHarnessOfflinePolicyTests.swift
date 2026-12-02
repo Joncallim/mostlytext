@@ -39,12 +39,16 @@ struct DiagramHarnessOfflinePolicyTests {
         #expect(result.message == "connect-src,img-src")
     }
 
-    @Test func bundledMermaidHarnessRejectsRemoteFetchAndImage() async throws {
+    @Test(.serialized, arguments: [false, true])
+    func bundledMermaidHarnessRejectsRemoteFetchAndImage(runsWithoutWindowThrottling: Bool) async throws {
         let tests = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         let package = tests.deletingLastPathComponent().deletingLastPathComponent()
         let resources = package.appendingPathComponent("Sources/DiagramRendering/Resources", isDirectory: true)
         let bundle = try #require(Bundle(url: resources))
-        let page = try await DiagramHarnessPage.make(harnessResourceName: "harness", bundle: bundle)
+        let page = try await DiagramHarnessPage.make(
+            harnessResourceName: "harness", bundle: bundle,
+            runsWithoutWindowThrottling: runsWithoutWindowThrottling
+        )
         defer { page.teardown() }
 
         let result = try await page.evaluate(

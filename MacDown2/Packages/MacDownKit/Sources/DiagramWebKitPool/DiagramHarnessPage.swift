@@ -118,7 +118,8 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
     public static func make(
         harnessResourceName: String,
         bundle: Bundle,
-        bundledSchemeResourceNames: Set<String>? = nil
+        bundledSchemeResourceNames: Set<String>? = nil,
+        runsWithoutWindowThrottling: Bool = false
     ) async throws -> DiagramHarnessPage {
         guard let harnessURL = bundle.url(forResource: harnessResourceName, withExtension: "html") else {
             throw DiagramPoolError.pageUnavailable
@@ -141,7 +142,8 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
         }
         let page = DiagramHarnessPage(allowedDirectory: allowedDirectory, schemeHandler: handler,
                                       schemeHarnessURL: schemeHarnessURL,
-                                      navigationURL: schemeHarnessURL ?? harnessURL)
+                                      navigationURL: schemeHarnessURL ?? harnessURL,
+                                      runsWithoutWindowThrottling: runsWithoutWindowThrottling)
         do {
             try await page.load(harnessURL: harnessURL)
             return page
@@ -152,7 +154,7 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
     }
 
     private init(allowedDirectory: URL, schemeHandler: BundledDiagramSchemeHandler?, schemeHarnessURL: URL?,
-                 navigationURL: URL) {
+                 navigationURL: URL, runsWithoutWindowThrottling: Bool) {
         self.allowedDirectory = allowedDirectory
         self.schemeHandler = schemeHandler
         self.schemeHarnessURL = schemeHarnessURL
@@ -161,6 +163,9 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+        if runsWithoutWindowThrottling {
+            configuration.preferences.inactiveSchedulingPolicy = .none
+        }
         let pagePreferences = WKWebpagePreferences()
         pagePreferences.allowsContentJavaScript = true
         configuration.defaultWebpagePreferences = pagePreferences
