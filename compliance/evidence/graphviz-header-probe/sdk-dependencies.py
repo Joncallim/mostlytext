@@ -41,10 +41,12 @@ def dependencies(path):
     expected_target = path.with_suffix("")
     if not separator or (path.parent / target.strip()).resolve() != expected_target:
         raise ValueError(f"Unexpected dependency target for {path}")
-    inputs = [(path.parent / token).resolve() for token in rhs.split()]
-    if not inputs or len(inputs) != len(set(inputs)):
-        raise ValueError(f"Missing or duplicate dependencies for {path}")
-    return inputs
+    tokens = rhs.split()
+    if not tokens:
+        raise ValueError(f"Missing dependencies for {path}")
+    # A compiler search path can name one header through multiple symlinks.
+    # Keep the compiler's exact rule in the receipt and hash each resolved file once.
+    return list(dict.fromkeys((path.parent / token).resolve() for token in tokens))
 
 
 def capture(output):
@@ -65,6 +67,7 @@ def capture(output):
         records[obj.relative_to(build).as_posix()] = {
             "object_sha256": hashlib.sha256(obj.read_bytes()).hexdigest(),
             "dependencies": [path.as_posix() for path in inputs],
+            "compiler_rule": depfile.read_text() if depfile.is_file() else None,
         }
     if not file_hashes:
         raise ValueError("No compiler dependencies were captured")
