@@ -83,3 +83,8 @@ jobs:
             ${{ runner.temp }}/viz-wrapper/image-inspect.json
             ${{ runner.temp }}/viz-wrapper/build.log
             ${{ runner.temp }}/viz-wrapper-built/viz-global.js
+            ${{ runner.temp }}/viz-wrapper-built/backend.js
+            ${{ runner.temp }}/viz-wrapper-built/metadata.js
+            ${{ runner.temp }}/viz-wrapper-built/versions.txt
+            ${{ runner.temp }}/viz-wrapper-built/viz.cjs
+            ${{ runner.temp }}/viz-wrapper-built/viz.js
