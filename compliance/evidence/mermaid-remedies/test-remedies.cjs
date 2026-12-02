@@ -177,6 +177,10 @@ for (const rgb of [
   near(khroma.rgb2hsl(rgb, 's'), 100);
 }
 
+
+const twoNearWhiteChannels = { r: 254.99999999999997, g: 254.99999999999994, b: 254.99999999999997 };
+near(khroma.rgb2hsl(twoNearWhiteChannels, 's'), 50);
+
 const YAMLException = load('yaml-error.js', 'YAMLException', {
   Error,
   formatError: (error, compact) => {

@@ -12,20 +12,21 @@ hsl2rgb: s(({h, s: saturation, l}, channel) => {
   return 255 * (darkest + spread * ramp);
 }, "hsl2rgb"),
 rgb2hsl: s(({r, g, b}, channel) => {
-  const colors = [r, g, b];
+  const colors = [r / 255, g / 255, b / 255];
   const brightest = Math.max(...colors);
   const darkest = Math.min(...colors);
   const midpoint = (brightest + darkest) / 2;
-  if (channel === "l") return midpoint / 2.55;
+  if (channel === "l") return 100 * midpoint;
   if (brightest === darkest) return 0;
   const spread = brightest - darkest;
   if (channel === "s") {
-    const distanceFromBlack = brightest + darkest;
-    const distanceFromWhite = (255 - brightest) + (255 - darkest);
-    return 100 * (spread / Math.min(distanceFromBlack, distanceFromWhite));
+    // Keep the unit-scale operation order for fractional CSS RGB inputs.
+    const halfGamut = midpoint > 0.5 ? (2 - brightest) - darkest : brightest + darkest;
+    return 100 * (spread / halfGamut);
   }
   const sector = colors.indexOf(brightest);
   if (sector < 0) return -1;
-  const angle = 60 * (2 * sector + (colors[(sector + 1) % 3] - colors[(sector + 2) % 3]) / spread);
-  return angle < 0 ? angle + 360 : angle;
+  const difference = colors[(sector + 1) % 3] - colors[(sector + 2) % 3];
+  const start = sector === 0 && difference < 0 ? 6 : 2 * sector;
+  return 60 * (start + difference / spread);
 }, "rgb2hsl")

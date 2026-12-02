@@ -2,7 +2,7 @@
   "upstream_publisher_revision": "dcb694ddb58dc5ad3502e7e903cac05fd812eac3",
   "historical_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
   "historical_map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
-  "current_sha256": "dfef5c3d41663761a42bd02eafa93b974dfa2c949a62f4290fe48b19d72611ec",
+  "current_sha256": "d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164",
   "mermaid_build_script_sha256": "a53c133aa5b41a17ad4f1784292e64559349ffe87c78ac66fedda3d288cc5217",
   "mermaid_build_options_sha256": "e7d3fe160447830de3b7f304d87d6ce943136cb6054cc8dfc0a78cfc4f186d23",
   "jison_transformer_sha256": "5ea6e87bcf8b391bb54b14081ec467b81fa720d72540af50a9b9dfa91a18a2ba",

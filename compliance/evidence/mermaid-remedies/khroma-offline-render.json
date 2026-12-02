@@ -2,18 +2,18 @@
   "method": "Latest production Mermaid HTML harness served on loopback in isolated Chromium. Both resource revisions use the same harness and palettes. Compared dimensions, raster PNG bytes and SVG after normalizing only generated identifiers. Rejected authored colors retain the same diagnostic. All external requests are blocked.",
   "bundle_comparison": {
     "baseline": "8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6",
-    "candidate": "dfef5c3d41663761a42bd02eafa93b974dfa2c949a62f4290fe48b19d72611ec",
+    "candidate": "d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164",
     "browser": "153.0.8010.12"
   },
   "summary": {
     "differences": 0,
-    "comparisons": 20,
+    "comparisons": 22,
     "externalRequests": 0
   },
   "first_probe_failures": [
     "The initial raw color comparison included negative Infinity passed directly to the unnormalized helper. The public HSL parser applies remainder first and never passes that raw value. The rerun checks the accepted normalized domain.",
     "The first browser probe expected the existing bundle to render a front-matter override with a negative hue, which the authored-color route rejects. Both space-separated and comma-separated cases now assert the same baseline and candidate diagnostics.",
-    "Independent review found that the first replacement gave infinite or inaccurate saturation for fractional RGB near the black and white boundaries. Three direct controls fail on that version and pass with the stable boundary-distance denominator."
+    "Review found infinite or inaccurate saturation for fractional RGB near black and white. Three controls fail on the first replacement. The first boundary-distance correction passed those controls and still returned 33.33333333333333 instead of 50 for a fourth valid RGB triple. The final implementation passes all four using unit-scale operation order."
   ],
   "results": [
     {
@@ -45,6 +45,17 @@
         "raster": "08d4e71e22fcd87d60a915e620cecb65e368eda22eed9166cc77ed38e4372b0b",
         "rasterSVG": "6612874865025834ac0ed19063bb6464ae4ad887fea6b39f7f1bc948e115a9e7",
         "vectorSVG": "6612874865025834ac0ed19063bb6464ae4ad887fea6b39f7f1bc948e115a9e7",
+        "width": 409.53125,
+        "height": 113.03125
+      }
+    },
+    {
+      "palette": "neutral-light-v1",
+      "fixture": "unit-scale RGB near white",
+      "matching_result": {
+        "raster": "08d4e71e22fcd87d60a915e620cecb65e368eda22eed9166cc77ed38e4372b0b",
+        "rasterSVG": "bb7580660a05504ddcc45418ab297633c9fdb41d6f82f4d93c19e4200b276ed7",
+        "vectorSVG": "bb7580660a05504ddcc45418ab297633c9fdb41d6f82f4d93c19e4200b276ed7",
         "width": 409.53125,
         "height": 113.03125
       }
@@ -149,6 +160,17 @@
         "raster": "5bc1a00943f1052624080f0aaf977dffd8d5862d731b05a383fab8f064e5614d",
         "rasterSVG": "10e68a1343318053fa536abb32b1b6e662622574f1992e941c889d797ba11a7a",
         "vectorSVG": "10e68a1343318053fa536abb32b1b6e662622574f1992e941c889d797ba11a7a",
+        "width": 409.53125,
+        "height": 113.03125
+      }
+    },
+    {
+      "palette": "preview-context-v1",
+      "fixture": "unit-scale RGB near white",
+      "matching_result": {
+        "raster": "59c085ce2d86aaab04e574c313a634e36616d573aeddc111c531038b1d16bcf8",
+        "rasterSVG": "4a7bc0d971ffff34493b27e838cafdaab64af644e4841fd3ebeec2fe1e7418c5",
+        "vectorSVG": "4a7bc0d971ffff34493b27e838cafdaab64af644e4841fd3ebeec2fe1e7418c5",
         "width": 409.53125,
         "height": 113.03125
       }

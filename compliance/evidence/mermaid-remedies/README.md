@@ -169,34 +169,35 @@ syntax, serializers and opacity behavior are outside the splice. The spare
 original range is `[16090, 16849)`; its SHA-256 is
 `6d8b7898a1a815fcd864265781cb6fcfe7d53aa0056c4b3309ddf47fc226e57c`.
 
-A differential comparison ran 7,518,653 accepted-domain channel queries.
-The maximum absolute difference was 2.85e-13. Rounding to integers differed
-in 7,030 cases where both values were within 1.14e-13 of a half-unit threshold.
-This is floating-point tie behavior, so arbitrary intermediate values are
-not claimed byte-identical. The first direct negative-infinity query was
-outside the normalized helper domain. The public parser applies remainder
-before querying channels. The first browser probe also exposed that the
-existing front-matter path rejects authored negative hues. Both spellings
-are included as rejection controls in the final comparison.
+The comparison covered 7,518,653 grid and boundary channel queries and
+29,106 additional fractional RGB queries close to white or black. Every
+RGB-to-HSL result matched bit-for-bit. HSL-to-RGB differs by at most
+2.85e-13. Rounding to integers differed in 1,546 cases where both values
+were within 1.14e-13 of a half-unit threshold. The first raw
+negative-infinity hue was outside the normalized helper domain. The public
+parser applies remainder before querying channels. The first browser probe
+also exposed that the existing front-matter path rejects authored negative
+hues. Both spellings are included as rejection controls.
 
-Independent review also found that the first replacement lost precision in
-the saturation denominator for fractional RGB near black or white. Three
-focused controls fail on that replacement. The current calculation uses the
-direct distance to each gamut boundary and all three return 100%. The
-production comparison additionally checks an HSL half-channel tie and an
-authored fractional RGB value near white.
+Review found two fractional saturation errors in earlier versions of the
+replacement. One calculation lost precision near the black and white
+boundaries. A second changed the output for very close RGB components.
+The finished code retains the original unit-scale inputs and operation
+order for saturation. The four focused fractional controls and the larger
+fractional comparison pass with the current resource.
 
 The [offline comparison](khroma-offline-render.json) ran the production
-harness in headless Chromium on ten fixtures under each of two palettes.
+harness in headless Chromium on eleven fixtures under each of two palettes.
 It matched the vector and raster results, dimensions and rejected-input
-diagnostics with zero external requests. No first-party app binary was run.
+diagnostics with zero external requests. The fixtures include an HSL
+half-channel tie and two authored fractional RGB values close to white.
 Babel, Webpack, Jison and nested Cytoscape proofs were replayed against the
-new checked resource. They keep historical npm map coordinates.
+current resource. They keep historical npm map coordinates.
 
 The previous checked runtime was 3,574,695 bytes with SHA-256
 `8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6`.
-The current exact replay is 3,575,351 bytes with SHA-256
-`dfef5c3d41663761a42bd02eafa93b974dfa2c949a62f4290fe48b19d72611ec`.
+The current exact replay is 3,575,417 bytes with SHA-256
+`d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164`.
 An installed signed-app acceptance check remains separate.
 
 See [nested attribution review](nested-attribution.md) for the separately

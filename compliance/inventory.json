@@ -857,7 +857,7 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "dfef5c3d41663761a42bd02eafa93b974dfa2c949a62f4290fe48b19d72611ec"
+          "sha256": "d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
@@ -960,7 +960,7 @@
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "dfef5c3d41663761a42bd02eafa93b974dfa2c949a62f4290fe48b19d72611ec",
+          "sha256": "d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js"
         }
       ]
