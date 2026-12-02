@@ -31,6 +31,7 @@ GO_BIDI_RECEIPT_SHA = '23954a7c14c1b94aa64b7efb94dfa09a04affa2943488e5d44359d438
 GO_PDQSORT_RECEIPT_SHA = '653cec020b765e63ef4474c1917f04b58eb4585300578cf19b9d722393fb13da'
 GO_SWISS_MAP_RECEIPT_SHA = 'eac31e0e9e43b537c2ed89e9b71c5da15dc4cb75e33300011e26a409e7fb3f84'
 GO_SIZECLASS_RECEIPT_SHA = '9413fcb8472170d610e6b96610b418f1f6d1a00f7aa6c423a7e2e3e9be669f12'
+GO_UNUSED_PLATFORM_BINARY_RECEIPT_SHA = '0dd5d93691b5d008af5326549911f4c2eec7ff31bd3d39aaace99d25bf56e517'
 ELKJS_ARCHIVE = 'upstream/elkjs-0.8.2-source.tar.gz'
 ELKJS_SHA = 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'
 ELKJS_UNUSED_WRAPPER = {
@@ -70,6 +71,7 @@ CANDIDATE_EVIDENCE = (
     'go-amd64-ieee-crc32.json', 'go-amd64-ieee-crc32.md', 'go-amd64-ieee-crc32-render.json',
     'go-browser-errno-nacl.h', 'go-browser-syscalls-nacl.h', 'go-browser-errno-origin.json',
     'go-unused-race-objects.json', 'go-unused-race-objects.md',
+    'go-unused-platform-binaries.json', 'go-unused-platform-binaries.md',
     'go-native-cryptography-origins.json', 'go-native-cryptography-origins.md',
     'go-native-assembly-origins.json', 'go-native-assembly-origins.md',
     'go-pow-origin.json', 'go-pow-origin.md',
@@ -314,12 +316,16 @@ def reviewed_go_source(source, evidence, crc, allocator):
     allocator_comment = allocator['preferred_source_comment']
     allocator_replaced = False
     race = json.loads((evidence / 'go-unused-race-objects.json').read_bytes())
-    omitted_race_objects = race['omitted_files']
+    platform = json.loads(checked(evidence / 'go-unused-platform-binaries.json', GO_UNUSED_PLATFORM_BINARY_RECEIPT_SHA))
+    omitted_files = race['omitted_files'] | platform['omitted_files']
     selection = checked(evidence / 'go-stdlib-current.tsv', race['source_selection_sha256'])
     selected_paths = {line.partition('\t')[0] for line in selection.decode().splitlines()}
-    if (race['go_archive_sha256'] != GO_SOURCE_SHA or len(omitted_race_objects) != 11
-            or selected_paths.intersection(omitted_race_objects)):
-        raise ValueError('Unexpected Go race object exclusion scope')
+    if (race['go_archive_sha256'] != GO_SOURCE_SHA or len(race['omitted_files']) != 11
+            or platform['go_archive_sha256'] != GO_SOURCE_SHA
+            or platform['source_selection_sha256'] != race['source_selection_sha256']
+            or len(omitted_files) != 14
+            or selected_paths.intersection(omitted_files)):
+        raise ValueError('Unexpected Go binary exclusion scope')
     crc_members = {'go/src/hash/crc32/crc32_amd64.go', 'go/src/hash/crc32/crc32_amd64.s'}
     if set(crc['source_files']) != crc_members:
         raise ValueError('Unexpected Go IEEE CRC32 source scope')
@@ -333,11 +339,12 @@ def reviewed_go_source(source, evidence, crc, allocator):
             raise ValueError('Go race object provenance differs')
         for member in original:
             body = original.extractfile(member) if member.isfile() else None
-            if member.name.startswith('go/src/runtime/race/') and member.name.endswith('.syso'):
-                record = omitted_race_objects.pop(member.name, None)
+            race_object = member.name.startswith('go/src/runtime/race/') and member.name.endswith('.syso')
+            if race_object or member.name in platform['omitted_files']:
+                record = omitted_files.pop(member.name, None)
                 if (not record or body is None or member.size != record['size']
                         or sha(body.read()) != record['sha256']):
-                    raise ValueError(f'Unreviewed Go race object: {member.name}')
+                    raise ValueError(f'Unreviewed excluded Go binary: {member.name}')
                 continue
             if member.name == replay['upstream_member']:
                 if replaced or body is None:
@@ -379,8 +386,8 @@ def reviewed_go_source(source, evidence, crc, allocator):
             output.addfile(member, body)
     if not replaced or not allocator_replaced or crc_members:
         raise ValueError('Missing Go runtime source member')
-    if omitted_race_objects:
-        raise ValueError('Missing reviewed Go race objects')
+    if omitted_files:
+        raise ValueError('Missing reviewed Go binary exclusions')
     return projected.getvalue()
 
 def preferred_dagre(archive_path, intersection, destination):
@@ -421,6 +428,10 @@ evidence/d2-script-correspondence/go-amd64-ieee-crc32.json. The preferred
 source also paraphrases a quoted paper excerpt in the size-class generator.
 Both generator versions emit the same sizeclasses.go. The source and
 generated table hashes are in evidence/d2-script-correspondence/go-sizeclass-origin.json.
+The Go archive omits the pinned, unused race objects, Linux BoringCrypto
+objects and Linux kernel test excerpt. The original Go release contains the
+omitted files for its own platform builds and test suite. The omission
+records are in evidence/d2-script-correspondence/.
 Use go1.24.6.darwin-arm64.tar.gz from https://go.dev/dl/ with SHA-256
 4e29202c49573b953be7cc3500e1f8d9e66ddd12faa8cf0939a4951411e09a2a.
 In a disposable SDK copy, replace those files with the matching members
