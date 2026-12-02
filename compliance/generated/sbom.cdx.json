@@ -3424,6 +3424,37 @@
       "version": "7.29.2 (emitted runtime only)"
     },
     {
+      "bom-ref": "mermaid-cytoscape-clusterfck",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/lib/hcluster.js"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Clusterfck clustering attribution for Cytoscape",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "0.6.0 reference"
+    },
+    {
       "bom-ref": "mermaid-cytoscape-gl-matrix",
       "externalReferences": [
         {
@@ -3546,6 +3577,37 @@
       ],
       "type": "library",
       "version": "2.7.0 and 5.37.0 verified emitter references"
+    },
+    {
+      "bom-ref": "mermaid-cytoscape-zoe-xi-clustering",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/cytoscape/cytoscape.js/tree/22716bfb75834b56fa6679648b0abb06f4ae691c/src/collection/algorithms"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Zoe Xi clustering implementations in Cytoscape",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2016 extensions integrated in Cytoscape 3.34.0"
     },
     {
       "bom-ref": "mermaid-fmin-venn",
@@ -7902,10 +7964,12 @@
         "mermaid",
         "mermaid-babel-6-runtime",
         "mermaid-babel-7-runtime",
+        "mermaid-cytoscape-clusterfck",
         "mermaid-cytoscape-gl-matrix",
         "mermaid-cytoscape-heap",
         "mermaid-cytoscape-lodash-commonjs",
         "mermaid-cytoscape-webpack-runtime",
+        "mermaid-cytoscape-zoe-xi-clustering",
         "mermaid-fmin-venn",
         "mermaid-heap-python-port",
         "mermaid-intersection-graphics-gems",
@@ -8054,7 +8118,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:1dd8dc81-ea74-5642-9e31-f6512781b8dd",
+  "serialNumber": "urn:uuid:8160c00f-7e64-5403-8837-e3a62f65d4dd",
   "specVersion": "1.5",
   "version": 1
 }

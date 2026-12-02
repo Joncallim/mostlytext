@@ -65,3 +65,42 @@ The source snapshot and package identities are pinned in
 [the provenance receipt](provenance.json). The complete signed application,
 installed notices, source locations and native behavior have separate
 release verification requirements.
+
+## Clustering source and retained notices
+
+Cytoscape 3.34.0 credits Zoe Xi for four 2016 clustering extensions. The
+pinned original Markov, k-clustering, hierarchical and affinity packages
+declare MIT in both their npm and Bower manifests. The Cytoscape modules
+retain the author credit and original repository references. Their
+[scoped replay](clustering-origins.json) binds 3,960 historical positions
+to exact unchanged compiled byte ranges in the current Mermaid resource.
+The notices name the contribution and include the current Cytoscape MIT
+text. The original extension repositories do not carry separate full
+licence files.
+
+The hierarchical module cites [Heather Arthur's Clusterfck](https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/lib/hcluster.js).
+Its cached-minimum lookup, merge and splice sequence, symmetrical distance
+matrix update, and initialization match the reference with changes for
+Cytoscape collections and the output modes. The two compared compiled
+scopes contain 644 historical positions. The [k-means adaptation](https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/lib/kmeans.js)
+also retains the referenced nearest-centroid search and assignment/mean
+update flow, with different sampling and convergence rules. Its compared
+scopes contain 297 positions. Both counts fall within the 3,960
+above. The exact pinned MIT terms and 2011 author notice accompany both
+adaptations.
+
+Two nested leads remain open. The original affinity source directly
+references the JavaScript affinity-propagation implementation by Juha
+Karjalainen, which in turn cites the Frey and Dueck MATLAB implementation.
+The pinned JavaScript source, README and package each lack a declared
+licence. The matrix scratch arrays, damping update order, convergence history
+and exemplar refinement align with the JavaScript reference across
+589 scoped historical mapped positions. Compare the reference's
+original MATLAB source and terms before retaining those implementations.
+Four embedded WebGL shape functions
+also cite Iñigo Quílez. Material Maker's five-iteration Newton body matches
+the retained ellipse. Its [2025 shader change](https://github.com/RodZill4/material-maker/commit/e9d7b203d5b4163c0a35bde131bb8a002d512f2c)
+replaced the analytical implementation with the linked Shadertoy code and
+carried forward the earlier MIT header. The cited article and shader pages
+did not yield the original permission text. Grant coverage for the exact
+ellipse and the other three functions remains open.

@@ -1021,6 +1021,61 @@
       "notes": "The shipped Mermaid source map reaches the byte-identical Cytoscape 3.34.0 dist/cytoscape.esm.mjs package member. This carries its own-code MIT text; embedded borrowed-code attribution remains a separate audit and the Mermaid release item stays open."
     },
     {
+      "id": "mermaid-cytoscape-zoe-xi-clustering",
+      "name": "Zoe Xi clustering implementations in Cytoscape",
+      "kind": "attribution",
+      "version": "2016 extensions integrated in Cytoscape 3.34.0",
+      "upstream": "https://github.com/cytoscape/cytoscape.js/tree/22716bfb75834b56fa6679648b0abb06f4ae691c/src/collection/algorithms",
+      "licence": "MIT",
+      "copyright": [
+        "Clustering implementations by Zoe Xi (Google Summer of Code, 2016)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/cytoscape--MIT.txt",
+          "sha256": "eb319c6e6f233607f71e8e2f450391751883cfc0eeb3ca7ef574c13d1d9c2203",
+          "upstream": "https://github.com/cytoscape/cytoscape.js",
+          "upstream_revision": "22716bfb75834b56fa6679648b0abb06f4ae691c",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/cytoscape/clustering-origins.json",
+      "notes": "The four original public extensions declare MIT in both package manifests. The matching Cytoscape modules credit Zoe Xi. This documents the extension contributions. The nested affinity-propagation and other reference-code reviews remain open."
+    },
+    {
+      "id": "mermaid-cytoscape-clusterfck",
+      "name": "Clusterfck clustering attribution for Cytoscape",
+      "kind": "attribution",
+      "version": "0.6.0 reference",
+      "upstream": "https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/lib/hcluster.js",
+      "licence": "MIT",
+      "copyright": [
+        "Heather Arthur, 2011."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-cytoscape-clusterfck--MIT.txt",
+          "sha256": "01ff41ce7f3921d978a2cd0b8ccab65b45f920af2aed869dd80f2793bc125d18",
+          "upstream": "https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/LICENSE",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/cytoscape/clustering-origins.json",
+      "notes": "Cytoscape credits Clusterfck. The retained hierarchical merge, minimum maintenance and initialization follow hcluster.js. The retained nearest-centroid, assignment and centroid-update paths also follow kmeans.js with different sampling and convergence. Include the complete licence and author credit."
+    },
+    {
       "id": "cytoscape-wicg-passive",
       "name": "WICG EventListenerOptions feature probe via Cytoscape",
       "kind": "attribution",

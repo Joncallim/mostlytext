@@ -37,6 +37,7 @@ This file is generated from `compliance/inventory.json` by
 | chevrotain-allstar (via Mermaid) | 0.3.1 | MIT |
 | Clang resource headers in the Graphviz build | 7b58716d96c3ae4c0c4e6f72e29b16137bb6224b | Apache-2.0 WITH LLVM-exception |
 | Cloudflare ChaCha20-Poly1305 assembly attribution for Go in D2 Quick Look | 2016 author release, golang.org/x/crypto 0.30.0 | Apache-2.0 |
+| Clusterfck clustering attribution for Cytoscape | 0.6.0 reference | MIT |
 | ColorBrewer palettes in Graphviz | 1.1 | LicenseRef-ColorBrewer-1.1 |
 | compiler-rt root licence and credits (Emscripten publisher-build reference) | Emscripten 5.0.7 source reference | LicenseRef-CompilerRT-Complete-Root |
 | cose-base (via Mermaid) | 1.0.3 | MIT |
@@ -258,6 +259,7 @@ This file is generated from `compliance/inventory.json` by
 | Wikidata labels for D2’s Go country-code flags | 2 December 2026 revision-pinned structured data | CC0-1.0 |
 | X.Org RGB named-colour data in Graphviz | 2b2019cabfe5697f54fde2f95c5d00395909458f | LicenseRef-Xorg-RGB-Complete |
 | Yams | 6.2.2 | MIT |
+| Zoe Xi clustering implementations in Cytoscape | 2016 extensions integrated in Cytoscape 3.34.0 | MIT |
 
 ---
 
@@ -2825,6 +2827,40 @@ SOFTWARE.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+```
+
+---
+
+## Clusterfck clustering attribution for Cytoscape
+
+- Version: 0.6.0 reference
+- Upstream: https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/lib/hcluster.js
+- Licence: MIT
+- Heather Arthur, 2011.
+
+### mermaid-cytoscape-clusterfck--MIT.txt
+
+```text
+Copyright (c) 2011 Heather Arthur <fayearthur@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ---
@@ -22050,6 +22086,39 @@ The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
+## Zoe Xi clustering implementations in Cytoscape
+
+- Version: 2016 extensions integrated in Cytoscape 3.34.0
+- Upstream: https://github.com/cytoscape/cytoscape.js/tree/22716bfb75834b56fa6679648b0abb06f4ae691c/src/collection/algorithms
+- Licence: MIT
+- Clustering implementations by Zoe Xi (Google Summer of Code, 2016).
+
+### cytoscape--MIT.txt
+
+```text
+Copyright (c) 2016-2026, The Cytoscape Consortium.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the “Software”), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
