@@ -27,6 +27,9 @@ final class MarkdownViewportSession {
     enum TimingEvent: Equatable {
         case storageEdit
         case parseRequested
+        case snapshotReturned
+        case publicationRequested
+        case publicationEntered
         case parseResolved
         case published
     }
@@ -262,7 +265,7 @@ final class MarkdownViewportSession {
                     "snapshot_ms=\(Double(returnedAt - enteredAt) / 1_000_000)")
             }
             await self?.publishFullParse(ticket: ticket, source: source, snapshot: snapshot,
-                                         resolvedAt: returnedAt)
+                                         resolvedAt: returnedAt, queuedAt: DispatchTime.now().uptimeNanoseconds)
         }
     }
 
@@ -286,7 +289,8 @@ final class MarkdownViewportSession {
                     "task_wait_ms=\(Double(enteredAt - requestedAt) / 1_000_000) " +
                     "snapshot_ms=\(Double(returnedAt - enteredAt) / 1_000_000)")
             }
-            await self?.publishLocalParse(work: work, snapshot: snapshot, resolvedAt: returnedAt)
+            await self?.publishLocalParse(work: work, snapshot: snapshot, resolvedAt: returnedAt,
+                                          queuedAt: DispatchTime.now().uptimeNanoseconds)
         }
     }
 
@@ -297,7 +301,8 @@ final class MarkdownViewportSession {
 
 private extension MarkdownViewportSession {
     private func publishFullParse(ticket: MarkdownParseAuthority.Ticket, source: String,
-                                  snapshot: LanguageLayerTreeSnapshot?, resolvedAt: UInt64) {
+                                  snapshot: LanguageLayerTreeSnapshot?, resolvedAt: UInt64, queuedAt: UInt64) {
+        recordPublicationEntry(afterSnapshotReturn: resolvedAt, queuedAt: queuedAt)
         emitPublicationWait(resolvedAt)
         emitTiming(.parseResolved)
         guard authority.admits(ticket), let snapshot,
@@ -310,7 +315,9 @@ private extension MarkdownViewportSession {
         onPublication?()
     }
 
-    private func publishLocalParse(work: LocalParseWork, snapshot: LanguageLayerTreeSnapshot?, resolvedAt: UInt64) {
+    private func publishLocalParse(work: LocalParseWork, snapshot: LanguageLayerTreeSnapshot?,
+                                   resolvedAt: UInt64, queuedAt: UInt64) {
+        recordPublicationEntry(afterSnapshotReturn: resolvedAt, queuedAt: queuedAt)
         emitPublicationWait(resolvedAt)
         emitTiming(.parseResolved)
         guard authority.admits(work.ticket),
@@ -333,6 +340,14 @@ private extension MarkdownViewportSession {
             cacheMatchesStorage = false
             startFullParse(ticket: work.ticket)
         }
+    }
+
+    private func recordPublicationEntry(afterSnapshotReturn returned: UInt64, queuedAt: UInt64) {
+        guard let onTimingEvent else { return }
+        let entered = DispatchTime.now().uptimeNanoseconds
+        onTimingEvent(.snapshotReturned, returned)
+        onTimingEvent(.publicationRequested, queuedAt)
+        onTimingEvent(.publicationEntered, entered)
     }
 
     private func emitPublicationWait(_ resolvedAt: UInt64) {

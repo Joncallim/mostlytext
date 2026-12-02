@@ -15,7 +15,9 @@ import Themes
 /// window's AppKit display and a bounded bitmap readback. This is still a
 /// hosted display readback, not a photographed physical monitor or V1 receipt.
 @MainActor
-@Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["MACDOWN_VIEWPORT_DISPLAY_BENCH"] == "1"))
+@Suite(.serialized, .enabled(if: ["1", "quiet"].contains(
+    ProcessInfo.processInfo.environment["MACDOWN_VIEWPORT_DISPLAY_BENCH"] ?? ""
+)))
 // swiftlint:disable:next type_body_length
 struct ViewportDisplayBudgetBenchmarkTests {
     private struct EditCase {
@@ -178,12 +180,17 @@ struct ViewportDisplayBudgetBenchmarkTests {
             let storageEvent = try #require(firstEvent(.storageEdit))
             let parseRequested = try #require(firstEvent(.parseRequested))
             let lastParseRequested = try #require(timing.last { $0.0 == .parseRequested }?.1)
+            let snapshotReturned = try #require(timing.last { $0.0 == .snapshotReturned }?.1)
+            let publicationRequested = try #require(timing.last { $0.0 == .publicationRequested }?.1)
+            let publicationEntered = try #require(timing.last { $0.0 == .publicationEntered }?.1)
             let lastParseResolved = try #require(timing.last { $0.0 == .parseResolved }?.1)
             let published = try #require(timing.last { $0.0 == .published }?.1)
             let parseRequests = timing.filter { $0.0 == .parseRequested }.count
             let parseResolutions = timing.filter { $0.0 == .parseResolved }.count
             try #require(input <= storageEvent && storageEvent <= parseRequested && parseRequested <= published)
-            try #require(lastParseRequested <= lastParseResolved && lastParseResolved <= published)
+            try #require(lastParseRequested <= snapshotReturned && snapshotReturned <= publicationRequested)
+            try #require(publicationRequested <= publicationEntered && publicationEntered <= lastParseResolved)
+            try #require(lastParseResolved <= published)
             try #require(published <= styleReadback && styleReadback <= afterPixels.displayReturnedAt)
             try #require(parseRequests > 0 && parseResolutions > 0)
             let milliseconds = { (start: UInt64, end: UInt64) -> Double in
@@ -194,6 +201,9 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 "case": edit.name,
                 "source_utf8_bytes": expectedSource.utf8.count,
                 "source_utf16_units": (expectedSource as NSString).length,
+                "source_sha256": SHA256.hash(data: Data(expectedSource.utf8)).map {
+                    String(format: "%02x", $0)
+                }.joined(),
                 "input_to_storage_return_ms": milliseconds(input, storageReturned),
                 "input_to_storage_event_ms": milliseconds(input, storageEvent),
                 "storage_event_to_parse_request_ms": milliseconds(storageEvent, parseRequested),
@@ -202,6 +212,9 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 "parse_request_to_publication_ms": milliseconds(parseRequested, published),
                 "last_parse_request_to_resolution_ms": milliseconds(lastParseRequested, lastParseResolved),
                 "last_parse_resolution_to_publication_ms": milliseconds(lastParseResolved, published),
+                "snapshot_return_to_publication_request_ms": milliseconds(snapshotReturned, publicationRequested),
+                "publication_request_to_entry_ms": milliseconds(publicationRequested, publicationEntered),
+                "publication_entry_to_resolution_ms": milliseconds(publicationEntered, lastParseResolved),
                 "parse_attempts_requested": parseRequests,
                 "parse_attempts_resolved": parseResolutions,
                 "configured_debounce_ms": 0,
