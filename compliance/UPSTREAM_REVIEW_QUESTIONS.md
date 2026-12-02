@@ -16,8 +16,9 @@ response, permission or completed review.
   MathJax and Rough.js builds, Dagre’s cited intersection code and three
   nested Go module routines. The exact browser and native payloads rebuild
   from the current source projection. Direct and nested notices are recorded.
-  Source publication, conservative linked-code coverage and signed-artifact
-  acceptance remain open.
+  The [revision 3 source offers](evidence/source-offers/revision-3-publication.md)
+  are public and passed anonymous byte verification. Conservative linked-code
+  coverage and signed-artifact acceptance remain open.
 
 - **D2.** The pinned Go distribution now carries the [gofpdf, Fontello,
   Pixel and Unicode input credits](evidence/d2-runtime-origins/README.md).
@@ -42,7 +43,7 @@ response, permission or completed review.
   The [SDK dependency capture](evidence/graphviz-link-inputs/sdk-dependency-review.md)
   accounts for the source paths of all 284 active SDK archive members and adds
   the original Unicode, Sandia, libunwind and Arm notices. Remaining generated
-  code, corresponding-source publication and exact-artifact review stay open.
+  code and exact-artifact review stay open.
 
 The review history below records the state of its individual evidence
 checkpoints. Current dispositions above take precedence over older

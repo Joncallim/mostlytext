@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "method": "anonymous-https-get",
+  "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r3/",
+  "fetched_at_utc": "2026-12-02T03:11:12Z",
+  "files": [
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/graphviz-r3/",
+      "sha256": "1756dcc5098a1893ee975edd475264b6f8a9a43f4b297f1cdf392a8b00b7d7d4",
+      "size": 676,
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r3/",
+      "sha256": "702c601c03c824966fcf9dbdffdf3ebbf5c75eeb28d87db53f8693b6dc086e35",
+      "size": 474,
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r3/THIRD_PARTY_NOTICES.md",
+      "size": 943145,
+      "sha256": "5c083d760f100bbadb0bf20011d6aa3becfa68600e29b62728d4fc2442d309e7",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r3/sbom.cdx.json",
+      "size": 194299,
+      "sha256": "611b9813e319aa02b0e6479992bcbd7c95bc59f5d2581dca152ed7b1ee815454",
+      "http_status": 200
+    },
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/THIRD_PARTY_NOTICES.md",
+      "size": 943145,
+      "sha256": "5c083d760f100bbadb0bf20011d6aa3becfa68600e29b62728d4fc2442d309e7",
+      "http_status": 200
+    },
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/sbom.cdx.json",
+      "size": 194299,
+      "sha256": "611b9813e319aa02b0e6479992bcbd7c95bc59f5d2581dca152ed7b1ee815454",
+      "http_status": 200
+    },
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/mostlytext-1.0.0-r3-graphviz-source.tar.gz",
+      "size": 64363735,
+      "sha256": "6a69cf252015d16234eae94df28b7f0d4ab31ee169970bb99e405e00bed3abc0",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r3/SHA256SUMS",
+      "size": 1338,
+      "sha256": "36905c635902af8113d2c38b69d72404f1e064b384e1895382b08ee8921eec4e",
+      "http_status": 200
+    },
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/SHA256SUMS",
+      "size": 1338,
+      "sha256": "36905c635902af8113d2c38b69d72404f1e064b384e1895382b08ee8921eec4e",
+      "http_status": 200
+    }
+  ]
+}
