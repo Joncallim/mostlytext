@@ -22,6 +22,16 @@ EVIDENCE = Path('compliance/evidence/d2-script-correspondence')
 HISTORICAL_REVIEW_SHA = 'c0d4d4757033f01ff7b8df28c414c5efded6c6b804f84ace85ad545a6bc06ce9'
 GO_SOURCE_SHA = 'e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdbd'
 DAGRE_SHA = '4f4f0d00f3779fead136569073926ab6e2a8e6f4e0db41f6575e36ae2f7e98ad'
+ELKJS_ARCHIVE = 'upstream/elkjs-0.8.2-source.tar.gz'
+ELKJS_SHA = 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'
+ELKJS_UNUSED_WRAPPER = {
+    'elkjs-0.8.2/gradle',
+    'elkjs-0.8.2/gradle/wrapper',
+    'elkjs-0.8.2/gradle/wrapper/gradle-wrapper.jar',
+    'elkjs-0.8.2/gradle/wrapper/gradle-wrapper.properties',
+    'elkjs-0.8.2/gradlew',
+    'elkjs-0.8.2/gradlew.bat',
+}
 OMIT = {
     'build-inputs/go1.24.6.darwin-arm64.tar.gz',
     'original-review/publisher/d2-0.1.33.tgz',
@@ -50,6 +60,7 @@ CANDIDATE_EVIDENCE = (
     'go-keccak-source-replay.json', 'go-colorful-hsluv.json', 'go-softfloat-warren.json',
     'go-amd64-ieee-crc32.json', 'go-amd64-ieee-crc32.md', 'go-amd64-ieee-crc32-render.json',
     'go-browser-errno-nacl.h', 'go-browser-syscalls-nacl.h', 'go-browser-errno-origin.json',
+    'go-unused-race-objects.json', 'go-unused-race-objects.md',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json',
@@ -128,6 +139,30 @@ def read_preferred(path, receipt):
             if not item.isfile() or sha(archive.extractfile(item).read()) != hashes[item.name[10:]]:
                 raise ValueError(f'Current preferred source member differs: {item.name}')
     return archive_body
+
+
+def project_elkjs_source(original, expected_sha):
+    if sha(original) != expected_sha:
+        raise ValueError('Reviewed ELKJS source archive differs')
+
+    output = io.BytesIO()
+    removed = set()
+    with (tarfile.open(fileobj=io.BytesIO(original), mode='r:gz') as source,
+          gzip.GzipFile(fileobj=output, mode='wb', mtime=0, filename='') as compressed,
+          tarfile.open(fileobj=compressed, mode='w', format=tarfile.PAX_FORMAT) as projected):
+        for entry in source:
+            if entry.name in ELKJS_UNUSED_WRAPPER:
+                removed.add(entry.name)
+            elif entry.isdir():
+                projected.addfile(entry)
+            elif entry.isfile():
+                with source.extractfile(entry) as data:
+                    projected.addfile(entry, data)
+            else:
+                raise ValueError(f'Unexpected ELKJS source entry: {entry.name}')
+    if removed != ELKJS_UNUSED_WRAPPER:
+        raise ValueError('Reviewed ELKJS Gradle wrapper paths differ')
+    return output.getvalue()
 
 
 def verify_go_sources(source, generated, evidence, softfloat):
@@ -233,6 +268,13 @@ def reviewed_go_source(source, evidence, crc):
     end = start + location['old_bytes']
     projected = io.BytesIO()
     replaced = False
+    race = json.loads((evidence / 'go-unused-race-objects.json').read_bytes())
+    omitted_race_objects = race['omitted_files']
+    selection = checked(evidence / 'go-stdlib-current.tsv', race['source_selection_sha256'])
+    selected_paths = {line.partition('\t')[0] for line in selection.decode().splitlines()}
+    if (race['go_archive_sha256'] != GO_SOURCE_SHA or len(omitted_race_objects) != 11
+            or selected_paths.intersection(omitted_race_objects)):
+        raise ValueError('Unexpected Go race object exclusion scope')
     crc_members = {'go/src/hash/crc32/crc32_amd64.go', 'go/src/hash/crc32/crc32_amd64.s'}
     if set(crc['source_files']) != crc_members:
         raise ValueError('Unexpected Go IEEE CRC32 source scope')
@@ -242,8 +284,16 @@ def reviewed_go_source(source, evidence, crc):
         portable = original.extractfile('go/src/hash/crc32/crc32_otherarch.go').read()
         if sha(portable) != crc['portable_dispatch_source_sha256']:
             raise ValueError('Go portable CRC32 dispatch source differs')
+        if sha(original.extractfile(race['go_provenance_path']).read()) != race['go_provenance_sha256']:
+            raise ValueError('Go race object provenance differs')
         for member in original:
             body = original.extractfile(member) if member.isfile() else None
+            if member.name.startswith('go/src/runtime/race/') and member.name.endswith('.syso'):
+                record = omitted_race_objects.pop(member.name, None)
+                if (not record or body is None or member.size != record['size']
+                        or sha(body.read()) != record['sha256']):
+                    raise ValueError(f'Unreviewed Go race object: {member.name}')
+                continue
             if member.name == replay['upstream_member']:
                 if replaced or body is None:
                     raise ValueError('Unexpected Go runtime source member')
@@ -268,6 +318,8 @@ def reviewed_go_source(source, evidence, crc):
             output.addfile(member, body)
     if not replaced or crc_members:
         raise ValueError('Missing Go runtime source member')
+    if omitted_race_objects:
+        raise ValueError('Missing reviewed Go race objects')
     return projected.getvalue()
 
 def preferred_dagre(archive_path, intersection, destination):
@@ -387,6 +439,10 @@ The loader was unchanged by the current overlay. Its predecessor extraction
 and repack evidence is historical and requires the publisher npm input and
 reviewed predecessor JavaScript, both outside this source-only archive.
 The ELK Java and GWT inputs, replay instructions and notices are preserved.
+The packaged ELKJS source omits the unused upstream Gradle bootstrap files.
+The verified worker recipe compiles directly using the pinned Java inputs.
+The Go source projection omits the eleven prebuilt ThreadSanitizer objects.
+The WASM and both native builds use the ordinary Go runtime without -race.
 The Native Client browser error table is attributed separately. Both compared
 upstream headers, their shared licence and the exact compiled Go evidence are included.
 This review does not establish anonymous retrieval or signed-app acceptance.
@@ -533,6 +589,7 @@ def project(args):
                 path = Path(licence['path'])
                 files['licences/' + path.name] = checked(args.root / path, licence['sha256'])
     elk = args.root / 'compliance/evidence/d2-elk-replacement'
+    files[ELKJS_ARCHIVE] = project_elkjs_source(files[ELKJS_ARCHIVE], ELKJS_SHA)
     hashing = json.loads((elk / 'guava-hash-origin.json').read_bytes())
     worker = gzip.decompress((elk / 'elk-worker.js.gz').read_bytes())
     if sha(worker) != hashing['worker_sha256']:
@@ -545,7 +602,8 @@ def project(args):
     for licence in guava['licence_texts']:
         path = Path(licence['path'])
         files['licences/' + path.name] = checked(args.root / path, licence['sha256'])
-    for name in ('guava-hash-origin.json', 'verify-guava-hash-origin.cjs', 'generated-code-review.md'):
+    for name in ('guava-hash-origin.json', 'verify-guava-hash-origin.cjs', 'generated-code-review.md',
+                 'gradle-wrapper-source-package.md'):
         files['evidence/d2-elk-replacement/' + name] = (elk / name).read_bytes()
     for name in ('THIRD_PARTY_NOTICES.md', 'sbom.cdx.json'):
         files['distribution-snapshot/' + name] = (args.root / 'compliance/generated' / name).read_bytes()
