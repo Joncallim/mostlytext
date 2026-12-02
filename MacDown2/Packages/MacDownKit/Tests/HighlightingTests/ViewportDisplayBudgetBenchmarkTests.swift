@@ -124,14 +124,16 @@ struct ViewportDisplayBudgetBenchmarkTests {
         var timing: [(MarkdownViewportSession.TimingEvent, UInt64)] = []
         var publicationEntryCPU: UInt64?
         let queueSamples = MainQueueSamples()
-        let probeEnabled = ProcessInfo.processInfo.environment["MACDOWN_VIEWPORT_MAIN_QUEUE_PROBE"] == "1"
+        let environment = ProcessInfo.processInfo.environment
+        let cpuSamplingEnabled = environment["MACDOWN_VIEWPORT_MAIN_THREAD_CPU"] == "1"
+        let mainQueueProbeEnabled = environment["MACDOWN_VIEWPORT_MAIN_QUEUE_PROBE"] == "1"
         session.onTimingEvent = { event, time in
             timing.append((event, time))
-            if probeEnabled, event == .publicationEntered {
+            if cpuSamplingEnabled, event == .publicationEntered {
                 publicationEntryCPU = mainThreadCPUNanoseconds()
             }
         }
-        if probeEnabled {
+        if mainQueueProbeEnabled {
             session.onPublicationProbe = { request in
                 DispatchQueue.main.async {
                     queueSamples.record(request: request, entry: DispatchTime.now().uptimeNanoseconds)
@@ -165,11 +167,11 @@ struct ViewportDisplayBudgetBenchmarkTests {
             timing.removeAll(keepingCapacity: true)
             publicationEntryCPU = nil
 
-            let inputCPU = probeEnabled ? mainThreadCPUNanoseconds() : nil
+            let inputCPU = cpuSamplingEnabled ? mainThreadCPUNanoseconds() : nil
             let input = DispatchTime.now().uptimeNanoseconds
             system.textView.insertText(edit.replacement, replacementRange: range)
             let storageReturned = DispatchTime.now().uptimeNanoseconds
-            let storageReturnCPU = probeEnabled ? mainThreadCPUNanoseconds() : nil
+            let storageReturnCPU = cpuSamplingEnabled ? mainThreadCPUNanoseconds() : nil
             let deadline = input + 5_000_000_000
             var styled = false
             var matchedPaint: AccentPaint?
@@ -182,8 +184,8 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 // oracle first can itself occupy the actor and delay paint.
                 try await Task.sleep(for: .milliseconds(1))
                 guard painter.validationPassCount > priorValidation else { continue }
-                if probeEnabled { oracleChecks += 1 }
-                let oracleStart = probeEnabled ? DispatchTime.now().uptimeNanoseconds : nil
+                if cpuSamplingEnabled { oracleChecks += 1 }
+                let oracleStart = cpuSamplingEnabled ? DispatchTime.now().uptimeNanoseconds : nil
                 defer {
                     if let oracleStart {
                         oracleWall += DispatchTime.now().uptimeNanoseconds - oracleStart
@@ -202,7 +204,7 @@ struct ViewportDisplayBudgetBenchmarkTests {
                     break
                 }
             }
-            let styleReadbackCPU = probeEnabled ? mainThreadCPUNanoseconds() : nil
+            let styleReadbackCPU = cpuSamplingEnabled ? mainThreadCPUNanoseconds() : nil
             try #require(styled, "Current oracle ranges never appeared in TextKit: \(edit.name)")
             let painted = try #require(matchedPaint)
             let afterPixels = try Self.displayReadback(host: host, window: window, region: displayRegion)
@@ -276,7 +278,8 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 "input_to_display_return_ms": milliseconds(input, afterPixels.displayReturnedAt),
                 "style_to_display_readback_ms": milliseconds(styleReadback, displayReadback),
                 "input_to_display_readback_ms": total,
-                "main_queue_probe_enabled": probeEnabled,
+                "main_queue_probe_enabled": mainQueueProbeEnabled,
+                "main_thread_cpu_sampling_enabled": cpuSamplingEnabled,
                 "under_50_ms": total < 50,
                 "pixel_changed": pixelChanged,
                 "display_sha256": afterPixels.digest,
@@ -287,7 +290,7 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 "selected_window_count": session.selectedWindowCount,
                 "matched_window_count": session.matchedWindowCount,
             ]
-            if probeEnabled {
+            if cpuSamplingEnabled {
                 let inputCPU = try #require(inputCPU)
                 let storageReturnCPU = try #require(storageReturnCPU)
                 let publicationEntryCPU = try #require(publicationEntryCPU)
