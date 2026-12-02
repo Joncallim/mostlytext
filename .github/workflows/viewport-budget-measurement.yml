@@ -77,9 +77,11 @@ jobs:
         run: |
           set -euo pipefail
           cd MacDown2/Packages/MacDownKit
-          swift build --build-tests -c release --force-resolved-versions \
-            2>&1 | tee "$RUNNER_TEMP/viewport-budget/build.log"
-          for variant in verbose-a quiet-a quiet-b verbose-b; do
+          MACDOWN_VIEWPORT_DISPLAY_BENCH=1 \
+            swift test -c release --force-resolved-versions \
+              --filter ViewportDisplayBudgetBenchmarkTests --no-parallel \
+                2>&1 | tee "$RUNNER_TEMP/viewport-budget/verbose-a.log"
+          for variant in quiet-a quiet-b verbose-b; do
             setting=quiet
             if [[ "$variant" == verbose-* ]]; then setting=1; fi
             MACDOWN_VIEWPORT_DISPLAY_BENCH="$setting" \
