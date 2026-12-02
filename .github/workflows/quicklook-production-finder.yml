@@ -62,7 +62,7 @@ jobs:
             for binary in "$app/Contents/MacOS/MacDown2" "$provider/Contents/MacOS/MostlyTextQuickLook" "$worker/Contents/MacOS/MostlyTextQuickLookWorker"; do
               xcrun lipo -archs "$binary"
               shasum -a 256 "$binary"
-              xcrun lipo -verify_arch x86_64 "$binary"
+              xcrun lipo "$binary" -verify_arch x86_64
             done
           } > "$RUNNER_TEMP/production-quicklook-intel-identity.log"
           /usr/bin/codesign --verify --deep --strict --verbose=2 "$app"
