@@ -34,7 +34,9 @@ response, permission or completed review.
   source, archive and bridge-output evidence. The prepared revision 4
   package was held before publication. The successor source package,
   physical Intel Quick Look performance and the final signed app have
-  separate checks.
+  separate checks. The [Go power review](evidence/d2-script-correspondence/go-pow-origin.md)
+  ties the FreeBSD-derived special cases to the Sun permission already
+  distributed for the current browser and both native builds.
 - **Mermaid.** [The generated runtime audit](evidence/mermaid-generated-runtime/README.md)
   identifies the 18 reproduced Jison grammar outputs, outer esbuild AST,
   six complete Webpack bootstrap shells and 40 retained Babel helpers.
