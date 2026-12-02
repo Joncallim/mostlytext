@@ -1,0 +1,10 @@
+		// Set the highest bit of each group containing only zeroes. The low-bit
+		// mask forces a carry into the high bit for any nonzero low bits.
+		// The complement keeps only groups with neither a carry nor a high bit.
+		//
+		//
+		//
+		//
+		//
+		//
+		//

@@ -96,10 +96,12 @@ is recorded separately. The remaining compiled Go source and notice review
 and signed acceptance stay open.
 
 The three current Go build selections contain the same 1,355 standard-library
-files as the preceding audited graph. [The current source ledger](go-stdlib-current.tsv)
-records the bytes and per-target membership. 1,354 of those files exactly
-match the official Go 1.24.6 source release. The remaining generated version
-file is preserved and pinned from the SDK. Existing Sun, Cephes, Fiat Crypto
+files as the preceding audited graph. The [upstream selection ledger](go-stdlib-current.tsv)
+records the original bytes and per-target membership. Of these, 1,354 match
+the official Go 1.24.6 source release and one generated version file comes
+from the SDK. The archive manifest binds the offered bytes. The
+[one-file projection](go-runtime-source-replay.json) records the only
+difference from the official source archive. Existing Sun, Cephes, Fiat Crypto
 and Plan 9 notices remain applicable. Additional scoped credits bind Go’s
 P-224 reference to the original ecGFp5 MIT grant and the match-skipping
 source to Google’s Snappy BSD licence. The source selection is conservative
@@ -136,15 +138,27 @@ to the exact archive slices in the runtime receipt.
 - **Keccak.** Go cites `Keccak-inplace.c`. The Keccak team's archived 3.2
   release names the implementers and uses CC0 for that file. The generic
   code is defined in WebAssembly and present in the arm64 archive. The
-  AMD64 archive uses a distinct assembly body, which needs its own source
-  disposition.
+  AMD64 archive uses the generated assembly from Go's pinned Avo port.
+  The [assembly replay](go-keccak-source-replay.json) links the generator
+  to the original Go port and the Keccak team's 2015 GNU assembly. The
+  source header names the implementers and dedicates the code under CC0.
+  The first 36 normalised macro instructions match the original Go port.
+  The Go 1.24.6 generator reproduced its entire assembly file, including
+  the generated header when invoked with the recorded output filename.
+  Avo emitted the assembly during generation. Its emitter module inputs
+  are separate from the Go package selections used to build D2.
 - **Bit Twiddling Hacks.** Go's page-scavenger routine credits the
   byte-detection technique and includes a short quotation from the
   accompanying explanation. Sean Eron Anderson's page dedicates its
   individual code snippets to the public domain and reserves copyright
-  on the descriptions. The wording in the distributed Go source needs
-  separate review. The routine has a defined body in WebAssembly and
-  text symbols in both native archives.
+  on the descriptions. The preferred source replaces the quoted prose
+  with a short description of the operation and retains the citation.
+  The [replay record](go-runtime-source-replay.json) pins the replaced
+  source range by hash and keeps the executable lines at their existing
+  positions. The corrected source produced byte-identical browser Wasm,
+  a byte-identical universal archive and the same generated C header.
+  Each product still contains the compiled routine. The public revision 2
+  snapshot predates this correction.
 
 This scope adds the specific Dalek notice without changing either renderer.
 The revision 2 public archives and retrieval receipts are historical
