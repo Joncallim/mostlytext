@@ -47,3 +47,30 @@ extraction trace and the predecessor’s checked source routes. This produces
 four deletions, the updated `xlabels.o` and `gvrender_core_pov.o` sources, and the new `spatial.o` source.
 The review conservatively retains applicable notices for candidate code rather
 than requiring statement-level optimizer retention evidence.
+
+## Notices for the captured headers
+
+The app preserves the seven dated [Emscripten copyright and licence
+declarations](../../licenses/graphviz-emscripten-installed-headers--MIT-NCSA.txt)
+alongside the complete [Emscripten MIT and NCSA texts](../../licenses/renderer-build-emscripten--LICENSE.txt).
+Each opening block matches the source file whose hash is in the capture for
+`em_asm.h`, `em_js.h`, `em_macros.h`, `em_types.h`, `emscripten.h`,
+`promise.h`, and `wget.h`. The standalone verification command checks both
+the header capture and the exact notice in a newly prepared source package.
+
+| Captured paths | Count | Notice coverage |
+| --- | ---: | --- |
+| Clang compiler headers | 27 | All carry the Apache-2.0 identifier with LLVM exception. The complete pinned Clang root text is distributed. |
+| libc++ headers | 644 | 643 carry the Apache-2.0 identifier with LLVM exception. The remaining `__config_site` is the compiler's configuration header with no separate licence marker. The libc++ root licence and partial credits are already distributed. |
+| musl headers | 42 | Bound to the complete musl copyright file. The inherited kernel reference in `bits/stat.h` describes a structure declaration. Its exact corresponding kernel revision remains unidentified. |
+| Empty `bits/mman.h` | 1 | All listed alternative source paths are exact empty matches. |
+| Emscripten compatibility and forwarding headers | 8 | Covered by the enclosing Emscripten root terms. |
+| Emscripten headers with dated notice | 7 | Exact individual notices plus the enclosing Emscripten root terms. |
+| Generated Emscripten version header | 1 | Generated from the two pinned Emscripten inputs, covered by the root terms. |
+| WASI API header | 1 | The existing CC0 notice preserves the exact WASI origin. |
+
+This reconciliation covers the compiler dependency capture from the current
+Viz, Graphviz and Expat compilations. Dependencies used to build the SDK's
+precompiled runtime archives and the remaining generated code need separate
+per-file review. Final signed-app notice verification remains open. Revision 2
+keeps its original publication bytes.

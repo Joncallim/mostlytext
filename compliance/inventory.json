@@ -7772,6 +7772,36 @@
       "evidence": "compliance/evidence/graphviz-link-inputs/installed-header-inputs.json"
     },
     {
+      "id": "graphviz-emscripten-installed-header-notices",
+      "name": "Emscripten notices in Graphviz’s captured compiler headers",
+      "kind": "attribution",
+      "version": "Emscripten 263db4cf captured installed headers",
+      "upstream": "https://github.com/emscripten-core/emscripten",
+      "licence": "MIT OR NCSA",
+      "copyright": [
+        "Copyright 2012, 2017, 2018, 2020 and 2023 The Emscripten Authors, as printed in the seven captured headers."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-emscripten-installed-headers--MIT-NCSA.txt",
+          "sha256": "feb18cc5b9a537f9961db918218921618cb643ca27bef0ecc655b57473167483",
+          "upstream": "https://github.com/emscripten-core/emscripten",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "system/include/emscripten/{em_asm.h,em_js.h,em_macros.h,em_types.h,emscripten.h,promise.h,wget.h}",
+          "assembly": "Verbatim opening copyright blocks with their exact source paths. The complete MIT and NCSA texts remain in the Emscripten root notice."
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/graphviz-link-inputs/installed-header-review.md",
+      "notes": "Each installed header matches its source file and the published compiler dependency capture. The app preserves these dated declarations as a conservative attribution for possibly emitted inline or macro code."
+    },
+    {
       "id": "graphviz-wasi-api-header",
       "name": "WASI API header in the Emscripten Graphviz sysroot",
       "kind": "attribution",

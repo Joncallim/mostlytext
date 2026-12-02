@@ -100,6 +100,7 @@ This file is generated from `compliance/inventory.json` by
 | Emscripten JavaScript glue in Viz.js | 5.0.7 | MIT |
 | Emscripten JavaScript imports in Viz.js | 5.0.7 | MIT |
 | Emscripten JavaScript startup in Viz.js | 5.0.7 | MIT |
+| Emscripten notices in Graphviz’s captured compiler headers | Emscripten 263db4cf captured installed headers | MIT OR NCSA |
 | es-toolkit (via Mermaid) | 1.45.1 | MIT |
 | esbuild outer Mermaid runtime helpers | 0.25.12 (emitted runtime only) | MIT |
 | esbuild parser runtime helpers (reproduced parser compiler) | 0.25.12 (emitted runtime only) | MIT |
@@ -8018,6 +8019,75 @@ src/runtime_common.js
  * @license
  * Copyright 2024 The Emscripten Authors
  * SPDX-License-Identifier: MIT
+ */
+```
+
+---
+
+## Emscripten notices in Graphviz’s captured compiler headers
+
+- Version: Emscripten 263db4cf captured installed headers
+- Upstream: https://github.com/emscripten-core/emscripten
+- Licence: MIT OR NCSA
+- Copyright 2012, 2017, 2018, 2020 and 2023 The Emscripten Authors, as printed in the seven captured headers.
+
+### graphviz-emscripten-installed-headers--MIT-NCSA.txt
+
+```text
+Source: system/include/emscripten/em_asm.h
+/*
+ * Copyright 2017 The Emscripten Authors.  All rights reserved.
+ * Emscripten is available under two separate licenses, the MIT license and the
+ * University of Illinois/NCSA Open Source License.  Both these licenses can be
+ * found in the LICENSE file.
+ */
+
+Source: system/include/emscripten/em_js.h
+/*
+ * Copyright 2018 The Emscripten Authors.  All rights reserved.
+ * Emscripten is available under two separate licenses, the MIT license and the
+ * University of Illinois/NCSA Open Source License.  Both these licenses can be
+ * found in the LICENSE file.
+ */
+
+Source: system/include/emscripten/em_macros.h
+/*
+ * Copyright 2020 The Emscripten Authors.  All rights reserved.
+ * Emscripten is available under two separate licenses, the MIT license and the
+ * University of Illinois/NCSA Open Source License.  Both these licenses can be
+ * found in the LICENSE file.
+ */
+
+Source: system/include/emscripten/em_types.h
+/*
+ * Copyright 2012 The Emscripten Authors.  All rights reserved.
+ * Emscripten is available under two separate licenses, the MIT license and the
+ * University of Illinois/NCSA Open Source License.  Both these licenses can be
+ * found in the LICENSE file.
+ */
+
+Source: system/include/emscripten/emscripten.h
+/*
+ * Copyright 2012 The Emscripten Authors.  All rights reserved.
+ * Emscripten is available under two separate licenses, the MIT license and the
+ * University of Illinois/NCSA Open Source License.  Both these licenses can be
+ * found in the LICENSE file.
+ */
+
+Source: system/include/emscripten/promise.h
+/*
+ * Copyright 2023 The Emscripten Authors.  All rights reserved.
+ * Emscripten is available under two separate licenses, the MIT license and the
+ * University of Illinois/NCSA Open Source License.  Both these licenses can be
+ * found in the LICENSE file.
+ */
+
+Source: system/include/emscripten/wget.h
+/*
+ * Copyright 2012 The Emscripten Authors.  All rights reserved.
+ * Emscripten is available under two separate licenses, the MIT license and the
+ * University of Illinois/NCSA Open Source License.  Both these licenses can be
+ * found in the LICENSE file.
  */
 ```
 
