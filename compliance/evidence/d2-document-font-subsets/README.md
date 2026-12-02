@@ -31,10 +31,12 @@ Export and Quick Look checks remain release prerequisites.
 
 ## Replay
 
-Run [replay.sh](replay.sh) with the final D2 source's overlaid
-`d2renderers/d2fonts/ttf` directory and a new output directory. It pins the
-checked-in browser resources and the universal native library, links the
-same bridge once per architecture and writes all SVGs and the new receipt.
+Run [replay.sh](replay.sh) from the matching MostlyText repository checkout
+with the final D2 source's overlaid `d2renderers/d2fonts/ttf` directory and a
+new output directory. The source-only package contains the fixtures and
+receipt. Replay also needs the exact browser resources and universal native
+library from the repository. The script verifies these digests, links the
+same bridge once per architecture and writes the SVGs and receipt.
 The replay used Xcode 26.6 (17F113), Node 26.11.1 and FontTools 4.61.1 on
 macOS arm64 with Rosetta. The browser worker's only fetch was the local WASM.
 The native tool calls the bridge directly and does not launch a GUI app.

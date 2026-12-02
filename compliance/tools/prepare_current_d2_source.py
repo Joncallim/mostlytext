@@ -22,6 +22,8 @@ EVIDENCE = Path('compliance/evidence/d2-script-correspondence')
 HISTORICAL_REVIEW_SHA = 'c0d4d4757033f01ff7b8df28c414c5efded6c6b804f84ace85ad545a6bc06ce9'
 GO_SOURCE_SHA = 'e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdbd'
 DAGRE_SHA = '4f4f0d00f3779fead136569073926ab6e2a8e6f4e0db41f6575e36ae2f7e98ad'
+DOCUMENT_FONT_RECEIPT_SHA = '2fda9db9842af7c13373c889a76a8f66bcad2bcfef15d5f5d9da32b19d0d1fbf'
+GO_POWER_RECEIPT_SHA = 'fe9f8b53636563c74d3c9ec29de722e71f7bb3eb6fc2c644f5317e6c71d87665'
 ELKJS_ARCHIVE = 'upstream/elkjs-0.8.2-source.tar.gz'
 ELKJS_SHA = 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'
 ELKJS_UNUSED_WRAPPER = {
@@ -63,6 +65,7 @@ CANDIDATE_EVIDENCE = (
     'go-unused-race-objects.json', 'go-unused-race-objects.md',
     'go-native-cryptography-origins.json', 'go-native-cryptography-origins.md',
     'go-native-assembly-origins.json', 'go-native-assembly-origins.md',
+    'go-pow-origin.json', 'go-pow-origin.md',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json',
@@ -104,6 +107,32 @@ def verify_mathjax_webfonts(files, record):
                     seen[layout].add(font)
         if any(fonts != expected.keys() for fonts in seen.values()):
             raise ValueError(f'MathJax webfont set differs: {name}')
+
+
+def document_font_evidence(root, preferred_members):
+    evidence = Path('evidence/d2-document-font-subsets')
+    names = ('README.md', 'browser.cjs', 'fixtures.json', 'native.c', 'receipt.json', 'replay.sh', 'verify.py')
+    files = {}
+    for name in names:
+        source = root / 'compliance' / evidence / name
+        if source.is_symlink() or not source.is_file():
+            raise ValueError(f'D2 document font evidence is missing or linked: {name}')
+        files[str(evidence / name)] = source.read_bytes()
+    fixtures = json.loads(files[str(evidence / 'fixtures.json')])
+    reviewed_receipt = files[str(evidence / 'receipt.json')]
+    if sha(reviewed_receipt) != DOCUMENT_FONT_RECEIPT_SHA:
+        raise ValueError('D2 document font evidence differs from the independently replayed receipt')
+    receipt = json.loads(reviewed_receipt)['fixtures']
+    if set(fixtures) != set(receipt):
+        raise ValueError('D2 document font receipt has different fixtures')
+    for name, witness in receipt.items():
+        if sha(fixtures[name].encode('utf-8')) != witness['fixture_sha256']:
+            raise ValueError(f'D2 document font fixture differs: {name}')
+        for subset in witness['embedded_subsets'].values():
+            member = 'd2renderers/d2fonts/ttf/' + subset['source_ttf']
+            if preferred_members.get(member) != subset['source_sha256']:
+                raise ValueError(f'D2 document subset source font differs: {member}')
+    return files
 
 
 def encode(path, contents):
@@ -447,6 +476,9 @@ The Go source projection omits the eleven prebuilt ThreadSanitizer objects.
 The WASM and both native builds use the ordinary Go runtime without -race.
 The Native Client browser error table is attributed separately. Both compared
 upstream headers, their shared licence and the exact compiled Go evidence are included.
+The Go power routine's FreeBSD attribution and Sun notice accompany the
+standard-library source. The document font evidence identifies the SVG
+fixtures and the exact preferred fonts used to generate their subsets.
 This review does not establish anonymous retrieval or signed-app acceptance.
 """
 
@@ -492,13 +524,23 @@ def project(args):
     native_sources = {**native_origins['go_release_sources'], **assembly_origins['go_release_sources']}
     sha512 = native_origins['go_arm64_sha512']
     native_sources[sha512['packaged_go_source']] = sha512['source_ledger']
+    power = json.loads(checked(folder / 'go-pow-origin.json', GO_POWER_RECEIPT_SHA))
+    browser_wasm = (args.root / resources['wasm_sha256']).read_bytes()
+    if (power['go_file']['path'] != 'src/math/pow.go'
+            or power['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or power['browser']['wasm_sha256'] != runtime['wasm_sha256']
+            or inspect_wasm(browser_wasm, symbols=('math.pow',))['runtime_functions'] != power['browser']['functions']):
+        raise ValueError('Go power attribution evidence differs from the D2 renderers')
+    native_sources['go/src/math/pow.go'] = power['go_file']
+    sun_notice = 'd2--GO-STDLIB-SUPPLEMENTAL.txt'
+    files['licences/' + sun_notice] = checked(
+        args.root / 'compliance/licenses' / sun_notice, power['notice']['file_sha256'])
     with tarfile.open(fileobj=io.BytesIO(go_source), mode='r:gz') as published_go:
         for name, identity in native_sources.items():
             data = published_go.extractfile(name).read()
             if len(data) != int(identity['bytes']) or sha(data) != identity['sha256']:
                 raise ValueError(f'Go math source differs: {name}')
-    errno_name, errno_licence = browser_errno_notice(
-        args.root, go_source, (args.root / resources['wasm_sha256']).read_bytes())
+    errno_name, errno_licence = browser_errno_notice(args.root, go_source, browser_wasm)
     files['licences/' + errno_name] = errno_licence
     x_image = warren['x_image']
     with ZipFile(io.BytesIO(files[x_image['archive']])) as source_module:
@@ -510,6 +552,7 @@ def project(args):
     for name in OMIT | set(CURRENT_OVERRIDES):
         del files[name]
     files['preferred-source/mostlytext-d2-source.tar.gz'] = read_preferred(args.preferred, replay)
+    files.update(document_font_evidence(args.root, replay['verified_member_paths']))
     files['preferred-source/replay.json'] = (folder / 'replay.json').read_bytes()
     hsluv = json.loads((folder / 'go-colorful-hsluv.json').read_bytes())
     if replay['verified_member_paths'].get('module-overrides/go-colorful/hsluv.go') != hsluv['go_colorful_hsluv_sha256']:
