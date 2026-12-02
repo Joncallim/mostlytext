@@ -19,7 +19,11 @@ rgb2hsl: s(({r, g, b}, channel) => {
   if (channel === "l") return midpoint / 2.55;
   if (brightest === darkest) return 0;
   const spread = brightest - darkest;
-  if (channel === "s") return 100 * spread / (255 - Math.abs(2 * midpoint - 255));
+  if (channel === "s") {
+    const distanceFromBlack = brightest + darkest;
+    const distanceFromWhite = (255 - brightest) + (255 - darkest);
+    return 100 * (spread / Math.min(distanceFromBlack, distanceFromWhite));
+  }
   const sector = colors.indexOf(brightest);
   if (sector < 0) return -1;
   const angle = 60 * (2 * sector + (colors[(sector + 1) % 3] - colors[(sector + 2) % 3]) / spread);

@@ -1,7 +1,7 @@
 {
   "baseline_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
   "map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
-  "shipped_sha256": "2f3e9c9f4546812c76c6636899008b2fa1bdd073a4b53d42d0e0029f256c2560",
+  "shipped_sha256": "dfef5c3d41663761a42bd02eafa93b974dfa2c949a62f4290fe48b19d72611ec",
   "row_counts": {
     "../../../node_modules/.pnpm/layout-base@1.0.2/node_modules/layout-base/layout-base.js": {
       "createClass": 204,

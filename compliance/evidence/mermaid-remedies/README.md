@@ -171,7 +171,7 @@ original range is `[16090, 16849)`; its SHA-256 is
 
 A differential comparison ran 7,518,653 accepted-domain channel queries.
 The maximum absolute difference was 2.85e-13. Rounding to integers differed
-in 6,478 cases where both values were within 1.14e-13 of a half-unit threshold.
+in 7,030 cases where both values were within 1.14e-13 of a half-unit threshold.
 This is floating-point tie behavior, so arbitrary intermediate values are
 not claimed byte-identical. The first direct negative-infinity query was
 outside the normalized helper domain. The public parser applies remainder
@@ -179,8 +179,15 @@ before querying channels. The first browser probe also exposed that the
 existing front-matter path rejects authored negative hues. Both spellings
 are included as rejection controls in the final comparison.
 
+Independent review also found that the first replacement lost precision in
+the saturation denominator for fractional RGB near black or white. Three
+focused controls fail on that replacement. The current calculation uses the
+direct distance to each gamut boundary and all three return 100%. The
+production comparison additionally checks an HSL half-channel tie and an
+authored fractional RGB value near white.
+
 The [offline comparison](khroma-offline-render.json) ran the production
-harness in headless Chromium on eight fixtures under each of two palettes.
+harness in headless Chromium on ten fixtures under each of two palettes.
 It matched the vector and raster results, dimensions and rejected-input
 diagnostics with zero external requests. No first-party app binary was run.
 Babel, Webpack, Jison and nested Cytoscape proofs were replayed against the
@@ -188,8 +195,8 @@ new checked resource. They keep historical npm map coordinates.
 
 The previous checked runtime was 3,574,695 bytes with SHA-256
 `8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6`.
-The current exact replay is 3,575,211 bytes with SHA-256
-`2f3e9c9f4546812c76c6636899008b2fa1bdd073a4b53d42d0e0029f256c2560`.
+The current exact replay is 3,575,351 bytes with SHA-256
+`dfef5c3d41663761a42bd02eafa93b974dfa2c949a62f4290fe48b19d72611ec`.
 An installed signed-app acceptance check remains separate.
 
 See [nested attribution review](nested-attribution.md) for the separately

@@ -167,6 +167,16 @@ for (const [rgb, hsl] of [
   }
 }
 
+
+for (const rgb of [
+  { r: 255, g: 254.99999999999997, b: 255 },
+  { r: 255, g: 254.999999999999, b: 255 },
+  { r: 1e-15, g: 0, b: 0 },
+]) {
+  // Each color touches a gamut boundary. Its saturation stays at 100%.
+  near(khroma.rgb2hsl(rgb, 's'), 100);
+}
+
 const YAMLException = load('yaml-error.js', 'YAMLException', {
   Error,
   formatError: (error, compact) => {
