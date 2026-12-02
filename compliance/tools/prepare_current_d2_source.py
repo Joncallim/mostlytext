@@ -69,6 +69,27 @@ def manifest_files(files):
             for key, body in sorted(files.items())}
 
 
+def verify_mathjax_webfonts(files, record):
+    expected = record['webfonts']
+    for name, layouts in record['archive_layouts'].items():
+        seen = {layout: set() for layout in layouts}
+        with tarfile.open(fileobj=io.BytesIO(files[name]), mode='r:gz') as archive:
+            for entry in archive:
+                relative = entry.name.partition('/')[2]
+                for layout in layouts:
+                    if not relative.startswith(layout) or not relative.endswith('.woff'):
+                        continue
+                    font = relative.removeprefix(layout)
+                    identity = expected.get(font)
+                    if (not entry.isfile() or identity is None or font in seen[layout]
+                            or entry.size != identity['size']
+                            or sha(archive.extractfile(entry).read()) != identity['sha256']):
+                        raise ValueError(f'MathJax webfont differs: {name}/{relative}')
+                    seen[layout].add(font)
+        if any(fonts != expected.keys() for fonts in seen.values()):
+            raise ValueError(f'MathJax webfont set differs: {name}')
+
+
 def encode(path, contents):
     with path.open('xb') as raw, gzip.GzipFile(fileobj=raw, mode='wb', mtime=0, filename='') as gz:
         with tarfile.open(fileobj=gz, mode='w', format=tarfile.PAX_FORMAT) as out:
@@ -290,6 +311,10 @@ package cache for both offline builds:
 The native recipe checks the complete preferred archive and resulting
 universal library. The frozen JavaScript build inputs, entry sources and
 recipe are under upstream/javascript and evidence/d2-script-correspondence.
+The unchanged CommonHTML webfonts in those MathJax source references have a
+separate scoped notice in licences/mathjax-webfonts--OFL-1.1.txt. The
+webfont ledger distinguishes the two original MathJax Vector fonts from
+the 21 fonts that carry SIL Open Font License metadata.
 For optional independent overlay replay, obtain the pinned D2 source from
 https://codeload.github.com/d2lang/d2/tar.gz/581c91096b62d644fb5168313142c836b7e68e74 .
 The exact publisher archive hash is documented in the prior source audit.
@@ -435,6 +460,12 @@ def project(args):
             files['upstream/javascript/' + archive] = checked(args.js_inputs / archive, component['archive']['sha256'])
     mathjax = 'MathJax-src-ad8f5c21cb810236551da8c6512ba733e67357ee.tar.gz'
     files['upstream/javascript/' + mathjax] = checked(args.js_inputs / mathjax, previous['mathjax_source']['sha256'])
+    font_origins = (folder / 'mathjax-webfont-origins.json').read_bytes()
+    font_record = json.loads(font_origins)
+    verify_mathjax_webfonts(files, font_record)
+    files['evidence/d2-script-correspondence/mathjax-webfont-origins.json'] = font_origins
+    font_notice = 'mathjax-webfonts--OFL-1.1.txt'
+    files['licences/' + font_notice] = checked(folder / font_notice, font_record['notice_sha256'])
     with TemporaryDirectory() as directory:
         files['upstream/javascript/dagre-preferred-0.8.5.tar.gz'] = preferred_dagre(
             args.dagre, (folder / 'dagre-intersect.js').read_bytes(), Path(directory) / 'dagre.tar.gz')

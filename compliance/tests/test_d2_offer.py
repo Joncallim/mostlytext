@@ -14,9 +14,34 @@ sys.path.insert(0, str(REPO / "compliance" / "tools"))
 
 import verify_d2_offer  # noqa: E402
 import prepare_d2_source_offer as prepare  # noqa: E402
+from prepare_current_d2_source import verify_mathjax_webfonts  # noqa: E402
 
 
 class D2OfferVerifierTests(unittest.TestCase):
+    def test_mathjax_webfont_notice_requires_each_exact_archive_copy(self):
+        path = 'upstream/javascript/mathjax-test.tgz'
+        body = b'font data'
+        record = {'archive_layouts': {path: ['ts/fonts/', 'es5/fonts/']},
+                  'webfonts': {'sample.woff': {'size': len(body), 'sha256': hashlib.sha256(body).hexdigest()}}}
+
+        def build(published_copy):
+            output = io.BytesIO()
+            with tarfile.open(fileobj=output, mode='w:gz') as archive:
+                copies = [('package/ts/fonts/sample.woff', body)]
+                if published_copy is not None:
+                    copies.append(('package/es5/fonts/sample.woff', published_copy))
+                for name, data in copies:
+                    member = tarfile.TarInfo(name)
+                    member.size = len(data)
+                    archive.addfile(member, io.BytesIO(data))
+            return {path: output.getvalue()}
+
+        verify_mathjax_webfonts(build(body), record)
+        with self.assertRaisesRegex(ValueError, 'MathJax webfont differs'):
+            verify_mathjax_webfonts(build(b'FONT DATA'), record)
+        with self.assertRaisesRegex(ValueError, 'MathJax webfont set differs'):
+            verify_mathjax_webfonts(build(None), record)
+
     def test_native_supplement_manifest_and_member_boundaries(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'native.tar.gz'
