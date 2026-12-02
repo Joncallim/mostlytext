@@ -1,0 +1,215 @@
+{
+  "base": {
+    "bytes": 3572661,
+    "sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8"
+  },
+  "previous": {
+    "bytes": 3575771,
+    "sha256": "a05527b084e10df47ed0fde1e2d69bafc4065066152432d4d69eef467f17367a"
+  },
+  "current": {
+    "bytes": 3572687,
+    "sha256": "d870bd34f3bb678a4e1ed19c8e7d3e39c1e32350b30d27c60a4cbe172c5c2a99"
+  },
+  "removed_identifiers": [
+    "Pht",
+    "Oht",
+    "Bht",
+    "$ht",
+    "Fht",
+    "axe",
+    "Ght",
+    "sxe"
+  ],
+  "splices": [
+    {
+      "id": "affinity_declarations",
+      "start": 1330393,
+      "end": 1330425,
+      "recipe": "remove",
+      "original_sha256": "3e154a8cd9f7e04c0fa621d0df28933aa73532d676046a066c561f9d340cc77a",
+      "leading_sha256": "4618c8f9d30ef95f6b6a712b06a285b7c0f246b3a9901fee7100ff446ce30290"
+    },
+    {
+      "id": "affinity_initializer",
+      "start": 1385405,
+      "end": 1388464,
+      "recipe": "empty-affinity-mixin",
+      "original_sha256": "ab12d1a96a0acd9dac6b739ff3309075c975cb3d91765c2e4345a4ba915aafe8",
+      "leading_sha256": "ff90f7206ff699fb4c509fb1ff327c43c2a700fdb9abeb06d769f74930b91e74"
+    }
+  ],
+  "retained_registry": "zht={},",
+  "offline_exact_harness": {
+    "browser": "158.0.8127.89",
+    "traceLayouts": false,
+    "cases": [
+      {
+        "name": "dagre",
+        "old": {
+          "svg": "00534e4ccd14db74cea9818543694ae15ac4dbdee76f20e5aacc82c2f79fa74e",
+          "png": "c7311bbd310e01bf8910cc807576a863adb34e69b07b0f942ad5c3d11d771871",
+          "width": 258.75,
+          "height": 70,
+          "routes": []
+        },
+        "new": {
+          "svg": "00534e4ccd14db74cea9818543694ae15ac4dbdee76f20e5aacc82c2f79fa74e",
+          "png": "c7311bbd310e01bf8910cc807576a863adb34e69b07b0f942ad5c3d11d771871",
+          "width": 258.75,
+          "height": 70,
+          "routes": []
+        }
+      },
+      {
+        "name": "mindmap",
+        "old": {
+          "svg": "5ddbff250a7fee2278fcb1ed640ca110bd4e2654a90ad0f082cb3e1d1636872a",
+          "png": "2f4731e589fb321acc5a83862c0b24147cadbcd3ea7d3437f64e880d5892bef5",
+          "width": 114.203125,
+          "height": 341.9980163574219,
+          "routes": []
+        },
+        "new": {
+          "svg": "5ddbff250a7fee2278fcb1ed640ca110bd4e2654a90ad0f082cb3e1d1636872a",
+          "png": "2f4731e589fb321acc5a83862c0b24147cadbcd3ea7d3437f64e880d5892bef5",
+          "width": 114.203125,
+          "height": 341.9980163574219,
+          "routes": []
+        }
+      },
+      {
+        "name": "architecture",
+        "old": {
+          "svg": "7226729be5d4b139db9403547c1677017e9afa42995dfefce089158d43002af9",
+          "png": "b41037cf5ae516c1cfc3999d888426d897644adc492eea441f8569213479457b",
+          "width": 445.6865539550781,
+          "height": 262,
+          "routes": []
+        },
+        "new": {
+          "svg": "7226729be5d4b139db9403547c1677017e9afa42995dfefce089158d43002af9",
+          "png": "b41037cf5ae516c1cfc3999d888426d897644adc492eea441f8569213479457b",
+          "width": 445.6865539550781,
+          "height": 262,
+          "routes": []
+        }
+      },
+      {
+        "name": "architecture disconnected",
+        "old": {
+          "svg": "6dd9cdc9eaf0c3b1848a1e588712eae994ae327fb6b4430dd2901b947f3a6d52",
+          "png": "0b32960e3b5ae8256848c901a0d516d744b5dba44792b3444dbd9ef35038ff44",
+          "width": 324.94207763671875,
+          "height": 349.12957763671875,
+          "routes": []
+        },
+        "new": {
+          "svg": "6dd9cdc9eaf0c3b1848a1e588712eae994ae327fb6b4430dd2901b947f3a6d52",
+          "png": "0b32960e3b5ae8256848c901a0d516d744b5dba44792b3444dbd9ef35038ff44",
+          "width": 324.94207763671875,
+          "height": 349.12957763671875,
+          "routes": []
+        }
+      }
+    ],
+    "external": []
+  },
+  "layout_trace": {
+    "browser": "158.0.8127.89",
+    "traceLayouts": true,
+    "cases": [
+      {
+        "name": "dagre",
+        "old": {
+          "svg": "00534e4ccd14db74cea9818543694ae15ac4dbdee76f20e5aacc82c2f79fa74e",
+          "png": "c7311bbd310e01bf8910cc807576a863adb34e69b07b0f942ad5c3d11d771871",
+          "width": 258.75,
+          "height": 70,
+          "routes": [
+            "cose-bilkent"
+          ]
+        },
+        "new": {
+          "svg": "00534e4ccd14db74cea9818543694ae15ac4dbdee76f20e5aacc82c2f79fa74e",
+          "png": "c7311bbd310e01bf8910cc807576a863adb34e69b07b0f942ad5c3d11d771871",
+          "width": 258.75,
+          "height": 70,
+          "routes": [
+            "cose-bilkent"
+          ]
+        }
+      },
+      {
+        "name": "mindmap",
+        "old": {
+          "svg": "5ddbff250a7fee2278fcb1ed640ca110bd4e2654a90ad0f082cb3e1d1636872a",
+          "png": "2f4731e589fb321acc5a83862c0b24147cadbcd3ea7d3437f64e880d5892bef5",
+          "width": 114.203125,
+          "height": 341.9980163574219,
+          "routes": [
+            "cose-bilkent",
+            "cose-bilkent"
+          ]
+        },
+        "new": {
+          "svg": "5ddbff250a7fee2278fcb1ed640ca110bd4e2654a90ad0f082cb3e1d1636872a",
+          "png": "2f4731e589fb321acc5a83862c0b24147cadbcd3ea7d3437f64e880d5892bef5",
+          "width": 114.203125,
+          "height": 341.9980163574219,
+          "routes": [
+            "cose-bilkent",
+            "cose-bilkent"
+          ]
+        }
+      },
+      {
+        "name": "architecture",
+        "old": {
+          "svg": "7226729be5d4b139db9403547c1677017e9afa42995dfefce089158d43002af9",
+          "png": "b41037cf5ae516c1cfc3999d888426d897644adc492eea441f8569213479457b",
+          "width": 445.6865539550781,
+          "height": 262,
+          "routes": [
+            "cose-bilkent",
+            "fcose"
+          ]
+        },
+        "new": {
+          "svg": "7226729be5d4b139db9403547c1677017e9afa42995dfefce089158d43002af9",
+          "png": "b41037cf5ae516c1cfc3999d888426d897644adc492eea441f8569213479457b",
+          "width": 445.6865539550781,
+          "height": 262,
+          "routes": [
+            "cose-bilkent",
+            "fcose"
+          ]
+        }
+      },
+      {
+        "name": "architecture disconnected",
+        "old": {
+          "svg": "6dd9cdc9eaf0c3b1848a1e588712eae994ae327fb6b4430dd2901b947f3a6d52",
+          "png": "0b32960e3b5ae8256848c901a0d516d744b5dba44792b3444dbd9ef35038ff44",
+          "width": 324.94207763671875,
+          "height": 349.12957763671875,
+          "routes": [
+            "cose-bilkent",
+            "fcose"
+          ]
+        },
+        "new": {
+          "svg": "6dd9cdc9eaf0c3b1848a1e588712eae994ae327fb6b4430dd2901b947f3a6d52",
+          "png": "0b32960e3b5ae8256848c901a0d516d744b5dba44792b3444dbd9ef35038ff44",
+          "width": 324.94207763671875,
+          "height": 349.12957763671875,
+          "routes": [
+            "cose-bilkent",
+            "fcose"
+          ]
+        }
+      }
+    ],
+    "external": []
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "sources": {
+    "d2-go-swiss-cockroach": {
+      "source_url": "https://github.com/cockroachdb/swiss/blob/c161743eb608d46af8535256198948fef3df5545/map.go",
+      "source": {
+        "bytes": 62257,
+        "sha256": "fc64e803cd7c7e7a0da1ff36955f61bbae409c044e73c02df7f64de964d7f6f8"
+      },
+      "root_licence_url": "https://github.com/cockroachdb/swiss/blob/c161743eb608d46af8535256198948fef3df5545/LICENSE",
+      "notices": {
+        "d2-go-swiss-cockroach--NOTICE.txt": "1790a4e6b924ffd1588541e30cc55ad72089c2f81190d7e7af9bbf049e873dd6",
+        "d2-go-swiss-cockroach--APACHE-2.0.txt": "2da5bcc8cff0ae5ba36d9923145e34eed3340a458a269f663c3582430f8c358f"
+      },
+      "upstream_root_licence_sha256": "24f9c32c2d3b165c1f9eb4a8aa2c582412a06b3c0c4630f9c77c4f5a6c3937e5"
+    },
+    "d2-go-swiss-abseil": {
+      "source_url": "https://github.com/abseil/abseil-cpp/blob/dc3ef2950e7ce08b53ead824cc81b3287e2b74ac/absl/container/internal/raw_hash_set.h",
+      "source": {
+        "bytes": 119729,
+        "sha256": "48f4db5e7afccce338cbebc9a630e24220518fa103aff50ab43f130c7a935b05"
+      },
+      "root_licence_url": "https://github.com/abseil/abseil-cpp/blob/dc3ef2950e7ce08b53ead824cc81b3287e2b74ac/LICENSE",
+      "notices": {
+        "d2-go-swiss-abseil--NOTICE.txt": "9335f0dfd170e522b0d3c1c1e55230f244ff34fe2fc8977c9ee6e19f7550cc11",
+        "d2-go-swiss-abseil--APACHE-2.0.txt": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe"
+      },
+      "upstream_root_licence_sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
+    }
+  },
+  "go_introduction": {
+    "commit": "https://github.com/golang/go/commit/0733682e5ff4cd294f5eccb31cbe87a543147bc6",
+    "selected_file": {
+      "bytes": 7771,
+      "sha256": "fa6abe91e4d41cfa79a1beedfc1c0b4bf6651aecb147cfef7b9a6eb09a9af82e"
+    }
+  },
+  "go_current": {
+    "release": "go1.24.6",
+    "path": "go/src/internal/runtime/maps/group.go",
+    "bytes": 10026,
+    "sha256": "921a135dabdec1d4974ebd2d162a49d6c5ac8fa905b6143dbe381421e8214bd4"
+  },
+  "correspondence": {
+    "matchH2": {
+      "donor": {
+        "bytes": 678,
+        "sha256": "60d5d6373ceef3706b74362c8dc628b3fafaa8c358ca8cfe65bf37e7d283db1e"
+      },
+      "go_introduction": {
+        "bytes": 677,
+        "sha256": "25187d4d04ef09fa09d02fd9001ad087d1816c74c6d70db31780ea4db2b7810e"
+      },
+      "go_current": {
+        "bytes": 677,
+        "sha256": "25187d4d04ef09fa09d02fd9001ad087d1816c74c6d70db31780ea4db2b7810e"
+      },
+      "current_body_matches_introduction": true
+    },
+    "matchEmpty": {
+      "donor": {
+        "bytes": 297,
+        "sha256": "a65c52b21cfe97c24a19b21e9a4476115103556f3004e000f3cdac65153d35d3"
+      },
+      "go_introduction": {
+        "bytes": 296,
+        "sha256": "5865b1d9022cd50968c24ae77872bcbb1499fdf6616fd33561f48750c8302464"
+      },
+      "go_current": {
+        "bytes": 296,
+        "sha256": "5865b1d9022cd50968c24ae77872bcbb1499fdf6616fd33561f48750c8302464"
+      },
+      "current_body_matches_introduction": true
+    },
+    "matchEmptyOrDeleted": {
+      "donor": {
+        "bytes": 227,
+        "sha256": "5e605e6fbd0fe3bbd0d55ca258a6751b5fc3681deee28195ddcb505b774e25b4"
+      },
+      "go_introduction": {
+        "bytes": 226,
+        "sha256": "d9707a840b93035664d295d9d9156d86daaa5cc79a35d26fa17078d5cde23a3c"
+      },
+      "go_current": {
+        "bytes": 195,
+        "sha256": "5cffb14684072178f52f2b687a3eab18d2a2c55fe165d8c3821f10b4dc7d1f84"
+      },
+      "current_body_matches_introduction": false
+    }
+  },
+  "anderson_reference": {
+    "url": "https://graphics.stanford.edu/~seander/bithacks.html#ValueInWord",
+    "scope": "The code technique credited by Abseil. The individual code snippet is covered by the page’s public-domain statement."
+  },
+  "wasm": {
+    "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+    "callers": {
+      "internal/runtime/maps.(*table).uncheckedPutSlot": {
+        "go_pc": 276299776,
+        "table_index": 4216,
+        "wasm_function_index": 143,
+        "code_bytes": 1184,
+        "code_sha256": "fd2d384928573511766c8fe692b4c630a47c38ef05c71253a3f8f18e6079c327"
+      },
+      "runtime.mapaccess1_fast64": {
+        "go_pc": 277151744,
+        "table_index": 4229,
+        "wasm_function_index": 156,
+        "code_bytes": 1485,
+        "code_sha256": "8abdc6194b93108872b7764638d7bf511d0eb5f39fdbaf4030fba178159cb680"
+      },
+      "runtime.mapassign_faststr": {
+        "go_pc": 277610496,
+        "table_index": 4236,
+        "wasm_function_index": 163,
+        "code_bytes": 2923,
+        "code_sha256": "a1c4b0610d44163f7e6889d9536218ad5171196ff3f36169a4c649112447695b"
+      }
+    }
+  },
+  "native": {
+    "archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+    "slices": {
+      "x86_64": {
+        "sha256": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa",
+        "callers": {
+          "internal/runtime/maps.(*table).uncheckedPutSlot": {
+            "kind": "t",
+            "address_hex": "8a00"
+          },
+          "runtime.mapaccess1_fast64": {
+            "kind": "t",
+            "address_hex": "a8e0"
+          },
+          "runtime.mapassign_faststr": {
+            "kind": "t",
+            "address_hex": "b9a0"
+          }
+        }
+      },
+      "arm64": {
+        "sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8",
+        "callers": {
+          "internal/runtime/maps.(*table).uncheckedPutSlot": {
+            "kind": "t",
+            "address_hex": "70a0"
+          },
+          "runtime.mapaccess1_fast64": {
+            "kind": "t",
+            "address_hex": "8fa0"
+          },
+          "runtime.mapassign_faststr": {
+            "kind": "t",
+            "address_hex": "a070"
+          }
+        }
+      }
+    }
+  },
+  "compiled_scope": "The named entries are map consumers. The portable helpers do not have separately defined text symbols in the inspected artifacts."
+}

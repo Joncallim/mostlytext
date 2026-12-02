@@ -41,6 +41,10 @@ INVENTORY = "compliance/inventory.json"
 GENERATED = "compliance/generated"
 NOTICES = f"{GENERATED}/THIRD_PARTY_NOTICES.md"
 SBOM = f"{GENERATED}/sbom.cdx.json"
+QUICK_LOOK_WORKER_RESOURCES = (
+    "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/"
+    "MostlyTextQuickLookWorker.xpc/Contents/Resources/"
+)
 
 REQUIRED_FIELDS = ("id", "name", "kind", "version", "upstream", "licence", "copyright", "licence_texts", "provenance")
 SKIP_DIRS = {".git", ".build", ".swiftpm", "DerivedData", "xcuserdata", "node_modules"}
@@ -94,7 +98,7 @@ def runtime_artifact_paths(resource: dict) -> list[str]:
     if not isinstance(paths, list) or not paths:
         return []
     for path in paths:
-        if (not isinstance(path, str) or not path.startswith("Contents/Resources/")
+        if (not isinstance(path, str) or not path.startswith(("Contents/Resources/", QUICK_LOOK_WORKER_RESOURCES))
                 or any(part in ("", ".", "..") for part in path.split("/"))
                 or "\\" in path or "\0" in path):
             return []
@@ -823,7 +827,8 @@ def check_artifact(root: Path, inventory: dict, artifact: Path, report: Report, 
     """Compare a built app (or mounted DMG) with the inventory's artifact contract.
 
     Proves three things by SHA-256:
-    1. every component's runtime_resources is at its installed app paths;
+    1. every component's runtime_resources is at its installed app paths,
+       including the declared Quick Look worker copies;
     2. the required first-party files are in the main app's resource root;
     3. no file with a registered extension (scripts, WebAssembly, fonts) ships
        unless it is a known runtime resource or a first-party source file.
@@ -853,6 +858,8 @@ def check_artifact(root: Path, inventory: dict, artifact: Path, report: Report, 
             for path in runtime_artifact_paths(resource):
                 if prefix + path not in observed:
                     report.error(f"{component['id']}: required runtime resource {resource['name']} ({resource['sha256'][:12]}…) is not at {prefix + path}")
+                elif path.startswith(QUICK_LOOK_WORKER_RESOURCES) and (product / path).is_symlink():
+                    report.error(f"{component['id']}: required Quick Look worker resource is a symlink: {prefix + path}")
 
     for rel in contract.get("required_first_party", []):
         path = root / rel

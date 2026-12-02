@@ -12,7 +12,7 @@
     "rows": 252
   },
   "pov_removal": {
-    "after_wasm_sha256": "c4ad2d4f35052e445db41c3fe3ef3b80137ffb6051b3d2b24230f7a848c4a001",
+    "after_wasm_sha256": "dddf8833d5adbecfa4d3b687b6c0edac65987259fe4e09a3fba2e361413a0b39",
     "before_wasm_sha256": "3ea63e64744aacc108e6f6431aa82eac8781b008d2c5d86114a44130e55ef963",
     "new_table_offsets": [],
     "old_entries": 122,
@@ -30,6 +30,6 @@
     "pov": "13eb5aea49a46eb233dfc0e1fc592de7c974b7787c5efca4adb2052061e1577c",
     "svgcolor_names": "b1804a9fd48e36c4f57a9a1afa15e684cebe1735a460ea9deebc1d673e38d7a5"
   },
-  "wasm_sha256": "e6546cd7e4f8ff55e8386cf0991fd4881785798f53102f5986bd7a70c733016f",
+  "wasm_sha256": "dddf8833d5adbecfa4d3b687b6c0edac65987259fe4e09a3fba2e361413a0b39",
   "xorg_rgb_sha256": "f8e3a7bea17acc0b91e6285c5d32001db27d84c4461c655afdbce9dbeb4fb6f0"
 }

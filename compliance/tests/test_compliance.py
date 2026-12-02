@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -426,6 +427,28 @@ class ComplianceCheckTests(unittest.TestCase):
         )
         self.fx.save()
         self.assertFailsWith("at Contents/Resources/Remote_Kit.bundle/lib.js", artifact=self.fx.make_app())
+
+    def test_runtime_resource_must_also_be_in_the_quick_look_worker(self) -> None:
+        nested = (
+            "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/"
+            "MostlyTextQuickLookWorker.xpc/Contents/Resources/Vendored_Resources.bundle/lib.js"
+        )
+        self.fx.inventory["components"][0]["runtime_resources"][0]["artifact_paths"].append(nested)
+        self.fx.save()
+        app = self.fx.make_app()
+        main_copy = app / "Contents/Resources/lib.js"
+        worker_copy = app / nested
+        worker_copy.parent.mkdir(parents=True)
+        worker_copy.write_bytes(main_copy.read_bytes())
+        self.assertEqual(self.fx.check(artifact=app).errors, [])
+
+        worker_copy.unlink()
+        worker_copy.symlink_to(os.path.relpath(main_copy, worker_copy.parent))
+        self.assertFailsWith(f"required Quick Look worker resource is a symlink: {nested}", artifact=app)
+
+        worker_copy.unlink()
+        self.assertFailsWith(f"at {nested}", artifact=app)
+        self.assertTrue(main_copy.is_file())
 
     def test_invalid_runtime_location_fails_tree_and_artifact_checks(self) -> None:
         row = self.fx.inventory["components"][0]["runtime_resources"][0]

@@ -162,6 +162,13 @@ syntax/token dispositions with no technical remainder. Original independent
 grant/source/font/runtime obligations and the six strict release predicates
 remain open. Prepared archives are neither approved offers nor published objects.
 
+## Developer ID preflight — 3 December 2026
+
+The owner console's signing preflight found the Developer ID Application
+identity and authenticated the notarization profile. The [issue #4 receipt](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7352689107)
+records the exact live signing script and read-only check. Strict compliance,
+protected acceptance and a signed, notarized candidate remain open.
+
 ## Historical prerequisite/source observations — 3 November 2026
 
 The table below retains its original source/signing/session snapshot; it is not

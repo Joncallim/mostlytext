@@ -22,6 +22,16 @@ EVIDENCE = Path('compliance/evidence/d2-script-correspondence')
 HISTORICAL_REVIEW_SHA = 'c0d4d4757033f01ff7b8df28c414c5efded6c6b804f84ace85ad545a6bc06ce9'
 GO_SOURCE_SHA = 'e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdbd'
 DAGRE_SHA = '4f4f0d00f3779fead136569073926ab6e2a8e6f4e0db41f6575e36ae2f7e98ad'
+DOCUMENT_FONT_RECEIPT_SHA = '2fda9db9842af7c13373c889a76a8f66bcad2bcfef15d5f5d9da32b19d0d1fbf'
+GO_POWER_RECEIPT_SHA = 'fe9f8b53636563c74d3c9ec29de722e71f7bb3eb6fc2c644f5317e6c71d87665'
+GO_SNAPPY_RECEIPT_SHA = 'ae4ee39413e1e1eedb0206c3487094b243bcab2c1e207f9dab68a8e937f9f8b7'
+GO_KECCAK_RECEIPT_SHA = 'de4bb63f78123ace8df92f9159e50b7e8e331cce2f93864d3544c495244a3484'
+GO_INFLATE_RECEIPT_SHA = 'ac5eb8a5daa39baadb0c6fbc10cf4259a7b752a4d460dd313edae4ac4d03fa76'
+GO_BIDI_RECEIPT_SHA = '23954a7c14c1b94aa64b7efb94dfa09a04affa2943488e5d44359d4381b97ba8'
+GO_PDQSORT_RECEIPT_SHA = '653cec020b765e63ef4474c1917f04b58eb4585300578cf19b9d722393fb13da'
+GO_SWISS_MAP_RECEIPT_SHA = 'eac31e0e9e43b537c2ed89e9b71c5da15dc4cb75e33300011e26a409e7fb3f84'
+GO_SIZECLASS_RECEIPT_SHA = '9413fcb8472170d610e6b96610b418f1f6d1a00f7aa6c423a7e2e3e9be669f12'
+GO_UNUSED_PLATFORM_BINARY_RECEIPT_SHA = '0dd5d93691b5d008af5326549911f4c2eec7ff31bd3d39aaace99d25bf56e517'
 ELKJS_ARCHIVE = 'upstream/elkjs-0.8.2-source.tar.gz'
 ELKJS_SHA = 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'
 ELKJS_UNUSED_WRAPPER = {
@@ -57,10 +67,19 @@ CANDIDATE_EVIDENCE = (
     'ipow-compare.go', 'verify-ipow.py', 'go-stdlib-current.json', 'go-stdlib-current.tsv',
     'go-retained-origins.json',
     'go-runtime-source-replay.json', 'go-runtime-source-comment.txt',
-    'go-keccak-source-replay.json', 'go-colorful-hsluv.json', 'go-softfloat-warren.json',
+    'go-keccak-source-replay.json', 'go-keccak-attribution.json', 'go-colorful-hsluv.json', 'go-softfloat-warren.json',
     'go-amd64-ieee-crc32.json', 'go-amd64-ieee-crc32.md', 'go-amd64-ieee-crc32-render.json',
     'go-browser-errno-nacl.h', 'go-browser-syscalls-nacl.h', 'go-browser-errno-origin.json',
     'go-unused-race-objects.json', 'go-unused-race-objects.md',
+    'go-unused-platform-binaries.json', 'go-unused-platform-binaries.md',
+    'go-native-cryptography-origins.json', 'go-native-cryptography-origins.md',
+    'go-native-assembly-origins.json', 'go-native-assembly-origins.md',
+    'go-pow-origin.json', 'go-pow-origin.md',
+    'go-snappy-encoder-origin.json', 'go-snappy-encoder-origin.md', 'go-inflate-table-origin.json',
+    'go-unicode-bidi-origin.json',
+    'go-pdqsort-origin.json', 'go-pdqsort-origin.md',
+    'go-swiss-map-origin.json', 'go-swiss-map-origin.md',
+    'go-sizeclass-origin.json', 'go-sizeclass-origin.md',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json',
@@ -102,6 +121,32 @@ def verify_mathjax_webfonts(files, record):
                     seen[layout].add(font)
         if any(fonts != expected.keys() for fonts in seen.values()):
             raise ValueError(f'MathJax webfont set differs: {name}')
+
+
+def document_font_evidence(root, preferred_members):
+    evidence = Path('evidence/d2-document-font-subsets')
+    names = ('README.md', 'browser.cjs', 'fixtures.json', 'native.c', 'receipt.json', 'replay.sh', 'verify.py')
+    files = {}
+    for name in names:
+        source = root / 'compliance' / evidence / name
+        if source.is_symlink() or not source.is_file():
+            raise ValueError(f'D2 document font evidence is missing or linked: {name}')
+        files[str(evidence / name)] = source.read_bytes()
+    fixtures = json.loads(files[str(evidence / 'fixtures.json')])
+    reviewed_receipt = files[str(evidence / 'receipt.json')]
+    if sha(reviewed_receipt) != DOCUMENT_FONT_RECEIPT_SHA:
+        raise ValueError('D2 document font evidence differs from the independently replayed receipt')
+    receipt = json.loads(reviewed_receipt)['fixtures']
+    if set(fixtures) != set(receipt):
+        raise ValueError('D2 document font receipt has different fixtures')
+    for name, witness in receipt.items():
+        if sha(fixtures[name].encode('utf-8')) != witness['fixture_sha256']:
+            raise ValueError(f'D2 document font fixture differs: {name}')
+        for subset in witness['embedded_subsets'].values():
+            member = 'd2renderers/d2fonts/ttf/' + subset['source_ttf']
+            if preferred_members.get(member) != subset['source_sha256']:
+                raise ValueError(f'D2 document subset source font differs: {member}')
+    return files
 
 
 def encode(path, contents):
@@ -260,7 +305,7 @@ def amd64_ieee_source(name, body, portable, receipt):
     return result
 
 
-def reviewed_go_source(source, evidence, crc):
+def reviewed_go_source(source, evidence, crc, allocator):
     replay = json.loads((evidence / 'go-runtime-source-replay.json').read_bytes())
     replacement = (evidence / 'go-runtime-source-comment.txt').read_bytes()
     location = replay['replaced_comment']
@@ -268,13 +313,19 @@ def reviewed_go_source(source, evidence, crc):
     end = start + location['old_bytes']
     projected = io.BytesIO()
     replaced = False
+    allocator_comment = allocator['preferred_source_comment']
+    allocator_replaced = False
     race = json.loads((evidence / 'go-unused-race-objects.json').read_bytes())
-    omitted_race_objects = race['omitted_files']
+    platform = json.loads(checked(evidence / 'go-unused-platform-binaries.json', GO_UNUSED_PLATFORM_BINARY_RECEIPT_SHA))
+    omitted_files = race['omitted_files'] | platform['omitted_files']
     selection = checked(evidence / 'go-stdlib-current.tsv', race['source_selection_sha256'])
     selected_paths = {line.partition('\t')[0] for line in selection.decode().splitlines()}
-    if (race['go_archive_sha256'] != GO_SOURCE_SHA or len(omitted_race_objects) != 11
-            or selected_paths.intersection(omitted_race_objects)):
-        raise ValueError('Unexpected Go race object exclusion scope')
+    if (race['go_archive_sha256'] != GO_SOURCE_SHA or len(race['omitted_files']) != 11
+            or platform['go_archive_sha256'] != GO_SOURCE_SHA
+            or platform['source_selection_sha256'] != race['source_selection_sha256']
+            or len(omitted_files) != 14
+            or selected_paths.intersection(omitted_files)):
+        raise ValueError('Unexpected Go binary exclusion scope')
     crc_members = {'go/src/hash/crc32/crc32_amd64.go', 'go/src/hash/crc32/crc32_amd64.s'}
     if set(crc['source_files']) != crc_members:
         raise ValueError('Unexpected Go IEEE CRC32 source scope')
@@ -288,11 +339,12 @@ def reviewed_go_source(source, evidence, crc):
             raise ValueError('Go race object provenance differs')
         for member in original:
             body = original.extractfile(member) if member.isfile() else None
-            if member.name.startswith('go/src/runtime/race/') and member.name.endswith('.syso'):
-                record = omitted_race_objects.pop(member.name, None)
+            race_object = member.name.startswith('go/src/runtime/race/') and member.name.endswith('.syso')
+            if race_object or member.name in platform['omitted_files']:
+                record = omitted_files.pop(member.name, None)
                 if (not record or body is None or member.size != record['size']
                         or sha(body.read()) != record['sha256']):
-                    raise ValueError(f'Unreviewed Go race object: {member.name}')
+                    raise ValueError(f'Unreviewed excluded Go binary: {member.name}')
                 continue
             if member.name == replay['upstream_member']:
                 if replaced or body is None:
@@ -310,16 +362,32 @@ def reviewed_go_source(source, evidence, crc):
                 member.size = len(candidate)
                 body = io.BytesIO(candidate)
                 replaced = True
+            elif member.name == allocator_comment['path']:
+                if allocator_replaced or body is None:
+                    raise ValueError('Unexpected Go size-class generator member')
+                candidate = body.read()
+                first, last = allocator_comment['start'], allocator_comment['end']
+                original_comment = candidate[first:last]
+                paraphrase = allocator_comment['replacement'].encode()
+                if (sha(original_comment) != allocator_comment['original_sha256']
+                        or original_comment.count(b'\n') != paraphrase.count(b'\n')):
+                    raise ValueError('Go size-class proof comment differs from the reviewed source')
+                candidate = candidate[:first] + paraphrase + candidate[last:]
+                if sha(candidate) != allocator_comment['projected_sha256']:
+                    raise ValueError('Go size-class proof comment projection differs')
+                member.size = len(candidate)
+                body = io.BytesIO(candidate)
+                allocator_replaced = True
             elif member.name in crc_members:
                 candidate = amd64_ieee_source(member.name, body.read(), portable, crc)
                 member.size = len(candidate)
                 body = io.BytesIO(candidate)
                 crc_members.remove(member.name)
             output.addfile(member, body)
-    if not replaced or crc_members:
+    if not replaced or not allocator_replaced or crc_members:
         raise ValueError('Missing Go runtime source member')
-    if omitted_race_objects:
-        raise ValueError('Missing reviewed Go race objects')
+    if omitted_files:
+        raise ValueError('Missing reviewed Go binary exclusions')
     return projected.getvalue()
 
 def preferred_dagre(archive_path, intersection, destination):
@@ -345,23 +413,47 @@ def preferred_dagre(archive_path, intersection, destination):
 README = b"""MostlyText 1.0.0 D2 current corresponding-source review
 
 This source-only archive is still under review. Its manifest records all
-files and the exact browser and native renderer hashes. The 332 selected
+files and the exact browser and native renderer hashes. The selected
 files include controlled script, geometry and font changes and the three
 modified module source projections. The old
 D2 publisher bundle, old browser shims, Go SDK binaries and Mac app binaries
 are outside the package. Evidence marked historical is retained for traceability.
 
-Unpack preferred-source/mostlytext-d2-source.tar.gz alongside the reviewed
-Chroma v2.14.0 source, after applying patches/chroma-liberation-mono.patch to
-Chroma. Run the module-proxy seeder against the complete archive. The report lists
-16 exact unmodified module/version pairs. The other three build from
-the patched source directories in the preferred D2 archive. Populate an empty cache from that local
-proxy with only the reported pairs before either offline build. For example:
+The preferred Go source replaces prose in src/runtime/mgcscavenge.go and
+selects Go's existing fallback for IEEE CRC32 on amd64. The upstream
+selection ledger records the official Go files. The three files to copy
+into the disposable build SDK are recorded with their hashes in
+evidence/d2-script-correspondence/go-runtime-source-replay.json and
+evidence/d2-script-correspondence/go-amd64-ieee-crc32.json. The preferred
+source also paraphrases a quoted paper excerpt in the size-class generator.
+Both generator versions emit the same sizeclasses.go. The source and
+generated table hashes are in evidence/d2-script-correspondence/go-sizeclass-origin.json.
+The Go archive omits the pinned, unused race objects, Linux BoringCrypto
+objects and Linux kernel test excerpt. The original Go release contains the
+omitted files for its own platform builds and test suite. The omission
+records are in evidence/d2-script-correspondence/.
+Use go1.24.6.darwin-arm64.tar.gz from https://go.dev/dl/ with SHA-256
+4e29202c49573b953be7cc3500e1f8d9e66ddd12faa8cf0939a4951411e09a2a.
+In a disposable SDK copy, replace those files with the matching members
+from preferred-source/go1.24.6-mostlytext.tar.gz. Verify each file against
+its replacement_sha256 receipt. The commands below use GO_ROOT for the
+modified SDK's root directly above bin/go.
+
+Run the module-proxy seeder against the complete archive. The report lists
+16 exact unmodified module/version pairs. The other three build from the
+patched source directories in the preferred D2 archive. Populate an empty
+cache from that local proxy with only the reported pairs. For example:
 
   python3 build/seed_d2_module_proxy.py --archive ARCHIVE --include-native --output PROXY > modules.json
   python3 -c 'import json; print("\\n".join(m["module"]+"@"+m["version"] for m in json.load(open("modules.json"))["modules"]))' > modules.txt
-  GOPROXY=file:///ABSOLUTE/PROXY GOMODCACHE=/ABSOLUTE/MODULE_CACHE GOSUMDB=off \
+  GOPROXY=file:///ABSOLUTE/PROXY GOMODCACHE=/ABSOLUTE/MODULE_CACHE GOSUMDB=off \\
     GOTOOLCHAIN=local GOWORK=off GOENV=off xargs GO_ROOT/bin/go mod download < modules.txt
+
+For the browser build, unpack preferred-source/mostlytext-d2-source.tar.gz
+with its leading directory removed into a new d2-source directory. Extract
+github.com/alecthomas/chroma/v2@v2.14.0 from the seeded Go module ZIP into a
+sibling named chroma-v2.14.0. Apply patches/chroma-liberation-mono.patch to
+that sibling with patch -p1. The native recipe prepares its own copy.
 
 Use the included CC0 Wikidata snapshot to generate the x/text locale table.
 The projection verifies a byte-for-byte match with the complete original table.
@@ -393,22 +485,12 @@ the two original files for comparison. From the copied module's internal/languag
 Compare both files with the unchanged module members and the full hashes in
 evidence/d2-script-correspondence/locale-table-replay.json.
 
-The preferred Go source replaces one descriptive comment in
-src/runtime/mgcscavenge.go and selects Go's existing fallback for IEEE
-CRC32 on amd64. The upstream selection ledger records the official Go
-files. The three source changes and their hashes are recorded in
-evidence/d2-script-correspondence/go-runtime-source-replay.json and
-evidence/d2-script-correspondence/go-amd64-ieee-crc32.json.
-Use the verified Go 1.24.6 Darwin arm64 SDK from the official Go releases.
-In a disposable SDK copy, replace those files with the matching members
-from preferred-source/go1.24.6-mostlytext.tar.gz. Verify each file against
-its replacement_sha256 receipt. Use this SDK and the same populated
-package cache for both offline builds:
+Use this SDK and the same populated package cache for both offline builds:
 
-  sh evidence/d2-elk-replacement/build-wasm.sh GO_ROOT MODULE_CACHE d2-source \
+  sh evidence/d2-elk-replacement/build-wasm.sh GO_ROOT MODULE_CACHE /ABSOLUTE/d2-source \\
     OUTPUT.wasm preferred-source/replay.json
 
-  bash build/build-d2-native-quicklook.sh --preferred-source GO_ROOT \
+  bash build/build-d2-native-quicklook.sh --preferred-source GO_ROOT \\
     preferred-source/mostlytext-d2-source.tar.gz MODULE_CACHE OUTPUT.xcframework
 
 The native recipe checks the complete preferred archive and resulting
@@ -445,6 +527,12 @@ The Go source projection omits the eleven prebuilt ThreadSanitizer objects.
 The WASM and both native builds use the ordinary Go runtime without -race.
 The Native Client browser error table is attributed separately. Both compared
 upstream headers, their shared licence and the exact compiled Go evidence are included.
+The Go power routine's FreeBSD attribution and Sun notice accompany the
+standard-library source. The Rust sorter notice accompanies the generated
+Go sort and slices sources. The CockroachDB and Abseil notices accompany
+the Go map's inherited control-byte routines. The document font evidence
+identifies the SVG fixtures and the exact preferred fonts used to generate
+their subsets.
 This review does not establish anonymous retrieval or signed-app acceptance.
 """
 
@@ -480,8 +568,106 @@ def project(args):
     if any(previous_runtime[key] != value for key, value in warren['runtime_identities'].items()):
         raise ValueError('Warren notice evidence differs from the reviewed D2 runtime')
     verify_go_sources(go_source, version, folder, warren['go'])
-    errno_name, errno_licence = browser_errno_notice(
-        args.root, go_source, (args.root / resources['wasm_sha256']).read_bytes())
+    native_origins = json.loads((folder / 'go-native-cryptography-origins.json').read_bytes())
+    assembly_origins = json.loads((folder / 'go-native-assembly-origins.json').read_bytes())
+    if (native_origins['universal_archive']['sha256'] != runtime['universal_archive_sha256']
+            or native_origins['addchain_replays']['browser_wasm_sha256'] != runtime['wasm_sha256']
+            or assembly_origins['universal_archive_sha256'] != runtime['universal_archive_sha256']
+            or assembly_origins['source_sha256'] != GO_SOURCE_SHA):
+        raise ValueError('Go math attribution evidence differs from the D2 renderers')
+    native_sources = {**native_origins['go_release_sources'], **assembly_origins['go_release_sources']}
+    sha512 = native_origins['go_arm64_sha512']
+    native_sources[sha512['packaged_go_source']] = sha512['source_ledger']
+    power = json.loads(checked(folder / 'go-pow-origin.json', GO_POWER_RECEIPT_SHA))
+    browser_wasm = (args.root / resources['wasm_sha256']).read_bytes()
+    if (power['go_file']['path'] != 'src/math/pow.go'
+            or power['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or power['browser']['wasm_sha256'] != runtime['wasm_sha256']
+            or inspect_wasm(browser_wasm, symbols=('math.pow',))['runtime_functions'] != power['browser']['functions']):
+        raise ValueError('Go power attribution evidence differs from the D2 renderers')
+    native_sources['go/src/math/pow.go'] = power['go_file']
+    snappy = json.loads(checked(folder / 'go-snappy-encoder-origin.json', GO_SNAPPY_RECEIPT_SHA))
+    snappy_path = 'go/src/compress/flate/deflatefast.go'
+    snappy_symbol = 'compress/flate.(*deflateFast).encode'
+    slices = {record['architecture']: record['slice_sha256'] for record in runtime['native_slices']}
+    credited_slices = {arch: record['slice_sha256'] for arch, record in snappy['native']['slices'].items()}
+    if (snappy['go_file']['path'] != snappy_path
+            or snappy['browser']['wasm_sha256'] != runtime['wasm_sha256']
+            or snappy['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or credited_slices != slices
+            or inspect_wasm(browser_wasm, symbols=(snappy_symbol,))['runtime_functions']
+            != snappy['browser']['functions']):
+        raise ValueError('Go Snappy attribution evidence differs from the D2 renderers')
+    native_sources[snappy_path] = snappy['go_file']
+    snappy_name = snappy['notice']['path']
+    files['licences/' + snappy_name] = checked(
+        args.root / 'compliance/licenses' / snappy_name, snappy['notice']['sha256'])
+    keccak = json.loads(checked(folder / 'go-keccak-attribution.json', GO_KECCAK_RECEIPT_SHA))
+    checked(folder / 'go-keccak-source-replay.json', keccak['assembly_replay_sha256'])
+    keccak_functions = keccak['browser']['functions']
+    if (keccak['browser']['wasm_sha256'] != runtime['wasm_sha256']
+            or keccak['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or {arch: record['slice_sha256'] for arch, record in keccak['native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(keccak_functions))['runtime_functions'] != keccak_functions):
+        raise ValueError('Keccak attribution evidence differs from the D2 renderers')
+    native_sources.update(keccak['go_files'])
+    inflate = json.loads(checked(folder / 'go-inflate-table-origin.json', GO_INFLATE_RECEIPT_SHA))
+    inflate_functions = inflate['wasm']['functions']
+    if (inflate['wasm']['sha256'] != runtime['wasm_sha256']
+            or inflate['native']['sha256'] != runtime['universal_archive_sha256']
+            or {arch: record['sha256'] for arch, record in inflate['native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(inflate_functions))['runtime_functions']
+            != inflate_functions):
+        raise ValueError('Inflate table design evidence differs from the D2 renderers')
+    native_sources['go/src/compress/flate/inflate.go'] = inflate['sources']['go_current']
+    bidi = json.loads(checked(folder / 'go-unicode-bidi-origin.json', GO_BIDI_RECEIPT_SHA))
+    bidi_lookup = bidi['browser']['lookup_functions']
+    if (bidi['go_release']['sha256'] != GO_SOURCE_SHA
+            or bidi['browser']['sha256'] != runtime['wasm_sha256']
+            or bidi['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or {arch: record['sha256'] for arch, record in bidi['native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(bidi_lookup))['runtime_functions'] != bidi_lookup):
+        raise ValueError('Unicode bidi source evidence differs from the D2 builds')
+    native_sources.update(bidi['source_files'])
+    pdqsort = json.loads(checked(folder / 'go-pdqsort-origin.json', GO_PDQSORT_RECEIPT_SHA))
+    sort_functions = pdqsort['wasm']['functions']
+    if (pdqsort['wasm']['sha256'] != runtime['wasm_sha256']
+            or pdqsort['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or {arch: record['sha256'] for arch, record in pdqsort['native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(sort_functions))['runtime_functions'] != sort_functions):
+        raise ValueError('Pattern-defeating quicksort attribution differs from the D2 builds')
+    native_sources.update(pdqsort['go']['generated'])
+    sort_generator = pdqsort['go']['generator']
+    native_sources[sort_generator['path']] = sort_generator
+    swiss_map = json.loads(checked(folder / 'go-swiss-map-origin.json', GO_SWISS_MAP_RECEIPT_SHA))
+    map_callers = swiss_map['wasm']['callers']
+    if (swiss_map['wasm']['sha256'] != runtime['wasm_sha256']
+            or swiss_map['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or {arch: record['sha256'] for arch, record in swiss_map['native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(map_callers))['runtime_functions'] != map_callers):
+        raise ValueError('Swiss map attribution differs from the D2 builds')
+    swiss_go_source = swiss_map['go_current']
+    native_sources[swiss_go_source['path']] = swiss_go_source
+    allocator = json.loads(checked(folder / 'go-sizeclass-origin.json', GO_SIZECLASS_RECEIPT_SHA))
+    if (allocator['wasm_sha256'] != runtime['wasm_sha256']
+            or allocator['native_archive_sha256'] != runtime['universal_archive_sha256']
+            or allocator['native_slice_sha256'] != slices):
+        raise ValueError('Size-class attribution differs from the D2 builds')
+    for table in allocator['tables'].values():
+        offset = table['offsets']['wasm']
+        length = table['entries'] * table['bytes_per_entry']
+        if sha(browser_wasm[offset:offset + length]) != table['sha256']:
+            raise ValueError('Go size-class table differs from the reviewed D2 module')
+    native_sources.update(allocator['go_source_files'])
+    sun_notice = 'd2--GO-STDLIB-SUPPLEMENTAL.txt'
+    files['licences/' + sun_notice] = checked(
+        args.root / 'compliance/licenses' / sun_notice, power['notice']['file_sha256'])
+    with tarfile.open(fileobj=io.BytesIO(go_source), mode='r:gz') as published_go:
+        for name, identity in native_sources.items():
+            data = published_go.extractfile(name).read()
+            if len(data) != int(identity['bytes']) or sha(data) != identity['sha256']:
+                raise ValueError(f'Go attribution source differs: {name}')
+    errno_name, errno_licence = browser_errno_notice(args.root, go_source, browser_wasm)
     files['licences/' + errno_name] = errno_licence
     x_image = warren['x_image']
     with ZipFile(io.BytesIO(files[x_image['archive']])) as source_module:
@@ -493,6 +679,7 @@ def project(args):
     for name in OMIT | set(CURRENT_OVERRIDES):
         del files[name]
     files['preferred-source/mostlytext-d2-source.tar.gz'] = read_preferred(args.preferred, replay)
+    files.update(document_font_evidence(args.root, replay['verified_member_paths']))
     files['preferred-source/replay.json'] = (folder / 'replay.json').read_bytes()
     hsluv = json.loads((folder / 'go-colorful-hsluv.json').read_bytes())
     if replay['verified_member_paths'].get('module-overrides/go-colorful/hsluv.go') != hsluv['go_colorful_hsluv_sha256']:
@@ -553,7 +740,7 @@ def project(args):
     for licence in registries['licences']:
         name = licence['filename']
         files['licences/' + name] = checked(args.root / 'compliance/licenses' / name, licence['sha256'])
-    files['preferred-source/go1.24.6-mostlytext.tar.gz'] = reviewed_go_source(go_source, folder, crc)
+    files['preferred-source/go1.24.6-mostlytext.tar.gz'] = reviewed_go_source(go_source, folder, crc, allocator)
     files['upstream/go1.24.6-generated/internal/runtime/sys/zversion.go'] = version
     files['build/seed_d2_module_proxy.py'] = (args.root / 'compliance/tools/seed_d2_module_proxy.py').read_bytes()
     files['build/build-d2-native-quicklook.sh'] = (args.root / 'MacDown2/scripts/build-d2-native-quicklook.sh').read_bytes()
@@ -582,6 +769,67 @@ def project(args):
         files['upstream/javascript/dagre-preferred-0.8.5.tar.gz'] = preferred_dagre(
             args.dagre, (folder / 'dagre-intersect.js').read_bytes(), Path(directory) / 'dagre.tar.gz')
     source_inventory = json.loads((args.root / 'compliance/inventory.json').read_bytes())['components']
+    p256_notice = native_origins['openssl_reference']
+    reviewed_go_licences = {
+        'd2-native-go-p256-intel': {
+            'compliance/licenses/d2-native-go-p256-intel--NOTICE.txt': p256_notice['notice_sha256'],
+            'compliance/licenses/d2-native-go-p256-intel--APACHE-2.0.txt': p256_notice['apache_2_0_sha256'],
+        },
+        'd2-native-go-p256-scalar-brian-smith': {
+            'compliance/licenses/d2-native-go-p256-scalar-brian-smith--ISC.txt': (
+                native_origins['p256_scalar_inversion']['notice_sha256']),
+        },
+        'd2-go-nistec-addchain': {
+            'compliance/licenses/d2-go-nistec-addchain--BSD-3-Clause.txt': (
+                native_origins['p256_field_inversion']['generator_licence_sha256']),
+        },
+        'd2-native-go-sleef-exp': {
+            'compliance/licenses/d2-native-go-sleef-exp--PUBLIC-DOMAIN.txt': (
+                native_origins['sleef_exp_amd64']['notice_sha256']),
+        },
+        'd2-native-go-md5-bevand': {
+            'compliance/licenses/d2-native-go-md5-bevand--PUBLIC-DOMAIN.txt': (
+                assembly_origins['md5']['donor_notice']['sha256']),
+        },
+        'd2-native-go-sha1-avx2-intel': {
+            'compliance/licenses/d2-native-go-sha1-avx2-intel--BSD.txt': (
+                assembly_origins['sha1_avx2']['notice']['sha256']),
+        },
+        'd2-native-go-sha512-avx2-intel': {
+            'compliance/licenses/d2-native-go-sha512-avx2-intel--OpenIB-BSD.txt': (
+                assembly_origins['sha512_avx2']['notice']['sha256']),
+        },
+        'd2-native-go-chapoly-cloudflare': {
+            'compliance/licenses/d2-native-go-chapoly-cloudflare--NOTICE.txt': (
+                assembly_origins['chacha20_poly1305']['notice']['sha256']),
+            'compliance/licenses/d2-native-go-p256-intel--APACHE-2.0.txt': p256_notice['apache_2_0_sha256'],
+        },
+        'd2-go-keccak-sources': {
+            'compliance/licenses/' + name: notice['sha256'] for name, notice in keccak['notices'].items()
+        },
+        'd2-go-unicode-bidi-java': {
+            'compliance/licenses/' + name: notice['sha256'] for name, notice in bidi['notices'].items()
+        },
+        'd2-go-pdqsort-rust': {
+            'compliance/licenses/' + pdqsort['rust']['selected_notice']['path']:
+                pdqsort['rust']['selected_notice']['sha256'],
+        },
+        'd2-go-tcmalloc-size-classes': {
+            allocator['licence']['path']: allocator['licence']['sha256'],
+        },
+    }
+    reviewed_go_licences.update({
+        component_id: {'compliance/licenses/' + name: digest for name, digest in source['notices'].items()}
+        for component_id, source in swiss_map['sources'].items()
+    })
+    for component_id, reviewed_licences in reviewed_go_licences.items():
+        component = next((item for item in source_inventory if item['id'] == component_id), None)
+        if component is None or {
+            item['path']: item['sha256'] for item in component['licence_texts']
+        } != reviewed_licences:
+            raise ValueError(f'Go attribution does not match the reviewed notices: {component_id}')
+        for path, digest in reviewed_licences.items():
+            files['licences/' + Path(path).name] = checked(args.root / path, digest)
     for item in source_inventory:
         if item['id'].startswith(('d2-js-', 'd2-go-slog-', 'd2-go-playground-', 'd2-go-snappy-',
                                   'd2-go-ecgfp5-', 'd2-go-curve25519-dalek-')):

@@ -1,0 +1,535 @@
+{
+  "historical_bundle": {
+    "bytes": 3572661,
+    "sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8"
+  },
+  "publisher_map": {
+    "bytes": 13346621,
+    "sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004"
+  },
+  "shipped_bundle": {
+    "bytes": 3575771,
+    "sha256": "a05527b084e10df47ed0fde1e2d69bafc4065066152432d4d69eef467f17367a"
+  },
+  "cytoscape_prebundle": {
+    "bytes": 1108285,
+    "sha256": "9ffbc8172ca3bd6723fba3513f96194f0e4c98225e00f380948f285869517803"
+  },
+  "compiled_source": "../../../node_modules/.pnpm/cytoscape@3.34.0/node_modules/cytoscape/dist/cytoscape.esm.mjs",
+  "zoe_xi_source_credits": {
+    "markov-clustering": {
+      "current_source": "https://github.com/cytoscape/cytoscape.js/blob/22716bfb75834b56fa6679648b0abb06f4ae691c/src/collection/algorithms/markov-clustering.mjs",
+      "current_source_identity": {
+        "bytes": 6008,
+        "sha256": "7ce91c80a270437aaf93112803a54d732a82170b8b7b2f05d1b06a52162d0c64"
+      },
+      "upstream_original": "https://github.com/cytoscape/cytoscape.js-markov-cluster/tree/7be4cfeb6a7f55c83a06d77f21cc79db4628d024",
+      "upstream_package": {
+        "bytes": 944,
+        "sha256": "f79166f9b15b0f3ba27ed7859649bc2a03072305c410823c67142ceca3cd4da5"
+      },
+      "upstream_bower": {
+        "bytes": 497,
+        "sha256": "bc8d95e3d9f9fa0ff4e0653ac84e3cea74cf33d3eb2e1fa608242c7c73066e88"
+      },
+      "declared_licence": "MIT",
+      "published_prebundle_lines": [
+        4981,
+        5171
+      ],
+      "mapped_positions": 638,
+      "ranges": [
+        {
+          "original_byte_range": [
+            1330205,
+            1330261
+          ],
+          "shipped_byte_range": [
+            1333444,
+            1333500
+          ],
+          "mapped_positions": 14,
+          "emitted": {
+            "bytes": 56,
+            "sha256": "02c0ddaf93a017bdee03444c4d9ae217e5e382d7af28c1ca35687aa04697c7dc"
+          }
+        },
+        {
+          "original_byte_range": [
+            1374948,
+            1376939
+          ],
+          "shipped_byte_range": [
+            1378353,
+            1380344
+          ],
+          "mapped_positions": 624,
+          "emitted": {
+            "bytes": 1991,
+            "sha256": "aadc3ba5c70a77c6d74efb16652712477b648b94257dce26f7408ad75d269fe9"
+          }
+        }
+      ]
+    },
+    "k-clustering": {
+      "current_source": "https://github.com/cytoscape/cytoscape.js/blob/22716bfb75834b56fa6679648b0abb06f4ae691c/src/collection/algorithms/k-clustering.mjs",
+      "current_source_identity": {
+        "bytes": 13475,
+        "sha256": "68d2ffffdc17cef2f825152316d625011cca7cd7226e5cdeca892ce7ef3df9d5"
+      },
+      "upstream_original": "https://github.com/cytoscape/cytoscape.js-k-means/tree/663f11c89e09a08e0dadeb402858354e2a443bf9",
+      "upstream_package": {
+        "bytes": 883,
+        "sha256": "d2cf811f4d42506c98c45efbc96a97bb5ad3f3cb63769ca2d9d4820f3f44861e"
+      },
+      "upstream_bower": {
+        "bytes": 428,
+        "sha256": "1b88e4dc2ea20a2289cf410b81b251c5632bf0d2995fa444cde3e2d2af494017"
+      },
+      "declared_licence": "MIT",
+      "published_prebundle_lines": [
+        5242,
+        5640
+      ],
+      "mapped_positions": 1384,
+      "ranges": [
+        {
+          "original_byte_range": [
+            1330291,
+            1330360
+          ],
+          "shipped_byte_range": [
+            1333530,
+            1333599
+          ],
+          "mapped_positions": 18,
+          "emitted": {
+            "bytes": 69,
+            "sha256": "1003fc4cb7e65894adc35a25ae3dd15af97c072a16e0d0180bafeab247fc46b9"
+          }
+        },
+        {
+          "original_byte_range": [
+            1377838,
+            1382342
+          ],
+          "shipped_byte_range": [
+            1381243,
+            1385747
+          ],
+          "mapped_positions": 1366,
+          "emitted": {
+            "bytes": 4504,
+            "sha256": "43e4c69f6ef363f98dcdc14443150d9fbcf98f6408039fd22cd5ddda68c9a3f9"
+          }
+        }
+      ]
+    },
+    "hierarchical-clustering": {
+      "current_source": "https://github.com/cytoscape/cytoscape.js/blob/22716bfb75834b56fa6679648b0abb06f4ae691c/src/collection/algorithms/hierarchical-clustering.mjs",
+      "current_source_identity": {
+        "bytes": 8873,
+        "sha256": "95f2f2b93e46dc0846bed580220dd09bedc85eb16d7733e3f3a639b2ec41df93"
+      },
+      "upstream_original": "https://github.com/cytoscape/cytoscape.js-hierarchical/tree/7af700fdadd63bd85720eed4db60874440428b4b",
+      "upstream_package": {
+        "bytes": 941,
+        "sha256": "fa71a491d69e12a5e79c46f3f7f8e7c5e363091f804326b838aaeb62284923e2"
+      },
+      "upstream_bower": {
+        "bytes": 490,
+        "sha256": "1787b25b3f735c7537c2c02795a255972e9f4c56ca7f9fb6900513806ef556f1"
+      },
+      "declared_licence": "MIT",
+      "published_prebundle_lines": [
+        5645,
+        5913
+      ],
+      "mapped_positions": 952,
+      "ranges": [
+        {
+          "original_byte_range": [
+            1330360,
+            1330393
+          ],
+          "shipped_byte_range": [
+            1333599,
+            1333632
+          ],
+          "mapped_positions": 9,
+          "emitted": {
+            "bytes": 33,
+            "sha256": "e5186c74fcbb500d0c35c6854d67ad6f5910a90e23438c9a5e5bfb2b1f5a7197"
+          }
+        },
+        {
+          "original_byte_range": [
+            1382342,
+            1385405
+          ],
+          "shipped_byte_range": [
+            1385747,
+            1388810
+          ],
+          "mapped_positions": 943,
+          "emitted": {
+            "bytes": 3063,
+            "sha256": "228dce62370fcdfcc689e37abee4004e97a3ab8b97d7da57c2b0cc1ddaa7271f"
+          }
+        }
+      ]
+    },
+    "affinity-propagation": {
+      "current_source": "https://github.com/cytoscape/cytoscape.js/blob/22716bfb75834b56fa6679648b0abb06f4ae691c/src/collection/algorithms/affinity-propagation.mjs",
+      "current_source_identity": {
+        "bytes": 8672,
+        "sha256": "0a57cb261bdb78564ea931de1447bc2285232f343a19e87a9cbfde8f932d8be0"
+      },
+      "upstream_original": "https://github.com/cytoscape/cytoscape.js-affinity-propagation/tree/085ec05d9a4dd05e8194e6b2fbf8bc245fb255b5",
+      "upstream_package": {
+        "bytes": 986,
+        "sha256": "757a6ddbe5f4f412a1328dc68e0595fadf75c03ac504f8b490680b1136e8dd05"
+      },
+      "upstream_bower": {
+        "bytes": 511,
+        "sha256": "a4bb66a9212e5e65d24a789948e538f52bc119c449292f4a07c3b21d3047b7bd"
+      },
+      "declared_licence": "MIT",
+      "published_prebundle_lines": [
+        5918,
+        6195
+      ],
+      "mapped_positions": 986,
+      "ranges": [
+        {
+          "original_byte_range": [
+            1330393,
+            1330429
+          ],
+          "shipped_byte_range": [
+            1333632,
+            1333668
+          ],
+          "mapped_positions": 9,
+          "emitted": {
+            "bytes": 36,
+            "sha256": "3c2a7fed04adabd485d83f53e558a0715c06a46f78e4d5dc01cbc5aa7215f597"
+          }
+        },
+        {
+          "original_byte_range": [
+            1385405,
+            1388464
+          ],
+          "shipped_byte_range": [
+            1388810,
+            1391869
+          ],
+          "mapped_positions": 977,
+          "emitted": {
+            "bytes": 3059,
+            "sha256": "ab12d1a96a0acd9dac6b739ff3309075c975cb3d91765c2e4345a4ba915aafe8"
+          }
+        }
+      ]
+    }
+  },
+  "clusterfck_hierarchical_reference": {
+    "source": "https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/lib/hcluster.js",
+    "source_identity": {
+      "bytes": 4938,
+      "sha256": "0383038fac7ddc7b08ec3aa2106763b3df8071388bfc1d3ef987ee05a01056d5"
+    },
+    "licence": {
+      "bytes": 1082,
+      "sha256": "8984783ab2478bbee455f0eb6c375b5b62c57c86d4a55f6bf96dfd08e8d48a10"
+    },
+    "merge_closest": {
+      "published_prebundle_lines": [
+        5673,
+        5760
+      ],
+      "mapped_positions": 380,
+      "ranges": [
+        {
+          "original_byte_range": [
+            1330372,
+            1330376
+          ],
+          "shipped_byte_range": [
+            1333611,
+            1333615
+          ],
+          "mapped_positions": 1,
+          "emitted": {
+            "bytes": 4,
+            "sha256": "d3d19f89ec7ec9c25a5371e4af23ee1ff5fbaa77a1fd388d1c074bc76719f394"
+          }
+        },
+        {
+          "original_byte_range": [
+            1382596,
+            1383743
+          ],
+          "shipped_byte_range": [
+            1386001,
+            1387148
+          ],
+          "mapped_positions": 379,
+          "emitted": {
+            "bytes": 1147,
+            "sha256": "86673d127251d527eab69a549fefa3f08dae7146c8a063960db0070a492b6b03"
+          }
+        }
+      ]
+    },
+    "distance_initialization_and_merge_loop": {
+      "published_prebundle_lines": [
+        5833,
+        5909
+      ],
+      "mapped_positions": 264,
+      "ranges": [
+        {
+          "original_byte_range": [
+            1330385,
+            1330389
+          ],
+          "shipped_byte_range": [
+            1333624,
+            1333628
+          ],
+          "mapped_positions": 1,
+          "emitted": {
+            "bytes": 4,
+            "sha256": "413c08e1523b5e737ca6b05f8463149b7c13a31fde2ad07052723ffc71c4eb8c"
+          }
+        },
+        {
+          "original_byte_range": [
+            1384562,
+            1385364
+          ],
+          "shipped_byte_range": [
+            1387967,
+            1388769
+          ],
+          "mapped_positions": 263,
+          "emitted": {
+            "bytes": 802,
+            "sha256": "c4bd34b58ed7aebe4aded033d55de2e05b631a4fc9e815fb557e633ef0038b51"
+          }
+        }
+      ]
+    },
+    "distributed_licence": {
+      "bytes": 1081,
+      "sha256": "01ff41ce7f3921d978a2cd0b8ccab65b45f920af2aed869dd80f2793bc125d18",
+      "treatment": "One trailing blank line removed; terms unchanged."
+    }
+  },
+  "clusterfck_kmeans_reference": {
+    "source": "https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/lib/kmeans.js",
+    "source_identity": {
+      "bytes": 2721,
+      "sha256": "e23f9329f791d02980cdfb09dc96c86e303ecc5347188959f957e3b97d79b181"
+    },
+    "classify_and_build_cluster": {
+      "published_prebundle_lines": [
+        5293,
+        5316
+      ],
+      "mapped_positions": 82,
+      "ranges": [
+        {
+          "original_byte_range": [
+            1330304,
+            1330312
+          ],
+          "shipped_byte_range": [
+            1333543,
+            1333551
+          ],
+          "mapped_positions": 2,
+          "emitted": {
+            "bytes": 8,
+            "sha256": "25eae545a925f7b53714cd03f467d1847b4fdbf1eb0cc2bc13b2a17867fad4e8"
+          }
+        },
+        {
+          "original_byte_range": [
+            1378472,
+            1378715
+          ],
+          "shipped_byte_range": [
+            1381877,
+            1382120
+          ],
+          "mapped_positions": 80,
+          "emitted": {
+            "bytes": 243,
+            "sha256": "59e4eb5d524b9b1db492b9672e5358f1057bab5bb0b461ec720f20267b344114"
+          }
+        }
+      ]
+    },
+    "kmeans_centroid_update": {
+      "published_prebundle_lines": [
+        5369,
+        5440
+      ],
+      "mapped_positions": 215,
+      "ranges": [
+        {
+          "original_byte_range": [
+            1330332,
+            1330336
+          ],
+          "shipped_byte_range": [
+            1333571,
+            1333575
+          ],
+          "mapped_positions": 1,
+          "emitted": {
+            "bytes": 4,
+            "sha256": "5e3b1fad38fdfb9c416d721dfe999bc1b1f1cf3b826fdfb35db433bd5ee18f91"
+          }
+        },
+        {
+          "original_byte_range": [
+            1379426,
+            1380152
+          ],
+          "shipped_byte_range": [
+            1382831,
+            1383557
+          ],
+          "mapped_positions": 214,
+          "emitted": {
+            "bytes": 726,
+            "sha256": "7a30afa0ec8d3a860bc13040c6c5c6384c2970c9de24c4d52c20ded3479f946c"
+          }
+        }
+      ]
+    }
+  },
+  "open_affinity_reference": {
+    "source": "https://github.com/juhis/affinity-propagation/blob/8f217de6c2c8cbdfafb4dc0f927cbb64d2e1518f/src/affinityPropagation.js",
+    "source_identity": {
+      "bytes": 11310,
+      "sha256": "eb29b5467d5e271f2345571e4b1352636743e6b37f5ade8d5957f1f9585bdcf9"
+    },
+    "retained_exemplar_and_assignment": {
+      "published_prebundle_lines": [
+        5979,
+        6034
+      ],
+      "mapped_positions": 209,
+      "ranges": [
+        {
+          "original_byte_range": [
+            1330409,
+            1330421
+          ],
+          "shipped_byte_range": [
+            1333648,
+            1333660
+          ],
+          "mapped_positions": 3,
+          "emitted": {
+            "bytes": 12,
+            "sha256": "97b9b3076302a3ff88785f5df6b40be8e685752da1d97dbf3a47afe328fd4c45"
+          }
+        },
+        {
+          "original_byte_range": [
+            1386181,
+            1386762
+          ],
+          "shipped_byte_range": [
+            1389586,
+            1390167
+          ],
+          "mapped_positions": 206,
+          "emitted": {
+            "bytes": 581,
+            "sha256": "d68accef9fb76bb916a6cfa540b850f0eac44e919c6896d3080e997ce5b0c2f7"
+          }
+        }
+      ]
+    },
+    "retained_matrix_updates_and_convergence": {
+      "published_prebundle_lines": [
+        6077,
+        6167
+      ],
+      "mapped_positions": 380,
+      "ranges": [
+        {
+          "original_byte_range": [
+            1387091,
+            1388142
+          ],
+          "shipped_byte_range": [
+            1390496,
+            1391547
+          ],
+          "mapped_positions": 380,
+          "emitted": {
+            "bytes": 1051,
+            "sha256": "dde53db79c0b1705760b8ff466e4bf66ddfe2ea55453d80020aff9b3c1fb29b1"
+          }
+        }
+      ]
+    },
+    "status": "The two code paths align beyond the method itself, including matrix scratch state, damping, convergence history and assignment/refinement. No grant was found in the reviewed donor revision. The original MATLAB source and grant remain to be compared before disposition."
+  },
+  "open_webgl_shader_reference": {
+    "published_span": {
+      "published_prebundle_lines": [
+        33171,
+        33190
+      ],
+      "mapped_positions": 48,
+      "ranges": [
+        {
+          "original_byte_range": [
+            1331973,
+            1331989
+          ],
+          "shipped_byte_range": [
+            1335138,
+            1335154
+          ],
+          "mapped_positions": 4,
+          "emitted": {
+            "bytes": 16,
+            "sha256": "0e62886f4be1e3e41ee7de3cd39d944de74c200258e0fda190706d311efe4d09"
+          }
+        },
+        {
+          "original_byte_range": [
+            1713888,
+            1714931
+          ],
+          "shipped_byte_range": [
+            1716332,
+            1717375
+          ],
+          "mapped_positions": 44,
+          "emitted": {
+            "bytes": 1043,
+            "sha256": "b8fa67be3333229c047f8d555fe9d10188c0c57304925fc35c73be94fff82388"
+          }
+        }
+      ]
+    },
+    "cited_articles": [
+      "https://iquilezles.org/articles/distfunctions2d/",
+      "https://www.shadertoy.com/view/4lsXDN"
+    ],
+    "exact_ellipse_comparison": "https://github.com/RodZill4/material-maker/blob/842d7e17cdf1060793b4ae57d70d98f1b7b972a6/addons/material_maker/nodes/sdellipse.mmg",
+    "status": "Material Maker kept the earlier MIT credit while replacing its analytical ellipse with the now-matching Shadertoy code. The carried header does not establish the new code grant. Verify original coverage for all four emitted shaders or prepare a reviewed product-scope remedy.",
+    "comparison_change": "https://github.com/RodZill4/material-maker/commit/e9d7b203d5b4163c0a35bde131bb8a002d512f2c"
+  }
+}

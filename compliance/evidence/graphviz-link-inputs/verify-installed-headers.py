@@ -18,6 +18,7 @@ PROJECTION_TAR_SHA = '663c67c982862f730d96176bf773b79302f220681dea1a05ada143c518
 CLANG_REVISION = '7b58716d96c3ae4c0c4e6f72e29b16137bb6224b'
 CLANG_PREFIX = '/emsdk/upstream/lib/clang/23/include/'
 SYSROOT_PREFIX = '/emsdk/upstream/emscripten/cache/sysroot/include/'
+DIAGNOSTIC_SYSROOT_PREFIX = b'/sdk-capture-cache/sysroot/include/'
 WASI_SHA = 'cdc5d567c1cdd274e844d480b6a9d1595e465a10605a75aacde29d255dfd7705'
 LLVM_LICENSE_SHA = '8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee'
 GENERATOR_FILES = ('tools/system_libs.py', 'emscripten-version.txt')
@@ -41,9 +42,14 @@ def version_header(generator):
 def captured_dependencies(folder, report):
     capture = folder / 'installed-header-capture'
     files = {name: (capture / name).read_bytes() for name in
-             ('automake-deps.tar.gz', 'automake-headers.json', 'viz-headers.json', 'viz.d')}
+             ('automake-deps.tar.gz', 'automake-headers.json', 'viz-headers.json',
+              'viz.d', 'viz-active.d')}
     if {name: sha(body) for name, body in files.items()} != report['capture_artifacts']:
         raise ValueError('Compiler dependency capture digest differs')
+    diagnostic = files['viz-active.d']
+    if (DIAGNOSTIC_SYSROOT_PREFIX not in diagnostic
+            or diagnostic.replace(DIAGNOSTIC_SYSROOT_PREFIX, SYSROOT_PREFIX.encode()) != files['viz.d']):
+        raise ValueError('Viz compiler cache changes its wrapper dependencies')
 
     def installed_paths(body):
         return {value.decode().rstrip(':') for value in DEPENDENCY_PATH.findall(body)}

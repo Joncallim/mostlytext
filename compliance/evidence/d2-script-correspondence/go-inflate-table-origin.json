@@ -1,0 +1,62 @@
+{
+  "classification": "Design reference. The compared Go body continues its original canonical-code calculation and uses a different representation and table-construction loop from the period zlib implementation.",
+  "native": {
+    "sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+    "slices": {
+      "arm64": {
+        "sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8",
+        "symbol_value_hex": "195f90"
+      },
+      "x86_64": {
+        "sha256": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa",
+        "symbol_value_hex": "1ad9e0"
+      }
+    }
+  },
+  "schema": 1,
+  "scope": "The retained Go inflater table constructor and its cited zlib table design.",
+  "sources": {
+    "go_current": {
+      "bytes": 20878,
+      "sha256": "350a4d629213522544fca9e61c7aa155fdaad179285cba16ca1043b52400ed1d",
+      "url": "https://github.com/golang/go/blob/go1.24.6/src/compress/flate/inflate.go"
+    },
+    "go_original": {
+      "bytes": 16005,
+      "sha256": "5d818606525e819305a19e7438f8ffdd9b1991bba9db190fd10e83704ec6f4b6",
+      "url": "https://github.com/golang/go/blob/38801e55dbdd19d69935b92e38b1a4c9949316bf/src/lib/compress/flate/inflate.go"
+    },
+    "go_table_redesign": {
+      "bytes": 15829,
+      "sha256": "90497de76ce262ef6c08b6ae4e6ccf3794a29612936dadd275fafdff4995f1ac",
+      "url": "https://github.com/golang/go/blob/ebf35167eed54afb75332f879351dffdc5615e5d/src/pkg/compress/flate/inflate.go"
+    },
+    "inftrees.c": {
+      "bytes": 13032,
+      "sha256": "a8aafb94c5f816033bf2c449a28fcbc08c5e17a352dcfb04fa5ff90372aca3ca",
+      "url": "https://github.com/madler/zlib/blob/30a1c7065dc1dc2c2ed68ed403792b660bfdd805/inftrees.c"
+    },
+    "inftrees.h": {
+      "bytes": 2928,
+      "sha256": "c510b36402784b1f898be3b049b923469aa92701de2d9195aed19f6b65c0dce2",
+      "url": "https://github.com/madler/zlib/blob/30a1c7065dc1dc2c2ed68ed403792b660bfdd805/inftrees.h"
+    },
+    "zlib.h": {
+      "bytes": 86717,
+      "sha256": "31b7ed2b5bceea407626bdbcf16a1efa9770e91b646012906ac8303aa3f1f242",
+      "url": "https://github.com/madler/zlib/blob/30a1c7065dc1dc2c2ed68ed403792b660bfdd805/zlib.h"
+    }
+  },
+  "wasm": {
+    "functions": {
+      "compress/flate.(*huffmanDecoder).init": {
+        "code_bytes": 2682,
+        "code_sha256": "016547794fcd63126dfa15f5b7863d68fd43e54de258a6e5cf71d1965f7d868c",
+        "go_pc": 483131392,
+        "table_index": 7372,
+        "wasm_function_index": 3299
+      }
+    },
+    "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
+  }
+}

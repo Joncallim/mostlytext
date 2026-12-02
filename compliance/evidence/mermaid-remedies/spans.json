@@ -12,12 +12,36 @@
       "leading_sha256": "d20abdbfb29a854891d94b1e38f824c723dd1a1a8dd5a38d47f7cccdfb3e2970"
     },
     {
+      "id": "natural_spline",
+      "start": 693422,
+      "end": 693818,
+      "recipe": "natural-spline",
+      "original_sha256": "23576cf038557e63b910f22787548cc410b7f306849b275fb09dd3b783d8948e",
+      "leading_sha256": "84c73897ee38d76660d2ad30e5fcdb17895ae19776c8ddd1e4ca253a3de3ea1c"
+    },
+    {
+      "id": "entity_decode",
+      "start": 736599,
+      "end": 736767,
+      "recipe": "entity-decode",
+      "original_sha256": "0c387e3d687fbafde5ee62b20ec9a88c4861da302b4bb14a0d2cf1a16b2e62cf",
+      "leading_sha256": "aaef34190475e2171e2652231d01603d46078cd8f2d7f2beb715cd59e9bf0922"
+    },
+    {
+      "id": "mermaid_rectangle",
+      "start": 795370,
+      "end": 795556,
+      "recipe": "mermaid-rectangle",
+      "original_sha256": "3d6b3164f197a00686e6e7813b6111e43c81332fa60b48f4d57ac567fdb7264a",
+      "leading_sha256": "7cd3b6da484e5af3e651d78ec2eb2757f3777b85cf966c504fe7c3ede497a3ea"
+    },
+    {
       "id": "rough_flatness",
       "start": 811863,
       "end": 812066,
       "recipe": "flatness",
       "original_sha256": "09073cf0979535a3f9191780a7c06977ace4ffb4bbb5864ab8d55c7c6b872599",
-      "leading_sha256": "e6a56c66a1a4f454ca51d50518b3d84a0b6540e24883bdea2c39b7c348893079"
+      "leading_sha256": "c3d960cae5a8133e9faa1f432a23cd966a48c78cbd6ecca9efac96d4d7b9cadd"
     },
     {
       "id": "yaml_exception",
@@ -28,12 +52,28 @@
       "leading_sha256": "f7ee5afc5d006f5370080e68c78821e92747ae29fa65436267adc66c606660d8"
     },
     {
+      "id": "dagre_rectangle",
+      "start": 1109969,
+      "end": 1110239,
+      "recipe": "dagre-rectangle",
+      "original_sha256": "c391557a9c4f6108011752face22398b5cef999ada073f2f26275bdbac3dfab6",
+      "leading_sha256": "ca026440f37fdfaa6c06d2779654f20c0b61b163ea64a006ba270c4024fc5dc3"
+    },
+    {
       "id": "rounded_wrappers",
       "start": 1306842,
       "end": 1307360,
       "recipe": "round",
       "original_sha256": "dce59906f8eec9b7a7fccb0871628ad6bbc140392c418b0be9eb95339fe65be2",
-      "leading_sha256": "6e61d7e7791edbc8b3de050986aa816184507fda2c6de55b798173be0de8979c"
+      "leading_sha256": "8c3f1d134fbae4e82020a463faf6f01556ea5d25343eb279113485244567bb97"
+    },
+    {
+      "id": "affinity_declarations",
+      "start": 1330393,
+      "end": 1330425,
+      "recipe": "remove",
+      "original_sha256": "3e154a8cd9f7e04c0fa621d0df28933aa73532d676046a066c561f9d340cc77a",
+      "leading_sha256": "4618c8f9d30ef95f6b6a712b06a285b7c0f246b3a9901fee7100ff446ce30290"
     },
     {
       "id": "rounded_scratch",
@@ -41,7 +81,7 @@
       "end": 1331629,
       "recipe": "remove",
       "original_sha256": "b42aef09195a220bfbfe5132adbabb63880db03e19a5317c5efc8c982e9482cf",
-      "leading_sha256": "6db08cb45b2cec061345b0d62e05833ad94c968377c548dc1b2a17a94732d99a"
+      "leading_sha256": "ecfee6341e43d349635edbae9a3a44040f1a89d6487736adfa36b71390678a3b"
     },
     {
       "id": "hsl_channel_helper",
@@ -60,12 +100,28 @@
       "leading_sha256": "e501c562b3ec3492f9a9a8c55079c11c321e1d1b93caabddb9543e1ef4adc8c6"
     },
     {
+      "id": "affinity_initializer",
+      "start": 1385405,
+      "end": 1388464,
+      "recipe": "empty-affinity-mixin",
+      "original_sha256": "ab12d1a96a0acd9dac6b739ff3309075c975cb3d91765c2e4345a4ba915aafe8",
+      "leading_sha256": "ff90f7206ff699fb4c509fb1ff327c43c2a700fdb9abeb06d769f74930b91e74"
+    },
+    {
       "id": "rounded_initializer",
       "start": 1579289,
       "end": 1580250,
       "recipe": "remove",
       "original_sha256": "90335b4831340c6116186ef3c3364877086dc333f6918d109d50f434bd3cdaea",
-      "leading_sha256": "03c824264d7f467f164a11addc2fdf7d00eeb75b95f283f1afc05f8efda25ff0"
+      "leading_sha256": "0fdb164b0fdebb325f59ad32c8db9fca00819a8aac6c37e5e9902ea634dbdb55"
+    },
+    {
+      "id": "webgl_shape_distances",
+      "start": 1713888,
+      "end": 1714931,
+      "recipe": "cytoscape-webgl-shapes",
+      "original_sha256": "b8fa67be3333229c047f8d555fe9d10188c0c57304925fc35c73be94fff82388",
+      "leading_sha256": "3cfbe4838a03fd54ff113ed2c6eb5f526bb75fe9b43d6149fbc038dbf02464b2"
     },
     {
       "id": "seed_1",
@@ -73,7 +129,7 @@
       "end": 1784608,
       "recipe": "seed",
       "original_sha256": "cc915bec3da30aced1cdd209fba3821a971168bfe4a915f39247b7db5d0f3d1a",
-      "leading_sha256": "623e979184c1c803630a185f16a11965091052895dd2d18dc47bdf7013765a46"
+      "leading_sha256": "67850641cbe301b16ccde56f5b24a53dbee58c63d71475f04017acb327b49903"
     },
     {
       "id": "gantt_unique_sections",
@@ -90,7 +146,15 @@
       "recipe": "seed",
       "original_sha256": "cc915bec3da30aced1cdd209fba3821a971168bfe4a915f39247b7db5d0f3d1a",
       "leading_sha256": "67f9b4349b0c5a39c48e6cdb046ef5d0d0f8302baeb1868f6659dd49c1f4429b"
+    },
+    {
+      "id": "venn_label_wrap",
+      "start": 3460856,
+      "end": 3461511,
+      "recipe": "venn-wrap",
+      "original_sha256": "11a9fbed9ac2e3c645ca4bf2d3c45c517412990d43a51445b34ce71642d8b796",
+      "leading_sha256": "dbb2369162ffdaa4a67446f4318d455acc653b4e756bc69323be7b458eec3375"
     }
   ],
-  "tail_sha256": "38c00a4cd2985734f046e38cf5185aa909134261f45c053d62c01a202f26bdc7"
+  "tail_sha256": "432b8202498bf7cb4642cf8d8793394622eaf6c4416db3626a0e085b988c97bc"
 }

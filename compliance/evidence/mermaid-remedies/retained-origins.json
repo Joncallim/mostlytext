@@ -1,0 +1,389 @@
+{
+  "historical_bundle": {
+    "bytes": 3572661,
+    "sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8"
+  },
+  "publisher_map": {
+    "bytes": 13346621,
+    "sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004"
+  },
+  "shipped_bundle": {
+    "bytes": 3575771,
+    "sha256": "a05527b084e10df47ed0fde1e2d69bafc4065066152432d4d69eef467f17367a"
+  },
+  "retained_spans": {
+    "jekyll_front_matter": {
+      "mapped_positions": 3,
+      "original_byte_range": [
+        531751,
+        531807
+      ],
+      "shipped_byte_range": [
+        532473,
+        532529
+      ],
+      "emitted": {
+        "bytes": 56,
+        "sha256": "57b63abe0a9ab51d448d5c03df963ba8b285ce4a9c6eb41b823fb8d641c51682"
+      },
+      "source": "../src/diagram-api/regexes.ts",
+      "source_lines": [
+        7,
+        7
+      ]
+    },
+    "zeros": {
+      "mapped_positions": 27,
+      "original_byte_range": [
+        3446828,
+        3446898
+      ],
+      "shipped_byte_range": [
+        3449938,
+        3450008
+      ],
+      "emitted": {
+        "bytes": 70,
+        "sha256": "e408f451f49df01206f4912b53fed206f4d03533461caf8bb516e8d7324c2b25"
+      },
+      "source": "../../../node_modules/.pnpm/@upsetjs+venn.js@2.0.0/node_modules/@upsetjs/venn.js/build/venn.esm.js",
+      "source_lines": [
+        303,
+        309
+      ]
+    },
+    "zerosM": {
+      "mapped_positions": 19,
+      "original_byte_range": [
+        3446898,
+        3446944
+      ],
+      "shipped_byte_range": [
+        3450008,
+        3450054
+      ],
+      "emitted": {
+        "bytes": 46,
+        "sha256": "a9f35264b51d8bf68270308be9afb2cec5786552ada983e58f74e439026d08e8"
+      },
+      "source": "../../../node_modules/.pnpm/@upsetjs+venn.js@2.0.0/node_modules/@upsetjs/venn.js/build/venn.esm.js",
+      "source_lines": [
+        310,
+        312
+      ]
+    },
+    "dot": {
+      "mapped_positions": 29,
+      "original_byte_range": [
+        3446944,
+        3447018
+      ],
+      "shipped_byte_range": [
+        3450054,
+        3450128
+      ],
+      "emitted": {
+        "bytes": 74,
+        "sha256": "d38c59fe5a86f716ebea811e3144d8135053f36275c22aba5c50e7519a615181"
+      },
+      "source": "../../../node_modules/.pnpm/@upsetjs+venn.js@2.0.0/node_modules/@upsetjs/venn.js/build/venn.esm.js",
+      "source_lines": [
+        314,
+        320
+      ]
+    },
+    "norm2": {
+      "mapped_positions": 16,
+      "original_byte_range": [
+        3447018,
+        3447059
+      ],
+      "shipped_byte_range": [
+        3450128,
+        3450169
+      ],
+      "emitted": {
+        "bytes": 41,
+        "sha256": "01dbf880c563a7ec12862f20fbe32f3f7cb2ff8e777add0358612e7131c1746f"
+      },
+      "source": "../../../node_modules/.pnpm/@upsetjs+venn.js@2.0.0/node_modules/@upsetjs/venn.js/build/venn.esm.js",
+      "source_lines": [
+        322,
+        324
+      ]
+    },
+    "scale": {
+      "mapped_positions": 25,
+      "original_byte_range": [
+        3447059,
+        3447117
+      ],
+      "shipped_byte_range": [
+        3450169,
+        3450227
+      ],
+      "emitted": {
+        "bytes": 58,
+        "sha256": "264a5035fdf4cc95324a0c6456b9c067bf67200c7a4c26520d0772d2c11337ba"
+      },
+      "source": "../../../node_modules/.pnpm/@upsetjs+venn.js@2.0.0/node_modules/@upsetjs/venn.js/build/venn.esm.js",
+      "source_lines": [
+        326,
+        330
+      ]
+    },
+    "weightedSum": {
+      "mapped_positions": 31,
+      "original_byte_range": [
+        3447117,
+        3447186
+      ],
+      "shipped_byte_range": [
+        3450227,
+        3450296
+      ],
+      "emitted": {
+        "bytes": 69,
+        "sha256": "040cb7e4cf60b4c0fe85f9f829327f36cfd9e1255fcebda8022ed286be38e3a6"
+      },
+      "source": "../../../node_modules/.pnpm/@upsetjs+venn.js@2.0.0/node_modules/@upsetjs/venn.js/build/venn.esm.js",
+      "source_lines": [
+        332,
+        336
+      ]
+    },
+    "nelderMead": {
+      "mapped_positions": 508,
+      "original_byte_range": [
+        3447186,
+        3448521
+      ],
+      "shipped_byte_range": [
+        3450296,
+        3451631
+      ],
+      "emitted": {
+        "bytes": 1335,
+        "sha256": "dc0063eec970a2c43857933cd49f53b9d30745a1f0ff838856a5aaff9cea34e9"
+      },
+      "source": "../../../node_modules/.pnpm/@upsetjs+venn.js@2.0.0/node_modules/@upsetjs/venn.js/build/venn.esm.js",
+      "source_lines": [
+        339,
+        479
+      ]
+    },
+    "bisect": {
+      "mapped_positions": 88,
+      "original_byte_range": [
+        3446530,
+        3446828
+      ],
+      "shipped_byte_range": [
+        3449640,
+        3449938
+      ],
+      "emitted": {
+        "bytes": 298,
+        "sha256": "e47d4e2083c8ed1b7e3bb8ef1d4b8a2938878a7887fe474a37102f5f5aa037d7"
+      },
+      "source": "../../../node_modules/.pnpm/@upsetjs+venn.js@2.0.0/node_modules/@upsetjs/venn.js/build/venn.esm.js",
+      "source_lines": [
+        270,
+        299
+      ]
+    },
+    "conjugateGradient": {
+      "mapped_positions": 200,
+      "original_byte_range": [
+        3449029,
+        3449657
+      ],
+      "shipped_byte_range": [
+        3452139,
+        3452767
+      ],
+      "emitted": {
+        "bytes": 628,
+        "sha256": "b3cbb3e09d8ecedc955138c1fea6d8154a459deda609738eba32eddeabf8b71f"
+      },
+      "source": "../../../node_modules/.pnpm/@upsetjs+venn.js@2.0.0/node_modules/@upsetjs/venn.js/build/venn.esm.js",
+      "source_lines": [
+        550,
+        614
+      ]
+    },
+    "wolfeLineSearch": {
+      "mapped_positions": 195,
+      "original_byte_range": [
+        3448521,
+        3449029
+      ],
+      "shipped_byte_range": [
+        3451631,
+        3452139
+      ],
+      "emitted": {
+        "bytes": 508,
+        "sha256": "d589ead5bf268ba4dc6398811950f5967e668cef8092f72b1d58f1fa58e3447f"
+      },
+      "source": "../../../node_modules/.pnpm/@upsetjs+venn.js@2.0.0/node_modules/@upsetjs/venn.js/build/venn.esm.js",
+      "source_lines": [
+        488,
+        548
+      ]
+    }
+  },
+  "jekyll": {
+    "source": "https://github.com/jekyll/jekyll/blob/6dd3cc21c40b98054851846425af06c64f9fb466/lib/jekyll/document.rb",
+    "source_file": {
+      "bytes": 13773,
+      "sha256": "597ffc3486b42b2e017d0ef819c0bb0ff1dbbc16f572220ff3804793f79aa744"
+    },
+    "licence": {
+      "bytes": 1090,
+      "sha256": "5d9f98524d5a7ac46ba836dfaec29d3b95665c50049fa79ea28cce5f0904f41b"
+    }
+  },
+  "fmin": {
+    "archive": "https://registry.npmjs.org/fmin/-/fmin-0.0.4.tgz",
+    "archive_file": {
+      "bytes": 41660,
+      "sha256": "72a4a30b0c4156fba64269d4c29d3006925c1c821890b06c32e762a560f74de4"
+    },
+    "licence": {
+      "bytes": 1475,
+      "sha256": "e4503e78185bff178d3ee91835f082d05771da1b3a2d795f17e03a40251bab77"
+    },
+    "source_patch": "https://github.com/upsetjs/venn.js/blob/350c835aab4a92a7570963c28f725cf9f6e5f258/.yarn/patches/fmin-npm-0.0.4-e439f499bd.patch",
+    "patch": {
+      "bytes": 1804,
+      "sha256": "bfef8fd004e5d4e0703164521f3c943ab5a4ff422aaa6abf54f19626c282e399"
+    },
+    "exact_normalized_ast_functions": [
+      "bisect",
+      "conjugateGradient",
+      "wolfeLineSearch",
+      "zeros",
+      "zerosM",
+      "dot",
+      "norm2",
+      "scale",
+      "weightedSum",
+      "nelderMead"
+    ]
+  },
+  "entity_replacement": {
+    "removed_byte_range": [
+      736599,
+      736767
+    ],
+    "removed": {
+      "bytes": 168,
+      "sha256": "0c387e3d687fbafde5ee62b20ec9a88c4861da302b4bb14a0d2cf1a16b2e62cf"
+    },
+    "published_reference": "https://github.com/shrpne/entity-decode/blob/9c47b5d889c1fc999f1961db0ccae0cde4799c6f/browser.js",
+    "published_reference_file": {
+      "bytes": 523,
+      "sha256": "f6edf4cd75b475f68ff06fdafd301197538e199af371158e9b6e3b29b39d43e2"
+    },
+    "earlier_answer": "https://stackoverflow.com/a/13091266",
+    "answer_licence": "CC BY-SA 3.0",
+    "answer_author": "mattcasey",
+    "headless_case_count": 11466,
+    "expected_percent_case_differences": 168,
+    "literal_markup_never_produced_children": true,
+    "browser_controls": {
+      "browser": "158.0.8127.89",
+      "results": [
+        {
+          "input": "</textarea><b>&amp;",
+          "output": "</textarea><b>&",
+          "children": 0
+        },
+        {
+          "input": "\n&amp;",
+          "output": "\n&",
+          "children": 0
+        },
+        {
+          "input": "\r\n&amp;\r",
+          "output": "\r\n&\r",
+          "children": 0
+        },
+        {
+          "input": "&amp;\u0000&lt;",
+          "output": "&\u0000<",
+          "children": 0
+        },
+        {
+          "input": "&#0;\u0000&#13;",
+          "output": "\ufffd\u0000\r",
+          "children": 0
+        },
+        {
+          "input": "&percnt;41",
+          "output": "%41",
+          "children": 0
+        }
+      ],
+      "external": []
+    },
+    "production_harness": {
+      "fixtures": [
+        {
+          "name": "entities",
+          "svg": "56bd056835b3020ef62191b5565bc081c5f486aa331b010d62fa5f9a359a6e13",
+          "png": "fe7698c2f9f8da10117bb7ebc8e07be94c5069b40571ac469e35cba6a7f7f97e",
+          "width": 320.40625,
+          "height": 70,
+          "identical_to_previous": true
+        },
+        {
+          "name": "CRLF front matter",
+          "svg": "4d62772d3ef639186b6673271c4bc80c624e5c3c98db8f6aff4b47a77e338078",
+          "png": "5a2d39874e5de04dc023dc2d589f17c89c7c2c4f8c38183004a7e2c65cf053c4",
+          "width": 303.28125,
+          "height": 120,
+          "identical_to_previous": true
+        },
+        {
+          "name": "venn",
+          "svg": "267637d17bcc30b2380915109d6e42b67df3cc9ea68e9f9f91be27f49c8e9a3b",
+          "png": "b69172e2555cce981f3c93858b51c751767e70527ea0b85b22f86e7faa212697",
+          "width": 800,
+          "height": 450,
+          "identical_to_previous": true
+        },
+        {
+          "name": "percent",
+          "svg": "35f14c29e4ffb3cc73ac5e064c1d8df9bbc964f43a073e60bad0a2b32236b2cc",
+          "png": "c2cb19ee0e07f3e39f947b01b546b66351c468b5e35dbce41a08745ac01b0989",
+          "width": 340.265625,
+          "height": 70,
+          "identical_to_previous": true
+        },
+        {
+          "name": "raw percent",
+          "svg": "8cc14e8576a06294a90a73a18f06c620868fdef459ee5ab9cb35b8eace4700dc",
+          "png": "d45cc3c1800e30d7e98acad68f41d862b3c88e3d673a48d77daf3bacc98bb49a",
+          "width": 308.78125,
+          "height": 70,
+          "identical_to_previous": true
+        }
+      ],
+      "dom_run": {
+        "old": {
+          "percent": false,
+          "collapsed": true,
+          "svg": true
+        },
+        "new": {
+          "percent": true,
+          "collapsed": false,
+          "svg": true
+        }
+      },
+      "external_requests": []
+    }
+  }
+}

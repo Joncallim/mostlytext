@@ -1,10 +1,10 @@
 # Active Graphviz installed compiler headers
 
-The [instrumented compiler run](https://github.com/Joncallim/mostlytext/actions/runs/46802835766)
+The [instrumented compiler run](https://github.com/Joncallim/mostlytext/actions/runs/46922039838)
 captured the dependencies from 266 Graphviz and Expat Automake dependency files
 and the direct Viz wrapper compile. The backend output still matched the active
 release backend, SHA-256
-`d2e0ce287c5f37120b9b8f98850fe95b77c40d7fff956c4c5c76c14124dd5c41`.
+`897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471`.
 The companion [active link trace](active-renderer-link-delta.json) identifies
 the changed direct and archive inputs. The dependency graph here describes the installed
 compiler headers, including inline and template sources. Graphviz and Expat
@@ -18,10 +18,14 @@ used to build the active SDK archive members.
 | Emscripten sysroot, generated version header | 1 | `tools/system_libs.py` and `emscripten-version.txt` reproduce all 571 bytes. |
 | Clang 23.0.0git compiler resources | 27 | [Clang source at 7b58716d](https://github.com/llvm/llvm-project/tree/7b58716d96c3ae4c0c4e6f72e29b16137bb6224b/clang/lib/Headers). The retained source headers are byte-identical. |
 
-The installed capture recomputes hashes from the file paths listed by the
-compiler in the actual pinned-image build. The [capture ledger](installed-header-inputs.json)
-records the source and header SHA-256 for every distinct path. The raw
-compiler traces are retained alongside it. The [Clang origin record](clang-header-origin.json)
+The [capture ledger](installed-header-inputs.json) records the corresponding
+source and header SHA-256 for every distinct path in the compiler's default
+cache. The first obstacle-routing capture listed direct wrapper dependencies
+under the diagnostic cache path, so the verifier refused its partial header
+map. The replacement records both dependency rules and verifies that they
+differ only by the cache prefix. The captured default-cache header bytes
+match their recorded sources. The separate diagnostic build emitted the
+same backend bytes. The [Clang origin record](clang-header-origin.json)
 names the object IDs read from the immutable upstream Git commit. Recheck it offline
 with `verify-installed-headers.py` and the pinned Emscripten source archive.
 The source trees supporting the sysroot link archives are covered separately by
@@ -44,7 +48,8 @@ The current archive-member source routes are replayed by
 [verify-active-link.py](verify-active-link.py) from the retained raw map and
 extraction trace and the predecessor’s checked source routes. This produces
 486 current source routes in the Graphviz source packet, accounting for the
-four deletions, the updated `xlabels.o`, `gvrender_core_pov.o` and cylinder sources, and the new `spatial.o` source.
+four deletions, the updated label handling, POV colours, cylinder and obstacle routing sources, and
+the new `spatial.o` source.
 The review conservatively retains applicable notices for candidate code rather
 than requiring statement-level optimizer retention evidence.
 

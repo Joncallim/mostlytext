@@ -56,7 +56,7 @@ Its bundled D2 browser resource, D2 notice and generated third-party notices
 match this source tree byte for byte. This is compile/resource evidence; the
 app was not launched and final signed-artifact acceptance remains open.
 
-## Current checkpoint — 6 November 2026
+## Historical checkpoint — 6 November 2026
 
 At main `c249d6dbb77feffc7f0fbe902dd00973d3416711`, ordinary source
 compliance passes. The earlier seven/eight-entry counts below are historical.
@@ -160,25 +160,24 @@ cover these new notices. Source checks pass with seven strict release findings;
 the new notices still require inspection in a rebuilt app, and the final signed
 artifact remains a separate gate.
 
-## Corresponding-source preparation boundary
+## Current source offers and release gates
 
-`ARCHIVE_PLAN.md` is the authoritative preparation plan. The repository has
-not created public archives, changed source-offer URLs, generated a release
-archive, signed an artifact, or claimed anonymous retrieval. Current safe preparation follows the specific remaining inputs in
-[UPSTREAM_REVIEW_QUESTIONS.md](UPSTREAM_REVIEW_QUESTIONS.md):
+The [revision 3 publication receipt](evidence/source-offers/revision-3-publication.md)
+records successful anonymous retrieval for the earlier renderer builds. The
+current renderer bytes have new corresponding-source packages. The revision 6
+rehearsal compared each archive with its manifest and tested the versioned
+source pages and verification receipts locally. Publication and anonymous
+verification for revision 6 are still pending. See the
+[standalone replay and rehearsal](https://github.com/Joncallim/mostlytext/issues/14#issuecomment-7353795412).
 
-1. Review remaining D2 per-file/nested Go/WASM obligations and Liberation Mono
-   Reserved Font Name treatment. Exact source/module inputs and selected complete
-   notices are already retained; those records are not independent clearance.
-2. Complete Graphviz corresponding-source, compiler-input and retained-code
-   review. The five exact runtime outputs reproduce and the local manifested
-   review archive includes linker/compiler/C++ evidence; neither is an approved
-   complete source offer.
-3. Resolve the remaining Mermaid Framer/Koen and points-on-curve grant/origin
-   questions and independent nested/generated-code review. Technical parser
-   classification and URI reconstruction are complete within their stated scope.
-4. Preserve the completed GitHub Light naming decision and all font/notice
-   requirements through final packaged-resource and signed-artifact acceptance.
+| Component | Evidence available now | Remaining proof |
+| --- | --- | --- |
+| D2 | The [current source replay](evidence/d2-script-correspondence/README.md) matches the WebAssembly and both native Quick Look slices. The [Liberation Mono replacement](evidence/d2-font-replacement/README.md) preserves all 18 original font tables and the existing name. | Complete the current Go, browser and native provenance review, verify anonymous downloads, and check the fonts and notices in the exact signed app. |
+| Graphviz | All five renderer outputs reproduce. The [project input](evidence/graphviz-link-inputs/project-input-review.md) and [SDK dependency](evidence/graphviz-link-inputs/sdk-dependency-review.md) ledgers bind the packaged source to the active compiler inputs. | Finish the linked-code review, verify anonymous downloads, and inspect the installed renderer and notices. |
+| Mermaid | The [current replacements and provenance](evidence/mermaid-remedies/README.md) record the retained Framer and Velocity notices and the replacement for the earlier Rough.js flatness helper. The original parser classification and generated runtime evidence are preserved. | Finish the wider nested-code review and check the exact installed renderer and notices. |
 
-Only after an owner-authorized source-only publication may the URLs and
-`source_offer.status` values be updated and the release candidate checked.
+The [archive plan](ARCHIVE_PLAN.md) governs packaging and download verification.
+Record source offers as verified after the owner authorizes the exact source-only
+package and anonymous downloads match its frozen sizes and digests. The final
+app must carry those verified locations when it enters the signed-artifact checks
+in the [release sequence](../planning/RELEASE_SEQUENCE.md).

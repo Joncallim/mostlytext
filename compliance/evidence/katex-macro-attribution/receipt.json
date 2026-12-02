@@ -1,0 +1,55 @@
+{
+  "historical_mermaid_bundle_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "source_map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
+  "reviewed_mermaid_bundle_sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78",
+  "katex": {
+    "version": "0.16.47",
+    "source_index": 67,
+    "source_path": "../../../node_modules/.pnpm/katex@0.16.47/node_modules/katex/dist/katex.mjs",
+    "publisher_archive_sha256": "ad2d1ab2f7fcc227019784320e8a2c5218ff6bb333b36df4136d10365ae29375",
+    "source_sha256": "09a78a9812d1e7d3ace85033512e6a450127b9554ef281b4b6567408694c6e36"
+  },
+  "braket": {
+    "source_revision": "2006-09-12",
+    "author": "Donald Arseneau",
+    "ctan_catalogue": "https://ctan.org/pkg/braket",
+    "ctan_licence_classification": "Public Domain Software",
+    "archive_url": "https://mirrors.ctan.org/macros/latex/contrib/braket.zip",
+    "archive_sha256": "d1c4cf62a4a633dc434ddf70656c5e375acc97aff0674dab4726593980794e65",
+    "source_sha256": "56feede92e3567c49442b2c1432ba45efa0c11257ac35dc08574a7e057b08a2b",
+    "exact_expansions": {
+      "\\bra": {
+        "body_sha256": "fcc28a8bd1e5fa759b8f9476c61074a12389d07b5606bdc19df3f4238df1d208",
+        "published_macro_position": 14488
+      },
+      "\\ket": {
+        "body_sha256": "7cd7ecb6393c652750619013c2fed57142c48143f4b82c4c6b962c369c4e79c7",
+        "published_macro_position": 14489
+      },
+      "\\braket": {
+        "body_sha256": "e0855e1a110753c0b396523c8e0780ee8e71e47f5b57fa074ab5c53390408f19",
+        "published_macro_position": 14490
+      },
+      "\\Bra": {
+        "body_sha256": "dd1575ef2cb33665cbbc59b402147c7d9188fd482e969e2115ddaeecab9a1d13",
+        "published_macro_position": 14491
+      },
+      "\\Ket": {
+        "body_sha256": "d2e01b77db4ec9bdf9a84626aebc122553d25927b857fa3bba5db63f58335d25",
+        "published_macro_position": 14492
+      }
+    }
+  },
+  "statmath": {
+    "revision": "4c7f2285092cc12bbae08731d84a179da9effdd7",
+    "source_sha256": "8b59bf8738ee2dfb0326270bf9a2df34ddac6937d3902fb9354fcdc58f26bbf4",
+    "comparison": "Three shared notation labels. Different operator construction and limits handling."
+  },
+  "mapped_position_counts": {
+    "wide_character_groups": 39,
+    "braket_helper_and_macros": 173,
+    "statmath_named_operators": 12,
+    "braket_fixed_and_one_side": 20
+  },
+  "scope": "Five exact Braket expansions retained; separately count the KaTeX token helper, Statmath interface references, and Unicode group references."
+}
