@@ -48,7 +48,8 @@ jobs:
           text=text.replace('FROM scratch AS export', 'COPY headers.py /headers.py\nRUN emcc -M -I"${PREFIX}/include" -I"${PREFIX}/include/graphviz" viz.c > /output/viz.d && python3 /headers.py /output/viz-headers.json /output/viz.d\n\nFROM scratch AS export')
           anchor='RUN emcc \\'
           assert text.count(anchor) == 1
-          text=text.replace(anchor, 'COPY sdk-dependencies.py /sdk-dependencies.py\nENV EM_CACHE=/sdk-capture-cache EMCC_BATCH_BUILD=0\nRUN python3 /sdk-dependencies.py\n'+anchor)
+          text=text.replace(anchor, 'COPY sdk-dependencies.py /sdk-dependencies.py\nENV EM_CACHE=/sdk-capture-cache EMCC_BATCH_BUILD=0\nRUN python3 /sdk-dependencies.py && mkdir /js-origin\nRUN EMCC_DEBUG=1 EMCC_TEMP_DIR=/js-origin emcc \\')
+          text=text.replace('COPY headers.py /headers.py\nRUN emcc -M', 'RUN mkdir /output/generated-js && cp /js-origin/emscripten_temp/emcc-*.js /output/generated-js/\nCOPY headers.py /headers.py\nRUN emcc -M')
           text=text.replace('FROM scratch AS export', 'RUN python3 /sdk-dependencies.py --capture /output/sdk-dependencies.json.gz\n\nFROM scratch AS export')
           text+='\nCOPY --from=graphviz /header-capture/ /\n'
           path.write_text(text)
@@ -85,6 +86,7 @@ jobs:
           cp "$RUNNER_TEMP/link-built/automake-headers.json" "$RUNNER_TEMP/link-capture/automake-headers.json"
           cp "$RUNNER_TEMP/link-built/viz-headers.json" "$RUNNER_TEMP/link-capture/viz-headers.json"
           cp "$RUNNER_TEMP/link-built/sdk-dependencies.json.gz" "$RUNNER_TEMP/link-capture/sdk-dependencies.json.gz"
+          cp -R "$RUNNER_TEMP/link-built/generated-js" "$RUNNER_TEMP/link-capture/generated-js"
       - name: Retain public text diagnostics and receipts only
         if: always()
         uses: actions/upload-artifact@v4
@@ -100,6 +102,7 @@ jobs:
             ${{ runner.temp }}/link-capture/viz.d
             ${{ runner.temp }}/link-capture/automake-headers.json
             ${{ runner.temp }}/link-capture/sdk-dependencies.json.gz
+            ${{ runner.temp }}/link-capture/generated-js
             ${{ runner.temp }}/link-capture/viz-headers.json
             ${{ runner.temp }}/link-capture/image-inspect.json
             ${{ runner.temp }}/link-capture/build.log
