@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "workflow": "https://github.com/Joncallim/mostlytext/actions/runs/46793923679",
+  "backend_sha256": "7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7",
+  "wasm_literal_byte_range": [
+    1820,
+    1103083
+  ],
+  "decoded_wasm": {
+    "bytes": 994749,
+    "sha256": "c4ad2d4f35052e445db41c3fe3ef3b80137ffb6051b3d2b24230f7a848c4a001"
+  },
+  "stages": {
+    "original": {
+      "file": "emcc-04-original.js",
+      "bytes": 131489,
+      "sha256": "dea920c6c79b617192fb507b7c4a1f340f7f4a0853b50a2584ff039783cf1e2a"
+    },
+    "postclean": {
+      "file": "emcc-15-postclean.js",
+      "bytes": 64911,
+      "sha256": "05e7feb6d8adcdd5190cba7c27fa0a90e7d70477a74362fead2ad4cda88a9f35"
+    },
+    "factory": {
+      "file": "emcc-18---minify-whitespace.js",
+      "bytes": 114,
+      "sha256": "d56325009e290c8eb44de9af96e45f901a31e8bf6196fb7d672097fc5eee7542"
+    }
+  },
+  "all_captured_js_sha256": {
+    "emcc-04-original.js": "dea920c6c79b617192fb507b7c4a1f340f7f4a0853b50a2584ff039783cf1e2a",
+    "emcc-07-preclean.js": "dea920c6c79b617192fb507b7c4a1f340f7f4a0853b50a2584ff039783cf1e2a",
+    "emcc-09-AJSDCE.js": "71d46a04915da3e2b86a09b8a8e62bb546065bd2da4f84a6a5f01d58523d89c7",
+    "emcc-11-applyDCEGraphRemovals.js": "943478d6ef82a97db9375173cc25f39a02e525d871f3af049c09bdef64011fe9",
+    "emcc-12-AJSDCE.js": "bd8e124993065ca06dfb57ca7c90e0cffa91fb0ad9c7b7cfd980a4b27a50657a",
+    "emcc-14-applyImportAndExportNameChanges.js": "05e7feb6d8adcdd5190cba7c27fa0a90e7d70477a74362fead2ad4cda88a9f35",
+    "emcc-15-postclean.js": "05e7feb6d8adcdd5190cba7c27fa0a90e7d70477a74362fead2ad4cda88a9f35",
+    "emcc-18---minify-whitespace.js": "d56325009e290c8eb44de9af96e45f901a31e8bf6196fb7d672097fc5eee7542",
+    "emcc-19-modularized.js": "3b2b5e136a17c25a48f83e70e14d3783ce9e11a915a89007052dcae9cfe94c23",
+    "emcc-20-js-mangling.js": "7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7"
+  },
+  "reader": {
+    "member": "src/web_or_worker_shell_read.js",
+    "source_sha256": "cd90708a2e1f9897f4d3827c37412d4821c9da0277ac7f30127edfac1f23cba0",
+    "notice_sha256": "2bbf62ba935d9a0b62264f6ee3ba24ab7135855d8636120d99701c78a225bd96"
+  }
+}

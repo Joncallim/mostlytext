@@ -7978,6 +7978,16 @@ src/shell.js
  */
 ```
 
+### graphviz-emscripten-web-reader--MIT.txt
+
+```text
+/**
+ * @license
+ * Copyright 2019 The Emscripten Authors
+ * SPDX-License-Identifier: MIT
+ */
+```
+
 ---
 
 ## Emscripten JavaScript imports in Viz.js
