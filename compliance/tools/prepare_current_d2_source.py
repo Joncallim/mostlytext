@@ -382,23 +382,40 @@ def preferred_dagre(archive_path, intersection, destination):
 README = b"""MostlyText 1.0.0 D2 current corresponding-source review
 
 This source-only archive is still under review. Its manifest records all
-files and the exact browser and native renderer hashes. The 332 selected
+files and the exact browser and native renderer hashes. The selected
 files include controlled script, geometry and font changes and the three
 modified module source projections. The old
 D2 publisher bundle, old browser shims, Go SDK binaries and Mac app binaries
 are outside the package. Evidence marked historical is retained for traceability.
 
-Unpack preferred-source/mostlytext-d2-source.tar.gz alongside the reviewed
-Chroma v2.14.0 source, after applying patches/chroma-liberation-mono.patch to
-Chroma. Run the module-proxy seeder against the complete archive. The report lists
-16 exact unmodified module/version pairs. The other three build from
-the patched source directories in the preferred D2 archive. Populate an empty cache from that local
-proxy with only the reported pairs before either offline build. For example:
+The preferred Go source replaces one descriptive comment in
+src/runtime/mgcscavenge.go and selects Go's existing fallback for IEEE
+CRC32 on amd64. The upstream selection ledger records the official Go
+files. The three source changes and their hashes are recorded in
+evidence/d2-script-correspondence/go-runtime-source-replay.json and
+evidence/d2-script-correspondence/go-amd64-ieee-crc32.json.
+Use go1.24.6.darwin-arm64.tar.gz from https://go.dev/dl/ with SHA-256
+4e29202c49573b953be7cc3500e1f8d9e66ddd12faa8cf0939a4951411e09a2a.
+In a disposable SDK copy, replace those files with the matching members
+from preferred-source/go1.24.6-mostlytext.tar.gz. Verify each file against
+its replacement_sha256 receipt. The commands below use GO_ROOT for the
+modified SDK's root directly above bin/go.
+
+Run the module-proxy seeder against the complete archive. The report lists
+16 exact unmodified module/version pairs. The other three build from the
+patched source directories in the preferred D2 archive. Populate an empty
+cache from that local proxy with only the reported pairs. For example:
 
   python3 build/seed_d2_module_proxy.py --archive ARCHIVE --include-native --output PROXY > modules.json
   python3 -c 'import json; print("\\n".join(m["module"]+"@"+m["version"] for m in json.load(open("modules.json"))["modules"]))' > modules.txt
-  GOPROXY=file:///ABSOLUTE/PROXY GOMODCACHE=/ABSOLUTE/MODULE_CACHE GOSUMDB=off \
+  GOPROXY=file:///ABSOLUTE/PROXY GOMODCACHE=/ABSOLUTE/MODULE_CACHE GOSUMDB=off \\
     GOTOOLCHAIN=local GOWORK=off GOENV=off xargs GO_ROOT/bin/go mod download < modules.txt
+
+For the browser build, unpack preferred-source/mostlytext-d2-source.tar.gz
+with its leading directory removed into a new d2-source directory. Extract
+github.com/alecthomas/chroma/v2@v2.14.0 from the seeded Go module ZIP into a
+sibling named chroma-v2.14.0. Apply patches/chroma-liberation-mono.patch to
+that sibling with patch -p1. The native recipe prepares its own copy.
 
 Use the included CC0 Wikidata snapshot to generate the x/text locale table.
 The projection verifies a byte-for-byte match with the complete original table.
@@ -430,22 +447,12 @@ the two original files for comparison. From the copied module's internal/languag
 Compare both files with the unchanged module members and the full hashes in
 evidence/d2-script-correspondence/locale-table-replay.json.
 
-The preferred Go source replaces one descriptive comment in
-src/runtime/mgcscavenge.go and selects Go's existing fallback for IEEE
-CRC32 on amd64. The upstream selection ledger records the official Go
-files. The three source changes and their hashes are recorded in
-evidence/d2-script-correspondence/go-runtime-source-replay.json and
-evidence/d2-script-correspondence/go-amd64-ieee-crc32.json.
-Use the verified Go 1.24.6 Darwin arm64 SDK from the official Go releases.
-In a disposable SDK copy, replace those files with the matching members
-from preferred-source/go1.24.6-mostlytext.tar.gz. Verify each file against
-its replacement_sha256 receipt. Use this SDK and the same populated
-package cache for both offline builds:
+Use this SDK and the same populated package cache for both offline builds:
 
-  sh evidence/d2-elk-replacement/build-wasm.sh GO_ROOT MODULE_CACHE d2-source \
+  sh evidence/d2-elk-replacement/build-wasm.sh GO_ROOT MODULE_CACHE /ABSOLUTE/d2-source \\
     OUTPUT.wasm preferred-source/replay.json
 
-  bash build/build-d2-native-quicklook.sh --preferred-source GO_ROOT \
+  bash build/build-d2-native-quicklook.sh --preferred-source GO_ROOT \\
     preferred-source/mostlytext-d2-source.tar.gz MODULE_CACHE OUTPUT.xcframework
 
 The native recipe checks the complete preferred archive and resulting
