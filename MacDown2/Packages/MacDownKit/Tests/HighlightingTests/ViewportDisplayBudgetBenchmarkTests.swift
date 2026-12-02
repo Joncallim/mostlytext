@@ -2,6 +2,7 @@
 // swiftlint:disable file_length
 import AppKit
 import CryptoKit
+import Darwin
 @testable import EditorCore
 import Foundation
 @testable import Highlighting
@@ -21,6 +22,15 @@ private final class MainQueueSamples: Sendable {
     func entry(for request: UInt64) -> UInt64? {
         samples.withLock { $0.removeValue(forKey: request) }
     }
+}
+
+/// CPU time spent by the main thread, excluding sleep and descheduling.
+@MainActor
+private func mainThreadCPUNanoseconds() -> UInt64? {
+    precondition(Thread.isMainThread)
+    var reading = timespec()
+    guard clock_gettime(CLOCK_THREAD_CPUTIME_ID, &reading) == 0 else { return nil }
+    return UInt64(reading.tv_sec) * 1_000_000_000 + UInt64(reading.tv_nsec)
 }
 
 /// Opt-in, source-bound Release measurement. A style callback or TextKit
@@ -112,9 +122,15 @@ struct ViewportDisplayBudgetBenchmarkTests {
         try #require(!session.visibleTokens().isEmpty)
 
         var timing: [(MarkdownViewportSession.TimingEvent, UInt64)] = []
-        session.onTimingEvent = { event, time in timing.append((event, time)) }
+        var publicationEntryCPU: UInt64?
         let queueSamples = MainQueueSamples()
         let probeEnabled = ProcessInfo.processInfo.environment["MACDOWN_VIEWPORT_MAIN_QUEUE_PROBE"] == "1"
+        session.onTimingEvent = { event, time in
+            timing.append((event, time))
+            if probeEnabled, event == .publicationEntered {
+                publicationEntryCPU = mainThreadCPUNanoseconds()
+            }
+        }
         if probeEnabled {
             session.onPublicationProbe = { request in
                 DispatchQueue.main.async {
@@ -147,20 +163,32 @@ struct ViewportDisplayBudgetBenchmarkTests {
             let beforePixels = try Self.displayReadback(host: host, window: window, region: displayRegion)
             let priorValidation = painter.validationPassCount
             timing.removeAll(keepingCapacity: true)
+            publicationEntryCPU = nil
 
+            let inputCPU = probeEnabled ? mainThreadCPUNanoseconds() : nil
             let input = DispatchTime.now().uptimeNanoseconds
             system.textView.insertText(edit.replacement, replacementRange: range)
             let storageReturned = DispatchTime.now().uptimeNanoseconds
+            let storageReturnCPU = probeEnabled ? mainThreadCPUNanoseconds() : nil
             let deadline = input + 5_000_000_000
             var styled = false
             var matchedPaint: AccentPaint?
             var styleReadback = DispatchTime.now().uptimeNanoseconds
+            var oracleWall: UInt64 = 0
+            var oracleChecks = 0
             while DispatchTime.now().uptimeNanoseconds < deadline {
                 // Let the editor's main-actor publication and styling run
                 // before the independent oracle inspects TextKit. Polling the
                 // oracle first can itself occupy the actor and delay paint.
                 try await Task.sleep(for: .milliseconds(1))
                 guard painter.validationPassCount > priorValidation else { continue }
+                if probeEnabled { oracleChecks += 1 }
+                let oracleStart = probeEnabled ? DispatchTime.now().uptimeNanoseconds : nil
+                defer {
+                    if let oracleStart {
+                        oracleWall += DispatchTime.now().uptimeNanoseconds - oracleStart
+                    }
+                }
                 guard let visible = system.visibleUTF16Range else { continue }
                 let painted = try Self.accentPaint(in: visible, oracle: oracle, theme: BundledThemes.light)
                 let actual = Self.renderedAccentRanges(in: system.textView, clippedTo: visible,
@@ -174,6 +202,7 @@ struct ViewportDisplayBudgetBenchmarkTests {
                     break
                 }
             }
+            let styleReadbackCPU = probeEnabled ? mainThreadCPUNanoseconds() : nil
             try #require(styled, "Current oracle ranges never appeared in TextKit: \(edit.name)")
             let painted = try #require(matchedPaint)
             let afterPixels = try Self.displayReadback(host: host, window: window, region: displayRegion)
@@ -258,6 +287,21 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 "selected_window_count": session.selectedWindowCount,
                 "matched_window_count": session.matchedWindowCount,
             ]
+            if probeEnabled {
+                let inputCPU = try #require(inputCPU)
+                let storageReturnCPU = try #require(storageReturnCPU)
+                let publicationEntryCPU = try #require(publicationEntryCPU)
+                let styleReadbackCPU = try #require(styleReadbackCPU)
+                try #require(inputCPU <= storageReturnCPU && storageReturnCPU <= publicationEntryCPU
+                             && publicationEntryCPU <= styleReadbackCPU)
+                try #require(storageReturned <= publicationEntered)
+                result["storage_return_to_publication_entry_ms"] = milliseconds(storageReturned, publicationEntered)
+                result["edit_main_thread_cpu_ms"] = milliseconds(inputCPU, storageReturnCPU)
+                result["after_edit_main_thread_cpu_ms"] = milliseconds(storageReturnCPU, publicationEntryCPU)
+                result["publication_to_style_main_thread_cpu_ms"] = milliseconds(publicationEntryCPU, styleReadbackCPU)
+                result["oracle_inspection_wall_ms"] = Double(oracleWall) / 1_000_000
+                result["oracle_inspection_count"] = oracleChecks
+            }
             if let queueEntry = queueSamples.entry(for: publicationRequested) {
                 try #require(queueEntry >= publicationRequested)
                 result["main_queue_wait_ms"] = milliseconds(publicationRequested, queueEntry)

@@ -117,13 +117,30 @@ jobs:
                   assert case["selected_window_count"] == case["matched_window_count"]
                   assert case["under_50_ms"] == (case["input_to_display_readback_ms"] < 50)
                   assert case["publication_request_to_entry_ms"] >= 0
+                  cpu_phases = (
+                      ("edit_main_thread_cpu_ms", case["input_to_storage_return_ms"]),
+                      ("after_edit_main_thread_cpu_ms", case.get("storage_return_to_publication_entry_ms")),
+                      ("publication_to_style_main_thread_cpu_ms",
+                       case["publication_entry_to_resolution_ms"]
+                       + case["last_parse_resolution_to_publication_ms"]
+                       + case["publication_to_style_readback_ms"]),
+                  )
+                  for key, wall in cpu_phases:
+                      assert (key in case) == enabled
+                      if enabled:
+                          # The monotonic and CPU clock reads are adjacent, not atomic.
+                          assert wall is not None and 0 <= case[key] <= wall + 1.0
+                  if enabled:
+                      assert sum(case[key] for key, _ in cpu_phases) > 0
+                      assert case["oracle_inspection_count"] >= 1
+                      assert 0 <= case["oracle_inspection_wall_ms"] <= case["input_to_display_readback_ms"]
                   if "main_queue_wait_ms" in case:
                       assert enabled
                       assert case["main_queue_wait_ms"] >= 0
                       assert abs(case["main_queue_wait_ms"] + case["publication_entry_minus_main_queue_ms"]
                                  - case["publication_request_to_entry_ms"]) < 0.001
               runs[name] = cases
-          (root / "main-queue-comparison.json").write_text(json.dumps(runs, indent=2) + "\n")
+          (root / "main-thread-cpu-comparison.json").write_text(json.dumps(runs, indent=2) + "\n")
           for name, cases in runs.items():
               sampled = sum("main_queue_wait_ms" in case for case in cases)
               budget = sum(case["under_50_ms"] for case in cases)
