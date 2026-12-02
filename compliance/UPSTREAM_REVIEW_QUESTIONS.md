@@ -85,8 +85,12 @@ The [controlled default-font rebuild](evidence/d2-font-name-remedy/README.md)
 renames the five differing Adobe-derived TrueType faces in both shipped D2
 renderers. The four exact publisher WOFF fallbacks and the original copyright
 and licensing records are preserved. The scoped source patch and both binary
-identities are pinned. The release predicate still requires the applicable
-review of exported document subsets and the exact signed app.
+identities are pinned. The [document subset replay](evidence/d2-document-font-subsets/README.md)
+covers all seven Adobe-derived SVG styles and the Fuzzy Bubbles sketch faces.
+The browser and both native slices emit identical WOFF bytes for each
+fixture and style, with renamed Adobe-derived identifiers and preserved
+licence records. The final signed app and its output paths still need the
+release checks.
 
 ## 14 November source and nested-code follow-up
 
