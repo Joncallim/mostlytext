@@ -1,0 +1,11 @@
+Wikidata country-code top-level domain labels
+Contributor-provided structured data, published under CC0 1.0 Universal.
+Licensing policy: https://www.wikidata.org/wiki/Wikidata:Licensing
+Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+The full CC0 text is supplied with the accompanying protocol registry notices.
+
+The accompanying snapshot pins the queried document and revisions of the
+structured two-letter labels. MostlyText uses these labels and documented
+compatibility exclusions to independently reproduce the selected ccTLD flags
+in Go's locale tables. The result preserves the historical value for every
+region. This statement covers the Wikidata inputs to this reproduction.

@@ -240,6 +240,7 @@ This file is generated from `compliance/inventory.json` by
 | Webpack parser runtime helpers (matching licensed reference; emitting version unresolved) | emitting version unresolved; reference 5.88.2 | MIT |
 | WHATWG HTML entity and name tables in D2 | HTML Living Standard, 16 April 2018 | CC-BY-4.0 |
 | WICG EventListenerOptions feature probe via Cytoscape | 2015 licence; pinned explainer | W3C-20150513 |
+| Wikidata labels for D2’s Go country-code flags | 2 December 2026 revision-pinned structured data | CC0-1.0 |
 | X.Org RGB named-colour data in Graphviz | 2b2019cabfe5697f54fde2f95c5d00395909458f | LicenseRef-Xorg-RGB-Complete |
 | Yams | 6.2.2 | MIT |
 
@@ -19623,6 +19624,32 @@ THIS WORK IS PROVIDED "AS IS," AND COPYRIGHT HOLDERS MAKE NO REPRESENTATIONS OR 
 COPYRIGHT HOLDERS WILL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, SPECIAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF ANY USE OF THE SOFTWARE OR DOCUMENT.
 
 The name and trademarks of copyright holders may NOT be used in advertising or publicity pertaining to the work without specific, written prior permission. Title to copyright in this work will at all times remain with copyright holders.
+```
+
+---
+
+## Wikidata labels for D2’s Go country-code flags
+
+- Version: 2 December 2026 revision-pinned structured data
+- Upstream: https://www.wikidata.org/wiki/Wikidata:Licensing
+- Licence: CC0-1.0
+- Wikidata contributors, under the CC0 dedication for structured data.
+- Local modifications: The projection selects 255 two-letter labels for historical compatibility and regenerates the same flags in the retained Go file.
+
+### d2-cctld-wikidata--CC0-NOTICE.txt
+
+```text
+Wikidata country-code top-level domain labels
+Contributor-provided structured data, published under CC0 1.0 Universal.
+Licensing policy: https://www.wikidata.org/wiki/Wikidata:Licensing
+Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+The full CC0 text is supplied with the accompanying protocol registry notices.
+
+The accompanying snapshot pins the queried document and revisions of the
+structured two-letter labels. MostlyText uses these labels and documented
+compatibility exclusions to independently reproduce the selected ccTLD flags
+in Go's locale tables. The result preserves the historical value for every
+region. This statement covers the Wikidata inputs to this reproduction.
 ```
 
 ---

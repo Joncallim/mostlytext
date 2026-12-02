@@ -231,9 +231,22 @@ The same language generator also reads IANA's
 boolean ccTLD flags from two-letter path labels. Both native slices retain
 the named region table and `Region.TLD` method. All 255 flags match a
 [December 2017 Root Zone Database capture](https://web.archive.org/web/20171208220418id_/https://www.iana.org/domains/root/db)
-under the pinned generator's two-letter path filter. The protocol-registry
-declaration excludes this separate domain-name source. Its permission
-review remains open.
+under the pinned generator's two-letter path filter. That capture sets
+the historical compatibility target.
+
+The source package now provides an independent reproduction from
+[CC0 Wikidata structured labels](https://www.wikidata.org/wiki/Wikidata:Licensing).
+The [snapshot](cctld-wikidata-snapshot.json) pins 260 revisions of Wikidata
+items typed as country-code top-level domains. It includes the literal
+query and the exact compressed query response. The replacement takes its labels from these structured records and excludes
+five outside the historical compatibility target. The projection discards every prior
+ccTLD bit, sets it from the selected labels and checks the entire resulting
+Go file byte-for-byte. It reproduces all 255 set flags and the complete
+file. The archived build instructions put the independently regenerated file
+into the disposable module cache before either build. The browser
+WebAssembly, universal Quick Look library and C header rebuilt from that
+cache match the shipped bytes. To check the source projection offline, run
+`python3 build/project_d2_cctld.py original-review/modules/14/source.zip evidence/d2-script-correspondence/cctld-wikidata-snapshot.json`.
 
 The archive attaches the full selected terms to the verified module members
 and carries the same app notices and SBOM. The renderer bytes remain

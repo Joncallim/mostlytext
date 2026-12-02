@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 import prepare_d2_source_offer as historical
+from project_d2_cctld import project as project_cctld, verify_query as verify_cctld_query
 from seed_d2_module_proxy import CURRENT_OVERRIDES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,7 +46,7 @@ CANDIDATE_EVIDENCE = (
     'go-retained-origins.json',
     'go-runtime-source-replay.json', 'go-runtime-source-comment.txt',
     'go-keccak-source-replay.json', 'go-colorful-hsluv.json', 'go-softfloat-warren.json',
-    'registry-data-origins.json',
+    'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
 )
 
 
@@ -206,6 +207,18 @@ proxy with only the reported pairs before either offline build. For example:
   GOPROXY=file:///ABSOLUTE/PROXY GOMODCACHE=/ABSOLUTE/MODULE_CACHE GOSUMDB=off \
     GOTOOLCHAIN=local GOWORK=off GOENV=off xargs GO_ROOT/bin/go mod download < modules.txt
 
+Use the included CC0 Wikidata snapshot to generate the x/text locale table.
+The projection verifies a byte-for-byte match with the complete original table.
+Generate the table into a new path, then install it at the listed path in
+the disposable module cache before starting either build:
+
+  python3 build/project_d2_cctld.py original-review/modules/14/source.zip \\
+    evidence/d2-script-correspondence/cctld-wikidata-snapshot.json \\
+    --output /ABSOLUTE/PROJECTED-TABLE.go
+  chmod u+w /ABSOLUTE/MODULE_CACHE/golang.org/x/text@v0.22.0/internal/language/tables.go
+  cp /ABSOLUTE/PROJECTED-TABLE.go /ABSOLUTE/MODULE_CACHE/golang.org/x/text@v0.22.0/internal/language/tables.go
+  chmod a-w /ABSOLUTE/MODULE_CACHE/golang.org/x/text@v0.22.0/internal/language/tables.go
+
 The included preferred Go source replaces one descriptive comment in
 src/runtime/mgcscavenge.go. The upstream selection ledger records the
 official Go files. The one-file difference in the preferred Go archive and
@@ -299,6 +312,14 @@ def project(args):
             for member, digest in module['members'].items():
                 if sha(source_module.read(member)) != digest:
                     raise ValueError('Registry data evidence differs from ' + member)
+    projection = registries['separate_root_zone_input']['independent_projection']
+    snapshot = json.loads(checked(folder / projection['snapshot'], projection['snapshot_sha256']))
+    verify_cctld_query(snapshot, (folder / snapshot['query_response_file']).read_bytes())
+    original_table, projected_table = project_cctld(
+        files[projection['input_module_archive']], snapshot)
+    if projected_table != original_table or sha(projected_table) != projection['projected_table_go_sha256']:
+        raise ValueError('Independent country-code source projection differs from the verified Go table')
+    files['build/project_d2_cctld.py'] = (args.root / 'compliance/tools/project_d2_cctld.py').read_bytes()
     for licence in registries['licences']:
         name = licence['filename']
         files['licences/' + name] = checked(args.root / 'compliance/licenses' / name, licence['sha256'])

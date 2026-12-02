@@ -1883,6 +1883,40 @@
       "version": "HTML Living Standard, 16 April 2018"
     },
     {
+      "bom-ref": "d2-xtext-cctld-wikidata",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.wikidata.org/wiki/Wikidata:Licensing"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "CC0-1.0"
+        }
+      ],
+      "name": "Wikidata labels for D2’s Go country-code flags",
+      "pedigree": {
+        "notes": "The projection selects 255 two-letter labels for historical compatibility and regenerates the same flags in the retained Go file."
+      },
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2 December 2026 revision-pinned structured data"
+    },
+    {
       "bom-ref": "d2-xtext-iana-registry",
       "externalReferences": [
         {
@@ -7354,6 +7388,7 @@
         "d2-native-github.com-google-pprof",
         "d2-native-go-amd64-memmove",
         "d2-xnet-whatwg-tables",
+        "d2-xtext-cctld-wikidata",
         "d2-xtext-iana-registry",
         "esbuild-mermaid-outer-runtime",
         "esbuild-parser-runtime",
@@ -7539,7 +7574,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:5808178b-ae47-5dde-a2c6-49671cba3cc8",
+  "serialNumber": "urn:uuid:c1dc9601-6ca7-578c-a06e-5929d2c498c0",
   "specVersion": "1.5",
   "version": 1
 }

@@ -95,6 +95,11 @@
       "id": "d2-xtext-iana-registry",
       "filename": "d2-iana-registry-data--CC0-1.0.txt",
       "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    },
+    {
+      "id": "d2-xtext-cctld-wikidata",
+      "filename": "d2-cctld-wikidata--CC0-NOTICE.txt",
+      "sha256": "5b71ef1f0ababea05a09800f78d10358a119e8381c2587569c478adf65b865cc"
     }
   ],
   "native_table_symbols": {
@@ -165,7 +170,7 @@
         }
       }
     },
-    "status": "All retained flags correspond to a contemporary public capture. Separate permission or independently supported replacement remains open. The protocol-registry CC0 statement does not apply to the root-zone input.",
+    "status": "The independent CC0 projection reproduces the retained file exactly. The December 2017 IANA comparison is historical and carries no claim of a general grant.",
     "historical_comparison": {
       "capture": "https://web.archive.org/web/20171208220418id_/https://www.iana.org/domains/root/db",
       "html_sha256": "acca2e1b70c066727ce8fd7a15e9864af8f86244d28667a95ebb169a7d60a067",
@@ -174,6 +179,33 @@
       "added": 0,
       "missing": 0,
       "basis": "Decode the ccTLD bit in regionTypes using the two-letter key at each regionISO offset. The capture produces the same set under the pinned generator’s two-letter path filter."
+    },
+    "independent_projection": {
+      "snapshot": "cctld-wikidata-snapshot.json",
+      "snapshot_sha256": "c3a7198df24f0e4396b43ce61d4ad97ebb40e5763d044f88725b8f57dd151447",
+      "input_module_archive": "original-review/modules/14/source.zip",
+      "generator": "project_d2_cctld.py",
+      "match": "The historical capture sets the compatibility target. The CC0 labels and five documented exclusions regenerate all 255 flags and the complete Go file byte-for-byte.",
+      "projected_table_go_sha256": "876a73fb8b8fffd239efa592ffdf903c25757b4d17b715fc80d7aee8db2b985e",
+      "rebuild": {
+        "toolchain": "Go 1.24.6 darwin/arm64 with the existing reviewed comment change",
+        "input": "Generated tables.go installed in a disposable module cache before the existing offline builds.",
+        "first_preparation": "An initial lookup used the wrong comment-replacement receipt key and stopped before a compiler ran.",
+        "products": {
+          "d2.wasm": {
+            "bytes": 23633184,
+            "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
+          },
+          "libd2.a": {
+            "bytes": 62253384,
+            "sha256": "fdfd5052ab3a2b51ad843d4340dcf84cb805a3d8d21eedd984aa26ac72ce64e1"
+          },
+          "D2NativeQuickLook.h": {
+            "bytes": 1807,
+            "sha256": "9b450c7ed42620703986ca3ef029e2358d1067722696184cf754b924a6d48153"
+          }
+        }
+      }
     }
   }
 }
