@@ -3327,7 +3327,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b61681ca27d2c291b00bbea436f69d7a6292c32dd35e1e54b7f1e25c2430ed0c"
+          "content": "0b143bb1eb8def8022353331a1296a30abeaa02a0e5775a69d41e796fd82db7d"
         }
       ],
       "licenses": [
@@ -3337,7 +3337,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters."
       },
       "properties": [
         {
@@ -3548,6 +3548,37 @@
       "version": "2.7.0 and 5.37.0 verified emitter references"
     },
     {
+      "bom-ref": "mermaid-fmin-venn",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/fmin/-/fmin-0.0.4.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "fmin optimization attribution for Mermaid Venn diagrams",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "0.0.4 with the UpSet.js patch"
+    },
+    {
       "bom-ref": "mermaid-heap-python-port",
       "externalReferences": [
         {
@@ -3639,6 +3670,37 @@
       ],
       "type": "library",
       "version": "layout-base 2.0.1 adaptation; JamaJS source reference 6d24a590"
+    },
+    {
+      "bom-ref": "mermaid-jekyll-front-matter",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/jekyll/jekyll/blob/6dd3cc21c40b98054851846425af06c64f9fb466/lib/jekyll/document.rb"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Jekyll front matter expression attribution for Mermaid",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "6dd3cc21 scoped reference"
     },
     {
       "bom-ref": "mermaid-jison-lex-runtime",
@@ -7844,9 +7906,11 @@
         "mermaid-cytoscape-heap",
         "mermaid-cytoscape-lodash-commonjs",
         "mermaid-cytoscape-webpack-runtime",
+        "mermaid-fmin-venn",
         "mermaid-heap-python-port",
         "mermaid-intersection-graphics-gems",
         "mermaid-jamajs-svd",
+        "mermaid-jekyll-front-matter",
         "mermaid-jison-lex-runtime",
         "mermaid-jison-runtime",
         "mermaid-khroma-dart-sass-mix",
@@ -7990,7 +8054,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:6e92bf51-523a-58c7-bade-c837b2f3e534",
+  "serialNumber": "urn:uuid:1dd8dc81-ea74-5642-9e31-f6512781b8dd",
   "specVersion": "1.5",
   "version": 1
 }

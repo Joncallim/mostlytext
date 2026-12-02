@@ -111,6 +111,7 @@ This file is generated from `compliance/inventory.json` by
 | esbuild parser runtime helpers (reproduced parser compiler) | 0.25.12 (emitted runtime only) | MIT |
 | Expat (embedded in Viz.js WebAssembly) | 2.8.4 | MIT AND CC0-1.0 |
 | fastdom (via Mermaid) | 1.0.12 | MIT |
+| fmin optimization attribution for Mermaid Venn diagrams | 0.0.4 with the UpSet.js patch | BSD-3-Clause |
 | Fontello TrueType-to-WOFF converter port in D2 | 1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2 | MIT |
 | Fuzzy Bubbles (D2 diagram renderer) | 1.010, ttfautohint v1.8.3 | OFL-1.1 |
 | github.com/alecthomas/chroma/v2 (D2 publisher-build attribution) | publisher source-build input v2.14.0 | MIT |
@@ -154,6 +155,7 @@ This file is generated from `compliance/inventory.json` by
 | internmap (via Mermaid) | 2.0.3 | ISC |
 | JamaJS singular value decomposition and hypot adaptation (via layout-base/Mermaid) | layout-base 2.0.1 adaptation; JamaJS source reference 6d24a590 | Apache-2.0 |
 | JavaScript Brotli decoder embedded in D2 browser loader | Google Brotli 3efb30f and D2 vendored decoder at 581c9109 | MIT |
+| Jekyll front matter expression attribution for Mermaid | 6dd3cc21 scoped reference | MIT |
 | Jison generated parser runtime | 0.4.18 (emitted runtime only) | MIT |
 | jison-lex generated lexer runtime | 0.3.4 (emitted runtime only) | MIT |
 | jQuery-derived event object (via Cytoscape/Mermaid) | Cytoscape 3.34.0; licensed reference jQuery 1.11.0 | MIT |
@@ -9890,6 +9892,47 @@ THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ---
 
+## fmin optimization attribution for Mermaid Venn diagrams
+
+- Version: 0.0.4 with the UpSet.js patch
+- Upstream: https://registry.npmjs.org/fmin/-/fmin-0.0.4.tgz
+- Licence: BSD-3-Clause
+- Ben Frederickson, 2016.
+
+### mermaid-fmin-venn--BSD-3-Clause.txt
+
+```text
+Copyright 2016, Ben Frederickson
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+---
+
 ## Fontello TrueType-to-WOFF converter port in D2
 
 - Version: 1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2
@@ -13103,6 +13146,41 @@ THE SOFTWARE.
 
 ---
 
+## Jekyll front matter expression attribution for Mermaid
+
+- Version: 6dd3cc21 scoped reference
+- Upstream: https://github.com/jekyll/jekyll/blob/6dd3cc21c40b98054851846425af06c64f9fb466/lib/jekyll/document.rb
+- Licence: MIT
+- Tom Preston-Werner, 2008–2016.
+
+### mermaid-jekyll-front-matter--MIT.txt
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2008-2016 Tom Preston-Werner
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
 ## Jison generated parser runtime
 
 - Version: 0.4.18 (emitted runtime only)
@@ -16265,7 +16343,7 @@ Licence URL: http://www.stixfonts.org/user_license.html
 - Upstream: https://github.com/mermaid-js/mermaid
 - Licence: MIT
 - Copyright (c) 2014 - 2022 Knut Sveidqvist
-- Local modifications: Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting.
+- Local modifications: Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters.
 - Bundles: @braintree/sanitize-url, @iconify/utils, @mermaid-js/parser, @upsetjs/venn.js, cytoscape, cytoscape-cose-bilkent, cytoscape-fcose, d3, d3-sankey, dagre-d3-es, dayjs, dompurify, es-toolkit, fastdom, katex, khroma, marked, roughjs, stylis, ts-dedent, uuid
 
 ### MERMAID-LICENSE.txt

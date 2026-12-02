@@ -5,7 +5,7 @@ bundle and harness from their existing resource locations. The base is the
 pinned Mermaid 11.17.2 npm bundle. Replace only the confirmed borrowed
 RandomSeed copies, the Rough.js control-point flatness helper, the Cytoscape
 corner and HSL channel conversions, the Gantt section helper, js-yaml's
-error subclass, and Khroma's HSL/RGB channel conversions. The original maps
+error subclass, Khroma's HSL/RGB channel conversions, and Mermaid's DOM entity decoder. The original maps
 describe the historical npm artifact. Separate exact span records bind
 unchanged historical code to the resulting distribution.
 
@@ -196,9 +196,53 @@ current resource. They keep historical npm map coordinates.
 
 The previous checked runtime was 3,574,695 bytes with SHA-256
 `8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6`.
-The current exact replay is 3,575,417 bytes with SHA-256
+The Khroma checkpoint replay was 3,575,417 bytes with SHA-256
 `d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164`.
 An installed signed-app acceptance check remains separate.
 
 See [nested attribution review](nested-attribution.md) for the separately
 retained WICG and Dagre-d3 source and notice scope.
+
+## Mermaid DOM entity decoder and retained Venn and front matter code
+
+Mermaid's `src/utils.ts` credits [entity-decode 2.0.1](https://github.com/shrpne/entity-decode/blob/9c47b5d889c1fc999f1961db0ccae0cde4799c6f/browser.js).
+The distinctive escaping sequence and accompanying comment are also present
+in the [earlier mattcasey answer](https://stackoverflow.com/a/13091266),
+whose answer metadata identifies CC BY-SA 3.0. The [MIT Vue reference](https://github.com/vuejs/vue/blob/a855dd0564a657a73b7249469490d39817f27cf7/src/compiler/parser/entity-decoder.js)
+has a simpler parser wrapper. Reproduction from the pinned npm bundle removes
+the complete 168-byte emitted implementation at `[736599, 736767)`. The old
+resource fails the exact splice verifier at `entity_decode`.
+
+The replacement uses the browser's character-reference parser in a detached
+textarea. It shields literal tag openers and preserves literal CR and NUL.
+An entity-decoded percent sign remains text in front of digits or a Unicode
+escape spelling. The former helper decoded those sequences a second time.
+The 11,466 isolated comparisons differed in 168 such cases. Six direct
+browser controls also passed with the exact replacement, including raw
+closing markup, leading LF, CRLF, literal and numeric NUL, and percent.
+No element children were created. The production harness passed five
+paired Chromium fixtures with identical SVG, PNG and dimensions and no
+external requests, including Venn and CRLF front matter. The first comparison
+stopped on encoded-Unicode label expectations in the old direct render path.
+The paired fixtures use literal Unicode. The encoded-label outcome remains
+outside the passing comparison. A separate signed WebKit run remains pending. The renderer harness calls `mermaid.render` and
+the entity-decoder call is in `mermaid.run`. The separate DOM-path test showed
+the expected percent correction with actual SVG output on both builds.
+
+Mermaid's front matter delimiter explicitly credits [Jekyll's Ruby regular
+expression](https://github.com/jekyll/jekyll/blob/6dd3cc21c40b98054851846425af06c64f9fb466/lib/jekyll/document.rb#L10).
+Its JavaScript adaptation changes the anchors, captures indentation and
+accounts for CRLF. Three historical mapped positions identify the retained
+expression. Include the full pinned Jekyll MIT text and Tom Preston-Werner
+notice.
+
+The exact published `@upsetjs/venn.js` 2.0.0 bundle matches the Mermaid
+source map input. Ten functions match the parsed syntax of [fmin
+0.0.4](https://registry.npmjs.org/fmin/-/fmin-0.0.4.tgz) after applying the
+[Venn build's pinned patch](https://github.com/upsetjs/venn.js/blob/350c835aab4a92a7570963c28f725cf9f6e5f258/.yarn/patches/fmin-npm-0.0.4-e439f499bd.patch)
+to the Nelder-Mead input and excluding raw spellings and source positions.
+The 1,138 historical mapped positions identify unchanged compiled bodies in
+the new resource. Include the pinned fmin BSD-3-Clause text and Ben
+Frederickson notice. The [retained origins receipt](retained-origins.json)
+binds original and shipped byte ranges, browser results and source identity
+to the 3,575,771-byte result. These records address the named contributions.

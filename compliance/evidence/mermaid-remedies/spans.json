@@ -12,12 +12,20 @@
       "leading_sha256": "d20abdbfb29a854891d94b1e38f824c723dd1a1a8dd5a38d47f7cccdfb3e2970"
     },
     {
+      "id": "entity_decode",
+      "start": 736599,
+      "end": 736767,
+      "recipe": "entity-decode",
+      "original_sha256": "0c387e3d687fbafde5ee62b20ec9a88c4861da302b4bb14a0d2cf1a16b2e62cf",
+      "leading_sha256": "20db187f7b94c1c84e0db2bef17c378c759919f9f5d2e9ebfc835e6102542c8b"
+    },
+    {
       "id": "rough_flatness",
       "start": 811863,
       "end": 812066,
       "recipe": "flatness",
       "original_sha256": "09073cf0979535a3f9191780a7c06977ace4ffb4bbb5864ab8d55c7c6b872599",
-      "leading_sha256": "e6a56c66a1a4f454ca51d50518b3d84a0b6540e24883bdea2c39b7c348893079"
+      "leading_sha256": "da7ae0f796e36d0c89136c68b0e85ebe1f7a528903f87269e6b0935afdcd250b"
     },
     {
       "id": "yaml_exception",

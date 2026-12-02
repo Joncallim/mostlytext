@@ -872,11 +872,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164"
+          "sha256": "a05527b084e10df47ed0fde1e2d69bafc4065066152432d4d69eef467f17367a"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting.",
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters.",
       "provenance": "verified",
       "evidence": "compliance/evidence/mermaid-remedies/spans.json",
       "lc": [
@@ -975,7 +975,7 @@
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164",
+          "sha256": "a05527b084e10df47ed0fde1e2d69bafc4065066152432d4d69eef467f17367a",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js"
@@ -5136,6 +5136,60 @@
       "evidence": "compliance/evidence/mermaid-11.17.2/module-notice-map.json",
       "notes": "Mapped generated source, not full package inclusion or complete embedded-code attribution. versioned map input path or byte-identical published parser chunks",
       "npm": "layout-base@2.0.1"
+    },
+    {
+      "id": "mermaid-jekyll-front-matter",
+      "name": "Jekyll front matter expression attribution for Mermaid",
+      "kind": "attribution",
+      "version": "6dd3cc21 scoped reference",
+      "upstream": "https://github.com/jekyll/jekyll/blob/6dd3cc21c40b98054851846425af06c64f9fb466/lib/jekyll/document.rb",
+      "licence": "MIT",
+      "copyright": [
+        "Tom Preston-Werner, 2008–2016."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-jekyll-front-matter--MIT.txt",
+          "sha256": "5d9f98524d5a7ac46ba836dfaec29d3b95665c50049fa79ea28cce5f0904f41b",
+          "upstream": "https://github.com/jekyll/jekyll/blob/6dd3cc21c40b98054851846425af06c64f9fb466/LICENSE",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-remedies/retained-origins.json",
+      "notes": "Mermaid credits Jekyll for the front matter delimiter expression. Its JavaScript variation changes anchors, captures indentation and recognises Unix or Windows line breaks. The scope covers the one emitted expression."
+    },
+    {
+      "id": "mermaid-fmin-venn",
+      "name": "fmin optimization attribution for Mermaid Venn diagrams",
+      "kind": "attribution",
+      "version": "0.0.4 with the UpSet.js patch",
+      "upstream": "https://registry.npmjs.org/fmin/-/fmin-0.0.4.tgz",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Ben Frederickson, 2016."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-fmin-venn--BSD-3-Clause.txt",
+          "sha256": "e4503e78185bff178d3ee91835f082d05771da1b3a2d795f17e03a40251bab77",
+          "upstream": "https://registry.npmjs.org/fmin/-/fmin-0.0.4.tgz",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-remedies/retained-origins.json",
+      "notes": "The exact published Venn.js build contains ten verified fmin functions, including the patched Nelder-Mead optimizer, bisection, conjugate gradient, line search and six vector helpers. The current Mermaid resource retains the ten corresponding emitted functions."
     },
     {
       "id": "mermaid-jamajs-svd",

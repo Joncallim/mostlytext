@@ -205,4 +205,29 @@ assert.equal(new YAMLException().message, '(unknown reason)');
 class NestedYAMLException extends YAMLException {}
 assert(new NestedYAMLException('nested') instanceof NestedYAMLException);
 
-console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, Gantt, Cytoscape and Khroma color channels, and YAML errors.');
+const entityWrites = [];
+let decoderCreations = 0;
+const decodeEntities = load('entity-decode.js', 'decodeEntities', {
+  entityTextDecoder: undefined,
+  document: {
+    createElement(name) {
+      assert.equal(name, 'textarea');
+      decoderCreations++;
+      return {
+        set innerHTML(text) { entityWrites.push(text); },
+        get textContent() {
+          const encoded = entityWrites.at(-1);
+          return encoded.replace(/&(?:lt|#13|percnt);/g,
+            (entity) => ({ '&lt;': '<', '&#13;': '\r', '&percnt;': '%' })[entity]);
+        },
+      };
+    },
+  },
+});
+assert.equal(decodeEntities('<b>\r\n\u0000'), '<b>\r\n\u0000');
+assert.equal(decoderCreations, 0);
+assert.equal(decodeEntities('&percnt;41\u0000</textarea>\r\n&percnt;'), '%41\u0000</textarea>\r\n%');
+assert.deepEqual(entityWrites, ['&percnt;41', '&lt;/textarea>&#13;\n&percnt;']);
+assert.equal(decoderCreations, 1);
+
+console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, Gantt, color channels, YAML errors, and entity decoding.');
