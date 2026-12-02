@@ -4,6 +4,7 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
+import gzip
 import hashlib
 import io
 import json
@@ -12,6 +13,7 @@ import tarfile
 
 
 SOURCE_SHA = 'd34ff1cb0ab99f74c0aefd4641f7a514754f2f6218d540d135ef1cf8467b08ba'
+PROJECTION_TAR_SHA = '663c67c982862f730d96176bf773b79302f220681dea1a05ada143c518faa2f2'
 LLVM_HEADER = b'SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception'
 STACK_SOURCES = {'system/lib/compiler-rt/stack_limits.S', 'system/lib/compiler-rt/stack_ops.S'}
 ROOTS = {
@@ -60,8 +62,10 @@ def scope_notices(evidence):
 
 
 def verify(routes, archive, evidence, notices):
-    if sha(archive.read_bytes()) != SOURCE_SHA:
-        raise ValueError('Emscripten source archive differs')
+    if sha(archive) != SOURCE_SHA:
+        with gzip.GzipFile(fileobj=io.BytesIO(archive)) as projected_tar:
+            if hashlib.file_digest(projected_tar, 'sha256').hexdigest() != PROJECTION_TAR_SHA:
+                raise ValueError('Emscripten source projection differs')
     rows = list(csv.DictReader(io.StringIO(routes.decode()), delimiter='\t'))
     if len(rows) != 486 or len({row['archive-member'] for row in rows}) != 486:
         raise ValueError('Active Graphviz link route set changed')
@@ -69,7 +73,7 @@ def verify(routes, archive, evidence, notices):
     roots = {name: notice for texts in ROOTS.values() for name, notice in texts.items()}
     wanted = set(roots) | {row['source-path'] for row in sdk.values()}
     sources = {}
-    with tarfile.open(archive, 'r:gz') as upstream:
+    with tarfile.open(fileobj=io.BytesIO(archive), mode='r:gz') as upstream:
         for member in upstream:
             path = member.name.partition('/')[2]
             if path in wanted:
@@ -122,6 +126,6 @@ if __name__ == '__main__':
         parser.add_argument(option, type=Path)
     args = parser.parse_args()
     notices = {path.name: path.read_bytes() for path in args.notices.glob('*.txt')}
-    if verify(args.routes.read_bytes(), args.archive, args.evidence, notices) != args.ledger.read_bytes():
+    if verify(args.routes.read_bytes(), args.archive.read_bytes(), args.evidence, notices) != args.ledger.read_bytes():
         raise ValueError('Active SDK notice ledger differs')
     print('284 active SDK source routes and their distributed notices verified')

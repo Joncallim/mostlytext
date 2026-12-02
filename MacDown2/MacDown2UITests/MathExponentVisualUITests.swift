@@ -38,27 +38,36 @@ final class MathExponentVisualUITests: XCTestCase {
         let preview = app.descendants(matching: .any).matching(identifier: "previewPane").firstMatch
         XCTAssertTrue(preview.waitForExistence(timeout: 10), "Actual document Preview was not published")
 
-        for expression in ["E=mc^2", "x^2", "x^{2}"] {
-            captureImage(app, predicate: NSPredicate(format: "label == %@", "Inline equation: \(expression)"),
-                         name: "inline \(expression)")
+        let inline = try XCTUnwrap(captureImage(
+            app, predicate: NSPredicate(format: "label == %@", "Inline equation: E=mc^2"),
+            name: "inline E=mc^2"
+        ))
+        for expression in ["x^2", "x^{2}"] {
+            _ = captureImage(app, predicate: NSPredicate(format: "label == %@", "Inline equation: \(expression)"),
+                             name: "inline \(expression)")
         }
-        captureImage(app, predicate: NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@",
-                                                 "Display equation:", "E=mc^2"), name: "display E=mc^2")
+        let display = try XCTUnwrap(captureImage(
+            app, predicate: NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@",
+                                        "Display equation:", "E=mc^2"), name: "display E=mc^2"
+        ))
+        XCTAssertGreaterThan(display.width, inline.width / 2, "A wide Preview must keep the display math on one line")
+        XCTAssertLessThan(display.height, inline.height * 2, "Display math must keep the exponent above its base")
         attachWindowScreenshot(app, named: "MostlyText math variants")
     }
 
-    private func captureImage(_ app: XCUIApplication, predicate: NSPredicate, name: String) {
+    private func captureImage(_ app: XCUIApplication, predicate: NSPredicate, name: String) -> CGRect? {
         let image = app.images.matching(predicate).firstMatch
         guard image.waitForExistence(timeout: 20) else {
             attachWindowScreenshot(app, named: "Missing \(name) in MostlyText window")
             XCTFail("Missing native image for \(name)")
-            return
+            return nil
         }
         XCTAssertGreaterThan(image.frame.width, 0, "Equation has no rendered frame: \(name)")
         let attachment = XCTAttachment(screenshot: image.screenshot())
         attachment.name = "Rendered \(name)"
         attachment.lifetime = .keepAlways
         add(attachment)
+        return image.frame
     }
 
     private func attachWindowScreenshot(_ app: XCUIApplication, named name: String) {

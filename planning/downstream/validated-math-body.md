@@ -227,3 +227,39 @@ existing native positive controls, without changing polling/traversal bounds.
 An AX failure or absent controls remains a failed setup, never absence evidence.
 The earlier source/raw failure is preserved. This is an unqualified candidate
 until fresh hosted execution; final VoiceOver acceptance remains separate.
+
+## Fitted layout through attachment paint
+
+The app’s selected equation body remains the authority for semantics and source
+navigation. Preview now gives Textual’s paint symbol the original fitting width
+and resolved font from the same attributed run that supplied its placeholder.
+The fitted math view draws its selected geometry at the measured size. Textual
+preserves the original attachment identity for selection and accessibility. It
+retains the last valid container width across source and appearance changes.
+Export similarly paints the intrinsic geometry it measured for allocation.
+
+The earlier engine returned different geometry for the same width after another
+document used a different width. Offscreen rendering through the actual Textual
+builder and overlay changed 1,904 pixel-buffer bytes on returning from 44 to
+37.5 points. With the engine cache repair the two buffers matched. A separate
+44-point check on the same repaired engine still differed from the matching
+fixed-proposal reference by 2,037 bytes when Textual used the old paint route.
+The current fitted path matched the reference at 44 and 80 points. A reused
+builder also matched each fresh render after a resize, font change and return to
+its initial geometry.
+
+These controls run on actual SwiftUI rasterization without opening the app.
+The final pinned app still requires the protected multi-tab sample, narrow
+wrapped equations, source actions, and Preview and Export comparison.
+
+The first hosted Debug frame showed correct inline bases but stacked the
+standalone display equation in a wide pane. The independent hosted baseline
+painted that display on one line. A detached `NSHostingView` reproduced the
+new failure without an application window. The 650-point pane first reported
+an intrinsic coordinate-space width of zero, then 32 and 41 points. The
+fitted display stayed 204 points high after resizing to 44 points and back.
+A standalone display block now takes the available proposal and keeps the
+configured alignment within it. The Preview keeps its leading alignment.
+The same local resize sequence measured 28, 204 and 28 points after the
+repair. The full-app case also checks the actual display image frame against
+its inline counterpart before recording the two screenshots.

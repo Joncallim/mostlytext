@@ -91,12 +91,12 @@ let package = Package(
         .package(url: "https://github.com/Joncallim/swift-cmark", revision: "ff6d22e5eeacccf38a8276b27ddb9dc31ab16f5a"),
         .package(url: "https://github.com/scinfu/SwiftSoup", exact: "2.13.9"),
         .package(url: "https://github.com/jpsim/Yams", exact: "6.2.2"),
-        .package(url: "https://github.com/Joncallim/textual", revision: "4bc5a45e384b596e0c1448888c8534a6df436c57"),
+        .package(url: "https://github.com/Joncallim/textual", revision: "4814b3ee58311968742c830478b276231a119190"),
         // Match Textual's immutable engine owner/revision, so Preview and Export
         // share one parser, comment correction and structured body-inspection API.
         .package(
             url: "https://github.com/Joncallim/swiftui-math",
-            revision: "2a89c2b41482988711909572d116374e47a52164"
+            revision: "a54c917bf4592e665110559c984ddaae2a8a3eb8"
         ),
     ],
     targets: [

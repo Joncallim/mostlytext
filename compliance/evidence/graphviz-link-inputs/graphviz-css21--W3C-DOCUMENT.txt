@@ -1,0 +1,23 @@
+Copyright © 2023 W3C®. This software or document includes material copied from or derived from Cascading Style Sheets Level 2 Revision 1 (CSS 2.1) Specification, https://www.w3.org/TR/CSS2/.
+
+Original copyright
+Copyright © 2011 W3C® (MIT, ERCIM, Keio), All Rights Reserved.
+
+W3C Recommendation, 7 June 2011
+Editors: Bert Bos, Tantek Çelik, Ian Hickson, and Håkon Wium Lie.
+Quoted section: 17.5.2.2, Automatic table layout.
+https://www.w3.org/TR/CSS2/tables.html#auto-table-layout
+W3C Document License: https://www.w3.org/copyright/document-license-2023/
+
+Graphviz 16.0.0 quotes parts of steps 1, 2, and 3 in comments inside
+set_cell_widths, in lib/common/htmltable.c. Ellipses in the comments mark
+omitted words or sentences. This notice accompanies the source containing
+those comments. The referenced excerpts are prose explaining the C
+implementation. The tested phrase fragments do not occur in the deployed
+Graphviz JavaScript/WebAssembly resource.
+
+The audited file has SHA-256
+6d817a166f22041df7cb3057805e57b8d63e0daa71de2546f43c102192ba5794.
+The same file is in the Graphviz source archives previously published as
+revision 2 (SHA-256 8aa81dae9e646d44d23f69757480ab4ddcf47329694ac61315c9a08f884f1b89)
+and revision 3 (SHA-256 6a69cf252015d16234eae94df28b7f0d4ab31ee169970bb99e405e00bed3abc0).

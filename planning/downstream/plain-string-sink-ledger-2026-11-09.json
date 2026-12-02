@@ -458,7 +458,7 @@
     },
     {
       "path": "MacDown2/project.yml",
-      "sha256": "7fafbdcaef27bc240ea4b17b92963607feeb617c2fe000971283e3e6336a0dcd",
+      "sha256": "2b687568abf429eea161e4f08eb481e199fa77a1854255c62367f17dcfd8b9f5",
       "status": "open",
       "reason": "CFBundleTypeName and UTTypeDescription now have reviewed source-English InfoPlist.strings routes; translation review, exact app packaging and native Finder presentation remain open."
     }

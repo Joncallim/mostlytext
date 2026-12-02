@@ -38,7 +38,7 @@ public extension MathImageRenderer {
             body: body, style: style, pixelScale: Double(context.pixelScale), budget: budget
         )
         try Task.checkCancellation()
-        let view = SwiftUIMath.Math(body)
+        let view = SwiftUIMath.Math(body, fitting: .unspecified)
             .mathFont(font)
             .mathTypesettingStyle(typesettingStyle)
             .foregroundStyle(Color(
