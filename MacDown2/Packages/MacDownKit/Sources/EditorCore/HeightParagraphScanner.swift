@@ -7,8 +7,34 @@ enum HeightParagraphScanner {
     static let chunkCapacity = 16384
 
     static func forEach(in string: NSString, _ body: (NSRange) -> Void) {
+        scan(in: string) { range, _, _ in body(range) }
+    }
+
+    /// The optional buffer borrows a complete paragraph for this call only.
+    /// Paragraphs that cross a chunk boundary supply their range alone.
+    static func withParagraphs(
+        in string: NSString,
+        _ body: (NSRange, UnsafeBufferPointer<unichar>?) -> Void
+    ) {
+        scan(in: string) { range, units, offset in
+            let borrowed = units.flatMap {
+                range.location >= offset
+                    ? UnsafeBufferPointer(start: $0 + (range.location - offset), count: range.length)
+                    : nil
+            }
+            body(range, borrowed)
+        }
+    }
+
+    private static func scan(
+        in string: NSString,
+        _ body: (NSRange, UnsafePointer<unichar>?, Int) -> Void
+    ) {
         let length = string.length
-        guard length > 0 else { body(NSRange(location: 0, length: 0)); return }
+        guard length > 0 else {
+            body(NSRange(location: 0, length: 0), nil, 0)
+            return
+        }
         var buffer = [unichar](repeating: 0, count: min(length, chunkCapacity))
         var start = 0
         var offset = 0
@@ -31,14 +57,16 @@ enum HeightParagraphScanner {
                         }
                     }
                     if unit == 0x0A || unit == 0x0D || unit == 0x2029 {
-                        body(NSRange(location: start, length: index - start))
+                        body(NSRange(location: start, length: index - start), units, offset)
                         start = index + 1
                         followsCR = unit == 0x0D
                     }
                 }
+                if offset + count == length {
+                    body(NSRange(location: start, length: length - start), units, offset)
+                }
             }
             offset += count
         }
-        body(NSRange(location: start, length: length - start))
     }
 }

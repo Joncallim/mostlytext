@@ -94,7 +94,6 @@ public struct EditorLineIndex: Sendable, Equatable {
         let marginEndLine = min(lineCount, touchedEndLine + 1)
 
         let prefixCount = rescanStartLine - 1 // lines 1...prefixCount are strictly before the edit; unaffected.
-        var offsets = Array(lineStartOffsets[0 ..< prefixCount])
 
         let rescanStart = lineStartOffsets[rescanStartLine - 1]
         let hasOldTail = marginEndLine < lineCount
@@ -109,27 +108,53 @@ public struct EditorLineIndex: Sendable, Equatable {
         )
         // The margin guarantees the terminator ending the line just before
         // `oldTailStart` lies entirely inside the rescanned window, so the
-        // scan legitimately (and necessarily) finds it and reports a line
-        // start at exactly `rescanEnd` — but that is the exact same offset
-        // (shifted by `delta`) the tail copy below is about to supply as
-        // its own first element. Drop the rescan's copy so the two do not
-        // both contribute the same line start.
+        // scan legitimately finds it. The tail below supplies the same
+        // shifted start, so remove that duplicate before assembling the array.
         if hasOldTail, rescanned.last == rescanEnd {
             rescanned.removeLast()
         }
-        // The complete output count is known; avoid repeated capacity growth while copying a large tail.
-        let tailCount = hasOldTail ? lineStartOffsets.count - marginEndLine : 0
-        offsets.reserveCapacity(prefixCount + rescanned.count + tailCount)
-        offsets.append(contentsOf: rescanned)
+        lineStartOffsets = replacingOffsets(
+            prefixCount: prefixCount,
+            rescanned: rescanned,
+            tailStart: hasOldTail ? marginEndLine : lineCount,
+            delta: delta
+        )
+        utf16Length += delta
+    }
 
-        if hasOldTail {
-            for oldOffset in lineStartOffsets[marginEndLine...] {
-                offsets.append(oldOffset + delta)
+    private func replacingOffsets(prefixCount: Int, rescanned: [Int], tailStart: Int, delta: Int) -> [Int] {
+        let rebuiltCount = prefixCount + rescanned.count
+        let tailCount = lineCount - tailStart
+        // Allocate a separate, initialized array so older snapshots keep their
+        // offsets. Copy complete ranges and shift the tail without per-offset
+        // calls to Array.append.
+        var updated = [Int](repeating: 0, count: rebuiltCount + tailCount)
+        updated.withUnsafeMutableBufferPointer { destination in
+            lineStartOffsets.withUnsafeBufferPointer { source in
+                guard let output = destination.baseAddress, let prior = source.baseAddress else {
+                    preconditionFailure("A line index always has a first line")
+                }
+                output.update(from: prior, count: prefixCount)
+                rescanned.withUnsafeBufferPointer { middle in
+                    if let repaired = middle.baseAddress {
+                        (output + prefixCount).update(from: repaired, count: middle.count)
+                    }
+                }
+                guard tailCount > 0 else { return }
+                let oldTail = prior + tailStart
+                let newTail = output + rebuiltCount
+                if delta == 0 {
+                    newTail.update(from: oldTail, count: tailCount)
+                } else {
+                    var index = 0
+                    while index < tailCount {
+                        newTail[index] = oldTail[index] + delta
+                        index += 1
+                    }
+                }
             }
         }
-
-        lineStartOffsets = offsets
-        utf16Length += delta
+        return updated
     }
 
     /// 1-based line containing the given UTF-16 offset (binary search,

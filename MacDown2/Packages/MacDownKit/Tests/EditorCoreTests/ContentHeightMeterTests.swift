@@ -107,6 +107,21 @@ struct ContentHeightMeterTests {
                 == CGFloat(expectedLines) * lineHeight)
     }
 
+    @Test(arguments: [CGFloat(19.5), CGFloat(1000)])
+    func documentEstimateMatchesParagraphEstimatesAcrossChunkEdges(width: CGFloat) {
+        let chunk = HeightParagraphScanner.chunkCapacity
+        let prefix = String(repeating: "W", count: chunk - 1)
+        let surrogateEdge = String(repeating: "m", count: chunk - 2) + "🎉"
+        let longParagraph = String(repeating: "漢と英語 ⌚\twrap\u{2028}more\u{0085}", count: chunk / 4)
+        let source = (prefix + "\r\n" + surrogateEdge + "\r" + longParagraph + "\u{2029}\n\r\n") as NSString
+        let estimator = LineHeightEstimator(width: width, attributes: attributes)
+        var paragraphTotal: CGFloat = 0
+        ContentHeightMeter.forEachParagraph(in: source) { range in
+            paragraphTotal += estimator.height(of: source, range: range)
+        }
+        #expect(estimator.height(of: source) == paragraphTotal)
+    }
+
     /// Review pass 7: the first estimate ignored the paragraph style's line-height multiple and priced every unit at
     /// the width of "n", so CJK/emoji text was under-estimated and the last 19-48% of such a document could not be
     /// scrolled to. The estimate must never be shorter than the real layout.

@@ -88,14 +88,69 @@ struct MarkdownSourceFactsTests {
         #expect(try slice(source, #require(facts.links.first?.labelRange)) == "$z$")
     }
 
+    @Test func asciiCoordinatesResolveLineEndsWithoutSplittingCRLF() throws {
+        let point = MarkdownSourcePoint.init
+        let source = "a\t\r\n\rB\n"
+        let map = SourceMap(text: source)
+        let valid: Set = [point(1, 1), point(1, 2), point(1, 3), point(2, 1), point(3, 2), point(4, 1)]
+        let offsets = try #require(MarkdownSourceCoordinates.resolve(valid, in: source, sourceMap: map))
+        #expect(valid.sorted().compactMap { offsets[$0] } == [0, 1, 2, 4, 6, 7])
+        for invalid in [point(0, 1), point(1, 0), point(1, 4), point(2, 2), point(4, 2), point(5, 1)] {
+            #expect(MarkdownSourceCoordinates.resolve([invalid], in: source, sourceMap: map) == nil)
+        }
+    }
+
     @Test func coordinatesRejectInteriorBytesAndTerminators() throws {
         let point = MarkdownSourcePoint.init
         let source = "漢😀\r\nX\rY\n"
         let valid: Set = [point(1, 1), point(1, 4), point(1, 8), point(2, 1), point(2, 2), point(3, 1), point(4, 1)]
-        let offsets = try #require(MarkdownSourceCoordinates.resolve(valid, in: source))
+        let map = SourceMap(text: source)
+        let offsets = try #require(MarkdownSourceCoordinates.resolve(valid, in: source, sourceMap: map))
         #expect(valid.sorted().compactMap { offsets[$0] } == [0, 1, 3, 5, 6, 7, 9])
         for invalid in [point(0, 1), point(1, 0), point(1, 2), point(1, 5), point(1, 9), point(2, 3), point(5, 1)] {
-            #expect(MarkdownSourceCoordinates.resolve([invalid], in: source) == nil)
+            #expect(MarkdownSourceCoordinates.resolve([invalid], in: source, sourceMap: map) == nil)
+        }
+    }
+
+    @Test func asciiProjectionRejectsAnInvalidInteriorRange() throws {
+        let text = "a\r\nb\r\nc"
+        let source = MarkdownSourceFactProjection.Source(text: text, map: SourceMap(text: text), sha256: "fixture")
+        let point = MarkdownSourcePoint.init
+        for column in [2, 3] {
+            let ranges = [
+                point(1, 1) ..< point(1, 2),
+                point(2, 1) ..< point(2, column),
+                point(3, 1) ..< point(3, 2),
+            ]
+            let facts = MarkdownSourceFactProjection.project(
+                source: source,
+                root: 0,
+                reversedChildren: { $0 == 0 ? [3, 2, 1] : [] },
+                describe: { node in
+                    if node == 0 {
+                        MarkdownSourceNode(kind: .container, range: nil)
+                    } else {
+                        MarkdownSourceNode(kind: .inline, range: ranges[node - 1])
+                    }
+                }
+            )
+            if column == 2 {
+                #expect(try #require(facts).inlineRegions == [0 ..< 7])
+            } else {
+                #expect(facts == nil)
+            }
+        }
+    }
+
+    @Test func coordinatesCountScalarsInsideAComposedCharacter() throws {
+        let point = MarkdownSourcePoint.init
+        let source = "é\u{0301}\r\né🐱\r"
+        let valid: Set = [point(1, 1), point(1, 3), point(1, 5), point(2, 1), point(2, 3), point(2, 7), point(3, 1)]
+        let map = SourceMap(text: source)
+        let offsets = try #require(MarkdownSourceCoordinates.resolve(valid, in: source, sourceMap: map))
+        #expect(valid.sorted().compactMap { offsets[$0] } == [0, 1, 2, 4, 5, 7, 8])
+        for invalid in [point(1, 2), point(1, 4), point(1, 6), point(2, 4)] {
+            #expect(MarkdownSourceCoordinates.resolve([invalid], in: source, sourceMap: map) == nil)
         }
     }
 

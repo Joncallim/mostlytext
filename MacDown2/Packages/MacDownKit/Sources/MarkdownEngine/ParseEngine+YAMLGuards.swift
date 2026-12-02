@@ -89,7 +89,12 @@ extension ParseEngine {
                     pending.append(value)
                 }
             case let .sequence(sequence):
-                pending.append(contentsOf: sequence)
+                for child in sequence {
+                    switch child {
+                    case .mapping, .sequence: pending.append(child)
+                    case .scalar, .alias: break
+                    }
+                }
             case .scalar, .alias:
                 break
             }

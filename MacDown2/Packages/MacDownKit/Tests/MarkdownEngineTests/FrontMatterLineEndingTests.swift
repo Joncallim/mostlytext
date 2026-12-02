@@ -53,6 +53,19 @@ struct FrontMatterLineEndingTests {
         }
     }
 
+    @Test func bomPrefixedOrdinaryBodyRemainsUnchanged() async throws {
+        let source = "\u{FEFF}# café 🙂\r\n\r\n---\n\n[a](/local)"
+        let document = try await ParseEngine().parse(source, revision: 1)
+        #expect(document.frontMatter == nil)
+        #expect(document.bodyLineOffset == 0)
+        #expect(document.body == source)
+        #expect(document.headings.map(\.title) == ["café 🙂"])
+        let facts = try #require(document.sourceFacts)
+        let link = try #require(facts.links.first)
+        let range = NSRange(location: link.fullRange.lowerBound, length: link.fullRange.count)
+        #expect((source as NSString).substring(with: range) == "[a](/local)")
+    }
+
     @Test func lineRecordsAgreeWithOriginalSourceCoordinates() {
         for source in ["", "\n", "\r\n", "\r", "🙂\r\na\rb\n", "a\n\rb", "a\r\r\nb"] {
             let lines = source.lines()

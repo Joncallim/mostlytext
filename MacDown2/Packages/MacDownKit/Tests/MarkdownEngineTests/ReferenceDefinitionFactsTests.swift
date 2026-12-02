@@ -32,6 +32,19 @@ struct ReferenceDefinitionFactsTests {
         #expect(replayed.sourceFacts?.links.map(\.title) == ["title"])
     }
 
+    @Test func asciiReferenceUsesKeepOriginalMixedEndingFrontMatterOffsets() async throws {
+        let source = "---\r\ntitle: Doc\r---\n\n[key]: /right\r\n\r[label][key] ![image][key]\r"
+        let document = try await ParseEngine().parse(source, revision: 1)
+        let facts = try #require(document.sourceFacts)
+        let definition = try #require(facts.referenceDefinitions.first)
+        let link = try span("[label][key]", in: source)
+        let image = try span("![image][key]", in: source)
+        #expect(document.frontMatter?.lineRange == 1 ... 3)
+        #expect(definition.useRanges == [link, image])
+        #expect(facts.links.map(\.fullRange) == [link])
+        #expect(facts.images.map(\.fullRange) == [image])
+    }
+
     @Test func actualFirstWinnerIsSelectedOnceAndUnusedDefinitionsCannotMintAuthority() async throws {
         let source = "[key]: /first\n[key]: /later\n[unused]: /unused\n\n[one][key] [two][key]"
         let document = try await ParseEngine().parse(source, revision: 1)
@@ -91,9 +104,10 @@ struct ReferenceDefinitionFactsTests {
             MarkdownSourcePoint(line: 1, column: 1) ..< MarkdownSourcePoint(line: 1, column: 1),
         ] {
             let facts = MarkdownSourceFactProjection.project(
-                source: source, sourceSHA256: "fixture", root: 0,
+                source: .init(text: source, map: SourceMap(text: source), sha256: "fixture"), root: 0,
                 referenceDefinitions: [.init(source: "[key]: /never", useRanges: [use])],
-                children: { _ in [] }, describe: { _ in MarkdownSourceNode(kind: .other, range: nil) }
+                reversedChildren: { (_: Int) in [Int]() },
+                describe: { _ in MarkdownSourceNode(kind: .other, range: nil) }
             )
             #expect(facts == nil)
         }

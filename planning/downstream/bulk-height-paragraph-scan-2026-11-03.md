@@ -46,3 +46,32 @@ The estimate benchmark uses the exact estimator body with an explicit fixed
 font-metric initializer adapter; it does not run native font measurement or
 establish the unchanged full-height two-second assertion. Checksums agree.
 Complete hosted execution remains required before integration.
+
+## Reuse the scan buffer for estimates
+
+The 130,000-paragraph test on the same PR #399 source measured 3.347 s on
+[Intel](https://github.com/Joncallim/mostlytext/actions/runs/46881207027/job/143460449113)
+and 2.092 s on [Apple Silicon](https://github.com/Joncallim/mostlytext/actions/runs/46869019361/job/143484149145).
+Both exceeded the existing two-second limit. The scanner had already copied
+each bounded UTF-16 chunk, but the estimator made another Foundation call
+for every paragraph.
+
+The whole-document estimate borrows complete paragraphs synchronously from
+the scanner's current chunk. A paragraph spanning chunks is read by range
+with the original bounded fallback. The same wrap calculation runs for both
+paths. Range-only consumers receive coordinates directly. A first version
+also constructed a borrowed buffer for those consumers and took three times
+as long in a Debug coordinate microbenchmark. Building the buffer only when
+the caller needs it removed that extra work.
+
+An isolated command-line harness used the actual AppKit font metrics and
+the exact hosted fixture. The fixture contains 5,478,889 UTF-16 units and
+has SHA-256 `de41c4e33c6dfb70a78642cdae10604608093c15a0cda73f6ce0a1c513b14cb3`.
+Nine paired samples after warm-up matched at 2,080,000 points. Apple Silicon
+medians moved from 692.38 to 136.22 ms in Debug and from 18.82 to 15.16 ms
+in Release. The 5,000-line coordinate-only probe averaged about 0.219 to
+0.237 ms per scan in Debug and 0.052 to 0.050 ms in Release. A separate
+fixed-metric comparison matched 8,248 cases. The focused XCTest-free
+Swift Testing suites exercise split CRLF, surrogate and word boundaries,
+borrowing, and fallback. Final hosted timing and application verification
+belong to their own release checks.

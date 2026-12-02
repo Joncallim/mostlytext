@@ -48,6 +48,16 @@ struct HeightParagraphScannerTests {
         #expect(ranges(raw) == legacyRanges(raw))
     }
 
+    @Test func borrowsOnlyCompleteParagraphs() {
+        let long = String(repeating: "a", count: HeightParagraphScanner.chunkCapacity + 1)
+        let text = ("short\n" + long + "\r\n🎉\r") as NSString
+        var received: [[unichar]?] = []
+        HeightParagraphScanner.withParagraphs(in: text) { _, borrowed in
+            received.append(borrowed.map(Array.init))
+        }
+        #expect(received == [Array("short".utf16), nil, Array("🎉".utf16), []])
+    }
+
     private func ranges(_ text: NSString) -> [NSRange] {
         var result: [NSRange] = []
         HeightParagraphScanner.forEach(in: text) { result.append($0) }
