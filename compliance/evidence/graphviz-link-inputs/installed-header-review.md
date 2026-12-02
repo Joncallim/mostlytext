@@ -62,7 +62,7 @@ the header capture and the exact notice in a newly prepared source package.
 | --- | ---: | --- |
 | Clang compiler headers | 27 | All carry the Apache-2.0 identifier with LLVM exception. The complete pinned Clang root text is distributed. |
 | libc++ headers | 644 | 643 carry the Apache-2.0 identifier with LLVM exception. The remaining `__config_site` is the compiler's configuration header with no separate licence marker. The libc++ root licence and partial credits are already distributed. |
-| musl headers | 42 | Bound to the complete musl copyright file. The inherited kernel reference in `bits/stat.h` describes a structure declaration. Its exact corresponding kernel revision remains unidentified. |
+| musl headers | 42 | Bound to the complete musl copyright file. The SDK link notice review in `sdk-link-notices.md` records the inherited `bits/stat.h` layout and its upstream comparison. |
 | Empty `bits/mman.h` | 1 | All listed alternative source paths are exact empty matches. |
 | Emscripten compatibility and forwarding headers | 8 | Covered by the enclosing Emscripten root terms. |
 | Emscripten headers with dated notice | 7 | Exact individual notices plus the enclosing Emscripten root terms. |
