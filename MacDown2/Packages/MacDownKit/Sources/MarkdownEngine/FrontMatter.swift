@@ -44,6 +44,9 @@ enum FrontMatterExtractor {
     }
 
     static func extract(from text: String) -> Extraction? {
+        // Only a delimiter at the start of the first line, or immediately
+        // after a BOM, can open front matter. Avoid splitting ordinary bodies.
+        guard text.hasPrefix("---") || text.hasPrefix("\u{FEFF}---") else { return nil }
         let lines = text.lines()
 
         guard !lines.isEmpty else {

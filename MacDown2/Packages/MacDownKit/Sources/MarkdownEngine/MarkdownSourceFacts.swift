@@ -84,42 +84,48 @@ enum MarkdownSourceCoordinates {
             return [:]
         }
         let ordered = points.sorted()
-        var result: [MarkdownSourcePoint: Int] = [:]
-        var index = 0
-        var line = 1
-        var column = 1
-        var offset = 0
-        var pendingCR = false
-        func record() -> Bool {
-            let point = MarkdownSourcePoint(line: line, column: column)
-            if index < ordered.count, ordered[index] < point {
-                return false
-            }
-            if index < ordered.count, ordered[index] == point {
-                result[point] = offset
-                index += 1
-            }
-            return true
-        }
-        for scalar in source.unicodeScalars {
-            if pendingCR {
-                line += 1; column = 1; pendingCR = false
-                if scalar.value == 10 {
-                    offset += 1; continue
+        var input = source
+        return input.withUTF8 { bytes in
+            var result: [MarkdownSourcePoint: Int] = [:]
+            result.reserveCapacity(ordered.count)
+            var request = 0
+            var point = ordered[0]
+            var byteIndex = 0
+            var line = 1
+            var column = 1
+            var offset = 0
+
+            while true {
+                if point.line < line || (point.line == line && point.column < column) {
+                    return nil
+                }
+                if point.line == line, point.column == column {
+                    result[point] = offset
+                    request += 1
+                    if request == ordered.count {
+                        return result
+                    }
+                    point = ordered[request]
+                }
+                guard byteIndex < bytes.count else { return nil }
+                let byte = bytes[byteIndex]
+                if byte == 13 || byte == 10 {
+                    let isCRLF = byte == 13 && byteIndex + 1 < bytes.count && bytes[byteIndex + 1] == 10
+                    let width = isCRLF ? 2 : 1
+                    byteIndex += width
+                    offset += width
+                    line += 1
+                    column = 1
+                } else {
+                    // Swift strings supply valid UTF-8. Advance over a whole scalar
+                    // and count a surrogate pair only for a four-byte sequence.
+                    // Multibyte scalars encode their width in the leading one bits.
+                    let width = byte < 0x80 ? 1 : (~byte).leadingZeroBitCount
+                    byteIndex += width
+                    column += width
+                    offset += width == 4 ? 2 : 1
                 }
             }
-            guard record() else { return nil }
-            offset += scalar.utf16.count
-            switch scalar.value {
-            case 13: pendingCR = true
-            case 10: line += 1; column = 1
-            default: column += scalar.utf8.count
-            }
         }
-        if pendingCR {
-            line += 1; column = 1
-        }
-        guard record(), index == ordered.count else { return nil }
-        return result
     }
 }

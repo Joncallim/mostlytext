@@ -99,6 +99,17 @@ struct MarkdownSourceFactsTests {
         }
     }
 
+    @Test func coordinatesCountScalarsInsideAComposedCharacter() throws {
+        let point = MarkdownSourcePoint.init
+        let source = "é\u{0301}\r\né🐱\r"
+        let valid: Set = [point(1, 1), point(1, 3), point(1, 5), point(2, 1), point(2, 3), point(2, 7), point(3, 1)]
+        let offsets = try #require(MarkdownSourceCoordinates.resolve(valid, in: source))
+        #expect(valid.sorted().compactMap { offsets[$0] } == [0, 1, 2, 4, 5, 7, 8])
+        for invalid in [point(1, 2), point(1, 4), point(1, 6), point(2, 4)] {
+            #expect(MarkdownSourceCoordinates.resolve([invalid], in: source) == nil)
+        }
+    }
+
     @Test func emptyAndLiteralOnlySourcesProduceBoundEmptyFacts() async throws {
         for source in ["", "```\n$x$\n```", "<div>\n$x$\n</div>"] {
             let document = try await ParseEngine().parse(source, revision: 1)

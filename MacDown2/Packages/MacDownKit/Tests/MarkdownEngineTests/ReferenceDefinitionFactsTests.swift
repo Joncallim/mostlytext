@@ -93,7 +93,8 @@ struct ReferenceDefinitionFactsTests {
             let facts = MarkdownSourceFactProjection.project(
                 source: source, sourceSHA256: "fixture", root: 0,
                 referenceDefinitions: [.init(source: "[key]: /never", useRanges: [use])],
-                children: { _ in [] }, describe: { _ in MarkdownSourceNode(kind: .other, range: nil) }
+                reversedChildren: { (_: Int) in [Int]() },
+                describe: { _ in MarkdownSourceNode(kind: .other, range: nil) }
             )
             #expect(facts == nil)
         }

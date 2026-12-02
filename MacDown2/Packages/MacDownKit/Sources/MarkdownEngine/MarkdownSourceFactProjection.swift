@@ -21,19 +21,40 @@ enum MarkdownSourceFactProjection {
         var links: [RawLink] = []
         var images: [RawLink] = []
 
-        var ranges: [Range<MarkdownSourcePoint>] {
-            containers.flatMap(\.self) + literals + links.map(\.range)
+        func requestedPoints(for references: [MarkdownSourceReferenceDefinition]) -> Set<MarkdownSourcePoint> {
+            var points: Set<MarkdownSourcePoint> = []
+            func include(_ range: Range<MarkdownSourcePoint>) {
+                points.insert(range.lowerBound)
+                points.insert(range.upperBound)
+            }
+            for container in containers {
+                for range in container {
+                    include(range)
+                }
+            }
+            for range in literals {
+                include(range)
+            }
+            for link in links {
+                include(link.range)
+            }
+            for reference in references {
+                for range in reference.useRanges {
+                    include(range)
+                }
+            }
+            return points
         }
     }
 
     static func project<Node>(
         source: String, sourceSHA256: String, root: Node,
         referenceDefinitions: [MarkdownSourceReferenceDefinition] = [],
-        children: (Node) -> [Node], describe: (Node) -> MarkdownSourceNode
+        reversedChildren: (Node) -> some Sequence<Node>, describe: (Node) -> MarkdownSourceNode
     ) -> MarkdownSourceFacts? {
-        guard let raw = collect(root: root, children: children, describe: describe) else { return nil }
-        let ranges = raw.ranges + referenceDefinitions.flatMap(\.useRanges)
-        let points = Set(ranges.flatMap { [$0.lowerBound, $0.upperBound] })
+        guard let raw = collect(root: root, reversedChildren: reversedChildren, describe: describe)
+        else { return nil }
+        let points = raw.requestedPoints(for: referenceDefinitions)
         guard let offsets = MarkdownSourceCoordinates.resolve(points, in: source) else { return nil }
         func convert(_ range: Range<MarkdownSourcePoint>) -> Range<Int>? {
             guard let lower = offsets[range.lowerBound], let upper = offsets[range.upperBound], lower <= upper
@@ -89,7 +110,7 @@ enum MarkdownSourceFactProjection {
     }
 
     private static func collect<Node>(
-        root: Node, children: (Node) -> [Node], describe: (Node) -> MarkdownSourceNode
+        root: Node, reversedChildren: (Node) -> some Sequence<Node>, describe: (Node) -> MarkdownSourceNode
     ) -> RawFacts? {
         var pending = [Pending(node: root, container: nil, depth: 0)]
         var raw = RawFacts()
@@ -102,7 +123,7 @@ enum MarkdownSourceFactProjection {
             case .opaque, .literal, .image: continue
             default: break
             }
-            for child in children(item.node).reversed() {
+            for child in reversedChildren(item.node) {
                 pending.append(Pending(node: child, container: container, depth: item.depth + 1))
             }
         }
@@ -142,14 +163,23 @@ enum MarkdownSourceFactProjection {
         let sourceMap = SourceMap(text: source)
         var regions: [Range<Int>] = []
         var prefixes: [Range<Int>] = []
-        for container in containers where !container.isEmpty {
-            guard let lower = container.map(\.lowerBound).min(), let upper = container.map(\.upperBound).max(),
-                  let region = convert(lower ..< upper),
-                  let continuation = continuationPrefixes(container, firstLine: lower.line,
-                                                          sourceMap: sourceMap, units: units, offsets: offsets)
-            else { return nil }
+        regions.reserveCapacity(containers.count)
+        for container in containers {
+            guard let first = container.first else { continue }
+            var lower = first.lowerBound
+            var upper = first.upperBound
+            for range in container.dropFirst() {
+                lower = min(lower, range.lowerBound)
+                upper = max(upper, range.upperBound)
+            }
+            guard let region = convert(lower ..< upper) else { return nil }
             regions.append(region)
-            prefixes.append(contentsOf: continuation)
+            if lower.line < upper.line {
+                guard let continuation = continuationPrefixes(container, firstLine: lower.line,
+                                                              sourceMap: sourceMap, units: units, offsets: offsets)
+                else { return nil }
+                prefixes.append(contentsOf: continuation)
+            }
         }
         regions.sort { $0.lowerBound < $1.lowerBound }
         for index in regions.indices.dropFirst() {

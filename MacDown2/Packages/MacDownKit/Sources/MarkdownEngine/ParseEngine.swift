@@ -161,24 +161,39 @@ public actor ParseEngine: ParseExecuting {
         }
         return MarkdownSourceFactProjection.project(
             source: original, sourceSHA256: fingerprint, root: document as any Markup,
-            referenceDefinitions: definitions, children: { Array($0.children) }, describe: { node in
-                let kind: MarkdownSourceNode.Kind = switch node {
-                case is Paragraph, is Heading, is Table.Cell: .container
-                case is CodeBlock, is HTMLBlock: .opaque
-                case is InlineCode, is InlineHTML: .literal
-                case let image as Image: .image(source: image.source, title: image.title)
-                case let link as Link: .link(destination: link.destination, title: link.title)
-                case is SoftBreak, is LineBreak: .lineBreak
-                case is InlineMarkup: .inline
-                default: .other
-                }
-                let range = node.range.map {
-                    MarkdownSourcePoint(line: $0.lowerBound.line + bodyLineOffset, column: $0.lowerBound.column) ..<
-                        MarkdownSourcePoint(line: $0.upperBound.line + bodyLineOffset, column: $0.upperBound.column)
-                }
-                return MarkdownSourceNode(kind: kind, range: range)
-            }
+            referenceDefinitions: definitions,
+            reversedChildren: { $0.children.reversed() },
+            describe: { sourceNode($0, bodyLineOffset: bodyLineOffset) }
         )
+    }
+
+    private nonisolated func sourceNode(_ node: any Markup, bodyLineOffset: Int) -> MarkdownSourceNode {
+        func ranged(_ kind: MarkdownSourceNode.Kind) -> MarkdownSourceNode {
+            let range = node.range.map {
+                MarkdownSourcePoint(line: $0.lowerBound.line + bodyLineOffset, column: $0.lowerBound.column) ..<
+                    MarkdownSourcePoint(line: $0.upperBound.line + bodyLineOffset, column: $0.upperBound.column)
+            }
+            return MarkdownSourceNode(kind: kind, range: range)
+        }
+
+        switch node {
+        case is Paragraph, is Heading, is Table.Cell:
+            return MarkdownSourceNode(kind: .container, range: nil)
+        case is CodeBlock, is HTMLBlock:
+            return MarkdownSourceNode(kind: .opaque, range: nil)
+        case is InlineCode, is InlineHTML:
+            return ranged(.literal)
+        case let image as Image:
+            return ranged(.image(source: image.source, title: image.title))
+        case let link as Link:
+            return ranged(.link(destination: link.destination, title: link.title))
+        case is SoftBreak, is LineBreak:
+            return MarkdownSourceNode(kind: .lineBreak, range: nil)
+        case is InlineMarkup:
+            return ranged(.inline)
+        default:
+            return MarkdownSourceNode(kind: .other, range: nil)
+        }
     }
 
     // MARK: - YAML front matter
@@ -234,6 +249,7 @@ private struct BlockConverter {
     ) -> (block: MarkdownBlock, headings: [HeadingItem]) {
         var childBlocks: [MarkdownBlock] = []
         var headings: [HeadingItem] = []
+        let blockKind = kind(for: node)
 
         if let heading = node as? Heading {
             headings.append(HeadingItem(
@@ -243,7 +259,8 @@ private struct BlockConverter {
             ))
         }
 
-        if depth < Self.maxDepth {
+        // Paragraphs and headings contain inline elements only.
+        if depth < Self.maxDepth, !node.isEmpty, blockKind != .paragraph, !(node is Heading) {
             let children = node.children.compactMap { $0 as? BlockMarkup }
             let ranges = resolvedRanges(of: children, within: range, clampsToParent: true)
             for (child, childRange) in zip(children, ranges) {
@@ -254,7 +271,7 @@ private struct BlockConverter {
         }
         let code = (node as? CodeBlock)?.code
         return (
-            block: MarkdownBlock(kind: kind(for: node), lineRange: range, children: childBlocks, codeContent: code),
+            block: MarkdownBlock(kind: blockKind, lineRange: range, children: childBlocks, codeContent: code),
             headings: headings
         )
     }
@@ -271,13 +288,15 @@ private struct BlockConverter {
         within parent: ClosedRange<Int>,
         clampsToParent: Bool = false
     ) -> [ClosedRange<Int>] {
-        let ends: [Int?] = children.map { originalLineRange(for: $0)?.upperBound }
-        let starts: [Int?] = zip(children, ends).map { child, end in
-            let reported = originalLineRange(for: child)?.lowerBound
+        guard !children.isEmpty else { return [] }
+        let reportedRanges = children.map { originalLineRange(for: $0) }
+        let ends = reportedRanges.map { $0?.upperBound }
+        let starts: [Int?] = zip(children, reportedRanges).map { child, range in
+            let reported = range?.lowerBound
             // A table's reported range starts at the preceding paragraph's first
             // line. Its real first line is its header row: one line per body row,
             // one delimiter line, then the header.
-            if let table = child as? Table, let end {
+            if let table = child as? Table, let end = range?.upperBound {
                 return max(reported ?? 1, end - (table.body.childCount + 1))
             }
             return reported
@@ -322,8 +341,8 @@ private struct BlockConverter {
         }
 
         switch node {
-        case is Heading:
-            return .heading(level: (node as? Heading)?.level ?? 1)
+        case let heading as Heading:
+            return .heading(level: heading.level)
         case is Paragraph:
             return .paragraph
         case let codeBlock as CodeBlock:
