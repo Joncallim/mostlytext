@@ -26,7 +26,8 @@ public actor MermaidWebRenderer: MermaidDiagramRendering {
                 harnessResourceName: "harness",
                 bundle: Bundle.module,
                 poolSize: boundedSize,
-                timeout: timeout
+                timeout: timeout,
+                bundledSchemeResourceNames: ["harness.html", "mermaid.min.js", "render.js"]
             )
         }
         self.maxOutputBytes = maxOutputBytes
