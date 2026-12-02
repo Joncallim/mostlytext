@@ -1216,6 +1216,34 @@
       "notes": "Conservative attribution for the hyphenate and escape helpers that KaTeX 0.16.47 explicitly credits to Facebook React under Apache 2. The verified Mermaid source map reaches both helper lines. React v0.11.0 is a matching Apache-era reference for the full licence text, not a proven exact original adaptation revision. The remaining Mermaid nested-attribution item stays open."
     },
     {
+      "id": "katex-braket",
+      "name": "Donald Arseneau’s Braket macro definitions in KaTeX (via Mermaid)",
+      "kind": "attribution",
+      "version": "braket.sty 2006-09-12; KaTeX 0.16.47",
+      "upstream": "https://ctan.org/pkg/braket",
+      "resolution": "exact scoped macro expansions",
+      "licence": "LicenseRef-Arseneau-Braket-Public-Domain",
+      "copyright": [
+        "Donald Arseneau, braket.sty (12 September 2006)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/katex-braket--PUBLIC-DOMAIN.txt",
+          "sha256": "eb3d59b1ad2d98f7f1bd0bd86ea165811b8bc7415f2025ec4d7b41b3d3e38719",
+          "upstream": "https://mirrors.ctan.org/macros/latex/contrib/braket.zip",
+          "upstream_path": "braket/braket.sty"
+        }
+      ],
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/katex-macro-attribution/receipt.json",
+      "notes": "Five retained KaTeX expansions match the Braket source exactly. The separate KaTeX token helper implements expanding delimiters in its own macro context. The scoped notice preserves the author’s source statement and CTAN’s public-domain classification."
+    },
+    {
       "id": "neon",
       "name": "Neon",
       "kind": "swiftpm",

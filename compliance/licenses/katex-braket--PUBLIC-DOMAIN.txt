@@ -1,0 +1,8 @@
+Braket macro definitions adapted by KaTeX and distributed via Mermaid.
+Donald Arseneau, braket.sty, 12 September 2006.
+
+This is free, unencumbered, unsupported software.
+
+CTAN classification: Public Domain Software.
+https://ctan.org/pkg/braket
+https://mirrors.ctan.org/macros/latex/contrib/braket.zip

@@ -90,6 +90,7 @@ This file is generated from `compliance/inventory.json` by
 | dayjs (via Mermaid) | 1.11.21 | MIT |
 | Denis Moskowitz tapered-stroke routines in Graphviz | Author’s 2008 lines.ps reference | LicenseRef-Moskowitz-Lines-Permission |
 | dompurify (via Mermaid) | 3.4.12 | Apache-2.0 |
+| Donald Arseneau’s Braket macro definitions in KaTeX (via Mermaid) | braket.sty 2006-09-12; KaTeX 0.16.47 | LicenseRef-Arseneau-Braket-Public-Domain |
 | Doug Lea allocator declaration in the Graphviz WebAssembly build | dlmalloc 2.8.6 in Emscripten 263db4cf | LicenseRef-dlmalloc-Public-Domain |
 | Eclipse Modeling Framework client code in D2 ELK | 2.12.4 | EPL-1.0 AND Apache-1.1 |
 | Eclipse Xbase client code in D2 ELK | 2.20.0 | EPL-1.0 |
@@ -6302,6 +6303,28 @@ https://suberic.net/~dmm/graphics/lines/lines.html
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+```
+
+---
+
+## Donald Arseneau’s Braket macro definitions in KaTeX (via Mermaid)
+
+- Version: braket.sty 2006-09-12; KaTeX 0.16.47
+- Upstream: https://ctan.org/pkg/braket
+- Licence: LicenseRef-Arseneau-Braket-Public-Domain
+- Donald Arseneau, braket.sty (12 September 2006).
+
+### katex-braket--PUBLIC-DOMAIN.txt
+
+```text
+Braket macro definitions adapted by KaTeX and distributed via Mermaid.
+Donald Arseneau, braket.sty, 12 September 2006.
+
+This is free, unencumbered, unsupported software.
+
+CTAN classification: Public Domain Software.
+https://ctan.org/pkg/braket
+https://mirrors.ctan.org/macros/latex/contrib/braket.zip
 ```
 
 ---
