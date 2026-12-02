@@ -6561,6 +6561,13 @@
           "upstream": "https://github.com/emscripten-core/emscripten",
           "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
           "upstream_path": "src/ (ten additional exact retained-code headers; see evidence)"
+        },
+        {
+          "path": "compliance/licenses/graphviz-emscripten-web-reader--MIT.txt",
+          "sha256": "2bbf62ba935d9a0b62264f6ee3ba24ab7135855d8636120d99701c78a225bd96",
+          "upstream": "https://github.com/emscripten-core/emscripten",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "src/web_or_worker_shell_read.js"
         }
       ],
       "provenance": "verified",
@@ -6571,7 +6578,7 @@
         "LC-07"
       ],
       "evidence": "compliance/evidence/graphviz-link-inputs/backend-js-origin-map.json",
-      "notes": "The exact backend review maps all 160 immediate Module-body nodes to Emscripten library or template source routes, Viz.js source inputs, generated bindings/settings, or empty source syntax. The image-matched Emscripten sources and separately pinned Viz.js inputs support complete top-level accounting. Scoped PATH and PATH_FS expressions also match the historic Node POSIX path implementation. The complete Emscripten root licence already contains the Joyent and Node contributors MIT notice for this code. This row preserves exact additional file headers, without implying that every part of those files or every descendant AST node is present."
+      "notes": "The exact backend review maps all 160 immediate Module-body nodes to Emscripten library or template source routes, Viz.js source inputs, generated bindings/settings, or empty source syntax. The active compiler-stage replay reproduces the final 1,166,218-byte JavaScript body and identifies the retained Web reader's distinct MIT header. Scoped PATH and PATH_FS expressions match the historic Node POSIX implementation. The Emscripten root licence carries the Joyent and Node contributors MIT notice."
     },
     {
       "id": "graphviz-taper-moskowitz",

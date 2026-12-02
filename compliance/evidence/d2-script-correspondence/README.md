@@ -197,6 +197,28 @@ The compared routines did not resolve to separate named bodies in the
 three checked D2 products. The offer nevertheless carries both verified
 source files and their notices. This review did not change executable code.
 
+## Scoped xerrors and oval references
+
+The pinned xerrors formatter credits the
+[Go printf analyzer](https://github.com/golang/tools/blob/36563e24a2627da92566d43aa1c7a2dd895fc60d/go/analysis/passes/printf/printf.go).
+The [source record](xerrors-printf-origin.json) identifies the originating
+xerrors change and the compared ranges. Both scan a format string by parsed
+width and hand off percent-prefixed slices. The xerrors code has its own
+`%w` rewrite rules. Preserve the distinct 2009 Go Authors' BSD text with the
+source archive alongside xerrors' 2019 BSD text. Separate routine names for
+this parser and its formatter were absent from the inspected WebAssembly and
+native slices. The source archive carries its verified source and both grants.
+
+D2’s `shapeOval.GetDimensionsToFit` cites an
+[ellipse dimension derivation](https://stackoverflow.com/questions/433371/ellipse-bounding-a-rectangle).
+The Go source, SHA-256
+`30cc476d240ada5ad36b406beb33a07488f355f2f0328174388024389099319b`,
+uses the square-root-of-two scale for both padded dimensions. This is the
+factor obtained by substituting a rectangle corner into the normalized ellipse
+equation. Its Go code applies padding, rounding and an aspect-ratio limit.
+The renderer's retained shape routine and the cited mathematical method
+are the scope of this comparison.
+
 ## HTML and protocol registry data in the split D2 renderers
 
 The [data origin record](registry-data-origins.json) binds the pinned

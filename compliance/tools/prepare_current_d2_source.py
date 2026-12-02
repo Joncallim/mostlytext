@@ -48,6 +48,7 @@ CANDIDATE_EVIDENCE = (
     'go-keccak-source-replay.json', 'go-colorful-hsluv.json', 'go-softfloat-warren.json',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
+    'xerrors-printf-origin.json',
 )
 
 
@@ -323,6 +324,22 @@ def project(args):
     hsluv_notice = 'd2-go-colorful-hsluv--MIT.txt'
     files['licences/' + hsluv_notice] = checked(
         args.root / 'compliance/licenses' / hsluv_notice, hsluv['license_sha256'])
+    xerrors = json.loads((folder / 'xerrors-printf-origin.json').read_bytes())
+    recipient = xerrors['recipient']
+    with ZipFile(io.BytesIO(files['original-review/modules/15/source.zip'])) as source_module:
+        prefix = f"golang.org/x/{recipient['version']}/"
+        body = source_module.read(prefix + 'fmt.go')
+        if sha(body) != recipient['sha256'] or sha(source_module.read(prefix + 'LICENSE')) != recipient['license_sha256']:
+            raise ValueError('xerrors formatter or upstream notice differs')
+        start, end = recipient['range']
+        if sha(body[start:end]) != recipient['range_sha256']:
+            raise ValueError('xerrors source fragment differs')
+    grant = xerrors['donor_reference']
+    for filename, digest in (
+        ('d2-xerrors-x-tools--LICENSE.txt', grant['license_sha256']),
+        ('d2-xerrors-x-tools--PATENTS.txt', grant['patents_sha256']),
+    ):
+        files['licences/' + filename] = checked(args.root / 'compliance/licenses' / filename, digest)
     registries = json.loads((folder / 'registry-data-origins.json').read_bytes())
     if any(runtime[key] != value for key, value in registries['runtime_identities'].items()):
         raise ValueError('Registry data evidence differs from the reviewed D2 runtime')

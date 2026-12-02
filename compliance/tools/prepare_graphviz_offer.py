@@ -328,6 +328,7 @@ this package without the application repository, run:
   python3 evidence/installed-headers/verify-installed-headers.py upstream/emscripten-263db4cf-source-reference.tar.gz --notice notices/graphviz-emscripten-installed-headers--MIT-NCSA.txt
   python3 evidence/current-renderer/verify-sdk-link-notices.py evidence/current-renderer/source-routes.tsv upstream/emscripten-263db4cf-source-reference.tar.gz evidence/reproduction/compliance/evidence/graphviz-link-inputs notices evidence/current-renderer/sdk-link-notices.tsv
   python3 evidence/current-renderer/verify-sdk-dependencies.py --source upstream/emscripten-263db4cf-source-reference.tar.gz --installed evidence/installed-headers --notices notices
+  python3 evidence/current-renderer/verify-js-emission.py --backend /path/to/rebuilt/backend.js --notice notices/graphviz-emscripten-web-reader--MIT.txt
 
 """
 
@@ -375,6 +376,16 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
         header_folder, bodies['upstream/emscripten-263db4cf-source-reference.tar.gz'], header_folder, notices)
     for name in ('verify-sdk-dependencies.py', 'sdk-dependency-origins.json', 'sdk-dependencies.json.gz',
                  'sdk-dependency-review.md', 'sdk-clang-unwind.h', 'active-renderer-link-delta.json'):
+        bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
+    path = header_folder / 'verify-js-emission.py'
+    spec = importlib.util.spec_from_file_location('graphviz_js_emission', path)
+    js_emission = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(js_emission)
+    js_emission.verify_source(header_folder, bodies['upstream/emscripten-263db4cf-source-reference.tar.gz'],
+                              notices['graphviz-emscripten-web-reader--MIT.txt'])
+    for name in ('verify-js-emission.py', 'js-emission.json', 'js-emission-original.js.gz',
+                 'js-emission-postclean.js.gz', 'js-emission-factory.js.gz',
+                 'backend-js-emission-review.md', 'generated-data.json'):
         bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
     for name in ('backend.map.gz', 'why-extract.tsv.gz', 'verify-active-link.py'):
         bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()

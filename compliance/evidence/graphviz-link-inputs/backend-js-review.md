@@ -1,5 +1,9 @@
 # Sources of the JavaScript backend in Viz.js 3.30.0
 
+The [current compiler-stage replay](backend-js-emission-review.md) extends
+this historical npm origin review and checks the active renderer's final
+JavaScript assembly byte for byte.
+
 The reproduced npm `package/lib/backend.js` is 1,173,021 bytes with SHA-256
 `d2d18f488ffbf12fd3ae68d3899d6911051b9bfc3b4240eebe9883ca17d58903`.
 Acorn 8.14.0 reads the actual ES module without executing it. The async

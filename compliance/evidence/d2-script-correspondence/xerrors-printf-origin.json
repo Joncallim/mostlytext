@@ -1,0 +1,28 @@
+{
+  "recipient": {
+    "version": "xerrors@v0.0.0-20240903120638-7835f813f4da",
+    "file": "fmt.go",
+    "sha256": "3e149cf404c11d7a98c306b8b9eb84fdec483e1ecdb3d1b45d0148e7033c2a0c",
+    "introduced": "https://github.com/golang/xerrors/commit/9bdfabe68543c54f90421aeb9a60ef8061b5b544",
+    "range": [
+      3443,
+      4118
+    ],
+    "range_sha256": "36fb6f9e6413c01058101a2a4c2833a6a73be6292554812f55227c3a594527b5",
+    "license_sha256": "f9a2df4fb1d45cef691b8bc2e35776f8bee5af5b3696d48d4547635d7858bf91"
+  },
+  "donor_reference": {
+    "revision": "36563e24a2627da92566d43aa1c7a2dd895fc60d",
+    "file": "go/analysis/passes/printf/printf.go",
+    "sha256": "a01e4dbbf96a0a72d92102277aba0e68b86e1e4cf479df97dc1ef7d0d6eed024",
+    "range": [
+      15104,
+      15695
+    ],
+    "range_sha256": "8910d34bdf08f1b13b5350c43fc3333041219a66d823684a84d958bccf704f52",
+    "license_sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "patents_sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+  },
+  "correspondence": "The xerrors source credits the x/tools scanner. Both scan format text by width and invoke an auxiliary parser on percent-prefixed suffixes. The pinned comparison validates printf calls, while xerrors recognizes and rewrites %w with its own argument and validation rules. Unique historical copy revision is unproved.",
+  "retention": "No separate parsePercentW, parsePrintfVerb or Errorf names were found in the three checked products. The source package includes fmt.go."
+}
