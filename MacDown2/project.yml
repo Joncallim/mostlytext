@@ -36,6 +36,7 @@ targets:
     dependencies:
     - target: MostlyTextCommand
       link: false
+      embed: false    # embed-cli.sh installs the executable under Contents/MacOS.
     - target: MostlyTextQuickLook
       embed: true
       link: false

@@ -44,6 +44,10 @@ SBOM = f"{GENERATED}/sbom.cdx.json"
 
 REQUIRED_FIELDS = ("id", "name", "kind", "version", "upstream", "licence", "copyright", "licence_texts", "provenance")
 SKIP_DIRS = {".git", ".build", ".swiftpm", "DerivedData", "xcuserdata", "node_modules"}
+MACHO_MAGICS = {bytes.fromhex(value) for value in (
+    "feedface", "cefaedfe", "feedfacf", "cffaedfe",  # Thin, 32-bit and 64-bit.
+    "cafebabe", "bebafeca", "cafebabf", "bfbafeca",  # Universal, including 64-bit offsets.
+)}
 
 
 # --------------------------------------------------------------------------
@@ -697,7 +701,7 @@ def check(root: Path, release: bool = False, artifact: Path | None = None) -> Re
             report.error(f"generated file is stale: {rel} (run compliance.py notices/sbom)")
 
     if artifact is not None:
-        check_artifact(root, inventory, artifact, report)
+        check_artifact(root, inventory, artifact, report, release=release)
     return report
 
 
@@ -737,9 +741,12 @@ def resolve_artifact_link(path: Path, artifact: Path) -> Path:
     return current
 
 
-def artifact_digests(artifact: Path, product: Path, report: Report) -> dict[str, list[str]]:
-    """Count regular files and safe file aliases; never follow directory aliases."""
+def scan_artifact(
+    artifact: Path, product: Path, report: Report, *, identify_macho: bool,
+) -> tuple[dict[str, list[str]], dict[str, str]]:
+    """Record file digests and resolved Mach-O paths without following directory aliases."""
     shipped: dict[str, list[str]] = {}
+    macho_paths: dict[str, str] = {}
 
     def unreadable(error: OSError) -> None:
         report.error(f"artifact directory unreadable: {error}")
@@ -772,12 +779,47 @@ def artifact_digests(artifact: Path, product: Path, report: Report) -> dict[str,
                     report.error(f"unsupported artifact object: {rel}")
                     continue
                 shipped.setdefault(sha256_file(path), []).append(rel)
+                if identify_macho:
+                    with path.open("rb") as stream:
+                        if stream.read(4) in MACHO_MAGICS:
+                            macho_paths[rel] = path.relative_to(artifact).as_posix()
             except OSError as error:
                 report.error(f"artifact file unreadable: {rel}: {error}")
-    return shipped
+    return shipped, macho_paths
 
 
-def check_artifact(root: Path, inventory: dict, artifact: Path, report: Report) -> None:
+def check_macho_layout(inventory: dict, prefix: str, observed: dict[str, str], report: Report) -> None:
+    contract = inventory.get("artifact", {})
+    files = contract.get("macho_files")
+    aliases = contract.get("macho_aliases", {})
+    if not isinstance(files, dict) or not files:
+        report.error("release artifact has no Mach-O file inventory")
+        return
+    owners = {"first-party", *(c["id"] for c in inventory["components"])}
+
+    def app_path(value: str) -> bool:
+        return (value.startswith("Contents/") and "\\" not in value and "\0" not in value
+                and all(part not in ("", ".", "..") for part in value.split("/")))
+
+    if (not isinstance(aliases, dict)
+            or any(not app_path(path) or not isinstance(owner, str) or owner not in owners
+                   for path, owner in files.items())
+            or any(not app_path(path) or path in files or not isinstance(target, str) or target not in files
+                   for path, target in aliases.items())):
+        report.error("invalid release Mach-O file inventory or alias")
+        return
+    expected = {prefix + path: prefix + path for path in files}
+    expected.update({prefix + path: prefix + target for path, target in aliases.items()})
+    for path in sorted(observed.keys() - expected.keys()):
+        report.error(f"artifact ships an unregistered Mach-O file: {path}")
+    for path, target in sorted(expected.items()):
+        if path not in observed:
+            report.error(f"required Mach-O file is missing: {path}")
+        elif observed[path] != target:
+            report.error(f"Mach-O path {path} resolves to {observed[path]}, expected {target}")
+
+
+def check_artifact(root: Path, inventory: dict, artifact: Path, report: Report, *, release: bool) -> None:
     """Compare a built app (or mounted DMG) with the inventory's artifact contract.
 
     Proves three things by SHA-256:
@@ -785,8 +827,8 @@ def check_artifact(root: Path, inventory: dict, artifact: Path, report: Report) 
     2. the required first-party files are in the main app's resource root;
     3. no file with a registered extension (scripts, WebAssembly, fonts) ships
        unless it is a known runtime resource or a first-party source file.
-    Compiled code can't be matched this way; the source-tree check and the
-    SBOM cover it.
+    Strict checks also require the registered Mach-O locations and alias
+    destinations. Signature validation is performed by the release pipeline.
     """
     try:
         artifact = artifact.resolve(strict=True)
@@ -799,7 +841,9 @@ def check_artifact(root: Path, inventory: dict, artifact: Path, report: Report) 
     contract = inventory.get("artifact", {})
     product = artifact if artifact.suffix.lower() == ".app" else artifact / f"{inventory['product']['name']}.app"
     prefix = "" if product == artifact else product.name + "/"
-    shipped = artifact_digests(artifact, product, report)
+    shipped, macho_paths = scan_artifact(artifact, product, report, identify_macho=release)
+    if release:
+        check_macho_layout(inventory, prefix, macho_paths, report)
 
     known: set[str] = set()
     for component in inventory["components"]:

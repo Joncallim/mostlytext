@@ -60,7 +60,22 @@
     "https://github.com/swiftlang/swift-docc-symbolkit"
   ],
   "artifact": {
-    "note": "Every inventoried runtime resource must match its installed path and SHA-256 in the main app. First-party licence and generated notices must match the main resource root. Registered resource extensions also retain the digest allowlist for extra shipped files. Compiled dependencies are covered by the source inventory and SBOM.",
+    "note": "Every inventoried runtime resource must match its installed path and SHA-256 in the main app. First-party licence and generated notices must match the main resource root. Registered resource extensions retain the digest allowlist. Strict artifact checks require the reviewed Mach-O paths and framework aliases. The signing pipeline separately verifies compiled signatures, and the source inventory and SBOM cover statically linked code.",
+    "macho_files": {
+      "Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate": "sparkle",
+      "Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle": "sparkle",
+      "Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater": "sparkle",
+      "Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Downloader.xpc/Contents/MacOS/Downloader": "sparkle",
+      "Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Installer.xpc/Contents/MacOS/Installer": "sparkle",
+      "Contents/MacOS/MacDown2": "first-party",
+      "Contents/MacOS/mostlytext-cli": "first-party",
+      "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/MacOS/MostlyTextQuickLook": "first-party",
+      "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/MostlyTextQuickLookWorker.xpc/Contents/MacOS/MostlyTextQuickLookWorker": "first-party"
+    },
+    "macho_aliases": {
+      "Contents/Frameworks/Sparkle.framework/Autoupdate": "Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate",
+      "Contents/Frameworks/Sparkle.framework/Sparkle": "Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle"
+    },
     "required_first_party": [
       "LICENSE",
       "compliance/generated/THIRD_PARTY_NOTICES.md"
