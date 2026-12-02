@@ -872,11 +872,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "41018f3ff1a1852aa5eacc2f52033e14b4eeb65475ef1282e9d3ac98d9986290"
+          "sha256": "86c569f34e7772b251a424ed5746cef1df74374b90cd89eb1fa87e70e0fd7a08"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver.",
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver.",
       "provenance": "verified",
       "evidence": "compliance/evidence/mermaid-remedies/spans.json",
       "lc": [
@@ -975,7 +975,7 @@
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "41018f3ff1a1852aa5eacc2f52033e14b4eeb65475ef1282e9d3ac98d9986290",
+          "sha256": "86c569f34e7772b251a424ed5746cef1df74374b90cd89eb1fa87e70e0fd7a08",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js"

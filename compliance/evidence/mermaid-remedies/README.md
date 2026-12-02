@@ -65,6 +65,31 @@ retaining this identified factory. The comparison does not establish a unique
 historical copying event or clear every other embedded Mermaid helper.
 
 
+## Natural curves
+
+The [mapped natural-curve function](natural-spline-replay.json) from D3
+Shape 3.2.0 ties 192 positions to original bundle bytes `[693422, 693818)`.
+It cites Lubos Brieda's [spline article](https://www.particleincell.com/2012/bezier-splines/).
+The original accompanying JavaScript uses the same control-point system,
+row coefficients and forward and reverse solve. Its header permits use of
+the algorithm and requests attribution. The scope of that statement for
+redistribution of the adapted expression was unresolved.
+
+The [new function](natural-spline.js) solves for second derivatives at the
+knots using the symmetric natural cubic system. It sets the two outer
+curvatures to zero, obtains the endpoint slopes on each interval, and
+converts the slopes into Bézier controls. The D3 caller, two-point line
+handling and surrounding source remain unchanged. The D3 Shape notice stays
+in the distribution for its retained code.
+
+The direct comparison checked 296,970 control coordinates from 2,944 knot
+sequences. The maximum absolute difference was `5.46e-12` over the tested
+range. The controls also check zero endpoint curvature and first- and
+second-derivative continuity across joins. Three fixed-randomness browser
+fixtures that request natural flowchart curves produced matching SVG and PNG
+hashes. A separate instrumented replay confirmed the replacement ran in all
+three fixtures.
+
 ## Rectangle boundary intersections
 
 The [historical map and replay receipt](rectangle-replay.json) identify two

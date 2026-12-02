@@ -74,6 +74,22 @@ for (const sample of [point(3, 9), point(NaN, 9)]) {
   assert.throws(() => intersectRectangle(rectangle, sample, false), /Not possible to find intersection/);
 }
 
+const naturalControlPoints = load('natural-spline.js', 'naturalControlPoints');
+const [peakStarts, peakEnds] = naturalControlPoints([0, 1, 0]);
+assert.deepEqual(Array.from(peakStarts), [0.5, 1]);
+assert.deepEqual(Array.from(peakEnds), [1, 0.5]);
+for (const knots of [[5, 8, 8, -3, 12], [4, 4, 4, 4], [1, 2, 3, 4, 5]]) {
+  const [first, second] = naturalControlPoints(knots);
+  const startCurvature = index => knots[index] - 2 * first[index] + second[index];
+  const endCurvature = index => knots[index + 1] - 2 * second[index] + first[index];
+  near(startCurvature(0), 0);
+  near(endCurvature(knots.length - 2), 0);
+  for (let knot = 1; knot < knots.length - 1; knot++) {
+    near(knots[knot] - second[knot - 1], first[knot] - knots[knot]);
+    near(endCurvature(knot - 1), startCurvature(knot));
+  }
+}
+
 for (const sign of [1, -1]) {
   for (const trueRadius of [true, false]) {
     const corner = prepareCorner(point(-12, 0), origin, point(0, 10 * sign), 3, trueRadius);
@@ -248,4 +264,4 @@ assert.equal(decodeEntities('&percnt;41\u0000</textarea>\r\n&percnt;'), '%41\u00
 assert.deepEqual(entityWrites, ['&percnt;41', '&lt;/textarea>&#13;\n&percnt;']);
 assert.equal(decoderCreations, 1);
 
-console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, rectangle intersections, Gantt, color channels, YAML errors, and entity decoding.');
+console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, rectangle intersections, natural splines, Gantt, color channels, YAML errors, and entity decoding.');

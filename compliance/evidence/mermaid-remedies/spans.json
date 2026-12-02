@@ -12,12 +12,20 @@
       "leading_sha256": "d20abdbfb29a854891d94b1e38f824c723dd1a1a8dd5a38d47f7cccdfb3e2970"
     },
     {
+      "id": "natural_spline",
+      "start": 693422,
+      "end": 693818,
+      "recipe": "natural-spline",
+      "original_sha256": "23576cf038557e63b910f22787548cc410b7f306849b275fb09dd3b783d8948e",
+      "leading_sha256": "84c73897ee38d76660d2ad30e5fcdb17895ae19776c8ddd1e4ca253a3de3ea1c"
+    },
+    {
       "id": "entity_decode",
       "start": 736599,
       "end": 736767,
       "recipe": "entity-decode",
       "original_sha256": "0c387e3d687fbafde5ee62b20ec9a88c4861da302b4bb14a0d2cf1a16b2e62cf",
-      "leading_sha256": "20db187f7b94c1c84e0db2bef17c378c759919f9f5d2e9ebfc835e6102542c8b"
+      "leading_sha256": "aaef34190475e2171e2652231d01603d46078cd8f2d7f2beb715cd59e9bf0922"
     },
     {
       "id": "mermaid_rectangle",
