@@ -206,7 +206,7 @@ This file is generated from `compliance/inventory.json` by
 | SwiftSoup | 2.13.9 | MIT |
 | SwiftTreeSitter | 7cf83c59 | BSD-3-Clause |
 | SwiftUIMath | a54c917b | MIT |
-| Textual | 2cedcfad | MIT |
+| Textual | 4814b3ee | MIT |
 | Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines | 82325b965f0c4043815e513954a426ba50de903b | MIT |
 | tree-sitter (runtime) | 0.25.10+mostlytext.1884982a | MIT |
 | tree-sitter-bash | 0.25.1 | MIT |
@@ -18378,9 +18378,9 @@ SOFTWARE.
 
 ## Textual
 
-- Version: 2cedcfad
+- Version: 4814b3ee
 - Upstream: https://github.com/Joncallim/textual
-- Revision: `2cedcfad21156462f33ed96e071b52a09c7d0816`
+- Revision: `4814b3ee58311968742c830478b276231a119190`
 - Licence: MIT
 - Copyright (c) 2024 Guille Gonzalez
 

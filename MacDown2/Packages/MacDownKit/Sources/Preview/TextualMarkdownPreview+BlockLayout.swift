@@ -72,6 +72,7 @@ extension TextualMarkdownPreview {
         // Textual reads this font as its one-times scale for all blocks.
         .font(.system(size: PreviewTypography.baseFontSize))
         .textual.paragraphStyle(PreviewTypography.ParagraphStyle())
+        .textual.mathProperties(.init(textAlignment: .leading))
         .textual.headingStyle(PreviewTypography.HeadingStyle())
     }
 

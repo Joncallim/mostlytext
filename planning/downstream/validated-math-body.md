@@ -251,3 +251,15 @@ its initial geometry.
 These controls run on actual SwiftUI rasterization without opening the app.
 The final pinned app still requires the protected multi-tab sample, narrow
 wrapped equations, source actions, and Preview and Export comparison.
+
+The first hosted Debug frame showed correct inline bases but stacked the
+standalone display equation in a wide pane. The independent hosted baseline
+painted that display on one line. A detached `NSHostingView` reproduced the
+new failure without an application window. The 650-point pane first reported
+an intrinsic coordinate-space width of zero, then 32 and 41 points. The
+fitted display stayed 204 points high after resizing to 44 points and back.
+A standalone display block now takes the available proposal and keeps the
+configured alignment within it. The Preview keeps its leading alignment.
+The same local resize sequence measured 28, 204 and 28 points after the
+repair. The full-app case also checks the actual display image frame against
+its inline counterpart before recording the two screenshots.

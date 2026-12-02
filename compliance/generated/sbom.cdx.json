@@ -6455,9 +6455,9 @@
           "value": "exact"
         }
       ],
-      "purl": "pkg:github/joncallim/textual@2cedcfad21156462f33ed96e071b52a09c7d0816",
+      "purl": "pkg:github/joncallim/textual@4814b3ee58311968742c830478b276231a119190",
       "type": "library",
-      "version": "2cedcfad"
+      "version": "4814b3ee"
     },
     {
       "bom-ref": "theme-daybreak",
@@ -7702,7 +7702,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:84aabe97-2053-5909-9197-ed2a2b0044b8",
+  "serialNumber": "urn:uuid:9069ea53-fda2-563f-a6d2-ec86138897a3",
   "specVersion": "1.5",
   "version": 1
 }
