@@ -132,6 +132,7 @@ public actor ParseEngine: ParseExecuting {
         let facts = sourceFacts(
             factualDocument,
             original: text,
+            sourceMap: sourceMap,
             bodyLineOffset: bodyLineOffset,
             fingerprint: fingerprint
         )
@@ -150,7 +151,7 @@ public actor ParseEngine: ParseExecuting {
     }
 
     private nonisolated func sourceFacts(
-        _ document: Document, original: String, bodyLineOffset: Int, fingerprint: String
+        _ document: Document, original: String, sourceMap: SourceMap, bodyLineOffset: Int, fingerprint: String
     ) -> MarkdownSourceFacts? {
         guard !original.utf8.contains(0), let references = document.parserReferenceDefinitions else { return nil }
         let definitions = references.map { reference in
@@ -160,7 +161,7 @@ public actor ParseEngine: ParseExecuting {
             })
         }
         return MarkdownSourceFactProjection.project(
-            source: original, sourceSHA256: fingerprint, root: document as any Markup,
+            source: original, sourceMap: sourceMap, sourceSHA256: fingerprint, root: document as any Markup,
             referenceDefinitions: definitions,
             reversedChildren: { $0.children.reversed() },
             describe: { sourceNode($0, bodyLineOffset: bodyLineOffset) }

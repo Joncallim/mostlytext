@@ -48,14 +48,15 @@ enum MarkdownSourceFactProjection {
     }
 
     static func project<Node>(
-        source: String, sourceSHA256: String, root: Node,
+        source: String, sourceMap: SourceMap, sourceSHA256: String, root: Node,
         referenceDefinitions: [MarkdownSourceReferenceDefinition] = [],
         reversedChildren: (Node) -> some Sequence<Node>, describe: (Node) -> MarkdownSourceNode
     ) -> MarkdownSourceFacts? {
         guard let raw = collect(root: root, reversedChildren: reversedChildren, describe: describe)
         else { return nil }
         let points = raw.requestedPoints(for: referenceDefinitions)
-        guard let offsets = MarkdownSourceCoordinates.resolve(points, in: source) else { return nil }
+        guard let offsets = MarkdownSourceCoordinates.resolve(points, in: source, sourceMap: sourceMap)
+        else { return nil }
         func convert(_ range: Range<MarkdownSourcePoint>) -> Range<Int>? {
             guard let lower = offsets[range.lowerBound], let upper = offsets[range.upperBound], lower <= upper
             else { return nil }
@@ -64,7 +65,7 @@ enum MarkdownSourceFactProjection {
         let units = Array(source.utf16)
         guard let containers = resolveContainers(
             raw.containers,
-            source: source,
+            sourceMap: sourceMap,
             units: units,
             offsets: offsets,
             convert: convert
@@ -156,11 +157,10 @@ enum MarkdownSourceFactProjection {
     }
 
     private static func resolveContainers(
-        _ containers: [[Range<MarkdownSourcePoint>]], source: String, units: [UInt16],
+        _ containers: [[Range<MarkdownSourcePoint>]], sourceMap: SourceMap, units: [UInt16],
         offsets: [MarkdownSourcePoint: Int],
         convert: (Range<MarkdownSourcePoint>) -> Range<Int>?
     ) -> (regions: [Range<Int>], prefixes: [Range<Int>])? {
-        let sourceMap = SourceMap(text: source)
         var regions: [Range<Int>] = []
         var prefixes: [Range<Int>] = []
         regions.reserveCapacity(containers.count)

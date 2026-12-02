@@ -76,12 +76,19 @@ struct MarkdownSourceNode {
     let range: Range<MarkdownSourcePoint>?
 }
 
-/// Resolves only requested scalar boundaries in one source pass and one sort.
-/// There is no per-byte index, NSString search, or newline normalization.
+/// Resolves only requested scalar boundaries. ASCII coordinates use the
+/// existing line index. Other inputs walk the original UTF-8 scalars.
 enum MarkdownSourceCoordinates {
-    static func resolve(_ points: Set<MarkdownSourcePoint>, in source: String) -> [MarkdownSourcePoint: Int]? {
+    static func resolve(
+        _ points: Set<MarkdownSourcePoint>, in source: String, sourceMap: SourceMap
+    ) -> [MarkdownSourcePoint: Int]? {
         if points.isEmpty {
             return [:]
+        }
+        // Each non-ASCII scalar requires more UTF-8 bytes than UTF-16 units.
+        // Equal lengths mean every column can be read from the existing map.
+        if source.utf8.count == sourceMap.utf16Length {
+            return resolveASCII(points, using: sourceMap)
         }
         let ordered = points.sorted()
         var input = source
@@ -127,5 +134,20 @@ enum MarkdownSourceCoordinates {
                 }
             }
         }
+    }
+
+    private static func resolveASCII(
+        _ points: Set<MarkdownSourcePoint>, using sourceMap: SourceMap
+    ) -> [MarkdownSourcePoint: Int]? {
+        var result: [MarkdownSourcePoint: Int] = [:]
+        result.reserveCapacity(points.count)
+        for point in points {
+            guard point.line > 0, point.line <= sourceMap.lineCount, point.column > 0 else { return nil }
+            let line = sourceMap.utf16Range(ofLines: point.line ... point.line)
+            let columnOffset = point.column - 1
+            guard columnOffset <= line.length else { return nil }
+            result[point] = line.location + columnOffset
+        }
+        return result
     }
 }

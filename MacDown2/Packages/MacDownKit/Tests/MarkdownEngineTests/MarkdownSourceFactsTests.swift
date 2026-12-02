@@ -88,14 +88,27 @@ struct MarkdownSourceFactsTests {
         #expect(try slice(source, #require(facts.links.first?.labelRange)) == "$z$")
     }
 
+    @Test func asciiCoordinatesResolveLineEndsWithoutSplittingCRLF() throws {
+        let point = MarkdownSourcePoint.init
+        let source = "a\t\r\n\rB\n"
+        let map = SourceMap(text: source)
+        let valid: Set = [point(1, 1), point(1, 2), point(1, 3), point(2, 1), point(3, 2), point(4, 1)]
+        let offsets = try #require(MarkdownSourceCoordinates.resolve(valid, in: source, sourceMap: map))
+        #expect(valid.sorted().compactMap { offsets[$0] } == [0, 1, 2, 4, 6, 7])
+        for invalid in [point(0, 1), point(1, 0), point(1, 4), point(2, 2), point(4, 2), point(5, 1)] {
+            #expect(MarkdownSourceCoordinates.resolve([invalid], in: source, sourceMap: map) == nil)
+        }
+    }
+
     @Test func coordinatesRejectInteriorBytesAndTerminators() throws {
         let point = MarkdownSourcePoint.init
         let source = "漢😀\r\nX\rY\n"
         let valid: Set = [point(1, 1), point(1, 4), point(1, 8), point(2, 1), point(2, 2), point(3, 1), point(4, 1)]
-        let offsets = try #require(MarkdownSourceCoordinates.resolve(valid, in: source))
+        let map = SourceMap(text: source)
+        let offsets = try #require(MarkdownSourceCoordinates.resolve(valid, in: source, sourceMap: map))
         #expect(valid.sorted().compactMap { offsets[$0] } == [0, 1, 3, 5, 6, 7, 9])
         for invalid in [point(0, 1), point(1, 0), point(1, 2), point(1, 5), point(1, 9), point(2, 3), point(5, 1)] {
-            #expect(MarkdownSourceCoordinates.resolve([invalid], in: source) == nil)
+            #expect(MarkdownSourceCoordinates.resolve([invalid], in: source, sourceMap: map) == nil)
         }
     }
 
@@ -103,10 +116,11 @@ struct MarkdownSourceFactsTests {
         let point = MarkdownSourcePoint.init
         let source = "é\u{0301}\r\né🐱\r"
         let valid: Set = [point(1, 1), point(1, 3), point(1, 5), point(2, 1), point(2, 3), point(2, 7), point(3, 1)]
-        let offsets = try #require(MarkdownSourceCoordinates.resolve(valid, in: source))
+        let map = SourceMap(text: source)
+        let offsets = try #require(MarkdownSourceCoordinates.resolve(valid, in: source, sourceMap: map))
         #expect(valid.sorted().compactMap { offsets[$0] } == [0, 1, 2, 4, 5, 7, 8])
         for invalid in [point(1, 2), point(1, 4), point(1, 6), point(2, 4)] {
-            #expect(MarkdownSourceCoordinates.resolve([invalid], in: source) == nil)
+            #expect(MarkdownSourceCoordinates.resolve([invalid], in: source, sourceMap: map) == nil)
         }
     }
 
