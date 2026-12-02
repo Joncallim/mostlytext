@@ -85,6 +85,18 @@ def matches_any(path: str, patterns: list[str]) -> bool:
     return any(glob_to_regex(p).match(path) for p in patterns)
 
 
+def runtime_artifact_paths(resource: dict) -> list[str]:
+    paths = resource.get("artifact_paths")
+    if not isinstance(paths, list) or not paths:
+        return []
+    for path in paths:
+        if (not isinstance(path, str) or not path.startswith("Contents/Resources/")
+                or any(part in ("", ".", "..") for part in path.split("/"))
+                or "\\" in path or "\0" in path):
+            return []
+    return paths if len(paths) == len(set(paths)) else []
+
+
 def normalise_url(url: str) -> str:
     url = url.strip().lower().rstrip("/")
     return url[:-4] if url.endswith(".git") else url
@@ -489,7 +501,8 @@ def check(root: Path, release: bool = False, artifact: Path | None = None) -> Re
                 patch_mermaid_remedies.verify(root, runtime)
                 required = {"name": resource.name, "path": resource.as_posix(),
                             "sha256": patch_mermaid_remedies.sha(runtime)}
-                if required not in component.get("runtime_resources", []):
+                if not any(all(row.get(key) == value for key, value in required.items())
+                           for row in component.get("runtime_resources", [])):
                     report.error("mermaid: verified replacement is missing from the artifact contract")
             except (OSError, ValueError) as error:
                 report.error(f"mermaid: scoped replacement verification failed: {error}")
@@ -521,6 +534,8 @@ def check(root: Path, release: bool = False, artifact: Path | None = None) -> Re
                     report.error(f"{cid}: runtime resource source missing: {resource['path']}")
                 elif sha256_file(path) != resource["sha256"]:
                     report.error(f"{cid}: runtime resource digest is stale: {resource['path']}")
+            if not runtime_artifact_paths(resource):
+                report.error(f"{cid}: runtime resource needs distinct app-relative artifact paths: {resource.get('name')}")
 
         offer = component.get("source_offer")
         if offer and offer.get("required"):
@@ -722,7 +737,7 @@ def resolve_artifact_link(path: Path, artifact: Path) -> Path:
     return current
 
 
-def artifact_digests(artifact: Path, report: Report) -> dict[str, list[str]]:
+def artifact_digests(artifact: Path, product: Path, report: Report) -> dict[str, list[str]]:
     """Count regular files and safe file aliases; never follow directory aliases."""
     shipped: dict[str, list[str]] = {}
 
@@ -741,13 +756,12 @@ def artifact_digests(artifact: Path, report: Report) -> dict[str, list[str]]:
                         dirnames.remove(name)
                     # The DMG's installation shortcut is not shipped runtime.
                     # No app-level, nested or differently targeted escape qualifies.
-                    if (path.parent == artifact and name == "Applications"
-                            and not artifact.name.lower().endswith(".app")
-                            and not os.path.lexists(artifact / "Contents")
+                    if (path.parent == artifact and product != artifact and name == "Applications"
                             and os.readlink(path) == "/Applications"):
                         continue
                     try:
-                        path = resolve_artifact_link(path, artifact)
+                        boundary = product if path != product and path.is_relative_to(product) else artifact
+                        path = resolve_artifact_link(path, boundary)
                         mode = path.lstat().st_mode
                     except (OSError, ValueError) as error:
                         report.error(f"unsafe artifact link: {rel}: {error}")
@@ -766,9 +780,9 @@ def artifact_digests(artifact: Path, report: Report) -> dict[str, list[str]]:
 def check_artifact(root: Path, inventory: dict, artifact: Path, report: Report) -> None:
     """Compare a built app (or mounted DMG) with the inventory's artifact contract.
 
-    Proves three things by SHA-256, anywhere inside the artifact:
-    1. every component's runtime_resources is present;
-    2. the required first-party files (licence, generated notices) are present;
+    Proves three things by SHA-256:
+    1. every component's runtime_resources is at its installed app paths;
+    2. the required first-party files are in the main app's resource root;
     3. no file with a registered extension (scripts, WebAssembly, fonts) ships
        unless it is a known runtime resource or a first-party source file.
     Compiled code can't be matched this way; the source-tree check and the
@@ -783,21 +797,26 @@ def check_artifact(root: Path, inventory: dict, artifact: Path, report: Report) 
         report.error(f"artifact not found or unreadable: {artifact}: {error}")
         return
     contract = inventory.get("artifact", {})
-    shipped = artifact_digests(artifact, report)
+    product = artifact if artifact.suffix.lower() == ".app" else artifact / f"{inventory['product']['name']}.app"
+    prefix = "" if product == artifact else product.name + "/"
+    shipped = artifact_digests(artifact, product, report)
 
     known: set[str] = set()
     for component in inventory["components"]:
         for resource in component.get("runtime_resources", []):
             known.add(resource["sha256"])
-            if resource["sha256"] not in shipped:
-                report.error(f"{component['id']}: required runtime resource {resource['name']} ({resource['sha256'][:12]}…) is not in the artifact")
+            observed = shipped.get(resource["sha256"], ())
+            for path in runtime_artifact_paths(resource):
+                if prefix + path not in observed:
+                    report.error(f"{component['id']}: required runtime resource {resource['name']} ({resource['sha256'][:12]}…) is not at {prefix + path}")
 
     for rel in contract.get("required_first_party", []):
         path = root / rel
         digest = sha256_file(path) if path.is_file() else None
-        if digest is None or digest not in shipped:
-            report.error(f"artifact does not contain the generated {Path(rel).name} from this repository" if rel.startswith(GENERATED)
-                         else f"artifact does not contain first-party {rel} from this repository")
+        installed = f"{prefix}Contents/Resources/{Path(rel).name}"
+        if digest is None or installed not in shipped.get(digest, ()):
+            label = f"the generated {Path(rel).name}" if rel.startswith(GENERATED) else f"first-party {rel}"
+            report.error(f"artifact does not contain {label} from this repository at {installed}")
         if digest:
             known.add(digest)
 

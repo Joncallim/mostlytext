@@ -17,6 +17,10 @@ on:
       - '.github/scripts/test-hosted-license-notices.py'
       - 'LICENSE'
       - 'compliance/generated/THIRD_PARTY_NOTICES.md'
+      - 'compliance/tools/compliance.py'
+      - 'compliance/inventory.json'
+      - 'MacDown2/project.yml'
+      - 'MacDown2/Packages/**/Package.swift'
       - 'MacDown2/MacDown2/LicenseNotices*.swift'
       - 'MacDown2/MacDown2/AboutCommands.swift'
   workflow_dispatch:
@@ -54,6 +58,10 @@ jobs:
           xcrun swiftc -parse-as-library -swift-version 6 -strict-concurrency=complete .github/scripts/native-cli-app-host.swift -o "$RUNNER_TEMP/mostlytext-focus/normal-app-host"
           xcrun swiftc -parse-as-library -swift-version 6 -strict-concurrency=complete .github/hosted-public-focus/HostFacts.swift -o "$RUNNER_TEMP/mostlytext-focus/host-facts"
           python3 .github/scripts/prepare-hosted-public-focus.py "$RUNNER_TEMP/mostlytext-focus" --bind-built
+      - name: Check the installed resource paths in the same Release app
+        run: |
+          set -euo pipefail
+          python3 compliance/tools/compliance.py check --artifact "$RUNNER_TEMP/mostlytext-focus/app/Build/Products/Release/MacDown2.app" 2>&1 | tee "$RUNNER_TEMP/mostlytext-focus/app-compliance.log"
       - name: Build only the independent benign control and cross-application driver
         run: |
           set -euo pipefail

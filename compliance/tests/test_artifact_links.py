@@ -102,6 +102,19 @@ class ArtifactLinkTests(unittest.TestCase):
         (stage / 'Applications').symlink_to('/Applications', target_is_directory=True)
         self.assertEqual(self.errors(stage), [])
 
+    def test_installed_app_resource_cannot_depend_on_volume_sibling(self):
+        stage = self.app.parent
+        resource = self.resources / 'LICENSE'
+        resource.rename(stage / 'LICENSE')
+        resource.symlink_to('../../../LICENSE')
+        self.fails('unsafe artifact link: Example.app/Contents/Resources/LICENSE', stage)
+
+    def test_installer_resources_need_to_be_in_the_product_app(self):
+        stage = self.app.parent
+        (self.app / 'Contents').rename(stage / 'Contents')
+        self.app.rmdir()
+        self.fails('at Example.app/Contents/Resources/LICENSE', stage)
+
     def test_app_level_and_fake_installer_shortcuts_fail(self):
         (self.app / 'Applications').symlink_to('/Applications', target_is_directory=True)
         self.fails('unsafe artifact link: Applications')
