@@ -23,6 +23,7 @@ This file is generated from `compliance/inventory.json` by
 | @iconify/utils (via Mermaid) | 3.0.2 | MIT |
 | @mermaid-js/parser (via Mermaid) | 1.2.1 | MIT |
 | @upsetjs/venn.js (via Mermaid) | 2.0.0 | MIT |
+| Addchain generator credit for Go elliptic-curve arithmetic in D2 | 0.4.0, Go 1.24.6 | BSD-3-Clause |
 | Arm exponential parameter header in Graphviz’s musl math objects | 263db4cffa6f9fc2ec514a70abac81362ea41849 | MIT |
 | Arm MIT math headers in Viz.js musl source candidates | Emscripten 263db4cf source reference | MIT |
 | Austin Appleby MurmurHash64A in Graphviz | 07bb4de10a63e8cc2e1724865454eba635742383 | LicenseRef-MurmurHash2-Public-Domain |
@@ -30,10 +31,13 @@ This file is generated from `compliance/inventory.json` by
 | Babel 7 generated JavaScript helpers in Mermaid | 7.29.2 (emitted runtime only) | MIT |
 | Bezier easing helper credited to Gaetan Renaudeau (via Cytoscape/Mermaid) | Cytoscape 3.34.0; licensed reference v2.0.3 | MIT |
 | Bison skeleton text in Graphviz source (build-reference attribution) | 3.8.2 in Graphviz 16.0.0 source | GPL-3.0-or-later WITH Bison-exception-2.2 |
+| Brian Smith P-256 scalar inversion chain attribution for Go in D2 Quick Look | 2017 chain, Go 1.24.6 | ISC |
 | Browser Pack module prelude in D2 Dagre | 6.1.0 | MIT |
 | chevrotain (via Mermaid) | 11.1.2 | Apache-2.0 |
 | chevrotain-allstar (via Mermaid) | 0.3.1 | MIT |
 | Clang resource headers in the Graphviz build | 7b58716d96c3ae4c0c4e6f72e29b16137bb6224b | Apache-2.0 WITH LLVM-exception |
+| Cloudflare ChaCha20-Poly1305 assembly attribution for Go in D2 Quick Look | 2016 author release, golang.org/x/crypto 0.30.0 | Apache-2.0 |
+| Clusterfck clustering attribution for Cytoscape | 0.6.0 reference | MIT |
 | ColorBrewer palettes in Graphviz | 1.1 | LicenseRef-ColorBrewer-1.1 |
 | compiler-rt root licence and credits (Emscripten publisher-build reference) | Emscripten 5.0.7 source reference | LicenseRef-CompilerRT-Complete-Root |
 | cose-base (via Mermaid) | 1.0.3 | MIT |
@@ -108,6 +112,7 @@ This file is generated from `compliance/inventory.json` by
 | esbuild parser runtime helpers (reproduced parser compiler) | 0.25.12 (emitted runtime only) | MIT |
 | Expat (embedded in Viz.js WebAssembly) | 2.8.4 | MIT AND CC0-1.0 |
 | fastdom (via Mermaid) | 1.0.12 | MIT |
+| fmin optimization attribution for Mermaid Venn diagrams | 0.0.4 with the UpSet.js patch | BSD-3-Clause |
 | Fontello TrueType-to-WOFF converter port in D2 | 1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2 | MIT |
 | Fuzzy Bubbles (D2 diagram renderer) | 1.010, ttfautohint v1.8.3 | OFL-1.1 |
 | github.com/alecthomas/chroma/v2 (D2 publisher-build attribution) | publisher source-build input v2.14.0 | MIT |
@@ -127,6 +132,7 @@ This file is generated from `compliance/inventory.json` by
 | Go JavaScript WASM runtime embedded in D2 browser loader | Go 1.24.6 BSD source reference and exact D2 vendored runtime at 581c9109 | BSD-3-Clause |
 | Go runtime and standard library (embedded in D2 WebAssembly) | go1.24.6 | BSD-3-Clause |
 | Go slog LevelHandler example in D2 | go1.24.6 | BSD-3-Clause |
+| Go Snappy encoder adaptation in D2’s Go standard library | 17e435849f9b5cc7818817bb6e1d5c002f486fef | BSD-3-Clause |
 | Go standard-library supplemental source-build notices | go1.24.6 selected source inputs | LicenseRef-Go-Standard-Library-Source-Notices |
 | Go x86_64 memory move routine in D2 Quick Look | Go 1.24.6, Darwin x86_64 | MIT |
 | go-playground RGB brightness helper in D2 sources | 8186a8f54c7eb3904494d6bd7deeb96151463e95 | MIT |
@@ -138,6 +144,7 @@ This file is generated from `compliance/inventory.json` by
 | golang.org/x/xerrors (D2 publisher-build attribution) | publisher source-build input v0.0.0-20240903120638-7835f813f4da | BSD-3-Clause |
 | Google Snappy match-skipping source in D2’s Go build inputs | dc05e026488865bc69313a68bcc03ef2e4ea8e83 | BSD-3-Clause |
 | Graphics Gems II line intersection via Dagre and Mermaid | Graphics Gems II | Graphics-Gems |
+| Graphics Gems V trapezoid routing in Graphviz | Graphics Gems V (1995) | Public domain |
 | Graphlib graph data structures in D2 Dagre | 2.1.8 | MIT AND BSD-3-Clause |
 | Graphviz red-black tree library (via Viz.js) | Graphviz 16.0.0 source snapshot | LicenseRef-Graphviz-RBTree |
 | Guava client code in D2 ELK | 27.1-jre | Apache-2.0 |
@@ -145,14 +152,19 @@ This file is generated from `compliance/inventory.json` by
 | hachure-fill (Rough.js publisher-build attribution) | publisher source-build input 0.5.2 | MIT |
 | Heap 0.2.7 in Cytoscape | 0.2.7 | MIT |
 | IANA Character Sets and Language Subtag Registry inputs in D2 | IANA/IETF licensing statement, 10 November 2021 | CC0-1.0 |
+| Intel AVX2 SHA-1 attribution for Go in D2 Quick Look | 2014 Intel AVX2 source, Go 1.24.6 | BSD-3-Clause |
+| Intel AVX2 SHA-512 attribution for Go in D2 Quick Look | 2013 Intel AVX2 source, Go 1.24.6 | LicenseRef-Intel-SHA512-OpenIB-BSD |
+| Intel P-256 assembly attribution for Go in D2 Quick Look | Intel ECP_NISTZ256 source, Go 1.24.6 | Apache-2.0 |
 | internmap (via Mermaid) | 2.0.3 | ISC |
 | JamaJS singular value decomposition and hypot adaptation (via layout-base/Mermaid) | layout-base 2.0.1 adaptation; JamaJS source reference 6d24a590 | Apache-2.0 |
 | JavaScript Brotli decoder embedded in D2 browser loader | Google Brotli 3efb30f and D2 vendored decoder at 581c9109 | MIT |
+| Jekyll front matter expression attribution for Mermaid | 6dd3cc21 scoped reference | MIT |
 | Jison generated parser runtime | 0.4.18 (emitted runtime only) | MIT |
 | jison-lex generated lexer runtime | 0.3.4 (emitted runtime only) | MIT |
 | jQuery-derived event object (via Cytoscape/Mermaid) | Cytoscape 3.34.0; licensed reference jQuery 1.11.0 | MIT |
 | js-yaml (via Mermaid) | 4.3.0 | MIT |
 | katex (via Mermaid) | 0.16.47 | MIT |
+| Keccak reference C and x86 assembly adapted by Go | 3.2 and 543b3c53ba402efd8c7e5382cbf58eeb269e6a3c | CC0-1.0 |
 | khroma (via Mermaid) | 2.1.0 | MIT |
 | Koen Bok Framer spring helper (via Cytoscape/Mermaid) | Matching Framer 3.0.0 MIT reference; original adaptation unspecified | MIT |
 | langium (via Mermaid) | 4.2.1 | MIT |
@@ -169,12 +181,14 @@ This file is generated from `compliance/inventory.json` by
 | lodash-es (via Mermaid) | 4.17.23 | MIT |
 | lodash-es (via Mermaid) | 4.18.1 | MIT |
 | Luc Maisonobe-derived ellipse routine (via Graphviz/Viz.js) | Graphviz 16.0.0 source snapshot | BSD-3-Clause AND EPL-2.0 |
+| Marc Bevand MD5 assembly attribution for Go in D2 Quick Look | public-domain MD5 assembly, Go 1.24.6 | LicenseRef-Marc-Bevand-MD5-Public-Domain |
 | marked (via Mermaid) | 16.3.0 | MIT |
 | Math fonts bundled by SwiftUIMath | 0.1.0 | OFL-1.1 AND LicenseRef-GUST-Font-License AND MIT |
 | MathJax in D2 LaTeX rendering | 3.2.2 | Apache-2.0 |
 | Mermaid | 11.17.2 | MIT |
 | mhchemParser chemistry notation in D2 MathJax | 4.1.1 | Apache-2.0 |
 | mimalloc source candidate in Viz.js compiler image | Emscripten 263db4cf source reference | MIT |
+| Naoki Shibata SLEEF exponential routine attribution for Go in D2 Quick Look | early public-domain SLEEF adaptation, Go 1.24.6 | LicenseRef-SLEEF-Public-Domain |
 | Native Client error table in the D2 browser build | Go 1.24.6 / Native Client cfda5219 | BSD-3-Clause |
 | Neon | e0d2f7fb | BSD-3-Clause |
 | Newer Emscripten dual-grant headers in Viz.js compiler-image candidates | Emscripten 263db4cf source reference | MIT OR NCSA |
@@ -228,6 +242,7 @@ This file is generated from `compliance/inventory.json` by
 | ts-dedent (via Mermaid) | 2.2.0 | MIT |
 | Unicode character and locale tables selected by D2 Go builds | UCD 15.0.0 and CLDR 32 | Unicode-DFS-2016 |
 | Unicode data notices in Graphviz’s libc++ format headers | 263db4cffa6f9fc2ec514a70abac81362ea41849 | Unicode-DFS-2016 |
+| Unicode Java bidirectional reference code ported by Go | 2016-09-21 Java reference update, ported in golang.org/x/text v0.21.0 | Unicode-3.0 |
 | Unicode locale data generated into the GWT layout worker | CLDR 32.0.1 | Unicode-DFS-2016 |
 | uuid (via Mermaid) | 14.0.0 | MIT |
 | Valentin Ochs smoothsort source candidate via musl/Viz.js | Emscripten 263db4cf source reference | MIT |
@@ -248,6 +263,7 @@ This file is generated from `compliance/inventory.json` by
 | Wikidata labels for D2’s Go country-code flags | 2 December 2026 revision-pinned structured data | CC0-1.0 |
 | X.Org RGB named-colour data in Graphviz | 2b2019cabfe5697f54fde2f95c5d00395909458f | LicenseRef-Xorg-RGB-Complete |
 | Yams | 6.2.2 | MIT |
+| Zoe Xi clustering implementations in Cytoscape | 2016 extensions integrated in Cytoscape 3.34.0 | MIT |
 
 ---
 
@@ -1036,6 +1052,49 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+---
+
+## Addchain generator credit for Go elliptic-curve arithmetic in D2
+
+- Version: 0.4.0, Go 1.24.6
+- Upstream: https://github.com/mmcloughlin/addchain/tree/fa760c82056fc4f0f961b650563a6a75f9cd54ce
+- Licence: BSD-3-Clause
+- Michael McLoughlin, 2019.
+
+### d2-go-nistec-addchain--BSD-3-Clause.txt
+
+```text
+BSD 3-Clause License
+
+Copyright (c) 2019, Michael McLoughlin
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
 ---
@@ -1937,6 +1996,33 @@ Public License instead of this License.  But first, please read
 
 ---
 
+## Brian Smith P-256 scalar inversion chain attribution for Go in D2 Quick Look
+
+- Version: 2017 chain, Go 1.24.6
+- Upstream: https://github.com/briansmith/ring/blob/d1b0a0a31dd4fdc486fb32239cd20cc6b0e567ba/src/ec/suite_b/ops/p256.rs
+- Licence: ISC
+- Brian Smith, 2016.
+
+### d2-native-go-p256-scalar-brian-smith--ISC.txt
+
+```text
+// Copyright 2016 Brian Smith.
+//
+// Permission to use, copy, modify, and/or distribute this software for any
+// purpose with or without fee is hereby granted, provided that the above
+// copyright notice and this permission notice appear in all copies.
+//
+// THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHORS DISCLAIM ALL WARRANTIES
+// WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+// MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY
+// SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+// WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION
+// OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+// CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+---
+
 ## Browser Pack module prelude in D2 Dagre
 
 - Version: 6.1.0
@@ -2503,6 +2589,282 @@ CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE
 SOFTWARE.
+```
+
+---
+
+## Cloudflare ChaCha20-Poly1305 assembly attribution for Go in D2 Quick Look
+
+- Version: 2016 author release, golang.org/x/crypto 0.30.0
+- Upstream: https://github.com/cloudflare/sslconfig/blob/2c72c7fb235f66d01b7f0a1c3613f01935a4dd20/patches/openssl__chacha20_poly1305_draft_and_rfc_ossl102j.patch
+- Licence: Apache-2.0
+- CloudFlare LTD, 2016. The source credits Vlad Krasnov.
+
+### d2-native-go-chapoly-cloudflare--NOTICE.txt
+
+```text
+##############################################################################
+#                                                                            #
+# Copyright 2016 CloudFlare LTD                                              #
+#                                                                            #
+# Licensed under the Apache License, Version 2.0 (the "License");            #
+# you may not use this file except in compliance with the License.           #
+# You may obtain a copy of the License at                                    #
+#                                                                            #
+#    http://www.apache.org/licenses/LICENSE-2.0                              #
+#                                                                            #
+# Unless required by applicable law or agreed to in writing, software        #
+# distributed under the License is distributed on an "AS IS" BASIS,          #
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.   #
+# See the License for the specific language governing permissions and        #
+# limitations under the License.                                             #
+#                                                                            #
+##############################################################################
+#                                                                            #
+# Author:  Vlad Krasnov                                                      #
+#                                                                            #
+##############################################################################
+```
+
+### d2-native-go-p256-intel--APACHE-2.0.txt
+
+```text
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+```
+
+---
+
+## Clusterfck clustering attribution for Cytoscape
+
+- Version: 0.6.0 reference
+- Upstream: https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/lib/hcluster.js
+- Licence: MIT
+- Heather Arthur, 2011.
+
+### mermaid-cytoscape-clusterfck--MIT.txt
+
+```text
+Copyright (c) 2011 Heather Arthur <fayearthur@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ---
@@ -9570,6 +9932,47 @@ THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ---
 
+## fmin optimization attribution for Mermaid Venn diagrams
+
+- Version: 0.0.4 with the UpSet.js patch
+- Upstream: https://registry.npmjs.org/fmin/-/fmin-0.0.4.tgz
+- Licence: BSD-3-Clause
+- Ben Frederickson, 2016.
+
+### mermaid-fmin-venn--BSD-3-Clause.txt
+
+```text
+Copyright 2016, Ben Frederickson
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+---
+
 ## Fontello TrueType-to-WOFF converter port in D2
 
 - Version: 1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2
@@ -10707,6 +11110,47 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
+## Go Snappy encoder adaptation in D2’s Go standard library
+
+- Version: 17e435849f9b5cc7818817bb6e1d5c002f486fef
+- Upstream: https://github.com/golang/snappy
+- Licence: BSD-3-Clause
+- Copyright (c) 2011 The Snappy-Go Authors. All rights reserved.
+
+### d2-go-snappy-encoder--BSD-3-Clause.txt
+
+```text
+Copyright (c) 2011 The Snappy-Go Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+---
+
 ## Go standard-library supplemental source-build notices
 
 - Version: go1.24.6 selected source inputs
@@ -11317,6 +11761,73 @@ LICENSE
 This code repository predates the concept of Open Source, and predates most licenses along such lines. As such, the official license truly is:
 
 EULA: The Graphics Gems code is copyright-protected. In other words, you cannot claim the text of the code as your own and resell it. Using the code is permitted in any program, product, or library, non-commercial or commercial. Giving credit is not required, though is a nice gesture. The code comes as-is, and if there are any flaws or problems with any Gems code, nobody involved with Gems - authors, editors, publishers, or webmasters - are to be held responsible. Basically, don't be a jerk, and remember that anything free comes with no guarantee.
+```
+
+---
+
+## Graphics Gems V trapezoid routing in Graphviz
+
+- Version: Graphics Gems V (1995)
+- Upstream: https://github.com/erich666/GraphicsGems
+- Licence: Public domain
+- Atul Narkhede and Dinesh Manocha, Fast Polygon Triangulation Based on Seidel’s Algorithm (1995).
+
+### graphviz-ortho-seidel--PUBLIC-DOMAIN.txt
+
+```text
+	This program is an implementation of a fast polygon
+triangulation algorithm based on the paper "A simple and fast
+incremental randomized algorithm for computing trapezoidal
+decompositions and for triangulating polygons" by Raimund Seidel.
+
+	The input is specified as a list of points (x, y). If the
+polygon has n distinct vertices (the n+1 th vertex being the same as
+the 1st vertex), then the file should contain only the n distinct
+vertices in ANTI-CLOCKWISE order. Also, the polygon should be simple
+(i.e. non self-intersecting) with NO HOLES. A sample data file is
+included in the package (Notice the no point is repeated).
+
+	Triangulation should produce (n - 2) triangles as the output.
+(i.e. no additional vertices are introduced). The result is available
+in the array triangles[][3], where each of triangles[0] to
+triangles[n-3] contain the 3 vertices forming the triangle (the
+vertices are numbered 1..n accoring to the input). The vertices of
+each triangle are output in anti-clockwise order.
+
+	Use gmake to create the executable. (There sould not be
+any compilation problem. If log2() is not defined in your math
+library, you will have to supply the definition)
+
+
+USAGE:
+	triangulate <filename>
+
+Bibliography:
+
+(Seidel 1991) R. Seidel. A simple and fast incremental randomized
+algorithm for computing trapezoidal decompositions for triangulating
+polygons. Computational Geometry: Theory and applications,
+1(1991):51-64.
+
+(Fournier et al. 84) A. Fournier and D.Y. Montuno, Triangulating
+simple polygons and equivalent problems, ACM Trans. on Graphics 3
+(1984) 153-174.
+
+Implementation report: Narkhede A. and Manocha D., Fast polygon
+ triangulation algorithm based on Seidel's Algorithm, UNC-CH, 1994.
+
+-------------------------------------------------------------------
+
+This code is in the public domain. Specifically, we give to the public
+domain all rights for future licensing of the source code, all resale
+rights, and all publishing rights.
+
+UNC-CH GIVES NO WARRANTY, EXPRESSED OR IMPLIED, FOR THE SOFTWARE
+AND/OR DOCUMENTATION PROVIDED, INCLUDING, WITHOUT LIMITATION, WARRANTY
+OF MERCHANTABILITY AND WARRANTY OF FITNESS FOR A PARTICULAR PURPOSE.
+
+
+				- Atul Narkhede (narkhede@cs.unc.edu)
 ```
 
 ---
@@ -12133,6 +12644,380 @@ express Statement of Purpose.
 
 ---
 
+## Intel AVX2 SHA-1 attribution for Go in D2 Quick Look
+
+- Version: 2014 Intel AVX2 source, Go 1.24.6
+- Upstream: https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha1_avx2_x86_64_asm.S
+- Licence: BSD-3-Clause
+- Intel Corporation, 2014.
+
+### d2-native-go-sha1-avx2-intel--BSD.txt
+
+```text
+/*
+ *	Implement fast SHA-1 with AVX2 instructions. (x86_64)
+ *
+ * This file is provided under a dual BSD/GPLv2 license.  When using or
+ * redistributing this file, you may do so under either license.
+ *
+ * GPL LICENSE SUMMARY
+ *
+ * Copyright(c) 2014 Intel Corporation.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of version 2 of the GNU General Public License as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * General Public License for more details.
+ *
+ * Contact Information:
+ * Ilya Albrekht <ilya.albrekht@intel.com>
+ * Maxim Locktyukhin <maxim.locktyukhin@intel.com>
+ * Ronen Zohar <ronen.zohar@intel.com>
+ * Chandramouli Narayanan <mouli@linux.intel.com>
+ *
+ * BSD LICENSE
+ *
+ * Copyright(c) 2014 Intel Corporation.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * Redistributions of source code must retain the above copyright
+ * notice, this list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright
+ * notice, this list of conditions and the following disclaimer in
+ * the documentation and/or other materials provided with the
+ * distribution.
+ * Neither the name of Intel Corporation nor the names of its
+ * contributors may be used to endorse or promote products derived
+ * from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ * OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ */
+```
+
+---
+
+## Intel AVX2 SHA-512 attribution for Go in D2 Quick Look
+
+- Version: 2013 Intel AVX2 source, Go 1.24.6
+- Upstream: https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha512-avx2-asm.S
+- Licence: LicenseRef-Intel-SHA512-OpenIB-BSD
+- Intel Corporation, 2013.
+
+### d2-native-go-sha512-avx2-intel--OpenIB-BSD.txt
+
+```text
+########################################################################
+# Implement fast SHA-512 with AVX2 instructions. (x86_64)
+#
+# Copyright (C) 2013 Intel Corporation.
+#
+# Authors:
+#     James Guilford <james.guilford@intel.com>
+#     Kirk Yap <kirk.s.yap@intel.com>
+#     David Cote <david.m.cote@intel.com>
+#     Tim Chen <tim.c.chen@linux.intel.com>
+#
+# This software is available to you under a choice of one of two
+# licenses.  You may choose to be licensed under the terms of the GNU
+# General Public License (GPL) Version 2, available from the file
+# COPYING in the main directory of this source tree, or the
+# OpenIB.org BSD license below:
+#
+#     Redistribution and use in source and binary forms, with or
+#     without modification, are permitted provided that the following
+#     conditions are met:
+#
+#      - Redistributions of source code must retain the above
+#        copyright notice, this list of conditions and the following
+#        disclaimer.
+#
+#      - Redistributions in binary form must reproduce the above
+#        copyright notice, this list of conditions and the following
+#        disclaimer in the documentation and/or other materials
+#        provided with the distribution.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+# BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+# ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+# CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+########################################################################
+```
+
+---
+
+## Intel P-256 assembly attribution for Go in D2 Quick Look
+
+- Version: Intel ECP_NISTZ256 source, Go 1.24.6
+- Upstream: https://github.com/openssl/openssl/blob/3842a64d36bc47ef7cc1370147fd0e5b60a27a2b/crypto/ec/asm/ecp_nistz256-x86_64.pl
+- Licence: Apache-2.0
+- Intel Corporation, 2014. The original source credits Shay Gueron and Vlad Krasnov.
+
+### d2-native-go-p256-intel--NOTICE.txt
+
+```text
+##############################################################################
+#                                                                            #
+# Copyright 2014 Intel Corporation                                           #
+#                                                                            #
+# Licensed under the Apache License, Version 2.0 (the "License");            #
+# you may not use this file except in compliance with the License.           #
+# You may obtain a copy of the License at                                    #
+#                                                                            #
+#    http://www.apache.org/licenses/LICENSE-2.0                              #
+#                                                                            #
+# Unless required by applicable law or agreed to in writing, software        #
+# distributed under the License is distributed on an "AS IS" BASIS,          #
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.   #
+# See the License for the specific language governing permissions and        #
+# limitations under the License.                                             #
+#                                                                            #
+##############################################################################
+#                                                                            #
+#  Developers and authors:                                                   #
+#  Shay Gueron (1, 2), and Vlad Krasnov (1)                                  #
+#  (1) Intel Corporation, Israel Development Center                          #
+#  (2) University of Haifa                                                   #
+#  Reference:                                                                #
+#  S.Gueron and V.Krasnov, "Fast Prime Field Elliptic Curve Cryptography with#
+#                           256 Bit Primes"                                  #
+#                                                                            #
+##############################################################################
+
+# Further optimization by <appro@openssl.org>:
+```
+
+### d2-native-go-p256-intel--APACHE-2.0.txt
+
+```text
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+```
+
+---
+
 ## internmap (via Mermaid)
 
 - Version: 2.0.3
@@ -12409,6 +13294,41 @@ THE SOFTWARE.
 
 ---
 
+## Jekyll front matter expression attribution for Mermaid
+
+- Version: 6dd3cc21 scoped reference
+- Upstream: https://github.com/jekyll/jekyll/blob/6dd3cc21c40b98054851846425af06c64f9fb466/lib/jekyll/document.rb
+- Licence: MIT
+- Tom Preston-Werner, 2008–2016.
+
+### mermaid-jekyll-front-matter--MIT.txt
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2008-2016 Tom Preston-Werner
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
 ## Jison generated parser runtime
 
 - Version: 0.4.18 (emitted runtime only)
@@ -12613,6 +13533,177 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+---
+
+## Keccak reference C and x86 assembly adapted by Go
+
+- Version: 3.2 and 543b3c53ba402efd8c7e5382cbf58eeb269e6a3c
+- Upstream: https://keccak.team/archives.html
+- Licence: CC0-1.0
+- Keccak Team and Ronny Van Keer, as credited in the original CC0 source dedications.
+
+### d2-go-keccak-c--CC0-NOTICE.txt
+
+```text
+/*
+The Keccak sponge function, designed by Guido Bertoni, Joan Daemen,
+Michaël Peeters and Gilles Van Assche. For more information, feedback or
+questions, please refer to our website: http://keccak.noekeon.org/
+
+Implementation by Ronny Van Keer and the designers,
+hereby denoted as "the implementer".
+
+To the extent possible under law, the implementer has waived all copyright
+and related or neighboring rights to the source code in this file.
+http://creativecommons.org/publicdomain/zero/1.0/
+*/
+```
+
+### d2-go-keccak-xkcp--CC0-NOTICE.txt
+
+```text
+#
+# Implementation by the Keccak, Keyak and Ketje Teams, namely, Guido Bertoni,
+# Joan Daemen, Michaël Peeters, Gilles Van Assche and Ronny Van Keer, hereby
+# denoted as "the implementer".
+#
+# For more information, feedback or questions, please refer to our websites:
+# http://keccak.noekeon.org/
+# http://keyak.noekeon.org/
+# http://ketje.noekeon.org/
+#
+# To the extent possible under law, the implementer has waived all copyright
+# and related or neighboring rights to the source code in this file.
+# http://creativecommons.org/publicdomain/zero/1.0/
+#
+```
+
+### d2-iana-registry-data--CC0-1.0.txt
+
+```text
+Creative Commons Legal Code
+
+CC0 1.0 Universal
+
+    CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE
+    LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN
+    ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS
+    INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES
+    REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS
+    PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES RESULTING FROM
+    THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED
+    HEREUNDER.
+
+Statement of Purpose
+
+The laws of most jurisdictions throughout the world automatically confer
+exclusive Copyright and Related Rights (defined below) upon the creator
+and subsequent owner(s) (each and all, an "owner") of an original work of
+authorship and/or a database (each, a "Work").
+
+Certain owners wish to permanently relinquish those rights to a Work for
+the purpose of contributing to a commons of creative, cultural and
+scientific works ("Commons") that the public can reliably and without fear
+of later claims of infringement build upon, modify, incorporate in other
+works, reuse and redistribute as freely as possible in any form whatsoever
+and for any purposes, including without limitation commercial purposes.
+These owners may contribute to the Commons to promote the ideal of a free
+culture and the further production of creative, cultural and scientific
+works, or to gain reputation or greater distribution for their Work in
+part through the use and efforts of others.
+
+For these and/or other purposes and motivations, and without any
+expectation of additional consideration or compensation, the person
+associating CC0 with a Work (the "Affirmer"), to the extent that he or she
+is an owner of Copyright and Related Rights in the Work, voluntarily
+elects to apply CC0 to the Work and publicly distribute the Work under its
+terms, with knowledge of his or her Copyright and Related Rights in the
+Work and the meaning and intended legal effect of CC0 on those rights.
+
+1. Copyright and Related Rights. A Work made available under CC0 may be
+protected by copyright and related or neighboring rights ("Copyright and
+Related Rights"). Copyright and Related Rights include, but are not
+limited to, the following:
+
+  i. the right to reproduce, adapt, distribute, perform, display,
+     communicate, and translate a Work;
+ ii. moral rights retained by the original author(s) and/or performer(s);
+iii. publicity and privacy rights pertaining to a person's image or
+     likeness depicted in a Work;
+ iv. rights protecting against unfair competition in regards to a Work,
+     subject to the limitations in paragraph 4(a), below;
+  v. rights protecting the extraction, dissemination, use and reuse of data
+     in a Work;
+ vi. database rights (such as those arising under Directive 96/9/EC of the
+     European Parliament and of the Council of 11 March 1996 on the legal
+     protection of databases, and under any national implementation
+     thereof, including any amended or successor version of such
+     directive); and
+vii. other similar, equivalent or corresponding rights throughout the
+     world based on applicable law or treaty, and any national
+     implementations thereof.
+
+2. Waiver. To the greatest extent permitted by, but not in contravention
+of, applicable law, Affirmer hereby overtly, fully, permanently,
+irrevocably and unconditionally waives, abandons, and surrenders all of
+Affirmer's Copyright and Related Rights and associated claims and causes
+of action, whether now known or unknown (including existing as well as
+future claims and causes of action), in the Work (i) in all territories
+worldwide, (ii) for the maximum duration provided by applicable law or
+treaty (including future time extensions), (iii) in any current or future
+medium and for any number of copies, and (iv) for any purpose whatsoever,
+including without limitation commercial, advertising or promotional
+purposes (the "Waiver"). Affirmer makes the Waiver for the benefit of each
+member of the public at large and to the detriment of Affirmer's heirs and
+successors, fully intending that such Waiver shall not be subject to
+revocation, rescission, cancellation, termination, or any other legal or
+equitable action to disrupt the quiet enjoyment of the Work by the public
+as contemplated by Affirmer's express Statement of Purpose.
+
+3. Public License Fallback. Should any part of the Waiver for any reason
+be judged legally invalid or ineffective under applicable law, then the
+Waiver shall be preserved to the maximum extent permitted taking into
+account Affirmer's express Statement of Purpose. In addition, to the
+extent the Waiver is so judged Affirmer hereby grants to each affected
+person a royalty-free, non transferable, non sublicensable, non exclusive,
+irrevocable and unconditional license to exercise Affirmer's Copyright and
+Related Rights in the Work (i) in all territories worldwide, (ii) for the
+maximum duration provided by applicable law or treaty (including future
+time extensions), (iii) in any current or future medium and for any number
+of copies, and (iv) for any purpose whatsoever, including without
+limitation commercial, advertising or promotional purposes (the
+"License"). The License shall be deemed effective as of the date CC0 was
+applied by Affirmer to the Work. Should any part of the License for any
+reason be judged legally invalid or ineffective under applicable law, such
+partial invalidity or ineffectiveness shall not invalidate the remainder
+of the License, and in such case Affirmer hereby affirms that he or she
+will not (i) exercise any of his or her remaining Copyright and Related
+Rights in the Work or (ii) assert any associated claims and causes of
+action with respect to the Work, in either case contrary to Affirmer's
+express Statement of Purpose.
+
+4. Limitations and Disclaimers.
+
+ a. No trademark or patent rights held by Affirmer are waived, abandoned,
+    surrendered, licensed or otherwise affected by this document.
+ b. Affirmer offers the Work as-is and makes no representations or
+    warranties of any kind concerning the Work, express, implied,
+    statutory or otherwise, including without limitation warranties of
+    title, merchantability, fitness for a particular purpose, non
+    infringement, or the absence of latent or other defects, accuracy, or
+    the present or absence of errors, whether or not discoverable, all to
+    the greatest extent permissible under applicable law.
+ c. Affirmer disclaims responsibility for clearing rights of other persons
+    that may apply to the Work or any use thereof, including without
+    limitation any person's Copyright and Related Rights in the Work.
+    Further, Affirmer disclaims responsibility for obtaining any necessary
+    consents, permissions or other rights required for any use of the
+    Work.
+ d. Affirmer understands and acknowledges that Creative Commons is not a
+    party to this document and has no duty or obligation with respect to
+    this CC0 or use of the Work.
 ```
 
 ---
@@ -14778,6 +15869,23 @@ terms above.
 
 ---
 
+## Marc Bevand MD5 assembly attribution for Go in D2 Quick Look
+
+- Version: public-domain MD5 assembly, Go 1.24.6
+- Upstream: https://www.zorinaq.com/papers/md5-amd64.html
+- Licence: LicenseRef-Marc-Bevand-MD5-Public-Domain
+- Marc Bevand (see the original declaration).
+
+### d2-native-go-md5-bevand--PUBLIC-DOMAIN.txt
+
+```text
+# Author: Marc Bevand <bevand_m (at) epita.fr>
+# Licence: I hereby disclaim the copyright on this code and place it
+# in the public domain.
+```
+
+---
+
 ## marked (via Mermaid)
 
 - Version: 16.3.0
@@ -15554,7 +16662,7 @@ Licence URL: http://www.stixfonts.org/user_license.html
 - Upstream: https://github.com/mermaid-js/mermaid
 - Licence: MIT
 - Copyright (c) 2014 - 2022 Knut Sveidqvist
-- Local modifications: Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting.
+- Local modifications: Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver.
 - Bundles: @braintree/sanitize-url, @iconify/utils, @mermaid-js/parser, @upsetjs/venn.js, cytoscape, cytoscape-cose-bilkent, cytoscape-fcose, d3, d3-sankey, dagre-d3-es, dayjs, dompurify, es-toolkit, fastdom, katex, khroma, marked, roughjs, stylis, ts-dedent, uuid
 
 ### MERMAID-LICENSE.txt
@@ -15831,6 +16939,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+---
+
+## Naoki Shibata SLEEF exponential routine attribution for Go in D2 Quick Look
+
+- Version: early public-domain SLEEF adaptation, Go 1.24.6
+- Upstream: https://github.com/shibatch/sleef/blob/87a08c98052caf7ba86391748a938c2534f46a4d/README
+- Licence: LicenseRef-SLEEF-Public-Domain
+- Naoki Shibata (see the original public-domain release notice).
+
+### d2-native-go-sleef-exp--PUBLIC-DOMAIN.txt
+
+```text
+The software is in public domain. You can use the software without any
+obligation.
+
+
+Author : Naoki Shibata
 ```
 
 ---
@@ -19758,6 +20885,106 @@ written authorization of the copyright holder.
 
 ---
 
+## Unicode Java bidirectional reference code ported by Go
+
+- Version: 2016-09-21 Java reference update, ported in golang.org/x/text v0.21.0
+- Upstream: https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/
+- Licence: Unicode-3.0
+- (C) Copyright IBM Corp. 1999, All Rights Reserved
+- (C) Copyright Google Inc. 2013, All Rights Reserved
+- (C) Copyright ASMUS, Inc. 2013. All Rights Reserved
+- (C) Copyright Deepak Jois 2016, All Rights Reserved
+- Copyright © 1991-2026 Unicode, Inc.
+
+### d2-go-unicode-bidi-java--NOTICE.txt
+
+```text
+BidiReference.java
+
+/*
+ * Last Revised: 2016-09-21
+ *
+ * Credits:
+ * Originally written by Doug Felt
+ *
+ * Updated for Unicode 6.3 by Roozbeh Pournader, with feedback by Aharon Lanin
+ *
+ * Updated by Asmus Freytag to implement the Paired Bracket Algorithm (PBA)
+ *
+ * Updated for Unicode 8.0 by Deepak Jois, with feedback from Ken Whistler
+ *
+ * Disclaimer and legal rights:
+ * (C) Copyright IBM Corp. 1999, All Rights Reserved
+ * (C) Copyright Google Inc. 2013, All Rights Reserved
+ * (C) Copyright ASMUS, Inc. 2013. All Rights Reserved
+ * (C) Copyright Deepak Jois 2016, All Rights Reserved
+ *
+ * Distributed under the Terms of Use in http://www.unicode.org/copyright.html.
+ */
+
+BidiPBAReference.java
+
+/*
+ * Last Revised: 2016-09-21
+ *
+ * Credits:
+ * Originally written by Asmus Freytag
+ *
+ * Updated for Unicode 8.0 by Deepak Jois, with feedback from Ken Whistler
+ *
+ * (C) Copyright ASMUS, Inc. 2013, All Rights Reserved
+ * (C) Copyright Deepak Jois 2016, All Rights Reserved
+ *
+ * Distributed under the Terms of Use in http://www.unicode.org/copyright.html.
+ */
+```
+
+### d2-go-unicode-bidi-java--Unicode-3.0.txt
+
+```text
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+```
+
+---
+
 ## Unicode locale data generated into the GWT layout worker
 
 - Version: CLDR 32.0.1
@@ -19970,7 +21197,7 @@ SOFTWARE.
 - Licence: MIT AND EPL-2.0
 - Copyright (c) Michael Daines (wrapper)
 - Graphviz: Copyright AT&T Research and the Graphviz authors
-- Local modifications: Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry.
+- Local modifications: Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry. Obstacle routing uses a new shortest-path implementation that keeps settled state separate from tentative distance.
 - Source code: https://mostlytext.app/opensource/1.0.0/graphviz-r6/
 
 ### VIZJS-LICENSE.txt
@@ -20286,8 +21513,8 @@ version(s), and exceptions or additional permissions here}."
 ```text
 viz-global.js is built from @viz-js/viz 3.30.0 with a MostlyText Graphviz
 16.0.0 label-index replacement, rewritten Hilbert comments, and independently
-derived cylinder geometry.
-Its SHA-256 is e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c.
+derived cylinder geometry and obstacle routing.
+Its SHA-256 is 2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92.
 
 The JavaScript wrapper is by Michael Daines under MIT (VIZJS-LICENSE.txt).
 The bundle embeds Graphviz 16.0.0. Graphviz's general terms are EPL-2.0
@@ -21242,6 +22469,39 @@ The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
+## Zoe Xi clustering implementations in Cytoscape
+
+- Version: 2016 extensions integrated in Cytoscape 3.34.0
+- Upstream: https://github.com/cytoscape/cytoscape.js/tree/22716bfb75834b56fa6679648b0abb06f4ae691c/src/collection/algorithms
+- Licence: MIT
+- Clustering implementations by Zoe Xi (Google Summer of Code, 2016).
+
+### cytoscape--MIT.txt
+
+```text
+Copyright (c) 2016-2026, The Cytoscape Consortium.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the “Software”), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER

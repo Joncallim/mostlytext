@@ -164,7 +164,7 @@
         "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. A controlled D2 rebuild replaces the old custom MathJax/Rough.js transformation and Dagre’s cited rectangle routine. The current input/byte and offline fixture records are scoped in compliance/evidence/d2-script-correspondence/. The separately sourced ccTLD flags have an independently reproducible CC0 Wikidata source projection with an exact Go file match. Current source-offer and exact signed-artifact gates remain open."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata. Four SVG fixtures confirm identical document subsets and preserved font notices across the browser and both native architectures; verify the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. A controlled D2 rebuild replaces the old custom MathJax/Rough.js transformation and Dagre’s cited rectangle routine. The current input/byte and offline fixture records are scoped in compliance/evidence/d2-script-correspondence/. The separately sourced ccTLD flags have an independently reproducible CC0 Wikidata source projection with an exact Go file match. Current source-offer and exact signed-artifact gates remain open."
       ],
       "runtime_resources": [
         {
@@ -872,11 +872,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164"
+          "sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting.",
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver.",
       "provenance": "verified",
       "evidence": "compliance/evidence/mermaid-remedies/spans.json",
       "lc": [
@@ -975,7 +975,7 @@
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164",
+          "sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js"
@@ -1019,6 +1019,61 @@
       ],
       "evidence": "compliance/evidence/cytoscape-borrowed-attribution/mapping.json",
       "notes": "The shipped Mermaid source map reaches the byte-identical Cytoscape 3.34.0 dist/cytoscape.esm.mjs package member. This carries its own-code MIT text; embedded borrowed-code attribution remains a separate audit and the Mermaid release item stays open."
+    },
+    {
+      "id": "mermaid-cytoscape-zoe-xi-clustering",
+      "name": "Zoe Xi clustering implementations in Cytoscape",
+      "kind": "attribution",
+      "version": "2016 extensions integrated in Cytoscape 3.34.0",
+      "upstream": "https://github.com/cytoscape/cytoscape.js/tree/22716bfb75834b56fa6679648b0abb06f4ae691c/src/collection/algorithms",
+      "licence": "MIT",
+      "copyright": [
+        "Clustering implementations by Zoe Xi (Google Summer of Code, 2016)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/cytoscape--MIT.txt",
+          "sha256": "eb319c6e6f233607f71e8e2f450391751883cfc0eeb3ca7ef574c13d1d9c2203",
+          "upstream": "https://github.com/cytoscape/cytoscape.js",
+          "upstream_revision": "22716bfb75834b56fa6679648b0abb06f4ae691c",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/cytoscape/clustering-origins.json",
+      "notes": "The four original public extensions declare MIT in both package manifests. The historical Cytoscape modules credit Zoe Xi. Markov, k-clustering and hierarchical code remain in the bundled resource. The unused affinity extension is excluded; its source comparison remains in the historical evidence."
+    },
+    {
+      "id": "mermaid-cytoscape-clusterfck",
+      "name": "Clusterfck clustering attribution for Cytoscape",
+      "kind": "attribution",
+      "version": "0.6.0 reference",
+      "upstream": "https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/lib/hcluster.js",
+      "licence": "MIT",
+      "copyright": [
+        "Heather Arthur, 2011."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-cytoscape-clusterfck--MIT.txt",
+          "sha256": "01ff41ce7f3921d978a2cd0b8ccab65b45f920af2aed869dd80f2793bc125d18",
+          "upstream": "https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/LICENSE",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-generated-runtime/cytoscape/clustering-origins.json",
+      "notes": "Cytoscape credits Clusterfck. The retained hierarchical merge, minimum maintenance and initialization follow hcluster.js. The retained nearest-centroid, assignment and centroid-update paths also follow kmeans.js with different sampling and convergence. Include the complete licence and author credit."
     },
     {
       "id": "cytoscape-wicg-passive",
@@ -2893,7 +2948,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
-          "sha256": "913d2429c9487af18c0e19975efbaf52c54cf72e59fad03a74685f6e9de07474"
+          "sha256": "f165f8d5bb16bf571fb7fb77a8029db246ebae24d612430a379619f0a06fcfdc"
         }
       ],
       "owns": [
@@ -2905,11 +2960,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
-          "sha256": "e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c"
+          "sha256": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92"
         }
       ],
       "npm_file_sha256": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab",
-      "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry.",
+      "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry. Obstacle routing uses a new shortest-path implementation that keeps settled state separate from tentative distance.",
       "provenance": "verified",
       "evidence": "The historical npm global bundle is preserved for immutable comparison. The five current generated outputs and modified Graphviz source archive are bound to a hosted build in compliance/evidence/graphviz-label-remedy/result.json. The runtime and its replacement sources are checked directly. The public revision 2 archive matches the hosted build inputs and all five outputs; see compliance/evidence/source-offers/graphviz-r2-build-proof.md.",
       "lc": [
@@ -2967,12 +3022,12 @@
         "status": "planned"
       },
       "open_items": [
-        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser/scanner routes have 21 exact tables in the final WebAssembly. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. The 284 active SDK archive members have 1,326 captured compiler input paths with exact source matches and supplemental Unicode, Sandia, libunwind and Arm notices. Complete remaining generated and inline origin review, verify the updated corresponding-source offer and inspect the exact signed artifact. The previous R-tree and copied Hilbert commentary were removed from the new build. The original Graphviz and Viz.js materials remain in the historical review only."
+        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser and scanner routes have 21 exact tables in the final WebAssembly. Three optimized bodies reference all 21 table offsets. Seven traced offline cases verify the DOT, HTML label and scanner paths. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. The 284 active SDK archive members have 1,326 captured compiler input paths with exact source matches and supplemental Unicode, Sandia, libunwind and Arm notices. The project compiler ledger maps 482 source inputs and 13 installed aliases to their source bytes. The Graphviz ortho implementation carries the Graphics Gems V README dedication. The independently implemented obstacle router replaces the cited textbook adaptation. The new pinned build matches 36 ordinary layout fixtures and five renderer controls. Complete remaining linked-code review, verify the updated corresponding-source offer and inspect the exact signed artifact. The previous R-tree and copied Hilbert commentary were removed from the new build. The original Graphviz and Viz.js materials remain in the historical review only."
       ],
       "runtime_resources": [
         {
           "name": "viz-global.js",
-          "sha256": "e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c",
+          "sha256": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/viz-global.js"
@@ -2996,7 +3051,7 @@
         },
         {
           "name": "NOTICE.txt",
-          "sha256": "913d2429c9487af18c0e19975efbaf52c54cf72e59fad03a74685f6e9de07474",
+          "sha256": "f165f8d5bb16bf571fb7fb77a8029db246ebae24d612430a379619f0a06fcfdc",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/NOTICE.txt"
@@ -5138,6 +5193,60 @@
       "npm": "layout-base@2.0.1"
     },
     {
+      "id": "mermaid-jekyll-front-matter",
+      "name": "Jekyll front matter expression attribution for Mermaid",
+      "kind": "attribution",
+      "version": "6dd3cc21 scoped reference",
+      "upstream": "https://github.com/jekyll/jekyll/blob/6dd3cc21c40b98054851846425af06c64f9fb466/lib/jekyll/document.rb",
+      "licence": "MIT",
+      "copyright": [
+        "Tom Preston-Werner, 2008–2016."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-jekyll-front-matter--MIT.txt",
+          "sha256": "5d9f98524d5a7ac46ba836dfaec29d3b95665c50049fa79ea28cce5f0904f41b",
+          "upstream": "https://github.com/jekyll/jekyll/blob/6dd3cc21c40b98054851846425af06c64f9fb466/LICENSE",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-remedies/retained-origins.json",
+      "notes": "Mermaid credits Jekyll for the front matter delimiter expression. Its JavaScript variation changes anchors, captures indentation and recognises Unix or Windows line breaks. The scope covers the one emitted expression."
+    },
+    {
+      "id": "mermaid-fmin-venn",
+      "name": "fmin optimization attribution for Mermaid Venn diagrams",
+      "kind": "attribution",
+      "version": "0.0.4 with the UpSet.js patch",
+      "upstream": "https://registry.npmjs.org/fmin/-/fmin-0.0.4.tgz",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Ben Frederickson, 2016."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-fmin-venn--BSD-3-Clause.txt",
+          "sha256": "e4503e78185bff178d3ee91835f082d05771da1b3a2d795f17e03a40251bab77",
+          "upstream": "https://registry.npmjs.org/fmin/-/fmin-0.0.4.tgz",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-remedies/retained-origins.json",
+      "notes": "The exact published Venn.js build contains ten verified fmin functions, including the patched Nelder-Mead optimizer, bisection, conjugate gradient, line search and six vector helpers. The current Mermaid resource retains the ten corresponding emitted functions."
+    },
+    {
       "id": "mermaid-jamajs-svd",
       "name": "JamaJS singular value decomposition and hypot adaptation (via layout-base/Mermaid)",
       "kind": "attribution",
@@ -6488,6 +6597,239 @@
       ],
       "evidence": "compliance/evidence/source-offers/review-2026-12-01.md",
       "notes": "The pinned native Go x86_64 build selects this assembly file and the shipped archive contains the runtime.memmove symbol in its x86_64 text. Its original complete Inferno-derived notice is distinct from goja’s floating-point notice."
+    },
+    {
+      "id": "d2-native-go-p256-intel",
+      "name": "Intel P-256 assembly attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "Intel ECP_NISTZ256 source, Go 1.24.6",
+      "upstream": "https://github.com/openssl/openssl/blob/3842a64d36bc47ef7cc1370147fd0e5b60a27a2b/crypto/ec/asm/ecp_nistz256-x86_64.pl",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Intel Corporation, 2014. The original source credits Shay Gueron and Vlad Krasnov."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-p256-intel--NOTICE.txt",
+          "sha256": "66f560264aa417f457bf33049fe3b08249fff3ca3258b35142851e0fd3f8fac2",
+          "upstream_revision": "3842a64d36bc47ef7cc1370147fd0e5b60a27a2b",
+          "upstream_path": "crypto/ec/asm/ecp_nistz256-x86_64.pl"
+        },
+        {
+          "path": "compliance/licenses/d2-native-go-p256-intel--APACHE-2.0.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "upstream": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-cryptography-origins.json",
+      "notes": "Scoped original Intel notice for the OpenSSL-origin P-256 arithmetic adapted into Go and present in both native Quick Look slices. Go retains its separate BSD notice."
+    },
+    {
+      "id": "d2-native-go-p256-scalar-brian-smith",
+      "name": "Brian Smith P-256 scalar inversion chain attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "2017 chain, Go 1.24.6",
+      "upstream": "https://github.com/briansmith/ring/blob/d1b0a0a31dd4fdc486fb32239cd20cc6b0e567ba/src/ec/suite_b/ops/p256.rs",
+      "licence": "ISC",
+      "copyright": [
+        "Brian Smith, 2016."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-p256-scalar-brian-smith--ISC.txt",
+          "sha256": "d3296a4abfb9b15da0ce6c8b57fb6afd0c91a53efbdc5a8e11f9371c41716c31",
+          "upstream_revision": "d1b0a0a31dd4fdc486fb32239cd20cc6b0e567ba",
+          "upstream_path": "src/ec/suite_b/ops/p256.rs"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-cryptography-origins.json",
+      "notes": "Go explicitly uses Smith’s scalar inversion chain. The same ordered operations are published by Smith in the referenced ISC-licensed implementation. The notice covers that chain in both native slices. Go retains its separate BSD notice."
+    },
+    {
+      "id": "d2-go-nistec-addchain",
+      "name": "Addchain generator credit for Go elliptic-curve arithmetic in D2",
+      "kind": "attribution",
+      "version": "0.4.0, Go 1.24.6",
+      "upstream": "https://github.com/mmcloughlin/addchain/tree/fa760c82056fc4f0f961b650563a6a75f9cd54ce",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Michael McLoughlin, 2019."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-nistec-addchain--BSD-3-Clause.txt",
+          "sha256": "8599e9798db3512072e5d344d6860eb0ef327ec83e995b7851bd4d0aaa3940a5",
+          "upstream_revision": "fa760c82056fc4f0f961b650563a6a75f9cd54ce",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-cryptography-origins.json",
+      "notes": "Ten selected Go browser or native source routines retain exact outputs from Addchain 0.4.0 for eight distinct elliptic-curve calculations. This credit covers the retained generator output. The generator is a separate upstream tool."
+    },
+    {
+      "id": "d2-native-go-sleef-exp",
+      "name": "Naoki Shibata SLEEF exponential routine attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "early public-domain SLEEF adaptation, Go 1.24.6",
+      "upstream": "https://github.com/shibatch/sleef/blob/87a08c98052caf7ba86391748a938c2534f46a4d/README",
+      "licence": "LicenseRef-SLEEF-Public-Domain",
+      "copyright": [
+        "Naoki Shibata (see the original public-domain release notice)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-sleef-exp--PUBLIC-DOMAIN.txt",
+          "sha256": "66ff43101e79f9799d9ba422b25dce24c899506c7cce7956a86962ed1fc0a828",
+          "upstream_revision": "87a08c98052caf7ba86391748a938c2534f46a4d",
+          "upstream_path": "README"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-cryptography-origins.json",
+      "notes": "The 2010 Go contribution identifies its SLEEF source and records the original public-domain grant. The authored 2.80 snapshot corroborates the grant and three range-reduction constants. The Go adaptation is retained on x86_64. Go keeps its separate BSD notice."
+    },
+    {
+      "id": "d2-native-go-md5-bevand",
+      "name": "Marc Bevand MD5 assembly attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "public-domain MD5 assembly, Go 1.24.6",
+      "upstream": "https://www.zorinaq.com/papers/md5-amd64.html",
+      "licence": "LicenseRef-Marc-Bevand-MD5-Public-Domain",
+      "copyright": [
+        "Marc Bevand (see the original declaration)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-md5-bevand--PUBLIC-DOMAIN.txt",
+          "sha256": "96614856d4886c70ec531e7616301b1bf39e35fa7a83dfb3952feafed3530f10",
+          "upstream_path": "md5-amd64/md5-amd64.pl"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-assembly-origins.json",
+      "notes": "The Go x86 generator identifies the Perl source and its public-domain dedication. The arm64 code credits the Go x86 adaptation. The original terms cover the identified contribution. Both Go slices retain the separate Go BSD notice."
+    },
+    {
+      "id": "d2-native-go-sha1-avx2-intel",
+      "name": "Intel AVX2 SHA-1 attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "2014 Intel AVX2 source, Go 1.24.6",
+      "upstream": "https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha1_avx2_x86_64_asm.S",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Intel Corporation, 2014."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-sha1-avx2-intel--BSD.txt",
+          "sha256": "165ff762871114b014e0c68c5e74de2b78cbfb6b606402d9da5bce4d6428a8ee",
+          "upstream_path": "arch/x86/crypto/sha1_avx2_x86_64_asm.S",
+          "upstream_revision": "69973b830859bc6529a7a0468ba0d80ee5117826"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-assembly-origins.json",
+      "notes": "The original Go contribution names the Intel source and credits its authors. The published BSD option covers this scoped attribution. The Go adaptation and its separate Go BSD notice remain."
+    },
+    {
+      "id": "d2-native-go-sha512-avx2-intel",
+      "name": "Intel AVX2 SHA-512 attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "2013 Intel AVX2 source, Go 1.24.6",
+      "upstream": "https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha512-avx2-asm.S",
+      "licence": "LicenseRef-Intel-SHA512-OpenIB-BSD",
+      "copyright": [
+        "Intel Corporation, 2013."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-sha512-avx2-intel--OpenIB-BSD.txt",
+          "sha256": "69268c0a424fc3b15f84a412c89bac376b8810b0ebd240ff8cee37f6adf7d222",
+          "upstream_path": "arch/x86/crypto/sha512-avx2-asm.S",
+          "upstream_revision": "69973b830859bc6529a7a0468ba0d80ee5117826"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-assembly-origins.json",
+      "notes": "The original Go contribution identifies the Intel AVX2 route and credits its authors. The published OpenIB.org BSD option covers the corresponding contribution. The Go adaptation retains its separate Go BSD notice."
+    },
+    {
+      "id": "d2-native-go-chapoly-cloudflare",
+      "name": "Cloudflare ChaCha20-Poly1305 assembly attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "2016 author release, golang.org/x/crypto 0.30.0",
+      "upstream": "https://github.com/cloudflare/sslconfig/blob/2c72c7fb235f66d01b7f0a1c3613f01935a4dd20/patches/openssl__chacha20_poly1305_draft_and_rfc_ossl102j.patch",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "CloudFlare LTD, 2016. The source credits Vlad Krasnov."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-chapoly-cloudflare--NOTICE.txt",
+          "sha256": "7438ba4207c80386cbbf7832681af9c999e98ca90503279c3ea15a23ba3571ad",
+          "upstream_path": "patches/openssl__chacha20_poly1305_draft_and_rfc_ossl102j.patch",
+          "upstream_revision": "2c72c7fb235f66d01b7f0a1c3613f01935a4dd20"
+        },
+        {
+          "path": "compliance/licenses/d2-native-go-p256-intel--APACHE-2.0.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "upstream": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-assembly-origins.json",
+      "notes": "The author contributed the Go AMD64 assembly. The matched 129–192-byte tail in his Cloudflare source supplies its exact Apache notice. Preserve those terms for that portion and the separate Go BSD notice for the Go code. The OpenSSL package itself is not a runtime input."
     },
     {
       "id": "d2-native-github.com-dop251-goja",
@@ -7900,6 +8242,35 @@
       "evidence": "compliance/evidence/graphviz-link-inputs/generated-data-review.md"
     },
     {
+      "id": "graphviz-ortho-seidel",
+      "name": "Graphics Gems V trapezoid routing in Graphviz",
+      "kind": "attribution",
+      "version": "Graphics Gems V (1995)",
+      "upstream": "https://github.com/erich666/GraphicsGems",
+      "licence": "Public domain",
+      "copyright": [
+        "Atul Narkhede and Dinesh Manocha, Fast Polygon Triangulation Based on Seidel’s Algorithm (1995)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-ortho-seidel--PUBLIC-DOMAIN.txt",
+          "sha256": "476c11aa31ed2a210408481bab165cc88eb10119ed8ea2ead25a12f6aa3a75b4",
+          "upstream": "https://github.com/erich666/GraphicsGems",
+          "upstream_revision": "aed3c42de96bb34c6ed5d517040a86c93ff9e5f1",
+          "upstream_path": "gemsv/ch7-5/README"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "notes": "The ortho trap header and trapezoid implementation adapt the C decomposition in Graphics Gems V. The original public-domain dedication signed by Atul Narkhede and the Graphviz EPL terms accompany the retained code.",
+      "evidence": "compliance/evidence/graphviz-link-inputs/project-input-review.md"
+    },
+    {
       "id": "graphviz-xorg-rgb-table",
       "name": "X.Org RGB named-colour data in Graphviz",
       "kind": "attribution",
@@ -8314,6 +8685,35 @@
       "evidence": "compliance/evidence/d2-script-correspondence/additional-origins.json"
     },
     {
+      "id": "d2-go-snappy-encoder",
+      "name": "Go Snappy encoder adaptation in D2’s Go standard library",
+      "kind": "attribution",
+      "version": "17e435849f9b5cc7818817bb6e1d5c002f486fef",
+      "upstream": "https://github.com/golang/snappy",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright (c) 2011 The Snappy-Go Authors. All rights reserved."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-snappy-encoder--BSD-3-Clause.txt",
+          "sha256": "f69f157b0be75da373605dbc8bbf142e8924ee82d8f44f11bcaf351335bf98cf",
+          "upstream": "https://github.com/golang/snappy",
+          "upstream_revision": "17e435849f9b5cc7818817bb6e1d5c002f486fef",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Go 1.24.6 retains the scoped fast Deflate adaptation. The Go program-counter and element tables bind its WebAssembly body. Both architecture slices of the native Quick Look archive contain the encoder text symbol. The separate C++ Snappy terms cover the earlier skip mechanism.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-snappy-encoder-origin.json"
+    },
+    {
       "id": "d2-go-ecgfp5-reference",
       "name": "Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines",
       "kind": "attribution",
@@ -8341,6 +8741,91 @@
       ],
       "notes": "Go 1.24.6 p224_sqrt.go explicitly identifies this revision of ecGFp5 as its constant-time Tonelli–Shanks implementation reference. The credit conservatively covers the selected native source graph; no exact optimized retention claim is made.",
       "evidence": "compliance/evidence/d2-script-correspondence/additional-origins.json"
+    },
+    {
+      "id": "d2-go-keccak-sources",
+      "name": "Keccak reference C and x86 assembly adapted by Go",
+      "kind": "attribution",
+      "version": "3.2 and 543b3c53ba402efd8c7e5382cbf58eeb269e6a3c",
+      "upstream": "https://keccak.team/archives.html",
+      "licence": "CC0-1.0",
+      "copyright": [
+        "Keccak Team and Ronny Van Keer, as credited in the original CC0 source dedications."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-keccak-c--CC0-NOTICE.txt",
+          "sha256": "911e43299fb6b111b4bb860d96b47a8a98d024575542a6cb8fb7f2a76c7c252c",
+          "upstream": "https://keccak.team/obsolete/KeccakReferenceAndOptimized-3.2.zip",
+          "upstream_revision": "3.2",
+          "upstream_path": "KeccakReferenceAndOptimized/Sources/Keccak-inplace.c",
+          "assembly": "Verbatim initial author credit and CC0 dedication from the identified source file."
+        },
+        {
+          "path": "compliance/licenses/d2-go-keccak-xkcp--CC0-NOTICE.txt",
+          "sha256": "fc034ab739d494741160ebf01a5663cf0e43687907f824a3fb8743f7b31f8534",
+          "upstream": "https://github.com/XKCP/XKCP/blob/543b3c53ba402efd8c7e5382cbf58eeb269e6a3c/SnP/KeccakF-1600/OptimizedAsmX86-64/KeccakF-1600-x86-64-gas.s",
+          "upstream_revision": "543b3c53ba402efd8c7e5382cbf58eeb269e6a3c",
+          "upstream_path": "SnP/KeccakF-1600/OptimizedAsmX86-64/KeccakF-1600-x86-64-gas.s",
+          "assembly": "Verbatim initial author credit and CC0 dedication from the identified source file."
+        },
+        {
+          "path": "compliance/licenses/d2-iana-registry-data--CC0-1.0.txt",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "upstream": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+          "upstream_revision": "1.0"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The Keccak Team’s two dedications identify the original implementers. The generic C translation is bound to browser and arm64 output. The pinned Avo regeneration traces the separately linked x86-64 implementation to the identified XKCP assembly.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-keccak-attribution.json"
+    },
+    {
+      "id": "d2-go-unicode-bidi-java",
+      "name": "Unicode Java bidirectional reference code ported by Go",
+      "kind": "attribution",
+      "version": "2016-09-21 Java reference update, ported in golang.org/x/text v0.21.0",
+      "upstream": "https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/",
+      "licence": "Unicode-3.0",
+      "copyright": [
+        "(C) Copyright IBM Corp. 1999, All Rights Reserved",
+        "(C) Copyright Google Inc. 2013, All Rights Reserved",
+        "(C) Copyright ASMUS, Inc. 2013. All Rights Reserved",
+        "(C) Copyright Deepak Jois 2016, All Rights Reserved",
+        "Copyright © 1991-2026 Unicode, Inc."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-unicode-bidi-java--NOTICE.txt",
+          "sha256": "691442a03651cc5e816611d7f65e9c5919a5f58f4afd9346f9efb4025e58e6da",
+          "upstream": "https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/",
+          "upstream_revision": "2016-09-21",
+          "upstream_path": "BidiReference.java and BidiPBAReference.java",
+          "assembly": "Both original Java opening credit blocks with headings and trailing whitespace removed."
+        },
+        {
+          "path": "compliance/licenses/d2-go-unicode-bidi-java--Unicode-3.0.txt",
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+          "upstream": "https://www.unicode.org/license.txt",
+          "upstream_revision": "Unicode License v3, retrieved 3 December 2026 SGT",
+          "upstream_path": "license.txt"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Conservative attribution for the two Java reference ports in the preferred Go source archive. The matching paragraph and bracket paths and the Unicode 8 pairing limit identify the scoped contribution. The pinned renderer images retain vendor-prefixed lookup code. The symbol audit found no named paragraph or bracket routine from the ported files.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-unicode-bidi-origin.json"
     },
     {
       "id": "d2-go-curve25519-dalek-naf",

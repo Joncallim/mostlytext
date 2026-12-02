@@ -1,0 +1,140 @@
+{
+  "historical_bundle_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "source_map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
+  "previous_bundle_sha256": "603a5e24f3aeef9806c4d4fbfae3ed644cf28e93317aacd880364ffd7f8a6c81",
+  "current_bundle_sha256": "41018f3ff1a1852aa5eacc2f52033e14b4eeb65475ef1282e9d3ac98d9986290",
+  "splices": {
+    "mermaid_rectangle": {
+      "id": "mermaid_rectangle",
+      "start": 795370,
+      "end": 795556,
+      "original_sha256": "3d6b3164f197a00686e6e7813b6111e43c81332fa60b48f4d57ac567fdb7264a",
+      "source_index": 377,
+      "source_path": "../src/rendering-util/rendering-elements/intersect/intersect-rect.js",
+      "source_sha256": "0bd9a4e020f08b5a3fa7b3be28f1558050e460a9cb5b2a00ba3b635c4785d2ca",
+      "mapped_positions": 77,
+      "replacement_sha256": "a0be8e22af65e5921c822f5bd740d5e7b6bf633affb7fdb07111290dab9f590c"
+    },
+    "dagre_rectangle": {
+      "id": "dagre_rectangle",
+      "start": 1109969,
+      "end": 1110239,
+      "original_sha256": "c391557a9c4f6108011752face22398b5cef999ada073f2f26275bdbac3dfab6",
+      "source_index": 747,
+      "source_path": "../../../node_modules/.pnpm/dagre-d3-es@7.0.14/node_modules/dagre-d3-es/src/dagre/util.js",
+      "source_sha256": "9bb955ebb814eadbb2f5f191f4f770af6cc3fe60a52f76d8208febf325ad98ce",
+      "mapped_positions": 83,
+      "replacement_sha256": "785513accfe2b8d3a4b8e546b6b77827109508a0575db0d7f30f6402e1f4b7d7"
+    }
+  },
+  "exact_function_comparison": [
+    {
+      "id": "mermaid_rectangle",
+      "cases": 18225,
+      "oldNonfinite": 0,
+      "maxDelta": 2.842170943040401e-14
+    },
+    {
+      "id": "dagre_rectangle",
+      "cases": 18225,
+      "oldNonfinite": 360,
+      "maxDelta": 2.842170943040401e-14
+    }
+  ],
+  "loopback_browser": {
+    "math_random_seed": 20261203,
+    "cases": [
+      {
+        "name": "flowchart LR",
+        "old": {
+          "svg": "b5db4fa684dbbe4659cdec54a8f98b5a19322599c1c218aeaa163903a3b2fa4c",
+          "png": "68ef0f897baa4b1b09045fda2302a70af1cdfa93614bfdd2c510f50a5f9a8134",
+          "width": 464.09375,
+          "height": 168
+        },
+        "new": {
+          "svg": "b5db4fa684dbbe4659cdec54a8f98b5a19322599c1c218aeaa163903a3b2fa4c",
+          "png": "68ef0f897baa4b1b09045fda2302a70af1cdfa93614bfdd2c510f50a5f9a8134",
+          "width": 464.09375,
+          "height": 168
+        }
+      },
+      {
+        "name": "flowchart TB",
+        "old": {
+          "svg": "995da1050a3c6a4d61fbb9d305706ed02e89f5fd4b7d3e7c0c39bdabadda8bb6",
+          "png": "43780a48f59a1e92ebcd3f4cc31bfcf322f1d384d1e1cffca5a07ec37dcd7829",
+          "width": 130.203125,
+          "height": 278
+        },
+        "new": {
+          "svg": "995da1050a3c6a4d61fbb9d305706ed02e89f5fd4b7d3e7c0c39bdabadda8bb6",
+          "png": "43780a48f59a1e92ebcd3f4cc31bfcf322f1d384d1e1cffca5a07ec37dcd7829",
+          "width": 130.203125,
+          "height": 278
+        }
+      },
+      {
+        "name": "angled layout",
+        "old": {
+          "svg": "18c0f5e99fa38859bcb51a9073d79e283a218963aab0b0d82c5bac06a5ea24e0",
+          "png": "55c0e59fc7a91241cc532fa0f248b2cf626869b98d31578be2024fb8b3113b0e",
+          "width": 535.484375,
+          "height": 105
+        },
+        "new": {
+          "svg": "18c0f5e99fa38859bcb51a9073d79e283a218963aab0b0d82c5bac06a5ea24e0",
+          "png": "55c0e59fc7a91241cc532fa0f248b2cf626869b98d31578be2024fb8b3113b0e",
+          "width": 535.484375,
+          "height": 105
+        }
+      },
+      {
+        "name": "class",
+        "old": {
+          "svg": "ad0693c25633a00dc48f93f1aa133a38029d61aa8c160face675f1e81d0c34d7",
+          "png": "7fde77ccc4c0a19612c963579490fe779651daf8e14a976b6a2fc9a48d65cb87",
+          "width": 207.515625,
+          "height": 276
+        },
+        "new": {
+          "svg": "ad0693c25633a00dc48f93f1aa133a38029d61aa8c160face675f1e81d0c34d7",
+          "png": "7fde77ccc4c0a19612c963579490fe779651daf8e14a976b6a2fc9a48d65cb87",
+          "width": 207.515625,
+          "height": 276
+        }
+      },
+      {
+        "name": "state",
+        "old": {
+          "svg": "7c1ac70d641781e97cd118556c6496fca100583eed51beaace2bf69eab60d210",
+          "png": "58c97f35d3576cbb0130de2eb578fd35a3e5abbcdf7fa54bdd7ab5efc39d6007",
+          "width": 88.421875,
+          "height": 274
+        },
+        "new": {
+          "svg": "7c1ac70d641781e97cd118556c6496fca100583eed51beaace2bf69eab60d210",
+          "png": "58c97f35d3576cbb0130de2eb578fd35a3e5abbcdf7fa54bdd7ab5efc39d6007",
+          "width": 88.421875,
+          "height": 274
+        }
+      },
+      {
+        "name": "ER",
+        "old": {
+          "svg": "0b20373784a512751ffa343570e335a4e6f64b30bfc1b75e21856768ada31478",
+          "png": "e4d7718316b3dc35e2a27206bff7c40158e3a68875994f3d9bcee2f71cafb8c8",
+          "width": 132.0625,
+          "height": 285
+        },
+        "new": {
+          "svg": "0b20373784a512751ffa343570e335a4e6f64b30bfc1b75e21856768ada31478",
+          "png": "e4d7718316b3dc35e2a27206bff7c40158e3a68875994f3d9bcee2f71cafb8c8",
+          "width": 132.0625,
+          "height": 285
+        }
+      }
+    ],
+    "external": []
+  }
+}

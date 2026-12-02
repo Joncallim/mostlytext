@@ -27,3 +27,9 @@ compliance/evidence/graphviz-label-remedy/source-overlay/*Makefile.in whitespace
 compliance/evidence/graphviz-label-remedy/source-overlay/graphviz.spec* whitespace=-blank-at-eol
 compliance/evidence/graphviz-label-remedy/source-overlay/entities.py whitespace=-space-before-tab
 compliance/evidence/graphviz-label-remedy/source-overlay/gvrender_core_pov.c whitespace=-blank-at-eof
+# The generated ledger has an empty last field when there is no installed alias.
+compliance/evidence/graphviz-link-inputs/project-inputs.tsv whitespace=-blank-at-eol
+# Preserve the byte-pinned original Graphics Gems author dedication.
+compliance/licenses/graphviz-ortho-seidel--PUBLIC-DOMAIN.txt -text whitespace=-blank-at-eol,-blank-at-eof
+# Preserve the pinned AT&T AST licence reference verbatim.
+compliance/evidence/graphviz-link-inputs/graphviz-ast--EPL-1.0.txt -text whitespace=-blank-at-eol,-blank-at-eof

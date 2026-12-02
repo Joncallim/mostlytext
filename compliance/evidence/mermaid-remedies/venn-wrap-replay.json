@@ -1,0 +1,92 @@
+{
+  "historical_bundle_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "source_map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
+  "donor": {
+    "issue": {
+      "url": "https://github.com/d3/d3/issues/1642",
+      "body_sha256": "97bbe92b17b12ac515860373c2afaec74588bb27731f006e912a21f16cacbf42"
+    },
+    "example": {
+      "url": "https://gist.github.com/mbostock/7555321",
+      "latest_revision": "1b17baa35f75336a8d9f4c8292b1d1ab850f3d86",
+      "earliest_revision": "3f3809134f37714bac409d26471808b217182503",
+      "latest_licence_metadata": "GPL-3.0",
+      "earliest_has_licence_metadata": false,
+      "latest_source_sha256": "182765988c2b61d59e0caed668c94ed781531423d19ae88e2019e6f85449c1e6",
+      "earliest_source_sha256": "2482a076525e6bbf1b4da472e5b5481424e4c5e4a567dbaef8baf8573afdb3c2"
+    }
+  },
+  "previous_bundle_sha256": "86c569f34e7772b251a424ed5746cef1df74374b90cd89eb1fa87e70e0fd7a08",
+  "current_bundle_sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78",
+  "splice": {
+    "id": "venn_label_wrap",
+    "start": 3460856,
+    "end": 3461511,
+    "recipe": "venn-wrap",
+    "original_sha256": "11a9fbed9ac2e3c645ca4bf2d3c45c517412990d43a51445b34ce71642d8b796",
+    "source_index": 1061,
+    "source_path": "../../../node_modules/.pnpm/@upsetjs+venn.js@2.0.0/node_modules/@upsetjs/venn.js/build/venn.esm.js",
+    "source_sha256": "47e73982c0cf8a4e692c57a06656fc928aeced63267d9a1e6f48122c4127da30",
+    "mapped_positions": 185,
+    "publisher_package_sha256": "23c5da5de5c23351c6c6ed891d6416284c05c618e2774bd55484a4c4bef321e4",
+    "replacement_sha256": "4d8d4611927f78f535de711d7518a4ba406f2c510b1865044657567af69704b7"
+  },
+  "exact_function_comparison": {
+    "labels": 432,
+    "comparisons": 6048,
+    "wrapped": 5271,
+    "single": 777
+  },
+  "loopback_browser": {
+    "math_random_seed": 20261203,
+    "instrumented_wrap_binding_executions": 3,
+    "cases": [
+      {
+        "name": "two sets",
+        "old": {
+          "svg": "267637d17bcc30b2380915109d6e42b67df3cc9ea68e9f9f91be27f49c8e9a3b",
+          "png": "b69172e2555cce981f3c93858b51c751767e70527ea0b85b22f86e7faa212697",
+          "width": 800,
+          "height": 450
+        },
+        "new": {
+          "svg": "267637d17bcc30b2380915109d6e42b67df3cc9ea68e9f9f91be27f49c8e9a3b",
+          "png": "b69172e2555cce981f3c93858b51c751767e70527ea0b85b22f86e7faa212697",
+          "width": 800,
+          "height": 450
+        }
+      },
+      {
+        "name": "long labels",
+        "old": {
+          "svg": "ca1e43eb0437b1d1c93fb3e3fe72386289b43ab124e2a27b89783bf219fc10a0",
+          "png": "169524d9ab6503dd7384d98a654b0b8a29ee74cd4b9df72ad7a3c184e3bf2c10",
+          "width": 800,
+          "height": 450
+        },
+        "new": {
+          "svg": "ca1e43eb0437b1d1c93fb3e3fe72386289b43ab124e2a27b89783bf219fc10a0",
+          "png": "169524d9ab6503dd7384d98a654b0b8a29ee74cd4b9df72ad7a3c184e3bf2c10",
+          "width": 800,
+          "height": 450
+        }
+      },
+      {
+        "name": "Unicode labels",
+        "old": {
+          "svg": "105243ef12dc2ab040ee7ba993710b3257a10f644679b8b089e66c6a46d6c5db",
+          "png": "2c0683231ed64c5e7a40331d47858f5cda988a1de5a3e991af7551e5f83483ea",
+          "width": 800,
+          "height": 450
+        },
+        "new": {
+          "svg": "105243ef12dc2ab040ee7ba993710b3257a10f644679b8b089e66c6a46d6c5db",
+          "png": "2c0683231ed64c5e7a40331d47858f5cda988a1de5a3e991af7551e5f83483ea",
+          "width": 800,
+          "height": 450
+        }
+      }
+    ],
+    "external": []
+  }
+}

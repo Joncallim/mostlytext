@@ -48,7 +48,7 @@ jobs:
           source="$RUNNER_TEMP/viz-label/graphviz-label-source.tar.gz"
           gzip -dc "$source" | sha256sum | cut -d' ' -f1 | tee "$RUNNER_TEMP/viz-label/tar-sha256.txt"
           test "$(cat "$RUNNER_TEMP/viz-label/tar-sha256.txt")" = \
-            8a748ad234c3b78c08c11b451e11a78aa93809e6ab6e528b4b18125249e21cbb
+            8abe6291c8bd33567cb5bd53bf426275c3332123987cb1be24b7dbff2fd4c051
           mkdir "$RUNNER_TEMP/spatial-oracle"
           graphviz=graphviz-16.0.0/lib
           tar -xzf "$source" -C "$RUNNER_TEMP/spatial-oracle" \
@@ -87,6 +87,25 @@ jobs:
             --graphviz-source "$RUNNER_TEMP/viz-wrapper/wrapper-context/graphviz-16.0.0.tar.gz" \
             --flex-copying "$parser/flex-copying.txt" > "$RUNNER_TEMP/viz-label/parser-tables.json"
           cmp "$evidence/current-parser-tables.json" "$RUNNER_TEMP/viz-label/parser-tables.json"
+      - name: Verify pinned source and route oracle with sanitizers
+        run: |
+          set -euo pipefail
+          evidence=compliance/evidence/graphviz-label-remedy
+          prior="$RUNNER_TEMP/viz-wrapper/wrapper-context/graphviz-16.0.0.tar.gz"
+          source="$RUNNER_TEMP/viz-label/graphviz-label-source.tar.gz"
+          probe="$RUNNER_TEMP/route-oracle"
+          mkdir "$probe"
+          graphviz=graphviz-16.0.0/lib
+          tar -xzf "$source" -C "$probe" "$graphviz/pathplan" "$graphviz/util"
+          tar -xOzf "$prior" "$graphviz/pathplan/shortestpth.c" > "$probe/before.c"
+          touch "$probe/config.h"
+          lib="$probe/$graphviz"
+          flags=(-std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -O1 -g
+            -fsanitize=address,undefined -fno-sanitize-recover=all
+            -I "$probe" -I "$lib" -I "$lib/pathplan")
+          clang "${flags[@]}" -DmakePath=predecessorMakePath -c "$probe/before.c" -o "$probe/before.o"
+          clang "${flags[@]}" "$lib/pathplan/shortestpth.c" "$probe/before.o" "$evidence/obstacle-route-oracle.c" -o "$probe/verify"
+          "$probe/verify" | tee "$RUNNER_TEMP/viz-label/route-oracle.log"
       - name: Rebuild backend and all generated wrapper formats
         run: |
           set -o pipefail
@@ -126,6 +145,18 @@ jobs:
           node "$evidence/qualify-cylinder.cjs" "$before" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" \
             | tee "$RUNNER_TEMP/viz-label/cylinder-geometry.json"
           cmp "$evidence/cylinder-geometry.json" "$RUNNER_TEMP/viz-label/cylinder-geometry.json"
+      - name: Check obstacle routes against the preceding renderer
+        run: |
+          set -euo pipefail
+          resource=MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js
+          before="$RUNNER_TEMP/viz-label/before-obstacle-route.js"
+          source_url=https://raw.githubusercontent.com/Joncallim/mostlytext/19afb4ba0f3aa845a17730386de6a80d367765b2
+          curl --proto '=https' --fail --silent --show-error --max-time 30 \
+            "$source_url/$resource" --output "$before"
+          evidence=compliance/evidence/graphviz-label-remedy
+          node "$evidence/qualify-obstacle-route.cjs" "$before" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" \
+            | tee "$RUNNER_TEMP/viz-label/obstacle-route-renderer.json"
+          cmp "$evidence/obstacle-route-renderer.json" "$RUNNER_TEMP/viz-label/obstacle-route-renderer.json"
       - name: Retain receipts and logs only
         if: always()
         uses: actions/upload-artifact@v4
@@ -138,6 +169,8 @@ jobs:
             ${{ runner.temp }}/viz-label/rendered.json
             ${{ runner.temp }}/viz-label/cylinder-geometry.json
             ${{ runner.temp }}/viz-label/cylinder-oracle.log
+            ${{ runner.temp }}/viz-label/route-oracle.log
+            ${{ runner.temp }}/viz-label/obstacle-route-renderer.json
             ${{ runner.temp }}/viz-label/colour-origin.json
             ${{ runner.temp }}/viz-label/tar-sha256.txt
             ${{ runner.temp }}/viz-label/spatial-oracle.log

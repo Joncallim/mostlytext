@@ -34,7 +34,9 @@ response, permission or completed review.
   source, archive and bridge-output evidence. The prepared revision 4
   package was held before publication. The successor source package,
   physical Intel Quick Look performance and the final signed app have
-  separate checks.
+  separate checks. The [Go power review](evidence/d2-script-correspondence/go-pow-origin.md)
+  ties the FreeBSD-derived special cases to the Sun permission already
+  distributed for the current browser and both native builds.
 - **Mermaid.** [The generated runtime audit](evidence/mermaid-generated-runtime/README.md)
   identifies the 18 reproduced Jison grammar outputs, outer esbuild AST,
   six complete Webpack bootstrap shells and 40 retained Babel helpers.
@@ -50,8 +52,15 @@ response, permission or completed review.
   binds the publisher’s public-domain declaration to Graphviz’s retained route.
   The [SDK dependency capture](evidence/graphviz-link-inputs/sdk-dependency-review.md)
   accounts for the source paths of all 284 active SDK archive members and adds
-  the original Unicode, Sandia, libunwind and Arm notices. Remaining generated
-  code and exact-artifact review stay open.
+  the original Unicode, Sandia, libunwind and Arm notices. The
+  [optimized parser and scanner review](evidence/graphviz-link-inputs/parser-function-review.md)
+  binds all 21 source-matched table offsets to three shipped Wasm bodies
+  and verifies the parser and scanner paths through offline replay. The
+  [project compiler ledger](evidence/graphviz-link-inputs/project-input-review.md)
+  binds 482 source files and 13 installed names to the packaged sources.
+  It records the Graphics Gems V author dedication for the adapted
+  orthogonal-routing code. The wider linked-code and exact-artifact review
+  stay open.
 
 The review history below records the state of its individual evidence
 checkpoints. Current dispositions above take precedence over older
@@ -85,8 +94,12 @@ The [controlled default-font rebuild](evidence/d2-font-name-remedy/README.md)
 renames the five differing Adobe-derived TrueType faces in both shipped D2
 renderers. The four exact publisher WOFF fallbacks and the original copyright
 and licensing records are preserved. The scoped source patch and both binary
-identities are pinned. The release predicate still requires the applicable
-review of exported document subsets and the exact signed app.
+identities are pinned. The [document subset replay](evidence/d2-document-font-subsets/README.md)
+covers all seven Adobe-derived SVG styles and the Fuzzy Bubbles sketch faces.
+The browser and both native slices emit identical WOFF bytes for each
+fixture and style, with renamed Adobe-derived identifiers and preserved
+licence records. The final signed app and its output paths still need the
+release checks.
 
 ## 14 November source and nested-code follow-up
 

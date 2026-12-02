@@ -1,0 +1,61 @@
+{
+  "active_link_map_sha256": "78241c2b7bcf80360eac83b73142ec56118e39e8afe528b4633fd3faa1b08a0b",
+  "active_link_member": "libgvc.a(trapezoid.o)",
+  "active_link_symbols": [
+    "add_segment",
+    "construct_trapezoids",
+    "is_left_of",
+    "locate_endpoint",
+    "math_N",
+    "merge_trapezoids",
+    "newnode",
+    "newtrap",
+    "update_trapezoid"
+  ],
+  "common_named_routines": [
+    "init_query_structure",
+    "is_left_of",
+    "locate_endpoint",
+    "merge_trapezoids",
+    "add_segment",
+    "construct_trapezoids"
+  ],
+  "common_structure_fields": [
+    "v0",
+    "v1",
+    "is_inserted",
+    "root0",
+    "root1",
+    "lseg",
+    "rseg",
+    "usave",
+    "uside"
+  ],
+  "graphics_gems_commit": "aed3c42de96bb34c6ed5d517040a86c93ff9e5f1",
+  "graphics_gems_files": {
+    "README": {
+      "bytes": 2211,
+      "sha256": "476c11aa31ed2a210408481bab165cc88eb10119ed8ea2ead25a12f6aa3a75b4"
+    },
+    "basic.h": {
+      "bytes": 2120,
+      "sha256": "3f8989efdac4d4277df4522b8d3fece9c26a464e3da8fce94e474de15d0fc13c"
+    },
+    "construct.c": {
+      "bytes": 31815,
+      "sha256": "c0ecdb9504af18e6153efa9be3478b8a93bd808f4b75ffd5a14c49a7fb72d2fa"
+    }
+  },
+  "graphics_gems_source": "gemsv/ch7-5/",
+  "graphviz_inputs": {
+    "graphviz/lib/ortho/trap.h": {
+      "bytes": 3014,
+      "sha256": "8b8faf7b16b3b549388b3d0374d645a0654f635eb4f809e3d4f8919a77dd1df6"
+    },
+    "graphviz/lib/ortho/trapezoid.c": {
+      "bytes": 27296,
+      "sha256": "0a7603aec7564f981b621ccb8fa3a2b7396c1fbba62469898ccb909fe70f587f"
+    }
+  },
+  "runtime_receipt_sha256": "0da2d05a6a4a84e3c395ff9145468aa22f0f37ec669f34edad1d26290e65d628"
+}

@@ -1,0 +1,47 @@
+{
+  "go_file": {
+    "revision": "go1.24.6",
+    "path": "src/math/pow.go",
+    "bytes": 3734,
+    "sha256": "848a205994a0a507046a91a02ad4a95172af2fa5f6f11847acb8cb634471b670"
+  },
+  "freebsd_reference": {
+    "revision": "59dd044d1cb744d3dba6b41c41e196b54e8fd9f8",
+    "path": "lib/msun/src/e_pow.c",
+    "bytes": 9838,
+    "sha256": "8064d4af9e56f4041f920d9513014b0b11accd9750b489348bd3c7d7c462a7c8"
+  },
+  "notice": {
+    "path": "compliance/licenses/d2--GO-STDLIB-SUPPLEMENTAL.txt",
+    "format": "C comment prefixes normalized to Go",
+    "grant_sha256": "2917f01b780f32cd2fa0f550b2bbf1760620ed4bb1d35538cd4290f9b4a0749c",
+    "file_sha256": "1631d50a03dbd23f8ad778ea20f87f6944eb9bc34e6a662e63e95b38d2aa51ac"
+  },
+  "browser": {
+    "wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+    "functions": {
+      "math.pow": {
+        "go_pc": 374407168,
+        "table_index": 5713,
+        "wasm_function_index": 1640,
+        "code_bytes": 2946,
+        "code_sha256": "6bc21cc07b0c6833ba707a0c02191f15cad5f8175ba22c854e9a534d2e4b26cd"
+      }
+    }
+  },
+  "native": {
+    "archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+    "symbols": {
+      "arm64": {
+        "address": "00000000000a8ad0",
+        "type": "t",
+        "name": "_math.pow"
+      },
+      "x86_64": {
+        "address": "00000000000ab3e0",
+        "type": "t",
+        "name": "_math.pow"
+      }
+    }
+  }
+}

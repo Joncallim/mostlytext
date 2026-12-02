@@ -1,0 +1,5 @@
+The software is in public domain. You can use the software without any
+obligation.
+
+
+Author : Naoki Shibata
