@@ -91,8 +91,9 @@ The source-only projection uses those patched members, including package
 licences, in place of their original ZIPs. The two color modules are shared
 across browser and native. Goja is native only. The [D2 source review
 assembler](../../tools/prepare_current_d2_source.py) verifies current browser
-and native payload identities. The remaining compiled Go and Graphviz
-source/notice reviews, anonymous retrieval and signed acceptance stay open.
+and native payload identities. [Anonymous revision 2 retrieval](../source-offers/revision-2-publication.md)
+is recorded separately. The remaining compiled Go source and notice review
+and signed acceptance stay open.
 
 The three current Go build selections contain the same 1,355 standard-library
 files as the preceding audited graph. [The current source ledger](go-stdlib-current.tsv)
@@ -101,6 +102,51 @@ match the official Go 1.24.6 source release. The remaining generated version
 file is preserved and pinned from the SDK. Existing Sun, Cephes, Fiat Crypto
 and Plan 9 notices remain applicable. Additional scoped credits bind Go’s
 P-224 reference to the original ecGFp5 MIT grant and the match-skipping
-source to Google’s Snappy BSD licence. Mathematical and socket-behavior
-references in the standard library were reviewed as such. The source
-selection is conservative and can include code removed by optimization.
+source to Google’s Snappy BSD licence. The source selection is conservative
+and can include code removed by optimization.
+
+## Retained standard-library adaptations
+
+The [binary and source record](go-retained-origins.json) compares the exact
+Go 1.24.6 files from the public D2 source package with their historical
+references. The browser symbols resolve through the Go program counter and
+WebAssembly element tables to defined code bodies. The native symbols refer
+to the exact archive slices in the runtime receipt.
+
+- **curve25519-dalek.** Go's scalar implementation cites the pinned Rust
+  non-adjacent form routine. The implementations share the five-word input
+  buffer, cross-word window extraction, carry handling and signed digit
+  step. Go adapted the routine's types, bounds checks and byte reading. Its
+  code body is present in WebAssembly and as a text symbol in both native
+  slices. The exact revision's BSD-3-Clause licence and nested Go licence
+  are included in the app notices and current source-package recipe.
+- **Rijndael.** The original AES attribution in Go matches the notice in
+  the pinned NetBSD copy of the December 2000 reference. All eight lookup
+  arrays match that comparison source, covering 2,048 table entries. The
+  generic encryption, decryption and key expansion routines have distinct
+  code bodies in WebAssembly and text symbols in both native slices. The
+  public Go source carries the original authors’ public-domain declaration,
+  their full disclaimer and Go's own BSD licence.
+- **SLEEF.** Go's June 2010 import and its 1.24.6 AMD64 file retain the
+  same four cited constants and the same permission quoted from Naoki
+  Shibata's early README. The AMD64 archive contains the matching
+  `exprodata` and `math.archExp.abi0` symbols. The arm64 symbol uses a
+  separate assembly source. Shibata's version history records the later
+  Boost relicensing. The exact early release Go used is unknown.
+- **Keccak.** Go cites `Keccak-inplace.c`. The Keccak team's archived 3.2
+  release names the implementers and uses CC0 for that file. The generic
+  code is defined in WebAssembly and present in the arm64 archive. The
+  AMD64 archive uses a distinct assembly body, which needs its own source
+  disposition.
+- **Bit Twiddling Hacks.** Go's page-scavenger routine credits the
+  byte-detection technique and includes a short quotation from the
+  accompanying explanation. Sean Eron Anderson's page dedicates its
+  individual code snippets to the public domain and reserves copyright
+  on the descriptions. The wording in the distributed Go source needs
+  separate review. The routine has a defined body in WebAssembly and
+  text symbols in both native archives.
+
+This scope adds the specific Dalek notice without changing either renderer.
+The revision 2 public archives and retrieval receipts are historical
+snapshots and retain their original bytes. The revised package and notice
+distribution remain pending the combined review and publication.
