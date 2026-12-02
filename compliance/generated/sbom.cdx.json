@@ -6375,7 +6375,7 @@
       ],
       "name": "SwiftUIMath",
       "pedigree": {
-        "notes": "Narrow child of upstream 0.1.0: preserve authored TeX comments and control-word boundaries, expose existing parser diagnostics with original-body UTF-16 cursors and required inspection limits, and reject truncated optional alignment and mismatched radical degrees safely. All fonts, licences, original tests and unrelated files are unchanged. Validated-body child adds an opaque exact-byte token, raw-body view/metrics overloads and mode/limit-aware lock-owned bounded atom/display caches that preserve automatic memory-pressure eviction. No font, licence or other renderer source changes."
+        "notes": "Narrow child of upstream 0.1.0: preserve authored TeX comments and control-word boundaries, expose existing parser diagnostics with original-body UTF-16 cursors and required inspection limits, and reject truncated optional alignment and mismatched radical degrees safely. All fonts, licences, original tests and unrelated files are unchanged. Validated-body child adds an opaque exact-byte token, raw-body view/metrics overloads and mode/limit-aware lock-owned bounded atom/display caches that preserve automatic memory-pressure eviction. No font, licence or other renderer source changes. Fitted-rendering child caches whole inline widths independently and exposes a fixed-width canvas using the same selected layout as bounds. Bundled font and licence bytes remain identical."
       },
       "properties": [
         {
@@ -6391,9 +6391,9 @@
           "value": "revision"
         }
       ],
-      "purl": "pkg:github/joncallim/swiftui-math@2a89c2b41482988711909572d116374e47a52164",
+      "purl": "pkg:github/joncallim/swiftui-math@a54c917bf4592e665110559c984ddaae2a8a3eb8",
       "type": "library",
-      "version": "2a89c2b4"
+      "version": "a54c917b"
     },
     {
       "bom-ref": "swiftui-math-fonts",
@@ -6455,9 +6455,9 @@
           "value": "exact"
         }
       ],
-      "purl": "pkg:github/joncallim/textual@4bc5a45e384b596e0c1448888c8534a6df436c57",
+      "purl": "pkg:github/joncallim/textual@4814b3ee58311968742c830478b276231a119190",
       "type": "library",
-      "version": "4bc5a45e"
+      "version": "4814b3ee"
     },
     {
       "bom-ref": "theme-daybreak",
@@ -7702,7 +7702,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:6c14b696-e0d1-5f9b-9f87-99eecb818957",
+  "serialNumber": "urn:uuid:9069ea53-fda2-563f-a6d2-ec86138897a3",
   "specVersion": "1.5",
   "version": 1
 }

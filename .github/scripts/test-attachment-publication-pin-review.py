@@ -18,14 +18,19 @@ class ExactPinReviewTests(unittest.TestCase):
     def setUp(self):
         self.before = [pin("textual", "https://github.com/Joncallim/textual", "c52cb5834c4695109aad2cb66294eafbc8f264c8")]
         for name, (owner, previous, _) in module.REVIEWED_INDEPENDENT_PIN_UPDATES.items():
-            self.before.append(pin(name, owner, previous))
+            if previous is not None:
+                self.before.append(pin(name, owner, previous))
         self.after = copy.deepcopy(self.before)
         self.after[0]["state"]["revision"] = "dd123d4f7052d84032cafb22c62cd467916518dd"
 
     def apply_reviewed_updates(self, pins):
+        names = {value["identity"] for value in pins}
         for value in pins:
             if value["identity"] in module.REVIEWED_INDEPENDENT_PIN_UPDATES:
                 value["state"]["revision"] = module.REVIEWED_INDEPENDENT_PIN_UPDATES[value["identity"]][2]
+        for name, (owner, previous, candidate) in module.REVIEWED_INDEPENDENT_PIN_UPDATES.items():
+            if previous is None and name not in names:
+                pins.append(pin(name, owner, candidate))
 
     def test_original_model_only_change_keeps_the_original_constraint(self):
         self.assertEqual(module.reviewed_model_pin_delta(self.before, self.after), (True, {}))
@@ -34,9 +39,18 @@ class ExactPinReviewTests(unittest.TestCase):
         self.apply_reviewed_updates(self.after)
         model_changed, recorded = module.reviewed_model_pin_delta(self.before, self.after)
         self.assertTrue(model_changed)
-        self.assertEqual(set(recorded), {"neon", "swifttreesitter", "tree-sitter"})
+        self.assertEqual(set(recorded), {"neon", "sparkle", "swifttreesitter", "swiftui-math", "tree-sitter"})
         for name, (owner, previous, candidate) in module.REVIEWED_INDEPENDENT_PIN_UPDATES.items():
-            self.assertEqual(recorded[name], {"original": (owner, previous), "candidate": (owner, candidate)})
+            expected_before = None if previous is None else (owner, previous)
+            self.assertEqual(recorded[name], {"original": expected_before, "candidate": (owner, candidate)})
+
+    def test_reviewed_addition_refuses_different_owner_or_revision(self):
+        for owner, revision in (
+            ("https://github.com/other/Sparkle", "ab7d71291238df6e0492143b120c9b696a35f603"),
+            ("https://github.com/sparkle-project/Sparkle", "f" * 40),
+        ):
+            with self.subTest(owner=owner, revision=revision), self.assertRaisesRegex(SystemExit, "sparkle"):
+                module.reviewed_model_pin_delta(self.before, self.after + [pin("sparkle", owner, revision)])
 
     def test_unreviewed_revisions_owners_removals_and_new_pins_are_rejected(self):
         cases = []
@@ -96,7 +110,7 @@ class ExactPinReviewTests(unittest.TestCase):
         self.apply_reviewed_updates(current)
         model_changed, independent = module.reviewed_model_pin_delta(self.before, current)
         self.assertFalse(model_changed)
-        self.assertEqual(set(independent), {"neon", "swifttreesitter", "tree-sitter"})
+        self.assertEqual(set(independent), {"neon", "sparkle", "swifttreesitter", "swiftui-math", "tree-sitter"})
 
 
 if __name__ == "__main__":

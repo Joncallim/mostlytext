@@ -205,8 +205,8 @@ This file is generated from `compliance/inventory.json` by
 | swift-markdown | 72e0f162 | Apache-2.0 |
 | SwiftSoup | 2.13.9 | MIT |
 | SwiftTreeSitter | 7cf83c59 | BSD-3-Clause |
-| SwiftUIMath | 2a89c2b4 | MIT |
-| Textual | 4bc5a45e | MIT |
+| SwiftUIMath | a54c917b | MIT |
+| Textual | 4814b3ee | MIT |
 | Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines | 82325b965f0c4043815e513954a426ba50de903b | MIT |
 | tree-sitter (runtime) | 0.25.10+mostlytext.1884982a | MIT |
 | tree-sitter-bash | 0.25.1 | MIT |
@@ -18337,14 +18337,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## SwiftUIMath
 
-- Version: 2a89c2b4
+- Version: a54c917b
 - Upstream: https://github.com/Joncallim/swiftui-math
-- Revision: `2a89c2b41482988711909572d116374e47a52164`
+- Revision: `a54c917bf4592e665110559c984ddaae2a8a3eb8`
 - Licence: MIT
 - Copyright (c) 2026 Guille Gonzalez
 - Copyright (c) 2023 Computer Inspirations (SwiftMath)
 - Copyright (c) 2013 MathChat (iosMath)
-- Local modifications: Narrow child of upstream 0.1.0: preserve authored TeX comments and control-word boundaries, expose existing parser diagnostics with original-body UTF-16 cursors and required inspection limits, and reject truncated optional alignment and mismatched radical degrees safely. All fonts, licences, original tests and unrelated files are unchanged. Validated-body child adds an opaque exact-byte token, raw-body view/metrics overloads and mode/limit-aware lock-owned bounded atom/display caches that preserve automatic memory-pressure eviction. No font, licence or other renderer source changes.
+- Local modifications: Narrow child of upstream 0.1.0: preserve authored TeX comments and control-word boundaries, expose existing parser diagnostics with original-body UTF-16 cursors and required inspection limits, and reject truncated optional alignment and mismatched radical degrees safely. All fonts, licences, original tests and unrelated files are unchanged. Validated-body child adds an opaque exact-byte token, raw-body view/metrics overloads and mode/limit-aware lock-owned bounded atom/display caches that preserve automatic memory-pressure eviction. No font, licence or other renderer source changes. Fitted-rendering child caches whole inline widths independently and exposes a fixed-width canvas using the same selected layout as bounds. Bundled font and licence bytes remain identical.
 
 ### swiftui-math--LICENSE.txt
 
@@ -18378,9 +18378,9 @@ SOFTWARE.
 
 ## Textual
 
-- Version: 4bc5a45e
+- Version: 4814b3ee
 - Upstream: https://github.com/Joncallim/textual
-- Revision: `4bc5a45e384b596e0c1448888c8534a6df436c57`
+- Revision: `4814b3ee58311968742c830478b276231a119190`
 - Licence: MIT
 - Copyright (c) 2024 Guille Gonzalez
 
