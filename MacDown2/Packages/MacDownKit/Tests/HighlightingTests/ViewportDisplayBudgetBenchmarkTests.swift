@@ -1,6 +1,7 @@
 // Keep the opt-in fixture, oracle, timing and bitmap checks in one benchmark.
 // swiftlint:disable file_length
 import AppKit
+import CoreFoundation
 import CryptoKit
 import Darwin
 @testable import EditorCore
@@ -21,6 +22,59 @@ private final class MainQueueSamples: Sendable {
 
     func entry(for request: UInt64) -> UInt64? {
         samples.withLock { $0.removeValue(forKey: request) }
+    }
+}
+
+/// Logs paired main run-loop wait boundaries without adding a timer or wakeup.
+@MainActor
+private final class MainRunLoopWaitTrace {
+    private var isRecording = false
+    private var waitStart: UInt64?
+    private var waitIntervals: [Range<UInt64>] = []
+    private(set) var overflowed = false
+
+    var observedWaitCount: Int { waitIntervals.count }
+
+    func makeObserver() -> CFRunLoopObserver? {
+        let activities: CFRunLoopActivity = [.beforeWaiting, .afterWaiting]
+        return CFRunLoopObserverCreateWithHandler(kCFAllocatorDefault, activities.rawValue, true, 0) {
+            [weak self] _, activity in
+            MainActor.assumeIsolated { self?.record(activity) }
+        }
+    }
+
+    func start() {
+        waitStart = nil
+        waitIntervals.removeAll(keepingCapacity: true)
+        overflowed = false
+        isRecording = true
+    }
+
+    func stop() {
+        isRecording = false
+    }
+
+    func overlaps(from lowerBound: UInt64, until upperBound: UInt64) -> [Double] {
+        waitIntervals.compactMap { interval in
+            let start = max(lowerBound, interval.lowerBound)
+            let end = min(upperBound, interval.upperBound)
+            return end > start ? Double(end - start) / 1_000_000 : nil
+        }
+    }
+
+    private func record(_ activity: CFRunLoopActivity) {
+        guard isRecording else { return }
+        let now = DispatchTime.now().uptimeNanoseconds
+        if activity == .beforeWaiting {
+            waitStart = now
+        } else if activity == .afterWaiting, let start = waitStart {
+            waitStart = nil
+            guard waitIntervals.count < 256 else {
+                overflowed = true
+                return
+            }
+            waitIntervals.append(start..<now)
+        }
     }
 }
 
@@ -127,6 +181,18 @@ struct ViewportDisplayBudgetBenchmarkTests {
         let environment = ProcessInfo.processInfo.environment
         let cpuSamplingEnabled = environment["MACDOWN_VIEWPORT_MAIN_THREAD_CPU"] == "1"
         let mainQueueProbeEnabled = environment["MACDOWN_VIEWPORT_MAIN_QUEUE_PROBE"] == "1"
+        let waitTrace = environment["MACDOWN_VIEWPORT_MAIN_RUN_LOOP_TRACE"] == "1" ? MainRunLoopWaitTrace() : nil
+        let mainLoop = CFRunLoopGetMain()
+        let waitObserver = waitTrace?.makeObserver()
+        try #require(waitTrace == nil || waitObserver != nil)
+        if let waitObserver {
+            CFRunLoopAddObserver(mainLoop, waitObserver, .commonModes)
+        }
+        defer {
+            if let waitObserver {
+                CFRunLoopRemoveObserver(mainLoop, waitObserver, .commonModes)
+            }
+        }
         session.onTimingEvent = { event, time in
             timing.append((event, time))
             if cpuSamplingEnabled, event == .publicationEntered {
@@ -166,6 +232,7 @@ struct ViewportDisplayBudgetBenchmarkTests {
             let priorValidation = painter.validationPassCount
             timing.removeAll(keepingCapacity: true)
             publicationEntryCPU = nil
+            waitTrace?.start()
 
             let inputCPU = cpuSamplingEnabled ? mainThreadCPUNanoseconds() : nil
             let input = DispatchTime.now().uptimeNanoseconds
@@ -205,6 +272,7 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 }
             }
             let styleReadbackCPU = cpuSamplingEnabled ? mainThreadCPUNanoseconds() : nil
+            waitTrace?.stop()
             try #require(styled, "Current oracle ranges never appeared in TextKit: \(edit.name)")
             let painted = try #require(matchedPaint)
             let afterPixels = try Self.displayReadback(host: host, window: window, region: displayRegion)
@@ -304,6 +372,12 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 result["publication_to_style_main_thread_cpu_ms"] = milliseconds(publicationEntryCPU, styleReadbackCPU)
                 result["oracle_inspection_wall_ms"] = Double(oracleWall) / 1_000_000
                 result["oracle_inspection_count"] = oracleChecks
+            }
+            if let waitTrace {
+                try #require(!waitTrace.overflowed)
+                result["run_loop_wait_pairs_observed"] = waitTrace.observedWaitCount
+                result["run_loop_wait_intervals_ms"] = waitTrace.overlaps(from: storageReturned,
+                                                                         until: publicationEntered)
             }
             if let queueEntry = queueSamples.entry(for: publicationRequested) {
                 try #require(queueEntry >= publicationRequested)

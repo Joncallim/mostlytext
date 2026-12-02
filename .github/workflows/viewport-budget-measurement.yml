@@ -83,7 +83,7 @@ jobs:
             enabled=0
             if [[ "$variant" == probe-* ]]; then enabled=1; fi
             MACDOWN_VIEWPORT_DISPLAY_BENCH=quiet MACDOWN_VIEWPORT_MAIN_THREAD_CPU=1 \
-              MACDOWN_VIEWPORT_MAIN_QUEUE_PROBE="$enabled" \
+              MACDOWN_VIEWPORT_MAIN_QUEUE_PROBE="$enabled" MACDOWN_VIEWPORT_MAIN_RUN_LOOP_TRACE=1 \
               swift test -c release ${args[@]+"${args[@]}"} --force-resolved-versions \
                 --filter ViewportDisplayBudgetBenchmarkTests --no-parallel \
                   2>&1 | tee "$RUNNER_TEMP/viewport-budget/$variant.log"
@@ -133,13 +133,18 @@ jobs:
                   assert sum(case[key] for key, _ in cpu_phases) > 0
                   assert case["oracle_inspection_count"] >= 1
                   assert 0 <= case["oracle_inspection_wall_ms"] <= case["input_to_display_readback_ms"]
+                  waits = case["run_loop_wait_intervals_ms"]
+                  assert len(waits) <= case["run_loop_wait_pairs_observed"] <= 256
+                  assert all(wait > 0 for wait in waits)
+                  assert sum(waits) <= case["storage_return_to_publication_entry_ms"] + 0.001
                   if "main_queue_wait_ms" in case:
                       assert enabled
                       assert case["main_queue_wait_ms"] >= 0
                       assert abs(case["main_queue_wait_ms"] + case["publication_entry_minus_main_queue_ms"]
                                  - case["publication_request_to_entry_ms"]) < 0.001
+              assert any(case["run_loop_wait_pairs_observed"] > 0 for case in cases)
               runs[name] = cases
-          (root / "cold-first-cpu-comparison.json").write_text(json.dumps(runs, indent=2) + "\n")
+          (root / "run-loop-wait-comparison.json").write_text(json.dumps(runs, indent=2) + "\n")
           for name, cases in runs.items():
               sampled = sum("main_queue_wait_ms" in case for case in cases)
               budget = sum(case["under_50_ms"] for case in cases)
