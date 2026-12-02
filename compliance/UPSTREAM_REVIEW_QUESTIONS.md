@@ -36,7 +36,11 @@ response, permission or completed review.
   physical Intel Quick Look performance and the final signed app have
   separate checks. The [Go power review](evidence/d2-script-correspondence/go-pow-origin.md)
   ties the FreeBSD-derived special cases to the Sun permission already
-  distributed for the current browser and both native builds.
+  distributed for the current browser and both native builds. The
+  [Go allocator review](evidence/d2-script-correspondence/go-sizeclass-origin.md)
+  adds the TCMalloc notice for four generated size-class tables retained in
+  each build. The preferred Go source paraphrases a quoted paper excerpt
+  and reproduces the same generated tables.
 - **Mermaid.** [The generated runtime audit](evidence/mermaid-generated-runtime/README.md)
   identifies the 18 reproduced Jison grammar outputs, outer esbuild AST,
   six complete Webpack bootstrap shells and 40 retained Babel helpers.

@@ -8991,6 +8991,35 @@
       ],
       "notes": "The portable control-byte routines in the Go map follow Abseil through CockroachDB. The source-body and mask comparison scopes the inherited adaptation. The wider Abseil library is a reference.",
       "evidence": "compliance/evidence/d2-script-correspondence/go-swiss-map-origin.json"
+    },
+    {
+      "id": "d2-go-tcmalloc-size-classes",
+      "name": "TCMalloc size-class generation adapted by Go",
+      "kind": "attribution",
+      "version": "49b02736109f9fe3383971e62bda2192ae86a36d",
+      "upstream": "https://github.com/gperftools/gperftools",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright (c) 2008, Google Inc."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-tcmalloc-size-classes--BSD-3-Clause.txt",
+          "sha256": "847803271ef9b737d10353f32d1bb62e0af6b0bbd166b5bc09114803a5d2a2fe",
+          "upstream": "https://github.com/gperftools/gperftools/blob/49b02736109f9fe3383971e62bda2192ae86a36d/src/common.cc",
+          "upstream_revision": "49b02736109f9fe3383971e62bda2192ae86a36d",
+          "upstream_path": "src/common.cc"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The original Go allocator credited TCMalloc. The size-class generator retains the matching alignment steps and page-and-object merge test. Four emitted tables reproduce byte for byte and match the browser and both native D2 slices. This notice covers the retained size-class adaptation.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-sizeclass-origin.json"
     }
   ]
 }

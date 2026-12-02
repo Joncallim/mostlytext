@@ -30,6 +30,7 @@ GO_INFLATE_RECEIPT_SHA = 'ac5eb8a5daa39baadb0c6fbc10cf4259a7b752a4d460dd313edae4
 GO_BIDI_RECEIPT_SHA = '23954a7c14c1b94aa64b7efb94dfa09a04affa2943488e5d44359d4381b97ba8'
 GO_PDQSORT_RECEIPT_SHA = '653cec020b765e63ef4474c1917f04b58eb4585300578cf19b9d722393fb13da'
 GO_SWISS_MAP_RECEIPT_SHA = 'eac31e0e9e43b537c2ed89e9b71c5da15dc4cb75e33300011e26a409e7fb3f84'
+GO_SIZECLASS_RECEIPT_SHA = '9413fcb8472170d610e6b96610b418f1f6d1a00f7aa6c423a7e2e3e9be669f12'
 ELKJS_ARCHIVE = 'upstream/elkjs-0.8.2-source.tar.gz'
 ELKJS_SHA = 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'
 ELKJS_UNUSED_WRAPPER = {
@@ -76,6 +77,7 @@ CANDIDATE_EVIDENCE = (
     'go-unicode-bidi-origin.json',
     'go-pdqsort-origin.json', 'go-pdqsort-origin.md',
     'go-swiss-map-origin.json', 'go-swiss-map-origin.md',
+    'go-sizeclass-origin.json', 'go-sizeclass-origin.md',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json',
@@ -301,7 +303,7 @@ def amd64_ieee_source(name, body, portable, receipt):
     return result
 
 
-def reviewed_go_source(source, evidence, crc):
+def reviewed_go_source(source, evidence, crc, allocator):
     replay = json.loads((evidence / 'go-runtime-source-replay.json').read_bytes())
     replacement = (evidence / 'go-runtime-source-comment.txt').read_bytes()
     location = replay['replaced_comment']
@@ -309,6 +311,8 @@ def reviewed_go_source(source, evidence, crc):
     end = start + location['old_bytes']
     projected = io.BytesIO()
     replaced = False
+    allocator_comment = allocator['preferred_source_comment']
+    allocator_replaced = False
     race = json.loads((evidence / 'go-unused-race-objects.json').read_bytes())
     omitted_race_objects = race['omitted_files']
     selection = checked(evidence / 'go-stdlib-current.tsv', race['source_selection_sha256'])
@@ -351,13 +355,29 @@ def reviewed_go_source(source, evidence, crc):
                 member.size = len(candidate)
                 body = io.BytesIO(candidate)
                 replaced = True
+            elif member.name == allocator_comment['path']:
+                if allocator_replaced or body is None:
+                    raise ValueError('Unexpected Go size-class generator member')
+                candidate = body.read()
+                first, last = allocator_comment['start'], allocator_comment['end']
+                original_comment = candidate[first:last]
+                paraphrase = allocator_comment['replacement'].encode()
+                if (sha(original_comment) != allocator_comment['original_sha256']
+                        or original_comment.count(b'\n') != paraphrase.count(b'\n')):
+                    raise ValueError('Go size-class proof comment differs from the reviewed source')
+                candidate = candidate[:first] + paraphrase + candidate[last:]
+                if sha(candidate) != allocator_comment['projected_sha256']:
+                    raise ValueError('Go size-class proof comment projection differs')
+                member.size = len(candidate)
+                body = io.BytesIO(candidate)
+                allocator_replaced = True
             elif member.name in crc_members:
                 candidate = amd64_ieee_source(member.name, body.read(), portable, crc)
                 member.size = len(candidate)
                 body = io.BytesIO(candidate)
                 crc_members.remove(member.name)
             output.addfile(member, body)
-    if not replaced or crc_members:
+    if not replaced or not allocator_replaced or crc_members:
         raise ValueError('Missing Go runtime source member')
     if omitted_race_objects:
         raise ValueError('Missing reviewed Go race objects')
@@ -392,12 +412,15 @@ modified module source projections. The old
 D2 publisher bundle, old browser shims, Go SDK binaries and Mac app binaries
 are outside the package. Evidence marked historical is retained for traceability.
 
-The preferred Go source replaces one descriptive comment in
-src/runtime/mgcscavenge.go and selects Go's existing fallback for IEEE
-CRC32 on amd64. The upstream selection ledger records the official Go
-files. The three source changes and their hashes are recorded in
+The preferred Go source replaces prose in src/runtime/mgcscavenge.go and
+selects Go's existing fallback for IEEE CRC32 on amd64. The upstream
+selection ledger records the official Go files. The three files to copy
+into the disposable build SDK are recorded with their hashes in
 evidence/d2-script-correspondence/go-runtime-source-replay.json and
-evidence/d2-script-correspondence/go-amd64-ieee-crc32.json.
+evidence/d2-script-correspondence/go-amd64-ieee-crc32.json. The preferred
+source also paraphrases a quoted paper excerpt in the size-class generator.
+Both generator versions emit the same sizeclasses.go. The source and
+generated table hashes are in evidence/d2-script-correspondence/go-sizeclass-origin.json.
 Use go1.24.6.darwin-arm64.tar.gz from https://go.dev/dl/ with SHA-256
 4e29202c49573b953be7cc3500e1f8d9e66ddd12faa8cf0939a4951411e09a2a.
 In a disposable SDK copy, replace those files with the matching members
@@ -614,6 +637,17 @@ def project(args):
         raise ValueError('Swiss map attribution differs from the D2 builds')
     swiss_go_source = swiss_map['go_current']
     native_sources[swiss_go_source['path']] = swiss_go_source
+    allocator = json.loads(checked(folder / 'go-sizeclass-origin.json', GO_SIZECLASS_RECEIPT_SHA))
+    if (allocator['wasm_sha256'] != runtime['wasm_sha256']
+            or allocator['native_archive_sha256'] != runtime['universal_archive_sha256']
+            or allocator['native_slice_sha256'] != slices):
+        raise ValueError('Size-class attribution differs from the D2 builds')
+    for table in allocator['tables'].values():
+        offset = table['offsets']['wasm']
+        length = table['entries'] * table['bytes_per_entry']
+        if sha(browser_wasm[offset:offset + length]) != table['sha256']:
+            raise ValueError('Go size-class table differs from the reviewed D2 module')
+    native_sources.update(allocator['go_source_files'])
     sun_notice = 'd2--GO-STDLIB-SUPPLEMENTAL.txt'
     files['licences/' + sun_notice] = checked(
         args.root / 'compliance/licenses' / sun_notice, power['notice']['file_sha256'])
@@ -695,7 +729,7 @@ def project(args):
     for licence in registries['licences']:
         name = licence['filename']
         files['licences/' + name] = checked(args.root / 'compliance/licenses' / name, licence['sha256'])
-    files['preferred-source/go1.24.6-mostlytext.tar.gz'] = reviewed_go_source(go_source, folder, crc)
+    files['preferred-source/go1.24.6-mostlytext.tar.gz'] = reviewed_go_source(go_source, folder, crc, allocator)
     files['upstream/go1.24.6-generated/internal/runtime/sys/zversion.go'] = version
     files['build/seed_d2_module_proxy.py'] = (args.root / 'compliance/tools/seed_d2_module_proxy.py').read_bytes()
     files['build/build-d2-native-quicklook.sh'] = (args.root / 'MacDown2/scripts/build-d2-native-quicklook.sh').read_bytes()
@@ -768,6 +802,9 @@ def project(args):
         'd2-go-pdqsort-rust': {
             'compliance/licenses/' + pdqsort['rust']['selected_notice']['path']:
                 pdqsort['rust']['selected_notice']['sha256'],
+        },
+        'd2-go-tcmalloc-size-classes': {
+            allocator['licence']['path']: allocator['licence']['sha256'],
         },
     }
     reviewed_go_licences.update({

@@ -1601,6 +1601,37 @@
       "version": "c161743eb608d46af8535256198948fef3df5545"
     },
     {
+      "bom-ref": "d2-go-tcmalloc-size-classes",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/gperftools/gperftools"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "TCMalloc size-class generation adapted by Go",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "49b02736109f9fe3383971e62bda2192ae86a36d"
+    },
+    {
       "bom-ref": "d2-go-unicode-bidi-java",
       "externalReferences": [
         {
@@ -8154,6 +8185,7 @@
         "d2-go-stdlib-source-notices",
         "d2-go-swiss-abseil",
         "d2-go-swiss-cockroach",
+        "d2-go-tcmalloc-size-classes",
         "d2-go-unicode-bidi-java",
         "d2-go-unicode-data",
         "d2-gofpdf-font-subsetting",
@@ -8374,7 +8406,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:85fa1657-ca11-574a-a694-c525fd5cfe0c",
+  "serialNumber": "urn:uuid:f61a6a01-08f0-5c70-8134-9f34ce718a12",
   "specVersion": "1.5",
   "version": 1
 }

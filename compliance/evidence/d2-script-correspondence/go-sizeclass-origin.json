@@ -1,0 +1,93 @@
+{
+  "tcmalloc": {
+    "url": "https://github.com/gperftools/gperftools/blob/49b02736109f9fe3383971e62bda2192ae86a36d/src/common.cc",
+    "routine": "SizeMap::Init",
+    "bytes": 7644,
+    "sha256": "923302b0f97fd948faea70b592d5ab45f7abd54402f33a7c64d60e1992798628",
+    "author": "Sanjay Ghemawat",
+    "copyright": "Copyright (c) 2008, Google Inc."
+  },
+  "early_go": {
+    "url": "https://github.com/golang/go/blob/e29ce175eda2016b93e755b6a5ae759b5b692834/src/runtime/msize.c",
+    "routine": "InitSizes",
+    "bytes": 5333,
+    "sha256": "f1966bec721a846e42c5f363374022e573028cea2586743360149aeeb85cea2e"
+  },
+  "first_go_generator": {
+    "url": "https://github.com/golang/go/blob/7ba36f4adb43355ef4b870d64d23f9988b1279ea/src/runtime/mksizeclasses.go",
+    "routine": "makeClasses",
+    "bytes": 8160,
+    "sha256": "567fcff7dba460c742cec31c973a1c624068aab60a7bf415af7d1828e18862b8"
+  },
+  "go_release": "go1.24.6",
+  "go_source_files": {
+    "go/src/runtime/mksizeclasses.go": {
+      "bytes": 9831,
+      "sha256": "f6284c64f986b19dfa1cfa4b47a7db148063f58483a9d8bae1803023f5b3963a"
+    },
+    "go/src/runtime/sizeclasses.go": {
+      "bytes": 9408,
+      "sha256": "fd3b20ff6b52bfdb42c6d38bc19158bd8a3c88899125029b06232e8a8c2d19f8"
+    }
+  },
+  "licence": {
+    "path": "compliance/licenses/d2-go-tcmalloc-size-classes--BSD-3-Clause.txt",
+    "sha256": "847803271ef9b737d10353f32d1bb62e0af6b0bbd166b5bc09114803a5d2a2fe"
+  },
+  "preferred_source_comment": {
+    "path": "go/src/runtime/mksizeclasses.go",
+    "start": 4728,
+    "end": 5571,
+    "original_sha256": "a3e6edcf6e4f3cc47320d148dee2a0493c48754dd63eab2ee46cb30225707a4f",
+    "replacement": "\t// The reciprocal bound in Algorithm 2 gives the minimum fixed-point\n\t// precision for this input range. The following calculation is a\n\t// generator check for the runtime choice of 32 fractional bits.\n\t// Daniel Lemire, Owen Kaser, and Nathan Kurz, https://arxiv.org/abs/1902.01961.\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n\t//\n",
+    "projected_sha256": "c8214f009583340354dc45bf313504f2d70bc9641c9ce28c3f1373526f1e0781"
+  },
+  "wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+  "native_archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+  "native_slice_sha256": {
+    "arm64": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8",
+    "x86_64": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa"
+  },
+  "tables": {
+    "class_to_size": {
+      "entries": 68,
+      "bytes_per_entry": 2,
+      "sha256": "8250b5f6c5c5a92bffd49db81e5d3881a439f9a185f7a433f71d735a2c6b7cdd",
+      "offsets": {
+        "wasm": 21244849,
+        "arm64": 24056776,
+        "x86_64": 24941432
+      }
+    },
+    "class_to_allocnpages": {
+      "entries": 68,
+      "bytes_per_entry": 1,
+      "sha256": "23b9dd5cf1c3917d6e8b3f4725918473093c3cd42659d30f51eb6114d8bcb8f0",
+      "offsets": {
+        "wasm": 21237937,
+        "arm64": 24050120,
+        "x86_64": 24934776
+      }
+    },
+    "size_to_class8": {
+      "entries": 129,
+      "bytes_per_entry": 1,
+      "sha256": "e3355965d8be6c6e5ac21d9223f00a61571426beb3651433fe347fc92374dd33",
+      "offsets": {
+        "wasm": 21244369,
+        "arm64": 24056456,
+        "x86_64": 24941112
+      }
+    },
+    "size_to_class128": {
+      "entries": 249,
+      "bytes_per_entry": 1,
+      "sha256": "d7d2ff3725282b4985142b50da683b30e506066ed65d2b7d4d700e50fd83a60a",
+      "offsets": {
+        "wasm": 21250417,
+        "arm64": 24061896,
+        "x86_64": 24946552
+      }
+    }
+  }
+}
