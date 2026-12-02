@@ -56,6 +56,14 @@ Info.plist and validates the staged metadata before any notarization submission.
 A beta DMG has a `-closed-beta` suffix. Future release and delivery approvals
 are tracked in the release sequence.
 
+Strict artifact compliance checks the Mach-O files in the built app or
+mounted installer against the distribution inventory. The inventory records
+the app, embedded CLI, Quick Look provider and worker, and Sparkle's versioned
+files and two executable aliases. XcodeGen builds the CLI dependency without
+copying it into Resources. Only the existing CLI embedding script installs it
+in the app's executable directory. The release script separately verifies the
+Developer ID signatures, timestamps and hardened runtime.
+
 The app's update controller alone decides whether to construct Sparkle.
 It admits only production channel metadata and the existing valid signed
 feed configuration. An unknown channel disables updating. The signed beta

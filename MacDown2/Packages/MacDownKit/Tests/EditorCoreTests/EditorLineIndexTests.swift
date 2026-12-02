@@ -54,6 +54,29 @@ struct EditorLineIndexTests {
         #expect(index.lineStartOffsets == [0, 2, 3])
     }
 
+    @Test func incrementalRebuildKeepsSharedSnapshotsAcrossTailShifts() throws {
+        let text = NSMutableString(string: "first\r\nsecond\nthird\rfourth\nlast")
+        var index = EditorLineIndex(text: text)
+        let original = index
+        let editRange = text.range(of: "second")
+        try #require(editRange.location != NSNotFound)
+        text.replaceCharacters(in: editRange, with: "二\r\n🎉")
+        index.applying(editedRange: editRange, replacementUTF16Length: "二\r\n🎉".utf16.count, newText: text)
+        #expect(index == EditorLineIndex(text: text))
+        #expect(original.lineStartOffsets == [0, 7, 14, 20, 27])
+        #expect(original.utf16Length == "first\r\nsecond\nthird\rfourth\nlast".utf16.count)
+
+        let prior = index
+        for (word, replacement) in [("first", "other"), ("last", "done")] {
+            let range = text.range(of: word)
+            try #require(range.location != NSNotFound)
+            text.replaceCharacters(in: range, with: replacement)
+            index.applying(editedRange: range, replacementUTF16Length: replacement.utf16.count, newText: text)
+            #expect(index == EditorLineIndex(text: text))
+            #expect(prior.lineStartOffsets == [0, 7, 10, 13, 19, 26])
+        }
+    }
+
     // MARK: - line(atUTF16Offset:)
 
     @Test func lineAtOffsetBoundaries() {

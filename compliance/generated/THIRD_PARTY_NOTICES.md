@@ -175,6 +175,7 @@ This file is generated from `compliance/inventory.json` by
 | Mermaid | 11.17.2 | MIT |
 | mhchemParser chemistry notation in D2 MathJax | 4.1.1 | Apache-2.0 |
 | mimalloc source candidate in Viz.js compiler image | Emscripten 263db4cf source reference | MIT |
+| Native Client error table in the D2 browser build | Go 1.24.6 / Native Client cfda5219 | BSD-3-Clause |
 | Neon | e0d2f7fb | BSD-3-Clause |
 | Newer Emscripten dual-grant headers in Viz.js compiler-image candidates | Emscripten 263db4cf source reference | MIT OR NCSA |
 | nvim-treesitter Markdown highlight queries (via tree-sitter-markdown) | 2022-06 import | Apache-2.0 |
@@ -4028,7 +4029,7 @@ SOFTWARE.
 - Licence: MPL-2.0
 - Copyright Terrastruct, Inc.
 - Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy.
-- Source code: https://mostlytext.app/opensource/1.0.0/d2-r5/
+- Source code: https://mostlytext.app/opensource/1.0.0/d2-r6/
 
 ### D2-LICENSE.txt
 
@@ -4489,8 +4490,12 @@ The Intel native renderer uses Go's existing IEEE CRC32 fallback.
 The source archive includes the two affected Go 1.24.6 files
 and the recorded fallback change.
 
+The browser build retains Go's Native Client-derived error table.
+The bundled third-party notices include the original Google Inc.
+BSD-3-Clause licence for the cited header.
+
 Corresponding-source location for this version:
-https://mostlytext.app/opensource/1.0.0/d2-r5/
+https://mostlytext.app/opensource/1.0.0/d2-r6/
 The matching source package includes the modified D2 files under MPL-2.0 and the embedded
 ELK/elkjs source under EPL-2.0, including the scoped EPL-1.0 source used
 by that worker. The app notices preserve the separate terms and credits
@@ -15830,6 +15835,48 @@ SOFTWARE.
 
 ---
 
+## Native Client error table in the D2 browser build
+
+- Version: Go 1.24.6 / Native Client cfda5219
+- Upstream: https://chromium.googlesource.com/native_client/src/native_client/+/cfda5219e36795539827cb3af36070d1256d1094/src/trusted/service_runtime/include/sys/errno.h
+- Licence: BSD-3-Clause
+- Copyright 2008, Google Inc. (see exact upstream licence).
+
+### d2-go-native-client--BSD.txt
+
+```text
+Copyright 2008, Google Inc.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+    * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+---
+
 ## Neon
 
 - Version: e0d2f7fb
@@ -19924,7 +19971,7 @@ SOFTWARE.
 - Copyright (c) Michael Daines (wrapper)
 - Graphviz: Copyright AT&T Research and the Graphviz authors
 - Local modifications: Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry.
-- Source code: https://mostlytext.app/opensource/1.0.0/graphviz-r5/
+- Source code: https://mostlytext.app/opensource/1.0.0/graphviz-r6/
 
 ### VIZJS-LICENSE.txt
 
@@ -20259,7 +20306,7 @@ Graphviz source: https://gitlab.com/graphviz/graphviz
 Expat source: https://github.com/libexpat/libexpat
 
 Corresponding-source location for this version:
-https://mostlytext.app/opensource/1.0.0/graphviz-r5/
+https://mostlytext.app/opensource/1.0.0/graphviz-r6/
 The matching Graphviz source and renderer build records are documented in
 compliance/evidence/graphviz-label-remedy/. The VPSC notices and original
 CPL-1.0 text are preserved.

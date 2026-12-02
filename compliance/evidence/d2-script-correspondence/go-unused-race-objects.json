@@ -1,0 +1,63 @@
+{
+  "go_archive_sha256": "e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdbd",
+  "go_provenance_path": "go/src/runtime/race/README",
+  "go_provenance_sha256": "64a1b45fefd498449d2308d786f7e3082ec496c12c95e522fed10e21a086781d",
+  "source_selection_sha256": "34cfdc8aede0fcedc8184cb65c844e52025b46441544ffbf2067e043abcc595a",
+  "omitted_files": {
+    "go/src/runtime/race/internal/amd64v1/race_darwin.syso": {
+      "sha256": "a3bcd22e2673f9660bf4d060a83caa95e4506c34bfc054dd59cab0ffe2b1fea8",
+      "size": 551776,
+      "llvm_revision": "51bfeff0e4b0757ff773da6882f4d538996c9b04"
+    },
+    "go/src/runtime/race/internal/amd64v1/race_freebsd.syso": {
+      "sha256": "6a51e0e23dac3c9d0611bcf298390fbc7ecf886a82e62484c0d5cde6c14a4419",
+      "size": 722120,
+      "llvm_revision": "51bfeff0e4b0757ff773da6882f4d538996c9b04"
+    },
+    "go/src/runtime/race/internal/amd64v1/race_linux.syso": {
+      "sha256": "842aadbca79b88f2893fe3543c1a4581a8eb7e1f7b835d7e8627590fd0153740",
+      "size": 571888,
+      "llvm_revision": "51bfeff0e4b0757ff773da6882f4d538996c9b04"
+    },
+    "go/src/runtime/race/internal/amd64v1/race_netbsd.syso": {
+      "sha256": "f7b30fb6913470157270d7d19ea58daebbf0a85833a353f23867c34f9e9ae9b3",
+      "size": 736752,
+      "llvm_revision": "51bfeff0e4b0757ff773da6882f4d538996c9b04"
+    },
+    "go/src/runtime/race/internal/amd64v1/race_openbsd.syso": {
+      "sha256": "04eb0993515802de71d914fb17b01e46ec9f13a21e3d482c8e10565bd265cdb7",
+      "size": 688784,
+      "llvm_revision": "fcf6ae2f070eba73074b6ec8d8281e54d29dbeeb"
+    },
+    "go/src/runtime/race/internal/amd64v1/race_windows.syso": {
+      "sha256": "eede6181c04fb697d198e859b5c4b0baedff060e005fbe465735f741bd935017",
+      "size": 562886,
+      "llvm_revision": "51bfeff0e4b0757ff773da6882f4d538996c9b04"
+    },
+    "go/src/runtime/race/internal/amd64v3/race_linux.syso": {
+      "sha256": "0717b30aeaca73e9b50eab69a8adb463b4e368b0e97eb8fea6d0181379e12fcb",
+      "size": 571728,
+      "llvm_revision": "51bfeff0e4b0757ff773da6882f4d538996c9b04"
+    },
+    "go/src/runtime/race/race_darwin_arm64.syso": {
+      "sha256": "e222e9256ca8fc5af51e1d40caf578ea91898ce428dc88970937e21291a2c242",
+      "size": 499112,
+      "llvm_revision": "51bfeff0e4b0757ff773da6882f4d538996c9b04"
+    },
+    "go/src/runtime/race/race_linux_arm64.syso": {
+      "sha256": "1ecac22e214ca4e83aadf3cbb56edd53f998d9cad87d114e583fa117289d18c2",
+      "size": 580032,
+      "llvm_revision": "51bfeff0e4b0757ff773da6882f4d538996c9b04"
+    },
+    "go/src/runtime/race/race_linux_ppc64le.syso": {
+      "sha256": "349e6cb9975244fe4115ea7c253f672ef607cbfb92362088b81f1d6881a4cd3f",
+      "size": 727720,
+      "llvm_revision": "51bfeff0e4b0757ff773da6882f4d538996c9b04"
+    },
+    "go/src/runtime/race/race_linux_s390x.syso": {
+      "sha256": "7471de6b66ce74924904185cdbf5a23943a31c105bb76889c652fcb7e8c5a8dd",
+      "size": 582872,
+      "llvm_revision": "51bfeff0e4b0757ff773da6882f4d538996c9b04"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "recipient": {
+    "path": "go/src/syscall/tables_js.go",
+    "revision": "go1.24.6",
+    "targets": [
+      "wasm"
+    ],
+    "sha256": "f5b2f6043f1787ae39a48bbc81d4f84e5bcf3948aa27fe6ae221394567fa42ee",
+    "bytes": 19635
+  },
+  "donor": {
+    "repository": "https://chromium.googlesource.com/native_client/src/native_client/+/cfda5219e36795539827cb3af36070d1256d1094/",
+    "revision": "cfda5219e36795539827cb3af36070d1256d1094",
+    "path": "src/trusted/service_runtime/include/sys/errno.h",
+    "file": "go-browser-errno-nacl.h",
+    "sha256": "f0ff0b05c9ca011318a80e1eb14c0b6fead94c8d08de4ca80c289588e9302dfb"
+  },
+  "licence": {
+    "spdx": "BSD-3-Clause",
+    "file": "d2-go-native-client--BSD.txt",
+    "sha256": "9702de7e4117a8e2b20dafab11ffda58c198aede066406496bef670d40a22138"
+  },
+  "comparison": {
+    "exact_ordered_definition_matches": 113,
+    "go_error_messages": 113,
+    "case_insensitive_header_matches": 112,
+    "message_override": "ENOSYS",
+    "wasm_strings_present": 113,
+    "exact_ordered_syscall_matches": 83,
+    "wasm_enosys": "not implemented on js"
+  },
+  "wasm": {
+    "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+    "functions": {
+      "syscall.Errno.Error": {
+        "go_pc": 393478144,
+        "table_index": 6004,
+        "wasm_function_index": 1931,
+        "code_bytes": 437,
+        "code_sha256": "03c45879a27a7d4ff984192a48b6e618c6c8675e5c508031b07b62c530eda861"
+      }
+    }
+  },
+  "syscall_donor": {
+    "path": "src/trusted/service_runtime/include/bits/nacl_syscalls.h",
+    "file": "go-browser-syscalls-nacl.h",
+    "sha256": "ee5e85805209281079f03ab1cc3f1530e333164893323703eb1741bbed741019"
+  },
+  "linux_abi_comparison": {
+    "historical_revision": "22763c5cf3690a681551162c15d34d935308c8d7",
+    "historical_files": {
+      "include/asm-generic/errno.h": "fe595906921dec1d98df2c03bfb8a6bac5d1be8c23fc09916afe316a31fb2dde",
+      "include/asm-generic/errno-base.h": "889fe661e86321cf161164f95d9c860f44e01982f1e848375ff7b4de35aa7a93"
+    },
+    "go_numeric_name_value_matches": 113,
+    "go_verbatim_short_comments": 80,
+    "modern_uapi_revision": "adc218676eef25575469234709c2d87185ca223a",
+    "modern_header_spdx": "GPL-2.0 WITH Linux-syscall-note",
+    "modern_go_numeric_name_value_matches": 113,
+    "modern_go_verbatim_short_comments": 79
+  }
+}

@@ -74,24 +74,53 @@ extension MarkdownEditingAssistEngine {
 // MARK: - Line geometry
 
 extension MarkdownEditingAssistEngine {
+    private static let directLineScanLength = 64
+    private static let lineScanChunkCapacity = 16384
+
     /// Start of the line containing `location` (a location exactly at a
     /// newline belongs to the line the newline terminates).
     static func lineStart(of location: Int, in text: NSString) -> Int {
-        var index = min(max(0, location), text.length)
-        while index > 0 {
+        let textLength = text.length
+        var index = min(max(0, location), textLength)
+        let directLimit = max(0, index - directLineScanLength)
+        while index > directLimit {
             let previous = index - 1
             let unit = character(at: previous, in: text)
             if unit == 0x0A {
-                break
+                return index
             }
-            // A lone CR ends a line too (NSTextView's paragraph separator); a CR directly before an LF is the
-            // first half of a CRLF pair, so a caret between the two still belongs to the earlier line.
-            if unit == 0x0D, !(index < text.length && character(at: index, in: text) == 0x0A) {
-                break
+            // The caret between CR and LF belongs to the preceding line.
+            if unit == 0x0D, !(index < textLength && character(at: index, in: text) == 0x0A) {
+                return index
             }
             index = previous
         }
-        return index
+        guard index > 0 else { return 0 }
+        return lineStartInChunks(before: index, in: text)
+    }
+
+    private static func lineStartInChunks(before location: Int, in text: NSString) -> Int {
+        // The direct scan already consumed the unit to the right of this
+        // boundary. Any LF farther left is visited before its paired CR.
+        withUnsafeTemporaryAllocation(of: unichar.self, capacity: min(location, lineScanChunkCapacity)) { buffer in
+            guard let units = buffer.baseAddress else { return 0 }
+            var end = location
+            while end > 0 {
+                let count = min(end, buffer.count)
+                let start = end - count
+                text.getCharacters(units, range: NSRange(location: start, length: count))
+                var local = count
+                while local > 0 {
+                    let unit = units[local - 1]
+                    if unit == 0x0A || unit == 0x0D {
+                        return start + local
+                    }
+                    local -= 1
+                }
+                end = start
+            }
+            return 0
+        }
     }
 
     /// End of the line content containing `location`, excluding the trailing
@@ -157,22 +186,48 @@ extension MarkdownEditingAssistEngine {
         }
     }
 
-    static func firstNonWhitespace(in text: NSString, from start: Int, to end: Int) -> Int? {
-        // Direct UTF-16 unit scan. Space/tab are BMP singles, and any astral
-        // scalar's high surrogate is itself non-whitespace, so the first
-        // non-space/tab unit is exactly the first non-whitespace scalar.
-        // Bridging each scanned unit through a temporary Swift `String` (the
-        // previous implementation) made a 2 MB whitespace line cost ~100 ns
-        // per unit; `character(at:)` keeps the scan proportional without
-        // per-unit allocation.
-        var index = max(0, start)
-        while index < end {
+    /// Find the first indentation boundary without scanning the rest of the
+    /// line. A caret between CR and LF can still reach the preceding CR.
+    static func firstIndentBoundary(in text: NSString, from lineStart: Int, caret: Int) -> Int? {
+        let textLength = text.length
+        let directEnd = lineStart + min(directLineScanLength, textLength - lineStart)
+        var index = lineStart
+        while index < directEnd {
             let unit = character(at: index, in: text)
             if unit != 0x20, unit != 0x09 {
-                return index
+                return indentBoundary(at: index, unit: unit, caret: caret)
             }
             index += 1
         }
-        return nil
+        guard index < textLength else { return nil }
+        return indentBoundaryInChunks(in: text, from: index, to: textLength, caret: caret)
+    }
+
+    private static func indentBoundaryInChunks(in text: NSString, from start: Int, to end: Int, caret: Int) -> Int? {
+        withUnsafeTemporaryAllocation(of: unichar.self, capacity: min(end - start, lineScanChunkCapacity)) { buffer in
+            guard let units = buffer.baseAddress else { return nil }
+            var offset = start
+            while offset < end {
+                let count = min(end - offset, buffer.count)
+                text.getCharacters(units, range: NSRange(location: offset, length: count))
+                var local = 0
+                while local < count {
+                    let unit = units[local]
+                    if unit != 0x20, unit != 0x09 {
+                        return indentBoundary(at: offset + local, unit: unit, caret: caret)
+                    }
+                    local += 1
+                }
+                offset += count
+            }
+            return nil
+        }
+    }
+
+    private static func indentBoundary(at index: Int, unit: unichar, caret: Int) -> Int? {
+        if index >= caret, unit == 0x0A || unit == 0x0D {
+            return nil
+        }
+        return index
     }
 }

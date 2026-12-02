@@ -198,9 +198,7 @@ enum MarkdownEditingAssistEngine {
         guard configuration.smartHome else { return .passthrough }
         let caret = selection.location
         let start = lineStart(of: caret, in: text)
-        let contentEnd = lineContentEnd(of: caret, in: text)
-
-        let nonWhitespace = firstNonWhitespace(in: text, from: start, to: contentEnd)
+        let nonWhitespace = firstIndentBoundary(in: text, from: start, caret: caret)
         let target: Int = if let nonWhitespace, caret != nonWhitespace {
             nonWhitespace
         } else {

@@ -33,6 +33,8 @@ FONT_BYTES = "OTTO pretend font bytes\n"
 VENDORED = "MacDown2/Packages/Vendored"
 QUERY = f"{VENDORED}/Sources/VendoredResources/queries/highlights.scm"
 QUERY_BYTES = "(atx_heading) @markup.heading\n"
+APP_EXECUTABLE = "Contents/MacOS/Example"
+TEST_MACHO = bytes.fromhex("cffaedfe") + b"fixture payload"
 
 
 def sha(text: str) -> str:
@@ -70,6 +72,8 @@ class Fixture:
             "artifact": {
                 "required_first_party": ["LICENSE", compliance.NOTICES],
                 "registered_extensions": [".js", ".otf", ".wasm", ".scm"],
+                "macho_files": {APP_EXECUTABLE: "first-party"},
+                "macho_aliases": {},
             },
             "components": [
                 {
@@ -183,6 +187,9 @@ class Fixture:
         for name, body in files.items():
             if name not in skip:
                 (resources / name).write_text(body, encoding="utf-8")
+        executable = app / APP_EXECUTABLE
+        executable.parent.mkdir()
+        executable.write_bytes(TEST_MACHO)
         return app
 
     def check(self, **kwargs) -> compliance.Report:
@@ -340,6 +347,47 @@ class ComplianceCheckTests(unittest.TestCase):
 
     def test_complete_artifact_passes_release_check(self) -> None:
         self.assertEqual(self.fx.check(release=True, artifact=self.fx.make_app()).errors, [])
+
+    def test_release_artifact_rejects_unregistered_macho_even_with_known_bytes(self) -> None:
+        app = self.fx.make_app()
+        (app / "Contents/Resources/mostlytext").write_bytes(TEST_MACHO)
+        self.assertFailsWith("unregistered Mach-O file: Contents/Resources/mostlytext", release=True, artifact=app)
+        self.assertEqual(self.fx.check(artifact=app).errors, [])
+
+    def test_release_installer_rejects_macho_outside_the_app(self) -> None:
+        disk = self.fx.make_app().parent
+        (disk / "Applications").symlink_to("/Applications")
+        self.assertEqual(self.fx.check(release=True, artifact=disk).errors, [])
+        (disk / "helper").write_bytes(TEST_MACHO)
+        self.assertFailsWith("unregistered Mach-O file: helper", release=True, artifact=disk)
+
+    def test_release_artifact_requires_macho_at_registered_path(self) -> None:
+        app = self.fx.make_app()
+        (app / APP_EXECUTABLE).write_text("not an executable")
+        self.assertFailsWith(f"required Mach-O file is missing: {APP_EXECUTABLE}", release=True, artifact=app)
+
+    def test_release_artifact_checks_framework_alias_destination(self) -> None:
+        contract = self.fx.inventory["artifact"]
+        canonical = "Contents/Frameworks/Updater.framework/Versions/B/Updater"
+        alias = "Contents/Frameworks/Updater.framework/Updater"
+        contract["macho_files"][canonical] = "remote-kit"
+        contract["macho_aliases"][alias] = canonical
+        self.fx.save()
+        app = self.fx.make_app()
+        versioned = app / canonical
+        versioned.parent.mkdir(parents=True)
+        versioned.write_bytes(bytes.fromhex("cafebabe") + b"fat fixture")
+        shortcut = app / alias
+        shortcut.symlink_to("Versions/B/Updater")
+        self.assertEqual(self.fx.check(release=True, artifact=app).errors, [])
+        shortcut.unlink()
+        shortcut.symlink_to("../../MacOS/Example")
+        self.assertFailsWith(f"Mach-O path {alias} resolves to", release=True, artifact=app)
+
+    def test_release_artifact_requires_an_executable_inventory(self) -> None:
+        self.fx.inventory["artifact"].pop("macho_files")
+        self.fx.save()
+        self.assertFailsWith("release artifact has no Mach-O file inventory", release=True, artifact=self.fx.make_app())
 
     def test_artifact_missing_vendored_engine_fails(self) -> None:
         self.assertFailsWith("required runtime resource lib.js", artifact=self.fx.make_app(skip={"lib.js"}))

@@ -183,6 +183,28 @@ struct EditingAssistSmartHomeTests {
         #expect(outcome == .selection(NSRange(location: 0, length: 0)))
     }
 
+    @Test func smartHomeFindsIndentationBeyondAChunkBoundary() {
+        let previous = "🎉\r\n"
+        let indentation = String(repeating: " \t", count: 9000)
+        let text = previous + indentation + "日\rnext"
+        let firstContent = previous.utf16.count + indentation.utf16.count
+        #expect(pressHome(in: text, selection: NSRange(location: firstContent + 1, length: 0))
+            == .selection(NSRange(location: firstContent, length: 0)))
+        #expect(pressHome(in: text, selection: NSRange(location: firstContent, length: 0))
+            == .selection(NSRange(location: previous.utf16.count, length: 0)))
+    }
+
+    @Test func smartHomeKeepsTheCaretMeaningInsideCRLF() {
+        let whitespace = String(repeating: " ", count: 17000)
+        let text = "previous\r" + whitespace + "\r\nnext"
+        let lineStart = "previous\r".utf16.count
+        let carriageReturn = lineStart + whitespace.utf16.count
+        #expect(pressHome(in: text, selection: NSRange(location: carriageReturn, length: 0))
+            == .selection(NSRange(location: lineStart, length: 0)))
+        #expect(pressHome(in: text, selection: NSRange(location: carriageReturn + 1, length: 0))
+            == .selection(NSRange(location: carriageReturn, length: 0)))
+    }
+
     @Test("non-empty selection collapses to the target")
     func selectionCollapsesToTarget() {
         let outcome = pressHome(in: "    foo", selection: NSRange(location: 4, length: 3))

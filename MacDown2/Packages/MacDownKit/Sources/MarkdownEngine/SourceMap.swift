@@ -75,14 +75,25 @@ public struct SourceMap: Sendable, Equatable {
         }
 
         let startOffset = lineStartOffsets[lower - 1]
-        let endOffset: Int = if upper < lineCount {
-            lineStartOffsets[upper] - terminatorLengths[upper - 1]
+        let length = max(0, endOfLine(upper) - startOffset)
+        return NSRange(location: startOffset, length: length)
+    }
+
+    /// ASCII source columns can be read directly from the original UTF-16 line index.
+    func utf16Offset(ofLine line: Int, asciiColumn column: Int) -> Int? {
+        guard line > 0, line <= lineCount, column > 0 else { return nil }
+        let start = lineStartOffsets[line - 1]
+        let columnOffset = column - 1
+        guard columnOffset <= endOfLine(line) - start else { return nil }
+        return start + columnOffset
+    }
+
+    private func endOfLine(_ line: Int) -> Int {
+        if line < lineCount {
+            lineStartOffsets[line] - terminatorLengths[line - 1]
         } else {
             utf16Length
         }
-
-        let length = max(0, endOffset - startOffset)
-        return NSRange(location: startOffset, length: length)
     }
 
     /// 1-based line containing the given UTF-16 offset (binary search).

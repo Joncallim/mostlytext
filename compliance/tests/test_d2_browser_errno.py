@@ -1,0 +1,33 @@
+"""Keep the D2 browser error-table attribution tied to the distributed build."""
+import json
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from prepare_current_d2_source import EVIDENCE, ROOT, checked, verify_browser_errno_function
+from prepare_d2_source_offer import RESOURCE_PATH
+
+
+class D2BrowserErrnoTests(unittest.TestCase):
+    def test_retained_function_and_exact_licence_are_distributed(self):
+        evidence = ROOT / EVIDENCE
+        review = json.loads((evidence / 'go-browser-errno-origin.json').read_bytes())
+        wasm = (ROOT / RESOURCE_PATH / 'd2.wasm').read_bytes()
+        verify_browser_errno_function(wasm, review['wasm'])
+        with self.assertRaisesRegex(ValueError, 'differs from the WebAssembly module'):
+            verify_browser_errno_function(wasm, {**review['wasm'], 'functions': {}})
+
+        for key in ('donor', 'syscall_donor'):
+            donor = review[key]
+            checked(evidence / donor['file'], donor['sha256'])
+        licence = review['licence']
+        terms = checked(ROOT / 'compliance/licenses' / licence['file'], licence['sha256'])
+        inventory = json.loads((ROOT / 'compliance/inventory.json').read_bytes())
+        components = [row for row in inventory['components'] if row['id'] == 'd2-go-native-client-browser-errno']
+        self.assertEqual(len(components), 1)
+        component = components[0]
+        self.assertEqual(component['embedded_in'], 'd2')
+        self.assertEqual(component['licence'], 'BSD-3-Clause')
+        self.assertEqual(component['licence_texts'][0]['sha256'], licence['sha256'])
+        self.assertIn(terms.strip(), (ROOT / 'compliance/generated/THIRD_PARTY_NOTICES.md').read_bytes())

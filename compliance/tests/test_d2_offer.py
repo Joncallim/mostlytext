@@ -14,10 +14,44 @@ sys.path.insert(0, str(REPO / "compliance" / "tools"))
 
 import verify_d2_offer  # noqa: E402
 import prepare_d2_source_offer as prepare  # noqa: E402
-from prepare_current_d2_source import verify_mathjax_webfonts  # noqa: E402
+from prepare_current_d2_source import (  # noqa: E402
+    ELKJS_UNUSED_WRAPPER,
+    project_elkjs_source,
+    verify_mathjax_webfonts,
+)
 
 
 class D2OfferVerifierTests(unittest.TestCase):
+    def test_elkjs_projection_excludes_only_the_pinned_unused_gradle_wrapper(self):
+        retained = 'elkjs-0.8.2/src/java/Worker.java'
+        contents = b'preferred source'
+        wrapper_jar = 'elkjs-0.8.2/gradle/wrapper/gradle-wrapper.jar'
+
+        def build(paths):
+            output = io.BytesIO()
+            with tarfile.open(fileobj=output, mode='w:gz') as archive:
+                for name in sorted(paths):
+                    member = tarfile.TarInfo(name)
+                    member.mode = 0o755
+                    member.size = len(contents)
+                    archive.addfile(member, io.BytesIO(contents))
+            return output.getvalue()
+
+        original = build(ELKJS_UNUSED_WRAPPER | {retained})
+        digest = hashlib.sha256(original).hexdigest()
+        projected = project_elkjs_source(original, digest)
+        self.assertEqual(projected, project_elkjs_source(original, digest))
+        with tarfile.open(fileobj=io.BytesIO(projected), mode='r:gz') as archive:
+            self.assertEqual(archive.getnames(), [retained])
+            self.assertEqual(archive.getmember(retained).mode, 0o755)
+            self.assertEqual(archive.extractfile(retained).read(), contents)
+
+        missing = build((ELKJS_UNUSED_WRAPPER - {wrapper_jar}) | {retained})
+        with self.assertRaisesRegex(ValueError, 'Reviewed ELKJS source archive differs'):
+            project_elkjs_source(missing, digest)
+        with self.assertRaisesRegex(ValueError, 'Gradle wrapper paths differ'):
+            project_elkjs_source(missing, hashlib.sha256(missing).hexdigest())
+
     def test_mathjax_webfont_notice_requires_each_exact_archive_copy(self):
         path = 'upstream/javascript/mathjax-test.tgz'
         body = b'font data'

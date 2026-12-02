@@ -56,6 +56,27 @@ jobs:
             -configuration Release -destination 'platform=macOS,arch=arm64' ONLY_ACTIVE_ARCH=YES \
             -derivedDataPath "$RUNNER_TEMP/cli-native-app" \
             -onlyUsePackageVersionsFromResolvedFile CODE_SIGN_IDENTITY=- build
+      - name: Verify the normal Release executable inventory
+        run: |
+          python3 - "$RUNNER_TEMP/cli-native-app/Build/Products/Release/MacDown2.app" "$RUNNER_TEMP/release-executables.json" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "compliance/tools")
+          from compliance import Report, check_macho_layout, load_inventory, scan_artifact
+
+          app, receipt = map(Path, sys.argv[1:])
+          app = app.resolve(strict=True)
+          if not app.is_dir():
+              raise SystemExit("missing normal Release app")
+          report = Report()
+          _, observed = scan_artifact(app, app, report, identify_macho=True)
+          check_macho_layout(load_inventory(Path.cwd()), "", observed, report)
+          receipt.write_text(json.dumps({"paths": observed, "errors": report.errors}, indent=2) + "\n")
+          if report.errors:
+              raise SystemExit("\n".join(report.errors))
+          print(f"Verified {len(observed)} executable paths and aliases")
+          PY
       - name: Exercise the public command against the actual normal app
         run: |
           set -euo pipefail
@@ -72,6 +93,7 @@ jobs:
           path: |
             ${{ runner.temp }}/native-cli-owned/**
             ${{ runner.temp }}/native-cli-endpoint-controls.json
+            ${{ runner.temp }}/release-executables.json
             ${{ runner.temp }}/native-cli-proof/receipt.json
             ${{ runner.temp }}/native-cli-proof/*.md
             ${{ runner.temp }}/native-cli-proof/*.json
