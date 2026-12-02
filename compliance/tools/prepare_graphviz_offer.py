@@ -293,7 +293,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     return bodies, manifest
 
 
-CURRENT_TAR_SHA256 = '68d4fadcabfbab2936bb524f22c4448a9d2ef6421b8a57f67e975c4521bd5d46'
+CURRENT_TAR_SHA256 = '8a748ad234c3b78c08c11b451e11a78aa93809e6ab6e528b4b18125249e21cbb'
 CURRENT_LIMITS = """MostlyText Graphviz source review, current label-index renderer.
 This archive is private review material. Check the member hashes in manifest.json.
 It contains the modified Graphviz sources, Viz.js wrapper, Expat and the
@@ -431,7 +431,8 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
                  'generated-data-review.md', 'xorg-reference-rgb.txt'):
         bodies['evidence/generated-data/' + name] = (header_folder / name).read_bytes()
     for name in ('result.json', 'renderer-result.json', 'colour-origin-result.json',
-                 'qualify-colour-origin.cjs', 'current-parser-tables.json',
+                 'qualify-colour-origin.cjs', 'cylinder-geometry.json', 'qualify-cylinder.cjs', 'cylinder-oracle.c',
+                 'GRAPHVIZ-CYLINDER-REMEDY.md', 'current-parser-tables.json',
                  'current-spacing-tables.json', 'GRAPHVIZ-LABEL-REMEDY.md', 'apply-source-overlay.py'):
         bodies['evidence/current-renderer/' + name] = (folder / name).read_bytes()
     for name in ('node-reference.json', 'dependencies.json'):

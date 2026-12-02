@@ -10,7 +10,7 @@ import rebuild_viz_renderer as renderer
 ROOT = renderer.ROOT
 PACKET = Path('compliance/evidence/graphviz-label-remedy')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js')
-RECEIPT_SHA256 = '42cf4ee476d05a1620feace28b5aef8e76b41901311a94cd4e40c7a74a8dc4b6'
+RECEIPT_SHA256 = 'ec19ed4cd5ac6dc915556fcbf9e4ca20017234f02fda1ea498b2a442f78fed71'
 
 
 def verify(root=ROOT):
@@ -26,6 +26,11 @@ def verify(root=ROOT):
     for name, change in overlay['changes'].items():
         body = manifest.with_name(name).read_bytes()
         require(renderer.backend.sha(body) == change['replacement'], f'Graphviz overlay source changed: {name}')
+    cylinder = overlay['cylinder']
+    require(renderer.backend.sha(manifest.with_name('cylinder.inc').read_bytes()) == cylinder['fragment'],
+            'Graphviz cylinder source fragment changed')
+    require(record((folder / 'cylinder-geometry.json').read_bytes()) == receipt['cylinder_geometry'],
+            'Graphviz cylinder geometry receipt changed')
     require(record((folder / 'renderer-result.json').read_bytes()) == receipt['measurements'],
             'Graphviz fixture receipt changed')
     require(record((folder / 'colour-origin-result.json').read_bytes()) == receipt['colour_origin'],

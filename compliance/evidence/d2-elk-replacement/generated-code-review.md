@@ -68,3 +68,25 @@ second GWT permutation, reported one missing debugger Java file and produced
 `2f21ce2dd7f26fc73f00c85bfc1709b4c3bb4fd62552d3955f70736dd8b2b0f8`.
 That experiment was discarded as an attribution match. The exact shipped
 worker and its normal and reporting receipts remain distinct.
+
+## Guava's nested MurmurHash3 mix
+
+The exact shipping worker inlines Guava's `Hashing.smear` mix 17 times
+in 15 collection methods. The two multiply constants and 15-bit rotate
+match the Guava 27.1-jre GWT preferred Java source. The earlier Maven
+compiler report described a different emitted worker. This attribution
+uses the Gradle report that reproduces the shipped worker byte for byte.
+
+Guava specifies that its Java code adapts an intermediate step of
+[MurmurHash3](https://github.com/aappleby/smhasher/blob/92cf3702fcfaadc84eb7bef59825a23e0cd84f56/src/MurmurHash3.cpp).
+The original file and Guava's source both preserve Austin Appleby's
+public-domain declaration. MostlyText carries that text alongside
+Guava's Apache-2.0 terms. This credits the retained mix by its author.
+The compiled renderer and all associated build inputs stay pinned.
+
+Replay `node verify-guava-hash-origin.cjs WORKER.js SYMBOL_MAP HASHING.java MURMURHASH3.cpp`
+with Acorn 8.14.0, the exact Gradle-generated worker and symbol map, the
+`com/google/common/collect/Hashing.java` member in the pinned Guava GWT
+source JAR, and the exact upstream file linked above. The
+[receipt](guava-hash-origin.json) records all four digests and the inlined
+consumer methods.

@@ -26,6 +26,20 @@ def verify(evidence, source, installed, notices):
     if sha(payload) != document['capture_sha256']:
         raise ValueError('Graphviz SDK compiler capture digest differs')
     capture = json.loads(gzip.decompress(payload))
+    direct_folder = installed / 'installed-header-capture'
+    direct = (direct_folder / 'viz-active.d').read_bytes()
+    build_cache = b'/sdk-capture-cache/sysroot/'
+    reviewed_cache = b'/emsdk/upstream/emscripten/cache/sysroot/'
+    if (sha(direct) != document['direct_wrapper_dependencies_sha256']
+            or direct.replace(build_cache, reviewed_cache) != (direct_folder / 'viz.d').read_bytes()):
+        raise ValueError('Graphviz direct wrapper dependency paths differ')
+    direct_header_records = json.loads((direct_folder / 'viz-headers.json').read_bytes())['headers']
+    for path, row in direct_header_records.items():
+        if not path.encode().startswith(reviewed_cache):
+            continue
+        alias = path.encode().replace(reviewed_cache, build_cache, 1)
+        if alias not in direct or capture['file_sha256'].get(alias.decode()) != row['sha256']:
+            raise ValueError(f'Graphviz direct wrapper header differs in the active cache: {path}')
     active = json.loads((evidence / 'active-renderer-link-delta.json').read_bytes())
     if document['backend'] != active['backend'] or document['graphviz_source'] != active['graphviz_source']:
         raise ValueError('Graphviz SDK compiler capture does not match the active backend')

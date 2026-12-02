@@ -10,7 +10,7 @@ from pathlib import Path
 import tarfile
 
 
-BACKEND_SHA256 = '7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7'
+BACKEND_SHA256 = 'd2e0ce287c5f37120b9b8f98850fe95b77c40d7fff956c4c5c76c14124dd5c41'
 WASM_MARKER = b'"<<< WASM_BINARY_DATA >>>"'
 BODY_MARKER = b'"<<< INNER_JS_CODE >>>"'
 
@@ -89,8 +89,9 @@ def main():
     parser.add_argument('--notice', type=Path, required=True)
     parser.add_argument('--evidence', type=Path, default=Path(__file__).resolve().parent)
     args = parser.parse_args()
-    verify(args.evidence, args.backend.read_bytes(), args.notice.read_bytes())
-    print('Graphviz backend JavaScript replay matched all 1,166,218 bytes')
+    backend = args.backend.read_bytes()
+    verify(args.evidence, backend, args.notice.read_bytes())
+    print(f'Graphviz backend JavaScript replay matched all {len(backend):,} bytes')
 
 
 if __name__ == '__main__':

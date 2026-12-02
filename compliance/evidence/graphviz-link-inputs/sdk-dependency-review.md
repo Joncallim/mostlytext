@@ -1,9 +1,9 @@
 # Compiler dependencies of the active Graphviz SDK objects
 
-The [network-disabled capture](https://github.com/Joncallim/mostlytext/actions/runs/46791436478)
+The [network-disabled capture](https://github.com/Joncallim/mostlytext/actions/runs/46802835766)
 rebuilt the active Viz.js backend with the pinned Emscripten compiler image and
-current Graphviz source overlay. Its 1,166,218-byte backend matched SHA-256
-`7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7`.
+current Graphviz source overlay. Its 1,166,187-byte backend matched SHA-256
+`d2e0ce287c5f37120b9b8f98850fe95b77c40d7fff956c4c5c76c14124dd5c41`.
 The SDK was rebuilt in a fresh cache with compiler dependency output enabled.
 The receipt retains the raw rules and hashes of resolved files. The
 [earlier capture failure](https://github.com/Joncallim/mostlytext/actions/runs/46789811912)
@@ -32,3 +32,15 @@ The source archive supplies the exact original inputs and retains the historical
 link review. This conservative scope covers the compiler inputs of every active
 SDK archive member. Generated JS, public-source revision verification and exact
 signed-artifact checks are tracked through [issue #14](https://github.com/Joncallim/mostlytext/issues/14).
+
+The [preceding capture](https://github.com/Joncallim/mostlytext/actions/runs/46791436478)
+remains part of the revision 3 source record.
+
+The cylinder build's direct Viz wrapper capture used a separate compilation
+cache. The first package check rejected its raw paths because they no longer
+named the original installed-cache directory. The complete dependency rule
+matches after normalizing that cache prefix. All 30 corresponding system
+headers also match their recorded installed bytes by SHA-256. The verifier
+uses both raw inputs and rejects a changed path or header. The 266 Automake
+dependency rules, 731 installed headers and 1,326 SDK input paths have the
+same contents as before the cylinder change.

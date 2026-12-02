@@ -1,9 +1,9 @@
 # Compiler-stage replay of Graphviz's active JavaScript
 
-The [current backend build](https://github.com/Joncallim/mostlytext/actions/runs/46793923679)
+The [current backend build](https://github.com/Joncallim/mostlytext/actions/runs/46802835766)
 kept ten Emscripten JavaScript intermediates from the exact pinned compiler
-image. The final output matches the active 1,166,218-byte backend at SHA-256
-`7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7`.
+image. The final output matches the active 1,166,187-byte backend at SHA-256
+`d2e0ce287c5f37120b9b8f98850fe95b77c40d7fff956c4c5c76c14124dd5c41`.
 The active renderer reproduction separately binds the composed app resources.
 
 The source archive includes the original JavaScript before optimization,
@@ -13,7 +13,7 @@ those three files and the other retained hosted stages. The verifier reads the
 native payload literal from a known backend, inserts it at the recorded
 placeholder, assembles the factory and expands the recorded Emscripten import
 and await markers. This reproduces the complete backend bytes. An independent
-decode measured 994,749 WebAssembly bytes and matched the SHA-256 in the
+decode measured 994,702 WebAssembly bytes and matched the SHA-256 in the
 [generated data verifier's receipt](generated-data.json). The standalone
 JavaScript replay uses the pinned backend as its source for the encoded
 literal. The hosted build remains the proof that the WebAssembly rebuilds.
@@ -31,3 +31,6 @@ alongside Emscripten's full MIT and NCSA root terms. The initial includes for th
 minimum-runtime check, stack check, debug helpers and memory profiler contain
 only comments in this build. Their complete original sources remain in the
 compiler source archive.
+
+The [preceding capture](https://github.com/Joncallim/mostlytext/actions/runs/46793923679)
+remains part of the revision 3 source record.

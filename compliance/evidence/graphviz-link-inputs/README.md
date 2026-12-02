@@ -166,17 +166,17 @@ object selection and per-file notice treatment remain in review.
 The [additional scoped notice packet](additional-notices.json) now preserves
 the complete Graphviz `cpl1.0.txt` and exact headers from nine VPSC/neatogen
 source candidates plus eight related headers. Eleven candidate archive
-members point to those source files; the file comments say the Graphviz
-version is CPL-covered. It also preserves all four candidate Expat file
-headers, including `random_getentropy.c`'s 2026 Sebastian Pipping and Matthew
-Fernandez MIT grant and credit, which the retained Expat `COPYING` predates.
+members point to those source files. The file comments name the CPL.
+The active compiler's dependency capture identifies 26 Expat project inputs.
+One is the configured header, 24 carry file-level MIT terms, and
+`lib/siphash.h` carries CC0-1.0 and its original implementation credits.
+The packet retains 20 additional MIT openings and the SipHash opening
+alongside the four earlier Expat source notices and the canonical CC0 text.
 Fourteen Emscripten candidate headers credit The Emscripten Authors in
-2019–2026 and point to the existing MIT/NCSA root text; two musl math headers
-credit Arm Limited 2018 and point to the existing musl MIT text. The packet
-is regenerated from three digest-pinned source archives and all 37 selected
-headers are copied verbatim. The local package assembler reruns this
-extraction before including the notices. These are conservative candidate
-attributions. Exact object-to-source rules, inline/template retention,
+2019–2026 and point to the existing MIT/NCSA root text. Two musl math headers
+credit Arm Limited 2018 and point to the existing musl MIT text. The package
+assembler reruns the dependency comparison and exact extraction. The 58
+included comments conservatively cover the selected inputs. Exact object-to-source rules, inline/template retention,
 generated parser/JavaScript glue terms, CPL/EPL interpretation and final
 optimized retention remain open.
 
