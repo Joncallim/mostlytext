@@ -3,7 +3,9 @@
 
 import argparse
 from collections import defaultdict
+import gzip
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
@@ -12,6 +14,7 @@ import textwrap
 from types import SimpleNamespace
 
 EMSCRIPTEN_SHA = 'd34ff1cb0ab99f74c0aefd4641f7a514754f2f6218d540d135ef1cf8467b08ba'
+PROJECTION_TAR_SHA = '663c67c982862f730d96176bf773b79302f220681dea1a05ada143c518faa2f2'
 CLANG_REVISION = '7b58716d96c3ae4c0c4e6f72e29b16137bb6224b'
 CLANG_PREFIX = '/emsdk/upstream/lib/clang/23/include/'
 SYSROOT_PREFIX = '/emsdk/upstream/emscripten/cache/sysroot/include/'
@@ -71,14 +74,18 @@ def captured_dependencies(folder, report):
 
 def verify(folder, emscripten, notice=None):
     report = json.loads((folder / 'installed-header-inputs.json').read_text())
-    if report['clang_revision'] != CLANG_REVISION or sha(emscripten.read_bytes()) != EMSCRIPTEN_SHA:
+    if report['clang_revision'] != CLANG_REVISION:
         raise ValueError('Compiler source reference differs')
+    if sha(emscripten) != EMSCRIPTEN_SHA:
+        with gzip.GzipFile(fileobj=io.BytesIO(emscripten)) as projected_tar:
+            if hashlib.file_digest(projected_tar, 'sha256').hexdigest() != PROJECTION_TAR_SHA:
+                raise ValueError('Compiler source projection differs')
     captured_dependencies(folder, report)
     sources = defaultdict(list)
     generator = {}
     notice_headers = {}
     required = {row['sha256'] for row in report['headers'].values()}
-    with tarfile.open(emscripten) as archive:
+    with tarfile.open(fileobj=io.BytesIO(emscripten), mode='r:gz') as archive:
         for entry in archive:
             name = entry.name.partition('/')[2]
             if not entry.isfile() or not name.startswith(('system/', *GENERATOR_FILES)):
@@ -147,4 +154,4 @@ if __name__ == '__main__':
     parser.add_argument('--notice', type=Path, help='Verify the seven captured compiler copyright notices')
     args = parser.parse_args()
     notice = args.notice.read_bytes() if args.notice else None
-    print(f'{verify(Path(__file__).parent, args.emscripten_source, notice)} installed headers verified')
+    print(f'{verify(Path(__file__).parent, args.emscripten_source.read_bytes(), notice)} installed headers verified')

@@ -12,6 +12,7 @@ import tarfile
 
 
 SOURCE_SHA256 = 'd34ff1cb0ab99f74c0aefd4641f7a514754f2f6218d540d135ef1cf8467b08ba'
+PROJECTION_TAR_SHA = '663c67c982862f730d96176bf773b79302f220681dea1a05ada143c518faa2f2'
 
 
 def sha(body):
@@ -21,8 +22,12 @@ def sha(body):
 def verify(evidence, source, installed, notices):
     document = json.loads((evidence / 'sdk-dependency-origins.json').read_bytes())
     payload = (evidence / 'sdk-dependencies.json.gz').read_bytes()
-    if document['source_sha256'] != SOURCE_SHA256 or sha(source) != SOURCE_SHA256:
+    if document['source_sha256'] != SOURCE_SHA256:
         raise ValueError('Graphviz SDK compiler source digest differs')
+    if sha(source) != SOURCE_SHA256:
+        with gzip.GzipFile(fileobj=io.BytesIO(source)) as projected_tar:
+            if hashlib.file_digest(projected_tar, 'sha256').hexdigest() != PROJECTION_TAR_SHA:
+                raise ValueError('Emscripten source projection differs')
     if sha(payload) != document['capture_sha256']:
         raise ValueError('Graphviz SDK compiler capture digest differs')
     capture = json.loads(gzip.decompress(payload))
