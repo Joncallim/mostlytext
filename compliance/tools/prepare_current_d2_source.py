@@ -24,6 +24,7 @@ GO_SOURCE_SHA = 'e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdb
 DAGRE_SHA = '4f4f0d00f3779fead136569073926ab6e2a8e6f4e0db41f6575e36ae2f7e98ad'
 DOCUMENT_FONT_RECEIPT_SHA = '2fda9db9842af7c13373c889a76a8f66bcad2bcfef15d5f5d9da32b19d0d1fbf'
 GO_POWER_RECEIPT_SHA = 'fe9f8b53636563c74d3c9ec29de722e71f7bb3eb6fc2c644f5317e6c71d87665'
+GO_SNAPPY_RECEIPT_SHA = 'ae4ee39413e1e1eedb0206c3487094b243bcab2c1e207f9dab68a8e937f9f8b7'
 ELKJS_ARCHIVE = 'upstream/elkjs-0.8.2-source.tar.gz'
 ELKJS_SHA = 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'
 ELKJS_UNUSED_WRAPPER = {
@@ -66,6 +67,7 @@ CANDIDATE_EVIDENCE = (
     'go-native-cryptography-origins.json', 'go-native-cryptography-origins.md',
     'go-native-assembly-origins.json', 'go-native-assembly-origins.md',
     'go-pow-origin.json', 'go-pow-origin.md',
+    'go-snappy-encoder-origin.json', 'go-snappy-encoder-origin.md',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json',
@@ -532,6 +534,22 @@ def project(args):
             or inspect_wasm(browser_wasm, symbols=('math.pow',))['runtime_functions'] != power['browser']['functions']):
         raise ValueError('Go power attribution evidence differs from the D2 renderers')
     native_sources['go/src/math/pow.go'] = power['go_file']
+    snappy = json.loads(checked(folder / 'go-snappy-encoder-origin.json', GO_SNAPPY_RECEIPT_SHA))
+    snappy_path = 'go/src/compress/flate/deflatefast.go'
+    snappy_symbol = 'compress/flate.(*deflateFast).encode'
+    slices = {record['architecture']: record['slice_sha256'] for record in runtime['native_slices']}
+    credited_slices = {arch: record['slice_sha256'] for arch, record in snappy['native']['slices'].items()}
+    if (snappy['go_file']['path'] != snappy_path
+            or snappy['browser']['wasm_sha256'] != runtime['wasm_sha256']
+            or snappy['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or credited_slices != slices
+            or inspect_wasm(browser_wasm, symbols=(snappy_symbol,))['runtime_functions']
+            != snappy['browser']['functions']):
+        raise ValueError('Go Snappy attribution evidence differs from the D2 renderers')
+    native_sources[snappy_path] = snappy['go_file']
+    snappy_name = snappy['notice']['path']
+    files['licences/' + snappy_name] = checked(
+        args.root / 'compliance/licenses' / snappy_name, snappy['notice']['sha256'])
     sun_notice = 'd2--GO-STDLIB-SUPPLEMENTAL.txt'
     files['licences/' + sun_notice] = checked(
         args.root / 'compliance/licenses' / sun_notice, power['notice']['file_sha256'])
@@ -539,7 +557,7 @@ def project(args):
         for name, identity in native_sources.items():
             data = published_go.extractfile(name).read()
             if len(data) != int(identity['bytes']) or sha(data) != identity['sha256']:
-                raise ValueError(f'Go math source differs: {name}')
+                raise ValueError(f'Go attribution source differs: {name}')
     errno_name, errno_licence = browser_errno_notice(args.root, go_source, browser_wasm)
     files['licences/' + errno_name] = errno_licence
     x_image = warren['x_image']

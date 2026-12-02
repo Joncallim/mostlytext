@@ -8685,6 +8685,35 @@
       "evidence": "compliance/evidence/d2-script-correspondence/additional-origins.json"
     },
     {
+      "id": "d2-go-snappy-encoder",
+      "name": "Go Snappy encoder adaptation in D2’s Go standard library",
+      "kind": "attribution",
+      "version": "17e435849f9b5cc7818817bb6e1d5c002f486fef",
+      "upstream": "https://github.com/golang/snappy",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright (c) 2011 The Snappy-Go Authors. All rights reserved."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-snappy-encoder--BSD-3-Clause.txt",
+          "sha256": "f69f157b0be75da373605dbc8bbf142e8924ee82d8f44f11bcaf351335bf98cf",
+          "upstream": "https://github.com/golang/snappy",
+          "upstream_revision": "17e435849f9b5cc7818817bb6e1d5c002f486fef",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Go 1.24.6 retains the scoped fast Deflate adaptation. The Go program-counter and element tables bind its WebAssembly body. Both architecture slices of the native Quick Look archive contain the encoder text symbol. The separate C++ Snappy terms cover the earlier skip mechanism.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-snappy-encoder-origin.json"
+    },
+    {
       "id": "d2-go-ecgfp5-reference",
       "name": "Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines",
       "kind": "attribution",

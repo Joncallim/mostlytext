@@ -132,6 +132,7 @@ This file is generated from `compliance/inventory.json` by
 | Go JavaScript WASM runtime embedded in D2 browser loader | Go 1.24.6 BSD source reference and exact D2 vendored runtime at 581c9109 | BSD-3-Clause |
 | Go runtime and standard library (embedded in D2 WebAssembly) | go1.24.6 | BSD-3-Clause |
 | Go slog LevelHandler example in D2 | go1.24.6 | BSD-3-Clause |
+| Go Snappy encoder adaptation in D2’s Go standard library | 17e435849f9b5cc7818817bb6e1d5c002f486fef | BSD-3-Clause |
 | Go standard-library supplemental source-build notices | go1.24.6 selected source inputs | LicenseRef-Go-Standard-Library-Source-Notices |
 | Go x86_64 memory move routine in D2 Quick Look | Go 1.24.6, Darwin x86_64 | MIT |
 | go-playground RGB brightness helper in D2 sources | 8186a8f54c7eb3904494d6bd7deeb96151463e95 | MIT |
@@ -11089,6 +11090,47 @@ copyright notice, this list of conditions and the following disclaimer
 in the documentation and/or other materials provided with the
 distribution.
    * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+---
+
+## Go Snappy encoder adaptation in D2’s Go standard library
+
+- Version: 17e435849f9b5cc7818817bb6e1d5c002f486fef
+- Upstream: https://github.com/golang/snappy
+- Licence: BSD-3-Clause
+- Copyright (c) 2011 The Snappy-Go Authors. All rights reserved.
+
+### d2-go-snappy-encoder--BSD-3-Clause.txt
+
+```text
+Copyright (c) 2011 The Snappy-Go Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
 contributors may be used to endorse or promote products derived from
 this software without specific prior written permission.
 

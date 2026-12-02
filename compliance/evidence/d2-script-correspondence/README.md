@@ -105,7 +105,9 @@ from the SDK. The archive manifest binds the offered bytes. The
 files in the preferred Go source archive. Existing Sun, Cephes, Fiat Crypto
 and Plan 9 notices remain applicable. Additional scoped credits bind Go’s
 P-224 reference to the original ecGFp5 MIT grant and the match-skipping
-source to Google’s Snappy BSD licence. The source selection is conservative
+source to Google’s Snappy BSD licence. The [Go encoder record](go-snappy-encoder-origin.md)
+adds the separate BSD terms for the Go Snappy adaptation retained in the
+browser and both native slices. The source selection is conservative
 and can include code removed by optimization.
 
 ### Native Client browser error table

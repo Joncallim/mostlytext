@@ -1384,6 +1384,37 @@
       "version": "go1.24.6"
     },
     {
+      "bom-ref": "d2-go-snappy-encoder",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/golang/snappy"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "Go Snappy encoder adaptation in D2’s Go standard library",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "17e435849f9b5cc7818817bb6e1d5c002f486fef"
+    },
+    {
       "bom-ref": "d2-go-snappy-matchfinder",
       "externalReferences": [
         {
@@ -7930,6 +7961,7 @@
         "d2-go-playground-colors",
         "d2-go-runtime",
         "d2-go-slog-level-handler",
+        "d2-go-snappy-encoder",
         "d2-go-snappy-matchfinder",
         "d2-go-stdlib-source-notices",
         "d2-go-unicode-data",
@@ -8150,7 +8182,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:e582afd4-3015-5e2c-a8b2-080909ab84b7",
+  "serialNumber": "urn:uuid:804fec8e-fc0d-5055-846e-c9ed4525bc9b",
   "specVersion": "1.5",
   "version": 1
 }
