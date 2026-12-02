@@ -229,10 +229,11 @@ notices and the distinct CLDR terms still apply.
 The same language generator also reads IANA's
 [Top-Level Domain Registry](https://www.iana.org/domains/root/db) to set
 boolean ccTLD flags from two-letter path labels. Both native slices retain
-the named region table and `Region.TLD` method. The protocol-registry
-declaration excludes this separate domain-name source. The receipt keeps
-that origin and its historical snapshot and rights review open. It does
-not attribute the complete language table to CC0.
+the named region table and `Region.TLD` method. All 255 flags match a
+[December 2017 Root Zone Database capture](https://web.archive.org/web/20171208220418id_/https://www.iana.org/domains/root/db)
+under the pinned generator's two-letter path filter. The protocol-registry
+declaration excludes this separate domain-name source. Its permission
+review remains open.
 
 The archive attaches the full selected terms to the verified module members
 and carries the same app notices and SBOM. The renderer bytes remain

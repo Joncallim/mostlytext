@@ -165,6 +165,15 @@
         }
       }
     },
-    "status": "Review remains open. The protocol-registry CC0 statement does not cover this separate IANA source. Its exact historical snapshot and permissions remain unverified."
+    "status": "All retained flags correspond to a contemporary public capture. Separate permission or independently supported replacement remains open. The protocol-registry CC0 statement does not apply to the root-zone input.",
+    "historical_comparison": {
+      "capture": "https://web.archive.org/web/20171208220418id_/https://www.iana.org/domains/root/db",
+      "html_sha256": "acca2e1b70c066727ce8fd7a15e9864af8f86244d28667a95ebb169a7d60a067",
+      "sorted_labels_sha256": "cd286c0077c711a228a29205840dc2af99fd6bcfeaf3906a9f1c70f57390e2dd",
+      "matches": 255,
+      "added": 0,
+      "missing": 0,
+      "basis": "Decode the ccTLD bit in regionTypes using the two-letter key at each regionISO offset. The capture produces the same set under the pinned generator’s two-letter path filter."
+    }
   }
 }
