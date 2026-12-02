@@ -294,10 +294,19 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
 
 
 CURRENT_TAR_SHA256 = '8a748ad234c3b78c08c11b451e11a78aa93809e6ab6e528b4b18125249e21cbb'
+EMSCRIPTEN_REFERENCE = 'upstream/emscripten-263db4cf-source-reference.tar.gz'
+EMSCRIPTEN_PROJECTION = 'upstream/emscripten-263db4cf-source-projection.tar.gz'
+EMSCRIPTEN_PROJECTION_TAR_SHA256 = '663c67c982862f730d96176bf773b79302f220681dea1a05ada143c518faa2f2'
+EMSCRIPTEN_DOCUMENTATION_FONTS = (
+    'emscripten-263db4cffa6f9fc2ec514a70abac81362ea41849/'
+    'site/source/_themes/emscripten_sphinx_rtd_theme/static/css/fonts/'
+)
 CURRENT_LIMITS = """MostlyText Graphviz source review, current label-index renderer.
 This archive is private review material. Check the member hashes in manifest.json.
 It contains the modified Graphviz sources, Viz.js wrapper, Expat and the
-reviewed Emscripten source reference. It omits the predecessor Graphviz source
+reviewed Emscripten source projection, excluding the documentation theme font
+files. The projection receipt identifies the complete original archive
+and every omitted file. This package omits the predecessor Graphviz source
 archive, precompiled npm renderer and the old external-label index files.
 Historical licence and audit receipts are supplied as review evidence. The
 current compiler-dependency ledger covers Viz, Graphviz and Expat sources. It
@@ -325,12 +334,37 @@ To replay the active source-route and installed compiler-header evidence from
 this package without the application repository, run:
 
   python3 evidence/current-renderer/verify-active-link.py evidence/reproduction/compliance/evidence/graphviz-link-inputs evidence/current-renderer/overlay evidence/current-renderer --routes evidence/current-renderer/source-routes.tsv
-  python3 evidence/installed-headers/verify-installed-headers.py upstream/emscripten-263db4cf-source-reference.tar.gz --notice notices/graphviz-emscripten-installed-headers--MIT-NCSA.txt
-  python3 evidence/current-renderer/verify-sdk-link-notices.py evidence/current-renderer/source-routes.tsv upstream/emscripten-263db4cf-source-reference.tar.gz evidence/reproduction/compliance/evidence/graphviz-link-inputs notices evidence/current-renderer/sdk-link-notices.tsv
-  python3 evidence/current-renderer/verify-sdk-dependencies.py --source upstream/emscripten-263db4cf-source-reference.tar.gz --installed evidence/installed-headers --notices notices
+  python3 evidence/installed-headers/verify-installed-headers.py upstream/emscripten-263db4cf-source-projection.tar.gz --notice notices/graphviz-emscripten-installed-headers--MIT-NCSA.txt
+  python3 evidence/current-renderer/verify-sdk-link-notices.py evidence/current-renderer/source-routes.tsv upstream/emscripten-263db4cf-source-projection.tar.gz evidence/reproduction/compliance/evidence/graphviz-link-inputs notices evidence/current-renderer/sdk-link-notices.tsv
+  python3 evidence/current-renderer/verify-sdk-dependencies.py --source upstream/emscripten-263db4cf-source-projection.tar.gz --installed evidence/installed-headers --notices notices
   python3 evidence/current-renderer/verify-js-emission.py --backend /path/to/rebuilt/backend.js --notice notices/graphviz-emscripten-web-reader--MIT.txt
 
 """
+
+
+def project_emscripten_reference(reference):
+    """Project the already verified reference for the source-only download."""
+    omitted = []
+    result = io.BytesIO()
+    with tarfile.open(fileobj=io.BytesIO(reference), mode='r:gz') as source:
+        with gzip.GzipFile(fileobj=result, mode='wb', compresslevel=9, filename='', mtime=0) as compressed:
+            with tarfile.open(fileobj=compressed, mode='w|', format=tarfile.PAX_FORMAT,
+                              pax_headers=source.pax_headers) as projected:
+                for member in source:
+                    if member.name.startswith(EMSCRIPTEN_DOCUMENTATION_FONTS):
+                        if not member.isfile():
+                            raise ValueError('Unexpected Emscripten documentation font member type')
+                        data = source.extractfile(member).read()
+                        omitted.append({'path': member.name, 'size': len(data), 'sha256': sha(data)})
+                        continue
+                    projected.addfile(member, source.extractfile(member) if member.isfile() else None)
+    body = result.getvalue()
+    with gzip.GzipFile(fileobj=io.BytesIO(body)) as uncompressed:
+        digest = hashlib.file_digest(uncompressed, 'sha256').hexdigest()
+    if len(omitted) != 17 or digest != EMSCRIPTEN_PROJECTION_TAR_SHA256:
+        raise ValueError('Emscripten source projection differs from the reviewed tar')
+    return body, {'reference_sha256': sha(reference), 'projection_tar_sha256': digest,
+                  'projection_sha256': sha(body), 'omitted_files': omitted}
 
 
 def current_payload(root, inputs, emscripten_source, image_inputs):
@@ -342,7 +376,8 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
     installed_headers = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(installed_headers)
     header_notice = bodies['notices/graphviz-emscripten-installed-headers--MIT-NCSA.txt']
-    if installed_headers.verify(header_folder, emscripten_source, header_notice) != 731:
+    reference = bodies[EMSCRIPTEN_REFERENCE]
+    if installed_headers.verify(header_folder, reference, header_notice) != 731:
         raise ValueError('Active Graphviz installed header set changed')
     for name in ('installed-header-inputs.json', 'installed-header-review.md',
                  'verify-installed-headers.py', 'wasi-api-upstream.h', 'clang-header-origin.json'):
@@ -363,7 +398,7 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
     sdk_notices = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(sdk_notices)
     notices = {Path(name).name: body for name, body in bodies.items() if name.startswith('notices/')}
-    reviewed = sdk_notices.verify(source_routes, emscripten_source, header_folder, notices)
+    reviewed = sdk_notices.verify(source_routes, reference, header_folder, notices)
     if reviewed != (header_folder / 'sdk-link-notices.tsv').read_bytes():
         raise ValueError('Active SDK notice ledger differs from the current source routes')
     for name in ('verify-sdk-link-notices.py', 'sdk-link-notices.tsv', 'sdk-link-notices.md'):
@@ -372,8 +407,17 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
     spec = importlib.util.spec_from_file_location('graphviz_sdk_dependencies', path)
     sdk_dependencies = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(sdk_dependencies)
+    projection, projection_record = project_emscripten_reference(reference)
+    del bodies[EMSCRIPTEN_REFERENCE]
+    bodies[EMSCRIPTEN_PROJECTION] = projection
+    bodies['evidence/current-renderer/emscripten-source-projection.json'] = (
+        json.dumps(projection_record, indent=2, sort_keys=True) + '\n').encode()
+    if installed_headers.verify(header_folder, projection, header_notice) != 731:
+        raise ValueError('Projected Graphviz installed header set changed')
+    if sdk_notices.verify(source_routes, projection, header_folder, notices) != reviewed:
+        raise ValueError('Projected Graphviz SDK notice sources changed')
     sdk_dependencies.verify(
-        header_folder, bodies['upstream/emscripten-263db4cf-source-reference.tar.gz'], header_folder, notices)
+        header_folder, projection, header_folder, notices)
     for name in ('verify-sdk-dependencies.py', 'sdk-dependency-origins.json', 'sdk-dependencies.json.gz',
                  'sdk-dependency-review.md', 'sdk-clang-unwind.h', 'active-renderer-link-delta.json'):
         bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
@@ -381,7 +425,7 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
     spec = importlib.util.spec_from_file_location('graphviz_js_emission', path)
     js_emission = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(js_emission)
-    js_emission.verify_source(header_folder, bodies['upstream/emscripten-263db4cf-source-reference.tar.gz'],
+    js_emission.verify_source(header_folder, projection,
                               notices['graphviz-emscripten-web-reader--MIT.txt'])
     for name in ('verify-js-emission.py', 'js-emission.json', 'js-emission-original.js.gz',
                  'js-emission-postclean.js.gz', 'js-emission-factory.js.gz',

@@ -75,6 +75,16 @@ source offer.
 
 ## Verification before public promotion
 
+For new Graphviz packages, first verify the complete pinned Emscripten
+reference and run the original compiler-input checks. The standalone download
+then uses a source projection that excludes the documentation theme's font
+files. Those files are outside the captured renderer build inputs.
+Keep the original reference under its existing digest in the historical
+review. The new package records the omitted paths and verifies the exact
+projected tar and all existing compiler, header and licence evidence before
+preparing a public offer. Reproduce existing published versions from their
+recorded source revisions.
+
 1. Download every file listed in `SHA256SUMS` anonymously (no cookies, no
    GitHub login) from a network outside the build machine, and compare the
    digests.

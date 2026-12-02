@@ -1,3 +1,4 @@
+import gzip
 import io
 import importlib.util
 import json
@@ -42,6 +43,23 @@ class GraphvizOfferTests(unittest.TestCase):
         self.path.write_bytes(first)
         offer.verify_archive(self.path, self.bodies)
         self.assertIn(b'Not approved as the complete', self.bodies['README.txt'])
+
+    def test_current_emscripten_projection_preserves_required_source_and_rejects_changes(self):
+        retained = {'emscripten/system/lib/runtime.c': b'runtime source',
+                    'emscripten/test/freetype/LiberationSansBoldLICENSE.txt': b'fixture licence'}
+        omitted = {offer.EMSCRIPTEN_DOCUMENTATION_FONTS + f'font-{index}.woff': bytes([index])
+                   for index in range(17)}
+        reference = offer.encode({**retained, **omitted})
+        expected_tar = offer.sha(gzip.decompress(offer.encode(retained)))
+        with patch.object(offer, 'EMSCRIPTEN_PROJECTION_TAR_SHA256', expected_tar):
+            projected, record = offer.project_emscripten_reference(reference)
+            self.path.write_bytes(projected)
+            offer.verify_archive(self.path, retained)
+            self.assertEqual({row['path']: row['sha256'] for row in record['omitted_files']},
+                             {name: offer.sha(body) for name, body in omitted.items()})
+            retained['emscripten/system/lib/runtime.c'] = b'changed runtime source'
+            with self.assertRaisesRegex(ValueError, 'projection differs'):
+                offer.project_emscripten_reference(offer.encode({**retained, **omitted}))
 
     def test_changed_or_missing_required_source_rejected(self):
         for contents in [dict(self.bodies, **{'upstream/source.tar.gz': b'wrong source'}), {'README.txt': b'no source'}]:
