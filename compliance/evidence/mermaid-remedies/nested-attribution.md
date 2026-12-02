@@ -69,3 +69,25 @@ Dagre-d3 terms for the surrounding intersection group.
 No additional matching borrowed JavaScript was established in these references.
 That finding is limited to the reviewed references. The exact installed notice
 and native Preview, Export and Quick Look checks remain release-artifact work.
+
+## Dart Sass color mixing in Khroma
+
+Khroma 2.1.0’s `dist/methods/mix.js` (mapped source SHA-256
+`febb7516c6eb170a769d36d5e2702366b5a787a3e695ca6fa5f1b702049c60ac`)
+cites Dart Sass’s [color routine at commit 7457d2e](https://github.com/sass/dart-sass/blob/7457d2e9e7e623d9844ffd037a070cf32d39c348/lib/src/functions/color.dart#L718-L756)
+(source file SHA-256
+`7ae31a5f5036f3b3bf2118f8b090c0887db6d33bbcaa425d8644399939381b5d`).
+Both normalize the weight, incorporate the alpha difference, check the
+singular case where their product equals −1, average the RGB channels, and
+weight output opacity separately. Khroma substitutes its parser and RGBA
+serializer for Sass’s types and rounding.
+
+The historical Mermaid map ties 92 positions to lines 6–19 of the retained
+function, with 102 positions for the whole mapped module. The emitted
+function occupies original byte range `[27459, 27674)` (SHA-256
+`04df2d34a17edf47956e917f7231f1ad23fbdff25ec4c62ede6e1803e171bc34`).
+The unchanged surrounding-range proof preserves that body in the new
+resource. Its scoped record distributes the exact upstream
+[Google MIT text](https://github.com/sass/dart-sass/blob/7457d2e9e7e623d9844ffd037a070cf32d39c348/LICENSE)
+and keeps Khroma’s package notice. The Dart Sass package is not present as a
+dependency. The forward/reverse HSL replacement is reported separately.

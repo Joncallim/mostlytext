@@ -10,8 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
-PLAN_SHA = '37156b01813b1104e9522dc3839305f2f1e3a497e4e4ec67cf5a706c79a5f3d8'
+PLAN_SHA = 'bb820532c1371deea1797c0d44ff3a6fb309ab7843e1afe31bb342864bcbe980'
 EXPECTED = {
+    'khroma_color_channels': 'khroma-channel',
     'rough_flatness': 'flatness',
     'yaml_exception': 'yaml-error',
     'rounded_wrappers': 'round',
@@ -35,6 +36,8 @@ def recipe(root, name):
     if name == 'hsl-use':
         return b'r=[...hslRgbChannels(n,i,a),o]'
     body = (root / EVIDENCE / (name + '.js')).read_bytes().strip()
+    if name == 'khroma-channel':
+        return body
     if name == 'hsl':
         return b';' + body + b'\n'
     if name == 'yaml-error':

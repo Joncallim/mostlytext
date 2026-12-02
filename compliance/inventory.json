@@ -857,11 +857,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6"
+          "sha256": "2f3e9c9f4546812c76c6636899008b2fa1bdd073a4b53d42d0e0029f256c2560"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. The HSL colour conversion uses the CSS Color 4 ramp. YAML errors use the native Error constructor and the existing YAML-specific formatting.",
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting.",
       "provenance": "verified",
       "evidence": "compliance/evidence/mermaid-remedies/spans.json",
       "lc": [
@@ -955,12 +955,12 @@
         }
       ],
       "open_items": [
-        "Complete embedded/generated Mermaid attribution and final runtime review. All 74 mapped package records and the scoped Jison parser/lexer emitters have distributed notices. The original parser positions, 192-file esbuild reproduction, exact vscode-uri reconstruction with Webpack 5.94.0 and path-browserify 1.0.1, and qualified Webpack 5.88.2 reference remain in the record. The outer Mermaid esbuild preamble matches the pinned emitter AST. All six additional Cytoscape Webpack bootstrap shells match licensed generated references, with 1,595 bound source-map positions. The Cytoscape generated-runtime proof accounts for all 114,954 outer references and traces Heap through its CoffeeScript and CPython sources. Complete the integrated remaining nested-scope and exact final-artifact review."
+        "Complete embedded/generated Mermaid attribution and final runtime review. All 74 mapped package records and the scoped Jison parser/lexer emitters have distributed notices. The original parser positions, 192-file esbuild reproduction, exact vscode-uri reconstruction with Webpack 5.94.0 and path-browserify 1.0.1, and qualified Webpack 5.88.2 reference remain in the record. The outer Mermaid esbuild preamble matches the pinned emitter AST. All six additional Cytoscape Webpack bootstrap shells match licensed generated references, with 1,595 bound source-map positions. The Cytoscape generated-runtime proof accounts for all 114,954 outer references and traces Heap through its CoffeeScript and CPython sources. The Khroma color channels use a scoped replacement and the retained Dart Sass mix calculation has its own MIT notice. Complete the integrated remaining nested-scope and exact final-artifact review."
       ],
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6",
+          "sha256": "2f3e9c9f4546812c76c6636899008b2fa1bdd073a4b53d42d0e0029f256c2560",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js"
         }
       ]
@@ -4804,6 +4804,34 @@
       "evidence": "compliance/evidence/mermaid-11.17.2/module-notice-map.json",
       "notes": "Mapped generated source, not full package inclusion or complete embedded-code attribution. versioned map input path or byte-identical published parser chunks",
       "npm": "katex@0.16.47"
+    },
+    {
+      "id": "mermaid-khroma-dart-sass-mix",
+      "name": "Dart Sass color-mix calculation via Khroma and Mermaid",
+      "kind": "attribution",
+      "version": "7457d2e9e7e623d9844ffd037a070cf32d39c348",
+      "upstream": "https://github.com/sass/dart-sass",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2016, Google Inc."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-khroma-dart-sass--MIT.txt",
+          "sha256": "4b1d2e207807329ca3d4ba57b179d014cff4f96fc89b70409e6db59f4a77031b",
+          "upstream": "https://github.com/sass/dart-sass",
+          "upstream_revision": "7457d2e9e7e623d9844ffd037a070cf32d39c348",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-remedies/nested-attribution.md",
+      "notes": "Scoped attribution for the retained Khroma 2.1.0 JavaScript color-mix adaptation. The source cites and retains the Dart Sass weight and opacity calculation. This does not add the Dart Sass package."
     },
     {
       "id": "mermaid-package-khroma-2.1.0",

@@ -61,6 +61,6 @@ class MermaidRemedyTests(unittest.TestCase):
             inventory_path.write_text(json.dumps(inventory))
             report = compliance.check(root, release=True)
             self.assertIn(
-                'mermaid: scoped replacement verification failed: Mermaid unchanged bytes differ: rough_flatness',
+                'mermaid: scoped replacement verification failed: Mermaid unchanged bytes differ: khroma_color_channels',
                 report.errors,
             )

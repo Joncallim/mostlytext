@@ -4,9 +4,9 @@ The normal Preview, Export and Quick Look paths continue to load the same local
 bundle and harness from their existing resource locations. The base is the
 pinned Mermaid 11.17.2 npm bundle. Replace only the confirmed borrowed
 RandomSeed copies, the Rough.js control-point flatness helper, the Cytoscape
-corner and HSL channel conversions, the Gantt section helper, and js-yaml's
-error subclass. The original
-maps describe the historical npm artifact. Separate exact span records bind
+corner and HSL channel conversions, the Gantt section helper, js-yaml's
+error subclass, and Khroma's HSL/RGB channel conversions. The original maps
+describe the historical npm artifact. Separate exact span records bind
 unchanged historical code to the resulting distribution.
 
 The RandomSeed replacements use the multiplicative congruential method with
@@ -147,8 +147,50 @@ resource. The two diagnostics matched their pre-splice reasons, marks, error
 names, compact and detailed messages, constructor behavior and presence of
 the diagnostic call stack. The test allowed only loopback traffic.
 
-The checked runtime is 3,574,695 bytes with SHA-256
+## Khroma HSL and RGB channels
+
+Khroma 2.1.0 contains a second copy of the color conversion credited to
+[Michael Jackson](https://gist.github.com/mjackson/5311256/132d6d1f39bf422e03c8ab86b5329d6f4dfbc383).
+The exact mapped source is `dist/utils/channel.js` (SHA-256
+`6a4c576f50c8bfc211550291865f159c21dee1745b94a14542ec0f39c2d47146`).
+Lines 38–50, 51–64 and 65–86 account for 34, 78 and 105 positions in
+the replaced range. The cited gist revision did not establish an explicit
+grant for the three retained routines. This range is independent of the
+earlier Cytoscape replacement.
+
+The [replacement](khroma-channel.js) samples a clipped ramp around the
+[CSS HSL color wheel](https://www.w3.org/TR/2026/CRD-css-color-4-20261123/#hsl-to-rgb).
+It derives the gamut spread from lightness and saturation. In the reverse
+direction, peak channel and cyclic neighbor indices identify the hue sector.
+The two directions retain Khroma's normalized input, lazy per-channel query,
+achromatic behavior and return scales. The existing clipping, parser, user
+syntax, serializers and opacity behavior are outside the splice. The spare
+`hue2rgb` property had no callers outside the replaced block. The exact
+original range is `[16090, 16849)`; its SHA-256 is
+`6d8b7898a1a815fcd864265781cb6fcfe7d53aa0056c4b3309ddf47fc226e57c`.
+
+A differential comparison ran 7,518,653 accepted-domain channel queries.
+The maximum absolute difference was 2.85e-13. Rounding to integers differed
+in 6,478 cases where both values were within 1.14e-13 of a half-unit threshold.
+This is floating-point tie behavior, so arbitrary intermediate values are
+not claimed byte-identical. The first direct negative-infinity query was
+outside the normalized helper domain. The public parser applies remainder
+before querying channels. The first browser probe also exposed that the
+existing front-matter path rejects authored negative hues. Both spellings
+are included as rejection controls in the final comparison.
+
+The [offline comparison](khroma-offline-render.json) ran the production
+harness in headless Chromium on eight fixtures under each of two palettes.
+It matched the vector and raster results, dimensions and rejected-input
+diagnostics with zero external requests. No first-party app binary was run.
+Babel, Webpack, Jison and nested Cytoscape proofs were replayed against the
+new checked resource. They keep historical npm map coordinates.
+
+The previous checked runtime was 3,574,695 bytes with SHA-256
 `8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6`.
+The current exact replay is 3,575,211 bytes with SHA-256
+`2f3e9c9f4546812c76c6636899008b2fa1bdd073a4b53d42d0e0029f256c2560`.
+An installed signed-app acceptance check remains separate.
 
 See [nested attribution review](nested-attribution.md) for the separately
 retained WICG and Dagre-d3 source and notice scope.

@@ -2822,7 +2822,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f92463c647fbb2a3e38698f9bcce3cbfe2af343ca2bb646b4c31108e58c33a08"
+          "content": "91e8bbfe6bfb027e6fd5546f2e98bc4a376348163bb768776a3d5d5586c41739"
         }
       ],
       "licenses": [
@@ -2832,7 +2832,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. The HSL colour conversion uses the CSS Color 4 ramp. YAML errors use the native Error constructor and the existing YAML-specific formatting."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting."
       },
       "properties": [
         {
@@ -3196,6 +3196,37 @@
       ],
       "type": "library",
       "version": "0.4.18 (emitted runtime only)"
+    },
+    {
+      "bom-ref": "mermaid-khroma-dart-sass-mix",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/sass/dart-sass"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Dart Sass color-mix calculation via Khroma and Mermaid",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "7457d2e9e7e623d9844ffd037a070cf32d39c348"
     },
     {
       "bom-ref": "mermaid-package-braintree-sanitize-url-7.1.2",
@@ -7297,6 +7328,7 @@
         "mermaid-jamajs-svd",
         "mermaid-jison-lex-runtime",
         "mermaid-jison-runtime",
+        "mermaid-khroma-dart-sass-mix",
         "mermaid-package-braintree-sanitize-url-7.1.2",
         "mermaid-package-chevrotain-11.1.2",
         "mermaid-package-chevrotain-allstar-0.3.1",
@@ -7437,7 +7469,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:423e56d1-90b9-5162-ae0d-7ef166667667",
+  "serialNumber": "urn:uuid:8ac28abe-1a01-5b07-a38e-2872fc2a12e8",
   "specVersion": "1.5",
   "version": 1
 }

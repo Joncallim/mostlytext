@@ -1,0 +1,183 @@
+{
+  "method": "Latest production Mermaid HTML harness served on loopback in isolated Chromium. Both resource revisions use the same harness and palettes. Compared dimensions, raster PNG bytes and SVG after normalizing only generated identifiers. Rejected authored colors retain the same diagnostic. All external requests are blocked.",
+  "bundle_comparison": {
+    "baseline": "8f84923a3b6f3c5cd29b0cbe9bfa259f19acce4960b697ccbf1d8f5b3ae062d6",
+    "candidate": "2f3e9c9f4546812c76c6636899008b2fa1bdd073a4b53d42d0e0029f256c2560",
+    "browser": "153.0.8010.12"
+  },
+  "summary": {
+    "differences": 0,
+    "comparisons": 16,
+    "externalRequests": 0
+  },
+  "first_probe_failures": [
+    "The initial raw color comparison included negative Infinity passed directly to the unnormalized helper. The public HSL parser applies remainder first and never passes that raw value. The rerun checks the accepted normalized domain.",
+    "The first browser probe expected the existing bundle to render a front-matter override with a negative hue, which the authored-color route rejects. Both space-separated and comma-separated cases now assert the same baseline and candidate diagnostics."
+  ],
+  "results": [
+    {
+      "palette": "neutral-light-v1",
+      "fixture": "default flowchart",
+      "matching_result": {
+        "raster": "94327158d4e3975e4174398c22b757a8d380ac237887114045fc5f21b5073940",
+        "rasterSVG": "aa8523dfc3c99ceb404f78bec93b261959618483cab996125e84cb3d994b6638",
+        "vectorSVG": "aa8523dfc3c99ceb404f78bec93b261959618483cab996125e84cb3d994b6638",
+        "width": 409.53125,
+        "height": 113.03125
+      }
+    },
+    {
+      "palette": "neutral-light-v1",
+      "fixture": "authored HSL",
+      "matching_result": {
+        "raster": "7c5b15c1cab213f0369c7da34faa7b2cb276bc19dc2e9dde4032338bf0256292",
+        "rasterSVG": "b55dadab9cd5e271b0f73dffa97a9ce08aa51f22038d3c521db2a6ebdeb409e6",
+        "vectorSVG": "b55dadab9cd5e271b0f73dffa97a9ce08aa51f22038d3c521db2a6ebdeb409e6",
+        "width": 409.53125,
+        "height": 113.03125
+      }
+    },
+    {
+      "palette": "neutral-light-v1",
+      "fixture": "CSS space-separated hue",
+      "matching_result": {
+        "raster": "Unsupported color format: \"\"",
+        "vector": "Unsupported color format: \"\""
+      }
+    },
+    {
+      "palette": "neutral-light-v1",
+      "fixture": "negative hue",
+      "matching_result": {
+        "raster": "Unsupported color format: \"\"",
+        "vector": "Unsupported color format: \"\""
+      }
+    },
+    {
+      "palette": "neutral-light-v1",
+      "fixture": "half-channel hue",
+      "matching_result": {
+        "raster": "04618a1ce8f86e701c41383973ee108487d1c15e71efd131ca742283e5c24274",
+        "rasterSVG": "024f1aebeaa731831d42817e5f84f0a2159be2ed5ea568fd5a8120a3f1a991b4",
+        "vectorSVG": "024f1aebeaa731831d42817e5f84f0a2159be2ed5ea568fd5a8120a3f1a991b4",
+        "width": 409.53125,
+        "height": 113.03125
+      }
+    },
+    {
+      "palette": "neutral-light-v1",
+      "fixture": "rough drawing",
+      "matching_result": {
+        "raster": "d47634130c18bc5d98ad78dadda031b4f09b19c66e88af1919bea917440de6f7",
+        "rasterSVG": "1b3c3aa3ee56f58c0bc109efeeb303fac1a5e628f32660fa59a7cc69de12429c",
+        "vectorSVG": "1b3c3aa3ee56f58c0bc109efeeb303fac1a5e628f32660fa59a7cc69de12429c",
+        "width": 416.238037109375,
+        "height": 113.53028869628906
+      }
+    },
+    {
+      "palette": "neutral-light-v1",
+      "fixture": "pie",
+      "matching_result": {
+        "raster": "68f92b43626460b00bdc0c2b282b4d58c97c35c646bfa6ae94e009dc3ffc59bc",
+        "rasterSVG": "e7f2252c2b50564d55d1433be948ac257a2ea3a58dc0fcf6f43947fa55e81d41",
+        "vectorSVG": "e7f2252c2b50564d55d1433be948ac257a2ea3a58dc0fcf6f43947fa55e81d41",
+        "width": 562.140625,
+        "height": 450
+      }
+    },
+    {
+      "palette": "neutral-light-v1",
+      "fixture": "sequence",
+      "matching_result": {
+        "raster": "d3366eb01b368b8237d1c02d3fdce82c2301ba82a8fb0153d77150985231106a",
+        "rasterSVG": "72e55215dea931bcfe30a755d09793b7f24da1479d745c5951cc6c36981635cf",
+        "vectorSVG": "cfd716600f79260c700ab6875c0da4372e638fea05455b898873b07bdb3b050e",
+        "width": 450,
+        "height": 217
+      }
+    },
+    {
+      "palette": "preview-context-v1",
+      "fixture": "default flowchart",
+      "matching_result": {
+        "raster": "db701d3e0be3856f5e723bb189dd17dc3b8b8fec861eeed5539500608e11f956",
+        "rasterSVG": "3ede5a2697394901cd0a48f181e82915d5880cc90667f04bf55e746b8a239a50",
+        "vectorSVG": "3ede5a2697394901cd0a48f181e82915d5880cc90667f04bf55e746b8a239a50",
+        "width": 409.53125,
+        "height": 113.03125
+      }
+    },
+    {
+      "palette": "preview-context-v1",
+      "fixture": "authored HSL",
+      "matching_result": {
+        "raster": "3740efb305dcc94368562f8c0b45f26dfae1676f69743d4f63b8923b2481ce17",
+        "rasterSVG": "f5bbf68c4a0a11fb45078260af6f2350780defc014b3ac9afd5cb49b03bb3aaa",
+        "vectorSVG": "f5bbf68c4a0a11fb45078260af6f2350780defc014b3ac9afd5cb49b03bb3aaa",
+        "width": 409.53125,
+        "height": 113.03125
+      }
+    },
+    {
+      "palette": "preview-context-v1",
+      "fixture": "CSS space-separated hue",
+      "matching_result": {
+        "raster": "Unsupported color format: \"\"",
+        "vector": "Unsupported color format: \"\""
+      }
+    },
+    {
+      "palette": "preview-context-v1",
+      "fixture": "negative hue",
+      "matching_result": {
+        "raster": "Unsupported color format: \"\"",
+        "vector": "Unsupported color format: \"\""
+      }
+    },
+    {
+      "palette": "preview-context-v1",
+      "fixture": "half-channel hue",
+      "matching_result": {
+        "raster": "0d61822e5bcfdc243b3eb4104747e7168bc3576d6371d03fec2393fae3d5fca2",
+        "rasterSVG": "2f2610ed3e16a4bad90ccbdf0f8f07c04052f2d78f4140954da87aa381857681",
+        "vectorSVG": "2f2610ed3e16a4bad90ccbdf0f8f07c04052f2d78f4140954da87aa381857681",
+        "width": 409.53125,
+        "height": 113.03125
+      }
+    },
+    {
+      "palette": "preview-context-v1",
+      "fixture": "rough drawing",
+      "matching_result": {
+        "raster": "74c44f2b538950cbf8ae6931b9e9cfb0e9176915874bfd7bd068e7dac155dc29",
+        "rasterSVG": "bb1dcad930af7f7829389064e538080310057d7453978278b002a953a2df347b",
+        "vectorSVG": "bb1dcad930af7f7829389064e538080310057d7453978278b002a953a2df347b",
+        "width": 416.238037109375,
+        "height": 113.53028869628906
+      }
+    },
+    {
+      "palette": "preview-context-v1",
+      "fixture": "pie",
+      "matching_result": {
+        "raster": "246db4b11d598a712de618ade6a813dd9c0382976b424e8790a014df83951aa5",
+        "rasterSVG": "00c24ee2724846bbdd574ed787c0e39ac7f8ebcc6a5fd6730fa262a5d34eda3a",
+        "vectorSVG": "00c24ee2724846bbdd574ed787c0e39ac7f8ebcc6a5fd6730fa262a5d34eda3a",
+        "width": 562.140625,
+        "height": 450
+      }
+    },
+    {
+      "palette": "preview-context-v1",
+      "fixture": "sequence",
+      "matching_result": {
+        "raster": "3fd8de392ce52f6df385b7ea4c8e82ce1ee4e3bed38d9e87ee045c4808482768",
+        "rasterSVG": "7119d9b86951634283412faca092390d040d0a5ba33e090fd95792413eef56ba",
+        "vectorSVG": "00edbba5e33c90385ea825be936b99bf34486907b9883a231b77ded7470a5272",
+        "width": 450,
+        "height": 217
+      }
+    }
+  ]
+}

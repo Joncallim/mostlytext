@@ -9,7 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 EVIDENCE = Path(__file__).resolve().parent
-RECEIPT_SHA = '0b14060b7c6a67fe6126fd7d466a7b6ce8da86ff60e9800c39b4255469369079'
+RECEIPT_SHA = '6b07148796f1e9220ae057a758f364f59b935601ed6200e89a72b2b8ff4998ae'
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 
 

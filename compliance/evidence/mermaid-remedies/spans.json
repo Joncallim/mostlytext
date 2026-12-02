@@ -4,12 +4,20 @@
   "base_size": 3572661,
   "splices": [
     {
+      "id": "khroma_color_channels",
+      "start": 16090,
+      "end": 16849,
+      "recipe": "khroma-channel",
+      "original_sha256": "6d8b7898a1a815fcd864265781cb6fcfe7d53aa0056c4b3309ddf47fc226e57c",
+      "leading_sha256": "d20abdbfb29a854891d94b1e38f824c723dd1a1a8dd5a38d47f7cccdfb3e2970"
+    },
+    {
       "id": "rough_flatness",
       "start": 811863,
       "end": 812066,
       "recipe": "flatness",
       "original_sha256": "09073cf0979535a3f9191780a7c06977ace4ffb4bbb5864ab8d55c7c6b872599",
-      "leading_sha256": "85aa05361f0fcff0b09a3e008eac5f9cf010c9b56fa94266f1a562fcb55a2132"
+      "leading_sha256": "e6a56c66a1a4f454ca51d50518b3d84a0b6540e24883bdea2c39b7c348893079"
     },
     {
       "id": "yaml_exception",
