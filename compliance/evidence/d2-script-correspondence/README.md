@@ -281,3 +281,20 @@ offline instructions. The historical Root Zone page is absent from this replay.
 The archive attaches the full selected terms to the verified module members
 and carries the same app notices and SBOM. The renderer bytes remain
 unchanged.
+
+## MathJax webfonts in the source reference
+
+The [webfont ledger](mathjax-webfont-origins.json) binds all 23 CommonHTML
+webfonts to their exact blobs in the pinned MathJax 3.2.2 source and both
+copies in the locked npm package. The [scoped notice](mathjax-webfonts--OFL-1.1.txt)
+preserves the SIL Open Font License, copyright and reserved names recorded
+in 21 unchanged font files. Both Vector files match the original MathJax
+Consortium [2017 revision](https://github.com/mathjax/MathJax/commit/5cf6a8980214beabb41d0f13d1b543c8d754c900).
+Their separate history and metadata identify them with the accompanying
+MathJax Apache licence.
+
+The D2 source package includes these upstream files as reference copies for
+the build inputs. The current D2 renderer uses MathJax's SVG path and
+the source archive check covers the CommonHTML files. The same two upstream
+archives occur in the published D2 revisions 2 and 3. A companion notice can
+accompany those historical downloads after separate publication approval.

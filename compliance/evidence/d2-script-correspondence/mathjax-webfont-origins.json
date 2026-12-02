@@ -1,0 +1,200 @@
+{
+  "archive_layouts": {
+    "upstream/javascript/MathJax-src-ad8f5c21cb810236551da8c6512ba733e67357ee.tar.gz": [
+      "ts/output/chtml/fonts/tex-woff-v2/"
+    ],
+    "upstream/javascript/mathjax-full-3.2.2.tgz": [
+      "ts/output/chtml/fonts/tex-woff-v2/",
+      "es5/output/chtml/fonts/woff-v2/"
+    ]
+  },
+  "notice_sha256": "0f26c098236cd8ac8341c8f47dbd9d6c1682f7f69abf72d9b5715b5592c63411",
+  "source_revision": "ad8f5c21cb810236551da8c6512ba733e67357ee",
+  "vector_revision": "5cf6a8980214beabb41d0f13d1b543c8d754c900",
+  "webfonts": {
+    "MathJax_AMS-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "1bf198f87915a35332b2704553fbc6880ca2c109",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_AMS",
+      "sha256": "3de784d07b9fa8f104c10928a878ee879cf3305cae5195cba663c9c2bb0195eb",
+      "size": 40808
+    },
+    "MathJax_Calligraphic-Bold.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "57819c51537046bcb02f0a05f62cb681b093c79b",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Caligraphic",
+      "sha256": "af04542b29eaac04550a140c5f1760a649783989426f2540855bf4157819367d",
+      "size": 9908
+    },
+    "MathJax_Calligraphic-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "eb66c4617f4772e838453ff7403b87cc0c51b86f",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Caligraphic",
+      "sha256": "26683bf201fb258a2237d9754616de9d4ecf4cc1cd39dd1902476df7d75f1d16",
+      "size": 9600
+    },
+    "MathJax_Fraktur-Bold.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "f5df02348b3ad03c4828e77e172cd1cee1bef4dc",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Fraktur",
+      "sha256": "721921bab0d001ebff0206c24cb5de6ca136467bf1843a7aa32030ba061d1e92",
+      "size": 22340
+    },
+    "MathJax_Fraktur-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "175301efed3ab7a99605d591e2ddcbbf044c833e",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Fraktur",
+      "sha256": "870673df72e70f87c91a5a317d558c2c3b54392264ad79bbadc6d424ae8765fe",
+      "size": 21480
+    },
+    "MathJax_Main-Bold.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "2805af50f1fb0f5fb5a8429873de45d1fe713759",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Main",
+      "sha256": "88b98cad3688915e50da55553ff6ad185e0dce134b47f176e91b100f8a9b175c",
+      "size": 34464
+    },
+    "MathJax_Main-Italic.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "36cb2b681173303141b985a183b7decee64a3aca",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Main",
+      "sha256": "355254db9ca10a09a3b5f0929d74eb4670f44fbe864c07526a06213e0a0caf6c",
+      "size": 20832
+    },
+    "MathJax_Main-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "c28398e49210c7d03050f715fb5e5fd3cc1c39e5",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Main",
+      "sha256": "1cb1c39ea642f26a4dfed230b4aea1c3c218689421f6e9c0a7c1811693c4fa07",
+      "size": 34160
+    },
+    "MathJax_Math-BoldItalic.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "6496d17f5261f2f4e4cf47522441db9f9dc52ad8",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Math",
+      "sha256": "8ea8dbb1b02e6f730f55b4cb5d413b785b9f5c39807d0a0fa7da206a0824a457",
+      "size": 19776
+    },
+    "MathJax_Math-Italic.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "e62ff5fdceb428c7b53974b4815c0a76ecae5016",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Math",
+      "sha256": "a009bea404f7a500ded48f8b9ad9cf16e12504b3195dd9e25975289b8256b0f0",
+      "size": 19360
+    },
+    "MathJax_Math-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "43e40714ba84da3b6f55a93891c08acda602a730",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Math",
+      "sha256": "c01d3321e89b403c4b811aa153c4e618eda3421f92d8a072a02c8d190782a191",
+      "size": 19288
+    },
+    "MathJax_SansSerif-Bold.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "bd27726416adae36691dfff87dd82506eb1c5079",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_SansSerif",
+      "sha256": "32792104b5ef69eded905b6d1598ed05d8087684d38e7a94d52e3c38ba16f47e",
+      "size": 15944
+    },
+    "MathJax_SansSerif-Italic.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "22e5eff737c68962138420de5742413683fbcea0",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_SansSerif",
+      "sha256": "fc6ddf5df402b263cfb158aed8e89972542c34b719cd87b1db30461985f7bd5b",
+      "size": 14628
+    },
+    "MathJax_SansSerif-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "d1ff7c6bd3e49326fd38d631fb05d5106f3455e6",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_SansSerif",
+      "sha256": "b418136e3b384baaadecb70bd3c48a8da9825210130b2897db808c44efc883cb",
+      "size": 12660
+    },
+    "MathJax_Script-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "a9d1f345bff3b0131f7759f0022778e393fb2b00",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Script",
+      "sha256": "af96f67d7accf5fd2a4a682d0b9f8b339f8ea6fe34c310c1694c8ba7f6ddc96f",
+      "size": 11852
+    },
+    "MathJax_Size1-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "e735ddf8505afa47b3901ab90560caa72e57b755",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Size1",
+      "sha256": "c49810b53ecc0d87d8028762c518924197dd9d3f905b08f99ea241301085b9cb",
+      "size": 5792
+    },
+    "MathJax_Size2-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "4048e4bd6e17113e418683b90b8a5d6b4352d72a",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Size2",
+      "sha256": "30e889b58cbc51adfbb038ab1a96dc4025aa3542a3cff7712fc55ece510675e2",
+      "size": 5464
+    },
+    "MathJax_Size3-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "8278e3f13e9fea2838452591775c14c7990790dc",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Size3",
+      "sha256": "5cda41563a095bd70c78e2dda13d0f8cb922c71c90fffd0a0044c65173a66e83",
+      "size": 3244
+    },
+    "MathJax_Size4-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "58311f126c1cba1ce5e84f14e11e51562e8473b2",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Size4",
+      "sha256": "3bc6ecaae7ecf6f8d7f8ea07bddbaca8601e2cb6e89d6aef58e78d9f6d8a398f",
+      "size": 5148
+    },
+    "MathJax_Typewriter-Regular.woff": {
+      "copyright": "Copyright (c) 2009-2010 Design Science, Inc.",
+      "git_blob": "510a8dacfa0a6e6db1e139cf1ae6095c689f3849",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Typewriter",
+      "sha256": "c56da8d69f1a0208b8e0703656c3264b6dd748bd452524c82b0385b60f6a68c1",
+      "size": 17604
+    },
+    "MathJax_Vector-Bold.woff": {
+      "copyright": "Copyright (c) 2017 The MathJax Consortium",
+      "git_blob": "ed55c4cf1d1ae68e01948a903d8a67e2f5a38d48",
+      "licence": "Apache-2.0",
+      "reserved_font_name": null,
+      "sha256": "36e0d72d8a7afc696a3e7a5c7369807634640de9b02257bca447bdf126221a27",
+      "size": 1116
+    },
+    "MathJax_Vector-Regular.woff": {
+      "copyright": "Copyright (c) 2017 The MathJax Consortium",
+      "git_blob": "9dcf84c4b62b5ce5b8f1953d5482d8431aff3eb1",
+      "licence": "Apache-2.0",
+      "reserved_font_name": null,
+      "sha256": "72bc573386dd1d48c5bbd286302ca9e3400c5eb0f298e7cfbf945b9d08fc688f",
+      "size": 1136
+    },
+    "MathJax_Zero.woff": {
+      "copyright": "Copyright (c) 2017 The MathJAx Consortium",
+      "git_blob": "d8998099f38a0913f9db8ec42dfe8938aaf93605",
+      "licence": "OFL-1.1",
+      "reserved_font_name": "MathJax_Zero",
+      "sha256": "481e39042508ae313a60618af1e37146ab93e9324c98e4c78b8f17fe55d41e0b",
+      "size": 1368
+    }
+  }
+}
