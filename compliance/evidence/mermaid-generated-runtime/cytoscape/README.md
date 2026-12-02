@@ -103,5 +103,8 @@ also cite Iñigo Quílez. Material Maker's five-iteration Newton body matches
 the retained ellipse. Its [2025 shader change](https://github.com/RodZill4/material-maker/commit/e9d7b203d5b4163c0a35bde131bb8a002d512f2c)
 replaced the analytical implementation with the linked Shadertoy code and
 carried forward the earlier MIT header. The cited article and shader pages
-did not yield the original permission text. Grant coverage for the exact
-ellipse and the other three functions remains open.
+did not yield the original permission text. All four emitted functions
+were subsequently replaced with independently authored boundary
+calculations. The [shader review](../../mermaid-remedies/README.md#cytoscape-webgl-shape-distances)
+records the exact changed span and compilations. The citation evidence
+describes the historical code.

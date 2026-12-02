@@ -27,6 +27,15 @@ class MermaidRemedyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'replacement differs: affinity_initializer'):
             patch.verify(ROOT, changed)
 
+    def test_webgl_replacement_is_bound_to_the_reviewed_shader_source(self):
+        shipped = (ROOT / patch.RESOURCE).read_bytes()
+        self.assertNotIn(b'1.570796327', shipped)
+        geometric_midpoint = b'sqrt(lower) * sqrt(upper)'
+        self.assertEqual(shipped.count(geometric_midpoint), 1)
+        changed = shipped.replace(geometric_midpoint, b'lower + (upper - lower) * 0.5')
+        with self.assertRaisesRegex(ValueError, 'replacement differs: webgl_shape_distances'):
+            patch.verify(ROOT, changed)
+
     def test_unrelated_byte_and_replacement_byte_are_rejected(self):
         shipped = (ROOT / patch.RESOURCE).read_bytes()
         with self.assertRaisesRegex(ValueError, 'unchanged bytes differ'):

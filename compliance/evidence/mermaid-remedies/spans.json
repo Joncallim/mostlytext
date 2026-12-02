@@ -92,12 +92,20 @@
       "leading_sha256": "0fdb164b0fdebb325f59ad32c8db9fca00819a8aac6c37e5e9902ea634dbdb55"
     },
     {
+      "id": "webgl_shape_distances",
+      "start": 1713888,
+      "end": 1714931,
+      "recipe": "cytoscape-webgl-shapes",
+      "original_sha256": "b8fa67be3333229c047f8d555fe9d10188c0c57304925fc35c73be94fff82388",
+      "leading_sha256": "3cfbe4838a03fd54ff113ed2c6eb5f526bb75fe9b43d6149fbc038dbf02464b2"
+    },
+    {
       "id": "seed_1",
       "start": 1784530,
       "end": 1784608,
       "recipe": "seed",
       "original_sha256": "cc915bec3da30aced1cdd209fba3821a971168bfe4a915f39247b7db5d0f3d1a",
-      "leading_sha256": "623e979184c1c803630a185f16a11965091052895dd2d18dc47bdf7013765a46"
+      "leading_sha256": "67850641cbe301b16ccde56f5b24a53dbee58c63d71475f04017acb327b49903"
     },
     {
       "id": "gantt_unique_sections",

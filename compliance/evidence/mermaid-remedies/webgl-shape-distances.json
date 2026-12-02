@@ -1,0 +1,854 @@
+{
+  "previous": {
+    "bytes": 3572687,
+    "sha256": "d870bd34f3bb678a4e1ed19c8e7d3e39c1e32350b30d27c60a4cbe172c5c2a99"
+  },
+  "current": {
+    "bytes": 3574375,
+    "sha256": "603a5e24f3aeef9806c4d4fbfae3ed644cf28e93317aacd880364ffd7f8a6c81"
+  },
+  "splice": {
+    "id": "webgl_shape_distances",
+    "start": 1713888,
+    "end": 1714931,
+    "recipe": "cytoscape-webgl-shapes",
+    "original_sha256": "b8fa67be3333229c047f8d555fe9d10188c0c57304925fc35c73be94fff82388",
+    "leading_sha256": "3cfbe4838a03fd54ff113ed2c6eb5f526bb75fe9b43d6149fbc038dbf02464b2"
+  },
+  "source": {
+    "bytes": 2640,
+    "sha256": "e0d17e7e09a85b9461f47f7a27bd2c62580565747c319587c445d80d622191a8"
+  },
+  "math_reference": {
+    "author": "David Eberly",
+    "title": "Distance from a Point to an Ellipse, an Ellipsoid, or a Hyperellipsoid",
+    "url": "https://www.geometrictools.com/Documentation/DistancePointEllipseEllipsoid.pdf",
+    "licence": "https://creativecommons.org/licenses/by/4.0/",
+    "captured_source": {
+      "bytes": 402667,
+      "sha256": "55eda020b94a79cb60f9253e7046082c36d94a03fa6dfe38005bb67da4d13c3a"
+    }
+  },
+  "independent_webgl_readback": {
+    "browser": "158.0.8127.89",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "precision": 23,
+    "authoredSha256": "e0d17e7e09a85b9461f47f7a27bd2c62580565747c319587c445d80d622191a8",
+    "byShape": [
+      {
+        "count": 4096,
+        "maxAbsoluteError": 6.23174138070226e-06,
+        "oldMaxAbsoluteError": 6.23174138070226e-06,
+        "oldNonFinite": 0,
+        "shape": "circle"
+      },
+      {
+        "count": 4102,
+        "maxAbsoluteError": 2.4345703550920916e-06,
+        "oldMaxAbsoluteError": 2.4345703550920916e-06,
+        "oldNonFinite": 0,
+        "shape": "axis-aligned box"
+      },
+      {
+        "count": 4102,
+        "maxAbsoluteError": 8.327439829258765e-06,
+        "oldMaxAbsoluteError": 8.327439829258765e-06,
+        "oldNonFinite": 0,
+        "shape": "rounded box"
+      },
+      {
+        "count": 4432,
+        "maxAbsoluteError": 7.115103890953378e-06,
+        "oldMaxAbsoluteError": 4,
+        "oldNonFinite": 53,
+        "shape": "ellipse"
+      }
+    ],
+    "case_count": 16732,
+    "absolute_error_limit": 0.00012,
+    "worst_ellipse_sample": {
+      "sample": [
+        3,
+        -68.96715545654297,
+        -32.929500579833984,
+        37.815757751464844,
+        18.507728576660156,
+        16.621623992919922,
+        8.815095901489258,
+        4.410698890686035,
+        17.256725311279297
+      ],
+      "expected": 42.71686986853869,
+      "observed": 42.71687698364258,
+      "error": 7.115103890953378e-06
+    },
+    "maximum_absolute_error_across_shapes": 8.327439829258765e-06
+  },
+  "first_proposed_algorithm_failure": {
+    "sample": [
+      0.800000011920929,
+      9.99999993922529e-09
+    ],
+    "ellipse_radii": [
+      8,
+      1
+    ],
+    "oracle": -0.9949076588518071,
+    "observed": -0.870405912399292,
+    "response": "Use a geometric midpoint for loose positive brackets, then bisect arithmetically when tightly bracketed."
+  },
+  "production_default": {
+    "browser": "158.0.8127.89",
+    "traceLayouts": false,
+    "cases": [
+      {
+        "name": "dagre",
+        "old": {
+          "svg": "00534e4ccd14db74cea9818543694ae15ac4dbdee76f20e5aacc82c2f79fa74e",
+          "png": "c7311bbd310e01bf8910cc807576a863adb34e69b07b0f942ad5c3d11d771871",
+          "width": 258.75,
+          "height": 70,
+          "routes": [],
+          "contexts": [
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": []
+        },
+        "new": {
+          "svg": "00534e4ccd14db74cea9818543694ae15ac4dbdee76f20e5aacc82c2f79fa74e",
+          "png": "c7311bbd310e01bf8910cc807576a863adb34e69b07b0f942ad5c3d11d771871",
+          "width": 258.75,
+          "height": 70,
+          "routes": [],
+          "contexts": [
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": []
+        }
+      },
+      {
+        "name": "mindmap",
+        "old": {
+          "svg": "5ddbff250a7fee2278fcb1ed640ca110bd4e2654a90ad0f082cb3e1d1636872a",
+          "png": "2f4731e589fb321acc5a83862c0b24147cadbcd3ea7d3437f64e880d5892bef5",
+          "width": 114.203125,
+          "height": 341.9980163574219,
+          "routes": [],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": []
+        },
+        "new": {
+          "svg": "5ddbff250a7fee2278fcb1ed640ca110bd4e2654a90ad0f082cb3e1d1636872a",
+          "png": "2f4731e589fb321acc5a83862c0b24147cadbcd3ea7d3437f64e880d5892bef5",
+          "width": 114.203125,
+          "height": 341.9980163574219,
+          "routes": [],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": []
+        }
+      },
+      {
+        "name": "architecture",
+        "old": {
+          "svg": "7226729be5d4b139db9403547c1677017e9afa42995dfefce089158d43002af9",
+          "png": "b41037cf5ae516c1cfc3999d888426d897644adc492eea441f8569213479457b",
+          "width": 445.6865539550781,
+          "height": 262,
+          "routes": [],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": []
+        },
+        "new": {
+          "svg": "7226729be5d4b139db9403547c1677017e9afa42995dfefce089158d43002af9",
+          "png": "b41037cf5ae516c1cfc3999d888426d897644adc492eea441f8569213479457b",
+          "width": 445.6865539550781,
+          "height": 262,
+          "routes": [],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": []
+        }
+      },
+      {
+        "name": "architecture disconnected",
+        "old": {
+          "svg": "6dd9cdc9eaf0c3b1848a1e588712eae994ae327fb6b4430dd2901b947f3a6d52",
+          "png": "0b32960e3b5ae8256848c901a0d516d744b5dba44792b3444dbd9ef35038ff44",
+          "width": 324.94207763671875,
+          "height": 349.12957763671875,
+          "routes": [],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": []
+        },
+        "new": {
+          "svg": "6dd9cdc9eaf0c3b1848a1e588712eae994ae327fb6b4430dd2901b947f3a6d52",
+          "png": "0b32960e3b5ae8256848c901a0d516d744b5dba44792b3444dbd9ef35038ff44",
+          "width": 324.94207763671875,
+          "height": 349.12957763671875,
+          "routes": [],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": []
+        }
+      }
+    ],
+    "external": []
+  },
+  "controlled_optional_gpu": {
+    "browser": "158.0.8127.89",
+    "traceLayouts": true,
+    "cases": [
+      {
+        "name": "dagre",
+        "old": {
+          "svg": "00534e4ccd14db74cea9818543694ae15ac4dbdee76f20e5aacc82c2f79fa74e",
+          "png": "c7311bbd310e01bf8910cc807576a863adb34e69b07b0f942ad5c3d11d771871",
+          "width": 258.75,
+          "height": 70,
+          "routes": [
+            "cose-bilkent"
+          ],
+          "contexts": [
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": []
+        },
+        "new": {
+          "svg": "00534e4ccd14db74cea9818543694ae15ac4dbdee76f20e5aacc82c2f79fa74e",
+          "png": "c7311bbd310e01bf8910cc807576a863adb34e69b07b0f942ad5c3d11d771871",
+          "width": 258.75,
+          "height": 70,
+          "routes": [
+            "cose-bilkent"
+          ],
+          "contexts": [
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": []
+        }
+      },
+      {
+        "name": "mindmap",
+        "old": {
+          "svg": "5ddbff250a7fee2278fcb1ed640ca110bd4e2654a90ad0f082cb3e1d1636872a",
+          "png": "2f4731e589fb321acc5a83862c0b24147cadbcd3ea7d3437f64e880d5892bef5",
+          "width": 114.203125,
+          "height": 341.9980163574219,
+          "routes": [
+            "cose-bilkent",
+            "cose-bilkent"
+          ],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "webgl2",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": [
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": false
+            }
+          ]
+        },
+        "new": {
+          "svg": "5ddbff250a7fee2278fcb1ed640ca110bd4e2654a90ad0f082cb3e1d1636872a",
+          "png": "2f4731e589fb321acc5a83862c0b24147cadbcd3ea7d3437f64e880d5892bef5",
+          "width": 114.203125,
+          "height": 341.9980163574219,
+          "routes": [
+            "cose-bilkent",
+            "cose-bilkent"
+          ],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "webgl2",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": [
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": true
+            },
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": true
+            }
+          ]
+        }
+      },
+      {
+        "name": "architecture",
+        "old": {
+          "svg": "7226729be5d4b139db9403547c1677017e9afa42995dfefce089158d43002af9",
+          "png": "b41037cf5ae516c1cfc3999d888426d897644adc492eea441f8569213479457b",
+          "width": 445.6865539550781,
+          "height": 262,
+          "routes": [
+            "cose-bilkent",
+            "fcose"
+          ],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "webgl2",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": [
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": false
+            }
+          ]
+        },
+        "new": {
+          "svg": "7226729be5d4b139db9403547c1677017e9afa42995dfefce089158d43002af9",
+          "png": "b41037cf5ae516c1cfc3999d888426d897644adc492eea441f8569213479457b",
+          "width": 445.6865539550781,
+          "height": 262,
+          "routes": [
+            "cose-bilkent",
+            "fcose"
+          ],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "webgl2",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": [
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": true
+            },
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": true
+            }
+          ]
+        }
+      },
+      {
+        "name": "architecture disconnected",
+        "old": {
+          "svg": "6dd9cdc9eaf0c3b1848a1e588712eae994ae327fb6b4430dd2901b947f3a6d52",
+          "png": "0b32960e3b5ae8256848c901a0d516d744b5dba44792b3444dbd9ef35038ff44",
+          "width": 324.94207763671875,
+          "height": 349.12957763671875,
+          "routes": [
+            "cose-bilkent",
+            "fcose"
+          ],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "webgl2",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": [
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": false
+            }
+          ]
+        },
+        "new": {
+          "svg": "6dd9cdc9eaf0c3b1848a1e588712eae994ae327fb6b4430dd2901b947f3a6d52",
+          "png": "0b32960e3b5ae8256848c901a0d516d744b5dba44792b3444dbd9ef35038ff44",
+          "width": 324.94207763671875,
+          "height": 349.12957763671875,
+          "routes": [
+            "cose-bilkent",
+            "fcose"
+          ],
+          "contexts": [
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "webgl2",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ],
+            [
+              "2d",
+              true
+            ]
+          ],
+          "shaders": [
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": true
+            },
+            {
+              "ok": true,
+              "fragment": false,
+              "reviewedSource": false
+            },
+            {
+              "ok": true,
+              "fragment": true,
+              "reviewedSource": true
+            }
+          ]
+        }
+      }
+    ],
+    "external": []
+  }
+}

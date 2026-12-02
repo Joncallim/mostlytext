@@ -6,7 +6,7 @@ pinned Mermaid 11.17.2 npm bundle. Replace only the confirmed borrowed
 RandomSeed copies, the Rough.js control-point flatness helper, the Cytoscape
 corner and HSL channel conversions, the Gantt section helper, js-yaml's
 error subclass, Khroma's HSL/RGB channel conversions, and Mermaid's DOM entity decoder.
-The app bundle also excludes the unused Cytoscape affinity method. The original maps
+The app bundle excludes the unused Cytoscape affinity method and replaces its optional WebGL shape distance functions. The original maps
 describe the historical npm artifact. Separate exact span records bind
 unchanged historical code to the resulting distribution.
 
@@ -283,3 +283,40 @@ The first Architecture byte comparison found four time-seeded Iconify
 identifiers with identical PNG and dimensions. Those initial results
 remain separate from the final comparisons. Protected signed WebKit
 acceptance still requires the exact packaged resource.
+
+## Cytoscape WebGL shape distances
+
+The original Cytoscape build cites Iñigo Quílez for four GLSL shape
+functions. The complete strings occupy publisher range `[1713888, 1714931)`.
+The four neighbouring variable declarations and the rest of the renderer
+stay intact. Preserve the earlier source links as historical evidence.
+
+The new circle computes radial distance. The box projects a point into
+the nearest rectangle in one quadrant and measures inside clearance
+separately. The rounded box chooses its quadrant radius and measures
+against the inset rectangle. The ellipse derives the closest point using
+the normal equation described in [David Eberly's geometric analysis](https://www.geometrictools.com/Documentation/DistancePointEllipseEllipsoid.pdf)
+(2020 revision, CC BY 4.0). The GLSL source implements its own shifted
+parameter, separate singular-axis case and positive root bracket. A
+geometric midpoint tightens wide positive brackets before switching to
+arithmetic bisection. A direct circle path and an explicit line-segment
+case handle equal and degenerate axes. The code includes no paper text
+or pseudocode.
+
+The [shape receipt](webgl-shape-distances.json) records 16,732 fragment
+results read back from a floating-point WebGL 2 framebuffer. The
+independent ellipse oracle searches the actual boundary by angle. The
+largest absolute error across the four shapes is under 0.000009. The
+first arithmetic-only attempt missed a near-axis ellipse case by 0.1245.
+That point passed after the bracket changed. The prior ellipse shader
+returned 53 non-finite values on the same matrix, including degenerate
+axes. The circle, box and rounded box match the oracle within the same
+tolerance before and after.
+
+Four paired offline Chromium fixtures in the production harness produced
+identical SVG, PNG and dimensions. The exact app assets opened only 2D
+canvas contexts. A separate instrumented control enabled the optional
+WebGL setting at its two private constructors. This compiled both
+screen and picking shaders for the new source while preserving the same
+paired output. No external requests occurred. Signed WebKit acceptance
+remains an exact-artifact requirement.

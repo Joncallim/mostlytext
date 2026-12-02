@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
-PLAN_SHA = '9a77cf163e7508fa0f1ba5a69b0332660cebfdbcf6c164eda8c97c428c7dc622'
+PLAN_SHA = 'd511e73c2676d66d369a8b70627f6a099fdc5b29a30ac20b8e8919728adbf0c6'
 EXPECTED = {
     'khroma_color_channels': 'khroma-channel',
     'entity_decode': 'entity-decode',
@@ -23,6 +23,7 @@ EXPECTED = {
     'hsl_channel_use': 'hsl-use',
     'affinity_initializer': 'empty-affinity-mixin',
     'rounded_initializer': 'remove',
+    'webgl_shape_distances': 'cytoscape-webgl-shapes',
     'seed_1': 'seed',
     'gantt_unique_sections': 'gantt',
     'seed_2': 'seed',
@@ -40,6 +41,14 @@ def recipe(root, name):
         return b'zht={},'
     if name == 'hsl-use':
         return b'r=[...hslRgbChannels(n,i,a),o]'
+    if name == 'cytoscape-webgl-shapes':
+        source = (root / EVIDENCE / 'cytoscape-webgl-shapes.glsl').read_text().strip()
+        shapes = source.removeprefix('float ').split('\n\nfloat ')
+        assignments = (
+            binding + '=' + json.dumps('float ' + shape + '\n')
+            for binding, shape in zip(('kmt', 'Emt', 'Amt', 'Rmt'), shapes, strict=True)
+        )
+        return (','.join(assignments) + ',').encode()
     body = (root / EVIDENCE / (name + '.js')).read_bytes().strip()
     if name == 'khroma-channel':
         return body

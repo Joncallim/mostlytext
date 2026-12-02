@@ -10,7 +10,7 @@ from pathlib import Path
 
 EVIDENCE = Path(__file__).resolve().parent
 RECEIPT_SHA = 'c2d8c6a48d2b30245134f232e5b29f234a0350fb994d6e3db484521c5c83b98a'
-REVIEWED_REMEDIATED_SHA = 'd870bd34f3bb678a4e1ed19c8e7d3e39c1e32350b30d27c60a4cbe172c5c2a99'
+REVIEWED_REMEDIATED_SHA = '603a5e24f3aeef9806c4d4fbfae3ed644cf28e93317aacd880364ffd7f8a6c81'
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 
 
