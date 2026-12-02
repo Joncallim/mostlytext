@@ -39,7 +39,10 @@ response, permission or completed review.
   identifies the author's grant for that port. The R-tree and Hilbert
   dispositions are in the current rebuild above. The [MurmurHash receipt](evidence/graphviz-link-inputs/refstr-murmurhash.json)
   binds the publisher’s public-domain declaration to Graphviz’s retained route.
-  Deeper compiler and corresponding-source review remains.
+  The [SDK dependency capture](evidence/graphviz-link-inputs/sdk-dependency-review.md)
+  accounts for the source paths of all 284 active SDK archive members and adds
+  the original Unicode, Sandia, libunwind and Arm notices. Remaining generated
+  code, corresponding-source publication and exact-artifact review stay open.
 
 The review history below records the state of its individual evidence
 checkpoints. Current dispositions above take precedence over older

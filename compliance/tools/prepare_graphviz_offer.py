@@ -251,6 +251,8 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     inv = json.loads((root / 'compliance/inventory.json').read_text())
     ids = {'viz-js', 'expat', 'graphviz-rbtree', 'graphviz-ellipse-maisonobe',
            'graphviz-clang-compiler-headers', 'graphviz-wasi-api-header',
+           'graphviz-libcxx-unicode-format-tables', 'graphviz-libcxx-atomic-sandia',
+           'graphviz-libunwind-sdk-header', 'graphviz-musl-arm-parameter-header',
            'graphviz-colorbrewer-palettes', 'graphviz-graphics-gems-root-finder',
            'graphviz-xorg-rgb-table', 'graphviz-w3c-svg-colour-keywords', 'graphviz-w3c-iso-html4-entities',
            'graphviz-randomkit', 'graphviz-murmurhash64a', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports', 'graphviz-emscripten-js-startup',
@@ -325,6 +327,7 @@ this package without the application repository, run:
   python3 evidence/current-renderer/verify-active-link.py evidence/reproduction/compliance/evidence/graphviz-link-inputs evidence/current-renderer/overlay evidence/current-renderer --routes evidence/current-renderer/source-routes.tsv
   python3 evidence/installed-headers/verify-installed-headers.py upstream/emscripten-263db4cf-source-reference.tar.gz --notice notices/graphviz-emscripten-installed-headers--MIT-NCSA.txt
   python3 evidence/current-renderer/verify-sdk-link-notices.py evidence/current-renderer/source-routes.tsv upstream/emscripten-263db4cf-source-reference.tar.gz evidence/reproduction/compliance/evidence/graphviz-link-inputs notices evidence/current-renderer/sdk-link-notices.tsv
+  python3 evidence/current-renderer/verify-sdk-dependencies.py --source upstream/emscripten-263db4cf-source-reference.tar.gz --installed evidence/installed-headers --notices notices
 
 """
 
@@ -363,6 +366,15 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
     if reviewed != (header_folder / 'sdk-link-notices.tsv').read_bytes():
         raise ValueError('Active SDK notice ledger differs from the current source routes')
     for name in ('verify-sdk-link-notices.py', 'sdk-link-notices.tsv', 'sdk-link-notices.md'):
+        bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
+    path = header_folder / 'verify-sdk-dependencies.py'
+    spec = importlib.util.spec_from_file_location('graphviz_sdk_dependencies', path)
+    sdk_dependencies = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sdk_dependencies)
+    sdk_dependencies.verify(
+        header_folder, bodies['upstream/emscripten-263db4cf-source-reference.tar.gz'], header_folder, notices)
+    for name in ('verify-sdk-dependencies.py', 'sdk-dependency-origins.json', 'sdk-dependencies.json.gz',
+                 'sdk-dependency-review.md', 'sdk-clang-unwind.h', 'active-renderer-link-delta.json'):
         bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
     for name in ('backend.map.gz', 'why-extract.tsv.gz', 'verify-active-link.py'):
         bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()

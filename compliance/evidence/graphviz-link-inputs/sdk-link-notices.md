@@ -13,7 +13,7 @@ from Graphviz and Expat.
 | Source terms | SDK members | Coverage |
 | --- | ---: | --- |
 | Emscripten | 23 | Full MIT and NCSA texts and AUTHORS. Dated code disclosures and the distinct dlmalloc notice are preserved where applicable. |
-| musl | 224 | Full musl COPYRIGHT, 17 active Sun math source files, two Arm MIT headers and the Valentin Ochs smoothsort grant. |
+| musl | 224 | Full musl COPYRIGHT, 17 active Sun math source files, two Arm MIT notices on math object sources and the Valentin Ochs smoothsort grant. The dependency review adds the Arm parameter header’s notice. |
 | LLVM compiler-rt | 15 | Explicit Apache-2.0 with LLVM exception markers, complete root terms and partial credits. |
 | libc++ | 13 | Explicit Apache-2.0 with LLVM exception markers, complete root terms and partial credits. |
 | libc++abi | 9 | Explicit Apache-2.0 with LLVM exception markers, complete root terms and partial credits. |
@@ -44,6 +44,6 @@ describes the corresponding userspace interface. The exact historical kernel
 revision behind the musl comment remains unidentified.
 
 The ledger conservatively covers the union of active link-map and extraction
-routes. It does not measure per-instruction optimizer retention. The SDK
-archive build's own transitive include files, remaining generated JavaScript
-and final signed artifact are separate coverage requirements.
+routes. The [compiler dependency review](sdk-dependency-review.md) covers the
+transitive inputs of the active SDK archive objects. Remaining generated
+JavaScript scope and final signed-artifact checks stay open.

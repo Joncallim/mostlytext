@@ -57,10 +57,15 @@ Dagre-d3 terms for the surrounding intersection group.
 - The Chevrotain lexer citation explains using bitwise integer coercion.
   Its emitted expression computes Chevrotain's own character bucket, and
   the cited answer explains the operator.
-- The CoSE-base `1.0.3` and `2.2.0` sources credit a cooling schedule.
-  The linked page did not serve the cited material during review. The
-  traceable contribution in these files is the temperature curve and the
-  surrounding code uses layout-owned parameters and animation limits.
+- CoSE-base’s shared temperature update uses the mathematical schedule marked
+  3 in Brian Luke’s [archived 2016 article](https://web.archive.org/web/20161031204200id_/http://www.btluke.com:80/simanf1.html)
+  and its [formula diagram](https://web.archive.org/web/20161031204200id_/http://www.btluke.com/cool03.gif).
+  The archived panel presents a plotted power curve and equations for the
+  exponent and temperature. CoSE-base scales the temperature difference by
+  100 before taking its logarithm, scales the resulting decrement back down,
+  applies its layout-specific multiplier and clamps to its minimum.
+  The retained executable ranges implement these calculations in CoSE-base's
+  own layout code under the existing CoSE-base notice.
 - The retained KaTeX `make_left_right` reference identifies the TeX
   delimiter-sizing formula. The KaTeX expression uses its own floating-point
   geometry and builders. Its MnSymbol reference identifies a font project
@@ -91,3 +96,22 @@ resource. Its scoped record distributes the exact upstream
 [Google MIT text](https://github.com/sass/dart-sass/blob/7457d2e9e7e623d9844ffd037a070cf32d39c348/LICENSE)
 and keeps Khroma’s package notice. The Dart Sass package is not present as a
 dependency. The forward/reverse HSL replacement is reported separately.
+
+## CoSE-base cooling-schedule readback
+
+The cited [2016 article](https://web.archive.org/web/20161031204200id_/http://www.btluke.com:80/simanf1.html)
+has SHA-256 `1e0d83c15f77d281bde8a1b6fa813c934784c0c5687b796d5130b03331bdee76`.
+The [2004 author copy](https://web.archive.org/web/20041029184520id_/http://fconyx.ncifcrf.gov/~lukeb/simanf1.html)
+also links `cool03.gif` as schedule 3. The 280×280 chart downloaded through the
+2016 article has SHA-256 `04e047c748a03f56d592aab7cf827262e23608507e7ef888c7dab4daabe497f8`.
+It expresses `T(i) = T(0) - i^A` with
+`A = ln(T(0) - T(N)) / ln(N)`. That comparison covers the stated mathematical
+method. The archived images and article remain linked reference material.
+
+The publisher map binds 30 emitted positions to the temperature update at
+line 450 of CoSE-base 1.0.3 and 30 to line 317 of 2.2.0. Each publisher
+expression is 143 bytes at SHA-256
+`800ff04328a8ab813ee4875ac9f6a8c617742e52aca789568839785cd6e7430d`.
+The two ranges in the renderer at `878638bd` retain that exact digest and
+occupy byte spans `[1811651, 1811794)` and `[3321479, 3321622)`.
+This source readback leaves renderer bytes and the CoSE-base notice intact.

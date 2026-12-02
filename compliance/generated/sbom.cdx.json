@@ -2355,6 +2355,99 @@
       "version": "Graphics Gems (1990)"
     },
     {
+      "bom-ref": "graphviz-libcxx-atomic-sandia",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception"
+        }
+      ],
+      "name": "Sandia rights notice in Graphviz’s libc++ atomic header",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "263db4cffa6f9fc2ec514a70abac81362ea41849"
+    },
+    {
+      "bom-ref": "graphviz-libcxx-unicode-format-tables",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Unicode-DFS-2016"
+        }
+      ],
+      "name": "Unicode data notices in Graphviz’s libc++ format headers",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "263db4cffa6f9fc2ec514a70abac81362ea41849"
+    },
+    {
+      "bom-ref": "graphviz-libunwind-sdk-header",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception"
+        }
+      ],
+      "name": "LLVM libunwind header used by the Graphviz SDK",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "263db4cffa6f9fc2ec514a70abac81362ea41849"
+    },
+    {
       "bom-ref": "graphviz-llvm-libc-candidate-notice",
       "externalReferences": [
         {
@@ -2477,6 +2570,37 @@
       ],
       "type": "library",
       "version": "Emscripten 263db4cf source reference"
+    },
+    {
+      "bom-ref": "graphviz-musl-arm-parameter-header",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Arm exponential parameter header in Graphviz’s musl math objects",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "263db4cffa6f9fc2ec514a70abac81362ea41849"
     },
     {
       "bom-ref": "graphviz-musl-qsort-candidate-notice",
@@ -7403,10 +7527,14 @@
         "graphviz-emscripten-js-startup",
         "graphviz-emscripten-newer-header-candidate-notice",
         "graphviz-graphics-gems-root-finder",
+        "graphviz-libcxx-atomic-sandia",
+        "graphviz-libcxx-unicode-format-tables",
+        "graphviz-libunwind-sdk-header",
         "graphviz-llvm-libc-candidate-notice",
         "graphviz-mimalloc-candidate-notice",
         "graphviz-murmurhash64a",
         "graphviz-musl-arm-math-candidate-notice",
+        "graphviz-musl-arm-parameter-header",
         "graphviz-musl-qsort-candidate-notice",
         "graphviz-musl-sun-math-candidate-notices",
         "graphviz-randomkit",
@@ -7574,7 +7702,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:c1dc9601-6ca7-578c-a06e-5929d2c498c0",
+  "serialNumber": "urn:uuid:b5023432-f6d1-52ac-b592-332257700df8",
   "specVersion": "1.5",
   "version": 1
 }
