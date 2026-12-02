@@ -76,3 +76,26 @@ these are fixture observations, not native adapter or full-size acceptance.
 The new test's safe buffer-base requirement initially missed its throws marker;
 that compile failure is retained and corrected. Strict lint and pinned format
 pass. Full hosted execution of the unchanged budgets remains required.
+
+## Smart Home on unusually long lines
+
+The [Intel release-gate run](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7346604414)
+measured 207.82 ms against the existing 200 ms test. Smart Home first finds
+its logical line start, then searches from that point to the first
+non-indentation unit. Reading the distant end of the line is unnecessary.
+
+The line-start search reads nearby UTF-16 units directly and uses bounded
+chunks when the line continues farther back. Smart Home scans indentation
+until the first non-indent unit or line terminator. The caret between CR and
+LF keeps its existing behavior. Neither scan materializes the full line.
+The unchanged pure reference matched 33,765 caret decisions across ordinary
+and long lines, including malformed UTF-16, mixed line separators and
+surrogate pairs.
+
+For the same two-million-space input, the local paired Foundation probe's
+median moved from 15.86 to 11.74 ms in Debug and from 9.54 to 1.47 ms in
+Release. On about two million mixed space/tab units it moved from 16.46 to
+12.99 ms and from 9.88 to 1.55 ms respectively. The actual pure editing
+engine passed 98 tests per configuration, including the 200 ms control
+and the new chunk and CRLF cases. Hosted Intel and installed-app evidence
+remain separate.
