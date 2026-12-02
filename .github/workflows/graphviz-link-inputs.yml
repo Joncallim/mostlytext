@@ -40,6 +40,9 @@ jobs:
           first=text.index(anchor)
           second=text.index(anchor, first+1)
           text=text[:second]+"COPY headers.py /headers.py\nRUN mkdir /header-capture && find graphviz/lib graphviz/plugin expat/lib -type f -name '*.Plo' -size +20c -print0 | tar --null -T - -czf /header-capture/automake-deps.tar.gz\nRUN python3 /headers.py /header-capture/automake-headers.json graphviz/lib graphviz/plugin expat/lib\n\n"+text[second:]
+          second=text.index(anchor, first+1)
+          text=text[:second]+("RUN cp graphviz/config.h /header-capture/graphviz-config.h "
+                              "&& cp expat/expat_config.h /header-capture/expat-config.h\n\n")+text[second:]
           text=text.replace('FROM scratch AS export', 'COPY headers.py /headers.py\nRUN emcc -M -I"${PREFIX}/include" -I"${PREFIX}/include/graphviz" viz.c > /output/viz.d && python3 /headers.py /output/viz-headers.json /output/viz.d\n\nFROM scratch AS export')
           anchor='RUN emcc \\'
           assert text.count(anchor) == 1
@@ -84,6 +87,8 @@ jobs:
           cp "$RUNNER_TEMP/link-built/viz.d" "$RUNNER_TEMP/link-capture/viz.d"
           cp "$RUNNER_TEMP/link-built/viz-diagnostic-cache.d" "$RUNNER_TEMP/link-capture/viz-diagnostic-cache.d"
           cp "$RUNNER_TEMP/link-built/automake-headers.json" "$RUNNER_TEMP/link-capture/automake-headers.json"
+          cp "$RUNNER_TEMP/link-built/graphviz-config.h" "$RUNNER_TEMP/link-capture/graphviz-config.h"
+          cp "$RUNNER_TEMP/link-built/expat-config.h" "$RUNNER_TEMP/link-capture/expat-config.h"
           cp "$RUNNER_TEMP/link-built/viz-headers.json" "$RUNNER_TEMP/link-capture/viz-headers.json"
           cp "$RUNNER_TEMP/link-built/sdk-dependencies.json.gz" "$RUNNER_TEMP/link-capture/sdk-dependencies.json.gz"
           cp -R "$RUNNER_TEMP/link-built/generated-js" "$RUNNER_TEMP/link-capture/generated-js"
@@ -102,6 +107,8 @@ jobs:
             ${{ runner.temp }}/link-capture/viz.d
             ${{ runner.temp }}/link-capture/viz-diagnostic-cache.d
             ${{ runner.temp }}/link-capture/automake-headers.json
+            ${{ runner.temp }}/link-capture/graphviz-config.h
+            ${{ runner.temp }}/link-capture/expat-config.h
             ${{ runner.temp }}/link-capture/sdk-dependencies.json.gz
             ${{ runner.temp }}/link-capture/generated-js
             ${{ runner.temp }}/link-capture/viz-headers.json
