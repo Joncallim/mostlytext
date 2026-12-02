@@ -60,7 +60,7 @@
     "https://github.com/swiftlang/swift-docc-symbolkit"
   ],
   "artifact": {
-    "note": "What `check --artifact` proves about a built .app. Every component's runtime_resources must be present (by SHA-256), the required first-party files must be present, and no file with a registered extension (scripts, WebAssembly, fonts and tree-sitter query files) may ship unless its digest is a known runtime resource or first-party file. Compiled code (Swift packages, C parsers) cannot be matched by digest; it is covered by the source-tree check and the SBOM.",
+    "note": "Every inventoried runtime resource must match its installed path and SHA-256 in the main app. First-party licence and generated notices must match the main resource root. Registered resource extensions also retain the digest allowlist for extra shipped files. Compiled dependencies are covered by the source inventory and SBOM.",
     "required_first_party": [
       "LICENSE",
       "compliance/generated/THIRD_PARTY_NOTICES.md"
@@ -206,12 +206,34 @@
         {
           "name": "d2-browser.js",
           "sha256": "d2dcda2735c3e30c340b54b069c9f7c0be13f24d9a61d455763c34e9e659f84b",
-          "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2-browser.js"
+          "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2-browser.js",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/d2-browser.js"
+          ]
         },
         {
           "name": "d2.wasm",
           "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
-          "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm"
+          "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/d2.wasm"
+          ]
+        },
+        {
+          "name": "D2-LICENSE.txt",
+          "sha256": "97933e571f92c0b21e09a59fe67d7ce9a77d3eac5efe5f341756d5f93d191775",
+          "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/D2-LICENSE.txt",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/D2-LICENSE.txt"
+          ]
+        },
+        {
+          "name": "NOTICE.txt",
+          "sha256": "b7dab31a32d15a54c59ad72d95871fb8fef213f847d6e22508640246d8632f3a",
+          "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/NOTICE.txt"
+          ]
         }
       ]
     },
@@ -961,7 +983,18 @@
         {
           "name": "mermaid.min.js",
           "sha256": "d389136315b89444a8e524e8cd97e72fd67cf0095915746b4e202b27c7e17164",
-          "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js"
+          "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js"
+          ]
+        },
+        {
+          "name": "MERMAID-LICENSE.txt",
+          "sha256": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
+          "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/MERMAID-LICENSE.txt",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/MERMAID-LICENSE.txt"
+          ]
         }
       ]
     },
@@ -1428,7 +1461,10 @@
         {
           "name": "prism-bundle.js",
           "sha256": "22b70192dc9d73377b5b8fe2c85655c7e3218afd37b65db638b4e168c4bacbf5",
-          "source": "textual fork at d3ddabb1da37681083cdc3da706f96cf2fb6a3c6, Sources/Textual/Internal/Highlighter/Prism/prism-bundle.js"
+          "source": "textual fork at d3ddabb1da37681083cdc3da706f96cf2fb6a3c6, Sources/Textual/Internal/Highlighter/Prism/prism-bundle.js",
+          "artifact_paths": [
+            "Contents/Resources/textual_Textual.bundle/Contents/Resources/prism-bundle.js"
+          ]
         }
       ],
       "notes": "All 138163 bytes are accounted for in compliance/evidence/prism-textual-1.29.0/bundle-audit.json. Actual app bytes equal the locked Textual resource. CDN default bytes and all appended npm component bytes match; Textual helper equals its source heredoc. This is exact distribution provenance, not reproduced minification or native runtime/network proof. No build-only npm dependencies or merely referenced plugins are treated as shipped."
@@ -1567,62 +1603,98 @@
         {
           "name": "Asana-Math.otf",
           "sha256": "b0d9e681c08ff1f4dc6ebf085cc962585ec12cdbd25dc6225890b9f8fd12d568",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/Asana-Math.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/Asana-Math.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/Asana-Math.otf"
+          ]
         },
         {
           "name": "Euler-Math.otf",
           "sha256": "bd07fef1faecea7fa4a89256e4e06ef94b19e23b1785db6e420229fda37c2efb",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/Euler-Math.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/Euler-Math.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/Euler-Math.otf"
+          ]
         },
         {
           "name": "FiraMath-Regular.otf",
           "sha256": "2028cbd3dd4d8c0cf1608520eb4759956a83a67931d7b6d8e7c313520186e35b",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/FiraMath-Regular.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/FiraMath-Regular.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/FiraMath-Regular.otf"
+          ]
         },
         {
           "name": "Garamond-Math.otf",
           "sha256": "c6161377e97084152b948f62abe874cbe27405938956346b54a4c6488a5009f1",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/Garamond-Math.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/Garamond-Math.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/Garamond-Math.otf"
+          ]
         },
         {
           "name": "KpMath-Light.otf",
           "sha256": "aa6713ae76838a7db9eefe4f503b963dad50df77555ff67a50b72eb832221660",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/KpMath-Light.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/KpMath-Light.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/KpMath-Light.otf"
+          ]
         },
         {
           "name": "KpMath-Sans.otf",
           "sha256": "a9e82575a514f10ceed193d393bf2ea6ac82980ce7eb8c81be085df159a8c253",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/KpMath-Sans.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/KpMath-Sans.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/KpMath-Sans.otf"
+          ]
         },
         {
           "name": "latinmodern-math.otf",
           "sha256": "6075562b771f8b82f0c179e363389684f2dd09de30038269e2628e504bd7be0f",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/latinmodern-math.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/latinmodern-math.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/latinmodern-math.otf"
+          ]
         },
         {
           "name": "LeteSansMath.otf",
           "sha256": "b9242115e4d41b9ccbe179340d4ddaf5598863389a23677eefb87e8950781313",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/LeteSansMath.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/LeteSansMath.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/LeteSansMath.otf"
+          ]
         },
         {
           "name": "LibertinusMath-Regular.otf",
           "sha256": "e81bd44acbb7119c8f00128b36fecc5d980e10d2450a226ba52402ccf4da9d32",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/LibertinusMath-Regular.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/LibertinusMath-Regular.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/LibertinusMath-Regular.otf"
+          ]
         },
         {
           "name": "NotoSansMath-Regular.otf",
           "sha256": "9dda7e17fa67b7e34083798f56faf5e53ac524456e730ead35c2957e4397ca28",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/NotoSansMath-Regular.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/NotoSansMath-Regular.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/NotoSansMath-Regular.otf"
+          ]
         },
         {
           "name": "texgyretermes-math.otf",
           "sha256": "e5ce42b4fe826b7ea4c0874359decf0b294439355c511a4794107a9924e2cd5a",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/texgyretermes-math.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/texgyretermes-math.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/texgyretermes-math.otf"
+          ]
         },
         {
           "name": "xits-math.otf",
           "sha256": "d76666cb2dc222b4a811db96c41cc1853988b91008ec44a194126b4e010a5c6c",
-          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/xits-math.otf"
+          "source": "swiftui-math 0.1.0 Sources/SwiftUIMath/mathFonts.bundle/xits-math.otf",
+          "artifact_paths": [
+            "Contents/Resources/swiftui-math_SwiftUIMath.bundle/Contents/Resources/mathFonts.bundle/xits-math.otf"
+          ]
         }
       ],
       "notes": "Shipped as SwiftUIMath's mathFonts.bundle resource. The bundle's OFL.txt opens with the STIX/XITS copyright block followed by the full SIL OFL 1.1 text; each other OFL font's own copyright line is recorded in FONT-COPYRIGHTS. Latin Modern Math and TeX Gyre Termes Math are under the GUST Font License (an LPPL-1.3c-based font licence). runtime_resources records the 12 font files by upstream digest; they are not in this repository. The recorded owner decision is to keep all 12 for 1.0 (https://github.com/Joncallim/macdown_2/issues/148#issuecomment-5868785863, corroborated by comment 5867001043). This resolves the font-set decision only: all 12 runtime resource digests, licence texts and the final-artifact check remain required."
@@ -1707,7 +1779,10 @@
         {
           "name": "Tomorrow Dark.json",
           "sha256": "0c383c0c91be8258b9a61788ebafdc6bd68f2079f60debd509bc3e80a706836e",
-          "path": "MacDown2/Packages/MacDownKit/Sources/Themes/Themes/Tomorrow Dark.json"
+          "path": "MacDown2/Packages/MacDownKit/Sources/Themes/Themes/Tomorrow Dark.json",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_Themes.bundle/Contents/Resources/Tomorrow Dark.json"
+          ]
         }
       ]
     },
@@ -1753,7 +1828,10 @@
         {
           "name": "Tomorrow Light.json",
           "sha256": "b236c3d9c00c333f85db05322c7081e9f010e807e08b72a6ef5b1baf62f1444a",
-          "path": "MacDown2/Packages/MacDownKit/Sources/Themes/Themes/Tomorrow Light.json"
+          "path": "MacDown2/Packages/MacDownKit/Sources/Themes/Themes/Tomorrow Light.json",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_Themes.bundle/Contents/Resources/Tomorrow Light.json"
+          ]
         }
       ]
     },
@@ -1819,7 +1897,10 @@
         {
           "name": "highlights.scm",
           "sha256": "b74220d954f485b7626d2b2b61f37b522e12eb1830803e388e57dd797dc99f11",
-          "source": "tree-sitter-bash v0.25.1 queries/highlights.scm"
+          "source": "tree-sitter-bash v0.25.1 queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterBash_TreeSitterBash.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         }
       ]
     },
@@ -1856,17 +1937,26 @@
         {
           "name": "highlights.scm",
           "sha256": "52136576a9a9dacd9e95a8de0f351689bf46140738572ab4e9f24c9278e6b458",
-          "source": "tree-sitter-cpp v0.23.4 queries/highlights.scm"
+          "source": "tree-sitter-cpp v0.23.4 queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterCPP_TreeSitterCPP.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         },
         {
           "name": "injections.scm",
           "sha256": "0791a308ef7c0a9e40b8415a2e9cee85b528a8bb21697e65c79872e8848dd972",
-          "source": "tree-sitter-cpp v0.23.4 queries/injections.scm"
+          "source": "tree-sitter-cpp v0.23.4 queries/injections.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterCPP_TreeSitterCPP.bundle/Contents/Resources/queries/injections.scm"
+          ]
         },
         {
           "name": "tags.scm",
           "sha256": "029731ca946e32f919491d9f76c85a50e5deb5ad1934e37fd6849312c0d4a705",
-          "source": "tree-sitter-cpp v0.23.4 queries/tags.scm"
+          "source": "tree-sitter-cpp v0.23.4 queries/tags.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterCPP_TreeSitterCPP.bundle/Contents/Resources/queries/tags.scm"
+          ]
         }
       ]
     },
@@ -1903,7 +1993,10 @@
         {
           "name": "highlights.scm",
           "sha256": "f66ed9c20a566a01084ec1dd5b0f72d8b08b221bde43e9fafef645498e90d28f",
-          "source": "tree-sitter-css v0.23.2 queries/highlights.scm"
+          "source": "tree-sitter-css v0.23.2 queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterCSS_TreeSitterCSS.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         }
       ]
     },
@@ -1940,12 +2033,18 @@
         {
           "name": "highlights.scm",
           "sha256": "1ebb3811a8cdc054385b847a3aac6fbf7079faefd5b3dfab5bbad256cd5afdcf",
-          "source": "tree-sitter-html v0.23.2 queries/highlights.scm"
+          "source": "tree-sitter-html v0.23.2 queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterHTML_TreeSitterHTML.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         },
         {
           "name": "injections.scm",
           "sha256": "6faa29537e952ee444aaa6ac00f72956d13f65616aade74bd665f5ac405f9c32",
-          "source": "tree-sitter-html v0.23.2 queries/injections.scm"
+          "source": "tree-sitter-html v0.23.2 queries/injections.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterHTML_TreeSitterHTML.bundle/Contents/Resources/queries/injections.scm"
+          ]
         }
       ],
       "evidence": "Locked at 5a5ca8551a179998360b4a4ca2c0f366a35acc03 in MacDown2/Packages/MacDownKit/Package.resolved (#165), which CI enforces; upstream tag v0.23.2 points at this commit; the licence text at this commit is byte-identical to the captured copy (verified 2026-09-28)."
@@ -2048,32 +2147,50 @@
         {
           "name": "highlights-jsx.scm",
           "sha256": "0cad1712acaf40804bc5dc7c8476858752c1f549cdf7d8c63c747317be0f8fa6",
-          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/highlights-jsx.scm"
+          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/highlights-jsx.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterJavaScript_TreeSitterJavaScriptResources.bundle/Contents/Resources/queries/highlights-jsx.scm"
+          ]
         },
         {
           "name": "highlights-params.scm",
           "sha256": "bbe7a58cacfb1c954cb0eab44779fd80421ed59b762b975723447207635de50d",
-          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/highlights-params.scm"
+          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/highlights-params.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterJavaScript_TreeSitterJavaScriptResources.bundle/Contents/Resources/queries/highlights-params.scm"
+          ]
         },
         {
           "name": "highlights.scm",
           "sha256": "d3630ae6dc9b2b27b230b5f8bb92b05cd491fb12bff353dae62a0a6d780461ee",
-          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/highlights.scm"
+          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterJavaScript_TreeSitterJavaScriptResources.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         },
         {
           "name": "injections.scm",
           "sha256": "bea345407ce1f24bccf2b3c1a128acc14e19301327074285368586e793dcb86d",
-          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/injections.scm"
+          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/injections.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterJavaScript_TreeSitterJavaScriptResources.bundle/Contents/Resources/queries/injections.scm"
+          ]
         },
         {
           "name": "locals.scm",
           "sha256": "c1dd2cfa1400d397fa974208fc9edfe817be4a3c8b42bb99af5c8d193b1bb753",
-          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/locals.scm"
+          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/locals.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterJavaScript_TreeSitterJavaScriptResources.bundle/Contents/Resources/queries/locals.scm"
+          ]
         },
         {
           "name": "tags.scm",
           "sha256": "6ef988cce5a428a15b5460e3ee96f1478705f965fc6e848a91a18bfa6c6f0212",
-          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/tags.scm"
+          "path": "MacDown2/Packages/TreeSitterJavaScript/Sources/TreeSitterJavaScriptResources/queries/tags.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterJavaScript_TreeSitterJavaScriptResources.bundle/Contents/Resources/queries/tags.scm"
+          ]
         }
       ]
     },
@@ -2110,7 +2227,10 @@
         {
           "name": "highlights.scm",
           "sha256": "0511524465b56aed122580792254e68b6abbbfde7119f1d02b135acbe278233f",
-          "source": "tree-sitter-json v0.24.8 queries/highlights.scm"
+          "source": "tree-sitter-json v0.24.8 queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterJSON_TreeSitterJSON.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         }
       ],
       "evidence": "Locked at ee35a6ebefcef0c5c416c0d1ccec7370cfca5a24 in MacDown2/Packages/MacDownKit/Package.resolved (#165), which CI enforces; upstream tag v0.24.8 points at this commit; the licence text at this commit is byte-identical to the captured copy (verified 2026-09-28)."
@@ -2234,22 +2354,34 @@
         {
           "name": "highlights.scm",
           "sha256": "b1b2604561026c3701aedbf0f594f69aa0571656eed9d62d139980721e9cdfa9",
-          "path": "MacDown2/Packages/TreeSitterMarkdown/Sources/TreeSitterMarkdownInlineResources/queries/highlights.scm"
+          "path": "MacDown2/Packages/TreeSitterMarkdown/Sources/TreeSitterMarkdownInlineResources/queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterMarkdown_TreeSitterMarkdownInlineResources.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         },
         {
           "name": "injections.scm",
           "sha256": "97bf17b9a973db8ee6868f543dd1eabdd81f19b8751a4fcf92db45f74462f4c5",
-          "path": "MacDown2/Packages/TreeSitterMarkdown/Sources/TreeSitterMarkdownInlineResources/queries/injections.scm"
+          "path": "MacDown2/Packages/TreeSitterMarkdown/Sources/TreeSitterMarkdownInlineResources/queries/injections.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterMarkdown_TreeSitterMarkdownInlineResources.bundle/Contents/Resources/queries/injections.scm"
+          ]
         },
         {
           "name": "highlights.scm",
           "sha256": "ea193ee33a84d76d1cf5d84f73f438b2a1f13fc59be79ef457cfbd6b264490e6",
-          "path": "MacDown2/Packages/TreeSitterMarkdown/Sources/TreeSitterMarkdownResources/queries/highlights.scm"
+          "path": "MacDown2/Packages/TreeSitterMarkdown/Sources/TreeSitterMarkdownResources/queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterMarkdown_TreeSitterMarkdownResources.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         },
         {
           "name": "injections.scm",
           "sha256": "64b1a6006b40176d8db986cc41350e4f9b292fd06bfedb0abfcdb1fb989aca3e",
-          "path": "MacDown2/Packages/TreeSitterMarkdown/Sources/TreeSitterMarkdownResources/queries/injections.scm"
+          "path": "MacDown2/Packages/TreeSitterMarkdown/Sources/TreeSitterMarkdownResources/queries/injections.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterMarkdown_TreeSitterMarkdownResources.bundle/Contents/Resources/queries/injections.scm"
+          ]
         }
       ]
     },
@@ -2286,12 +2418,18 @@
         {
           "name": "highlights.scm",
           "sha256": "a6708f209381618e2b398972c8f1ccd892f0c064eab35a2a3f911c3e22e79a7e",
-          "source": "tree-sitter-python v0.23.6 queries/highlights.scm"
+          "source": "tree-sitter-python v0.23.6 queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterPython_TreeSitterPython.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         },
         {
           "name": "tags.scm",
           "sha256": "d0f3e577878167bfabc30e526e497bce58d1699b9bcabf8ab3a50698efb5ca3e",
-          "source": "tree-sitter-python v0.23.6 queries/tags.scm"
+          "source": "tree-sitter-python v0.23.6 queries/tags.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterPython_TreeSitterPython.bundle/Contents/Resources/queries/tags.scm"
+          ]
         }
       ]
     },
@@ -2328,17 +2466,26 @@
         {
           "name": "highlights.scm",
           "sha256": "0858de9feece6dcd3408a541f995a34918d587ac2c552096026b0e47e2b332e6",
-          "source": "tree-sitter-ruby v0.23.1 queries/highlights.scm"
+          "source": "tree-sitter-ruby v0.23.1 queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterRuby_TreeSitterRuby.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         },
         {
           "name": "locals.scm",
           "sha256": "f00178e94b9c2ea672fd4ee2e60ac5d7d90be59c72e86292e22620358ac9dbb0",
-          "source": "tree-sitter-ruby v0.23.1 queries/locals.scm"
+          "source": "tree-sitter-ruby v0.23.1 queries/locals.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterRuby_TreeSitterRuby.bundle/Contents/Resources/queries/locals.scm"
+          ]
         },
         {
           "name": "tags.scm",
           "sha256": "ed1e7dc07a95b87aef267e7f9715c6717a70f09efbd7b6f48bbd51c7b7510cf3",
-          "source": "tree-sitter-ruby v0.23.1 queries/tags.scm"
+          "source": "tree-sitter-ruby v0.23.1 queries/tags.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterRuby_TreeSitterRuby.bundle/Contents/Resources/queries/tags.scm"
+          ]
         }
       ]
     },
@@ -2425,12 +2572,18 @@
         {
           "name": "highlights.scm",
           "sha256": "25b2a7b5e60f04012c28a5cf2a224311bdb213361ba2c6439bd50ea3fafb0c64",
-          "path": "MacDown2/Packages/TreeSitterSQL/Sources/TreeSitterSQLResources/queries/highlights.scm"
+          "path": "MacDown2/Packages/TreeSitterSQL/Sources/TreeSitterSQLResources/queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterSQL_TreeSitterSQLResources.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         },
         {
           "name": "indents.scm",
           "sha256": "c90c797ffe6ccee5912eab2c9b8644ba0db0477ed93cbfefa10c574552348b32",
-          "path": "MacDown2/Packages/TreeSitterSQL/Sources/TreeSitterSQLResources/queries/indents.scm"
+          "path": "MacDown2/Packages/TreeSitterSQL/Sources/TreeSitterSQLResources/queries/indents.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterSQL_TreeSitterSQLResources.bundle/Contents/Resources/queries/indents.scm"
+          ]
         }
       ]
     },
@@ -2467,42 +2620,66 @@
         {
           "name": "folds.scm",
           "sha256": "4f00b0b392dce70a0127b67d1c7858f1074768125f3c1702b22acd036e5c9ba0",
-          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/folds.scm"
+          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/folds.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterSwift_TreeSitterSwift.bundle/Contents/Resources/queries/folds.scm"
+          ]
         },
         {
           "name": "highlights.scm",
           "sha256": "b0bbeb918904b252e8bd361f4afb4756647232391110a67deecbf7227464aff8",
-          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/highlights.scm"
+          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterSwift_TreeSitterSwift.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         },
         {
           "name": "indents.scm",
           "sha256": "8c025f8b671167e87f371ef230cd68c953361c5a6f735cbb89985f791ffa7da0",
-          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/indents.scm"
+          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/indents.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterSwift_TreeSitterSwift.bundle/Contents/Resources/queries/indents.scm"
+          ]
         },
         {
           "name": "injections.scm",
           "sha256": "fd541e467fd2667ed7cfdf604b0f3b3d1ac2632791972840eaedd0b99a581e58",
-          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/injections.scm"
+          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/injections.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterSwift_TreeSitterSwift.bundle/Contents/Resources/queries/injections.scm"
+          ]
         },
         {
           "name": "locals.scm",
           "sha256": "430a7d71c30212e1e0e21eb1b3ed71959fb71bf74a6fea27a0efbf491ebda1c7",
-          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/locals.scm"
+          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/locals.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterSwift_TreeSitterSwift.bundle/Contents/Resources/queries/locals.scm"
+          ]
         },
         {
           "name": "outline.scm",
           "sha256": "8646875169da813e8e273deb1e4a84627a11317c07cdad9dd6594279c4b73edd",
-          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/outline.scm"
+          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/outline.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterSwift_TreeSitterSwift.bundle/Contents/Resources/queries/outline.scm"
+          ]
         },
         {
           "name": "tags.scm",
           "sha256": "6d3884e3f785d621128356a23ac81dfc438d9a853b8ee24b8070dc2caaf631ca",
-          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/tags.scm"
+          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/tags.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterSwift_TreeSitterSwift.bundle/Contents/Resources/queries/tags.scm"
+          ]
         },
         {
           "name": "textobjects.scm",
           "sha256": "a8086f55963e0c79c91ded41c5dacc8da8ec8753f05b4db3ea70ce56e4281fa4",
-          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/textobjects.scm"
+          "source": "tree-sitter-swift 0.7.3-with-generated-files queries/textobjects.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterSwift_TreeSitterSwift.bundle/Contents/Resources/queries/textobjects.scm"
+          ]
         }
       ]
     },
@@ -2539,7 +2716,10 @@
         {
           "name": "highlights.scm",
           "sha256": "2fb5c61d33a70389312254c9c392e2c5dd6313d958d6e5f8f74cadd5e0811707",
-          "source": "tree-sitter-toml v0.7.0 queries/highlights.scm"
+          "source": "tree-sitter-toml v0.7.0 queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterTOML_TreeSitterTOML.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         }
       ]
     },
@@ -2576,17 +2756,29 @@
         {
           "name": "highlights.scm",
           "sha256": "e0c35adb819127bfd4f853fac5419e7d8ba44760246201d04a4a5ce0228a10c5",
-          "source": "tree-sitter-typescript v0.23.2 queries/highlights.scm"
+          "source": "tree-sitter-typescript v0.23.2 queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterTypeScript_TreeSitterTypeScript.bundle/Contents/Resources/queries/highlights.scm",
+            "Contents/Resources/TreeSitterTypeScript_TreeSitterTSX.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         },
         {
           "name": "locals.scm",
           "sha256": "c3680f9b56276fb2ccc9f1d5f4d03dbca5d64bdf3e6d52ce5a4ad342cec162d5",
-          "source": "tree-sitter-typescript v0.23.2 queries/locals.scm"
+          "source": "tree-sitter-typescript v0.23.2 queries/locals.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterTypeScript_TreeSitterTypeScript.bundle/Contents/Resources/queries/locals.scm",
+            "Contents/Resources/TreeSitterTypeScript_TreeSitterTSX.bundle/Contents/Resources/queries/locals.scm"
+          ]
         },
         {
           "name": "tags.scm",
           "sha256": "b391288bcc71b513a5df7c9bb232d8bc7418d7e274b125aa0aa4bdd6121a0338",
-          "source": "tree-sitter-typescript v0.23.2 queries/tags.scm"
+          "source": "tree-sitter-typescript v0.23.2 queries/tags.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterTypeScript_TreeSitterTypeScript.bundle/Contents/Resources/queries/tags.scm",
+            "Contents/Resources/TreeSitterTypeScript_TreeSitterTSX.bundle/Contents/Resources/queries/tags.scm"
+          ]
         }
       ]
     },
@@ -2623,12 +2815,18 @@
         {
           "name": "highlights.scm",
           "sha256": "aa4a561c846928c3a4d885acbe690a60689661a45684babe16cf8b7a1509b610",
-          "source": "tree-sitter-xml v0.7.0 queries/xml/highlights.scm"
+          "source": "tree-sitter-xml v0.7.0 queries/xml/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterXML_TreeSitterXML.bundle/Contents/Resources/xml/highlights.scm"
+          ]
         },
         {
           "name": "highlights.scm",
           "sha256": "5091ae8e8311c16a1bbdffa0ee8819b55b97b786cca12392a9252a5393206bc9",
-          "source": "tree-sitter-xml v0.7.0 queries/dtd/highlights.scm"
+          "source": "tree-sitter-xml v0.7.0 queries/dtd/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterXML_TreeSitterDTD.bundle/Contents/Resources/dtd/highlights.scm"
+          ]
         }
       ]
     },
@@ -2665,7 +2863,10 @@
         {
           "name": "highlights.scm",
           "sha256": "2fbfbbd5ca0928d0a7e09e59f8f2964b14a328a7ee0ce799270d9013dcce49a0",
-          "source": "tree-sitter-yaml v0.7.0 queries/highlights.scm"
+          "source": "tree-sitter-yaml v0.7.0 queries/highlights.scm",
+          "artifact_paths": [
+            "Contents/Resources/TreeSitterYAML_TreeSitterYAML.bundle/Contents/Resources/queries/highlights.scm"
+          ]
         }
       ]
     },
@@ -2830,7 +3031,34 @@
         {
           "name": "viz-global.js",
           "sha256": "ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef",
-          "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js"
+          "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/viz-global.js"
+          ]
+        },
+        {
+          "name": "VIZJS-LICENSE.txt",
+          "sha256": "f1fb91bf7cbcb42b2af56949e4fa909e1979d5b57c2826cabacdb4b631457720",
+          "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/VIZJS-LICENSE.txt",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/VIZJS-LICENSE.txt"
+          ]
+        },
+        {
+          "name": "GRAPHVIZ-EPL-LICENSE.txt",
+          "sha256": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303",
+          "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/GRAPHVIZ-EPL-LICENSE.txt",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/GRAPHVIZ-EPL-LICENSE.txt"
+          ]
+        },
+        {
+          "name": "NOTICE.txt",
+          "sha256": "b62b10acb0b3ae90e668dbb683bcb572b2a6039fa8cf86c8e8bea7e94ba628fe",
+          "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/NOTICE.txt"
+          ]
         }
       ],
       "revision": "99da545270e6e7b127a5c7ba65974b8a604a6358",
@@ -2907,7 +3135,10 @@
         {
           "name": "Paper.json",
           "path": "MacDown2/Packages/MacDownKit/Sources/Themes/Themes/Paper.json",
-          "sha256": "3a4bb39dc88a771ffd1a2d684cd94a32261409e78f845f1a529e2acd864094e2"
+          "sha256": "3a4bb39dc88a771ffd1a2d684cd94a32261409e78f845f1a529e2acd864094e2",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_Themes.bundle/Contents/Resources/Paper.json"
+          ]
         }
       ]
     },
@@ -2948,7 +3179,10 @@
         {
           "name": "Daybreak.json",
           "path": "MacDown2/Packages/MacDownKit/Sources/Themes/Themes/Daybreak.json",
-          "sha256": "23cfe5c0c47aa1d738035913bae1bc8b5d9ce9f4ab50b9bec10ad22fb3fbb6be"
+          "sha256": "23cfe5c0c47aa1d738035913bae1bc8b5d9ce9f4ab50b9bec10ad22fb3fbb6be",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_Themes.bundle/Contents/Resources/Daybreak.json"
+          ]
         }
       ]
     },
@@ -2989,7 +3223,10 @@
         {
           "name": "High Contrast Light.json",
           "path": "MacDown2/Packages/MacDownKit/Sources/Themes/Themes/High Contrast Light.json",
-          "sha256": "c1b1402d8da49d8628e0b248dbb51ec860c84c7e5771049b5073dd1d3d110740"
+          "sha256": "c1b1402d8da49d8628e0b248dbb51ec860c84c7e5771049b5073dd1d3d110740",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_Themes.bundle/Contents/Resources/High Contrast Light.json"
+          ]
         }
       ]
     },
@@ -3030,7 +3267,10 @@
         {
           "name": "Slate.json",
           "path": "MacDown2/Packages/MacDownKit/Sources/Themes/Themes/Slate.json",
-          "sha256": "087f940e421eca8fbc1a62316a6f6bc13fee953fa254af1441d2a3e451d21a6f"
+          "sha256": "087f940e421eca8fbc1a62316a6f6bc13fee953fa254af1441d2a3e451d21a6f",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_Themes.bundle/Contents/Resources/Slate.json"
+          ]
         }
       ]
     },
@@ -3071,7 +3311,10 @@
         {
           "name": "Midnight.json",
           "path": "MacDown2/Packages/MacDownKit/Sources/Themes/Themes/Midnight.json",
-          "sha256": "a1de262c4701abf4b560264f0da879637e5188de8e8dfdce416070674d97fd9c"
+          "sha256": "a1de262c4701abf4b560264f0da879637e5188de8e8dfdce416070674d97fd9c",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_Themes.bundle/Contents/Resources/Midnight.json"
+          ]
         }
       ]
     },
@@ -3112,7 +3355,10 @@
         {
           "name": "High Contrast Dark.json",
           "path": "MacDown2/Packages/MacDownKit/Sources/Themes/Themes/High Contrast Dark.json",
-          "sha256": "a8ee435826eaedabdbcdd441defca0286f337b02526e3011652ad0ab294dbd95"
+          "sha256": "a8ee435826eaedabdbcdd441defca0286f337b02526e3011652ad0ab294dbd95",
+          "artifact_paths": [
+            "Contents/Resources/MacDownKit_Themes.bundle/Contents/Resources/High Contrast Dark.json"
+          ]
         }
       ]
     },

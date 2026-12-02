@@ -85,7 +85,8 @@ class Fixture:
                     "licence_texts": [{"path": LIB_LICENCE, "sha256": sha("Example library licence\n")}],
                     "owns": [LIB_JS, LIB_LICENCE],
                     "files": [{"path": LIB_JS, "sha256": sha("window.lib = 1;\n")}],
-                    "runtime_resources": [{"name": "lib.js", "sha256": sha("window.lib = 1;\n"), "path": LIB_JS}],
+                    "runtime_resources": [{"name": "lib.js", "sha256": sha("window.lib = 1;\n"), "path": LIB_JS,
+                                           "artifact_paths": ["Contents/Resources/lib.js"]}],
                     "source_offer": {"required": True, "reason": "MPL-2.0", "location": "https://example.org/src/", "status": "verified"},
                     "provenance": "verified",
                 },
@@ -103,7 +104,8 @@ class Fixture:
                     "owns": [f"{VENDORED}/**"],
                     "files": [{"path": f"{VENDORED}/Sources/Vendored/src/parser.c", "sha256": sha("int parse;\n")},
                               {"path": QUERY, "sha256": sha(QUERY_BYTES)}],
-                    "runtime_resources": [{"name": "highlights.scm", "sha256": sha(QUERY_BYTES), "path": QUERY}],
+                    "runtime_resources": [{"name": "highlights.scm", "sha256": sha(QUERY_BYTES), "path": QUERY,
+                                           "artifact_paths": ["Contents/Resources/Vendored_Resources.bundle/queries/highlights.scm"]}],
                     "provenance": "verified",
                 },
                 {
@@ -118,7 +120,8 @@ class Fixture:
                     "licence": "MIT",
                     "copyright": ["Copyright Remote"],
                     "licence_texts": [{"path": "compliance/licenses/remote-kit--LICENSE.txt", "sha256": sha("Remote kit licence\n")}],
-                    "runtime_resources": [{"name": "Remote-Font.otf", "sha256": sha(FONT_BYTES), "source": "remote-kit 1.0.0"}],
+                    "runtime_resources": [{"name": "Remote-Font.otf", "sha256": sha(FONT_BYTES), "source": "remote-kit 1.0.0",
+                                           "artifact_paths": ["Contents/Resources/Remote_Kit.bundle/Remote-Font.otf"]}],
                     "provenance": "verified",
                 },
             ],
@@ -354,6 +357,34 @@ class ComplianceCheckTests(unittest.TestCase):
     def test_artifact_with_stale_notices_fails(self) -> None:
         app = self.fx.make_app(extra={"THIRD_PARTY_NOTICES.md": "# an older notices file\n"})
         self.assertFailsWith("does not contain the generated THIRD_PARTY_NOTICES.md", artifact=app)
+
+    def test_artifact_requires_notices_at_the_app_resource_path(self) -> None:
+        app = self.fx.make_app()
+        notices = app / "Contents/Resources/THIRD_PARTY_NOTICES.md"
+        notices.rename(app / "THIRD_PARTY_NOTICES.md")
+        self.assertFailsWith("at Contents/Resources/THIRD_PARTY_NOTICES.md", artifact=app)
+
+    def test_runtime_resource_in_a_different_bundle_does_not_count(self) -> None:
+        app = self.fx.make_app()
+        resources = app / "Contents/Resources"
+        (resources / "Remote_Kit.bundle/Remote-Font.otf").rename(
+            resources / "Vendored_Resources.bundle/Remote-Font.otf"
+        )
+        self.assertFailsWith("at Contents/Resources/Remote_Kit.bundle/Remote-Font.otf", artifact=app)
+
+    def test_each_declared_runtime_copy_is_required(self) -> None:
+        self.fx.inventory["components"][0]["runtime_resources"][0]["artifact_paths"].append(
+            "Contents/Resources/Remote_Kit.bundle/lib.js"
+        )
+        self.fx.save()
+        self.assertFailsWith("at Contents/Resources/Remote_Kit.bundle/lib.js", artifact=self.fx.make_app())
+
+    def test_invalid_runtime_location_fails_tree_and_artifact_checks(self) -> None:
+        row = self.fx.inventory["components"][0]["runtime_resources"][0]
+        row["artifact_paths"] = ["Contents/Resources/../lib.js"]
+        self.fx.save()
+        self.assertFailsWith("needs distinct app-relative artifact paths")
+        self.assertFailsWith("needs distinct app-relative artifact paths", artifact=self.fx.make_app())
 
     def test_artifact_without_first_party_licence_fails(self) -> None:
         self.assertFailsWith("does not contain first-party LICENSE", artifact=self.fx.make_app(skip={"LICENSE"}))
