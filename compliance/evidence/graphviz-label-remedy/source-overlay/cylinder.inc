@@ -46,4 +46,3 @@ static void cylinder_draw(GVJ_t *job, pointf *outline, size_t count, int filled)
     gvrender_beziercurve(job, outline, count, filled);
     gvrender_beziercurve(job, rim, sizeof rim / sizeof *rim, 0);
 }
-

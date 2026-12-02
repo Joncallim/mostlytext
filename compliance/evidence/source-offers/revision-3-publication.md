@@ -30,7 +30,11 @@ website companion URLs after following the fixed redirects. The
 notice URL to its archive and shared companions.
 
 The last sentence of the approved Graphviz notice still calls its source
-location planned. The anonymous readback above gives the current status.
+location planned, and the component notice quotes a predecessor renderer
+digest. The anonymous readback gives the current status. The Graphviz archive
+manifest records the revision 3 renderer SHA-256
+`ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef`.
+The release notes clarify both points.
 The source archives and companion files keep their approved bytes, and the
 application's generated notices and software bill of materials match the
 published companions. Preserve earlier public versions for builds citing

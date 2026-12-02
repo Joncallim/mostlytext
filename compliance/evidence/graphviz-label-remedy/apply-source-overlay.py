@@ -82,7 +82,7 @@ def apply(upstream, source, destination):
             _, boundary, after = legacy.partition(CYLINDER_END)
             if not boundary:
                 raise ValueError('Graphviz cylinder source boundary differs')
-            cylinder_body = before + fragment + boundary + after
+            cylinder_body = before + fragment + b"\n" + boundary + after
             if digest(cylinder_body) != cylinder['replacement']:
                 raise ValueError('Graphviz cylinder replacement differs')
         with destination.open('xb') as raw, gzip.GzipFile(filename='',fileobj=raw,mode='wb',mtime=0) as gz:

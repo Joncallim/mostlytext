@@ -1,19 +1,19 @@
 {
   "backend": {
-    "bytes": 1166218,
-    "sha256": "7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7"
+    "bytes": 1166187,
+    "sha256": "d2e0ce287c5f37120b9b8f98850fe95b77c40d7fff956c4c5c76c14124dd5c41"
   },
   "current_union": 486,
   "graphviz_source": {
-    "bytes": 26815909,
-    "sha256": "688917b0681549f66c17af87fc1c0512e3724073f1f5c3aa1760abb668bf8110"
+    "bytes": 26815989,
+    "sha256": "ad0085723ac8505d34e4c9461ce702fa34035ebd0a3c0e46d311bd6857e444ae"
   },
   "historical_union": 489,
-  "hosted_run": "https://github.com/Joncallim/mostlytext/actions/runs/46625898786",
+  "hosted_run": "https://github.com/Joncallim/mostlytext/actions/runs/46802835766",
   "javascript": {
     "backend": [
       "231b4cf7c8a4c260afb2c1e7200322eddff69449f7c6580d5b22df936bb2b873",
-      "7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7"
+      "d2e0ce287c5f37120b9b8f98850fe95b77c40d7fff956c4c5c76c14124dd5c41"
     ],
     "scope": "Complete generated backend JS with the embedded WASM string replaced by the literal <WASM>",
     "wrapper": [
@@ -54,17 +54,18 @@
       ]
     }
   },
+  "prior_cylinder_predecessor_capture": "https://github.com/Joncallim/mostlytext/actions/runs/46793923679",
   "prior_label_index_capture": "https://github.com/Joncallim/mostlytext/actions/runs/46617312899",
   "raw": {
     "backend.map": {
-      "bytes": 1026781,
-      "sha256": "82a996fc8b607de358ac953e3fc5eb4192cee348706bdc3ff915073240b0c553"
+      "bytes": 1006692,
+      "sha256": "0ab47b78690cedd404f835ee56ad0bccdd40cbf784474746d64abc8071accf84"
     },
     "why-extract.tsv": {
-      "bytes": 77782,
-      "sha256": "42f24cc337edf7ef8ac87bb11a51d12fee0a2bc40b5bc05783485a5b27c8221e"
+      "bytes": 71535,
+      "sha256": "f30c3951efdc33256c05e34e6f61ad17fbbce5149e702b19d61e50927816371d"
     }
   },
   "scope": "Wasm linker evidence before Emscripten/Binaryen final optimization",
-  "source_head": "81ca6c0603bd215597368106f97db2f181b14807"
+  "source_head": "b0ebdad2877c3e2b5e334362ea988ed6525b3e0c"
 }

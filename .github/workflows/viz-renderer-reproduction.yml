@@ -60,6 +60,28 @@ jobs:
             -I "$lib" "$lib/label/spatial.c" "$evidence/spatial-oracle.c" -lm \
             -o "$RUNNER_TEMP/spatial-oracle/test"
           "$RUNNER_TEMP/spatial-oracle/test" | tee "$RUNNER_TEMP/viz-label/spatial-oracle.log"
+
+          mkdir "$RUNNER_TEMP/cylinder-oracle"
+          python3 - "$RUNNER_TEMP/viz-wrapper/wrapper-context/graphviz-16.0.0.tar.gz" "$RUNNER_TEMP/cylinder-oracle/legacy.inc" <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import sys
+          import tarfile
+
+          with tarfile.open(sys.argv[1]) as archive:
+              shapes = archive.extractfile("graphviz-16.0.0/lib/common/shapes.c").read()
+          patch = Path("compliance/evidence/graphviz-label-remedy/source-overlay/patch.json")
+          assert hashlib.sha256(shapes).hexdigest() == json.loads(patch.read_text())["cylinder"]["original"]
+          begin = shapes.index(b"/* cylinder:\n")
+          end = shapes.index(b"static const char *side_port[]", begin)
+          Path(sys.argv[2]).write_bytes(shapes[begin:end])
+          PY
+          clang -std=c17 -Wall -Wextra -Werror -O1 -g \
+            -fsanitize=address,undefined -fno-sanitize-recover=all \
+            -I "$RUNNER_TEMP/cylinder-oracle" -I "$evidence/source-overlay" "$evidence/cylinder-oracle.c" \
+            -o "$RUNNER_TEMP/cylinder-oracle/test"
+          "$RUNNER_TEMP/cylinder-oracle/test" | tee "$RUNNER_TEMP/viz-label/cylinder-oracle.log"
           parser=compliance/evidence/graphviz-link-inputs
           python3 "$parser/verify-generated-parsers.py" --current --root . \
             --graphviz-source "$RUNNER_TEMP/viz-wrapper/wrapper-context/graphviz-16.0.0.tar.gz" \
@@ -73,13 +95,37 @@ jobs:
           docker build --platform linux/amd64 --no-cache --network=none --progress=plain \
             --output "type=local,dest=$RUNNER_TEMP/viz-wrapper-built" "$RUNNER_TEMP/viz-label/wrapper-context" \
             2>&1 | tee "$RUNNER_TEMP/viz-wrapper/build.log"
-      - name: Compare candidate cylinder geometry against the locked renderer
+      - name: Compare all five generated files and exercise the bundled renderer
+        run: |
+          python3 compliance/tools/verify_viz_renderer.py
+          python3 compliance/tools/verify_graphviz_label_renderer.py \
+            --prepared "$RUNNER_TEMP/viz-label" --built "$RUNNER_TEMP/viz-wrapper-built"
+          node compliance/evidence/graphviz-label-remedy/qualify-label-renderer.cjs \
+            "$PWD/compliance/evidence/viz-renderer-reproduction/historical-viz-global.js" \
+            "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" > "$RUNNER_TEMP/viz-label/rendered.json"
+      - name: Compare shipped SVG output after the colour source changes
+        run: |
+          source_url=https://raw.githubusercontent.com/Joncallim/mostlytext/66b1bc69b21b257655015780ab6a8a4b4bb20a5c
+          resource=MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js
+          before="$RUNNER_TEMP/viz-label/before-colours.js"
+          curl --proto '=https' --fail --silent --show-error --max-time 30 \
+            "$source_url/$resource" --output "$before"
+          printf '%s  %s\n' da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa "$before" | sha256sum -c -
+          node compliance/evidence/graphviz-label-remedy/qualify-colour-origin.cjs \
+            "$before" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" > "$RUNNER_TEMP/viz-label/colour-origin.json"
+      - name: Verify the replacement cylinder against the preceding renderer
         run: |
           set -euo pipefail
           resource=MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js
-          node compliance/evidence/graphviz-label-remedy/qualify-cylinder.cjs \
-            "$resource" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" \
+          before="$RUNNER_TEMP/viz-label/before-cylinder.js"
+          source_url=https://raw.githubusercontent.com/Joncallim/mostlytext/337778664c565e4e57c0c1ce4fdd879aa320f303
+          curl --proto '=https' --fail --silent --show-error --max-time 30 \
+            "$source_url/$resource" --output "$before"
+          printf '%s  %s\n' ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef "$before" | sha256sum -c -
+          evidence=compliance/evidence/graphviz-label-remedy
+          node "$evidence/qualify-cylinder.cjs" "$before" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" \
             | tee "$RUNNER_TEMP/viz-label/cylinder-geometry.json"
+          cmp "$evidence/cylinder-geometry.json" "$RUNNER_TEMP/viz-label/cylinder-geometry.json"
       - name: Retain receipts and logs only
         if: always()
         uses: actions/upload-artifact@v4
@@ -89,8 +135,9 @@ jobs:
           path: |
             ${{ runner.temp }}/viz-wrapper/wrapper-prepared.json
             ${{ runner.temp }}/viz-label/label-prepared.json
+            ${{ runner.temp }}/viz-label/rendered.json
             ${{ runner.temp }}/viz-label/cylinder-geometry.json
-            ${{ runner.temp }}/viz-wrapper-built/**
+            ${{ runner.temp }}/viz-label/cylinder-oracle.log
             ${{ runner.temp }}/viz-label/colour-origin.json
             ${{ runner.temp }}/viz-label/tar-sha256.txt
             ${{ runner.temp }}/viz-label/spatial-oracle.log

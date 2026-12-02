@@ -687,7 +687,7 @@
       "upstream": "https://github.com/libexpat/libexpat",
       "revision": "12cf0b1f25f026a022fe728ad8f7e3d017285b80",
       "resolution": "exact",
-      "licence": "MIT",
+      "licence": "MIT AND CC0-1.0",
       "copyright": [
         "Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper",
         "Copyright (c) 2001-2025 Expat maintainers",
@@ -708,6 +708,28 @@
           "upstream_revision": "12cf0b1f25f026a022fe728ad8f7e3d017285b80",
           "upstream_path": "lib/random_getentropy.c, lib/xmlparse.c, lib/xmlrole.c and lib/xmltok.c initial headers",
           "assembly": "Verbatim initial headers from four pinned candidate source files; source paths and hashes in additional-notices.json"
+        },
+        {
+          "path": "compliance/licenses/graphviz-expat-included-files--MIT.txt",
+          "sha256": "db4ec69f9c23174b8e98a7e01e004e2f6ca0111fd05def0f67cc41cf4a67e92b",
+          "upstream": "https://github.com/libexpat/libexpat",
+          "upstream_revision": "12cf0b1f25f026a022fe728ad8f7e3d017285b80",
+          "upstream_path": "lib/ascii.h, lib/asciitab.h, lib/expat.h, lib/expat_external.h, lib/fallthrough.h, lib/iasciitab.h, lib/internal.h, lib/latin1tab.h, lib/memory_sanitizer.h, lib/nametab.h, lib/random_dev_urandom.c, lib/random_dev_urandom.h, lib/random_getentropy.h, lib/utf8tab.h, lib/xcsinc.c, lib/xmlrole.h, lib/xmltok.h, lib/xmltok_impl.c, lib/xmltok_impl.h, lib/xmltok_ns.c",
+          "assembly": "Verbatim opening comments bound to the captured compiler dependencies in additional-notices.json."
+        },
+        {
+          "path": "compliance/licenses/graphviz-expat-siphash--CC0-NOTICE.txt",
+          "sha256": "8af00f5ae64502127f8718b8b578c01ade1a72a5db5a7124e42f638d8c770b2c",
+          "upstream": "https://github.com/libexpat/libexpat",
+          "upstream_revision": "12cf0b1f25f026a022fe728ad8f7e3d017285b80",
+          "upstream_path": "lib/siphash.h",
+          "assembly": "Verbatim opening comments bound to the captured compiler dependencies in additional-notices.json."
+        },
+        {
+          "path": "compliance/licenses/graphviz-expat-siphash--CC0-1.0.txt",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "upstream": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt",
+          "upstream_path": "CC0 1.0 Universal plain legal code"
         }
       ],
       "embedded_in": "viz-js",
@@ -717,7 +739,7 @@
         "LC-02",
         "LC-07"
       ],
-      "notes": "The Viz.js 3.30.0 Dockerfile statically builds Expat 2.8.4 and links -lexpat. The npm backend publisher provenance names the same gzip archive digest independently downloaded here. COPYING is byte-identical to that archive. The four possible linked C sources have additional exact file-level MIT headers; random_getentropy.c names 2026 authors absent from COPYING. See compliance/evidence/graphviz-link-inputs/additional-notices.json and compliance/evidence/viz-js-3.30.0/ for correspondence and limits; source/build reproduction does not settle final optimized retention."
+      "notes": "The active Graphviz build statically links Expat 2.8.4. Its archive and COPYING match the pinned publisher sources. The current compiler dependencies identify 26 project inputs, including the configured header, 24 MIT source and header inputs, and the CC0-1.0 SipHash implementation included by xmlparse.c. Preserve the exact file-level texts and implementation credits conservatively. The dependency capture does not claim every input survives optimization."
     },
     {
       "id": "graphviz-ellipse-maisonobe",
@@ -2900,7 +2922,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
-          "sha256": "62bad879c67b7ad69fd1143084de21fb696fa2d3601596c52a17e274c78a962a"
+          "sha256": "7fad2249e61905f406821347472da96a4947076020b1e5bacef13062cd51ae2d"
         }
       ],
       "owns": [
@@ -2912,11 +2934,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
-          "sha256": "ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef"
+          "sha256": "e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c"
         }
       ],
       "npm_file_sha256": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab",
-      "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved.",
+      "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry.",
       "provenance": "verified",
       "evidence": "The historical npm global bundle is preserved for immutable comparison. The five current generated outputs and modified Graphviz source archive are bound to a hosted build in compliance/evidence/graphviz-label-remedy/result.json. The runtime and its replacement sources are checked directly. The public revision 2 archive matches the hosted build inputs and all five outputs; see compliance/evidence/source-offers/graphviz-r2-build-proof.md.",
       "lc": [
@@ -2970,59 +2992,8 @@
       "source_offer": {
         "required": true,
         "reason": "EPL-2.0 Graphviz and owner-elected EPL-2.0 terms for the identified VPSC files shipped as Viz.js WebAssembly object code",
-        "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r3/",
-        "status": "verified",
-        "materials": [
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/graphviz-r3/",
-            "size": 676,
-            "sha256": "1756dcc5098a1893ee975edd475264b6f8a9a43f4b297f1cdf392a8b00b7d7d4"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r3/",
-            "size": 474,
-            "sha256": "702c601c03c824966fcf9dbdffdf3ebbf5c75eeb28d87db53f8693b6dc086e35"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r3/THIRD_PARTY_NOTICES.md",
-            "size": 943145,
-            "sha256": "5c083d760f100bbadb0bf20011d6aa3becfa68600e29b62728d4fc2442d309e7"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r3/sbom.cdx.json",
-            "size": 194299,
-            "sha256": "611b9813e319aa02b0e6479992bcbd7c95bc59f5d2581dca152ed7b1ee815454"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/THIRD_PARTY_NOTICES.md",
-            "size": 943145,
-            "sha256": "5c083d760f100bbadb0bf20011d6aa3becfa68600e29b62728d4fc2442d309e7"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/sbom.cdx.json",
-            "size": 194299,
-            "sha256": "611b9813e319aa02b0e6479992bcbd7c95bc59f5d2581dca152ed7b1ee815454"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/mostlytext-1.0.0-r3-graphviz-source.tar.gz",
-            "size": 64363735,
-            "sha256": "6a69cf252015d16234eae94df28b7f0d4ab31ee169970bb99e405e00bed3abc0"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r3/SHA256SUMS",
-            "size": 1338,
-            "sha256": "36905c635902af8113d2c38b69d72404f1e064b384e1895382b08ee8921eec4e"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/SHA256SUMS",
-            "size": 1338,
-            "sha256": "36905c635902af8113d2c38b69d72404f1e064b384e1895382b08ee8921eec4e"
-          }
-        ],
-        "verification": {
-          "receipt": "compliance/evidence/source-offers/graphviz-r3-anonymous-retrieval.json",
-          "sha256": "7740e76d6b0ca6cc501a8a77d19f22f70e7d25e443d26d4749100a5ec7eccd92"
-        }
+        "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r4/",
+        "status": "planned"
       },
       "open_items": [
         "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser/scanner routes have 21 exact tables in the final WebAssembly. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. The 284 active SDK archive members have 1,326 captured compiler input paths with exact source matches and supplemental Unicode, Sandia, libunwind and Arm notices. Complete remaining generated and inline origin review, verify the updated corresponding-source offer and inspect the exact signed artifact. The previous R-tree and copied Hilbert commentary were removed from the new build. The original Graphviz and Viz.js materials remain in the historical review only."
@@ -3030,7 +3001,7 @@
       "runtime_resources": [
         {
           "name": "viz-global.js",
-          "sha256": "ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef",
+          "sha256": "e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/viz-global.js"
@@ -3054,7 +3025,7 @@
         },
         {
           "name": "NOTICE.txt",
-          "sha256": "62bad879c67b7ad69fd1143084de21fb696fa2d3601596c52a17e274c78a962a",
+          "sha256": "7fad2249e61905f406821347472da96a4947076020b1e5bacef13062cd51ae2d",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/NOTICE.txt"

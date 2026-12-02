@@ -1,10 +1,10 @@
 # Active Graphviz installed compiler headers
 
-The [instrumented compiler run](https://github.com/Joncallim/mostlytext/actions/runs/46625898786)
+The [instrumented compiler run](https://github.com/Joncallim/mostlytext/actions/runs/46802835766)
 captured the dependencies from 266 Graphviz and Expat Automake dependency files
 and the direct Viz wrapper compile. The backend output still matched the active
 release backend, SHA-256
-`7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7`.
+`d2e0ce287c5f37120b9b8f98850fe95b77c40d7fff956c4c5c76c14124dd5c41`.
 The companion [active link trace](active-renderer-link-delta.json) identifies
 the changed direct and archive inputs. The dependency graph here describes the installed
 compiler headers, including inline and template sources. Graphviz and Expat
@@ -44,7 +44,7 @@ The current archive-member source routes are replayed by
 [verify-active-link.py](verify-active-link.py) from the retained raw map and
 extraction trace and the predecessor’s checked source routes. This produces
 486 current source routes in the Graphviz source packet, accounting for the
-four deletions, the updated `xlabels.o` and `gvrender_core_pov.o` sources, and the new `spatial.o` source.
+four deletions, the updated `xlabels.o`, `gvrender_core_pov.o` and cylinder sources, and the new `spatial.o` source.
 The review conservatively retains applicable notices for candidate code rather
 than requiring statement-level optimizer retention evidence.
 
@@ -73,3 +73,6 @@ This reconciliation covers the compiler dependency capture from the current
 Viz, Graphviz and Expat compilations. The SDK archive dependencies are
 recorded separately. The remaining generated code and final signed-app notice
 verification stay open. Revision 2 keeps its original publication bytes.
+
+The [preceding capture](https://github.com/Joncallim/mostlytext/actions/runs/46625898786)
+remains part of the revision 3 source record.

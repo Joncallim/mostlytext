@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import json
+import posixpath
 import tarfile
 from pathlib import Path
 
@@ -32,6 +33,16 @@ VPSC_HEADERS = ('lib/neatogen/quad_prog_vpsc.h',) + tuple(
         'variable.h', 'csolve_VPSC.h', 'blocks.h', 'solve_VPSC.h',
         'block.h', 'generate-constraints.h', 'constraint.h'))
 EXPAT_SOURCE = ('lib/random_getentropy.c', 'lib/xmlparse.c', 'lib/xmlrole.c', 'lib/xmltok.c')
+EXPAT_INCLUDED = (
+    'lib/ascii.h', 'lib/asciitab.h', 'lib/expat.h', 'lib/expat_external.h',
+    'lib/fallthrough.h', 'lib/iasciitab.h', 'lib/internal.h', 'lib/latin1tab.h',
+    'lib/memory_sanitizer.h', 'lib/nametab.h', 'lib/random_dev_urandom.c',
+    'lib/random_dev_urandom.h', 'lib/random_getentropy.h', 'lib/utf8tab.h',
+    'lib/xcsinc.c', 'lib/xmlrole.h', 'lib/xmltok.h', 'lib/xmltok_impl.c',
+    'lib/xmltok_impl.h', 'lib/xmltok_ns.c',
+)
+EXPAT_SIPHASH = ('lib/siphash.h',)
+EXPAT_GENERATED = 'expat_config.h'
 EMSCRIPTEN_SOURCE = tuple('system/lib/libc/' + name for name in (
     'atexit_dummy.c', 'emscripten_get_heap_size.c', 'emscripten_mmap.c',
     'emscripten_syscall_stubs.c', 'emscripten_time.c',
@@ -45,6 +56,8 @@ ARM_SOURCE = ('system/lib/libc/musl/src/math/exp.c',
 OUTPUTS = {
     'graphviz-vpsc--SOURCE-HEADERS.txt': ('graphviz', VPSC_SOURCE + VPSC_HEADERS, b'CPL (Common Public License)'),
     'graphviz-expat-file-headers--MIT.txt': ('expat', EXPAT_SOURCE, b'Licensed under the MIT license'),
+    'graphviz-expat-included-files--MIT.txt': ('expat', EXPAT_INCLUDED, b'Licensed under the MIT license'),
+    'graphviz-expat-siphash--CC0-NOTICE.txt': ('expat', EXPAT_SIPHASH, b'SPDX-License-Identifier: CC0-1.0'),
     'graphviz-emscripten-newer-headers--MIT-NCSA.txt': ('emscripten', EMSCRIPTEN_SOURCE, b'The Emscripten Authors'),
     'graphviz-musl-arm-math--MIT.txt': ('emscripten', ARM_SOURCE, b'Arm Limited'),
 }
@@ -75,13 +88,43 @@ def first_comment(body, marker):
     return body[:end + 2] + b'\n'
 
 
+def verify_expat_dependencies():
+    capture = EVIDENCE / 'installed-header-capture' / 'automake-deps.tar.gz'
+    ledger = json.loads((EVIDENCE / 'installed-header-inputs.json').read_text())
+    if sha(capture.read_bytes()) != ledger['capture_artifacts'][capture.name]:
+        raise ValueError('Compiler dependency capture digest differs')
+    dependencies = set()
+    with tarfile.open(capture) as archive:
+        for member in archive:
+            if not member.name.startswith('expat/') or not member.name.endswith('.Plo'):
+                continue
+            if not member.isfile() or member.size > 512 * 1024:
+                raise ValueError('Invalid Expat compiler dependency record')
+            first_rule = archive.extractfile(member).read().decode().replace(chr(92) + chr(10), '').splitlines()[0]
+            directory = Path(member.name).parent.parent
+            for source in first_rule.split(': ', 1)[1].split():
+                if source.startswith('/'):
+                    continue
+                name = posixpath.normpath(str(directory / source))
+                if not name.startswith('expat/'):
+                    raise ValueError('Expat source dependency escaped its source tree')
+                dependencies.add(name.removeprefix('expat/'))
+    if dependencies != set(EXPAT_SOURCE + EXPAT_INCLUDED + EXPAT_SIPHASH + (EXPAT_GENERATED,)):
+        raise ValueError('Expat source dependency set differs')
+    return capture.name
+
+
 def prepare(inputs, emscripten_source):
+    capture_name = verify_expat_dependencies()
     paths = {'graphviz': set(VPSC_SOURCE + VPSC_HEADERS + ('cpl1.0.txt',)),
-             'expat': set(EXPAT_SOURCE), 'emscripten': set(EMSCRIPTEN_SOURCE + ARM_SOURCE)}
+             'expat': set(EXPAT_SOURCE + EXPAT_INCLUDED + EXPAT_SIPHASH + (EXPAT_GENERATED,)), 'emscripten': set(EMSCRIPTEN_SOURCE + ARM_SOURCE)}
     sources = {}
     for family, (filename, digest, prefix) in ARCHIVES.items():
         archive_path = emscripten_source if family == 'emscripten' else inputs / filename
         sources[family] = selected(archive_path, digest, prefix, paths[family])
+    if not sources['expat'][EXPAT_GENERATED].startswith(
+            b'/* expat_config.h.  Generated from expat_config.h.in by configure.  */'):
+        raise ValueError('Expat configuration-generation marker differs')
     candidates = json.loads((EVIDENCE / 'source-candidates.json').read_text())['members']
     matched = sorted((row['archive'], row['member']) for row in candidates
                      if row['archive'] == 'libgvplugin_neato_layout.a'
@@ -100,6 +143,8 @@ def prepare(inputs, emscripten_source):
     report = {'schema': 1, 'status': 'conservative candidate notices; object selection and rights review open',
               'source_archives': {family: {'filename': row[0], 'sha256': row[1]}
                                   for family, row in ARCHIVES.items()},
+              'expat_compiler_capture': capture_name,
+              'expat_config_header': {'path': EXPAT_GENERATED, 'sha256': sha(sources['expat'][EXPAT_GENERATED])},
               'vpsc_candidate_members': [{'archive': archive, 'member': member}
                                          for archive, member in matched], 'notices': {}}
     report['notices']['graphviz-vpsc--CPL-1.0.txt'] = {

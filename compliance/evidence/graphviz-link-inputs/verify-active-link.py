@@ -56,6 +56,13 @@ def verify(folder, overlay, captures=None):
     source['libgvplugin_core.a(gvrender_core_pov.o)'].update(
         source_sha256=digest((overlay / 'gvrender_core_pov.c').read_bytes()),
         route='active-colour-source-overlay')
+    patch = json.loads((overlay / 'patch.json').read_text())
+    cylinder = patch['cylinder']
+    shape = source['libgvc.a(libcommon_C_la-shapes.o)']
+    if (shape['source_sha256'] != cylinder['original']
+            or digest((overlay / 'cylinder.inc').read_bytes()) != cylinder['fragment']):
+        raise ValueError('Graphviz cylinder link source differs')
+    shape.update(source_sha256=cylinder['replacement'], route='active-cylinder-source-overlay')
     if len(current) != delta['current_union'] or set(source) != current:
         raise ValueError('The active Graphviz source route set differs')
     return source

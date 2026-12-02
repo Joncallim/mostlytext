@@ -1,4 +1,9 @@
 {
+  "expat_compiler_capture": "automake-deps.tar.gz",
+  "expat_config_header": {
+    "path": "expat_config.h",
+    "sha256": "c003fa5a6bcf007c2624799d0f8c61a6321a53288c8d6f12af364e63a406cd8e"
+  },
   "notices": {
     "graphviz-emscripten-newer-headers--MIT-NCSA.txt": {
       "sha256": "4d607730035e507223eaeec804961e2316606b1ae612a1ccddba91355a536260",
@@ -48,6 +53,62 @@
         "lib/xmlparse.c": "a0f45238a4f29fe188f38256edc04e8fd0eb3a43cc03de38cdb9640778089a92",
         "lib/xmlrole.c": "db4004fa2cabc811fc493b5b04b44cd336d19434bc653725f090131e43a89406",
         "lib/xmltok.c": "f2732a8e91fd901d75431d35edc421e1ff3893a275c4de1cc855b3d4deadfd37"
+      }
+    },
+    "graphviz-expat-included-files--MIT.txt": {
+      "sha256": "db4ec69f9c23174b8e98a7e01e004e2f6ca0111fd05def0f67cc41cf4a67e92b",
+      "source_paths": [
+        "lib/ascii.h",
+        "lib/asciitab.h",
+        "lib/expat.h",
+        "lib/expat_external.h",
+        "lib/fallthrough.h",
+        "lib/iasciitab.h",
+        "lib/internal.h",
+        "lib/latin1tab.h",
+        "lib/memory_sanitizer.h",
+        "lib/nametab.h",
+        "lib/random_dev_urandom.c",
+        "lib/random_dev_urandom.h",
+        "lib/random_getentropy.h",
+        "lib/utf8tab.h",
+        "lib/xcsinc.c",
+        "lib/xmlrole.h",
+        "lib/xmltok.h",
+        "lib/xmltok_impl.c",
+        "lib/xmltok_impl.h",
+        "lib/xmltok_ns.c"
+      ],
+      "source_sha256": {
+        "lib/ascii.h": "5ce49460794894b78f97060f634c129d13f2e9cc9b8dacd829f4be2dbc6e0649",
+        "lib/asciitab.h": "5792cb56f285c8876b988d875a70d49019bc7e6d5ebcd0f8224b24e695301832",
+        "lib/expat.h": "0e912e25375e213b6e4ff90d554e0a0e037e6f0c20dfa734d366e5bdff289f20",
+        "lib/expat_external.h": "f24009bc2a8914caeb0480d1ce0765e98ba4845d2e3b03029b09304130715231",
+        "lib/fallthrough.h": "5e42477487bca7e7caac6b832ab940f39a1a20b8765c945374e4f6c2670f55b6",
+        "lib/iasciitab.h": "a9cd6f2cf5199ae3c29d22ee4913736fcd984f62132146a0352c88549700e83f",
+        "lib/internal.h": "beb7211c800d827743bd3d6ddb86538302d6c51180be6d3b61a1c315e061762d",
+        "lib/latin1tab.h": "b0daf8a75c690e895421f765ddb2ae2fbc1ba14694e06a3215dba84f1ff3427d",
+        "lib/memory_sanitizer.h": "377ca054fdc531360f42a5cb7c522bcbf88b6c67aebc2e29544c37d14e836bde",
+        "lib/nametab.h": "8f78e64f11e2b23df8b32cb5528cfeda6215acd6abf6bcf1ad59fdc7b1ffd105",
+        "lib/random_dev_urandom.c": "4d2a204c94285b0c459397619acfca5a8f5d690fbd8f419ac45879074e6afebd",
+        "lib/random_dev_urandom.h": "65a0bf3666927824029dd52dc4b6af3218719999ab9f45db8d8406645960f5ab",
+        "lib/random_getentropy.h": "8a122afb95decf1fcf960cf92004d0305d7c9154f84c1ac739e67ef554e02e59",
+        "lib/utf8tab.h": "3fa349a3a19143366e80a58d9aa950152ef9cd7903f557f971051410b47f335c",
+        "lib/xcsinc.c": "1210979a688301412f46e058d0497fa3c1c63c296c2e015834cda0f0b314875d",
+        "lib/xmlrole.h": "486faffdfcd0c1668406648220c6638c98ddfe044d04d66551999ab8e02564fa",
+        "lib/xmltok.h": "41a6cef659ef1da9ee732304332c4134afe4b63571442de77eaf9918abf9e5df",
+        "lib/xmltok_impl.c": "c7b197b596192ad3f8c872ae9c0524e7dd85da10cb4bfdf29d630e12782dfbf7",
+        "lib/xmltok_impl.h": "a5053c69219d12788088de9bd670537e1c784302766c331afe6b253460d0417d",
+        "lib/xmltok_ns.c": "3c0c930dfdd484f98c6a32bd397919f3d2ee3701e6023effb463512af1849499"
+      }
+    },
+    "graphviz-expat-siphash--CC0-NOTICE.txt": {
+      "sha256": "8af00f5ae64502127f8718b8b578c01ade1a72a5db5a7124e42f638d8c770b2c",
+      "source_paths": [
+        "lib/siphash.h"
+      ],
+      "source_sha256": {
+        "lib/siphash.h": "12ecc9915bccb793ea8bb543cc7d002e226f4e4d6b97ec9839dca41cbe4e2e27"
       }
     },
     "graphviz-musl-arm-math--MIT.txt": {

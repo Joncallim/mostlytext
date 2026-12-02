@@ -1,15 +1,11 @@
 {
-  "schema": 1,
-  "workflow": "https://github.com/Joncallim/mostlytext/actions/runs/46625898786",
-  "workflow_head": "81ca6c0603bd215597368106f97db2f181b14807",
-  "clang_revision": "7b58716d96c3ae4c0c4e6f72e29b16137bb6224b",
-  "release_backend_sha256": "7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7",
   "capture_artifacts": {
-    "automake-deps.tar.gz": "ac29d7ea896749ac050cc5ffa14bf19025df2f3ef43d74b1be0680342706cc6b",
+    "automake-deps.tar.gz": "e9b53f005617a899a16d7879863001849cfaf78b075dbf5819725b593128751c",
     "automake-headers.json": "8a9f4f2dab9e301521abc331eb88e0006d8d8623491dcd92d479d76f50ce7252",
     "viz-headers.json": "b8897372dbcc4b0d04f9d5f9f57beb2294405709166c30e2c05ec24d171e3d1f",
     "viz.d": "05fc82b7a247811f843cd68989b0f6d96255cbdea33bd1748700e04d5623b497"
   },
+  "clang_revision": "7b58716d96c3ae4c0c4e6f72e29b16137bb6224b",
   "headers": {
     "/emsdk/upstream/emscripten/cache/sysroot/include/alloca.h": {
       "bytes": 219,
@@ -5143,5 +5139,9 @@
         "clang/lib/Headers/stdint.h"
       ]
     }
-  }
+  },
+  "release_backend_sha256": "d2e0ce287c5f37120b9b8f98850fe95b77c40d7fff956c4c5c76c14124dd5c41",
+  "schema": 1,
+  "workflow": "https://github.com/Joncallim/mostlytext/actions/runs/46802835766",
+  "workflow_head": "b0ebdad2877c3e2b5e334362ea988ed6525b3e0c"
 }

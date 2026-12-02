@@ -1,7 +1,7 @@
 {
   "data_segments": 407,
   "graphviz_generated_source_archive_sha256": "36a1de1aaf5a2023b14f95170a5f8f0b12522d1c305b517fc261966597050749",
-  "renderer_sha256": "ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef",
+  "renderer_sha256": "e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c",
   "resource": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
   "schema": 1,
   "scope": "Current WASM table correspondence. Historical link offsets do not describe this resource.",
@@ -118,5 +118,5 @@
       }
     }
   },
-  "wasm_sha256": "c4ad2d4f35052e445db41c3fe3ef3b80137ffb6051b3d2b24230f7a848c4a001"
+  "wasm_sha256": "e6546cd7e4f8ff55e8386cf0991fd4881785798f53102f5986bd7a70c733016f"
 }

@@ -2022,7 +2022,7 @@
       ],
       "licenses": [
         {
-          "expression": "MIT"
+          "expression": "MIT AND CC0-1.0"
         }
       ],
       "name": "Expat (embedded in Viz.js WebAssembly)",
@@ -7351,7 +7351,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "47c88c593eeb97f9745765446965a9a6ba1650f26bfe0b2280baed245a7493b9"
+          "content": "22d34808f6156e4a70a5cdede4c06201297896ecfedd9b96a2c20c34387c40f8"
         }
       ],
       "licenses": [
@@ -7361,7 +7361,7 @@
       ],
       "name": "Viz.js (@viz-js/viz)",
       "pedigree": {
-        "notes": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved."
+        "notes": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry."
       },
       "properties": [
         {
@@ -7702,7 +7702,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:b5023432-f6d1-52ac-b592-332257700df8",
+  "serialNumber": "urn:uuid:e41dba36-85f5-5aa2-8dff-ce41329de6dc",
   "specVersion": "1.5",
   "version": 1
 }

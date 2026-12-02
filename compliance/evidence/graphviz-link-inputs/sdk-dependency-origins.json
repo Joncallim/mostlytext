@@ -1,18 +1,19 @@
 {
   "active_archive_members": 284,
   "backend": {
-    "bytes": 1166218,
-    "sha256": "7102a372b208f2e0515eebcc6ec24c3629d959d4b1d73c9a2567a1a0c17c6aa7"
+    "bytes": 1166187,
+    "sha256": "d2e0ce287c5f37120b9b8f98850fe95b77c40d7fff956c4c5c76c14124dd5c41"
   },
-  "capture_sha256": "8b3532155e68dc2e37362e90d32101c3d5e76b747ec152dd84f4c68a2ee1b00f",
+  "capture_sha256": "8e41b102801bf209d917a9ef53fc8d080d40ad430feef372054b08515264eda0",
   "clang_header_upstream": "https://github.com/llvm/llvm-project/blob/7b58716d96c3ae4c0c4e6f72e29b16137bb6224b/clang/lib/Headers/unwind.h",
   "clang_members": {
     "/emsdk/upstream/lib/clang/23/include/unwind.h": "sdk-clang-unwind.h"
   },
+  "direct_wrapper_dependencies_sha256": "a6cedd25cfca1986fa9e5efbf4f42d53d672a01a9dce98b6e9e632324da15f40",
   "distinct_compiler_input_paths": 1326,
   "graphviz_source": {
-    "bytes": 26815909,
-    "sha256": "688917b0681549f66c17af87fc1c0512e3724073f1f5c3aa1760abb668bf8110"
+    "bytes": 26815989,
+    "sha256": "ad0085723ac8505d34e4c9461ce702fa34035ebd0a3c0e46d311bd6857e444ae"
   },
   "matches_previously_reviewed_header_digests": 738,
   "notice_inputs": {
@@ -616,6 +617,6 @@
     "/sdk-capture-cache/sysroot/include/wasi/wasi-helpers.h": "system/include/wasi/wasi-helpers.h"
   },
   "source_sha256": "d34ff1cb0ab99f74c0aefd4641f7a514754f2f6218d540d135ef1cf8467b08ba",
-  "workflow": "https://github.com/Joncallim/mostlytext/actions/runs/46791436478",
-  "workflow_head": "df5e3a33b44147f7c11d0063b0fce297fc5215d0"
+  "workflow": "https://github.com/Joncallim/mostlytext/actions/runs/46802835766",
+  "workflow_head": "b0ebdad2877c3e2b5e334362ea988ed6525b3e0c"
 }
