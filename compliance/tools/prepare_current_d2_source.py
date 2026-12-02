@@ -28,6 +28,7 @@ GO_SNAPPY_RECEIPT_SHA = 'ae4ee39413e1e1eedb0206c3487094b243bcab2c1e207f9dab68a8e
 GO_KECCAK_RECEIPT_SHA = 'de4bb63f78123ace8df92f9159e50b7e8e331cce2f93864d3544c495244a3484'
 GO_INFLATE_RECEIPT_SHA = 'ac5eb8a5daa39baadb0c6fbc10cf4259a7b752a4d460dd313edae4ac4d03fa76'
 GO_BIDI_RECEIPT_SHA = '23954a7c14c1b94aa64b7efb94dfa09a04affa2943488e5d44359d4381b97ba8'
+GO_PDQSORT_RECEIPT_SHA = '653cec020b765e63ef4474c1917f04b58eb4585300578cf19b9d722393fb13da'
 ELKJS_ARCHIVE = 'upstream/elkjs-0.8.2-source.tar.gz'
 ELKJS_SHA = 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'
 ELKJS_UNUSED_WRAPPER = {
@@ -72,6 +73,7 @@ CANDIDATE_EVIDENCE = (
     'go-pow-origin.json', 'go-pow-origin.md',
     'go-snappy-encoder-origin.json', 'go-snappy-encoder-origin.md', 'go-inflate-table-origin.json',
     'go-unicode-bidi-origin.json',
+    'go-pdqsort-origin.json', 'go-pdqsort-origin.md',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json',
@@ -490,7 +492,8 @@ The WASM and both native builds use the ordinary Go runtime without -race.
 The Native Client browser error table is attributed separately. Both compared
 upstream headers, their shared licence and the exact compiled Go evidence are included.
 The Go power routine's FreeBSD attribution and Sun notice accompany the
-standard-library source. The document font evidence identifies the SVG
+standard-library source. The Rust sorter notice accompanies the generated
+Go sort and slices sources. The document font evidence identifies the SVG
 fixtures and the exact preferred fonts used to generate their subsets.
 This review does not establish anonymous retrieval or signed-app acceptance.
 """
@@ -588,6 +591,16 @@ def project(args):
             or inspect_wasm(browser_wasm, symbols=tuple(bidi_lookup))['runtime_functions'] != bidi_lookup):
         raise ValueError('Unicode bidi source evidence differs from the D2 builds')
     native_sources.update(bidi['source_files'])
+    pdqsort = json.loads(checked(folder / 'go-pdqsort-origin.json', GO_PDQSORT_RECEIPT_SHA))
+    sort_functions = pdqsort['wasm']['functions']
+    if (pdqsort['wasm']['sha256'] != runtime['wasm_sha256']
+            or pdqsort['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or {arch: record['sha256'] for arch, record in pdqsort['native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(sort_functions))['runtime_functions'] != sort_functions):
+        raise ValueError('Pattern-defeating quicksort attribution differs from the D2 builds')
+    native_sources.update(pdqsort['go']['generated'])
+    sort_generator = pdqsort['go']['generator']
+    native_sources[sort_generator['path']] = sort_generator
     sun_notice = 'd2--GO-STDLIB-SUPPLEMENTAL.txt'
     files['licences/' + sun_notice] = checked(
         args.root / 'compliance/licenses' / sun_notice, power['notice']['file_sha256'])
@@ -738,6 +751,10 @@ def project(args):
         },
         'd2-go-unicode-bidi-java': {
             'compliance/licenses/' + name: notice['sha256'] for name, notice in bidi['notices'].items()
+        },
+        'd2-go-pdqsort-rust': {
+            'compliance/licenses/' + pdqsort['rust']['selected_notice']['path']:
+                pdqsort['rust']['selected_notice']['sha256'],
         },
     }
     for component_id, reviewed_licences in reviewed_go_licences.items():

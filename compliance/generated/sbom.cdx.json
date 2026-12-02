@@ -1322,6 +1322,37 @@
       "version": "0.4.0, Go 1.24.6"
     },
     {
+      "bom-ref": "d2-go-pdqsort-rust",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://crates.io/crates/pdqsort/1.0.3"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Rust pattern-defeating quicksort adapted by Go",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "1.0.3"
+    },
+    {
       "bom-ref": "d2-go-playground-colors",
       "externalReferences": [
         {
@@ -8052,6 +8083,7 @@
         "d2-go-keccak-sources",
         "d2-go-native-client-browser-errno",
         "d2-go-nistec-addchain",
+        "d2-go-pdqsort-rust",
         "d2-go-playground-colors",
         "d2-go-runtime",
         "d2-go-slog-level-handler",
@@ -8278,7 +8310,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:20ecb545-a4fb-58dc-b06f-c7397eef3dc1",
+  "serialNumber": "urn:uuid:61baacfa-d45b-522a-8178-62c70e141fd1",
   "specVersion": "1.5",
   "version": 1
 }

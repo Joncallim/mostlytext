@@ -209,6 +209,7 @@ This file is generated from `compliance/inventory.json` by
 | Rollup CommonJS plugin runtime in Cytoscape | 28.0.2 | MIT |
 | Rough.js sketch rendering in D2 | 4.0.4 | MIT |
 | roughjs (via Mermaid) | 4.6.6 | MIT |
+| Rust pattern-defeating quicksort adapted by Go | 1.0.3 | MIT |
 | Sandia rights notice in Graphviz’s libc++ atomic header | 263db4cffa6f9fc2ec514a70abac81362ea41849 | Apache-2.0 WITH LLVM-exception |
 | Source Code Pro (D2 diagram renderer) | Adobe 2.038R / 1.058R / 1.018R reference | OFL-1.1 |
 | Source Sans Pro (D2 diagram renderer) | Adobe font reference 2.045R / 1.095R | OFL-1.1 |
@@ -18189,6 +18190,45 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+---
+
+## Rust pattern-defeating quicksort adapted by Go
+
+- Version: 1.0.3
+- Upstream: https://crates.io/crates/pdqsort/1.0.3
+- Licence: MIT
+- Copyright (c) 2010 The Rust Project Developers
+
+### d2-go-pdqsort-rust--MIT.txt
+
+```text
+Copyright (c) 2010 The Rust Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 ```
 
 ---

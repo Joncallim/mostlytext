@@ -1,0 +1,196 @@
+{
+  "rust": {
+    "version": "1.0.3",
+    "author": "Stjepan Glavina",
+    "archive_url": "https://static.crates.io/crates/pdqsort/pdqsort-1.0.3.crate",
+    "archive": {
+      "bytes": 14035,
+      "sha256": "92d11770083078fa188bb64ff3b1b5af04c374bf429be2c77480823c1fc5c5e5"
+    },
+    "crate_index": "https://index.crates.io/pd/qs/pdqsort",
+    "source_member": "pdqsort-1.0.3/src/lib.rs",
+    "source": {
+      "bytes": 30337,
+      "sha256": "4f0b9c3a3c5aeb481642f2459c21dd46b9e40888e7d906b7b5f318094c33495e"
+    },
+    "metadata": {
+      "bytes": 467,
+      "sha256": "87b1623e8b129c767f353b55105ce49e1c85912bb871a643ae4923ed8021d519"
+    },
+    "metadata_grant": "Apache-2.0/MIT",
+    "selected_notice": {
+      "member": "pdqsort-1.0.3/LICENSE-MIT",
+      "path": "d2-go-pdqsort-rust--MIT.txt",
+      "bytes": 1071,
+      "sha256": "0621878e61f0d0fda054bcbe02df75192c28bde1ecc8289cbd86aeba2dd72720"
+    },
+    "compared_functions": {
+      "break_patterns": [
+        536,
+        574
+      ],
+      "choose_pivot": [
+        579,
+        639
+      ]
+    }
+  },
+  "cpp_reference": {
+    "source_url": "https://github.com/orlp/pdqsort/blob/b1ef26a55cdb60d236a5cb199c4234c704f46726/pdqsort.h",
+    "source": {
+      "bytes": 22646,
+      "sha256": "1916aff237fc7ecc638dec6397662334552a1b6f823fa65011a8dfe831237fc0"
+    },
+    "licence_url": "https://github.com/orlp/pdqsort/blob/b1ef26a55cdb60d236a5cb199c4234c704f46726/license.txt",
+    "licence": {
+      "bytes": 874,
+      "sha256": "323fc18e35fcf058d69d684022ef844f206cb8fefb2bac1298fa1767e0b9ae38"
+    },
+    "scope": "Separately cited C++ design reference. The compared pivot and pattern-break code follows the Rust source."
+  },
+  "go": {
+    "introduction": "https://github.com/golang/go/commit/72e77a7f41bbf45d466119444307fd3ae996e257",
+    "introduction_generator": {
+      "bytes": 19227,
+      "sha256": "daa8c29b482d1febbb06d67e2135288deb67deead1eceda1563b014704e9f481"
+    },
+    "release": "go1.24.6",
+    "generator": {
+      "path": "go/src/sort/gen_sort_variants.go",
+      "bytes": 20085,
+      "sha256": "0c2986c0c298521ccace8efceb71d6d3703f58b1b2aaefea1c335b87054dc207"
+    },
+    "generated": {
+      "go/src/sort/zsortinterface.go": {
+        "bytes": 11485,
+        "sha256": "8978a49cc4174b0c35a84a2ddf73175d41254eb340ebeda29f21d3e546088a3b"
+      },
+      "go/src/sort/zsortfunc.go": {
+        "bytes": 11768,
+        "sha256": "35cdbcbc3a63372e12eebc815c249adfd420e9d783a99b0405998a7ccb00ac1a"
+      },
+      "go/src/slices/zsortordered.go": {
+        "bytes": 12682,
+        "sha256": "f6d8d5df558075ca8299a89f9b5beda3ca7d1ddc7858dc2e52eee44e4dfdd7a9"
+      },
+      "go/src/slices/zsortanyfunc.go": {
+        "bytes": 13069,
+        "sha256": "50398783e085ac9cc1d7c6249ebe75a5cc4425dcdc6a4cc448ea6e7179126492"
+      }
+    },
+    "replay": [
+      "go run gen_sort_variants.go",
+      "go run gen_sort_variants.go -generic"
+    ]
+  },
+  "wasm": {
+    "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+    "functions": {
+      "slices.pdqsortOrdered[go.shape.int]": {
+        "go_pc": 413270016,
+        "table_index": 6306,
+        "wasm_function_index": 2233,
+        "code_bytes": 2842,
+        "code_sha256": "53e0d365267cc573a2e841ae88eea6a9c5b3fcdb55636f9c3848e2bd9cf2d50a"
+      },
+      "slices.choosePivotOrdered[go.shape.int]": {
+        "go_pc": 413532160,
+        "table_index": 6310,
+        "wasm_function_index": 2237,
+        "code_bytes": 1461,
+        "code_sha256": "8ac404eb1576e5a0355930b6672d61612d7a74f513ef2490ee2f79421a46ac09"
+      },
+      "slices.breakPatternsOrdered[go.shape.int]": {
+        "go_pc": 413663232,
+        "table_index": 6312,
+        "wasm_function_index": 2239,
+        "code_bytes": 564,
+        "code_sha256": "a8a731521e696097b0231bb0bff714fbe60daa31fef2615c8b106d5e98691f14"
+      },
+      "sort.pdqsort": {
+        "go_pc": 443940864,
+        "table_index": 6774,
+        "wasm_function_index": 2701,
+        "code_bytes": 2058,
+        "code_sha256": "9e1cdca3a4769b8e87f7d992babfcdb42e5f5760cac55e114e60f0fec701edb7"
+      },
+      "sort.breakPatterns": {
+        "go_pc": 444203008,
+        "table_index": 6778,
+        "wasm_function_index": 2705,
+        "code_bytes": 516,
+        "code_sha256": "38babd5ead4c037310b6ef586a746938b988a9739066401838c0426e3932cba4"
+      },
+      "sort.choosePivot": {
+        "go_pc": 444268544,
+        "table_index": 6779,
+        "wasm_function_index": 2706,
+        "code_bytes": 1071,
+        "code_sha256": "e813f30a74acf0b72b6eaa1dc25c7ff2391fe22b9a04568e63e3a753128c4f8d"
+      }
+    }
+  },
+  "native": {
+    "archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+    "slices": {
+      "x86_64": {
+        "sha256": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa",
+        "defined_text": {
+          "slices.breakPatternsOrdered[go.shape.int]": {
+            "kind": "t",
+            "address_hex": "1048a0"
+          },
+          "slices.choosePivotOrdered[go.shape.int]": {
+            "kind": "t",
+            "address_hex": "104580"
+          },
+          "slices.pdqsortOrdered[go.shape.int]": {
+            "kind": "t",
+            "address_hex": "103cc0"
+          },
+          "sort.breakPatterns": {
+            "kind": "t",
+            "address_hex": "11b620"
+          },
+          "sort.choosePivot": {
+            "kind": "t",
+            "address_hex": "11b780"
+          },
+          "sort.pdqsort": {
+            "kind": "t",
+            "address_hex": "11ace0"
+          }
+        }
+      },
+      "arm64": {
+        "sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8",
+        "defined_text": {
+          "slices.breakPatternsOrdered[go.shape.int]": {
+            "kind": "t",
+            "address_hex": "fc7e0"
+          },
+          "slices.choosePivotOrdered[go.shape.int]": {
+            "kind": "t",
+            "address_hex": "fc4c0"
+          },
+          "slices.pdqsortOrdered[go.shape.int]": {
+            "kind": "t",
+            "address_hex": "fbba0"
+          },
+          "sort.breakPatterns": {
+            "kind": "t",
+            "address_hex": "111d60"
+          },
+          "sort.choosePivot": {
+            "kind": "t",
+            "address_hex": "111e80"
+          },
+          "sort.pdqsort": {
+            "kind": "t",
+            "address_hex": "1114e0"
+          }
+        }
+      }
+    }
+  }
+}
