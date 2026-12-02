@@ -1,0 +1,1321 @@
+{
+  "schema": 1,
+  "source": "https://query.wikidata.org/sparql",
+  "source_licence": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+  "data_licence": "CC0-1.0",
+  "query_response_sha256": "03dfb9a0fff59f16b59700a929b7d26983b726d2f221b835a45f4b4dd9b952c2",
+  "query_scope": "Items with instance of country code top-level domain (Q42032) and a two-letter English or multilingual dot label.",
+  "excluded_from_compatibility_snapshot": {
+    "cs": "Former country-code label, absent from the December 2017 compatibility snapshot.",
+    "dd": "Historical proposed East German label, outside the December 2017 compatibility snapshot.",
+    "xk": "Unofficial code outside the December 2017 compatibility snapshot.",
+    "yu": "Former country-code label, removed before the December 2017 compatibility snapshot.",
+    "zr": "Former country-code label, removed before the December 2017 compatibility snapshot."
+  },
+  "items": [
+    {
+      "label": ".ac",
+      "item": "Q8391",
+      "revision": 2560883470
+    },
+    {
+      "label": ".ad",
+      "item": "Q36552",
+      "revision": 2571131250
+    },
+    {
+      "label": ".ae",
+      "item": "Q37239",
+      "revision": 2571131354
+    },
+    {
+      "label": ".af",
+      "item": "Q37407",
+      "revision": 2571131538
+    },
+    {
+      "label": ".ag",
+      "item": "Q37539",
+      "revision": 2571131693
+    },
+    {
+      "label": ".ai",
+      "item": "Q40689",
+      "revision": 2564511210
+    },
+    {
+      "label": ".al",
+      "item": "Q38291",
+      "revision": 2571131914
+    },
+    {
+      "label": ".am",
+      "item": "Q37245",
+      "revision": 2571131450
+    },
+    {
+      "label": ".an",
+      "item": "Q40342",
+      "revision": 2516330828
+    },
+    {
+      "label": ".ao",
+      "item": "Q39006",
+      "revision": 2506010920
+    },
+    {
+      "label": ".aq",
+      "item": "Q41016",
+      "revision": 2506011141
+    },
+    {
+      "label": ".ar",
+      "item": "Q38300",
+      "revision": 2571132012
+    },
+    {
+      "label": ".as",
+      "item": "Q41731",
+      "revision": 2506011295
+    },
+    {
+      "label": ".at",
+      "item": "Q37715",
+      "revision": 2506010860
+    },
+    {
+      "label": ".au",
+      "item": "Q37420",
+      "revision": 2506010843
+    },
+    {
+      "label": ".aw",
+      "item": "Q41442",
+      "revision": 2506011205
+    },
+    {
+      "label": ".ax",
+      "item": "Q40449",
+      "revision": 2506011066
+    },
+    {
+      "label": ".az",
+      "item": "Q38414",
+      "revision": 2506010909
+    },
+    {
+      "label": ".ba",
+      "item": "Q39661",
+      "revision": 2506010976
+    },
+    {
+      "label": ".bb",
+      "item": "Q39539",
+      "revision": 2543034397
+    },
+    {
+      "label": ".bd",
+      "item": "Q39144",
+      "revision": 2516875682
+    },
+    {
+      "label": ".be",
+      "item": "Q39773",
+      "revision": 2567945584
+    },
+    {
+      "label": ".bf",
+      "item": "Q41195",
+      "revision": 2506011187
+    },
+    {
+      "label": ".bg",
+      "item": "Q39029",
+      "revision": 2506010925
+    },
+    {
+      "label": ".bh",
+      "item": "Q39993",
+      "revision": 2506011035
+    },
+    {
+      "label": ".bi",
+      "item": "Q41988",
+      "revision": 2539865711
+    },
+    {
+      "label": ".bj",
+      "item": "Q41100",
+      "revision": 2506011171
+    },
+    {
+      "label": ".bl",
+      "item": "Q316837",
+      "revision": 2516330781
+    },
+    {
+      "label": ".bm",
+      "item": "Q41028",
+      "revision": 2506011148
+    },
+    {
+      "label": ".bn",
+      "item": "Q41199",
+      "revision": 2506011193
+    },
+    {
+      "label": ".bo",
+      "item": "Q40510",
+      "revision": 2506011076
+    },
+    {
+      "label": ".bq",
+      "item": "Q142380",
+      "revision": 2545219277
+    },
+    {
+      "label": ".br",
+      "item": "Q39889",
+      "revision": 2506011007
+    },
+    {
+      "label": ".bs",
+      "item": "Q40514",
+      "revision": 2506011080
+    },
+    {
+      "label": ".bt",
+      "item": "Q40001",
+      "revision": 2506011041
+    },
+    {
+      "label": ".bv",
+      "item": "Q433729",
+      "revision": 2517419383
+    },
+    {
+      "label": ".bw",
+      "item": "Q40989",
+      "revision": 2506011123
+    },
+    {
+      "label": ".by",
+      "item": "Q39870",
+      "revision": 2531941529
+    },
+    {
+      "label": ".bz",
+      "item": "Q39903",
+      "revision": 2571132262
+    },
+    {
+      "label": ".ca",
+      "item": "Q39582",
+      "revision": 2506010965
+    },
+    {
+      "label": ".cc",
+      "item": "Q42190",
+      "revision": 2506011379
+    },
+    {
+      "label": ".cd",
+      "item": "Q40673",
+      "revision": 2506011100
+    },
+    {
+      "label": ".cf",
+      "item": "Q41191",
+      "revision": 2506011183
+    },
+    {
+      "label": ".cg",
+      "item": "Q39906",
+      "revision": 2534749129
+    },
+    {
+      "label": ".ch",
+      "item": "Q39676",
+      "revision": 2506010980
+    },
+    {
+      "label": ".ci",
+      "item": "Q40333",
+      "revision": 2527989633
+    },
+    {
+      "label": ".ck",
+      "item": "Q42270",
+      "revision": 2506011383
+    },
+    {
+      "label": ".cl",
+      "item": "Q39885",
+      "revision": 2506011001
+    },
+    {
+      "label": ".cm",
+      "item": "Q40698",
+      "revision": 2506011112
+    },
+    {
+      "label": ".cn",
+      "item": "Q38900",
+      "revision": 2571132115
+    },
+    {
+      "label": ".co",
+      "item": "Q39657",
+      "revision": 2527987895
+    },
+    {
+      "label": ".cr",
+      "item": "Q40973",
+      "revision": 2506011114
+    },
+    {
+      "label": ".cs",
+      "item": "Q159403",
+      "revision": 2548333022
+    },
+    {
+      "label": ".cu",
+      "item": "Q41006",
+      "revision": 2506011130
+    },
+    {
+      "label": ".cv",
+      "item": "Q41022",
+      "revision": 2520715372
+    },
+    {
+      "label": ".cw",
+      "item": "Q159410",
+      "revision": 2571089263
+    },
+    {
+      "label": ".cx",
+      "item": "Q43138",
+      "revision": 2506011455
+    },
+    {
+      "label": ".cy",
+      "item": "Q40459",
+      "revision": 2535426038
+    },
+    {
+      "label": ".cz",
+      "item": "Q37531",
+      "revision": 2571131614
+    },
+    {
+      "label": ".dd",
+      "item": "Q435553",
+      "revision": 2508129811
+    },
+    {
+      "label": ".de",
+      "item": "Q37251",
+      "revision": 2506010828
+    },
+    {
+      "label": ".dj",
+      "item": "Q41012",
+      "revision": 2576787315
+    },
+    {
+      "label": ".dk",
+      "item": "Q39509",
+      "revision": 2531941383
+    },
+    {
+      "label": ".dm",
+      "item": "Q41032",
+      "revision": 2506011149
+    },
+    {
+      "label": ".do",
+      "item": "Q41002",
+      "revision": 2506011127
+    },
+    {
+      "label": ".dz",
+      "item": "Q41039",
+      "revision": 2506011158
+    },
+    {
+      "label": ".ec",
+      "item": "Q41113",
+      "revision": 2554694371
+    },
+    {
+      "label": ".ee",
+      "item": "Q38908",
+      "revision": 2568093132
+    },
+    {
+      "label": ".eg",
+      "item": "Q40381",
+      "revision": 2525848134
+    },
+    {
+      "label": ".eh",
+      "item": "Q433562",
+      "revision": 2516330900
+    },
+    {
+      "label": ".er",
+      "item": "Q41019",
+      "revision": 2479418746
+    },
+    {
+      "label": ".es",
+      "item": "Q37883",
+      "revision": 2515051641
+    },
+    {
+      "label": ".et",
+      "item": "Q40363",
+      "revision": 2506011053
+    },
+    {
+      "label": ".eu",
+      "item": "Q41107",
+      "revision": 2573711144
+    },
+    {
+      "label": ".fi",
+      "item": "Q37164",
+      "revision": 2506010813
+    },
+    {
+      "label": ".fj",
+      "item": "Q39878",
+      "revision": 2571132197
+    },
+    {
+      "label": ".fk",
+      "item": "Q42625",
+      "revision": 2509340600
+    },
+    {
+      "label": ".fm",
+      "item": "Q40423",
+      "revision": 2565213202
+    },
+    {
+      "label": ".fo",
+      "item": "Q41446",
+      "revision": 2479418890
+    },
+    {
+      "label": ".fr",
+      "item": "Q37271",
+      "revision": 2560305127
+    },
+    {
+      "label": ".ga",
+      "item": "Q41784",
+      "revision": 2490306969
+    },
+    {
+      "label": ".gb",
+      "item": "Q433862",
+      "revision": 2557673677
+    },
+    {
+      "label": ".gd",
+      "item": "Q41435",
+      "revision": 2479418941
+    },
+    {
+      "label": ".ge",
+      "item": "Q40683",
+      "revision": 2530578396
+    },
+    {
+      "label": ".gf",
+      "item": "Q42792",
+      "revision": 2479418985
+    },
+    {
+      "label": ".gg",
+      "item": "Q41092",
+      "revision": 2521501551
+    },
+    {
+      "label": ".gh",
+      "item": "Q41634",
+      "revision": 2506011290
+    },
+    {
+      "label": ".gi",
+      "item": "Q42415",
+      "revision": 2479419037
+    },
+    {
+      "label": ".gl",
+      "item": "Q41454",
+      "revision": 2479419051
+    },
+    {
+      "label": ".gm",
+      "item": "Q41758",
+      "revision": 2506011300
+    },
+    {
+      "label": ".gn",
+      "item": "Q41761",
+      "revision": 2506011303
+    },
+    {
+      "label": ".gp",
+      "item": "Q42769",
+      "revision": 2479419113
+    },
+    {
+      "label": ".gq",
+      "item": "Q41460",
+      "revision": 2502568132
+    },
+    {
+      "label": ".gr",
+      "item": "Q37893",
+      "revision": 2573711007
+    },
+    {
+      "label": ".gs",
+      "item": "Q43155",
+      "revision": 2479419171
+    },
+    {
+      "label": ".gt",
+      "item": "Q41781",
+      "revision": 2506011320
+    },
+    {
+      "label": ".gu",
+      "item": "Q43141",
+      "revision": 2479419237
+    },
+    {
+      "label": ".gw",
+      "item": "Q41450",
+      "revision": 2479419267
+    },
+    {
+      "label": ".gy",
+      "item": "Q41448",
+      "revision": 2506011208
+    },
+    {
+      "label": ".hk",
+      "item": "Q41639",
+      "revision": 2536837612
+    },
+    {
+      "label": ".hm",
+      "item": "Q43818",
+      "revision": 2479419334
+    },
+    {
+      "label": ".hn",
+      "item": "Q41025",
+      "revision": 2479419359
+    },
+    {
+      "label": ".hr",
+      "item": "Q41008",
+      "revision": 2517056336
+    },
+    {
+      "label": ".ht",
+      "item": "Q41110",
+      "revision": 2573090431
+    },
+    {
+      "label": ".hu",
+      "item": "Q40622",
+      "revision": 2571664724
+    },
+    {
+      "label": ".id",
+      "item": "Q41102",
+      "revision": 2506011174
+    },
+    {
+      "label": ".ie",
+      "item": "Q39382",
+      "revision": 2570091316
+    },
+    {
+      "label": ".il",
+      "item": "Q40467",
+      "revision": 2506011073
+    },
+    {
+      "label": ".im",
+      "item": "Q42050",
+      "revision": 2570095661
+    },
+    {
+      "label": ".in",
+      "item": "Q39218",
+      "revision": 2516876765
+    },
+    {
+      "label": ".io",
+      "item": "Q44957",
+      "revision": 2488716319
+    },
+    {
+      "label": ".iq",
+      "item": "Q41768",
+      "revision": 2513856439
+    },
+    {
+      "label": ".ir",
+      "item": "Q41774",
+      "revision": 2561598863
+    },
+    {
+      "label": ".is",
+      "item": "Q39896",
+      "revision": 2506011012
+    },
+    {
+      "label": ".it",
+      "item": "Q39155",
+      "revision": 2506010943
+    },
+    {
+      "label": ".je",
+      "item": "Q42662",
+      "revision": 2479979000
+    },
+    {
+      "label": ".jm",
+      "item": "Q41943",
+      "revision": 2479419617
+    },
+    {
+      "label": ".jo",
+      "item": "Q42634",
+      "revision": 2514602025
+    },
+    {
+      "label": ".jp",
+      "item": "Q39132",
+      "revision": 2516875510
+    },
+    {
+      "label": ".ke",
+      "item": "Q42695",
+      "revision": 2506011404
+    },
+    {
+      "label": ".kg",
+      "item": "Q41723",
+      "revision": 2479419688
+    },
+    {
+      "label": ".kh",
+      "item": "Q41047",
+      "revision": 2514293963
+    },
+    {
+      "label": ".ki",
+      "item": "Q42030",
+      "revision": 2525698844
+    },
+    {
+      "label": ".km",
+      "item": "Q42843",
+      "revision": 2479419776
+    },
+    {
+      "label": ".kn",
+      "item": "Q43146",
+      "revision": 2481082124
+    },
+    {
+      "label": ".kp",
+      "item": "Q42172",
+      "revision": 2479419824
+    },
+    {
+      "label": ".kr",
+      "item": "Q41853",
+      "revision": 2506011349
+    },
+    {
+      "label": ".kw",
+      "item": "Q42672",
+      "revision": 2515049469
+    },
+    {
+      "label": ".ky",
+      "item": "Q43888",
+      "revision": 2479419895
+    },
+    {
+      "label": ".kz",
+      "item": "Q40619",
+      "revision": 2506011091
+    },
+    {
+      "label": ".la",
+      "item": "Q41926",
+      "revision": 2506011350
+    },
+    {
+      "label": ".lb",
+      "item": "Q41835",
+      "revision": 2515052032
+    },
+    {
+      "label": ".lc",
+      "item": "Q42648",
+      "revision": 2479419977
+    },
+    {
+      "label": ".li",
+      "item": "Q42641",
+      "revision": 2479419995
+    },
+    {
+      "label": ".lk",
+      "item": "Q41035",
+      "revision": 2506011157
+    },
+    {
+      "label": ".lr",
+      "item": "Q42847",
+      "revision": 2479420030
+    },
+    {
+      "label": ".ls",
+      "item": "Q41794",
+      "revision": 2506138407
+    },
+    {
+      "label": ".lt",
+      "item": "Q39900",
+      "revision": 2571132382
+    },
+    {
+      "label": ".lu",
+      "item": "Q41795",
+      "revision": 2506011328
+    },
+    {
+      "label": ".lv",
+      "item": "Q41629",
+      "revision": 2567768093
+    },
+    {
+      "label": ".ly",
+      "item": "Q42035",
+      "revision": 2517079700
+    },
+    {
+      "label": ".ma",
+      "item": "Q41439",
+      "revision": 2506011203
+    },
+    {
+      "label": ".mc",
+      "item": "Q42020",
+      "revision": 2506011363
+    },
+    {
+      "label": ".md",
+      "item": "Q40324",
+      "revision": 2506011046
+    },
+    {
+      "label": ".me",
+      "item": "Q43673",
+      "revision": 2464284110
+    },
+    {
+      "label": ".mf",
+      "item": "Q160295",
+      "revision": 2516330719
+    },
+    {
+      "label": ".mg",
+      "item": "Q42781",
+      "revision": 2517089392
+    },
+    {
+      "label": ".mh",
+      "item": "Q41789",
+      "revision": 2539075220
+    },
+    {
+      "label": ".mk",
+      "item": "Q41319",
+      "revision": 2506011196
+    },
+    {
+      "label": ".ml",
+      "item": "Q42026",
+      "revision": 2479420317
+    },
+    {
+      "label": ".mm",
+      "item": "Q41636",
+      "revision": 2514601291
+    },
+    {
+      "label": ".mn",
+      "item": "Q42873",
+      "revision": 2506011426
+    },
+    {
+      "label": ".mo",
+      "item": "Q43539",
+      "revision": 2479420353
+    },
+    {
+      "label": ".mp",
+      "item": "Q43899",
+      "revision": 2548162778
+    },
+    {
+      "label": ".mq",
+      "item": "Q42795",
+      "revision": 2479420383
+    },
+    {
+      "label": ".mr",
+      "item": "Q42653",
+      "revision": 2479420401
+    },
+    {
+      "label": ".ms",
+      "item": "Q43587",
+      "revision": 2535052180
+    },
+    {
+      "label": ".mt",
+      "item": "Q41856",
+      "revision": 2479420440
+    },
+    {
+      "label": ".mu",
+      "item": "Q43076",
+      "revision": 2515052663
+    },
+    {
+      "label": ".mv",
+      "item": "Q43753",
+      "revision": 2506011494
+    },
+    {
+      "label": ".mw",
+      "item": "Q43073",
+      "revision": 2514403688
+    },
+    {
+      "label": ".mx",
+      "item": "Q40979",
+      "revision": 2545910679
+    },
+    {
+      "label": ".my",
+      "item": "Q43127",
+      "revision": 2506011444
+    },
+    {
+      "label": ".mz",
+      "item": "Q43131",
+      "revision": 2479420544
+    },
+    {
+      "label": ".na",
+      "item": "Q42758",
+      "revision": 2479420564
+    },
+    {
+      "label": ".nc",
+      "item": "Q46769",
+      "revision": 2479420581
+    },
+    {
+      "label": ".ne",
+      "item": "Q43158",
+      "revision": 2506011471
+    },
+    {
+      "label": ".nf",
+      "item": "Q48308",
+      "revision": 2516828161
+    },
+    {
+      "label": ".ng",
+      "item": "Q43151",
+      "revision": 2506011469
+    },
+    {
+      "label": ".ni",
+      "item": "Q487644",
+      "revision": 2529001708
+    },
+    {
+      "label": ".nl",
+      "item": "Q493202",
+      "revision": 2506011546
+    },
+    {
+      "label": ".no",
+      "item": "Q41060",
+      "revision": 2517057758
+    },
+    {
+      "label": ".np",
+      "item": "Q43582",
+      "revision": 2506011488
+    },
+    {
+      "label": ".nr",
+      "item": "Q42689",
+      "revision": 2490307309
+    },
+    {
+      "label": ".nu",
+      "item": "Q44921",
+      "revision": 2479420693
+    },
+    {
+      "label": ".nz",
+      "item": "Q42019",
+      "revision": 2479420707
+    },
+    {
+      "label": ".om",
+      "item": "Q43132",
+      "revision": 2517090253
+    },
+    {
+      "label": ".pa",
+      "item": "Q41948",
+      "revision": 2506011354
+    },
+    {
+      "label": ".pe",
+      "item": "Q41954",
+      "revision": 2506011357
+    },
+    {
+      "label": ".pf",
+      "item": "Q43914",
+      "revision": 2557672472
+    },
+    {
+      "label": ".pg",
+      "item": "Q43147",
+      "revision": 2515053432
+    },
+    {
+      "label": ".ph",
+      "item": "Q41840",
+      "revision": 2506011331
+    },
+    {
+      "label": ".pk",
+      "item": "Q43150",
+      "revision": 2537098659
+    },
+    {
+      "label": ".pl",
+      "item": "Q37907",
+      "revision": 2506010886
+    },
+    {
+      "label": ".pm",
+      "item": "Q133434",
+      "revision": 2479420922
+    },
+    {
+      "label": ".pn",
+      "item": "Q48275",
+      "revision": 2537399003
+    },
+    {
+      "label": ".pr",
+      "item": "Q47241",
+      "revision": 2506011527
+    },
+    {
+      "label": ".ps",
+      "item": "Q43908",
+      "revision": 2575777591
+    },
+    {
+      "label": ".pt",
+      "item": "Q39959",
+      "revision": 2506011028
+    },
+    {
+      "label": ".pw",
+      "item": "Q44083",
+      "revision": 2517111875
+    },
+    {
+      "label": ".py",
+      "item": "Q43161",
+      "revision": 2567387562
+    },
+    {
+      "label": ".qa",
+      "item": "Q43117",
+      "revision": 2513856933
+    },
+    {
+      "label": ".re",
+      "item": "Q46775",
+      "revision": 2506011522
+    },
+    {
+      "label": ".ro",
+      "item": "Q42677",
+      "revision": 2506011397
+    },
+    {
+      "label": ".rs",
+      "item": "Q45155",
+      "revision": 2534753900
+    },
+    {
+      "label": ".ru",
+      "item": "Q36541",
+      "revision": 2506010799
+    },
+    {
+      "label": ".rw",
+      "item": "Q43592",
+      "revision": 2536756170
+    },
+    {
+      "label": ".sa",
+      "item": "Q41433",
+      "revision": 2520376861
+    },
+    {
+      "label": ".sb",
+      "item": "Q43829",
+      "revision": 2526165635
+    },
+    {
+      "label": ".sc",
+      "item": "Q43139",
+      "revision": 2570701210
+    },
+    {
+      "label": ".sd",
+      "item": "Q43762",
+      "revision": 2513857167
+    },
+    {
+      "label": ".se",
+      "item": "Q40442",
+      "revision": 2531941900
+    },
+    {
+      "label": ".sg",
+      "item": "Q41851",
+      "revision": 2506011347
+    },
+    {
+      "label": ".sh",
+      "item": "Q46790",
+      "revision": 2536450780
+    },
+    {
+      "label": ".si",
+      "item": "Q58723",
+      "revision": 2515053887
+    },
+    {
+      "label": ".sj",
+      "item": "Q433715",
+      "revision": 2517420803
+    },
+    {
+      "label": ".sk",
+      "item": "Q41529",
+      "revision": 2479421397
+    },
+    {
+      "label": ".sl",
+      "item": "Q43767",
+      "revision": 2479421412
+    },
+    {
+      "label": ".sm",
+      "item": "Q43094",
+      "revision": 2479421432
+    },
+    {
+      "label": ".sn",
+      "item": "Q60117",
+      "revision": 2506011533
+    },
+    {
+      "label": ".so",
+      "item": "Q126480",
+      "revision": 2558880471
+    },
+    {
+      "label": ".sr",
+      "item": "Q43102",
+      "revision": 2479421480
+    },
+    {
+      "label": ".ss",
+      "item": "Q717118",
+      "revision": 2538648557
+    },
+    {
+      "label": ".st",
+      "item": "Q43772",
+      "revision": 2537099835
+    },
+    {
+      "label": ".su",
+      "item": "Q48369",
+      "revision": 2522717025
+    },
+    {
+      "label": ".sv",
+      "item": "Q42665",
+      "revision": 2489995703
+    },
+    {
+      "label": ".sx",
+      "item": "Q160867",
+      "revision": 2479421538
+    },
+    {
+      "label": ".sy",
+      "item": "Q42778",
+      "revision": 2517089385
+    },
+    {
+      "label": ".sz",
+      "item": "Q43149",
+      "revision": 2506011461
+    },
+    {
+      "label": ".tc",
+      "item": "Q44969",
+      "revision": 2506011514
+    },
+    {
+      "label": ".td",
+      "item": "Q43081",
+      "revision": 2528322378
+    },
+    {
+      "label": ".tf",
+      "item": "Q47819",
+      "revision": 2479421667
+    },
+    {
+      "label": ".tg",
+      "item": "Q42860",
+      "revision": 2539468987
+    },
+    {
+      "label": ".th",
+      "item": "Q43133",
+      "revision": 2506011451
+    },
+    {
+      "label": ".tj",
+      "item": "Q42033",
+      "revision": 2517079705
+    },
+    {
+      "label": ".tk",
+      "item": "Q43098",
+      "revision": 2536755054
+    },
+    {
+      "label": ".tl",
+      "item": "Q43153",
+      "revision": 2479421816
+    },
+    {
+      "label": ".tm",
+      "item": "Q41824",
+      "revision": 2537399059
+    },
+    {
+      "label": ".tn",
+      "item": "Q43163",
+      "revision": 2571132499
+    },
+    {
+      "label": ".to",
+      "item": "Q41626",
+      "revision": 2479421885
+    },
+    {
+      "label": ".tp",
+      "item": "Q434049",
+      "revision": 2516331098
+    },
+    {
+      "label": ".tr",
+      "item": "Q41104",
+      "revision": 2559069008
+    },
+    {
+      "label": ".tt",
+      "item": "Q43118",
+      "revision": 2506011438
+    },
+    {
+      "label": ".tv",
+      "item": "Q40373",
+      "revision": 2570701825
+    },
+    {
+      "label": ".tw",
+      "item": "Q43824",
+      "revision": 2567938283
+    },
+    {
+      "label": ".tz",
+      "item": "Q43159",
+      "revision": 2536450211
+    },
+    {
+      "label": ".ua",
+      "item": "Q40656",
+      "revision": 2531956556
+    },
+    {
+      "label": ".ug",
+      "item": "Q43122",
+      "revision": 2574077898
+    },
+    {
+      "label": ".uk",
+      "item": "Q37913",
+      "revision": 2516872352
+    },
+    {
+      "label": ".um",
+      "item": "Q434184",
+      "revision": 2516331162
+    },
+    {
+      "label": ".us",
+      "item": "Q37861",
+      "revision": 2572753543
+    },
+    {
+      "label": ".uy",
+      "item": "Q41848",
+      "revision": 2506011344
+    },
+    {
+      "label": ".uz",
+      "item": "Q41846",
+      "revision": 2506011341
+    },
+    {
+      "label": ".va",
+      "item": "Q42381",
+      "revision": 2506011389
+    },
+    {
+      "label": ".vc",
+      "item": "Q42863",
+      "revision": 2506011423
+    },
+    {
+      "label": ".ve",
+      "item": "Q42760",
+      "revision": 2506011415
+    },
+    {
+      "label": ".vg",
+      "item": "Q47079",
+      "revision": 2568790133
+    },
+    {
+      "label": ".vi",
+      "item": "Q46781",
+      "revision": 2568789969
+    },
+    {
+      "label": ".vn",
+      "item": "Q42683",
+      "revision": 2506011401
+    },
+    {
+      "label": ".vu",
+      "item": "Q42701",
+      "revision": 2506011408
+    },
+    {
+      "label": ".wf",
+      "item": "Q44932",
+      "revision": 2506011510
+    },
+    {
+      "label": ".ws",
+      "item": "Q42864",
+      "revision": 2574889879
+    },
+    {
+      "label": ".xk",
+      "item": "Q106687887",
+      "revision": 2562231970
+    },
+    {
+      "label": ".ye",
+      "item": "Q42842",
+      "revision": 2515050924
+    },
+    {
+      "label": ".yt",
+      "item": "Q132639",
+      "revision": 2506011538
+    },
+    {
+      "label": ".yu",
+      "item": "Q433723",
+      "revision": 2516330996
+    },
+    {
+      "label": ".za",
+      "item": "Q42754",
+      "revision": 2520576045
+    },
+    {
+      "label": ".zm",
+      "item": "Q41842",
+      "revision": 2506011335
+    },
+    {
+      "label": ".zr",
+      "item": "Q434608",
+      "revision": 2516331231
+    },
+    {
+      "label": ".zw",
+      "item": "Q42286",
+      "revision": 2479422349
+    }
+  ],
+  "query": "SELECT DISTINCT ?domain ?label WHERE { ?domain wdt:P31 wd:Q42032 ; rdfs:label ?label . FILTER(LANG(?label) IN (\"en\",\"mul\")) FILTER(REGEX(STR(?label), \"^[.][a-z]{2}$\")) } ORDER BY ?label",
+  "verified_instance_of": "Q42032",
+  "verification": "Each pinned revision was obtained through the Wikimedia entity API. At that revision, P31 includes Q42032 and the shown label is recorded in English or the multilingual default.",
+  "query_response_file": "cctld-wikidata-response.json.gz"
+}

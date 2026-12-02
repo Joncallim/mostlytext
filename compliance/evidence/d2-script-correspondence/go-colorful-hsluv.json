@@ -1,0 +1,41 @@
+{
+  "scope": "HSLuv-Go code in the selected Go-Colorful preferred source for D2; no named HSLuv/HPLuv routines found in the retained browser and native products.",
+  "matching_reference": "https://github.com/hsluv/hsluv-go/tree/a29f6990a3be79fefb4470f2a0b9a4d076949577",
+  "source_sha256": "6cf5652b578969ea98c303fc237f3a58efb85fea53105e9240d55dfe68c386c0",
+  "license_sha256": "092cd62d642081a92e81c12da3ad7659e18b38fd1ac7e273d5fcec265d192f3b",
+  "go_colorful_version": "v1.2.0",
+  "go_colorful_introduction": "4380d764288e7022c51d648eb7e37dc1804e2300",
+  "go_colorful_hsluv_sha256": "c4ebf971de76f56b1e1c1417d9c5cfe1633990b58ff1b5c05d66c4148a87fa0b",
+  "normalized_comparison": [
+    {
+      "name": "getBounds",
+      "normalized_sha256": "c5e900214418b96b27134c964012dc57b9c57c58bb81a946917b041966a97e79",
+      "normalized_bytes": 404
+    },
+    {
+      "name": "maxChromaForLH",
+      "normalized_sha256": "1e9d217f1c876309f26d2a90bac10f2ece7f28f850c12f8f12431bdf23340bcc",
+      "normalized_bytes": 201
+    },
+    {
+      "name": "maxSafeChromaForL",
+      "normalized_sha256": "44b87ab42183efe531f1937ceaf1008cade4521f7144ddbac47be37691defe02",
+      "normalized_bytes": 199
+    },
+    {
+      "name": "intersectLineLine",
+      "normalized_sha256": "c61b8164f3a0467266e88c68ff0814bad72d610c3514498351d0cb64efe28cb3",
+      "normalized_bytes": 23
+    },
+    {
+      "name": "distanceFromPole",
+      "normalized_sha256": "b379b67bebd17f3b2db7747f52513666f36990559bc111b8042290399622227e",
+      "normalized_bytes": 50
+    },
+    {
+      "name": "lengthOfRayUntilIntersect",
+      "normalized_sha256": "3f65d42fbb7a8b0e281c74876e739642bd26611d46e53057b13d5a54c8c90d4b",
+      "normalized_bytes": 52
+    }
+  ]
+}

@@ -200,7 +200,7 @@
         }
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. A controlled D2 rebuild replaces the old custom MathJax/Rough.js transformation and Dagre’s cited rectangle routine. The current input/byte and offline fixture records are scoped in compliance/evidence/d2-script-correspondence/. Current source-offer and exact signed-artifact gates remain open."
+        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. A controlled D2 rebuild replaces the old custom MathJax/Rough.js transformation and Dagre’s cited rectangle routine. The current input/byte and offline fixture records are scoped in compliance/evidence/d2-script-correspondence/. The separately sourced ccTLD flags have an independently reproducible CC0 Wikidata source projection with an exact Go file match. Current source-offer and exact signed-artifact gates remain open."
       ],
       "runtime_resources": [
         {
@@ -7857,6 +7857,92 @@
       ],
       "notes": "Emscripten documents wasi-libc revision 2c2fc9a2fddd0927a66f1c142e65c8dab6f5c5d7 and CC0 for this generated header. The source packet includes the exact modified header in Emscripten and the verified original comparison.",
       "evidence": "compliance/evidence/graphviz-link-inputs/installed-header-inputs.json"
+    },
+    {
+      "id": "d2-xnet-whatwg-tables",
+      "name": "WHATWG HTML entity and name tables in D2",
+      "kind": "attribution",
+      "version": "HTML Living Standard, 16 April 2018",
+      "upstream": "https://github.com/whatwg/html/tree/5b653a9145425b32a4f1c78ffb1a1bda7fde9a6b",
+      "licence": "CC-BY-4.0",
+      "copyright": [
+        "Copyright © 2018 WHATWG (Apple, Google, Mozilla, Microsoft)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-whatwg-html-tables--CC-BY-4.0.txt",
+          "sha256": "679ef3d0336d3279acb016d927e4bcbeb59e9a374a3f85ef3c55b1364a26e1c1",
+          "upstream": "https://github.com/whatwg/html",
+          "upstream_revision": "5b653a9145425b32a4f1c78ffb1a1bda7fde9a6b",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "modifications": "Go x/net represents entity values as rune maps and packs selected HTML names into the generated atom lookup. Two entries in the standard entity list are commented out in x/net.",
+      "provenance": "verified",
+      "embedded_in": "d2",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/registry-data-origins.json",
+      "notes": "Scoped credit for identified data origins. Go module notices and CLDR data terms remain separately recorded."
+    },
+    {
+      "id": "d2-xtext-iana-registry",
+      "name": "IANA Character Sets and Language Subtag Registry inputs in D2",
+      "kind": "attribution",
+      "version": "IANA/IETF licensing statement, 10 November 2021",
+      "upstream": "https://www.iana.org/help/licensing-terms",
+      "licence": "CC0-1.0",
+      "copyright": [
+        "IANA and IETF, to the extent of their applicable rights in the listed registry data."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-iana-registry-data--CC0-1.0.txt",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "upstream": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt"
+        }
+      ],
+      "modifications": "Go x/text emits Go declarations from the character-set registry and combines language registry fields with CLDR data.",
+      "provenance": "verified",
+      "embedded_in": "d2",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/registry-data-origins.json",
+      "notes": "Scoped credit for identified data origins. Go module notices and CLDR data terms remain separately recorded."
+    },
+    {
+      "id": "d2-xtext-cctld-wikidata",
+      "name": "Wikidata labels for D2’s Go country-code flags",
+      "kind": "attribution",
+      "version": "2 December 2026 revision-pinned structured data",
+      "upstream": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "licence": "CC0-1.0",
+      "copyright": [
+        "Wikidata contributors, under the CC0 dedication for structured data."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-cctld-wikidata--CC0-NOTICE.txt",
+          "sha256": "5b71ef1f0ababea05a09800f78d10358a119e8381c2587569c478adf65b865cc",
+          "upstream": "https://www.wikidata.org/wiki/Wikidata:Licensing"
+        }
+      ],
+      "modifications": "The projection selects 255 two-letter labels for historical compatibility and regenerates the same flags in the retained Go file.",
+      "provenance": "verified",
+      "embedded_in": "d2",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/registry-data-origins.json",
+      "notes": "Independent reproduction of the exact country-code flags from the pinned CC0 structured data. The historical IANA Root Zone Database is retained as comparison evidence only."
     },
     {
       "id": "d2-go-snappy-matchfinder",

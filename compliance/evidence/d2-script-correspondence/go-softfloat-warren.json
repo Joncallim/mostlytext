@@ -1,0 +1,50 @@
+{
+  "scope": "Scoped attribution for retained source inputs. The compared routines did not have separate named text bodies in the three checked D2 products.",
+  "grant": {
+    "url": "https://web.archive.org/web/20060108180340id_/http://www.hackersdelight.org:80/permissions.htm",
+    "sha256": "8104c8d6123735b33663df91dcb6a6eab5630b5ebf7ea874be342b11c3d07d8f",
+    "summary": "Site code may be used, copied, modified and distributed without attribution. The grant distinguishes the site’s prose and pictures."
+  },
+  "published_c_references": {
+    "mulhu": {
+      "url": "https://web.archive.org/web/20050414213722id_/http://www.hackersdelight.org/HDcode/mulhu.cc",
+      "sha256": "c3323cf77c6de350450c6740416c572e7b834d33c1f21283416823adee5e5e67"
+    },
+    "mulhs": {
+      "url": "https://web.archive.org/web/20050414213656id_/http://www.hackersdelight.org/HDcode/mulhs.cc",
+      "sha256": "225cf83d0501dc0c0ba9aa8bc1dc33a03b3a26868d89f7d931cca261cd5ae9be"
+    },
+    "divlu": {
+      "url": "https://web.archive.org/web/20050407135334id_/http://www.hackersdelight.org/HDcode/divlu.cc",
+      "sha256": "67b44ed21bbbe357f6f8a42c2ab8856eaf85849e1e622806af99b9a99e6cc93b"
+    }
+  },
+  "go": {
+    "member": "go/src/runtime/softfloat64.go",
+    "sha256": "94f52048c124deff27c7b4c0215eab39700b16cd9a3781e6453f7900a4eb2005",
+    "functions": [
+      "mullu",
+      "divlu"
+    ]
+  },
+  "x_image": {
+    "archive": "original-review/modules/12/source.zip",
+    "member": "golang.org/x/image@v0.20.0/math/fixed/fixed.go",
+    "sha256": "b74f2166fce03cecfebb00d3e9641b559dab8ffb00d72139c1dc69ed1ac05725",
+    "functions": [
+      "muli64"
+    ]
+  },
+  "comparison": {
+    "division": "Eight shared quotient and remainder expressions, including both estimate corrections and the final two-digit result; Go uses 32-bit digits instead of 16-bit and substitutes a loop for nlz.",
+    "multiply": "Both signed and unsigned routines share the four partial products and high-word carry formula; Go doubles the digit width and adds the low return. x/image explicitly cites the corresponding unsigned Go routine."
+  },
+  "runtime_identities": {
+    "wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+    "universal_archive_sha256": "fdfd5052ab3a2b51ad843d4340dcf84cb805a3d8d21eedd984aa26ac72ce64e1"
+  },
+  "scope_notice": {
+    "filename": "d2-go-softfloat-warren--CODE-GRANT.txt",
+    "sha256": "68bd5a2154d9934c83250af2523e5cda89510fbf7f68f5ac4546524a9b15f89a"
+  }
+}

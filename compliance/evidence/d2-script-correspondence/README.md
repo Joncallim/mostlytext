@@ -164,3 +164,98 @@ This scope adds the specific Dalek notice without changing either renderer.
 The revision 2 public archives and retrieval receipts are historical
 snapshots and retain their original bytes. The revised package and notice
 distribution remain pending the combined review and publication.
+
+## HSLuv in the Go-Colorful source offer
+
+The D2 preferred source carries Go-Colorful 1.2.0, including its
+`hsluv.go` file. The file credits the [HSLuv-Go implementation](https://github.com/hsluv/hsluv-go/tree/a29f6990a3be79fefb4470f2a0b9a4d076949577)
+and adapts the input range for saturation and lightness. Six matching
+function bodies and the exact preferred file and upstream licence digests
+are recorded in [go-colorful-hsluv.json](go-colorful-hsluv.json).
+
+The source-package recipe preserves Alexei Boronine’s original MIT text
+alongside the complete Go-Colorful licence. The browser WebAssembly function
+table and both native archive symbol tables showed no named HSLuv/HPLuv
+routines. The scoped notice follows the distributed source file; the symbol
+check does not assert absence of all inlined code.
+
+## Hacker's Delight arithmetic in the Go source offer
+
+Go 1.24.6 credits Henry S. Warren, Jr.'s *Hacker's Delight* for two
+routines in `runtime/softfloat64.go`. The archived `mulhu` and `divlu2`
+have matching multiplication and division steps. Go uses twice the
+digit width, changes the normalization routine and returns both output
+words. The signed `muli64` in `x/image v0.20.0` explicitly cites Go's
+unsigned implementation. The matching signed comparison is `mulhs`.
+
+[The author's archived permissions](https://web.archive.org/web/20060108180340id_/http://www.hackersdelight.org:80/permissions.htm)
+cover the code published on the site. The grant distinguishes the site's
+prose and figures. The scope here applies to the matched routines. The
+source offer carries a credit with the archived grant link and records the
+[exact files, comparison and source identities](go-softfloat-warren.json).
+The compared routines did not resolve to separate named bodies in the
+three checked D2 products. The offer nevertheless carries both verified
+source files and their notices. This review did not change executable code.
+
+## HTML and protocol registry data in the split D2 renderers
+
+The [data origin record](registry-data-origins.json) binds the pinned
+`x/net v0.35.0` and `x/text v0.22.0` sources to browser lookup bodies and
+both native archive slices. Both native slices also retain named data
+symbols for the HTML entity maps, the atom table and a language table.
+
+**HTML.** All 2,229 active `x/net` entity map entries agree with the
+[March 2018 WHATWG data](https://github.com/whatwg/html-build/blob/015ce34f5a5a7766503c39f6b8aef224e08098e3/entities/out/entities.json),
+which is byte-identical to the current published JSON checked in this
+review. `x/net` comments out the other two entries. The atom generator
+explicitly credits the April 2018 HTML indices for names and attributes.
+It also carries compatible historical and additional names. The first
+generator replay produced different hash placement under automatic random
+seeding. With the pre-Go-1.20 deterministic default seed, Go 1.24.6 regenerated the
+complete 368-name table byte-for-byte. The notices preserve the specific
+[2018 WHATWG licence and copyright](https://github.com/whatwg/html/blob/5b653a9145425b32a4f1c78ffb1a1bda7fde9a6b/LICENSE)
+and name the Go projections.
+
+**Protocol registries.** All 258 generated MIB identifier names and numbers
+agree with IANA's Character Sets XML. The pinned language generator directly
+reads the Language Subtag Registry and combines its fields with CLDR. Both
+data sets are listed in the [IANA protocol registry index](https://www.iana.org/protocols)
+and covered to the extent stated by the
+[IANA/IETF joint CC0 declaration](https://www.iana.org/help/licensing-terms).
+This credit does not apply to linked RFCs or other standards. Go's own
+notices and the distinct CLDR terms still apply.
+
+The same language generator also reads IANA's
+[Top-Level Domain Registry](https://www.iana.org/domains/root/db) to set
+boolean ccTLD flags from two-letter path labels. Both native slices retain
+the named region table and `Region.TLD` method. All 255 flags match a
+[December 2017 Root Zone Database capture](https://web.archive.org/web/20171208220418id_/https://www.iana.org/domains/root/db)
+under the pinned generator's two-letter path filter. That capture sets
+the historical compatibility target.
+
+The source package now provides an independent reproduction from
+[CC0 Wikidata structured labels](https://www.wikidata.org/wiki/Wikidata:Licensing).
+The [snapshot](cctld-wikidata-snapshot.json) pins 260 revisions of Wikidata
+items typed as country-code top-level domains. It includes the literal
+query and the exact compressed query response. The replacement takes its labels from these structured records and excludes
+five outside the historical compatibility target. The projection discards every prior
+ccTLD bit, sets it from the selected labels and checks the entire resulting
+Go file byte-for-byte. It reproduces all 255 set flags and the complete
+file. The archived build instructions put the independently regenerated file
+into the disposable module cache before either build. The browser
+WebAssembly, universal Quick Look library and C header rebuilt from that
+cache match the shipped bytes. To check the source projection offline, run
+`python3 build/project_d2_cctld.py original-review/modules/14/source.zip evidence/d2-script-correspondence/cctld-wikidata-snapshot.json`.
+
+The [full locale replay](locale-table-replay.json) uses the unmodified pinned
+Go generator, official CLDR 32 core archive, the IANA registry dated 11 May
+2023, and 255 synthetic country-code links generated from those CC0 labels.
+All bytes of both `tables.go` and `common.go` match the pinned module after
+offline regeneration. Substituting the March 2021 registry changes the table.
+The CLDR archive's exact Unicode licence already appears in the distributed
+notices. The local source package carries both pinned upstream inputs and
+offline instructions. The historical Root Zone page is absent from this replay.
+
+The archive attaches the full selected terms to the verified module members
+and carries the same app notices and SBOM. The renderer bytes remain
+unchanged.

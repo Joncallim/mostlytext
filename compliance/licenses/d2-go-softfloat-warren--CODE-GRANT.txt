@@ -1,0 +1,16 @@
+Hacker's Delight, Henry S. Warren, Jr.
+Scoped to mulhu, mulhs and divlu2 as published in the site's HDcode files.
+These are comparison sources for Go's mullu and divlu and the related
+golang.org/x/image muli64 adaptation. Go's own notices remain applicable.
+
+The author's permissions page grants use, copying, modification and
+distribution of site code without an attribution requirement. It treats the
+site's prose and illustrations separately. This packet uses the code grant
+for the routines and does not use it as permission to reproduce a book or
+the site's explanatory prose.
+
+Author's archived grant:
+https://web.archive.org/web/20060108180340id_/http://www.hackersdelight.org:80/permissions.htm
+
+The archived code URLs, digests, adaptation scope and build-input identities
+are recorded in evidence/d2-script-correspondence/go-softfloat-warren.json.
