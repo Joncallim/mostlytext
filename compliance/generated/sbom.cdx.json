@@ -1260,6 +1260,37 @@
       "version": "Go 1.24.6 / Native Client cfda5219"
     },
     {
+      "bom-ref": "d2-go-nistec-addchain",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/mmcloughlin/addchain/tree/fa760c82056fc4f0f961b650563a6a75f9cd54ce"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "Addchain generator credit for Go elliptic-curve arithmetic in D2",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "0.4.0, Go 1.24.6"
+    },
+    {
       "bom-ref": "d2-go-playground-colors",
       "externalReferences": [
         {
@@ -1878,6 +1909,223 @@
       ],
       "type": "library",
       "version": "Go 1.24.6, Darwin x86_64"
+    },
+    {
+      "bom-ref": "d2-native-go-chapoly-cloudflare",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/cloudflare/sslconfig/blob/2c72c7fb235f66d01b7f0a1c3613f01935a4dd20/patches/openssl__chacha20_poly1305_draft_and_rfc_ossl102j.patch"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "Cloudflare ChaCha20-Poly1305 assembly attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2016 author release, golang.org/x/crypto 0.30.0"
+    },
+    {
+      "bom-ref": "d2-native-go-md5-bevand",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.zorinaq.com/papers/md5-amd64.html"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Marc-Bevand-MD5-Public-Domain"
+        }
+      ],
+      "name": "Marc Bevand MD5 assembly attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "public-domain MD5 assembly, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-native-go-p256-intel",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/openssl/openssl/blob/3842a64d36bc47ef7cc1370147fd0e5b60a27a2b/crypto/ec/asm/ecp_nistz256-x86_64.pl"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "Intel P-256 assembly attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Intel ECP_NISTZ256 source, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-native-go-p256-scalar-brian-smith",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/briansmith/ring/blob/d1b0a0a31dd4fdc486fb32239cd20cc6b0e567ba/src/ec/suite_b/ops/p256.rs"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "name": "Brian Smith P-256 scalar inversion chain attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2017 chain, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-native-go-sha1-avx2-intel",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha1_avx2_x86_64_asm.S"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "Intel AVX2 SHA-1 attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2014 Intel AVX2 source, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-native-go-sha512-avx2-intel",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha512-avx2-asm.S"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Intel-SHA512-OpenIB-BSD"
+        }
+      ],
+      "name": "Intel AVX2 SHA-512 attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2013 Intel AVX2 source, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-native-go-sleef-exp",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/shibatch/sleef/blob/87a08c98052caf7ba86391748a938c2534f46a4d/README"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-SLEEF-Public-Domain"
+        }
+      ],
+      "name": "Naoki Shibata SLEEF exponential routine attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "early public-domain SLEEF adaptation, Go 1.24.6"
     },
     {
       "bom-ref": "d2-xnet-whatwg-tables",
@@ -7523,6 +7771,7 @@
         "d2-go-ecgfp5-reference",
         "d2-go-js-runtime",
         "d2-go-native-client-browser-errno",
+        "d2-go-nistec-addchain",
         "d2-go-playground-colors",
         "d2-go-runtime",
         "d2-go-slog-level-handler",
@@ -7543,6 +7792,13 @@
         "d2-native-github.com-go-sourcemap-sourcemap",
         "d2-native-github.com-google-pprof",
         "d2-native-go-amd64-memmove",
+        "d2-native-go-chapoly-cloudflare",
+        "d2-native-go-md5-bevand",
+        "d2-native-go-p256-intel",
+        "d2-native-go-p256-scalar-brian-smith",
+        "d2-native-go-sha1-avx2-intel",
+        "d2-native-go-sha512-avx2-intel",
+        "d2-native-go-sleef-exp",
         "d2-xnet-whatwg-tables",
         "d2-xtext-cctld-wikidata",
         "d2-xtext-iana-registry",
@@ -7734,7 +7990,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:8b46b024-98ca-5e62-a10b-02ffd5528bba",
+  "serialNumber": "urn:uuid:6e92bf51-523a-58c7-bade-c837b2f3e534",
   "specVersion": "1.5",
   "version": 1
 }

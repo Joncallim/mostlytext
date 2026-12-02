@@ -6490,6 +6490,239 @@
       "notes": "The pinned native Go x86_64 build selects this assembly file and the shipped archive contains the runtime.memmove symbol in its x86_64 text. Its original complete Inferno-derived notice is distinct from goja’s floating-point notice."
     },
     {
+      "id": "d2-native-go-p256-intel",
+      "name": "Intel P-256 assembly attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "Intel ECP_NISTZ256 source, Go 1.24.6",
+      "upstream": "https://github.com/openssl/openssl/blob/3842a64d36bc47ef7cc1370147fd0e5b60a27a2b/crypto/ec/asm/ecp_nistz256-x86_64.pl",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Intel Corporation, 2014. The original source credits Shay Gueron and Vlad Krasnov."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-p256-intel--NOTICE.txt",
+          "sha256": "66f560264aa417f457bf33049fe3b08249fff3ca3258b35142851e0fd3f8fac2",
+          "upstream_revision": "3842a64d36bc47ef7cc1370147fd0e5b60a27a2b",
+          "upstream_path": "crypto/ec/asm/ecp_nistz256-x86_64.pl"
+        },
+        {
+          "path": "compliance/licenses/d2-native-go-p256-intel--APACHE-2.0.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "upstream": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-cryptography-origins.json",
+      "notes": "Scoped original Intel notice for the OpenSSL-origin P-256 arithmetic adapted into Go and present in both native Quick Look slices. Go retains its separate BSD notice."
+    },
+    {
+      "id": "d2-native-go-p256-scalar-brian-smith",
+      "name": "Brian Smith P-256 scalar inversion chain attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "2017 chain, Go 1.24.6",
+      "upstream": "https://github.com/briansmith/ring/blob/d1b0a0a31dd4fdc486fb32239cd20cc6b0e567ba/src/ec/suite_b/ops/p256.rs",
+      "licence": "ISC",
+      "copyright": [
+        "Brian Smith, 2016."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-p256-scalar-brian-smith--ISC.txt",
+          "sha256": "d3296a4abfb9b15da0ce6c8b57fb6afd0c91a53efbdc5a8e11f9371c41716c31",
+          "upstream_revision": "d1b0a0a31dd4fdc486fb32239cd20cc6b0e567ba",
+          "upstream_path": "src/ec/suite_b/ops/p256.rs"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-cryptography-origins.json",
+      "notes": "Go explicitly uses Smith’s scalar inversion chain. The same ordered operations are published by Smith in the referenced ISC-licensed implementation. The notice covers that chain in both native slices. Go retains its separate BSD notice."
+    },
+    {
+      "id": "d2-go-nistec-addchain",
+      "name": "Addchain generator credit for Go elliptic-curve arithmetic in D2",
+      "kind": "attribution",
+      "version": "0.4.0, Go 1.24.6",
+      "upstream": "https://github.com/mmcloughlin/addchain/tree/fa760c82056fc4f0f961b650563a6a75f9cd54ce",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Michael McLoughlin, 2019."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-nistec-addchain--BSD-3-Clause.txt",
+          "sha256": "8599e9798db3512072e5d344d6860eb0ef327ec83e995b7851bd4d0aaa3940a5",
+          "upstream_revision": "fa760c82056fc4f0f961b650563a6a75f9cd54ce",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-cryptography-origins.json",
+      "notes": "Ten selected Go browser or native source routines retain exact outputs from Addchain 0.4.0 for eight distinct elliptic-curve calculations. This credit covers the retained generator output. The generator is a separate upstream tool."
+    },
+    {
+      "id": "d2-native-go-sleef-exp",
+      "name": "Naoki Shibata SLEEF exponential routine attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "early public-domain SLEEF adaptation, Go 1.24.6",
+      "upstream": "https://github.com/shibatch/sleef/blob/87a08c98052caf7ba86391748a938c2534f46a4d/README",
+      "licence": "LicenseRef-SLEEF-Public-Domain",
+      "copyright": [
+        "Naoki Shibata (see the original public-domain release notice)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-sleef-exp--PUBLIC-DOMAIN.txt",
+          "sha256": "66ff43101e79f9799d9ba422b25dce24c899506c7cce7956a86962ed1fc0a828",
+          "upstream_revision": "87a08c98052caf7ba86391748a938c2534f46a4d",
+          "upstream_path": "README"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-cryptography-origins.json",
+      "notes": "The 2010 Go contribution identifies its SLEEF source and records the original public-domain grant. The authored 2.80 snapshot corroborates the grant and three range-reduction constants. The Go adaptation is retained on x86_64. Go keeps its separate BSD notice."
+    },
+    {
+      "id": "d2-native-go-md5-bevand",
+      "name": "Marc Bevand MD5 assembly attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "public-domain MD5 assembly, Go 1.24.6",
+      "upstream": "https://www.zorinaq.com/papers/md5-amd64.html",
+      "licence": "LicenseRef-Marc-Bevand-MD5-Public-Domain",
+      "copyright": [
+        "Marc Bevand (see the original declaration)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-md5-bevand--PUBLIC-DOMAIN.txt",
+          "sha256": "96614856d4886c70ec531e7616301b1bf39e35fa7a83dfb3952feafed3530f10",
+          "upstream_path": "md5-amd64/md5-amd64.pl"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-assembly-origins.json",
+      "notes": "The Go x86 generator identifies the Perl source and its public-domain dedication. The arm64 code credits the Go x86 adaptation. The original terms cover the identified contribution. Both Go slices retain the separate Go BSD notice."
+    },
+    {
+      "id": "d2-native-go-sha1-avx2-intel",
+      "name": "Intel AVX2 SHA-1 attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "2014 Intel AVX2 source, Go 1.24.6",
+      "upstream": "https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha1_avx2_x86_64_asm.S",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Intel Corporation, 2014."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-sha1-avx2-intel--BSD.txt",
+          "sha256": "165ff762871114b014e0c68c5e74de2b78cbfb6b606402d9da5bce4d6428a8ee",
+          "upstream_path": "arch/x86/crypto/sha1_avx2_x86_64_asm.S",
+          "upstream_revision": "69973b830859bc6529a7a0468ba0d80ee5117826"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-assembly-origins.json",
+      "notes": "The original Go contribution names the Intel source and credits its authors. The published BSD option covers this scoped attribution. The Go adaptation and its separate Go BSD notice remain."
+    },
+    {
+      "id": "d2-native-go-sha512-avx2-intel",
+      "name": "Intel AVX2 SHA-512 attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "2013 Intel AVX2 source, Go 1.24.6",
+      "upstream": "https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha512-avx2-asm.S",
+      "licence": "LicenseRef-Intel-SHA512-OpenIB-BSD",
+      "copyright": [
+        "Intel Corporation, 2013."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-sha512-avx2-intel--OpenIB-BSD.txt",
+          "sha256": "69268c0a424fc3b15f84a412c89bac376b8810b0ebd240ff8cee37f6adf7d222",
+          "upstream_path": "arch/x86/crypto/sha512-avx2-asm.S",
+          "upstream_revision": "69973b830859bc6529a7a0468ba0d80ee5117826"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-assembly-origins.json",
+      "notes": "The original Go contribution identifies the Intel AVX2 route and credits its authors. The published OpenIB.org BSD option covers the corresponding contribution. The Go adaptation retains its separate Go BSD notice."
+    },
+    {
+      "id": "d2-native-go-chapoly-cloudflare",
+      "name": "Cloudflare ChaCha20-Poly1305 assembly attribution for Go in D2 Quick Look",
+      "kind": "attribution",
+      "version": "2016 author release, golang.org/x/crypto 0.30.0",
+      "upstream": "https://github.com/cloudflare/sslconfig/blob/2c72c7fb235f66d01b7f0a1c3613f01935a4dd20/patches/openssl__chacha20_poly1305_draft_and_rfc_ossl102j.patch",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "CloudFlare LTD, 2016. The source credits Vlad Krasnov."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-native-go-chapoly-cloudflare--NOTICE.txt",
+          "sha256": "7438ba4207c80386cbbf7832681af9c999e98ca90503279c3ea15a23ba3571ad",
+          "upstream_path": "patches/openssl__chacha20_poly1305_draft_and_rfc_ossl102j.patch",
+          "upstream_revision": "2c72c7fb235f66d01b7f0a1c3613f01935a4dd20"
+        },
+        {
+          "path": "compliance/licenses/d2-native-go-p256-intel--APACHE-2.0.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "upstream": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/go-native-assembly-origins.json",
+      "notes": "The author contributed the Go AMD64 assembly. The matched 129–192-byte tail in his Cloudflare source supplies its exact Apache notice. Preserve those terms for that portion and the separate Go BSD notice for the Go code. The OpenSSL package itself is not a runtime input."
+    },
+    {
       "id": "d2-native-github.com-dop251-goja",
       "name": "github.com/dop251/goja (D2 native Quick Look attribution)",
       "kind": "attribution",

@@ -1,0 +1,443 @@
+{
+  "scope": "Go cryptography and math origins for the pinned D2 browser and native renderers.",
+  "openssl_reference": {
+    "url": "https://github.com/openssl/openssl/blob/3842a64d36bc47ef7cc1370147fd0e5b60a27a2b/crypto/ec/asm/ecp_nistz256-x86_64.pl",
+    "revision": "3842a64d36bc47ef7cc1370147fd0e5b60a27a2b",
+    "file": {
+      "bytes": 69264,
+      "sha256": "913f4309694b5c503876a9fa699fb73c4fbe068977f179ef277d3cadb963f6d9"
+    },
+    "copyright_and_author_notice_byte_range": [
+      21,
+      2202
+    ],
+    "notice_sha256": "66f560264aa417f457bf33049fe3b08249fff3ca3258b35142851e0fd3f8fac2",
+    "apache_2_0_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "introducing_go_amd64": {
+    "revision": "7bacfc640fba4fb2e50bbcc16a4c15fe4bf5b870",
+    "file": {
+      "bytes": 39526,
+      "sha256": "98a3cd641dcd69dcc9aca7f338dd7fcfc0593664405fd3982820b33ef03bdcba"
+    },
+    "point_doubling_calls": [
+      "p256SqrInternal",
+      "p256MulInternal",
+      "p256SubInternal",
+      "p256MulInternal",
+      "p256SqrInternal",
+      "p256SqrInternal",
+      "p256MulInternal",
+      "p256SqrInternal",
+      "p256SubInternal",
+      "p256SubInternal",
+      "p256MulInternal",
+      "p256SubInternal"
+    ]
+  },
+  "introducing_go_arm64": {
+    "revision": "ff81a6444a9171ffe3021353388047a698b21252",
+    "file": {
+      "bytes": 30150,
+      "sha256": "a41f9ea596f5ca755e9f46311a452ee7d1fd9c6674f67504342576592b890e02"
+    },
+    "point_doubling_calls": [
+      "p256SqrInternal",
+      "p256MulInternal",
+      "p256SubInternal",
+      "p256MulInternal",
+      "p256SqrInternal",
+      "p256SqrInternal",
+      "p256MulInternal",
+      "p256SqrInternal",
+      "p256SubInternal",
+      "p256SubInternal",
+      "p256MulInternal",
+      "p256SubInternal"
+    ]
+  },
+  "go_release_sources": {
+    "go/src/crypto/internal/fips140/nistec/p256_asm_amd64.s": {
+      "bytes": 42998,
+      "sha256": "3e9ed9b07aac60a38bf724c85d7dac3dd793b89ae61a992b4f401d27995f8087"
+    },
+    "go/src/crypto/internal/fips140/nistec/p256_asm_arm64.s": {
+      "bytes": 29517,
+      "sha256": "4f4e28c1651f9f0f86b74861ae1843913bb884ddcee3f3ba99714f7c38ea2838"
+    },
+    "go/src/crypto/internal/fips140/nistec/p256_ordinv.go": {
+      "sha256": "241942f92e4d0e3e745f77ea51c642f8687835a6e3e9058418dad26180aced0e",
+      "bytes": 3100
+    },
+    "go/src/crypto/internal/fips140/nistec/p256_asm.go": {
+      "bytes": 22234,
+      "sha256": "e98325f1f57b94dba715667f70b4eff9482a7b06ae78acae2c18785eca00d720"
+    },
+    "go/src/crypto/internal/fips140/nistec/p224_sqrt.go": {
+      "bytes": 3193,
+      "sha256": "406c33177e0db01283f57ed849c89e1765ce3b108cc13b1a415f0265ed387376"
+    },
+    "go/src/crypto/internal/fips140/nistec/p256.go": {
+      "bytes": 25698,
+      "sha256": "a1376533b094345a426113ea7cd01cf687f149b643782b30ecb11fd257349ab2"
+    },
+    "go/src/crypto/internal/fips140/nistec/p384.go": {
+      "bytes": 18500,
+      "sha256": "0173772b41597ff83a0d8a2b336d3ff1abab62202912ffd9852c1cd70a88b391"
+    },
+    "go/src/crypto/internal/fips140/nistec/p521.go": {
+      "bytes": 17464,
+      "sha256": "71ded1413b913cfb3e20aaa244dd380b4f22e450eadc2b9e00cb5d54efa4be67"
+    },
+    "go/src/crypto/internal/fips140/nistec/fiat/p224_invert.go": {
+      "bytes": 1815,
+      "sha256": "3d13e6db8c00173af0fc1409d699d227bf33a16a6191f4594c1e3a5a9e319135"
+    },
+    "go/src/crypto/internal/fips140/nistec/fiat/p256_invert.go": {
+      "bytes": 1763,
+      "sha256": "2677f82201b5789d9257a9cc5b5ddd6036858245574d9ee220bdd1715d2e67bc"
+    },
+    "go/src/crypto/internal/fips140/nistec/fiat/p384_invert.go": {
+      "bytes": 2106,
+      "sha256": "35f64d7c76a9ed425dcd9925696ce4c69c064d5d1ab9093c3cebca3915e508e4"
+    },
+    "go/src/crypto/internal/fips140/nistec/fiat/p521_invert.go": {
+      "bytes": 1873,
+      "sha256": "f1cb1bd68ebcb1e147e493298f5a33a06c22ae8d278dacb84ddade9680b5c8ce"
+    },
+    "go/src/math/exp_amd64.s": {
+      "bytes": 4344,
+      "sha256": "6b0b9ca5b73d27e457fa3ce283dec9fdbc8411ac3b28afe262059330c32e9980"
+    }
+  },
+  "universal_archive": {
+    "name": "libd2.a",
+    "bytes": 62253240,
+    "sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+    "p256_text_symbols": {
+      "arm64": [
+        "00000000006b86f0 t _crypto/internal/fips140/nistec.p256Mul.abi0",
+        "00000000006b9450 t _crypto/internal/fips140/nistec.p256PointAddAsm.abi0",
+        "00000000006b9170 t _crypto/internal/fips140/nistec.p256PointDoubleAsm.abi0",
+        "00000000006b8690 t _crypto/internal/fips140/nistec.p256Sqr.abi0"
+      ],
+      "x86_64": [
+        "000000000076b060 t _crypto/internal/fips140/nistec.p256Mul.abi0",
+        "000000000076c360 t _crypto/internal/fips140/nistec.p256PointAddAsm.abi0",
+        "000000000076caa0 t _crypto/internal/fips140/nistec.p256PointDoubleAsm.abi0",
+        "000000000076ae80 t _crypto/internal/fips140/nistec.p256Sqr.abi0"
+      ]
+    }
+  },
+  "go_arm64_sha512": {
+    "packaged_go_source": "go/src/crypto/internal/fips140/sha512/sha512block_arm64.s",
+    "source_ledger": {
+      "path": "go/src/crypto/internal/fips140/sha512/sha512block_arm64.s",
+      "bytes": "5130",
+      "sha256": "e8fe022552851cd595b76c7ae76ea9e0d386a7490f7a815813d46837b0d4bb7c",
+      "targets": "arm64"
+    },
+    "packaged_go_license": {
+      "name": "d2--GO-RUNTIME-LICENSE.txt",
+      "bytes": 1453,
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+    },
+    "introducing_go_revision": "4381c61c58315dbdb8004bf56e54a5d2aa5d0498",
+    "introducing_assembly": {
+      "name": "go-sha512-introduced.s",
+      "bytes": 5103,
+      "sha256": "03ba57e3435b13106c596cd002635827132391b81d8c6b823001ff983f7a12ea"
+    },
+    "introducing_go_license": {
+      "name": "go-2022-LICENSE",
+      "bytes": 1479,
+      "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+    },
+    "linux_comparison_revision": "fb87127bcefc17efab757606e1b1e333fd614dd0",
+    "linux_comparison_source": {
+      "name": "linux-sha512.S",
+      "bytes": 6580,
+      "sha256": "6aee0b58461a3c1a5ecc903ad7a14509f49ec7d1d14d302fbe0697156baca5ee"
+    },
+    "symbols": {
+      "arm64": [
+        "000000000069ab80 t _crypto/internal/fips140/sha512.blockSHA512.abi0"
+      ],
+      "x86_64": []
+    }
+  },
+  "p256_scalar_inversion": {
+    "go_source": "go/src/crypto/internal/fips140/nistec/p256_ordinv.go",
+    "go_introduction": "https://github.com/golang/go/commit/08f2091ce0817346458d2ae984ccea77817cd516",
+    "introducing_go_file": {
+      "sha256": "2c312985f3e1ec60b70bf31fe6ef0146399276568affc68012e31f6da939befe",
+      "bytes": 3069
+    },
+    "article": "https://briansmith.org/ecc-inversion-addition-chains-01#p256_scalar_inversion",
+    "article_sha256": "7b688992bf9bcea9a25f2e11369828037ad94d17315b08e2e749d2aabe1c9ca3",
+    "ring_source": "https://github.com/briansmith/ring/blob/d1b0a0a31dd4fdc486fb32239cd20cc6b0e567ba/src/ec/suite_b/ops/p256.rs",
+    "ring_file": {
+      "bytes": 11669,
+      "sha256": "3f922878c74f01ff21e34ff4362fed66efe488c6b883bb2627e462a047e9d0b6"
+    },
+    "ring_isc_byte_range": [
+      0,
+      764
+    ],
+    "notice_sha256": "d3296a4abfb9b15da0ce6c8b57fb6afd0c91a53efbdc5a8e11f9371c41716c31",
+    "matching_tail_pairs": 26,
+    "matching_initial_squaring_counts": [
+      64,
+      32
+    ],
+    "native_symbols": {
+      "arm64": [
+        "00000000006b1160 t _crypto/internal/fips140/nistec.P256OrdInverse"
+      ],
+      "x86_64": [
+        "0000000000761ea0 t _crypto/internal/fips140/nistec.P256OrdInverse"
+      ]
+    }
+  },
+  "p256_field_inversion": {
+    "go_source": "go/src/crypto/internal/fips140/nistec/p256_asm.go",
+    "go_introduction": "https://github.com/golang/go/commit/0b4f2416a22aadb0e6df2be1a5cef34680e472de",
+    "generator": "https://github.com/mmcloughlin/addchain/tree/fa760c82056fc4f0f961b650563a6a75f9cd54ce",
+    "generator_version": "v0.4.0",
+    "generator_source_tar_sha256": "4693a777f180ecdbf2d8e59cae3f30e5cf78be95ccfdea05f81d9ed08a7b8674",
+    "tool_command": [
+      "addchain",
+      "search",
+      "115792089210356248762697446949407573530086143415290314195533631308867097853949"
+    ],
+    "generator_licence_sha256": "8599e9798db3512072e5d344d6860eb0ef327ec83e995b7851bd4d0aaa3940a5",
+    "exact_go_comment_payload_equals_generator_output": {
+      "bytes": 336,
+      "sha256": "f29633aa1777365341d14391fef0aced98f84ec075739626045eaec88dd2de71",
+      "lines": 14
+    },
+    "go_operations": {
+      "multiplications": 12,
+      "squarings": 255
+    },
+    "native_symbols": {
+      "arm64": [
+        "00000000006b0470 t _crypto/internal/fips140/nistec.p256Inverse"
+      ],
+      "x86_64": [
+        "0000000000760a20 t _crypto/internal/fips140/nistec.p256Inverse"
+      ]
+    }
+  },
+  "addchain_replays": {
+    "distinct_outputs": 8,
+    "selected_routines": [
+      {
+        "path": "go/src/crypto/internal/fips140/nistec/p224_sqrt.go",
+        "routine": "p224SqrtCandidate",
+        "decimal_exponent": "170141183460469231731687303715884105727",
+        "program": {
+          "bytes": 352,
+          "lines": 15,
+          "sha256": "dc7e6952d54b9aa30211bd8909abcfd5a9e9c0b978bfe7656295b65467ff1a84"
+        },
+        "source_ledger": {
+          "path": "go/src/crypto/internal/fips140/nistec/p224_sqrt.go",
+          "bytes": "3193",
+          "sha256": "406c33177e0db01283f57ed849c89e1765ce3b108cc13b1a415f0265ed387376",
+          "targets": "wasm,arm64,amd64"
+        }
+      },
+      {
+        "path": "go/src/crypto/internal/fips140/nistec/p256.go",
+        "routine": "p256Sqrt",
+        "decimal_exponent": "28948022302589062190674361737351893382521535853822578548883407827216774463488",
+        "program": {
+          "bytes": 247,
+          "lines": 9,
+          "sha256": "355564a042f6b4b665d88da9cf9107635ea4b5a2915a6712420b0ee381f79d0d"
+        },
+        "source_ledger": {
+          "path": "go/src/crypto/internal/fips140/nistec/p256.go",
+          "bytes": "25698",
+          "sha256": "a1376533b094345a426113ea7cd01cf687f149b643782b30ecb11fd257349ab2",
+          "targets": "wasm"
+        }
+      },
+      {
+        "path": "go/src/crypto/internal/fips140/nistec/p256_asm.go",
+        "routine": "p256Sqrt",
+        "decimal_exponent": "28948022302589062190674361737351893382521535853822578548883407827216774463488",
+        "program": {
+          "bytes": 247,
+          "lines": 9,
+          "sha256": "355564a042f6b4b665d88da9cf9107635ea4b5a2915a6712420b0ee381f79d0d"
+        },
+        "source_ledger": {
+          "path": "go/src/crypto/internal/fips140/nistec/p256_asm.go",
+          "bytes": "22234",
+          "sha256": "e98325f1f57b94dba715667f70b4eff9482a7b06ae78acae2c18785eca00d720",
+          "targets": "arm64,amd64"
+        }
+      },
+      {
+        "path": "go/src/crypto/internal/fips140/nistec/p256_asm.go",
+        "routine": "p256Inverse",
+        "decimal_exponent": "115792089210356248762697446949407573530086143415290314195533631308867097853949",
+        "program": {
+          "bytes": 336,
+          "lines": 14,
+          "sha256": "f29633aa1777365341d14391fef0aced98f84ec075739626045eaec88dd2de71"
+        },
+        "source_ledger": {
+          "path": "go/src/crypto/internal/fips140/nistec/p256_asm.go",
+          "bytes": "22234",
+          "sha256": "e98325f1f57b94dba715667f70b4eff9482a7b06ae78acae2c18785eca00d720",
+          "targets": "arm64,amd64"
+        }
+      },
+      {
+        "path": "go/src/crypto/internal/fips140/nistec/p384.go",
+        "routine": "p384SqrtCandidate",
+        "decimal_exponent": "9850501549098619803069760025035903451269934817616361666987073351061430442874217582261816522064734500465401743278080",
+        "program": {
+          "bytes": 437,
+          "lines": 17,
+          "sha256": "84f1caac7b345a7e23dc4b6c6ae3d42fe86a46491944ac3a909c7391970a57a6"
+        },
+        "source_ledger": {
+          "path": "go/src/crypto/internal/fips140/nistec/p384.go",
+          "bytes": "18500",
+          "sha256": "0173772b41597ff83a0d8a2b336d3ff1abab62202912ffd9852c1cd70a88b391",
+          "targets": "wasm,arm64,amd64"
+        }
+      },
+      {
+        "path": "go/src/crypto/internal/fips140/nistec/p521.go",
+        "routine": "p521SqrtCandidate",
+        "decimal_exponent": "1716199415032652428745475199770348304317358825035826352348615864796385795849414013030639910165363638744324077847870214509280496999929160953143507072778764288",
+        "program": {
+          "bytes": 17,
+          "lines": 1,
+          "sha256": "b62ee207239a1f6170d00931919d64968c74606165416bcb9acbb9693c6c0500"
+        },
+        "source_ledger": {
+          "path": "go/src/crypto/internal/fips140/nistec/p521.go",
+          "bytes": "17464",
+          "sha256": "71ded1413b913cfb3e20aaa244dd380b4f22e450eadc2b9e00cb5d54efa4be67",
+          "targets": "wasm,arm64,amd64"
+        }
+      },
+      {
+        "path": "go/src/crypto/internal/fips140/nistec/fiat/p224_invert.go",
+        "routine": "P224Element.Invert",
+        "decimal_exponent": "26959946667150639794667015087019630673557916260026308143510066298879",
+        "program": {
+          "bytes": 327,
+          "lines": 14,
+          "sha256": "28238b788202c7b069ceb276e6f26614c7e1fc37e0614097c9907148139d84a6"
+        },
+        "source_ledger": {
+          "path": "go/src/crypto/internal/fips140/nistec/fiat/p224_invert.go",
+          "bytes": "1815",
+          "sha256": "3d13e6db8c00173af0fc1409d699d227bf33a16a6191f4594c1e3a5a9e319135",
+          "targets": "wasm,arm64,amd64"
+        }
+      },
+      {
+        "path": "go/src/crypto/internal/fips140/nistec/fiat/p256_invert.go",
+        "routine": "P256Element.Invert",
+        "decimal_exponent": "115792089210356248762697446949407573530086143415290314195533631308867097853949",
+        "program": {
+          "bytes": 336,
+          "lines": 14,
+          "sha256": "f29633aa1777365341d14391fef0aced98f84ec075739626045eaec88dd2de71"
+        },
+        "source_ledger": {
+          "path": "go/src/crypto/internal/fips140/nistec/fiat/p256_invert.go",
+          "bytes": "1763",
+          "sha256": "2677f82201b5789d9257a9cc5b5ddd6036858245574d9ee220bdd1715d2e67bc",
+          "targets": "wasm,arm64,amd64"
+        }
+      },
+      {
+        "path": "go/src/crypto/internal/fips140/nistec/fiat/p384_invert.go",
+        "routine": "P384Element.Invert",
+        "decimal_exponent": "39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112317",
+        "program": {
+          "bytes": 415,
+          "lines": 17,
+          "sha256": "73f615f4382a9396b59f173fe3055075d1663f8c314c6ba80525d9e23629b35d"
+        },
+        "source_ledger": {
+          "path": "go/src/crypto/internal/fips140/nistec/fiat/p384_invert.go",
+          "bytes": "2106",
+          "sha256": "35f64d7c76a9ed425dcd9925696ce4c69c064d5d1ab9093c3cebca3915e508e4",
+          "targets": "wasm,arm64,amd64"
+        }
+      },
+      {
+        "path": "go/src/crypto/internal/fips140/nistec/fiat/p521_invert.go",
+        "routine": "P521Element.Invert",
+        "decimal_exponent": "6864797660130609714981900799081393217269435300143305409394463459185543183397656052122559640661454554977296311391480858037121987999716643812574028291115057149",
+        "program": {
+          "bytes": 413,
+          "lines": 16,
+          "sha256": "b99d290df8ed48b9db50797f1782793c7cc073e00c1e4dc984efb73652adec55"
+        },
+        "source_ledger": {
+          "path": "go/src/crypto/internal/fips140/nistec/fiat/p521_invert.go",
+          "bytes": "1873",
+          "sha256": "f1cb1bd68ebcb1e147e493298f5a33a06c22ae8d278dacb84ddade9680b5c8ce",
+          "targets": "wasm,arm64,amd64"
+        }
+      }
+    ],
+    "browser_wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
+  },
+  "sleef_exp_amd64": {
+    "go_source": "go/src/math/exp_amd64.s",
+    "go_introduction": "https://github.com/golang/go/commit/a0117bafa0ddba85a063b958111b1989e39b1a43",
+    "introducing_assembly": {
+      "bytes": 2691,
+      "sha256": "146cbb8444050e0292ce7bdf97ceaf2f97d1452f02d4c36cbab7bcbb8d3ab68d"
+    },
+    "sleef_release": "2.80",
+    "sleef_reference": "https://github.com/shibatch/sleef/blob/87a08c98052caf7ba86391748a938c2534f46a4d/README",
+    "sleef_readme": {
+      "bytes": 1978,
+      "sha256": "e7fc71e92d6d2206dae30edfb965455957fd2fa126c4c7475847b7b84ac0c0db"
+    },
+    "sleef_purec_reference": {
+      "bytes": 31370,
+      "sha256": "4277531b39c092c0c6ab55d153b68065fb17bb6ce65c69a400d3d02f9192eff5"
+    },
+    "readme_notice_span": [
+      424,
+      532
+    ],
+    "notice_sha256": "66ff43101e79f9799d9ba422b25dce24c899506c7cce7956a86962ed1fc0a828",
+    "author_historical_statement": "https://lists.llvm.org/pipermail/llvm-dev/2016-July/102254.html",
+    "matching_constants": {
+      "LN2U": {
+        "go": "0.69314718055966295651160180568695068359375",
+        "sleef_name": "L2U",
+        "sleef": ".69314718055966295651160180568695068359375",
+        "binary64_hex": "0x1.62e42fefa3000p-1"
+      },
+      "LN2L": {
+        "go": "0.28235290563031577122588448175013436025525412068e-12",
+        "sleef_name": "L2L",
+        "sleef": ".28235290563031577122588448175013436025525412068e-12",
+        "binary64_hex": "0x1.3de6af278ece6p-42"
+      },
+      "LOG2E": {
+        "go": "1.4426950408889634073599246810018920",
+        "sleef_name": "R_LN2",
+        "sleef": "1.442695040888963407359924681001892137426645954152985934135449406931",
+        "binary64_hex": "0x1.71547652b82fep+0"
+      }
+    },
+    "x86_64_native_symbol": "00000000000ac640 t _math.archExp.abi0"
+  }
+}

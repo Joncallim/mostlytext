@@ -61,6 +61,8 @@ CANDIDATE_EVIDENCE = (
     'go-amd64-ieee-crc32.json', 'go-amd64-ieee-crc32.md', 'go-amd64-ieee-crc32-render.json',
     'go-browser-errno-nacl.h', 'go-browser-syscalls-nacl.h', 'go-browser-errno-origin.json',
     'go-unused-race-objects.json', 'go-unused-race-objects.md',
+    'go-native-cryptography-origins.json', 'go-native-cryptography-origins.md',
+    'go-native-assembly-origins.json', 'go-native-assembly-origins.md',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json',
@@ -480,6 +482,21 @@ def project(args):
     if any(previous_runtime[key] != value for key, value in warren['runtime_identities'].items()):
         raise ValueError('Warren notice evidence differs from the reviewed D2 runtime')
     verify_go_sources(go_source, version, folder, warren['go'])
+    native_origins = json.loads((folder / 'go-native-cryptography-origins.json').read_bytes())
+    assembly_origins = json.loads((folder / 'go-native-assembly-origins.json').read_bytes())
+    if (native_origins['universal_archive']['sha256'] != runtime['universal_archive_sha256']
+            or native_origins['addchain_replays']['browser_wasm_sha256'] != runtime['wasm_sha256']
+            or assembly_origins['universal_archive_sha256'] != runtime['universal_archive_sha256']
+            or assembly_origins['source_sha256'] != GO_SOURCE_SHA):
+        raise ValueError('Go math attribution evidence differs from the D2 renderers')
+    native_sources = {**native_origins['go_release_sources'], **assembly_origins['go_release_sources']}
+    sha512 = native_origins['go_arm64_sha512']
+    native_sources[sha512['packaged_go_source']] = sha512['source_ledger']
+    with tarfile.open(fileobj=io.BytesIO(go_source), mode='r:gz') as published_go:
+        for name, identity in native_sources.items():
+            data = published_go.extractfile(name).read()
+            if len(data) != int(identity['bytes']) or sha(data) != identity['sha256']:
+                raise ValueError(f'Go math source differs: {name}')
     errno_name, errno_licence = browser_errno_notice(
         args.root, go_source, (args.root / resources['wasm_sha256']).read_bytes())
     files['licences/' + errno_name] = errno_licence
@@ -582,6 +599,50 @@ def project(args):
         files['upstream/javascript/dagre-preferred-0.8.5.tar.gz'] = preferred_dagre(
             args.dagre, (folder / 'dagre-intersect.js').read_bytes(), Path(directory) / 'dagre.tar.gz')
     source_inventory = json.loads((args.root / 'compliance/inventory.json').read_bytes())['components']
+    p256_notice = native_origins['openssl_reference']
+    go_math_licences = {
+        'd2-native-go-p256-intel': {
+            'compliance/licenses/d2-native-go-p256-intel--NOTICE.txt': p256_notice['notice_sha256'],
+            'compliance/licenses/d2-native-go-p256-intel--APACHE-2.0.txt': p256_notice['apache_2_0_sha256'],
+        },
+        'd2-native-go-p256-scalar-brian-smith': {
+            'compliance/licenses/d2-native-go-p256-scalar-brian-smith--ISC.txt': (
+                native_origins['p256_scalar_inversion']['notice_sha256']),
+        },
+        'd2-go-nistec-addchain': {
+            'compliance/licenses/d2-go-nistec-addchain--BSD-3-Clause.txt': (
+                native_origins['p256_field_inversion']['generator_licence_sha256']),
+        },
+        'd2-native-go-sleef-exp': {
+            'compliance/licenses/d2-native-go-sleef-exp--PUBLIC-DOMAIN.txt': (
+                native_origins['sleef_exp_amd64']['notice_sha256']),
+        },
+        'd2-native-go-md5-bevand': {
+            'compliance/licenses/d2-native-go-md5-bevand--PUBLIC-DOMAIN.txt': (
+                assembly_origins['md5']['donor_notice']['sha256']),
+        },
+        'd2-native-go-sha1-avx2-intel': {
+            'compliance/licenses/d2-native-go-sha1-avx2-intel--BSD.txt': (
+                assembly_origins['sha1_avx2']['notice']['sha256']),
+        },
+        'd2-native-go-sha512-avx2-intel': {
+            'compliance/licenses/d2-native-go-sha512-avx2-intel--OpenIB-BSD.txt': (
+                assembly_origins['sha512_avx2']['notice']['sha256']),
+        },
+        'd2-native-go-chapoly-cloudflare': {
+            'compliance/licenses/d2-native-go-chapoly-cloudflare--NOTICE.txt': (
+                assembly_origins['chacha20_poly1305']['notice']['sha256']),
+            'compliance/licenses/d2-native-go-p256-intel--APACHE-2.0.txt': p256_notice['apache_2_0_sha256'],
+        },
+    }
+    for component_id, reviewed_licences in go_math_licences.items():
+        component = next((item for item in source_inventory if item['id'] == component_id), None)
+        if component is None or {
+            item['path']: item['sha256'] for item in component['licence_texts']
+        } != reviewed_licences:
+            raise ValueError(f'Go math attribution does not match the reviewed notices: {component_id}')
+        for path, digest in reviewed_licences.items():
+            files['licences/' + Path(path).name] = checked(args.root / path, digest)
     for item in source_inventory:
         if item['id'].startswith(('d2-js-', 'd2-go-slog-', 'd2-go-playground-', 'd2-go-snappy-',
                                   'd2-go-ecgfp5-', 'd2-go-curve25519-dalek-')):
