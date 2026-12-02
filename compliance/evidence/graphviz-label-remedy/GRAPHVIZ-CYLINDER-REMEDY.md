@@ -49,3 +49,8 @@ assertion. Patchwork remains in the non-cylinder controls.
 
 This receipt records the offline renderer. The notice window, installed app,
 signed candidate and corresponding-source publication have separate checks.
+
+The source package includes the sanitizer oracle and SVG comparator. The
+oracle's predecessor fixture comes from the pinned unmodified Graphviz
+archive, as shown in the renderer workflow. Use the exact two built bundles
+in the SVG comparator. Their SHA-256 values are in the comparison receipt.

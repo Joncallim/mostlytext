@@ -431,7 +431,7 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
                  'generated-data-review.md', 'xorg-reference-rgb.txt'):
         bodies['evidence/generated-data/' + name] = (header_folder / name).read_bytes()
     for name in ('result.json', 'renderer-result.json', 'colour-origin-result.json',
-                 'qualify-colour-origin.cjs', 'cylinder-geometry.json', 'qualify-cylinder.cjs',
+                 'qualify-colour-origin.cjs', 'cylinder-geometry.json', 'qualify-cylinder.cjs', 'cylinder-oracle.c',
                  'GRAPHVIZ-CYLINDER-REMEDY.md', 'current-parser-tables.json',
                  'current-spacing-tables.json', 'GRAPHVIZ-LABEL-REMEDY.md', 'apply-source-overlay.py'):
         bodies['evidence/current-renderer/' + name] = (folder / name).read_bytes()
