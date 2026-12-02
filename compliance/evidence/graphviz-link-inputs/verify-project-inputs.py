@@ -37,6 +37,18 @@ CONFIG_INPUTS = {
     'graphviz/config.h': ('config.h.in', 'configure', 'configure.ac'),
     'expat/expat_config.h': ('expat_config.h.in', 'configure', 'configure.ac'),
 }
+CONFIG_OUTPUTS = {
+    'graphviz/config.h': ('graphviz-config.h', '8c42307825c680bab30eec695b8068015897b54c18f005d5e4a31d4727ffd6b0'),
+    'expat/expat_config.h': ('expat-config.h', '3293bfca0372dc67f24afe62f6c9ce2ef4453101c1db462ac4c88263fc17ab3f'),
+}
+CONFIG_CAPTURE = {
+    'url': 'https://github.com/Joncallim/mostlytext/actions/runs/46927399889',
+    'artifact_id': 15631482592,
+    'source_head': 'a58b5b9d343ca194e8283a61a07e3b2093af600c',
+    'backend_sha256': '897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471',
+    'backend_map_sha256': '78241c2b7bcf80360eac83b73142ec56118e39e8afe528b4633fd3faa1b08a0b',
+    'why_extract_sha256': 'f30c3951efdc33256c05e34e6f61ad17fbbce5149e702b19d61e50927816371d',
+}
 
 
 def sha(body):
@@ -143,9 +155,13 @@ def verify(folder, graphviz, expat, viz_c):
     for path, rules in sorted(compiled.items()):
         project, _, relative = path.partition('/')
         if path in CONFIG_INPUTS:
+            name, expected = CONFIG_OUTPUTS[path]
+            body = (folder / 'generated-configs' / name).read_bytes()
+            require(sha(body) == expected, f'Generated compiler configuration differs: {path}')
             generated[path] = {
                 'compiler_rules': len(rules),
                 'recipe_inputs': {name: sha(sources[project][name]) for name in CONFIG_INPUTS[path]},
+                'output': {'name': name, 'bytes': len(body), 'sha256': expected},
             }
             continue
         body = sources[project][relative]
@@ -158,6 +174,7 @@ def verify(folder, graphviz, expat, viz_c):
     receipt = {
         'compile_rules': 267, 'source_inputs': counts, 'installed_aliases': len(PREFIX_HEADERS),
         'generated_configuration_inputs': generated, 'ledger_sha256': sha(ledger.encode()),
+        'configuration_capture': CONFIG_CAPTURE,
     }
     return ledger.encode(), receipt
 

@@ -492,6 +492,16 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
     if (project_ledger != (header_folder / 'project-inputs.tsv').read_bytes()
             or project_receipt != json.loads((header_folder / 'project-inputs.json').read_bytes())):
         raise ValueError('Graphviz project dependency evidence differs')
+    configs = project_receipt['configuration_capture']
+    active_why = gzip.decompress(bodies['evidence/current-renderer/why-extract.tsv.gz'])
+    if (configs['backend_sha256'] != receipt['outputs']['backend.js']['sha256']
+            or configs['backend_map_sha256'] != renderer.backend.sha(active_map)
+            or configs['why_extract_sha256'] != renderer.backend.sha(active_why)):
+        raise ValueError('Graphviz configuration capture is from a different link')
+    for record in project_receipt['generated_configuration_inputs'].values():
+        name = record['output']['name']
+        add_body(bodies, 'evidence/installed-headers/generated-configs/' + name,
+                 (header_folder / 'generated-configs' / name).read_bytes())
     project_inputs.verify_ortho_origin(
         header_folder, project_ledger, active_map, receipt['outputs']['viz-global.js']['sha256'],
         bodies['notices/graphviz-ortho-seidel--PUBLIC-DOMAIN.txt'])
@@ -499,8 +509,7 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
     ast_terms = (header_folder / ast_notice).read_bytes()
     project_inputs.verify_archived_ast_origin(
         header_folder, project_ledger,
-        {'backend.map': active_map,
-         'why-extract.tsv': gzip.decompress(bodies['evidence/current-renderer/why-extract.tsv.gz'])},
+        {'backend.map': active_map, 'why-extract.tsv': active_why},
         ast_terms)
     add_body(bodies, 'notices/' + ast_notice, ast_terms)
     for name in ('ast-source-only.md', 'ast-source-only.json'):

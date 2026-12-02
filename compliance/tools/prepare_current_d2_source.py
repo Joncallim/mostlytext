@@ -25,6 +25,7 @@ DAGRE_SHA = '4f4f0d00f3779fead136569073926ab6e2a8e6f4e0db41f6575e36ae2f7e98ad'
 DOCUMENT_FONT_RECEIPT_SHA = '2fda9db9842af7c13373c889a76a8f66bcad2bcfef15d5f5d9da32b19d0d1fbf'
 GO_POWER_RECEIPT_SHA = 'fe9f8b53636563c74d3c9ec29de722e71f7bb3eb6fc2c644f5317e6c71d87665'
 GO_SNAPPY_RECEIPT_SHA = 'ae4ee39413e1e1eedb0206c3487094b243bcab2c1e207f9dab68a8e937f9f8b7'
+GO_KECCAK_RECEIPT_SHA = 'de4bb63f78123ace8df92f9159e50b7e8e331cce2f93864d3544c495244a3484'
 ELKJS_ARCHIVE = 'upstream/elkjs-0.8.2-source.tar.gz'
 ELKJS_SHA = 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'
 ELKJS_UNUSED_WRAPPER = {
@@ -60,7 +61,7 @@ CANDIDATE_EVIDENCE = (
     'ipow-compare.go', 'verify-ipow.py', 'go-stdlib-current.json', 'go-stdlib-current.tsv',
     'go-retained-origins.json',
     'go-runtime-source-replay.json', 'go-runtime-source-comment.txt',
-    'go-keccak-source-replay.json', 'go-colorful-hsluv.json', 'go-softfloat-warren.json',
+    'go-keccak-source-replay.json', 'go-keccak-attribution.json', 'go-colorful-hsluv.json', 'go-softfloat-warren.json',
     'go-amd64-ieee-crc32.json', 'go-amd64-ieee-crc32.md', 'go-amd64-ieee-crc32-render.json',
     'go-browser-errno-nacl.h', 'go-browser-syscalls-nacl.h', 'go-browser-errno-origin.json',
     'go-unused-race-objects.json', 'go-unused-race-objects.md',
@@ -550,6 +551,15 @@ def project(args):
     snappy_name = snappy['notice']['path']
     files['licences/' + snappy_name] = checked(
         args.root / 'compliance/licenses' / snappy_name, snappy['notice']['sha256'])
+    keccak = json.loads(checked(folder / 'go-keccak-attribution.json', GO_KECCAK_RECEIPT_SHA))
+    checked(folder / 'go-keccak-source-replay.json', keccak['assembly_replay_sha256'])
+    keccak_functions = keccak['browser']['functions']
+    if (keccak['browser']['wasm_sha256'] != runtime['wasm_sha256']
+            or keccak['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or {arch: record['slice_sha256'] for arch, record in keccak['native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(keccak_functions))['runtime_functions'] != keccak_functions):
+        raise ValueError('Keccak attribution evidence differs from the D2 renderers')
+    native_sources.update(keccak['go_files'])
     sun_notice = 'd2--GO-STDLIB-SUPPLEMENTAL.txt'
     files['licences/' + sun_notice] = checked(
         args.root / 'compliance/licenses' / sun_notice, power['notice']['file_sha256'])
@@ -694,6 +704,9 @@ def project(args):
             'compliance/licenses/d2-native-go-chapoly-cloudflare--NOTICE.txt': (
                 assembly_origins['chacha20_poly1305']['notice']['sha256']),
             'compliance/licenses/d2-native-go-p256-intel--APACHE-2.0.txt': p256_notice['apache_2_0_sha256'],
+        },
+        'd2-go-keccak-sources': {
+            'compliance/licenses/' + name: notice['sha256'] for name, notice in keccak['notices'].items()
         },
     }
     for component_id, reviewed_licences in go_math_licences.items():

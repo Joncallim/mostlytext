@@ -188,6 +188,10 @@ to the exact archive slices in the runtime receipt.
   the generated header when invoked with the recorded output filename.
   Avo emitted the assembly during generation. Its emitter module inputs
   are separate from the Go package selections used to build D2.
+  The [current attribution record](go-keccak-attribution.json) binds both
+  donor dedications and the CC0 legal text to the two exact Go sources,
+  the browser code body and the two native slice symbols. The 3.1 and 3.2
+  reference archives have identical `Keccak-inplace.c` bytes.
 - **Bit Twiddling Hacks.** Go's page-scavenger routine credits the
   byte-detection technique and includes a short quotation from the
   accompanying explanation. Sean Eron Anderson's page dedicates its

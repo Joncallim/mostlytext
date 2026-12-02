@@ -8743,6 +8743,50 @@
       "evidence": "compliance/evidence/d2-script-correspondence/additional-origins.json"
     },
     {
+      "id": "d2-go-keccak-sources",
+      "name": "Keccak reference C and x86 assembly adapted by Go",
+      "kind": "attribution",
+      "version": "3.2 and 543b3c53ba402efd8c7e5382cbf58eeb269e6a3c",
+      "upstream": "https://keccak.team/archives.html",
+      "licence": "CC0-1.0",
+      "copyright": [
+        "Keccak Team and Ronny Van Keer, as credited in the original CC0 source dedications."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-keccak-c--CC0-NOTICE.txt",
+          "sha256": "911e43299fb6b111b4bb860d96b47a8a98d024575542a6cb8fb7f2a76c7c252c",
+          "upstream": "https://keccak.team/obsolete/KeccakReferenceAndOptimized-3.2.zip",
+          "upstream_revision": "3.2",
+          "upstream_path": "KeccakReferenceAndOptimized/Sources/Keccak-inplace.c",
+          "assembly": "Verbatim initial author credit and CC0 dedication from the identified source file."
+        },
+        {
+          "path": "compliance/licenses/d2-go-keccak-xkcp--CC0-NOTICE.txt",
+          "sha256": "fc034ab739d494741160ebf01a5663cf0e43687907f824a3fb8743f7b31f8534",
+          "upstream": "https://github.com/XKCP/XKCP/blob/543b3c53ba402efd8c7e5382cbf58eeb269e6a3c/SnP/KeccakF-1600/OptimizedAsmX86-64/KeccakF-1600-x86-64-gas.s",
+          "upstream_revision": "543b3c53ba402efd8c7e5382cbf58eeb269e6a3c",
+          "upstream_path": "SnP/KeccakF-1600/OptimizedAsmX86-64/KeccakF-1600-x86-64-gas.s",
+          "assembly": "Verbatim initial author credit and CC0 dedication from the identified source file."
+        },
+        {
+          "path": "compliance/licenses/d2-iana-registry-data--CC0-1.0.txt",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "upstream": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+          "upstream_revision": "1.0"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The Keccak Team’s two dedications identify the original implementers. The generic C translation is bound to browser and arm64 output. The pinned Avo regeneration traces the separately linked x86-64 implementation to the identified XKCP assembly.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-keccak-attribution.json"
+    },
+    {
       "id": "d2-go-curve25519-dalek-naf",
       "name": "curve25519-dalek scalar non-adjacent form adapted by Go",
       "kind": "attribution",
