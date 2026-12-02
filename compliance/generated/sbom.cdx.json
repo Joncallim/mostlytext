@@ -2067,6 +2067,37 @@
       "version": "Graphviz 16.0.0 source snapshot"
     },
     {
+      "bom-ref": "graphviz-emscripten-installed-header-notices",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/emscripten-core/emscripten"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT OR NCSA"
+        }
+      ],
+      "name": "Emscripten notices in Graphviz’s captured compiler headers",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Emscripten 263db4cf captured installed headers"
+    },
+    {
       "bom-ref": "graphviz-emscripten-js-glue",
       "externalReferences": [
         {
@@ -7230,6 +7261,7 @@
         "graphviz-colorbrewer-palettes",
         "graphviz-dlmalloc-public-domain-notice",
         "graphviz-ellipse-maisonobe",
+        "graphviz-emscripten-installed-header-notices",
         "graphviz-emscripten-js-glue",
         "graphviz-emscripten-js-imports",
         "graphviz-emscripten-js-startup",
@@ -7405,7 +7437,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:5e491a54-7aaf-50cf-ab94-1b6e1cc078a3",
+  "serialNumber": "urn:uuid:423e56d1-90b9-5162-ae0d-7ef166667667",
   "specVersion": "1.5",
   "version": 1
 }

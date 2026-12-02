@@ -69,13 +69,14 @@ def captured_dependencies(folder, report):
         raise ValueError('Recorded installed header map differs from raw captured paths')
 
 
-def verify(folder, emscripten):
+def verify(folder, emscripten, notice=None):
     report = json.loads((folder / 'installed-header-inputs.json').read_text())
     if report['clang_revision'] != CLANG_REVISION or sha(emscripten.read_bytes()) != EMSCRIPTEN_SHA:
         raise ValueError('Compiler source reference differs')
     captured_dependencies(folder, report)
     sources = defaultdict(list)
     generator = {}
+    notice_headers = {}
     required = {row['sha256'] for row in report['headers'].values()}
     with tarfile.open(emscripten) as archive:
         for entry in archive:
@@ -88,6 +89,12 @@ def verify(folder, emscripten):
                 generator[name] = body
             if digest in required:
                 sources[digest].append((name, len(body)))
+                if notice is not None and name.startswith('system/include/emscripten/'):
+                    block = re.match(rb'/\*\n \* Copyright \d{4} The Emscripten Authors\.[\s\S]*?\n \*/', body)
+                    if (block is None or b'University of Illinois/NCSA Open Source License' not in block[0]
+                            or name in notice_headers):
+                        raise ValueError(f'Installed Emscripten copyright header differs: {name}')
+                    notice_headers[name] = block[0]
     path = folder / 'clang-header-source'
     kept = {'LICENSE.txt'}
     origin = json.loads((folder / 'clang-header-origin.json').read_text())
@@ -127,11 +134,17 @@ def verify(folder, emscripten):
             raise ValueError(f'Clang source Git object differs: {source}')
     if len(report['headers']) != 731:
         raise ValueError('Installed dependency capture cardinality differs')
+    if notice is not None:
+        sections = [f'Source: {name}\n'.encode() + block for name, block in sorted(notice_headers.items())]
+        if len(sections) != 7 or notice != b'\n\n'.join(sections) + b'\n':
+            raise ValueError('Installed Emscripten copyright notice differs from the captured headers')
     return len(report['headers'])
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('emscripten_source', type=Path)
+    parser.add_argument('--notice', type=Path, help='Verify the seven captured compiler copyright notices')
     args = parser.parse_args()
-    print(f'{verify(Path(__file__).parent, args.emscripten_source)} installed headers verified')
+    notice = args.notice.read_bytes() if args.notice else None
+    print(f'{verify(Path(__file__).parent, args.emscripten_source, notice)} installed headers verified')

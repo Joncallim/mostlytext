@@ -254,7 +254,8 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
            'graphviz-colorbrewer-palettes', 'graphviz-graphics-gems-root-finder',
            'graphviz-xorg-rgb-table', 'graphviz-w3c-svg-colour-keywords', 'graphviz-w3c-iso-html4-entities',
            'graphviz-randomkit', 'graphviz-murmurhash64a', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports', 'graphviz-emscripten-js-startup',
-           'graphviz-emscripten-js-glue', 'graphviz-taper-moskowitz',
+           'graphviz-emscripten-js-glue', 'graphviz-emscripten-installed-header-notices',
+           'graphviz-taper-moskowitz',
            'compiler-rt-publisher-root-notices', 'libcxx-recorded-image-root-notices', 'libcxxabi-recorded-image-root-notices',
            'graphviz-vpsc-cpl-candidate-notice', 'graphviz-emscripten-newer-header-candidate-notice',
            'graphviz-musl-arm-math-candidate-notice', 'graphviz-llvm-libc-candidate-notice',
@@ -322,7 +323,7 @@ To replay the active source-route and installed compiler-header evidence from
 this package without the application repository, run:
 
   python3 evidence/current-renderer/verify-active-link.py evidence/reproduction/compliance/evidence/graphviz-link-inputs evidence/current-renderer/overlay evidence/current-renderer
-  python3 evidence/installed-headers/verify-installed-headers.py upstream/emscripten-263db4cf-source-reference.tar.gz
+  python3 evidence/installed-headers/verify-installed-headers.py upstream/emscripten-263db4cf-source-reference.tar.gz --notice notices/graphviz-emscripten-installed-headers--MIT-NCSA.txt
 
 """
 
@@ -335,7 +336,8 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
     spec = importlib.util.spec_from_file_location('graphviz_installed_headers', path)
     installed_headers = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(installed_headers)
-    if installed_headers.verify(header_folder, emscripten_source) != 731:
+    header_notice = bodies['notices/graphviz-emscripten-installed-headers--MIT-NCSA.txt']
+    if installed_headers.verify(header_folder, emscripten_source, header_notice) != 731:
         raise ValueError('Active Graphviz installed header set changed')
     for name in ('installed-header-inputs.json', 'installed-header-review.md',
                  'verify-installed-headers.py', 'wasi-api-upstream.h', 'clang-header-origin.json'):
