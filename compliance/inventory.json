@@ -97,7 +97,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "5713bf0673dd1212be69a31ac192a47e6946bf6ef822d7b8aece53dac97ce5dd"
+          "sha256": "96b5df9e39fe1ad020de8cdba085ea1e45e75bfbd14079f7803006462148e5ed"
         }
       ],
       "owns": [
@@ -145,59 +145,8 @@
       "source_offer": {
         "required": true,
         "reason": "MPL-2.0 modified file",
-        "location": "https://mostlytext.app/opensource/1.0.0/d2-r3/",
-        "status": "verified",
-        "materials": [
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/d2-r3/",
-            "size": 637,
-            "sha256": "2c807ef3a8c08eb2fb1b8db32ed1e477b4267d650bbd665e426ae146c1704efb"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r3/",
-            "size": 474,
-            "sha256": "702c601c03c824966fcf9dbdffdf3ebbf5c75eeb28d87db53f8693b6dc086e35"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r3/THIRD_PARTY_NOTICES.md",
-            "size": 943145,
-            "sha256": "5c083d760f100bbadb0bf20011d6aa3becfa68600e29b62728d4fc2442d309e7"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r3/sbom.cdx.json",
-            "size": 194299,
-            "sha256": "611b9813e319aa02b0e6479992bcbd7c95bc59f5d2581dca152ed7b1ee815454"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/THIRD_PARTY_NOTICES.md",
-            "size": 943145,
-            "sha256": "5c083d760f100bbadb0bf20011d6aa3becfa68600e29b62728d4fc2442d309e7"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/sbom.cdx.json",
-            "size": 194299,
-            "sha256": "611b9813e319aa02b0e6479992bcbd7c95bc59f5d2581dca152ed7b1ee815454"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/mostlytext-1.0.0-r3-d2-source.tar.gz",
-            "size": 153128073,
-            "sha256": "dd6651721e6b3337f2d54654d29d8ce983656ff223658e247776042ffc560502"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r3/SHA256SUMS",
-            "size": 1338,
-            "sha256": "36905c635902af8113d2c38b69d72404f1e064b384e1895382b08ee8921eec4e"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r3/SHA256SUMS",
-            "size": 1338,
-            "sha256": "36905c635902af8113d2c38b69d72404f1e064b384e1895382b08ee8921eec4e"
-          }
-        ],
-        "verification": {
-          "receipt": "compliance/evidence/source-offers/d2-r3-anonymous-retrieval.json",
-          "sha256": "27882928de6a63be85a2d9086696b202fc75cc1606c3e04c85afd6e65d087150"
-        }
+        "location": "https://mostlytext.app/opensource/1.0.0/d2-r4/",
+        "status": "planned"
       },
       "open_items": [
         "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata; review exported per-document subsets and the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. A controlled D2 rebuild replaces the old custom MathJax/Rough.js transformation and Dagre’s cited rectangle routine. The current input/byte and offline fixture records are scoped in compliance/evidence/d2-script-correspondence/. The separately sourced ccTLD flags have an independently reproducible CC0 Wikidata source projection with an exact Go file match. Current source-offer and exact signed-artifact gates remain open."
@@ -229,7 +178,7 @@
         },
         {
           "name": "NOTICE.txt",
-          "sha256": "5713bf0673dd1212be69a31ac192a47e6946bf6ef822d7b8aece53dac97ce5dd",
+          "sha256": "96b5df9e39fe1ad020de8cdba085ea1e45e75bfbd14079f7803006462148e5ed",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/NOTICE.txt"
@@ -542,6 +491,13 @@
           "path": "compliance/licenses/d2-elk-guava--APACHE-2.0.txt",
           "upstream_path": "COPYING",
           "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "path": "compliance/licenses/d2-elk-guava-murmur3--NOTICE.txt",
+          "sha256": "0a32da929c081925012c2687eada76c727406dc639189d91e666b16c295d1270",
+          "upstream": "https://github.com/aappleby/smhasher",
+          "upstream_revision": "92cf3702fcfaadc84eb7bef59825a23e0cd84f56",
+          "upstream_path": "src/MurmurHash3.cpp lines 2–3"
         }
       ],
       "embedded_in": "d2-elkjs",
@@ -552,7 +508,7 @@
         "LC-07"
       ],
       "evidence": "compliance/evidence/d2-elk-replacement/gwt-class-owners.json",
-      "notes": "The controlled worker report identifies 81 Guava outer owners. The source-review archive includes the pinned preferred source jar. The predecessor class-label counts remain recorded separately."
+      "notes": "The controlled worker report identifies 81 Guava outer owners. The source-review archive includes the pinned preferred source jar. The predecessor class-label counts remain recorded separately. Fifteen Guava methods retain 17 inlined copies of the MurmurHash3 x86 mix. The pinned Guava Hashing.java source cites the original and reproduces Austin Appleby’s public-domain declaration. Preserve that author credit and declaration for the mix. The Guava port keeps its Apache-2.0 terms."
     },
     {
       "id": "d2-elk-emf",

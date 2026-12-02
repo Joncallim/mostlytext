@@ -406,6 +406,21 @@ def project(args):
             for licence in item['licence_texts']:
                 path = Path(licence['path'])
                 files['licences/' + path.name] = checked(args.root / path, licence['sha256'])
+    elk = args.root / 'compliance/evidence/d2-elk-replacement'
+    hashing = json.loads((elk / 'guava-hash-origin.json').read_bytes())
+    worker = gzip.decompress((elk / 'elk-worker.js.gz').read_bytes())
+    if sha(worker) != hashing['worker_sha256']:
+        raise ValueError('Guava hash origin is for a different ELK worker')
+    guava_jar = 'upstream/elk-java-replay-candidates/guava-gwt-27.1-jre-sources.jar'
+    with ZipFile(io.BytesIO(files[guava_jar])) as archive:
+        if sha(archive.read('com/google/common/collect/Hashing.java')) != hashing['guava_hashing_source_sha256']:
+            raise ValueError('Guava hash origin differs from the preferred Java source')
+    guava = next(item for item in source_inventory if item['id'] == 'd2-elk-guava')
+    for licence in guava['licence_texts']:
+        path = Path(licence['path'])
+        files['licences/' + path.name] = checked(args.root / path, licence['sha256'])
+    for name in ('guava-hash-origin.json', 'verify-guava-hash-origin.cjs', 'generated-code-review.md'):
+        files['evidence/d2-elk-replacement/' + name] = (elk / name).read_bytes()
     for name in ('THIRD_PARTY_NOTICES.md', 'sbom.cdx.json'):
         files['distribution-snapshot/' + name] = (args.root / 'compliance/generated' / name).read_bytes()
     installed_notice = (args.root / historical.RESOURCE_PATH / 'NOTICE.txt').read_bytes()

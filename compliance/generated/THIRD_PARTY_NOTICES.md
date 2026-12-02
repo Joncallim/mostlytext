@@ -4028,7 +4028,7 @@ SOFTWARE.
 - Licence: MPL-2.0
 - Copyright Terrastruct, Inc.
 - Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned.
-- Source code: https://mostlytext.app/opensource/1.0.0/d2-r3/
+- Source code: https://mostlytext.app/opensource/1.0.0/d2-r4/
 
 ### D2-LICENSE.txt
 
@@ -4486,7 +4486,7 @@ credits for D2's font, text and layout code. See the geometry and subset
 evidence in the matching source package.
 
 Corresponding-source location for this version:
-https://mostlytext.app/opensource/1.0.0/d2-r3/
+https://mostlytext.app/opensource/1.0.0/d2-r4/
 The matching source package includes the modified D2 files under MPL-2.0 and the embedded
 ELK/elkjs source under EPL-2.0, including the scoped EPL-1.0 source used
 by that worker. The app notices preserve the separate terms and credits
@@ -11625,6 +11625,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+```
+
+### d2-elk-guava-murmur3--NOTICE.txt
+
+```text
+MurmurHash3 was written by Austin Appleby, and is placed in the public
+domain. The author hereby disclaims copyright to this source code.
 ```
 
 ---

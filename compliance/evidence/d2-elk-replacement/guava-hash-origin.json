@@ -1,0 +1,24 @@
+{
+  "worker_sha256": "9cfdc0f2318b646b7e37f7bb96c961ceacf57e882b85ee9489bdaf52b6417469",
+  "symbol_map_sha256": "4cc13da116d94295002402b7dfa60d92e94340ed44fef9d468acc8f2013f1826",
+  "guava_hashing_source_sha256": "e157955485b116d1f1a541c106af90f89acae5bfe288b5967e10ba381c24fc86",
+  "murmurhash3_source_sha256": "30f121ed155ebf336af398aabb7d8d157afdfafc8d981e7b48d2a1ceb4b63e4e",
+  "mix_calls": 17,
+  "guava_consumers": [
+    "com.google.common.collect.HashBiMap$1$MapEntry::setValue(Ljava/lang/Object;)Ljava/lang/Object;",
+    "com.google.common.collect.HashBiMap$Inverse$1$InverseEntry::setValue(Ljava/lang/Object;)Ljava/lang/Object;",
+    "com.google.common.collect.HashBiMap$Inverse$InverseKeySet::remove(Ljava/lang/Object;)Z",
+    "com.google.common.collect.HashBiMap$Inverse::$get(Lcom/google/common/collect/HashBiMap$Inverse;Ljava/lang/Object;)Ljava/lang/Object;",
+    "com.google.common.collect.HashBiMap$Inverse::remove(Ljava/lang/Object;)Ljava/lang/Object;",
+    "com.google.common.collect.HashBiMap$KeySet::remove(Ljava/lang/Object;)Z",
+    "com.google.common.collect.HashBiMap::$containsValue(Lcom/google/common/collect/HashBiMap;Ljava/lang/Object;)Z",
+    "com.google.common.collect.HashBiMap::$get(Lcom/google/common/collect/HashBiMap;Ljava/lang/Object;)Ljava/lang/Object;",
+    "com.google.common.collect.HashBiMap::$put(Lcom/google/common/collect/HashBiMap;Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;",
+    "com.google.common.collect.HashBiMap::$putInverse(Lcom/google/common/collect/HashBiMap;Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;",
+    "com.google.common.collect.HashBiMap::containsKey(Ljava/lang/Object;)Z",
+    "com.google.common.collect.HashBiMap::remove(Ljava/lang/Object;)Ljava/lang/Object;",
+    "com.google.common.collect.LinkedHashMultimap$ValueSet::$remove(Lcom/google/common/collect/LinkedHashMultimap$ValueSet;Ljava/lang/Object;)Z",
+    "com.google.common.collect.LinkedHashMultimap$ValueSet::add(Ljava/lang/Object;)Z",
+    "com.google.common.collect.LinkedHashMultimap$ValueSet::contains(Ljava/lang/Object;)Z"
+  ]
+}
