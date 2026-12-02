@@ -1,0 +1,198 @@
+{
+  "fonttools_version": "4.61.1",
+  "fixtures": {
+    "historical": {
+      "fixture_sha256": "4bed0cd5deee246b0ca980f922780ebbe1744adf82be434664c9de5e5594e22b",
+      "svg_sha256": {
+        "browser": "70517c823d44fca041482479209a48012873b5669f6bb3bf4c8c7f226f9bb751",
+        "arm64": "c83b37bb30964e9e1891a163cf7571ccb7c073e40b225ef0aea810e703193297",
+        "x86_64": "c83b37bb30964e9e1891a163cf7571ccb7c073e40b225ef0aea810e703193297"
+      },
+      "embedded_subsets": {
+        "bold": {
+          "postscript_name": "MostlySansPro-Bold",
+          "source_ttf": "SourceSansPro-Bold.ttf",
+          "source_sha256": "836f7d72f52986ccd4acb26a5a14517c86be34c6b0f9165f9bda8b3ec3c53ed0",
+          "woff_sha256": "750dad8497821be11a1bdccec70b784583ad5bef81c5d243502d496b3c0731aa",
+          "codepoints": 32,
+          "original_codepoints": 1336,
+          "name_records": 20
+        },
+        "mono": {
+          "postscript_name": "MostlyCodePro-Regular",
+          "source_ttf": "SourceCodePro-Regular.ttf",
+          "source_sha256": "692ba3952bc2962bf95fa1c7f2d84894cadbf711af77953b3e22f3a761b9548f",
+          "woff_sha256": "7937012f9e0aee38f2c69ecd2799a53106d423196bfbf0ba2d69af73d5306506",
+          "codepoints": 32,
+          "original_codepoints": 1335,
+          "name_records": 72
+        },
+        "mono-bold": {
+          "postscript_name": "MostlyCodePro-Bold",
+          "source_ttf": "SourceCodePro-Bold.ttf",
+          "source_sha256": "4fa95355cb2fcb8312f90a06cb2b196103ba61dc81d773e52b48a8710f3a70af",
+          "woff_sha256": "b0c4686293a256aa8b3af999486fd20fed48046c34b9942b80f08d501f1a0ce7",
+          "codepoints": 32,
+          "original_codepoints": 1334,
+          "name_records": 63
+        },
+        "mono-italic": {
+          "postscript_name": "MostlyCodePro-Italic",
+          "source_ttf": "SourceCodePro-Italic.ttf",
+          "source_sha256": "d1a241535cfa333066596a0d8aab3de2a19f31fb2857f7ecb56c0a35563bf8cb",
+          "woff_sha256": "bd648333996a7b368315825737f142453ee41b53b27be672110f42a60b3619a1",
+          "codepoints": 32,
+          "original_codepoints": 1085,
+          "name_records": 67
+        }
+      }
+    },
+    "markdown-and-code": {
+      "fixture_sha256": "5539866992e9657d61f39c7c82bf4d36af93b4a502d51fac698d75600bb54e4e",
+      "svg_sha256": {
+        "browser": "d2c972606a586be339e32151919b346fe61378f93e76aeb4193e20f3a0006c4d",
+        "arm64": "716830159050d58c2c08c49434c702f500cdaefa04af993c2a90b53ed0a6dd04",
+        "x86_64": "716830159050d58c2c08c49434c702f500cdaefa04af993c2a90b53ed0a6dd04"
+      },
+      "embedded_subsets": {
+        "regular": {
+          "postscript_name": "MostlySansPro-Regular",
+          "source_ttf": "SourceSansPro-Regular.ttf",
+          "source_sha256": "96ff10c590444dbe76f393849f773d99598f597495545fa86b5bd7f35cb48e8d",
+          "woff_sha256": "da090f1a53819059039c58d254de7992beeb584ecb79c3e935e9accca18d3620",
+          "codepoints": 47,
+          "original_codepoints": 1336,
+          "name_records": 20
+        },
+        "semibold": {
+          "postscript_name": "MostlySansPro-Semibold",
+          "source_ttf": "SourceSansPro-Semibold.ttf",
+          "source_sha256": "3c5053b14b45a5f5a324c7d6745cd03d4e35e23da34efc6849be2be0361124dc",
+          "woff_sha256": "aa4895d20cb7d4d623ce56a9ce0a3a1c35d822adeb5ed10c5f39ff4a078df3bb",
+          "codepoints": 47,
+          "original_codepoints": 1336,
+          "name_records": 22
+        },
+        "bold": {
+          "postscript_name": "MostlySansPro-Bold",
+          "source_ttf": "SourceSansPro-Bold.ttf",
+          "source_sha256": "836f7d72f52986ccd4acb26a5a14517c86be34c6b0f9165f9bda8b3ec3c53ed0",
+          "woff_sha256": "29a921a919af665f2195c8d60722c44c9fbb09c56c57c4eb5f042e381e486d7b",
+          "codepoints": 47,
+          "original_codepoints": 1336,
+          "name_records": 20
+        },
+        "italic": {
+          "postscript_name": "MostlySansPro-Italic",
+          "source_ttf": "SourceSansPro-Italic.ttf",
+          "source_sha256": "0306500e5935eb55b60eb1b61e58834d41a2c916d578024dac1db51256c12e46",
+          "woff_sha256": "15b8dc8ab70e6e3852cd008a53a29704b24c65ebeb1b25aebb8c7a4ac27f6d6f",
+          "codepoints": 43,
+          "original_codepoints": 872,
+          "name_records": 20
+        },
+        "mono": {
+          "postscript_name": "MostlyCodePro-Regular",
+          "source_ttf": "SourceCodePro-Regular.ttf",
+          "source_sha256": "692ba3952bc2962bf95fa1c7f2d84894cadbf711af77953b3e22f3a761b9548f",
+          "woff_sha256": "9a578eac2d55c4a91edc700fc3461d60b420d8a62c7cd28bfb80210491663a74",
+          "codepoints": 47,
+          "original_codepoints": 1335,
+          "name_records": 72
+        },
+        "mono-bold": {
+          "postscript_name": "MostlyCodePro-Bold",
+          "source_ttf": "SourceCodePro-Bold.ttf",
+          "source_sha256": "4fa95355cb2fcb8312f90a06cb2b196103ba61dc81d773e52b48a8710f3a70af",
+          "woff_sha256": "faaa816182c6e923eb0cce3ba214333114034d19c067959831fccc68c2279cd2",
+          "codepoints": 47,
+          "original_codepoints": 1334,
+          "name_records": 63
+        },
+        "mono-italic": {
+          "postscript_name": "MostlyCodePro-Italic",
+          "source_ttf": "SourceCodePro-Italic.ttf",
+          "source_sha256": "d1a241535cfa333066596a0d8aab3de2a19f31fb2857f7ecb56c0a35563bf8cb",
+          "woff_sha256": "c3f56b6c177a8b3c73d59c948908c01e94858c3129c8ab15c7000825786e7583",
+          "codepoints": 43,
+          "original_codepoints": 1085,
+          "name_records": 67
+        }
+      }
+    },
+    "mono-variants": {
+      "fixture_sha256": "f28fc5f322b5b897bb32ac752dba0d5df3fb30c0422d85316a51f128e2be1ddb",
+      "svg_sha256": {
+        "browser": "91d652276605078aeca451eff8a9961b54ed60230b9b75f0c9ae4d8877c5f6ae",
+        "arm64": "3836c0b04d9a19d851ad1e6b6568b4e5a3496317768ee71d5a714ebbb6ada2de",
+        "x86_64": "3836c0b04d9a19d851ad1e6b6568b4e5a3496317768ee71d5a714ebbb6ada2de"
+      },
+      "embedded_subsets": {
+        "bold": {
+          "postscript_name": "MostlySansPro-Bold",
+          "source_ttf": "SourceSansPro-Bold.ttf",
+          "source_sha256": "836f7d72f52986ccd4acb26a5a14517c86be34c6b0f9165f9bda8b3ec3c53ed0",
+          "woff_sha256": "61ca06583e311facfd7dbc32b3cfa1be5b8781d12a7fbc4c918e956d3f003dbf",
+          "codepoints": 20,
+          "original_codepoints": 1336,
+          "name_records": 20
+        },
+        "mono": {
+          "postscript_name": "MostlyCodePro-Regular",
+          "source_ttf": "SourceCodePro-Regular.ttf",
+          "source_sha256": "692ba3952bc2962bf95fa1c7f2d84894cadbf711af77953b3e22f3a761b9548f",
+          "woff_sha256": "01113a50a5f201bfd55d4b8c60a344e7e3f542cf40150344c3444e4225d78214",
+          "codepoints": 20,
+          "original_codepoints": 1335,
+          "name_records": 72
+        },
+        "mono-bold": {
+          "postscript_name": "MostlyCodePro-Bold",
+          "source_ttf": "SourceCodePro-Bold.ttf",
+          "source_sha256": "4fa95355cb2fcb8312f90a06cb2b196103ba61dc81d773e52b48a8710f3a70af",
+          "woff_sha256": "cb01f0d40e878f1bd861c1672bd14ccc73e87c7ed163d2744e400faf0939f506",
+          "codepoints": 20,
+          "original_codepoints": 1334,
+          "name_records": 63
+        }
+      }
+    },
+    "sketch": {
+      "fixture_sha256": "ad9df7f8c29fe85529542ed1156c32cab63ae4c6f8b78143ab4a11af6fbab9f8",
+      "svg_sha256": {
+        "browser": "aaad294d7046f44feb0482350255a879216ba60656b10c56763e8c0a354cbb63",
+        "arm64": "24390c4e51816846118e9f6c375d688d43643b9642eb5106c9112d0ecfa3f821",
+        "x86_64": "24390c4e51816846118e9f6c375d688d43643b9642eb5106c9112d0ecfa3f821"
+      },
+      "embedded_subsets": {
+        "regular": {
+          "postscript_name": "FuzzyBubbles-Regular",
+          "source_ttf": "FuzzyBubbles-Regular.ttf",
+          "source_sha256": "3d2e4938c48dca0484bff9b746d0935048548072ebb1a89bc3933a65540e7b98",
+          "woff_sha256": "11da702e2f5c4543fc855481bd5e8f8c62aa918ffee219f0a069d576b90e4227",
+          "codepoints": 15,
+          "original_codepoints": 577,
+          "name_records": 13
+        },
+        "bold": {
+          "postscript_name": "FuzzyBubbles-Bold",
+          "source_ttf": "FuzzyBubbles-Bold.ttf",
+          "source_sha256": "92478cf4c07457181b46ea7d6a5535af984c9f05fccbefc8a7ea343ec630d711",
+          "woff_sha256": "f2a3ea8f1c3f7ef9cf6d7dc27e8265a2988102a39fdf6e3af91013e041ab00ac",
+          "codepoints": 15,
+          "original_codepoints": 577,
+          "name_records": 13
+        },
+        "italic": {
+          "postscript_name": "FuzzyBubbles-Regular",
+          "source_ttf": "FuzzyBubbles-Regular.ttf",
+          "source_sha256": "3d2e4938c48dca0484bff9b746d0935048548072ebb1a89bc3933a65540e7b98",
+          "woff_sha256": "11da702e2f5c4543fc855481bd5e8f8c62aa918ffee219f0a069d576b90e4227",
+          "codepoints": 15,
+          "original_codepoints": 577,
+          "name_records": 13
+        }
+      }
+    }
+  }
+}

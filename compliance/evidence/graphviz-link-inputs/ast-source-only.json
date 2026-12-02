@@ -1,0 +1,41 @@
+{
+  "absence_checked": [
+    "libast",
+    "libexpr",
+    "libgvpr",
+    "strmatch",
+    "strgrpmatch",
+    "exeval",
+    "exparse"
+  ],
+  "graphviz": {
+    "bytes": 12602,
+    "sha256": "84db6edc59461ed8728129ae6434e693c67fd553c4120c0808ea7db5ee665dc0"
+  },
+  "link_record": {
+    "backend.map": {
+      "bytes": 1006692,
+      "sha256": "78241c2b7bcf80360eac83b73142ec56118e39e8afe528b4633fd3faa1b08a0b"
+    },
+    "why-extract.tsv": {
+      "bytes": 71535,
+      "sha256": "f30c3951efdc33256c05e34e6f61ad17fbbce5149e702b19d61e50927816371d"
+    }
+  },
+  "reference": {
+    "bytes": 12801,
+    "sha256": "02988d2a4a451ae4493c3e1c525684654442393e45b5174197eb8da3005cab65"
+  },
+  "reference_license": {
+    "bytes": 11249,
+    "sha256": "29e7b414f74c59a451641f757d830da1d0a4ab62a6f968e6ce9eb68933aa6429"
+  },
+  "reference_path": "src/lib/libast/astsa/strmatch.c",
+  "reference_revision": "cc1bca276ca82e6d9687af77531420a3a779a5a8",
+  "source_similarity": {
+    "graphviz_bytes_after_whitespace_filter": 8418,
+    "matched_bytes_in_order": 6131,
+    "reference_bytes_after_whitespace_filter": 7733
+  },
+  "stage": "link-stage membership only"
+}

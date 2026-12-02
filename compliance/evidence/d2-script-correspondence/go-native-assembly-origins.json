@@ -1,0 +1,174 @@
+{
+  "source_sha256": "e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdbd",
+  "go_release_sources": {
+    "go/src/crypto/sha1/sha1block_amd64.s": {
+      "bytes": 67342,
+      "sha256": "e5104099deec12da1a469a74502d3bc80ecb694a3bf7cec6dafb3332261a3fce"
+    },
+    "go/src/crypto/sha1/_asm/sha1block_amd64_asm.go": {
+      "bytes": 35522,
+      "sha256": "3d8bcc6a410f18746a1f6d8182944070a7afcaa96fdf11a0b79229d7b2dbb1f0"
+    },
+    "go/src/crypto/internal/fips140/sha512/sha512block_amd64.s": {
+      "bytes": 93990,
+      "sha256": "6098a7244377c9ea6fed897558f6fcf04a63bca8be88c9db1e3f92fc72d42c61"
+    },
+    "go/src/crypto/internal/fips140/sha512/_asm/sha512block_amd64_asm.go": {
+      "bytes": 29037,
+      "sha256": "055b67b075a51ec1a8977846f04ae5d27d0480a707ff17414850c6cd663e7e45"
+    },
+    "go/src/vendor/golang.org/x/crypto/chacha20poly1305/chacha20poly1305_amd64.s": {
+      "bytes": 190606,
+      "sha256": "41ae748ac7168e378b3fa52e8ab3df867e39c67833c10d63d4548d15ab831cb4"
+    },
+    "go/src/crypto/md5/md5block_amd64.s": {
+      "bytes": 10328,
+      "sha256": "36c7e14eaf58fd6bfc63a70c651dd36c6ab99421e1c455a3d203b15fd4ca4d81"
+    },
+    "go/src/crypto/md5/md5block_arm64.s": {
+      "bytes": 4225,
+      "sha256": "7f36e29c7565659b108431aa4ae28fd16df4adf8d534bc84392448039a4c5b77"
+    },
+    "go/src/crypto/md5/_asm/md5block_amd64_asm.go": {
+      "bytes": 6338,
+      "sha256": "0b838641e75d6fb3fc9d8ce3117a3cee9d8e7a2d583beb0895ad9d17171a9dd4"
+    }
+  },
+  "md5": {
+    "donor_tar_url": "https://www.zorinaq.com/papers/md5-amd64.tar.bz2",
+    "donor_tar": {
+      "bytes": 30537,
+      "sha256": "b3ce6fd2af2999eb15190f590e7b00db1f41b76b5d856471bbb9e59ae78d2c85"
+    },
+    "donor_perl": {
+      "bytes": 10082,
+      "sha256": "3200c7596088b22e0172a40cba30818fb5784cce73c70bc98a85cb523d69b6ec"
+    },
+    "donor_notice": {
+      "bytes": 140,
+      "sha256": "96614856d4886c70ec531e7616301b1bf39e35fa7a83dfb3952feafed3530f10",
+      "byte_range": [
+        50,
+        190
+      ]
+    },
+    "go_files": {
+      "crypto/md5/md5block_amd64.s": {
+        "bytes": 10328,
+        "sha256": "36c7e14eaf58fd6bfc63a70c651dd36c6ab99421e1c455a3d203b15fd4ca4d81"
+      },
+      "crypto/md5/md5block_arm64.s": {
+        "bytes": 4225,
+        "sha256": "7f36e29c7565659b108431aa4ae28fd16df4adf8d534bc84392448039a4c5b77"
+      },
+      "crypto/md5/_asm/md5block_amd64_asm.go": {
+        "bytes": 6338,
+        "sha256": "0b838641e75d6fb3fc9d8ce3117a3cee9d8e7a2d583beb0895ad9d17171a9dd4"
+      },
+      "internal/copyright/copyright_test.go": {
+        "bytes": 1651,
+        "sha256": "76236a9d9b2991f7fac5b8cee70e37e2b5c3ebc3c521c3622c22cfe751ed0718"
+      }
+    },
+    "matching_round_constants_and_rotation_amounts": 64,
+    "go_amd64_generator_introduction": "https://github.com/golang/go/commit/1e0cba8ee19206a6f76acb18b1f2de1c9375de05",
+    "scope": "The Go AMD64 generator credits the original Perl donor. Go ARM64 cites the Go AMD64 adaptation. The matching standard schedule corroborates the comparison, and both compiled routines are present.",
+    "native_symbols": {
+      "arm64": [
+        "000000000044ecf0 t _crypto/md5.block.abi0"
+      ],
+      "x86_64": [
+        "00000000004a3f80 t _crypto/md5.block.abi0"
+      ]
+    }
+  },
+  "sha1_avx2": {
+    "upstream": "https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha1_avx2_x86_64_asm.S",
+    "upstream_file": {
+      "bytes": 14285,
+      "sha256": "7bf0504a1b12ef4b7d54c1985b420b70187d8dd18c245a7d4b65872c7e7e498b"
+    },
+    "go_intro": "https://github.com/golang/go/commit/fafadc521ede90f8abed73e8d209e130c456e983",
+    "go_intro_source": {
+      "bytes": 32511,
+      "sha256": "cd61f6c787bdcc3163460b705869eb0f6a2d1149a5c165c4f180ef9e1518617a"
+    },
+    "common_scheduler_helpers": [
+      "PRECALC_16_31",
+      "PRECALC_32_79",
+      "UPDATE_HASH"
+    ],
+    "bsd_version": "three condition BSD option",
+    "notice": {
+      "bytes": 2478,
+      "sha256": "165ff762871114b014e0c68c5e74de2b78cbfb6b606402d9da5bce4d6428a8ee"
+    },
+    "native_symbol": "000000000040a6e0 t _crypto/sha1.blockAVX2.abi0"
+  },
+  "sha512_avx2": {
+    "upstream": "https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha512-avx2-asm.S",
+    "upstream_file": {
+      "bytes": 24337,
+      "sha256": "85495a913d4768deac09bc35327398469d430c17bdde66445a76f2a5659a8977"
+    },
+    "go_intro": "https://github.com/golang/go/commit/6ac8ccf4b3b7ffe946b99e5031b88edc611e32ec",
+    "go_intro_source": {
+      "bytes": 28012,
+      "sha256": "422e722968379f6d4c3711fbd9a394e9e0835669cbe6da5a14f4fb1175dcacc2"
+    },
+    "common_vector_helpers": [
+      "MY_VPALIGNR",
+      "COPY_YMM_AND_BSWAP"
+    ],
+    "bsd_version": "OpenIB.org BSD option",
+    "notice": {
+      "bytes": 1765,
+      "sha256": "69268c0a424fc3b15f84a412c89bac376b8810b0ebd240ff8cee37f6adf7d222"
+    },
+    "native_symbol": "00000000007424c0 t _crypto/internal/fips140/sha512.blockAVX2.abi0"
+  },
+  "chacha20_poly1305": {
+    "upstream": "https://github.com/cloudflare/sslconfig/blob/2c72c7fb235f66d01b7f0a1c3613f01935a4dd20/patches/openssl__chacha20_poly1305_draft_and_rfc_ossl102j.patch",
+    "patch": {
+      "bytes": 150901,
+      "sha256": "d6f9427d5cb63c7299563c201cd8708c7166e0f8c98b57a1fee69767362bf0f7"
+    },
+    "patch_member": "crypto/chacha20_poly1305/asm/chacha20_poly1305_x86_64.pl",
+    "member": {
+      "bytes": 67015,
+      "sha256": "5312804ad31a0ff8fdcb2d030fbb17ac6586213f28c50380f2502d55c0b3db11"
+    },
+    "go_attribution": "https://github.com/golang/crypto/commit/1ed0c38df5ad473c1d85c1f6490fb2868601a1d3",
+    "go_pre_avo": {
+      "bytes": 107036,
+      "sha256": "467e0305c7edd66d40bb3690eb2ef4658ccbd74049b4410fca7bde966f36ccc3"
+    },
+    "go_v0_30_0_generator_url": "https://github.com/golang/crypto/blob/7042ebcbe097f305ba3a93f9a22b4befa4b83d29/chacha20poly1305/_asm/chacha20poly1305_amd64_asm.go",
+    "go_v0_30_0_generator": {
+      "bytes": 143960,
+      "sha256": "caa82c368bee36756c9ca3408fa4aa71d1793350bfdddcad7a912d01c5d8b7a5"
+    },
+    "matching_tail_chacha_calls": 6,
+    "matching_tail_poly_pairs": 3,
+    "matching_tail_cutoffs": [
+      160,
+      160,
+      176,
+      192
+    ],
+    "go_tail_labels": [
+      "openSSLTail192LoopA",
+      "openSSLTail192LoopB",
+      "openSSLTail192Store"
+    ],
+    "notice": {
+      "bytes": 1659,
+      "sha256": "7438ba4207c80386cbbf7832681af9c999e98ca90503279c3ea15a23ba3571ad"
+    },
+    "native_symbols": [
+      "00000000004aa5a0 t _vendor/golang.org/x/crypto/chacha20poly1305.chacha20Poly1305Open.abi0",
+      "00000000004af1a0 t _vendor/golang.org/x/crypto/chacha20poly1305.chacha20Poly1305Seal.abi0"
+    ]
+  },
+  "universal_archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72"
+}

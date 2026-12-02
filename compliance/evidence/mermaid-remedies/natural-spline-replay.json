@@ -1,0 +1,79 @@
+{
+  "historical_bundle_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "source_map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
+  "donor": {
+    "url": "https://www.particleincell.com/wp-content/uploads/2012/06/bezier-spline.js",
+    "sha256": "622c7e60dc668ce0d53cbad11bab43dbafe85890dbd4541a696f8ff94ed42e3d"
+  },
+  "previous_bundle_sha256": "41018f3ff1a1852aa5eacc2f52033e14b4eeb65475ef1282e9d3ac98d9986290",
+  "current_bundle_sha256": "86c569f34e7772b251a424ed5746cef1df74374b90cd89eb1fa87e70e0fd7a08",
+  "splice": {
+    "id": "natural_spline",
+    "start": 693422,
+    "end": 693818,
+    "recipe": "natural-spline",
+    "original_sha256": "23576cf038557e63b910f22787548cc410b7f306849b275fb09dd3b783d8948e",
+    "source_index": 311,
+    "source_path": "../../../node_modules/.pnpm/d3-shape@3.2.0/node_modules/d3-shape/src/curve/natural.js",
+    "source_sha256": "be8d0d5fa2627d733b2950ea88ec42c4bd5fc70ff64a8858bde68a51d6f27e62",
+    "mapped_positions": 192,
+    "replacement_sha256": "86107be82deb596e06abd8610e4aa960e2c4e1b701d6812382d39c212381770d"
+  },
+  "exact_function_comparison": {
+    "cases": 2944,
+    "coordinates": 296970,
+    "maxAbs": 5.4569682106375694e-12
+  },
+  "loopback_browser": {
+    "math_random_seed": 20261203,
+    "instrumented_helper_executed_in_all_fixtures": true,
+    "cases": [
+      {
+        "name": "natural flowchart LR",
+        "old": {
+          "svg": "dc02c1df761786d6b5d62f546f8e0ed40ac0e21e77af9dced825261afbfe7ec7",
+          "png": "13ced4450d88be577e77501c387d1c5224385ca464195d9cb2485d41de0addaa",
+          "width": 535.484375,
+          "height": 145.3487091064453
+        },
+        "new": {
+          "svg": "dc02c1df761786d6b5d62f546f8e0ed40ac0e21e77af9dced825261afbfe7ec7",
+          "png": "13ced4450d88be577e77501c387d1c5224385ca464195d9cb2485d41de0addaa",
+          "width": 535.484375,
+          "height": 145.3487091064453
+        }
+      },
+      {
+        "name": "natural flowchart TB",
+        "old": {
+          "svg": "64366f228d8fe0f3b97b85610e5d134bc09156611c3bed98f37bb96720677c42",
+          "png": "5705601033fcd493426906104bdd5ba691309c4d8ae8c29343b5bdf990c777f3",
+          "width": 205.82562255859375,
+          "height": 382
+        },
+        "new": {
+          "svg": "64366f228d8fe0f3b97b85610e5d134bc09156611c3bed98f37bb96720677c42",
+          "png": "5705601033fcd493426906104bdd5ba691309c4d8ae8c29343b5bdf990c777f3",
+          "width": 205.82562255859375,
+          "height": 382
+        }
+      },
+      {
+        "name": "natural subgraph",
+        "old": {
+          "svg": "0a7ccbd2bc7771442ea31eb60540c757dbd22d7aef10e811153804f8ab8434d3",
+          "png": "30aba2c4520fc7ebd9076f8b84fcbd29aa1d29a4ae4e22bfb69bc493adafa49f",
+          "width": 619.375,
+          "height": 181
+        },
+        "new": {
+          "svg": "0a7ccbd2bc7771442ea31eb60540c757dbd22d7aef10e811153804f8ab8434d3",
+          "png": "30aba2c4520fc7ebd9076f8b84fcbd29aa1d29a4ae4e22bfb69bc493adafa49f",
+          "width": 619.375,
+          "height": 181
+        }
+      }
+    ],
+    "external": []
+  }
+}

@@ -1229,6 +1229,37 @@
       "version": "Go 1.24.6 BSD source reference and exact D2 vendored runtime at 581c9109"
     },
     {
+      "bom-ref": "d2-go-keccak-sources",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://keccak.team/archives.html"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "CC0-1.0"
+        }
+      ],
+      "name": "Keccak reference C and x86 assembly adapted by Go",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "3.2 and 543b3c53ba402efd8c7e5382cbf58eeb269e6a3c"
+    },
+    {
       "bom-ref": "d2-go-native-client-browser-errno",
       "externalReferences": [
         {
@@ -1258,6 +1289,37 @@
       ],
       "type": "library",
       "version": "Go 1.24.6 / Native Client cfda5219"
+    },
+    {
+      "bom-ref": "d2-go-nistec-addchain",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/mmcloughlin/addchain/tree/fa760c82056fc4f0f961b650563a6a75f9cd54ce"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "Addchain generator credit for Go elliptic-curve arithmetic in D2",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "0.4.0, Go 1.24.6"
     },
     {
       "bom-ref": "d2-go-playground-colors",
@@ -1353,6 +1415,37 @@
       "version": "go1.24.6"
     },
     {
+      "bom-ref": "d2-go-snappy-encoder",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/golang/snappy"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "Go Snappy encoder adaptation in D2’s Go standard library",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "17e435849f9b5cc7818817bb6e1d5c002f486fef"
+    },
+    {
       "bom-ref": "d2-go-snappy-matchfinder",
       "externalReferences": [
         {
@@ -1413,6 +1506,37 @@
       ],
       "type": "library",
       "version": "go1.24.6 selected source inputs"
+    },
+    {
+      "bom-ref": "d2-go-unicode-bidi-java",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Unicode-3.0"
+        }
+      ],
+      "name": "Unicode Java bidirectional reference code ported by Go",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2016-09-21 Java reference update, ported in golang.org/x/text v0.21.0"
     },
     {
       "bom-ref": "d2-go-unicode-data",
@@ -1878,6 +2002,223 @@
       ],
       "type": "library",
       "version": "Go 1.24.6, Darwin x86_64"
+    },
+    {
+      "bom-ref": "d2-native-go-chapoly-cloudflare",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/cloudflare/sslconfig/blob/2c72c7fb235f66d01b7f0a1c3613f01935a4dd20/patches/openssl__chacha20_poly1305_draft_and_rfc_ossl102j.patch"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "Cloudflare ChaCha20-Poly1305 assembly attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2016 author release, golang.org/x/crypto 0.30.0"
+    },
+    {
+      "bom-ref": "d2-native-go-md5-bevand",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.zorinaq.com/papers/md5-amd64.html"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Marc-Bevand-MD5-Public-Domain"
+        }
+      ],
+      "name": "Marc Bevand MD5 assembly attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "public-domain MD5 assembly, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-native-go-p256-intel",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/openssl/openssl/blob/3842a64d36bc47ef7cc1370147fd0e5b60a27a2b/crypto/ec/asm/ecp_nistz256-x86_64.pl"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "Intel P-256 assembly attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Intel ECP_NISTZ256 source, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-native-go-p256-scalar-brian-smith",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/briansmith/ring/blob/d1b0a0a31dd4fdc486fb32239cd20cc6b0e567ba/src/ec/suite_b/ops/p256.rs"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "name": "Brian Smith P-256 scalar inversion chain attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2017 chain, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-native-go-sha1-avx2-intel",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha1_avx2_x86_64_asm.S"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "Intel AVX2 SHA-1 attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2014 Intel AVX2 source, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-native-go-sha512-avx2-intel",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/x86/crypto/sha512-avx2-asm.S"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Intel-SHA512-OpenIB-BSD"
+        }
+      ],
+      "name": "Intel AVX2 SHA-512 attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2013 Intel AVX2 source, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-native-go-sleef-exp",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/shibatch/sleef/blob/87a08c98052caf7ba86391748a938c2534f46a4d/README"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-SLEEF-Public-Domain"
+        }
+      ],
+      "name": "Naoki Shibata SLEEF exponential routine attribution for Go in D2 Quick Look",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "early public-domain SLEEF adaptation, Go 1.24.6"
     },
     {
       "bom-ref": "d2-xnet-whatwg-tables",
@@ -2696,6 +3037,37 @@
       "version": "Emscripten 263db4cf source reference"
     },
     {
+      "bom-ref": "graphviz-ortho-seidel",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/erich666/GraphicsGems"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Public domain"
+        }
+      ],
+      "name": "Graphics Gems V trapezoid routing in Graphviz",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Graphics Gems V (1995)"
+    },
+    {
       "bom-ref": "graphviz-randomkit",
       "externalReferences": [
         {
@@ -3079,7 +3451,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b61681ca27d2c291b00bbea436f69d7a6292c32dd35e1e54b7f1e25c2430ed0c"
+          "content": "2fba631e35889d4b9249e30cd880471105291e59bfbd39c787c2be077dcf1b7f"
         }
       ],
       "licenses": [
@@ -3089,7 +3461,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver."
       },
       "properties": [
         {
@@ -3174,6 +3546,37 @@
       ],
       "type": "library",
       "version": "7.29.2 (emitted runtime only)"
+    },
+    {
+      "bom-ref": "mermaid-cytoscape-clusterfck",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/harthur/clustering/blob/9793a7427d1e4a152b4b7b7a4b18fcad22d3b6ae/lib/hcluster.js"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Clusterfck clustering attribution for Cytoscape",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "0.6.0 reference"
     },
     {
       "bom-ref": "mermaid-cytoscape-gl-matrix",
@@ -3300,6 +3703,68 @@
       "version": "2.7.0 and 5.37.0 verified emitter references"
     },
     {
+      "bom-ref": "mermaid-cytoscape-zoe-xi-clustering",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/cytoscape/cytoscape.js/tree/22716bfb75834b56fa6679648b0abb06f4ae691c/src/collection/algorithms"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Zoe Xi clustering implementations in Cytoscape",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2016 extensions integrated in Cytoscape 3.34.0"
+    },
+    {
+      "bom-ref": "mermaid-fmin-venn",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/fmin/-/fmin-0.0.4.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "fmin optimization attribution for Mermaid Venn diagrams",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "0.0.4 with the UpSet.js patch"
+    },
+    {
       "bom-ref": "mermaid-heap-python-port",
       "externalReferences": [
         {
@@ -3391,6 +3856,37 @@
       ],
       "type": "library",
       "version": "layout-base 2.0.1 adaptation; JamaJS source reference 6d24a590"
+    },
+    {
+      "bom-ref": "mermaid-jekyll-front-matter",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/jekyll/jekyll/blob/6dd3cc21c40b98054851846425af06c64f9fb466/lib/jekyll/document.rb"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Jekyll front matter expression attribution for Mermaid",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "6dd3cc21 scoped reference"
     },
     {
       "bom-ref": "mermaid-jison-lex-runtime",
@@ -7382,7 +7878,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "22d34808f6156e4a70a5cdede4c06201297896ecfedd9b96a2c20c34387c40f8"
+          "content": "4e6a878aec54636cf3477a5e64f02c8386a18d19e603b00bf4ee1c36af971ead"
         }
       ],
       "licenses": [
@@ -7392,7 +7888,7 @@
       ],
       "name": "Viz.js (@viz-js/viz)",
       "pedigree": {
-        "notes": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry."
+        "notes": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry. Obstacle routing uses a new shortest-path implementation that keeps settled state separate from tentative distance."
       },
       "properties": [
         {
@@ -7522,12 +8018,16 @@
         "d2-go-curve25519-dalek-naf",
         "d2-go-ecgfp5-reference",
         "d2-go-js-runtime",
+        "d2-go-keccak-sources",
         "d2-go-native-client-browser-errno",
+        "d2-go-nistec-addchain",
         "d2-go-playground-colors",
         "d2-go-runtime",
         "d2-go-slog-level-handler",
+        "d2-go-snappy-encoder",
         "d2-go-snappy-matchfinder",
         "d2-go-stdlib-source-notices",
+        "d2-go-unicode-bidi-java",
         "d2-go-unicode-data",
         "d2-gofpdf-font-subsetting",
         "d2-js-brotli",
@@ -7543,6 +8043,13 @@
         "d2-native-github.com-go-sourcemap-sourcemap",
         "d2-native-github.com-google-pprof",
         "d2-native-go-amd64-memmove",
+        "d2-native-go-chapoly-cloudflare",
+        "d2-native-go-md5-bevand",
+        "d2-native-go-p256-intel",
+        "d2-native-go-p256-scalar-brian-smith",
+        "d2-native-go-sha1-avx2-intel",
+        "d2-native-go-sha512-avx2-intel",
+        "d2-native-go-sleef-exp",
         "d2-xnet-whatwg-tables",
         "d2-xtext-cctld-wikidata",
         "d2-xtext-iana-registry",
@@ -7569,6 +8076,7 @@
         "graphviz-musl-arm-parameter-header",
         "graphviz-musl-qsort-candidate-notice",
         "graphviz-musl-sun-math-candidate-notices",
+        "graphviz-ortho-seidel",
         "graphviz-randomkit",
         "graphviz-rbtree",
         "graphviz-taper-moskowitz",
@@ -7584,13 +8092,17 @@
         "mermaid",
         "mermaid-babel-6-runtime",
         "mermaid-babel-7-runtime",
+        "mermaid-cytoscape-clusterfck",
         "mermaid-cytoscape-gl-matrix",
         "mermaid-cytoscape-heap",
         "mermaid-cytoscape-lodash-commonjs",
         "mermaid-cytoscape-webpack-runtime",
+        "mermaid-cytoscape-zoe-xi-clustering",
+        "mermaid-fmin-venn",
         "mermaid-heap-python-port",
         "mermaid-intersection-graphics-gems",
         "mermaid-jamajs-svd",
+        "mermaid-jekyll-front-matter",
         "mermaid-jison-lex-runtime",
         "mermaid-jison-runtime",
         "mermaid-khroma-dart-sass-mix",
@@ -7734,7 +8246,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:8b46b024-98ca-5e62-a10b-02ffd5528bba",
+  "serialNumber": "urn:uuid:891d654e-f7cb-5f22-acd8-e43d8316a9e0",
   "specVersion": "1.5",
   "version": 1
 }

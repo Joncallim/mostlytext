@@ -56,6 +56,40 @@ const origin = point(0, 0);
 const near = (actual, expected) => assert(Math.abs(actual - expected) < 1e-9,
   `expected ${expected}, got ${actual}`);
 
+const intersectRectangle = load('rectangle.js', 'intersectRectangle');
+const rectangle = { x: 3, y: 9, width: 8, height: 6 };
+const verticalSegment = { ...rectangle, width: 0 };
+for (const [box, sample, allowCenter, expected] of [
+  [rectangle, point(27, 27), true, point(7, 12)],
+  [rectangle, point(-1, -15), false, point(2.5, 6)],
+  [rectangle, point(3, 9), true, point(7, 9)],
+  [verticalSegment, point(3, 0), true, point(3, 9)],
+  [verticalSegment, point(3, 0), false, point(3, 6)],
+]) {
+  const hit = intersectRectangle(box, sample, allowCenter);
+  near(hit.x, expected.x);
+  near(hit.y, expected.y);
+}
+for (const sample of [point(3, 9), point(NaN, 9)]) {
+  assert.throws(() => intersectRectangle(rectangle, sample, false), /Not possible to find intersection/);
+}
+
+const naturalControlPoints = load('natural-spline.js', 'naturalControlPoints');
+const [peakStarts, peakEnds] = naturalControlPoints([0, 1, 0]);
+assert.deepEqual(Array.from(peakStarts), [0.5, 1]);
+assert.deepEqual(Array.from(peakEnds), [1, 0.5]);
+for (const knots of [[5, 8, 8, -3, 12], [4, 4, 4, 4], [1, 2, 3, 4, 5]]) {
+  const [first, second] = naturalControlPoints(knots);
+  const startCurvature = index => knots[index] - 2 * first[index] + second[index];
+  const endCurvature = index => knots[index + 1] - 2 * second[index] + first[index];
+  near(startCurvature(0), 0);
+  near(endCurvature(knots.length - 2), 0);
+  for (let knot = 1; knot < knots.length - 1; knot++) {
+    near(knots[knot] - second[knot - 1], first[knot] - knots[knot]);
+    near(endCurvature(knot - 1), startCurvature(knot));
+  }
+}
+
 for (const sign of [1, -1]) {
   for (const trueRadius of [true, false]) {
     const corner = prepareCorner(point(-12, 0), origin, point(0, 10 * sign), 3, trueRadius);
@@ -205,4 +239,29 @@ assert.equal(new YAMLException().message, '(unknown reason)');
 class NestedYAMLException extends YAMLException {}
 assert(new NestedYAMLException('nested') instanceof NestedYAMLException);
 
-console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, Gantt, Cytoscape and Khroma color channels, and YAML errors.');
+const entityWrites = [];
+let decoderCreations = 0;
+const decodeEntities = load('entity-decode.js', 'decodeEntities', {
+  entityTextDecoder: undefined,
+  document: {
+    createElement(name) {
+      assert.equal(name, 'textarea');
+      decoderCreations++;
+      return {
+        set innerHTML(text) { entityWrites.push(text); },
+        get textContent() {
+          const encoded = entityWrites.at(-1);
+          return encoded.replace(/&(?:lt|#13|percnt);/g,
+            (entity) => ({ '&lt;': '<', '&#13;': '\r', '&percnt;': '%' })[entity]);
+        },
+      };
+    },
+  },
+});
+assert.equal(decodeEntities('<b>\r\n\u0000'), '<b>\r\n\u0000');
+assert.equal(decoderCreations, 0);
+assert.equal(decodeEntities('&percnt;41\u0000</textarea>\r\n&percnt;'), '%41\u0000</textarea>\r\n%');
+assert.deepEqual(entityWrites, ['&percnt;41', '&lt;/textarea>&#13;\n&percnt;']);
+assert.equal(decoderCreations, 1);
+
+console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, rectangle intersections, natural splines, Gantt, color channels, YAML errors, and entity decoding.');

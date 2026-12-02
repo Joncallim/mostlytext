@@ -12,6 +12,9 @@ PREFIX = 'graphviz-16.0.0/lib/label/'
 CYLINDER_SOURCE = 'graphviz-16.0.0/lib/common/shapes.c'
 CYLINDER_START = b'/* cylinder:\n * Code based on PostScript version by Brandon Rhodes.'
 CYLINDER_END = b'static const char *side_port[]'
+OBSTACLE_ROUTE_SOURCE = 'graphviz-16.0.0/lib/pathplan/shortestpth.c'
+OBSTACLE_ROUTE_START = b'static const COORD unseen'
+OBSTACLE_ROUTE_END = b'/* makePath:'
 EXTRA_PATHS = {
     'common-HTMLlat1.ent': 'lib/common/HTMLlat1.ent',
     'common-HTMLspecial.ent': 'lib/common/HTMLspecial.ent',
@@ -85,6 +88,20 @@ def apply(upstream, source, destination):
             cylinder_body = before + fragment + b"\n" + boundary + after
             if digest(cylinder_body) != cylinder['replacement']:
                 raise ValueError('Graphviz cylinder replacement differs')
+        route_body = None
+        if 'obstacle_route' in patch:
+            route = patch['obstacle_route']
+            body = original.extractfile(OBSTACLE_ROUTE_SOURCE).read()
+            fragment = (source / 'obstacle-shortest-path.inc').read_bytes()
+            if (digest(body) != route['original']
+                    or digest(fragment) != route['fragment']
+                    or body.count(OBSTACLE_ROUTE_START) != 1 or body.count(OBSTACLE_ROUTE_END) != 1):
+                raise ValueError('Graphviz obstacle route source differs')
+            start = body.index(OBSTACLE_ROUTE_START)
+            end = body.index(OBSTACLE_ROUTE_END, start)
+            route_body = body[:start] + fragment + b'\n' + body[end:]
+            if digest(route_body) != route['replacement']:
+                raise ValueError('Graphviz obstacle route replacement differs')
         with destination.open('xb') as raw, gzip.GzipFile(filename='',fileobj=raw,mode='wb',mtime=0) as gz:
             with tarfile.open(fileobj=gz,mode='w',format=tarfile.PAX_FORMAT) as out:
                 for member in original:
@@ -94,6 +111,9 @@ def apply(upstream, source, destination):
                     if member.name == CYLINDER_SOURCE and cylinder_body is not None:
                         member.size = len(cylinder_body)
                         out.addfile(member, io.BytesIO(cylinder_body))
+                    elif member.name == OBSTACLE_ROUTE_SOURCE and route_body is not None:
+                        member.size = len(route_body)
+                        out.addfile(member, io.BytesIO(route_body))
                     elif rel in replacements:
                         data = replacements.pop(rel)
                         member.size = len(data)
