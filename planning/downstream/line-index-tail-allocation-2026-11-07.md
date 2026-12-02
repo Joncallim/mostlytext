@@ -68,3 +68,30 @@ lines; existing tests, payloads, compiler settings, workflow helpers and bounds
 remain unchanged. Native qualification has not run for this allocation source.
 No local Foundation/product/AppKit benchmark or runtime is used; all timing and
 behaviour claims await complete hosted first outcomes.
+
+## Assemble the offsets in one initialized buffer
+
+The [later Intel run](https://github.com/Joncallim/mostlytext/actions/runs/46881207027/job/143460449113)
+missed the same full-view test at 50.258889 ms. The reserved tail still takes
+one append per offset. This change builds a separate initialized array,
+copies the unchanged prefix and rescanned region directly, and writes the
+shifted tail into its final positions. An unshifted tail is copied as one
+range. The source and destination arrays have separate storage and their
+addresses are used only during synchronous calls. The earlier reserve-only
+change remains a historical measurement.
+
+The exact 10,000,031-byte Markdown fixture contains 157,438 logical lines.
+Five trials of 70 real mutations each retained a second copy of the index
+to model a caller holding a snapshot. On the local Apple Silicon
+command-line harness the median per edit moved from 11.05 to 0.80 ms in
+Debug and 0.482 to 0.229 ms in Release. In-place replacement and shifting
+passed the geometry controls but made Debug slower. The measurements cover
+the line-index update and the test string mutation. TextKit, layout and
+painting still run in the full hosted check.
+
+The paired source control matched complete rebuilt coordinates across
+9,600 edits. The independent review ran a separate rebuild oracle over
+13,203 edits and compared every preserved snapshot. The focused 136-test
+selection passed in Debug and Release, including a snapshot checked
+against fixed expected offsets after both shifted and unshifted tail
+copies. This does not set a new performance limit for the full edit.
