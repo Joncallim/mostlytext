@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <float.h>
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -63,6 +64,12 @@ static void verify_expected_cases(void) {
     assert(current[1] == 2 && current[0] == -1 && current[2] == -1);
     free(current);
 
+    cost[2][0] = DBL_MAX;
+    cost[1][0] = DBL_MAX;
+    current = route(&config, cost, false);
+    assert(current[1] == 2 && current[0] == 2 && current[2] == -1);
+    free(current);
+
     config = configuration(4, cost, rows);
     cost[2][0] = cost[2][1] = cost[3][0] = cost[3][1] = 1.0;
     cost[3][2] = 0.0;
@@ -76,18 +83,24 @@ static void verify_expected_cases(void) {
     direct_visibility = false;
 }
 
-static void verify_graph(int count) {
+static void verify_graph(int count, bool chain_only) {
     COORD cost[MAX_VERTICES][MAX_VERTICES] = {{0}};
     COORD distances[MAX_VERTICES][MAX_VERTICES] = {{0}};
     COORD *rows[MAX_VERTICES] = {NULL};
     vconfig_t config = configuration(count, cost, rows);
+    const int source = count - 1, destination = count - 2;
     for (int vertex = 0; vertex < count; ++vertex) {
         for (int neighbor = 0; neighbor < vertex; ++neighbor) {
             const uint32_t weight = next_random() % 12;
-            cost[vertex][neighbor] = weight < 5 ? 0.0 : weight / 4.0;
-            // Include one connected chain for each random visibility graph.
-            if (weight < 5 && vertex == neighbor + 1)
-                cost[vertex][neighbor] = 1.0;
+            const bool chain_edge = vertex == source
+                                        ? neighbor == 0
+                                        : neighbor == vertex - 1;
+            if (chain_edge) {
+                cost[vertex][neighbor] = 1.0 + weight / 4.0;
+            } else if (!chain_only && weight >= 5 &&
+                       !(vertex == source && neighbor == destination)) {
+                cost[vertex][neighbor] = weight / 4.0;
+            }
             const COORD length = cost[vertex][neighbor];
             distances[vertex][neighbor] = distances[neighbor][vertex] =
                 length == 0 ? INFINITY : length;
@@ -105,10 +118,10 @@ static void verify_graph(int count) {
 
     int *current = route(&config, cost, false);
     int *old = route(&config, cost, true);
-    const int source = count - 1, destination = count - 2;
     COORD length = 0.0;
     int vertex = destination;
-    for (int hop = 0; vertex != source; ++hop) {
+    int hop = 0;
+    for (; vertex != source; ++hop) {
         assert(hop < count - 1);
         const int parent = current[vertex];
         assert(parent >= 0 && parent < count && parent != vertex);
@@ -118,6 +131,9 @@ static void verify_graph(int count) {
         length += edge;
         vertex = parent;
     }
+    assert(hop > 1);
+    if (chain_only)
+        assert(hop == count - 1);
     assert(length == distances[source][destination]);
     free(old);
     free(current);
@@ -126,7 +142,7 @@ static void verify_graph(int count) {
 int main(void) {
     verify_expected_cases();
     for (int sample = 0; sample < SAMPLES; ++sample)
-        verify_graph(3 + (int)(next_random() % (MAX_VERTICES - 2)));
-    printf("PASS: %d exact predecessor routes and all-pairs distances; finite long route, disconnected graph, tie and direct visibility\n",
+        verify_graph(3 + (int)(next_random() % (MAX_VERTICES - 2)), sample % 4 == 0);
+    printf("PASS: %d exact multihop predecessor routes and oracle distances; finite long route, disconnected graph, overflow, tie and direct visibility\n",
            SAMPLES);
 }

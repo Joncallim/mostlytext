@@ -12,11 +12,10 @@ Baseline main is 19afb4ba0f3aa845a17730386de6a80d367765b2. The preceding
 links `libpathplan.a(shortestpth.o)` from `cvt.o` through `makePath`.
 The source is `lib/pathplan/shortestpth.c` in the active Graphviz archive.
 Its own comment cites Robert Sedgewick, *Algorithms*, 2nd ed., p. 466.
-The published dense priority-first search used negative tentative distances,
+The verified first-edition listing (1983, chapter 31, p. 416) uses negative tentative distances,
 a sign flip to mark visited nodes and a pre-array sentinel just past the
 unseen value. Graphviz retains these choices together, including the
-integer-bound unseen value despite double edge lengths. No grant for the
-textbook implementation was established. Historical receipts preserve
+integer-bound unseen value despite double edge lengths. The second-edition page is Graphviz’s own citation. The first-edition comparison confirms the implementation pattern independently. The available grants do not establish permission for the textbook adaptation. Historical receipts preserve
 the older artifact and its source separately.
 
 The replacement uses the shortest-path relaxation in

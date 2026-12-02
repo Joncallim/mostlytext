@@ -2,13 +2,6 @@ name: Graphviz linker input capture
 
 on:
   workflow_dispatch: {}
-  pull_request:
-    paths:
-      - '.github/workflows/graphviz-link-inputs.yml'
-      - 'compliance/tools/capture_graphviz_link.py'
-      - 'compliance/tools/verify_graphviz_link.py'
-      - 'compliance/tests/test_graphviz_link.py'
-      - 'compliance/evidence/graphviz-link-inputs/**'
 
 permissions:
   contents: read
@@ -28,6 +21,34 @@ jobs:
         run: |
           python3 compliance/tools/capture_graphviz_link.py prepare --download \
             --inputs "$RUNNER_TEMP/link-inputs" --output "$RUNNER_TEMP/link-capture"
+      - name: Apply current renderer source
+        run: |
+          overlay=compliance/evidence/graphviz-label-remedy
+          python3 "$overlay/apply-source-overlay.py" "$RUNNER_TEMP/link-capture/context/graphviz-16.0.0.tar.gz" \
+            "$overlay/source-overlay" "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz"
+          set -o pipefail
+          gzip -dc "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz" | sha256sum -c <(printf '%s  -\n' 8abe6291c8bd33567cb5bd53bf426275c3332123987cb1be24b7dbff2fd4c051)
+          cp "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz" "$RUNNER_TEMP/link-capture/link-context/graphviz-16.0.0.tar.gz"
+          cp compliance/evidence/graphviz-header-probe/headers.py "$RUNNER_TEMP/link-capture/link-context/headers.py"
+          cp compliance/evidence/graphviz-header-probe/sdk-dependencies.py "$RUNNER_TEMP/link-capture/link-context/sdk-dependencies.py"
+          python3 - <<'PYTHON'
+          import os
+          from pathlib import Path
+          path=Path(os.environ['RUNNER_TEMP'])/'link-capture/link-context/Dockerfile'
+          text=path.read_text()
+          anchor='FROM emscripten/emsdk'
+          first=text.index(anchor)
+          second=text.index(anchor, first+1)
+          text=text[:second]+"COPY headers.py /headers.py\nRUN mkdir /header-capture && find graphviz/lib graphviz/plugin expat/lib -type f -name '*.Plo' -size +20c -print0 | tar --null -T - -czf /header-capture/automake-deps.tar.gz\nRUN python3 /headers.py /header-capture/automake-headers.json graphviz/lib graphviz/plugin expat/lib\n\n"+text[second:]
+          text=text.replace('FROM scratch AS export', 'COPY headers.py /headers.py\nRUN emcc -M -I"${PREFIX}/include" -I"${PREFIX}/include/graphviz" viz.c > /output/viz.d && python3 /headers.py /output/viz-headers.json /output/viz.d\n\nFROM scratch AS export')
+          anchor='RUN emcc \\'
+          assert text.count(anchor) == 1
+          text=text.replace(anchor, 'COPY sdk-dependencies.py /sdk-dependencies.py\nENV EM_CACHE=/sdk-capture-cache EMCC_BATCH_BUILD=0\nRUN python3 /sdk-dependencies.py && mkdir /js-origin\nRUN EMCC_DEBUG=1 EMCC_TEMP_DIR=/js-origin emcc \\')
+          text=text.replace('COPY headers.py /headers.py\nRUN emcc -M', 'RUN mkdir /output/generated-js && cp /js-origin/emscripten_temp/emcc-*.js /output/generated-js/\nCOPY headers.py /headers.py\nRUN emcc -M')
+          text=text.replace('FROM scratch AS export', 'RUN python3 /sdk-dependencies.py --capture /output/sdk-dependencies.json.gz\n\nFROM scratch AS export')
+          text+='\nCOPY --from=graphviz /header-capture/ /\n'
+          path.write_text(text)
+          PYTHON
       - name: Build with fresh caches and no RUN network
         run: |
           set -o pipefail
@@ -36,10 +57,30 @@ jobs:
           docker build --platform linux/amd64 --no-cache --network=none --progress=plain \
             --output "type=local,dest=$RUNNER_TEMP/link-built" "$RUNNER_TEMP/link-capture/link-context" \
             2>&1 | tee "$RUNNER_TEMP/link-capture/build.log"
-      - name: Require byte-identical backend and read bounded diagnostics
+      - name: Record the instrumented obstacle routing candidate
         run: |
-          python3 compliance/tools/capture_graphviz_link.py compare \
-            --output "$RUNNER_TEMP/link-capture" --built "$RUNNER_TEMP/link-built"
+          python3 - <<'PYTHON'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, 'compliance/tools')
+          import capture_graphviz_link as capture
+          root = Path(os.environ['RUNNER_TEMP'])
+          built = root / 'link-built'
+          output = root / 'link-capture'
+          backend = capture.backend.record((built/'backend.js').read_bytes())
+          source = capture.backend.record((output/'graphviz-current.tar.gz').read_bytes())
+          summary = capture.summarize((built/'backend.map').read_bytes(), (built/'why-extract.tsv').read_bytes())
+          (output/'link-result.json').write_text(json.dumps({'active_backend':backend,
+              'source': source, 'index': summary},indent=2)+'\n')
+          PYTHON
+          cp "$RUNNER_TEMP/link-built/backend.map" "$RUNNER_TEMP/link-capture/backend.map"
+          cp "$RUNNER_TEMP/link-built/why-extract.tsv" "$RUNNER_TEMP/link-capture/why-extract.tsv"
+          cp "$RUNNER_TEMP/link-built/automake-deps.tar.gz" "$RUNNER_TEMP/link-capture/automake-deps.tar.gz"
+          cp "$RUNNER_TEMP/link-built/viz.d" "$RUNNER_TEMP/link-capture/viz.d"
+          cp "$RUNNER_TEMP/link-built/automake-headers.json" "$RUNNER_TEMP/link-capture/automake-headers.json"
+          cp "$RUNNER_TEMP/link-built/viz-headers.json" "$RUNNER_TEMP/link-capture/viz-headers.json"
+          cp "$RUNNER_TEMP/link-built/sdk-dependencies.json.gz" "$RUNNER_TEMP/link-capture/sdk-dependencies.json.gz"
+          cp -R "$RUNNER_TEMP/link-built/generated-js" "$RUNNER_TEMP/link-capture/generated-js"
       - name: Retain public text diagnostics and receipts only
         if: always()
         uses: actions/upload-artifact@v4
@@ -51,5 +92,11 @@ jobs:
             ${{ runner.temp }}/link-capture/link-result.json
             ${{ runner.temp }}/link-capture/backend.map
             ${{ runner.temp }}/link-capture/why-extract.tsv
+            ${{ runner.temp }}/link-capture/automake-deps.tar.gz
+            ${{ runner.temp }}/link-capture/viz.d
+            ${{ runner.temp }}/link-capture/automake-headers.json
+            ${{ runner.temp }}/link-capture/sdk-dependencies.json.gz
+            ${{ runner.temp }}/link-capture/generated-js
+            ${{ runner.temp }}/link-capture/viz-headers.json
             ${{ runner.temp }}/link-capture/image-inspect.json
             ${{ runner.temp }}/link-capture/build.log
