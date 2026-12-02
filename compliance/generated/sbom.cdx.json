@@ -1508,6 +1508,37 @@
       "version": "go1.24.6 selected source inputs"
     },
     {
+      "bom-ref": "d2-go-unicode-bidi-java",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Unicode-3.0"
+        }
+      ],
+      "name": "Unicode Java bidirectional reference code ported by Go",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2016-09-21 Java reference update, ported in golang.org/x/text v0.21.0"
+    },
+    {
       "bom-ref": "d2-go-unicode-data",
       "externalReferences": [
         {
@@ -7996,6 +8027,7 @@
         "d2-go-snappy-encoder",
         "d2-go-snappy-matchfinder",
         "d2-go-stdlib-source-notices",
+        "d2-go-unicode-bidi-java",
         "d2-go-unicode-data",
         "d2-gofpdf-font-subsetting",
         "d2-js-brotli",
@@ -8214,7 +8246,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:3efd759b-e043-5acd-8aff-4eee1a46e60a",
+  "serialNumber": "urn:uuid:3783fa88-2cf9-58a0-ae82-609981208f91",
   "specVersion": "1.5",
   "version": 1
 }

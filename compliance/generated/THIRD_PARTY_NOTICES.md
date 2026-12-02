@@ -242,6 +242,7 @@ This file is generated from `compliance/inventory.json` by
 | ts-dedent (via Mermaid) | 2.2.0 | MIT |
 | Unicode character and locale tables selected by D2 Go builds | UCD 15.0.0 and CLDR 32 | Unicode-DFS-2016 |
 | Unicode data notices in Graphviz’s libc++ format headers | 263db4cffa6f9fc2ec514a70abac81362ea41849 | Unicode-DFS-2016 |
+| Unicode Java bidirectional reference code ported by Go | 2016-09-21 Java reference update, ported in golang.org/x/text v0.21.0 | Unicode-3.0 |
 | Unicode locale data generated into the GWT layout worker | CLDR 32.0.1 | Unicode-DFS-2016 |
 | uuid (via Mermaid) | 14.0.0 | MIT |
 | Valentin Ochs smoothsort source candidate via musl/Viz.js | Emscripten 263db4cf source reference | MIT |
@@ -20880,6 +20881,106 @@ Except as contained in this notice, the name of a copyright holder
 shall not be used in advertising or otherwise to promote the sale,
 use or other dealings in these Data Files or Software without prior
 written authorization of the copyright holder.
+```
+
+---
+
+## Unicode Java bidirectional reference code ported by Go
+
+- Version: 2016-09-21 Java reference update, ported in golang.org/x/text v0.21.0
+- Upstream: https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/
+- Licence: Unicode-3.0
+- (C) Copyright IBM Corp. 1999, All Rights Reserved
+- (C) Copyright Google Inc. 2013, All Rights Reserved
+- (C) Copyright ASMUS, Inc. 2013. All Rights Reserved
+- (C) Copyright Deepak Jois 2016, All Rights Reserved
+- Copyright © 1991-2026 Unicode, Inc.
+
+### d2-go-unicode-bidi-java--NOTICE.txt
+
+```text
+BidiReference.java
+
+/*
+ * Last Revised: 2016-09-21
+ *
+ * Credits:
+ * Originally written by Doug Felt
+ *
+ * Updated for Unicode 6.3 by Roozbeh Pournader, with feedback by Aharon Lanin
+ *
+ * Updated by Asmus Freytag to implement the Paired Bracket Algorithm (PBA)
+ *
+ * Updated for Unicode 8.0 by Deepak Jois, with feedback from Ken Whistler
+ *
+ * Disclaimer and legal rights:
+ * (C) Copyright IBM Corp. 1999, All Rights Reserved
+ * (C) Copyright Google Inc. 2013, All Rights Reserved
+ * (C) Copyright ASMUS, Inc. 2013. All Rights Reserved
+ * (C) Copyright Deepak Jois 2016, All Rights Reserved
+ *
+ * Distributed under the Terms of Use in http://www.unicode.org/copyright.html.
+ */
+
+BidiPBAReference.java
+
+/*
+ * Last Revised: 2016-09-21
+ *
+ * Credits:
+ * Originally written by Asmus Freytag
+ *
+ * Updated for Unicode 8.0 by Deepak Jois, with feedback from Ken Whistler
+ *
+ * (C) Copyright ASMUS, Inc. 2013, All Rights Reserved
+ * (C) Copyright Deepak Jois 2016, All Rights Reserved
+ *
+ * Distributed under the Terms of Use in http://www.unicode.org/copyright.html.
+ */
+```
+
+### d2-go-unicode-bidi-java--Unicode-3.0.txt
+
+```text
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
 ```
 
 ---

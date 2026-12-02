@@ -8787,6 +8787,47 @@
       "evidence": "compliance/evidence/d2-script-correspondence/go-keccak-attribution.json"
     },
     {
+      "id": "d2-go-unicode-bidi-java",
+      "name": "Unicode Java bidirectional reference code ported by Go",
+      "kind": "attribution",
+      "version": "2016-09-21 Java reference update, ported in golang.org/x/text v0.21.0",
+      "upstream": "https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/",
+      "licence": "Unicode-3.0",
+      "copyright": [
+        "(C) Copyright IBM Corp. 1999, All Rights Reserved",
+        "(C) Copyright Google Inc. 2013, All Rights Reserved",
+        "(C) Copyright ASMUS, Inc. 2013. All Rights Reserved",
+        "(C) Copyright Deepak Jois 2016, All Rights Reserved",
+        "Copyright © 1991-2026 Unicode, Inc."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-unicode-bidi-java--NOTICE.txt",
+          "sha256": "691442a03651cc5e816611d7f65e9c5919a5f58f4afd9346f9efb4025e58e6da",
+          "upstream": "https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/",
+          "upstream_revision": "2016-09-21",
+          "upstream_path": "BidiReference.java and BidiPBAReference.java",
+          "assembly": "Both original Java opening credit blocks with headings and trailing whitespace removed."
+        },
+        {
+          "path": "compliance/licenses/d2-go-unicode-bidi-java--Unicode-3.0.txt",
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+          "upstream": "https://www.unicode.org/license.txt",
+          "upstream_revision": "Unicode License v3, retrieved 3 December 2026 SGT",
+          "upstream_path": "license.txt"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Conservative attribution for the two Java reference ports in the preferred Go source archive. The matching paragraph and bracket paths and the Unicode 8 pairing limit identify the scoped contribution. The pinned renderer images retain vendor-prefixed lookup code. The symbol audit found no named paragraph or bracket routine from the ported files.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-unicode-bidi-origin.json"
+    },
+    {
       "id": "d2-go-curve25519-dalek-naf",
       "name": "curve25519-dalek scalar non-adjacent form adapted by Go",
       "kind": "attribution",

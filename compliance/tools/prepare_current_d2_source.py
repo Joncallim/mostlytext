@@ -26,6 +26,8 @@ DOCUMENT_FONT_RECEIPT_SHA = '2fda9db9842af7c13373c889a76a8f66bcad2bcfef15d5f5d9d
 GO_POWER_RECEIPT_SHA = 'fe9f8b53636563c74d3c9ec29de722e71f7bb3eb6fc2c644f5317e6c71d87665'
 GO_SNAPPY_RECEIPT_SHA = 'ae4ee39413e1e1eedb0206c3487094b243bcab2c1e207f9dab68a8e937f9f8b7'
 GO_KECCAK_RECEIPT_SHA = 'de4bb63f78123ace8df92f9159e50b7e8e331cce2f93864d3544c495244a3484'
+GO_INFLATE_RECEIPT_SHA = 'ac5eb8a5daa39baadb0c6fbc10cf4259a7b752a4d460dd313edae4ac4d03fa76'
+GO_BIDI_RECEIPT_SHA = '23954a7c14c1b94aa64b7efb94dfa09a04affa2943488e5d44359d4381b97ba8'
 ELKJS_ARCHIVE = 'upstream/elkjs-0.8.2-source.tar.gz'
 ELKJS_SHA = 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'
 ELKJS_UNUSED_WRAPPER = {
@@ -68,7 +70,8 @@ CANDIDATE_EVIDENCE = (
     'go-native-cryptography-origins.json', 'go-native-cryptography-origins.md',
     'go-native-assembly-origins.json', 'go-native-assembly-origins.md',
     'go-pow-origin.json', 'go-pow-origin.md',
-    'go-snappy-encoder-origin.json', 'go-snappy-encoder-origin.md',
+    'go-snappy-encoder-origin.json', 'go-snappy-encoder-origin.md', 'go-inflate-table-origin.json',
+    'go-unicode-bidi-origin.json',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json',
@@ -560,6 +563,24 @@ def project(args):
             or inspect_wasm(browser_wasm, symbols=tuple(keccak_functions))['runtime_functions'] != keccak_functions):
         raise ValueError('Keccak attribution evidence differs from the D2 renderers')
     native_sources.update(keccak['go_files'])
+    inflate = json.loads(checked(folder / 'go-inflate-table-origin.json', GO_INFLATE_RECEIPT_SHA))
+    inflate_functions = inflate['wasm']['functions']
+    if (inflate['wasm']['sha256'] != runtime['wasm_sha256']
+            or inflate['native']['sha256'] != runtime['universal_archive_sha256']
+            or {arch: record['sha256'] for arch, record in inflate['native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(inflate_functions))['runtime_functions']
+            != inflate_functions):
+        raise ValueError('Inflate table design evidence differs from the D2 renderers')
+    native_sources['go/src/compress/flate/inflate.go'] = inflate['sources']['go_current']
+    bidi = json.loads(checked(folder / 'go-unicode-bidi-origin.json', GO_BIDI_RECEIPT_SHA))
+    bidi_lookup = bidi['browser']['lookup_functions']
+    if (bidi['go_release']['sha256'] != GO_SOURCE_SHA
+            or bidi['browser']['sha256'] != runtime['wasm_sha256']
+            or bidi['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or {arch: record['sha256'] for arch, record in bidi['native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(bidi_lookup))['runtime_functions'] != bidi_lookup):
+        raise ValueError('Unicode bidi source evidence differs from the D2 builds')
+    native_sources.update(bidi['source_files'])
     sun_notice = 'd2--GO-STDLIB-SUPPLEMENTAL.txt'
     files['licences/' + sun_notice] = checked(
         args.root / 'compliance/licenses' / sun_notice, power['notice']['file_sha256'])
@@ -671,7 +692,7 @@ def project(args):
             args.dagre, (folder / 'dagre-intersect.js').read_bytes(), Path(directory) / 'dagre.tar.gz')
     source_inventory = json.loads((args.root / 'compliance/inventory.json').read_bytes())['components']
     p256_notice = native_origins['openssl_reference']
-    go_math_licences = {
+    reviewed_go_licences = {
         'd2-native-go-p256-intel': {
             'compliance/licenses/d2-native-go-p256-intel--NOTICE.txt': p256_notice['notice_sha256'],
             'compliance/licenses/d2-native-go-p256-intel--APACHE-2.0.txt': p256_notice['apache_2_0_sha256'],
@@ -708,13 +729,16 @@ def project(args):
         'd2-go-keccak-sources': {
             'compliance/licenses/' + name: notice['sha256'] for name, notice in keccak['notices'].items()
         },
+        'd2-go-unicode-bidi-java': {
+            'compliance/licenses/' + name: notice['sha256'] for name, notice in bidi['notices'].items()
+        },
     }
-    for component_id, reviewed_licences in go_math_licences.items():
+    for component_id, reviewed_licences in reviewed_go_licences.items():
         component = next((item for item in source_inventory if item['id'] == component_id), None)
         if component is None or {
             item['path']: item['sha256'] for item in component['licence_texts']
         } != reviewed_licences:
-            raise ValueError(f'Go math attribution does not match the reviewed notices: {component_id}')
+            raise ValueError(f'Go attribution does not match the reviewed notices: {component_id}')
         for path, digest in reviewed_licences.items():
             files['licences/' + Path(path).name] = checked(args.root / path, digest)
     for item in source_inventory:
