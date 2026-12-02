@@ -178,3 +178,62 @@ alongside the complete Go-Colorful licence. The browser WebAssembly function
 table and both native archive symbol tables showed no named HSLuv/HPLuv
 routines. The scoped notice follows the distributed source file; the symbol
 check does not assert absence of all inlined code.
+
+## Hacker's Delight arithmetic in the Go source offer
+
+Go 1.24.6 credits Henry S. Warren, Jr.'s *Hacker's Delight* for two
+routines in `runtime/softfloat64.go`. The archived `mulhu` and `divlu2`
+have matching multiplication and division steps. Go uses twice the
+digit width, changes the normalization routine and returns both output
+words. The signed `muli64` in `x/image v0.20.0` explicitly cites Go's
+unsigned implementation. The matching signed comparison is `mulhs`.
+
+[The author's archived permissions](https://web.archive.org/web/20060108180340id_/http://www.hackersdelight.org:80/permissions.htm)
+cover the code published on the site. The grant distinguishes the site's
+prose and figures. The scope here applies to the matched routines. The
+source offer carries a credit with the archived grant link and records the
+[exact files, comparison and source identities](go-softfloat-warren.json).
+The compared routines did not resolve to separate named bodies in the
+three checked D2 products. The offer nevertheless carries both verified
+source files and their notices. This review did not change executable code.
+
+## HTML and protocol registry data in the split D2 renderers
+
+The [data origin record](registry-data-origins.json) binds the pinned
+`x/net v0.35.0` and `x/text v0.22.0` sources to browser lookup bodies and
+both native archive slices. Both native slices also retain named data
+symbols for the HTML entity maps, the atom table and a language table.
+
+**HTML.** All 2,229 active `x/net` entity map entries agree with the
+[March 2018 WHATWG data](https://github.com/whatwg/html-build/blob/015ce34f5a5a7766503c39f6b8aef224e08098e3/entities/out/entities.json),
+which is byte-identical to the current published JSON checked in this
+review. `x/net` comments out the other two entries. The atom generator
+explicitly credits the April 2018 HTML indices for names and attributes.
+It also carries compatible historical and additional names. The first
+generator replay produced different hash placement under automatic random
+seeding. With the pre-Go-1.20 deterministic default seed, Go 1.24.6 regenerated the
+complete 368-name table byte-for-byte. The notices preserve the specific
+[2018 WHATWG licence and copyright](https://github.com/whatwg/html/blob/5b653a9145425b32a4f1c78ffb1a1bda7fde9a6b/LICENSE)
+and name the Go projections.
+
+**Protocol registries.** All 258 generated MIB identifier names and numbers
+agree with IANA's Character Sets XML. The pinned language generator directly
+reads the Language Subtag Registry and combines its fields with CLDR. The
+exact historical language registry snapshot was not reconstructed. Both
+data sets are listed in the [IANA protocol registry index](https://www.iana.org/protocols)
+and covered to the extent stated by the
+[IANA/IETF joint CC0 declaration](https://www.iana.org/help/licensing-terms).
+This credit does not apply to linked RFCs or other standards. Go's own
+notices and the distinct CLDR terms still apply.
+
+The same language generator also reads IANA's
+[Top-Level Domain Registry](https://www.iana.org/domains/root/db) to set
+boolean ccTLD flags from two-letter path labels. Both native slices retain
+the named region table and `Region.TLD` method. The protocol-registry
+declaration excludes this separate domain-name source. The receipt keeps
+that origin and its historical snapshot and rights review open. It does
+not attribute the complete language table to CC0.
+
+The archive attaches the full selected terms to the verified module members
+and carries the same app notices and SBOM. The renderer bytes remain
+unchanged.

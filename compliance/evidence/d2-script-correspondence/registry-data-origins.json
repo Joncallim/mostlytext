@@ -1,0 +1,170 @@
+{
+  "scope": "Exact D2 source members and retained lookup functions. This is a data-origin attribution, not a finding about all parser code, all generated tables, or every registry snapshot.",
+  "runtime_identities": {
+    "wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+    "universal_archive_sha256": "fdfd5052ab3a2b51ad843d4340dcf84cb805a3d8d21eedd984aa26ac72ce64e1"
+  },
+  "wasm_functions": {
+    "golang.org/x/text/internal/language.Parse": {
+      "go_pc": 466157568,
+      "table_index": 7113,
+      "wasm_function_index": 3040,
+      "code_bytes": 1714,
+      "code_sha256": "99ce18f6f29e68610a793ef2d777b819218f5410fc9d6b37f510588564d6075a"
+    },
+    "golang.org/x/net/html/atom.Lookup": {
+      "go_pc": 592052224,
+      "table_index": 9034,
+      "wasm_function_index": 4961,
+      "code_bytes": 1284,
+      "code_sha256": "dff6b2d0558ceec981ac4cd3dd25c7dc429c6f1b6906586f3d067b760b8da580"
+    },
+    "golang.org/x/net/html.unescapeEntity": {
+      "go_pc": 592773120,
+      "table_index": 9045,
+      "wasm_function_index": 4972,
+      "code_bytes": 5712,
+      "code_sha256": "d15914ee327a2c113b35dcb667077b17a29bdf758db93318efefab0fd2d7ff17"
+    }
+  },
+  "native_text": {
+    "arm64": {
+      "golang.org/x/net/html.unescapeEntity": "00000000003ef7b0",
+      "golang.org/x/net/html/atom.Lookup": "00000000003ee550",
+      "golang.org/x/text/internal/language.Parse": "000000000011a810"
+    },
+    "x86_64": {
+      "golang.org/x/net/html.unescapeEntity": "0000000000441e40",
+      "golang.org/x/net/html/atom.Lookup": "0000000000440c60",
+      "golang.org/x/text/internal/language.Parse": "0000000000124840"
+    }
+  },
+  "modules": [
+    {
+      "archive": "original-review/modules/13/source.zip",
+      "members": {
+        "golang.org/x/net@v0.35.0/html/entity.go": "eca9e6cac4ddb939ddce98f64e9c2f16031accaead07f1bbce2f37991cd618bd",
+        "golang.org/x/net@v0.35.0/html/atom/table.go": "643f9913d15beb98d2794f5a9f6b60691350d3525040d9cf6e4c6b8edd1ac547",
+        "golang.org/x/net@v0.35.0/html/atom/gen.go": "ee023987987a959b9eeb4a6148b6da295e18b030ccf397443a2901a35cf7437f"
+      }
+    },
+    {
+      "archive": "original-review/modules/14/source.zip",
+      "members": {
+        "golang.org/x/text@v0.22.0/encoding/internal/identifier/mib.go": "7dac7c2f13c9a8f31f6f8228e71ea0ae6f470f3099a2ba8cebc4a1fbc876385a",
+        "golang.org/x/text@v0.22.0/encoding/internal/identifier/gen.go": "9c03ca536dfa549477c4ce584e233939b59fccaa70d01c70d24c3531cf237aa0",
+        "golang.org/x/text@v0.22.0/internal/language/tables.go": "876a73fb8b8fffd239efa592ffdf903c25757b4d17b715fc80d7aee8db2b985e",
+        "golang.org/x/text@v0.22.0/internal/language/gen.go": "55f3e88af0edba2fc3ce300bd47d261967f47748fee9bbf78540fbff15da2d55"
+      }
+    }
+  ],
+  "whatwg": {
+    "entity_dataset": "https://github.com/whatwg/html-build/blob/015ce34f5a5a7766503c39f6b8aef224e08098e3/entities/out/entities.json",
+    "entity_dataset_sha256": "d741d877ac77c4194c4ad526b5b4a19aef8dfe411ab840a466891cdbb9f362e6",
+    "entity_matches": 2229,
+    "commented_out_entities": [
+      "&nGt;",
+      "&nLt;"
+    ],
+    "atom_spec_revision": "https://github.com/whatwg/html/tree/5b653a9145425b32a4f1c78ffb1a1bda7fde9a6b",
+    "atom_generator_replay": {
+      "sdk": "go1.24.6 darwin/arm64",
+      "command": "GODEBUG=randautoseed=0 GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off go run gen.go",
+      "atoms": 368,
+      "first_auto_seed_sha256": "874d5adfac0dca51ab6c34faaffd2962546d75a57aec49e01f7a41f94d0377d3",
+      "matched_table_sha256": "643f9913d15beb98d2794f5a9f6b60691350d3525040d9cf6e4c6b8edd1ac547"
+    }
+  },
+  "iana": {
+    "policy": "https://www.iana.org/help/licensing-terms",
+    "policy_capture_sha256": "16887b36c23739ae51b44d02cfd4e909302ece8325f815a763287afcbd589ae3",
+    "registry_index": "https://www.iana.org/protocols",
+    "character_sets": "https://www.iana.org/assignments/character-sets/character-sets.xml",
+    "character_sets_comparison_sha256": "a64184cd76a209d9873d54720165da09c3f910ec5ec68025377a95b5ff85662b",
+    "character_set_matches": 258,
+    "language_registry": "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
+    "language_table": "The pinned generator ingests the IANA registry and combines fields with CLDR 32. The exact registry snapshot used to generate these tables is unverified."
+  },
+  "licences": [
+    {
+      "id": "d2-xnet-whatwg-tables",
+      "filename": "d2-whatwg-html-tables--CC-BY-4.0.txt",
+      "sha256": "679ef3d0336d3279acb016d927e4bcbeb59e9a374a3f85ef3c55b1364a26e1c1"
+    },
+    {
+      "id": "d2-xtext-iana-registry",
+      "filename": "d2-iana-registry-data--CC0-1.0.txt",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    }
+  ],
+  "native_table_symbols": {
+    "arm64": {
+      "golang.org/x/net/html.entity": {
+        "offset": "00000000018e79e0",
+        "symbol_type": "b"
+      },
+      "golang.org/x/net/html.entity2": {
+        "offset": "00000000018e79e8",
+        "symbol_type": "b"
+      },
+      "golang.org/x/net/html/atom.table": {
+        "offset": "00000000016f2740",
+        "symbol_type": "s"
+      },
+      "golang.org/x/text/internal/language.langNoIndex": {
+        "offset": "00000000016f4040",
+        "symbol_type": "s"
+      }
+    },
+    "x86_64": {
+      "golang.org/x/net/html.entity": {
+        "offset": "00000000019c2820",
+        "symbol_type": "b"
+      },
+      "golang.org/x/net/html.entity2": {
+        "offset": "00000000019c2828",
+        "symbol_type": "b"
+      },
+      "golang.org/x/net/html/atom.table": {
+        "offset": "00000000017cd780",
+        "symbol_type": "s"
+      },
+      "golang.org/x/text/internal/language.langNoIndex": {
+        "offset": "00000000017cf080",
+        "symbol_type": "s"
+      }
+    }
+  },
+  "separate_root_zone_input": {
+    "registry": "https://www.iana.org/domains/root/db",
+    "linked_site_terms": "https://www.icann.org/en/data-protection/terms-of-service",
+    "selected_generator": "golang.org/x/text@v0.22.0/internal/language/gen.go:918-930",
+    "projection": "The generator extracts two-letter path labels and marks the ccTLD property in regionTypes. The generated array combines multiple inputs.",
+    "region_types_sha256": "3a71bb962e4f47d5d07fc0dc454a10872c1ffcf58ecb8d42de08c907df5dcff6",
+    "region_types_bytes": 359,
+    "ccTLD_flags_set": 255,
+    "native_symbols": {
+      "arm64": {
+        "golang.org/x/text/internal/language.Region.TLD": {
+          "offset": "00000000001174b0",
+          "symbol_type": "t"
+        },
+        "golang.org/x/text/internal/language.regionTypes": {
+          "offset": "00000000016e4d80",
+          "symbol_type": "s"
+        }
+      },
+      "x86_64": {
+        "golang.org/x/text/internal/language.Region.TLD": {
+          "offset": "00000000001214a0",
+          "symbol_type": "t"
+        },
+        "golang.org/x/text/internal/language.regionTypes": {
+          "offset": "00000000017bfdc0",
+          "symbol_type": "s"
+        }
+      }
+    },
+    "status": "Review remains open. The protocol-registry CC0 statement does not cover this separate IANA source. Its exact historical snapshot and permissions remain unverified."
+  }
+}

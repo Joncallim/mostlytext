@@ -1849,6 +1849,74 @@
       "version": "Go 1.24.6, Darwin x86_64"
     },
     {
+      "bom-ref": "d2-xnet-whatwg-tables",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/whatwg/html/tree/5b653a9145425b32a4f1c78ffb1a1bda7fde9a6b"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "CC-BY-4.0"
+        }
+      ],
+      "name": "WHATWG HTML entity and name tables in D2",
+      "pedigree": {
+        "notes": "Go x/net represents entity values as rune maps and packs selected HTML names into the generated atom lookup. Two entries in the standard entity list are commented out in x/net."
+      },
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "HTML Living Standard, 16 April 2018"
+    },
+    {
+      "bom-ref": "d2-xtext-iana-registry",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.iana.org/help/licensing-terms"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "CC0-1.0"
+        }
+      ],
+      "name": "IANA Character Sets and Language Subtag Registry inputs in D2",
+      "pedigree": {
+        "notes": "Go x/text emits Go declarations from the character-set registry and combines language registry fields with CLDR data."
+      },
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "IANA/IETF licensing statement, 10 November 2021"
+    },
+    {
       "bom-ref": "esbuild-mermaid-outer-runtime",
       "externalReferences": [
         {
@@ -7285,6 +7353,8 @@
         "d2-native-github.com-go-sourcemap-sourcemap",
         "d2-native-github.com-google-pprof",
         "d2-native-go-amd64-memmove",
+        "d2-xnet-whatwg-tables",
+        "d2-xtext-iana-registry",
         "esbuild-mermaid-outer-runtime",
         "esbuild-parser-runtime",
         "expat",
@@ -7469,7 +7539,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:7e8e0c6b-cebe-518d-ba75-6d7a05b1ae91",
+  "serialNumber": "urn:uuid:5808178b-ae47-5dde-a2c6-49671cba3cc8",
   "specVersion": "1.5",
   "version": 1
 }
