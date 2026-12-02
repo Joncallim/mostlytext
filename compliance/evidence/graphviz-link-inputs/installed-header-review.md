@@ -8,9 +8,9 @@ release backend, SHA-256
 The companion [active link trace](active-renderer-link-delta.json) identifies
 the changed direct and archive inputs. The dependency graph here describes the installed
 compiler headers, including inline and template sources. Graphviz and Expat
-project headers remain in their respective source archives. These captures do
-not recapture the compilation of the SDK’s prebuilt sysroot archives. It does not measure
-which source statements survive final optimisation.
+project headers remain in their respective source archives. The separate
+[SDK dependency capture](sdk-dependency-review.md) covers the compiler inputs
+used to build the active SDK archive members.
 
 | Installed header set | Count | Corresponding source |
 | --- | ---: | --- |
@@ -70,7 +70,6 @@ the header capture and the exact notice in a newly prepared source package.
 | WASI API header | 1 | The existing CC0 notice preserves the exact WASI origin. |
 
 This reconciliation covers the compiler dependency capture from the current
-Viz, Graphviz and Expat compilations. Dependencies used to build the SDK's
-precompiled runtime archives and the remaining generated code need separate
-per-file review. Final signed-app notice verification remains open. Revision 2
-keeps its original publication bytes.
+Viz, Graphviz and Expat compilations. The SDK archive dependencies are
+recorded separately. The remaining generated code and final signed-app notice
+verification stay open. Revision 2 keeps its original publication bytes.

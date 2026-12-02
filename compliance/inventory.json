@@ -2824,7 +2824,7 @@
         }
       },
       "open_items": [
-        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser/scanner routes have 21 exact tables in the final WebAssembly. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. Complete conservative deeper generated/inline and native per-file runtime coverage and final artifact verification. The previous R-tree and copied Hilbert commentary were removed from the new build. The original Graphviz and Viz.js materials remain in the historical review only."
+        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser/scanner routes have 21 exact tables in the final WebAssembly. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. The 284 active SDK archive members have 1,326 captured compiler input paths with exact source matches and supplemental Unicode, Sandia, libunwind and Arm notices. Complete remaining generated and inline origin review, verify the updated corresponding-source offer and inspect the exact signed artifact. The previous R-tree and copied Hilbert commentary were removed from the new build. The original Graphviz and Viz.js materials remain in the historical review only."
       ],
       "runtime_resources": [
         {
@@ -7796,8 +7796,124 @@
         "LC-02",
         "LC-07"
       ],
-      "notes": "All 27 compiler resource headers in the captured Graphviz/Viz dependency set match the pinned Clang source exactly. The source packet supplies those headers and the full upstream text.",
+      "notes": "The 27 Clang resource headers captured during Graphviz and Viz compilation and the additional SDK unwind wrapper match pinned Clang source byte for byte. The source packet includes all 28 headers and the complete upstream text.",
       "evidence": "compliance/evidence/graphviz-link-inputs/installed-header-inputs.json"
+    },
+    {
+      "id": "graphviz-libcxx-unicode-format-tables",
+      "name": "Unicode data notices in Graphviz’s libc++ format headers",
+      "kind": "attribution",
+      "version": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+      "upstream": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849",
+      "licence": "Unicode-DFS-2016",
+      "copyright": [
+        "Copyright (c) 1991-2022 Unicode, Inc. All rights reserved."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-sdk-libcxx-unicode--NOTICE.txt",
+          "sha256": "634219be3497e35f4575557883e25c796f4908910eabb01eae5a4b8ec055a87a",
+          "upstream": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "system/lib/libcxx/include/__format/{escaped_output,extended_grapheme_cluster,indic_conjunct_break,width_estimation}_table.h"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/graphviz-link-inputs/sdk-dependency-review.md",
+      "notes": "All four generated headers carry this same upstream notice. The compiler read them when building active libc++ archive members. Their enclosing LLVM terms are preserved in the libc++ root record."
+    },
+    {
+      "id": "graphviz-libcxx-atomic-sandia",
+      "name": "Sandia rights notice in Graphviz’s libc++ atomic header",
+      "kind": "attribution",
+      "version": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+      "upstream": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "copyright": [
+        "Copyright (2022) National Technology & Engineering Solutions of Sandia, LLC (NTESS)."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-sdk-libcxx-atomic--NOTICE.txt",
+          "sha256": "80ff0f5f77e1babac1e986d41d93528b33bd048b41794e629b952d001727b313",
+          "upstream": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "system/lib/libcxx/include/__atomic/atomic_ref.h"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/graphviz-link-inputs/sdk-dependency-review.md",
+      "notes": "Preserve the original copyright and US Government contract notice beside the complete upstream libc++ terms."
+    },
+    {
+      "id": "graphviz-libunwind-sdk-header",
+      "name": "LLVM libunwind header used by the Graphviz SDK",
+      "kind": "attribution",
+      "version": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+      "upstream": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "copyright": [
+        "The LLVM Project and contributors (complete upstream licence retained)"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-sdk-libunwind--LICENSE.txt",
+          "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d",
+          "upstream": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "system/lib/libunwind/LICENSE.TXT"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/graphviz-link-inputs/sdk-dependency-review.md",
+      "notes": "The captured SDK dependency reaches the Emscripten sysroot copy of system/lib/libunwind/include/unwind.h. The Clang wrapper is separately bound to the existing Clang terms."
+    },
+    {
+      "id": "graphviz-musl-arm-parameter-header",
+      "name": "Arm exponential parameter header in Graphviz’s musl math objects",
+      "kind": "attribution",
+      "version": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+      "upstream": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright (c) 2018, Arm Limited."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/graphviz-sdk-musl-arm-data--NOTICE.txt",
+          "sha256": "0fa9b54b296a10b434687151ecc47e103a3ed5f06d497758106cf59552d7d2f3",
+          "upstream": "https://github.com/emscripten-core/emscripten/tree/263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_revision": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+          "upstream_path": "system/lib/libc/musl/src/math/exp_data.h"
+        }
+      ],
+      "embedded_in": "viz-js",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-02",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/graphviz-link-inputs/sdk-dependency-review.md",
+      "notes": "Original header preserved. The complete grant and existing math source file credits remain in the Arm and musl notice records."
     },
     {
       "id": "graphviz-emscripten-installed-header-notices",
