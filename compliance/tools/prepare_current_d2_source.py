@@ -47,6 +47,7 @@ CANDIDATE_EVIDENCE = (
     'go-runtime-source-replay.json', 'go-runtime-source-comment.txt',
     'go-keccak-source-replay.json', 'go-colorful-hsluv.json', 'go-softfloat-warren.json',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
+    'locale-table-replay.json',
 )
 
 
@@ -219,6 +220,24 @@ the disposable module cache before starting either build:
   cp /ABSOLUTE/PROJECTED-TABLE.go /ABSOLUTE/MODULE_CACHE/golang.org/x/text@v0.22.0/internal/language/tables.go
   chmod a-w /ABSOLUTE/MODULE_CACHE/golang.org/x/text@v0.22.0/internal/language/tables.go
 
+For a full regeneration of both Go language files, rather than just the
+country-code projection above, expand original-review/modules/14/source.zip to
+a writable, disposable directory. In the resulting golang.org/x/text@v0.22.0
+directory, install the included upstream/locale/cldr32-core.zip as
+DATA/cldr/32/core.zip and upstream/locale/iana-language-2023-05-11.txt as
+DATA/iana/assignments/language-subtag-registry. Create the parent directories
+before copying. Pass --generator-fixture /ABSOLUTE/MODULE/DATA/iana/domains/root/db
+to the same projector to create its synthetic country-code source. No copy of
+the historical Root Zone page is required. Before running the generator, retain
+the two original files for comparison. From the copied module's internal/language:
+
+  CLDR_VERSION=32 GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local GOWORK=off GOENV=off \\
+    /ABSOLUTE/GO_ROOT/bin/go run gen.go gen_common.go \\
+    -url=http://127.0.0.1:1 -iana=http://127.0.0.1:1
+
+Compare both files with the unchanged module members and the full hashes in
+evidence/d2-script-correspondence/locale-table-replay.json.
+
 The included preferred Go source replaces one descriptive comment in
 src/runtime/mgcscavenge.go. The upstream selection ledger records the
 official Go files. The one-file difference in the preferred Go archive and
@@ -319,6 +338,24 @@ def project(args):
         files[projection['input_module_archive']], snapshot)
     if projected_table != original_table or sha(projected_table) != projection['projected_table_go_sha256']:
         raise ValueError('Independent country-code source projection differs from the verified Go table')
+    locale = json.loads((folder / 'locale-table-replay.json').read_bytes())
+    locale_path = 'golang.org/x/text@v0.22.0/internal/language/'
+    if set(locale['generated_files']) != {locale_path + name for name in ('common.go', 'tables.go')}:
+        raise ValueError('Locale replay must identify both generated module files')
+    if set(locale['input_files']) != {'cldr32-core.zip', 'iana-language-2023-05-11.txt'}:
+        raise ValueError('Locale replay must identify the pinned CLDR and IANA inputs')
+    with ZipFile(io.BytesIO(files[projection['input_module_archive']])) as module:
+        for member, digest in locale['generated_files'].items():
+            if sha(module.read(member)) != digest:
+                raise ValueError(f'Generated locale evidence differs from the pinned module: {member}')
+    for name, digest in locale['input_files'].items():
+        files['upstream/locale/' + name] = checked(args.locale_inputs / name, digest)
+    cldr_notice = 'd2-elk-gwt-locale--UNICODE.txt'
+    notice_text = checked(args.root / 'compliance/licenses' / cldr_notice, locale['cldr_licence_sha256'])
+    with ZipFile(io.BytesIO(files['upstream/locale/cldr32-core.zip'])) as cldr:
+        if cldr.read('unicode-license.txt') != notice_text:
+            raise ValueError('CLDR 32 source licence differs from the distributed text')
+    files['licences/' + cldr_notice] = notice_text
     files['build/project_d2_cctld.py'] = (args.root / 'compliance/tools/project_d2_cctld.py').read_bytes()
     for licence in registries['licences']:
         name = licence['filename']
@@ -375,7 +412,7 @@ def project(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT)
-    for name in ('review', 'preferred', 'go-source', 'js-inputs', 'dagre', 'output'):
+    for name in ('review', 'preferred', 'go-source', 'js-inputs', 'dagre', 'locale-inputs', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--verify-only', action='store_true')
     args = parser.parse_args()

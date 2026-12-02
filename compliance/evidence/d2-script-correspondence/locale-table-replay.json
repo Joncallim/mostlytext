@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "go_version": "go1.24.6",
+  "module": "golang.org/x/text@v0.22.0",
+  "go_regeneration_reference": "https://github.com/golang/text/commit/2df65d769a9e",
+  "cldr_source": "https://www.unicode.org/Public/cldr/32/core.zip",
+  "cldr_licence_sha256": "6a6976a5da6ac21a6a001c685c057f4a6e619be11f5465371088ecd80c7fbe06",
+  "iana_registry_capture": "https://web.archive.org/web/20230512033526id_/https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
+  "iana_registry_file_date": "2023-05-11",
+  "iana_licence": "https://www.iana.org/help/licensing-terms",
+  "input_files": {
+    "cldr32-core.zip": "e561d24a93fac8ece726c3124e8ea5162b47da9b3caea58e0f78a896d33f5d1e",
+    "iana-language-2023-05-11.txt": "1ec5ee1ccabef0d3fe8d84ad8b54f387f1e42bb05a8598e929e46c79543488ed"
+  },
+  "synthetic_country_code_input": {
+    "record_count": 255,
+    "sha256": "e7069634ffb5d22249a5c2d634656eccfb7064b01ff0006495be7e0fe97685fe",
+    "source": "cctld-wikidata-snapshot.json"
+  },
+  "generated_files": {
+    "golang.org/x/text@v0.22.0/internal/language/common.go": "68089abad3eed7b2559bb97510355e900a6ef2e1fac7ff89364bda9c50a2acba",
+    "golang.org/x/text@v0.22.0/internal/language/tables.go": "876a73fb8b8fffd239efa592ffdf903c25757b4d17b715fc80d7aee8db2b985e"
+  },
+  "negative_control": {
+    "iana_registry_capture": "https://web.archive.org/web/20210316061642id_/https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
+    "iana_registry_file_date": "2021-03-05",
+    "tables_go_sha256": "44386a02210e80ec0eaf31acba9359a89a143d6090a156fcd98f267619daa788"
+  },
+  "scope": "Exact regeneration of both files with the pinned inputs. The 2023 reference is a reproducing snapshot, without a claim about the unique copy originally used by the Go authors."
+}

@@ -83,7 +83,7 @@
     "character_sets_comparison_sha256": "a64184cd76a209d9873d54720165da09c3f910ec5ec68025377a95b5ff85662b",
     "character_set_matches": 258,
     "language_registry": "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
-    "language_table": "The pinned generator ingests the IANA registry and combines fields with CLDR 32. The exact registry snapshot used to generate these tables is unverified."
+    "language_table": "The pinned generator, CLDR 32, the May 2023 IANA registry and synthetic CC0 country-code links reproduce both Go language files byte for byte. See locale-table-replay.json."
   },
   "licences": [
     {

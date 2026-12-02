@@ -218,8 +218,7 @@ and name the Go projections.
 
 **Protocol registries.** All 258 generated MIB identifier names and numbers
 agree with IANA's Character Sets XML. The pinned language generator directly
-reads the Language Subtag Registry and combines its fields with CLDR. The
-exact historical language registry snapshot was not reconstructed. Both
+reads the Language Subtag Registry and combines its fields with CLDR. Both
 data sets are listed in the [IANA protocol registry index](https://www.iana.org/protocols)
 and covered to the extent stated by the
 [IANA/IETF joint CC0 declaration](https://www.iana.org/help/licensing-terms).
@@ -247,6 +246,15 @@ into the disposable module cache before either build. The browser
 WebAssembly, universal Quick Look library and C header rebuilt from that
 cache match the shipped bytes. To check the source projection offline, run
 `python3 build/project_d2_cctld.py original-review/modules/14/source.zip evidence/d2-script-correspondence/cctld-wikidata-snapshot.json`.
+
+The [full locale replay](locale-table-replay.json) uses the unmodified pinned
+Go generator, official CLDR 32 core archive, the IANA registry dated 11 May
+2023, and 255 synthetic country-code links generated from those CC0 labels.
+All bytes of both `tables.go` and `common.go` match the pinned module after
+offline regeneration. Substituting the March 2021 registry changes the table.
+The CLDR archive's exact Unicode licence already appears in the distributed
+notices. The local source package carries both pinned upstream inputs and
+offline instructions. The historical Root Zone page is absent from this replay.
 
 The archive attaches the full selected terms to the verified module members
 and carries the same app notices and SBOM. The renderer bytes remain

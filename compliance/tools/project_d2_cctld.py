@@ -85,6 +85,7 @@ def main():
     parser.add_argument('go_module_zip', type=Path)
     parser.add_argument('snapshot', type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--generator-fixture', type=Path)
     args = parser.parse_args()
     snapshot = json.loads(args.snapshot.read_bytes())
     verify_query(snapshot, args.snapshot.with_name(snapshot['query_response_file']).read_bytes())
@@ -94,6 +95,11 @@ def main():
     if args.output:
         with args.output.open('xb') as handle:
             handle.write(projected)
+    if args.generator_fixture:
+        labels = sorted(read_labels(snapshot))
+        with args.generator_fixture.open('x', encoding='ascii') as handle:
+            for label in labels:
+                handle.write(f'<a href="/domains/root/db/{label}.html">{label}</a>\n')
     print('Exact Go table reproduced from the CC0 country-code labels.')
 
 
