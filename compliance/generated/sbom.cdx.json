@@ -3327,7 +3327,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "0b143bb1eb8def8022353331a1296a30abeaa02a0e5775a69d41e796fd82db7d"
+          "content": "bb14f205606489344c713b263fa4e5d2982461b80e0c6b7f2315212eae157d88"
         }
       ],
       "licenses": [
@@ -3337,7 +3337,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths."
       },
       "properties": [
         {
@@ -8118,7 +8118,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:8160c00f-7e64-5403-8837-e3a62f65d4dd",
+  "serialNumber": "urn:uuid:30f477c8-2619-5f5c-88aa-ab34b801f698",
   "specVersion": "1.5",
   "version": 1
 }

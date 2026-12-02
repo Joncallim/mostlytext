@@ -872,11 +872,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "a05527b084e10df47ed0fde1e2d69bafc4065066152432d4d69eef467f17367a"
+          "sha256": "d870bd34f3bb678a4e1ed19c8e7d3e39c1e32350b30d27c60a4cbe172c5c2a99"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters.",
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths.",
       "provenance": "verified",
       "evidence": "compliance/evidence/mermaid-remedies/spans.json",
       "lc": [
@@ -975,7 +975,7 @@
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "a05527b084e10df47ed0fde1e2d69bafc4065066152432d4d69eef467f17367a",
+          "sha256": "d870bd34f3bb678a4e1ed19c8e7d3e39c1e32350b30d27c60a4cbe172c5c2a99",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js"
@@ -1046,7 +1046,7 @@
         "LC-07"
       ],
       "evidence": "compliance/evidence/mermaid-generated-runtime/cytoscape/clustering-origins.json",
-      "notes": "The four original public extensions declare MIT in both package manifests. The matching Cytoscape modules credit Zoe Xi. This documents the extension contributions. The nested affinity-propagation and other reference-code reviews remain open."
+      "notes": "The four original public extensions declare MIT in both package manifests. The historical Cytoscape modules credit Zoe Xi. Markov, k-clustering and hierarchical code remain in the bundled resource. The unused affinity extension is excluded; its source comparison remains in the historical evidence."
     },
     {
       "id": "mermaid-cytoscape-clusterfck",

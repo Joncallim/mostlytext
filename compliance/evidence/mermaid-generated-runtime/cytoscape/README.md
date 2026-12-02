@@ -73,7 +73,7 @@ pinned original Markov, k-clustering, hierarchical and affinity packages
 declare MIT in both their npm and Bower manifests. The Cytoscape modules
 retain the author credit and original repository references. Their
 [scoped replay](clustering-origins.json) binds 3,960 historical positions
-to exact unchanged compiled byte ranges in the current Mermaid resource.
+to exact compiled byte ranges in the pre-removal Mermaid resource.
 The notices name the contribution and include the current Cytoscape MIT
 text. The original extension repositories do not carry separate full
 licence files.
@@ -89,14 +89,15 @@ scopes contain 297 positions. Both counts fall within the 3,960
 above. The exact pinned MIT terms and 2011 author notice accompany both
 adaptations.
 
-Two nested leads remain open. The original affinity source directly
+The original affinity source directly
 references the JavaScript affinity-propagation implementation by Juha
 Karjalainen, which in turn cites the Frey and Dueck MATLAB implementation.
 The pinned JavaScript source, README and package each lack a declared
 licence. The matrix scratch arrays, damping update order, convergence history
 and exemplar refinement align with the JavaScript reference across
-589 scoped historical mapped positions. Compare the reference's
-original MATLAB source and terms before retaining those implementations.
+589 scoped historical mapped positions. The app bundle now omits the unused
+affinity method, as recorded in the [removal review](../../mermaid-remedies/README.md#cytoscape-affinity-propagation).
+
 Four embedded WebGL shape functions
 also cite Iñigo Quílez. Material Maker's five-iteration Newton body matches
 the retained ellipse. Its [2025 shader change](https://github.com/RodZill4/material-maker/commit/e9d7b203d5b4163c0a35bde131bb8a002d512f2c)

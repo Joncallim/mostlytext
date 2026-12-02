@@ -10,16 +10,18 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
-PLAN_SHA = '3b4091b7802fe2e4ebfe1e2d92bb3188603cd81a249801c186af8768bc50b5d4'
+PLAN_SHA = '9a77cf163e7508fa0f1ba5a69b0332660cebfdbcf6c164eda8c97c428c7dc622'
 EXPECTED = {
     'khroma_color_channels': 'khroma-channel',
     'entity_decode': 'entity-decode',
     'rough_flatness': 'flatness',
     'yaml_exception': 'yaml-error',
     'rounded_wrappers': 'round',
+    'affinity_declarations': 'remove',
     'rounded_scratch': 'remove',
     'hsl_channel_helper': 'hsl',
     'hsl_channel_use': 'hsl-use',
+    'affinity_initializer': 'empty-affinity-mixin',
     'rounded_initializer': 'remove',
     'seed_1': 'seed',
     'gantt_unique_sections': 'gantt',
@@ -34,6 +36,8 @@ def sha(data):
 def recipe(root, name):
     if name == 'remove':
         return b''
+    if name == 'empty-affinity-mixin':
+        return b'zht={},'
     if name == 'hsl-use':
         return b'r=[...hslRgbChannels(n,i,a),o]'
     body = (root / EVIDENCE / (name + '.js')).read_bytes().strip()

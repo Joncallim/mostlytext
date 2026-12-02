@@ -44,12 +44,20 @@
       "leading_sha256": "6e61d7e7791edbc8b3de050986aa816184507fda2c6de55b798173be0de8979c"
     },
     {
+      "id": "affinity_declarations",
+      "start": 1330393,
+      "end": 1330425,
+      "recipe": "remove",
+      "original_sha256": "3e154a8cd9f7e04c0fa621d0df28933aa73532d676046a066c561f9d340cc77a",
+      "leading_sha256": "4618c8f9d30ef95f6b6a712b06a285b7c0f246b3a9901fee7100ff446ce30290"
+    },
+    {
       "id": "rounded_scratch",
       "start": 1331555,
       "end": 1331629,
       "recipe": "remove",
       "original_sha256": "b42aef09195a220bfbfe5132adbabb63880db03e19a5317c5efc8c982e9482cf",
-      "leading_sha256": "6db08cb45b2cec061345b0d62e05833ad94c968377c548dc1b2a17a94732d99a"
+      "leading_sha256": "ecfee6341e43d349635edbae9a3a44040f1a89d6487736adfa36b71390678a3b"
     },
     {
       "id": "hsl_channel_helper",
@@ -68,12 +76,20 @@
       "leading_sha256": "e501c562b3ec3492f9a9a8c55079c11c321e1d1b93caabddb9543e1ef4adc8c6"
     },
     {
+      "id": "affinity_initializer",
+      "start": 1385405,
+      "end": 1388464,
+      "recipe": "empty-affinity-mixin",
+      "original_sha256": "ab12d1a96a0acd9dac6b739ff3309075c975cb3d91765c2e4345a4ba915aafe8",
+      "leading_sha256": "ff90f7206ff699fb4c509fb1ff327c43c2a700fdb9abeb06d769f74930b91e74"
+    },
+    {
       "id": "rounded_initializer",
       "start": 1579289,
       "end": 1580250,
       "recipe": "remove",
       "original_sha256": "90335b4831340c6116186ef3c3364877086dc333f6918d109d50f434bd3cdaea",
-      "leading_sha256": "03c824264d7f467f164a11addc2fdf7d00eeb75b95f283f1afc05f8efda25ff0"
+      "leading_sha256": "0fdb164b0fdebb325f59ad32c8db9fca00819a8aac6c37e5e9902ea634dbdb55"
     },
     {
       "id": "seed_1",

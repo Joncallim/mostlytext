@@ -5,7 +5,8 @@ bundle and harness from their existing resource locations. The base is the
 pinned Mermaid 11.17.2 npm bundle. Replace only the confirmed borrowed
 RandomSeed copies, the Rough.js control-point flatness helper, the Cytoscape
 corner and HSL channel conversions, the Gantt section helper, js-yaml's
-error subclass, Khroma's HSL/RGB channel conversions, and Mermaid's DOM entity decoder. The original maps
+error subclass, Khroma's HSL/RGB channel conversions, and Mermaid's DOM entity decoder.
+The app bundle also excludes the unused Cytoscape affinity method. The original maps
 describe the historical npm artifact. Separate exact span records bind
 unchanged historical code to the resulting distribution.
 
@@ -246,3 +247,39 @@ the new resource. Include the pinned fmin BSD-3-Clause text and Ben
 Frederickson notice. The [retained origins receipt](retained-origins.json)
 binds original and shipped byte ranges, browser results and source identity
 to the 3,575,771-byte result. These records address the named contributions.
+
+## Cytoscape affinity propagation
+
+The [clustering origin receipts](../mermaid-generated-runtime/cytoscape/clustering-origins.json)
+identify 589 mapped positions for the directly corresponding scratch arrays,
+matrix updates, convergence and exemplar assignment. The notices
+preserve the author of the original integration. The separately cited Juha
+Karjalainen source lacks a verified grant for that retained code.
+
+MostlyText's Mermaid dependency invokes Cytoscape for the CoSE-Bilkent
+Mindmap layout and the fCoSE Architecture layout. The publisher inputs
+import the core library for these two paths and select the named layout
+extensions directly. The application HTML and native rendering bridge
+expose the Mermaid renderer. They have no application API for Cytoscape
+collection clustering. The affinity-specific identifiers have no uses
+outside their declaration and initialization ranges in the shipped asset.
+Keep the collection mixin slot with an empty object so the surrounding
+bootstrap and the neighbouring algorithms remain byte-for-byte intact.
+
+The [removal receipt](affinity-removal.json) records exact original ranges
+`[1330393, 1330425)` and `[1385405, 1388464)` and the installed resource's
+new identity. The previous bundle fails the pinned splice check. Confirm
+that the affinity alias is gone and that the empty registry entry is pinned
+by the integrity test.
+
+Chromium compared four paired fixtures through the production harness.
+Dagre, Mindmap and two Architecture fixtures retain the same SVG, PNG and
+dimensions. The comparison controlled randomness and the clock to make
+the generated SVG identifiers repeatable. A separate instrumented pass
+confirmed both named Cytoscape layouts executed where expected. Both passes
+made zero external requests. The first flowchart fixture configured
+CoSE-Bilkent without a required root node and failed on the baseline.
+The first Architecture byte comparison found four time-seeded Iconify
+identifiers with identical PNG and dimensions. Those initial results
+remain separate from the final comparisons. Protected signed WebKit
+acceptance still requires the exact packaged resource.

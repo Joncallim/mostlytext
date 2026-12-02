@@ -18,6 +18,15 @@ class MermaidRemedyTests(unittest.TestCase):
     def test_production_resource_matches_the_first_party_recipes(self):
         patch.verify(ROOT, (ROOT / patch.RESOURCE).read_bytes())
 
+    def test_affinity_implementation_is_excluded_and_registry_slot_is_pinned(self):
+        shipped = (ROOT / patch.RESOURCE).read_bytes()
+        self.assertNotIn(b'affinityPropagation', shipped)
+        empty_mixin = b'zht={},'
+        self.assertEqual(shipped.count(empty_mixin), 1)
+        changed = shipped.replace(empty_mixin, b'zht={ap:undefined},')
+        with self.assertRaisesRegex(ValueError, 'replacement differs: affinity_initializer'):
+            patch.verify(ROOT, changed)
+
     def test_unrelated_byte_and_replacement_byte_are_rejected(self):
         shipped = (ROOT / patch.RESOURCE).read_bytes()
         with self.assertRaisesRegex(ValueError, 'unchanged bytes differ'):
