@@ -978,7 +978,8 @@
           "sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
           "artifact_paths": [
-            "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js"
+            "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js",
+            "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/MostlyTextQuickLookWorker.xpc/Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js"
           ]
         },
         {
@@ -986,7 +987,8 @@
           "sha256": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/MERMAID-LICENSE.txt",
           "artifact_paths": [
-            "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/MERMAID-LICENSE.txt"
+            "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/MERMAID-LICENSE.txt",
+            "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/MostlyTextQuickLookWorker.xpc/Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/MERMAID-LICENSE.txt"
           ]
         }
       ]
@@ -3058,7 +3060,8 @@
           "sha256": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
           "artifact_paths": [
-            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/viz-global.js"
+            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/viz-global.js",
+            "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/MostlyTextQuickLookWorker.xpc/Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/viz-global.js"
           ]
         },
         {
@@ -3066,7 +3069,8 @@
           "sha256": "f1fb91bf7cbcb42b2af56949e4fa909e1979d5b57c2826cabacdb4b631457720",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/VIZJS-LICENSE.txt",
           "artifact_paths": [
-            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/VIZJS-LICENSE.txt"
+            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/VIZJS-LICENSE.txt",
+            "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/MostlyTextQuickLookWorker.xpc/Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/VIZJS-LICENSE.txt"
           ]
         },
         {
@@ -3074,7 +3078,8 @@
           "sha256": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/GRAPHVIZ-EPL-LICENSE.txt",
           "artifact_paths": [
-            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/GRAPHVIZ-EPL-LICENSE.txt"
+            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/GRAPHVIZ-EPL-LICENSE.txt",
+            "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/MostlyTextQuickLookWorker.xpc/Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/GRAPHVIZ-EPL-LICENSE.txt"
           ]
         },
         {
@@ -3082,7 +3087,8 @@
           "sha256": "f165f8d5bb16bf571fb7fb77a8029db246ebae24d612430a379619f0a06fcfdc",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
           "artifact_paths": [
-            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/NOTICE.txt"
+            "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/NOTICE.txt",
+            "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/MostlyTextQuickLookWorker.xpc/Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/NOTICE.txt"
           ]
         }
       ],

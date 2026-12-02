@@ -98,7 +98,10 @@ With `--artifact`, the check fails if any of these is true:
    tree-sitter query file that ships (the vendored grammars' files, plus the
    `queries/` folders that the remote grammar packages copy into the app,
    matched against their upstream digests), and all 12 SwiftUIMath fonts,
-   also matched against their upstream digests.
+   also matched against their upstream digests. The Mermaid and Graphviz
+   bundles also have required renderer and notice files inside the Quick
+   Look worker. The worker files must match the listed bytes at their own
+   paths. A link to the main app's copy fails this check.
 2. The app doesn't contain this repository's `LICENSE` and generated
    `THIRD_PARTY_NOTICES.md`, byte for byte.
 3. The app ships a script, WebAssembly, font or tree-sitter query (`.scm`) file (the extensions listed in
