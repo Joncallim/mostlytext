@@ -24,12 +24,14 @@ def instrument():
         raise ValueError("Missing or ambiguous object build site")
     # The default batched command omits -o. The probe enables one command per object.
     # Compute the depfile name after duplicate object basenames have been resolved.
-    branches = (
-        "        commands.append(cmd + [src, '-o', o])\n"
-    )
+    branches = "        commands.append(cmd + [src, '-o', o])\n"
     if source.count(branches) != 2:
         raise ValueError("Unexpected split command branches")
     flags = "        if ext != '.s':\n          cmd += ['-MD', '-MF', o + '.d']\n"
+    cleanup = "      if not shared.DEBUG:\n        utils.delete_dir(build_dir)\n"
+    if source.count(cleanup) != 1:
+        raise ValueError("Unexpected system archive build cleanup")
+    source = source.replace(cleanup, "      # Keep objects and depfiles for the SDK capture.\n")
     path.write_text(source.replace(branches, flags + branches))
 
 
