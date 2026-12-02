@@ -68,7 +68,7 @@ public enum MathImageRenderer {
         let color = Color(
             red: context.foregroundRed, green: context.foregroundGreen, blue: context.foregroundBlue
         )
-        let view = SwiftUIMath.Math(span.latex)
+        let view = SwiftUIMath.Math(span.latex, fitting: .unspecified)
             .mathFont(font)
             .mathTypesettingStyle(style)
             .foregroundStyle(color)

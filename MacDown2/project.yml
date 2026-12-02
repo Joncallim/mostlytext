@@ -15,10 +15,10 @@ settings:
 packages:
   Textual:
     url: https://github.com/Joncallim/textual
-    revision: 4bc5a45e384b596e0c1448888c8534a6df436c57
+    revision: 2cedcfad21156462f33ed96e071b52a09c7d0816
   SwiftUIMath:
     url: https://github.com/Joncallim/swiftui-math
-    revision: 2a89c2b41482988711909572d116374e47a52164
+    revision: a54c917bf4592e665110559c984ddaae2a8a3eb8
   MacDownKit:
     path: Packages/MacDownKit
 targets:

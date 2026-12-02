@@ -227,3 +227,27 @@ existing native positive controls, without changing polling/traversal bounds.
 An AX failure or absent controls remains a failed setup, never absence evidence.
 The earlier source/raw failure is preserved. This is an unqualified candidate
 until fresh hosted execution; final VoiceOver acceptance remains separate.
+
+## Fitted layout through attachment paint
+
+The app’s selected equation body remains the authority for semantics and source
+navigation. Preview now gives Textual’s paint symbol the original fitting width
+and resolved font from the same attributed run that supplied its placeholder.
+The fitted math view draws its selected geometry at the measured size. Textual
+preserves the original attachment identity for selection and accessibility. It
+retains the last valid container width across source and appearance changes.
+Export similarly paints the intrinsic geometry it measured for allocation.
+
+The earlier engine returned different geometry for the same width after another
+document used a different width. Offscreen rendering through the actual Textual
+builder and overlay changed 1,904 pixel-buffer bytes on returning from 44 to
+37.5 points. With the engine cache repair the two buffers matched. A separate
+44-point check on the same repaired engine still differed from the matching
+fixed-proposal reference by 2,037 bytes when Textual used the old paint route.
+The current fitted path matched the reference at 44 and 80 points. A reused
+builder also matched each fresh render after a resize, font change and return to
+its initial geometry.
+
+These controls run on actual SwiftUI rasterization without opening the app.
+The final pinned app still requires the protected multi-tab sample, narrow
+wrapped equations, source actions, and Preview and Export comparison.
