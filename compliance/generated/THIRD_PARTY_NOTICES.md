@@ -4027,8 +4027,8 @@ SOFTWARE.
 - Upstream: https://github.com/terrastruct/d2
 - Licence: MPL-2.0
 - Copyright Terrastruct, Inc.
-- Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned.
-- Source code: https://mostlytext.app/opensource/1.0.0/d2-r4/
+- Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy.
+- Source code: https://mostlytext.app/opensource/1.0.0/d2-r5/
 
 ### D2-LICENSE.txt
 
@@ -4485,8 +4485,12 @@ bundled notices include the scoped gofpdf, Fontello, Pixel and Unicode
 credits for D2's font, text and layout code. See the geometry and subset
 evidence in the matching source package.
 
+The Intel native renderer uses Go's existing IEEE CRC32 fallback.
+The source archive includes the two affected Go 1.24.6 files
+and the recorded fallback change.
+
 Corresponding-source location for this version:
-https://mostlytext.app/opensource/1.0.0/d2-r4/
+https://mostlytext.app/opensource/1.0.0/d2-r5/
 The matching source package includes the modified D2 files under MPL-2.0 and the embedded
 ELK/elkjs source under EPL-2.0, including the scoped EPL-1.0 source used
 by that worker. The app notices preserve the separate terms and credits
@@ -19920,7 +19924,7 @@ SOFTWARE.
 - Copyright (c) Michael Daines (wrapper)
 - Graphviz: Copyright AT&T Research and the Graphviz authors
 - Local modifications: Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry.
-- Source code: https://mostlytext.app/opensource/1.0.0/graphviz-r4/
+- Source code: https://mostlytext.app/opensource/1.0.0/graphviz-r5/
 
 ### VIZJS-LICENSE.txt
 
@@ -20255,7 +20259,7 @@ Graphviz source: https://gitlab.com/graphviz/graphviz
 Expat source: https://github.com/libexpat/libexpat
 
 Corresponding-source location for this version:
-https://mostlytext.app/opensource/1.0.0/graphviz-r4/
+https://mostlytext.app/opensource/1.0.0/graphviz-r5/
 The matching Graphviz source and renderer build records are documented in
 compliance/evidence/graphviz-label-remedy/. The VPSC notices and original
 CPL-1.0 text are preserved.

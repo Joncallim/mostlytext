@@ -6,20 +6,20 @@
   "brotli_payload_sha256": "f4ed7397da2f672b1125e7c6f27b37e81eb063dd8898d71257cc23b4ead85337",
   "pinned_elk_size": 1510785,
   "pinned_elk_sha256": "a0365d9d1e37bbbaa42226a012d91eea38ecc64bdcbeda1b67275e4ba948c394",
-  "universal_archive_sha256": "fdfd5052ab3a2b51ad843d4340dcf84cb805a3d8d21eedd984aa26ac72ce64e1",
+  "universal_archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
   "native_slices": [
     {
       "architecture": "x86_64",
-      "slice_sha256": "80719d91a432fe270fbb4f0ca1809ff31f392b41e91a552d35957d191c9e3858",
+      "slice_sha256": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa",
       "offset": 48,
-      "bytes": 30098608,
-      "elk_offset": 14495512,
-      "setup_offset": 8192241
+      "bytes": 30098464,
+      "elk_offset": 14494616,
+      "setup_offset": 8191345
     },
     {
       "architecture": "arm64",
       "slice_sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8",
-      "offset": 30098656,
+      "offset": 30098512,
       "bytes": 32154728,
       "elk_offset": 13741128,
       "setup_offset": 7438092

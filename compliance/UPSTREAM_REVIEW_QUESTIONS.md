@@ -27,6 +27,14 @@ response, permission or completed review.
   The original Particle In Cell/Schmitt, Graphics Gems/Gonum and Stack
   Overflow geometry routes remain predecessor evidence. The current
   app, browser worker and linked fixtures have separate acceptance.
+  The [Intel IEEE CRC32 review](evidence/d2-script-correspondence/go-amd64-ieee-crc32.md)
+  found a second correspondence between the Go routine and the Xyratex
+  implementation in Linux beyond the seven credited constants. The
+  Intel-only replacement uses Go's existing fallback and has exact
+  source, archive and bridge-output evidence. The prepared revision 4
+  package was held before publication. The successor source package,
+  physical Intel Quick Look performance and the final signed app have
+  separate checks.
 - **Mermaid.** [The generated runtime audit](evidence/mermaid-generated-runtime/README.md)
   identifies the 18 reproduced Jison grammar outputs, outer esbuild AST,
   six complete Webpack bootstrap shells and 40 retained Babel helpers.

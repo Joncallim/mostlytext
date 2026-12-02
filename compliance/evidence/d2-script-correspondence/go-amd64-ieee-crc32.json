@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "go_version": "go1.24.6",
+  "go_introduction": "2027b00e63d9128eaba4a0164072380561c0fc9c",
+  "linux_source_reference": "https://github.com/torvalds/linux/blob/39a8804455fb23f09157341d3ba7db6d7ae6ee76/arch/x86/crypto/crc32-pclmul_asm.S",
+  "linux_reference_sha256": "96e33d8053174c6d235d4f7981e256c4285ba201873ebf963f699bb88446be95",
+  "replacement": "Select the existing IEEE slicing-by-8 fallback from Go; leave SSE4.2 Castagnoli dispatch in place.",
+  "portable_dispatch_source_sha256": "d1ea13e0d46e3ed8ea97331f2c979f447a377a1dede1c585ff2454f500a5b38e",
+  "source_files": {
+    "go/src/hash/crc32/crc32_amd64.go": {
+      "upstream_sha256": "a7dbf07217f84a6b430fdb7049c6550a9b8f59af5e8ff06d3bd4c6953c658d5c",
+      "replacement_sha256": "9644a180760bd7d07290ff8764358df97629332fa83091c47cf88022c4fa1ac2"
+    },
+    "go/src/hash/crc32/crc32_amd64.s": {
+      "upstream_sha256": "840476349b44abb44374229af4837d62ee77a4ae0a0751516e78e9d059b94855",
+      "replacement_sha256": "b34233ae94869efc733e075a63a6f0b1455c124d486d5e8033115e2822f2701f"
+    }
+  },
+  "previous_archive_sha256": "fdfd5052ab3a2b51ad843d4340dcf84cb805a3d8d21eedd984aa26ac72ce64e1",
+  "universal_archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+  "native_slices": [
+    {
+      "architecture": "x86_64",
+      "slice_sha256": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa",
+      "offset": 48,
+      "bytes": 30098464,
+      "elk_offset": 14494616,
+      "setup_offset": 8191345
+    },
+    {
+      "architecture": "arm64",
+      "slice_sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8",
+      "offset": 30098512,
+      "bytes": 32154728,
+      "elk_offset": 13741128,
+      "setup_offset": 7438092
+    }
+  ],
+  "browser_sha256": "d2dcda2735c3e30c340b54b069c9f7c0be13f24d9a61d455763c34e9e659f84b",
+  "wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+  "header_sha256": "9b450c7ed42620703986ca3ef029e2358d1067722696184cf754b924a6d48153",
+  "previous_x86_64_slice_sha256": "80719d91a432fe270fbb4f0ca1809ff31f392b41e91a552d35957d191c9e3858",
+  "symbols": {
+    "retained_before_removed_after": "_hash/crc32.ieeeCLMUL.abi0",
+    "retained_fallback": "_hash/crc32.slicingUpdate",
+    "still_retained": "_hash/crc32.castagnoliSSE42.abi0"
+  }
+}
