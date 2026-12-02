@@ -314,6 +314,8 @@ includes the exact Clang resource headers and the pinned Emscripten header input
 The original W3C HTML 4.01 DTD entity data and scoped colour attributions
 accompany the Graphviz sources. Both historical HTML document mirrors
 and the older POV-Ray palette are excluded.
+The W3C notice for three CSS 2.1 excerpts in the Graphviz source comments
+is in notices/graphviz-css21--W3C-DOCUMENT.txt.
 Anonymous retrieval remains to be verified for any public location.
 
 To rebuild on Linux amd64 with Docker, use wrapper-context as the build context.
@@ -485,6 +487,8 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
         if not path.is_file() or path.is_symlink():
             raise ValueError('Unexpected Graphviz source overlay member')
         bodies['evidence/current-renderer/overlay/' + path.name] = path.read_bytes()
+    notice = 'graphviz-css21--W3C-DOCUMENT.txt'
+    add_body(bodies, 'notices/' + notice, (header_folder / notice).read_bytes())
     bodies['README.txt'] = CURRENT_LIMITS.encode()
     del bodies['manifest.json']
     require_no_private_paths(bodies)
