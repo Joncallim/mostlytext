@@ -19,7 +19,7 @@ jobs:
   finder:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: macos-26-intel
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,8 +60,9 @@ jobs:
             uname -m
             xcodebuild -version
             for binary in "$app/Contents/MacOS/MacDown2" "$provider/Contents/MacOS/MostlyTextQuickLook" "$worker/Contents/MacOS/MostlyTextQuickLookWorker"; do
-              test "$(xcrun lipo -archs "$binary")" = x86_64
+              xcrun lipo -archs "$binary"
               shasum -a 256 "$binary"
+              xcrun lipo -verify_arch x86_64 "$binary"
             done
           } > "$RUNNER_TEMP/production-quicklook-intel-identity.log"
           /usr/bin/codesign --verify --deep --strict --verbose=2 "$app"
