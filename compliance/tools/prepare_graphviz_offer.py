@@ -328,7 +328,8 @@ pinned by the supplied context. Run this command from the package root:
 
   docker build --platform linux/amd64 --no-cache --network=none --output type=local,dest=out wrapper-context
 
-Compare the five outputs and Node/npm versions with the current result.json.
+Compare the five outputs and Node/npm versions with
+evidence/current-renderer/result.json.
 The uncompressed Graphviz tar hash binds exact source content and metadata across
 hosts with different gzip implementations. The hosted compressed hash remains
 recorded separately. The predecessor npm output is unnecessary for this build.
@@ -341,6 +342,7 @@ this package without the application repository, run:
   python3 evidence/current-renderer/verify-sdk-link-notices.py evidence/current-renderer/source-routes.tsv upstream/emscripten-263db4cf-source-projection.tar.gz evidence/reproduction/compliance/evidence/graphviz-link-inputs notices evidence/current-renderer/sdk-link-notices.tsv
   python3 evidence/current-renderer/verify-sdk-dependencies.py --source upstream/emscripten-263db4cf-source-projection.tar.gz --installed evidence/installed-headers --notices notices
   python3 evidence/current-renderer/verify-js-emission.py --backend /path/to/rebuilt/backend.js --notice notices/graphviz-emscripten-web-reader--MIT.txt
+  python3 evidence/installed-headers/verify-project-inputs.py wrapper-context/graphviz-16.0.0.tar.gz wrapper-context/expat-2.8.4.tar.gz wrapper-context/viz.c
 
 """
 
