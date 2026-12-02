@@ -96,12 +96,15 @@ enum DerivedMathReply {
     ) async {
         let fences = MermaidFenceScanner.scan(document, sourceText: source)
         guard !fences.isEmpty, ProcessInfo.processInfo.systemUptime < publishDeadline - 0.25 else { return }
+        let available = publishDeadline - ProcessInfo.processInfo.systemUptime
+        derivedLogger.notice("Mermaid started with \(available, privacy: .public) seconds until publication deadline")
         let renderer = MermaidWebRenderer(poolSize: 1, timeout: .seconds(2), includeRaster: false)
         var results: [ContributionResult] = []
         for fence in fences {
             guard ProcessInfo.processInfo.systemUptime < publishDeadline - 0.25 else { break }
             do {
                 let diagram = try await renderer.render(fence, context: .neutralLight)
+                derivedLogger.notice("Mermaid renderer returned")
                 results.append(ContributionResult(
                     contributionID: "mermaid",
                     content: ContributionContent(

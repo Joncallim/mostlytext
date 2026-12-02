@@ -1,5 +1,13 @@
 import Foundation
+import OSLog
 import WebKit
+
+private let coldStageLogger = Logger(subsystem: "app.mostlytext.diagram", category: "finder-cold-stage")
+
+private func recordColdStage(_ stage: StaticString) {
+    guard CommandLine.arguments.last == "--source-worker" else { return }
+    coldStageLogger.notice("Mermaid WebKit stage: \(stage.description, privacy: .public)")
+}
 
 /// Completes a harness load only for the navigation returned by its own `loadFileURL` call.
 /// A late callback for a different navigation cannot make an unready page appear ready.
@@ -139,9 +147,11 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
             handler = nil
             schemeHarnessURL = nil
         }
+        recordColdStage("before WKWebView construction")
         let page = DiagramHarnessPage(allowedDirectory: allowedDirectory, schemeHandler: handler,
                                       schemeHarnessURL: schemeHarnessURL,
                                       navigationURL: schemeHarnessURL ?? harnessURL)
+        recordColdStage("after WKWebView construction")
         do {
             try await page.load(harnessURL: harnessURL)
             return page
@@ -182,6 +192,7 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
                     continuation.resume(throwing: DiagramPoolError.pageUnavailable)
                     return
                 }
+                recordColdStage("before navigation request")
                 loadCompletion.begin(continuation) {
                     if let schemeHarnessURL {
                         webView.load(URLRequest(url: schemeHarnessURL))
@@ -212,12 +223,14 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
                     return
                 }
                 evaluations[id] = continuation
+                recordColdStage("before JavaScript evaluation")
                 webView.callAsyncJavaScript(
                     functionBody,
                     arguments: arguments,
                     in: nil,
                     in: .page
                 ) { [weak self] result in
+                    recordColdStage("JavaScript callback")
                     self?.finishEvaluation(id, with: result.flatMap { value in
                         guard let parsed = DiagramHarnessResult(webKitValue: value) else {
                             return .failure(DiagramPoolError.pageUnavailable)
@@ -248,11 +261,21 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
 
     // MARK: - WKNavigationDelegate
 
+    public func webView(_: WKWebView, didStartProvisionalNavigation _: WKNavigation!) {
+        recordColdStage("provisional navigation started")
+    }
+
+    public func webView(_: WKWebView, didCommit _: WKNavigation!) {
+        recordColdStage("navigation committed")
+    }
+
     public func webView(_: WKWebView, didFinish navigation: WKNavigation!) {
+        recordColdStage("navigation finished")
         loadCompletion.finish(for: navigation, with: .success(()))
     }
 
     public func webViewWebContentProcessDidTerminate(_: WKWebView) {
+        recordColdStage("WebContent terminated")
         isTerminated = true
         loadCompletion.terminate(with: DiagramPoolError.pageUnavailable)
         let pending = evaluations
@@ -267,6 +290,7 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
     }
 
     public func webView(_: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        recordColdStage("provisional navigation failed")
         loadCompletion.finish(for: navigation, with: .failure(error))
     }
 
