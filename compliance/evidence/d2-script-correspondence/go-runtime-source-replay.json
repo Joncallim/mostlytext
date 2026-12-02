@@ -1,0 +1,29 @@
+{
+  "upstream_member": "go/src/runtime/mgcscavenge.go",
+  "upstream_file_sha256": "809c6b1738c31d8e6acaee363fbb73653c895d56b2284b89b2dd085f2fa12f27",
+  "replaced_comment": {
+    "byte_offset": 31763,
+    "old_bytes": 579,
+    "old_sha256": "da7ef1a02ceef53aa827e01986338415e0a3458d6e011083b30a1c3932ea4b22",
+    "new_lines": 10,
+    "new_sha256": "946dfdcc4e8b57a90007dbdc394abe8f15262364c7be1c8bbba877f94aab9fba"
+  },
+  "replacement_sha256": "210b3e0560c1cfaad119f5b5ee53e0e7f4772f0453818dec26f28e1ab8fdaf16",
+  "reproduced_products": {
+    "d2.wasm": {
+      "bytes": 23633184,
+      "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
+    },
+    "libd2.a": {
+      "bytes": 62253384,
+      "sha256": "fdfd5052ab3a2b51ad843d4340dcf84cb805a3d8d21eedd984aa26ac72ce64e1"
+    },
+    "D2NativeQuickLook.h": {
+      "bytes": 1807,
+      "sha256": "9b450c7ed42620703986ca3ef029e2358d1067722696184cf754b924a6d48153"
+    }
+  },
+  "comparison_source": "https://graphics.stanford.edu/~seander/bithacks.html#ZeroInWord",
+  "toolchain": "go1.24.6 darwin/arm64",
+  "initial_attempt": "A path one level above the Go module produced no binary. The corrected module path and fresh output then reproduced the browser, native archive and C header."
+}

@@ -42,6 +42,7 @@ CANDIDATE_EVIDENCE = (
     'colors.go', 'colorparser.go', 'ipow.go', 'module-overrides.json',
     'ipow-compare.go', 'verify-ipow.py', 'go-stdlib-current.json', 'go-stdlib-current.tsv',
     'go-retained-origins.json',
+    'go-runtime-source-replay.json', 'go-runtime-source-comment.txt',
 )
 
 
@@ -123,6 +124,41 @@ def verify_go_sources(source, generated, evidence):
         raise ValueError('Official Go source omits selected standard-library inputs')
 
 
+
+def reviewed_go_source(source, evidence):
+    replay = json.loads((evidence / 'go-runtime-source-replay.json').read_bytes())
+    replacement = (evidence / 'go-runtime-source-comment.txt').read_bytes()
+    location = replay['replaced_comment']
+    start = location['byte_offset']
+    end = start + location['old_bytes']
+    projected = io.BytesIO()
+    replaced = False
+    with (tarfile.open(fileobj=io.BytesIO(source), mode='r:gz') as original,
+          gzip.GzipFile(fileobj=projected, mode='wb', mtime=0, filename='') as compressed,
+          tarfile.open(fileobj=compressed, mode='w', format=tarfile.PAX_FORMAT) as output):
+        for member in original:
+            body = original.extractfile(member) if member.isfile() else None
+            if member.name == replay['upstream_member']:
+                if replaced or body is None:
+                    raise ValueError('Unexpected Go runtime source member')
+                candidate = body.read()
+                if (sha(candidate) != replay['upstream_file_sha256']
+                        or sha(candidate[start:end]) != location['old_sha256']
+                        or sha(replacement) != location['new_sha256']
+                        or candidate[start:end].count(b'\n') != location['new_lines']
+                        or replacement.count(b'\n') != location['new_lines']):
+                    raise ValueError('Go runtime comment replacement input differs')
+                candidate = candidate[:start] + replacement + candidate[end:]
+                if sha(candidate) != replay['replacement_sha256']:
+                    raise ValueError('Go runtime comment replacement result differs')
+                member.size = len(candidate)
+                body = io.BytesIO(candidate)
+                replaced = True
+            output.addfile(member, body)
+    if not replaced:
+        raise ValueError('Missing Go runtime source member')
+    return projected.getvalue()
+
 def preferred_dagre(archive_path, intersection, destination):
     original = checked(archive_path, DAGRE_SHA)
     files = {}
@@ -164,8 +200,15 @@ proxy with only the reported pairs before either offline build. For example:
   GOPROXY=file:///ABSOLUTE/PROXY GOMODCACHE=/ABSOLUTE/MODULE_CACHE GOSUMDB=off \
     GOTOOLCHAIN=local GOWORK=off GOENV=off xargs GO_ROOT/bin/go mod download < modules.txt
 
-The included Go source is the runtime and toolchain reference. Verify the
-compiler separately. Use the same populated cache for both offline builds:
+The included preferred Go source replaces one descriptive comment in
+src/runtime/mgcscavenge.go. The upstream selection ledger records the
+official Go files. The one-file difference in the preferred Go archive and
+its output hashes are in evidence/d2-script-correspondence/go-runtime-source-replay.json.
+Use the verified Go 1.24.6 Darwin arm64 SDK from the official Go releases.
+Replace src/runtime/mgcscavenge.go in a disposable SDK copy with the
+matching member from preferred-source/go1.24.6-mostlytext.tar.gz. Verify
+its SHA-256 against replacement_sha256 in the replay record. Use this SDK
+and the same populated package cache for both offline builds:
 
   sh evidence/d2-elk-replacement/build-wasm.sh GO_ROOT MODULE_CACHE d2-source \
     OUTPUT.wasm preferred-source/replay.json
@@ -226,7 +269,7 @@ def project(args):
         del files[name]
     files['preferred-source/mostlytext-d2-source.tar.gz'] = read_preferred(args.preferred, replay)
     files['preferred-source/replay.json'] = (folder / 'replay.json').read_bytes()
-    files['upstream/go1.24.6.src.tar.gz'] = go_source
+    files['preferred-source/go1.24.6-mostlytext.tar.gz'] = reviewed_go_source(go_source, folder)
     files['upstream/go1.24.6-generated/internal/runtime/sys/zversion.go'] = version
     files['build/seed_d2_module_proxy.py'] = (args.root / 'compliance/tools/seed_d2_module_proxy.py').read_bytes()
     files['build/build-d2-native-quicklook.sh'] = (args.root / 'MacDown2/scripts/build-d2-native-quicklook.sh').read_bytes()
