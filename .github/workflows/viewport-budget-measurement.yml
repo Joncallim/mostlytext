@@ -73,23 +73,21 @@ jobs:
             MacDown2/Packages/MacDownKit/Tests/HighlightingTests/BoundedMarkdownCacheRetirementTests.swift \
             .github/workflows/viewport-budget-measurement.yml \
             > "$RUNNER_TEMP/viewport-budget/input-sha256.txt"
-      - name: Run matched phase-logging comparison
+      - name: Compare main thread and publication entry
         run: |
           set -euo pipefail
           cd MacDown2/Packages/MacDownKit
-          MACDOWN_VIEWPORT_DISPLAY_BENCH=1 \
-            swift test -c release --force-resolved-versions \
-              --filter ViewportDisplayBudgetBenchmarkTests --no-parallel \
-                2>&1 | tee "$RUNNER_TEMP/viewport-budget/verbose-a.log"
-          for variant in quiet-a quiet-b verbose-b; do
-            setting=quiet
-            if [[ "$variant" == verbose-* ]]; then setting=1; fi
-            MACDOWN_VIEWPORT_DISPLAY_BENCH="$setting" \
-              swift test -c release --skip-build --force-resolved-versions \
+          for variant in control-a probe-a probe-b control-b; do
+            args=()
+            if [[ "$variant" != control-a ]]; then args+=(--skip-build); fi
+            enabled=0
+            if [[ "$variant" == probe-* ]]; then enabled=1; fi
+            MACDOWN_VIEWPORT_DISPLAY_BENCH=quiet MACDOWN_VIEWPORT_MAIN_QUEUE_PROBE="$enabled" \
+              swift test -c release ${args[@]+"${args[@]}"} --force-resolved-versions \
                 --filter ViewportDisplayBudgetBenchmarkTests --no-parallel \
                   2>&1 | tee "$RUNNER_TEMP/viewport-budget/$variant.log"
           done
-      - name: Validate identical source and display checks for each comparison
+      - name: Match source, display and scheduling samples
         run: |
           python3 - <<'PYTHON'
           import json
@@ -98,30 +96,38 @@ jobs:
 
           root = Path(os.environ["RUNNER_TEMP"]) / "viewport-budget"
           runs = {}
-          for name in ("verbose-a", "quiet-a", "quiet-b", "verbose-b"):
+          reference = None
+          keys = ("case", "source_utf8_bytes", "source_utf16_units", "source_sha256")
+          for name in ("control-a", "probe-a", "probe-b", "control-b"):
               log = (root / f"{name}.log").read_text()
               prefix = "VIEWPORT-DISPLAY-BUDGET "
-              evidence = [json.loads(line[len(prefix):]) for line in log.splitlines() if line.startswith(prefix)]
-              assert "Test run with 1 test in 1 suite passed" in log, name
-              assert len(evidence) == 1 and len(evidence[0]) == 10, name
-              for phase in ("PARSE", "QUEUE", "SESSION", "PUBLICATION"):
-                  assert (f"VIEWPORT-{phase}-PHASE" in log) == name.startswith("verbose"), (name, phase)
-              for case in evidence[0]:
+              records = [json.loads(line[len(prefix):]) for line in log.splitlines() if line.startswith(prefix)]
+              assert "Test run with 1 test in 1 suite passed" in log
+              assert len(records) == 1 and len(records[0]) == 10, name
+              cases = records[0]
+              source = [tuple(case[key] for key in keys) for case in cases]
+              if reference is None:
+                  reference = source
+              assert source == reference, name
+              enabled = name.startswith("probe")
+              for case in cases:
+                  assert case["main_queue_probe_enabled"] == enabled
                   assert case["source_utf8_bytes"] >= 1 << 20
                   assert case["oracle_accent_pixel_samples"] > 0
-                  assert case["snapshot_return_to_publication_request_ms"] >= 0
-                  assert case["publication_request_to_entry_ms"] >= 0
-                  assert case["publication_entry_to_resolution_ms"] >= 0
+                  assert case["selected_window_count"] == case["matched_window_count"]
                   assert case["under_50_ms"] == (case["input_to_display_readback_ms"] < 50)
-              runs[name] = evidence[0]
-          first = runs["verbose-a"]
-          for cases in runs.values():
-              for control, comparison in zip(first, cases, strict=True):
-                  for key in ("case", "source_utf8_bytes", "source_utf16_units", "source_sha256"):
-                      assert control[key] == comparison[key], (key, control, comparison)
-          (root / "phase-comparison.json").write_text(json.dumps(runs, indent=2) + "\n")
+                  assert case["publication_request_to_entry_ms"] >= 0
+                  if "main_queue_wait_ms" in case:
+                      assert enabled
+                      assert case["main_queue_wait_ms"] >= 0
+                      assert abs(case["main_queue_wait_ms"] + case["publication_entry_minus_main_queue_ms"]
+                                 - case["publication_request_to_entry_ms"]) < 0.001
+              runs[name] = cases
+          (root / "main-queue-comparison.json").write_text(json.dumps(runs, indent=2) + "\n")
           for name, cases in runs.items():
-              print(name, {case["case"]: round(case["input_to_display_readback_ms"], 3) for case in cases})
+              sampled = sum("main_queue_wait_ms" in case for case in cases)
+              budget = sum(case["under_50_ms"] for case in cases)
+              print(f"{name}: {budget}/10 under 50 ms, {sampled}/10 paired main queue samples")
           PYTHON
       - uses: actions/upload-artifact@v4
         if: always()

@@ -7,8 +7,21 @@ import Foundation
 @testable import Highlighting
 import Neon
 import SwiftUI
+import Synchronization
 import Testing
 import Themes
+
+private final class MainQueueSamples: Sendable {
+    private let samples = Mutex<[UInt64: UInt64]>([:])
+
+    func record(request: UInt64, entry: UInt64) {
+        samples.withLock { $0[request] = entry }
+    }
+
+    func entry(for request: UInt64) -> UInt64? {
+        samples.withLock { $0.removeValue(forKey: request) }
+    }
+}
 
 /// Opt-in, source-bound Release measurement. A style callback or TextKit
 /// attribute alone is not the endpoint: each edit reaches an ordered mounted
@@ -100,6 +113,15 @@ struct ViewportDisplayBudgetBenchmarkTests {
 
         var timing: [(MarkdownViewportSession.TimingEvent, UInt64)] = []
         session.onTimingEvent = { event, time in timing.append((event, time)) }
+        let queueSamples = MainQueueSamples()
+        let probeEnabled = ProcessInfo.processInfo.environment["MACDOWN_VIEWPORT_MAIN_QUEUE_PROBE"] == "1"
+        if probeEnabled {
+            session.onPublicationProbe = { request in
+                DispatchQueue.main.async {
+                    queueSamples.record(request: request, entry: DispatchTime.now().uptimeNanoseconds)
+                }
+            }
+        }
         var results: [[String: Any]] = []
         let registry = GrammarRegistry()
         for edit in Self.cases {
@@ -197,7 +219,7 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 Double(end - start) / 1_000_000
             }
             let total = milliseconds(input, displayReadback)
-            results.append([
+            var result: [String: Any] = [
                 "case": edit.name,
                 "source_utf8_bytes": expectedSource.utf8.count,
                 "source_utf16_units": (expectedSource as NSString).length,
@@ -225,6 +247,7 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 "input_to_display_return_ms": milliseconds(input, afterPixels.displayReturnedAt),
                 "style_to_display_readback_ms": milliseconds(styleReadback, displayReadback),
                 "input_to_display_readback_ms": total,
+                "main_queue_probe_enabled": probeEnabled,
                 "under_50_ms": total < 50,
                 "pixel_changed": pixelChanged,
                 "display_sha256": afterPixels.digest,
@@ -234,7 +257,15 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 "local_parse_count": session.localParseCount,
                 "selected_window_count": session.selectedWindowCount,
                 "matched_window_count": session.matchedWindowCount,
-            ])
+            ]
+            if let queueEntry = queueSamples.entry(for: publicationRequested) {
+                try #require(queueEntry >= publicationRequested)
+                result["main_queue_wait_ms"] = milliseconds(publicationRequested, queueEntry)
+                result["publication_entry_minus_main_queue_ms"] = (
+                    Double(publicationEntered) - Double(queueEntry)
+                ) / 1_000_000
+            }
+            results.append(result)
             let caseData = try JSONSerialization.data(
                 withJSONObject: results[results.count - 1],
                 options: [.sortedKeys]

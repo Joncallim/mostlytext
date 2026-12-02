@@ -35,6 +35,7 @@ final class MarkdownViewportSession {
     }
 
     var onTimingEvent: ((TimingEvent, UInt64) -> Void)?
+    var onPublicationProbe: (@Sendable (UInt64) -> Void)?
 
     private let textSystem: EditorTextSystem
     private let registry: GrammarRegistry
@@ -251,6 +252,7 @@ final class MarkdownViewportSession {
         let source = textSystem.textView.string
         let registry = registry
         let parseSnapshot = parseSnapshot
+        let publicationProbe = onPublicationProbe
         let requestedAt = DispatchTime.now().uptimeNanoseconds
         emitTiming(.parseRequested)
         // TextKit can occupy the main actor after this callback. Begin the
@@ -264,8 +266,10 @@ final class MarkdownViewportSession {
                     "task_wait_ms=\(Double(enteredAt - requestedAt) / 1_000_000) " +
                     "snapshot_ms=\(Double(returnedAt - enteredAt) / 1_000_000)")
             }
+            let queuedAt = DispatchTime.now().uptimeNanoseconds
+            publicationProbe?(queuedAt)
             await self?.publishFullParse(ticket: ticket, source: source, snapshot: snapshot,
-                                         resolvedAt: returnedAt, queuedAt: DispatchTime.now().uptimeNanoseconds)
+                                         resolvedAt: returnedAt, queuedAt: queuedAt)
         }
     }
 
@@ -277,6 +281,7 @@ final class MarkdownViewportSession {
                                   delta: delta, expectedLength: expectedLength)
         let registry = registry
         let parseSnapshot = parseSnapshot
+        let publicationProbe = onPublicationProbe
         let requestedAt = DispatchTime.now().uptimeNanoseconds
         emitTiming(.parseRequested)
         // The next visible paint must not wait for a main-actor parse kickoff.
@@ -289,8 +294,9 @@ final class MarkdownViewportSession {
                     "task_wait_ms=\(Double(enteredAt - requestedAt) / 1_000_000) " +
                     "snapshot_ms=\(Double(returnedAt - enteredAt) / 1_000_000)")
             }
-            await self?.publishLocalParse(work: work, snapshot: snapshot, resolvedAt: returnedAt,
-                                          queuedAt: DispatchTime.now().uptimeNanoseconds)
+            let queuedAt = DispatchTime.now().uptimeNanoseconds
+            publicationProbe?(queuedAt)
+            await self?.publishLocalParse(work: work, snapshot: snapshot, resolvedAt: returnedAt, queuedAt: queuedAt)
         }
     }
 
