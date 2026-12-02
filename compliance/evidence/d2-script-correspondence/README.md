@@ -145,8 +145,8 @@ to the exact archive slices in the runtime receipt.
   The first 36 normalised macro instructions match the original Go port.
   The Go 1.24.6 generator reproduced its entire assembly file, including
   the generated header when invoked with the recorded output filename.
-  Avo and its dependencies ran during generation and are outside the D2
-  runtime selection.
+  Avo emitted the assembly during generation. Its emitter module inputs
+  are separate from the Go package selections used to build D2.
 - **Bit Twiddling Hacks.** Go's page-scavenger routine credits the
   byte-detection technique and includes a short quotation from the
   accompanying explanation. Sean Eron Anderson's page dedicates its
