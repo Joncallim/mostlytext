@@ -164,3 +164,17 @@ This scope adds the specific Dalek notice without changing either renderer.
 The revision 2 public archives and retrieval receipts are historical
 snapshots and retain their original bytes. The revised package and notice
 distribution remain pending the combined review and publication.
+
+## HSLuv in the Go-Colorful source offer
+
+The D2 preferred source carries Go-Colorful 1.2.0, including its
+`hsluv.go` file. The file credits the [HSLuv-Go implementation](https://github.com/hsluv/hsluv-go/tree/a29f6990a3be79fefb4470f2a0b9a4d076949577)
+and adapts the input range for saturation and lightness. Six matching
+function bodies and the exact preferred file and upstream licence digests
+are recorded in [go-colorful-hsluv.json](go-colorful-hsluv.json).
+
+The source-package recipe preserves Alexei Boronine’s original MIT text
+alongside the complete Go-Colorful licence. The browser WebAssembly function
+table and both native archive symbol tables showed no named HSLuv/HPLuv
+routines. The scoped notice follows the distributed source file; the symbol
+check does not assert absence of all inlined code.

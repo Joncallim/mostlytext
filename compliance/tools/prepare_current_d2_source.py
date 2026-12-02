@@ -43,7 +43,7 @@ CANDIDATE_EVIDENCE = (
     'ipow-compare.go', 'verify-ipow.py', 'go-stdlib-current.json', 'go-stdlib-current.tsv',
     'go-retained-origins.json',
     'go-runtime-source-replay.json', 'go-runtime-source-comment.txt',
-    'go-keccak-source-replay.json',
+    'go-keccak-source-replay.json', 'go-colorful-hsluv.json',
 )
 
 
@@ -270,6 +270,12 @@ def project(args):
         del files[name]
     files['preferred-source/mostlytext-d2-source.tar.gz'] = read_preferred(args.preferred, replay)
     files['preferred-source/replay.json'] = (folder / 'replay.json').read_bytes()
+    hsluv = json.loads((folder / 'go-colorful-hsluv.json').read_bytes())
+    if replay['verified_member_paths'].get('module-overrides/go-colorful/hsluv.go') != hsluv['go_colorful_hsluv_sha256']:
+        raise ValueError('HSLuv notice evidence differs from the retained Go-Colorful source')
+    hsluv_notice = 'd2-go-colorful-hsluv--MIT.txt'
+    files['licences/' + hsluv_notice] = checked(
+        args.root / 'compliance/licenses' / hsluv_notice, hsluv['license_sha256'])
     files['preferred-source/go1.24.6-mostlytext.tar.gz'] = reviewed_go_source(go_source, folder)
     files['upstream/go1.24.6-generated/internal/runtime/sys/zversion.go'] = version
     files['build/seed_d2_module_proxy.py'] = (args.root / 'compliance/tools/seed_d2_module_proxy.py').read_bytes()
