@@ -138,8 +138,15 @@ to the exact archive slices in the runtime receipt.
 - **Keccak.** Go cites `Keccak-inplace.c`. The Keccak team's archived 3.2
   release names the implementers and uses CC0 for that file. The generic
   code is defined in WebAssembly and present in the arm64 archive. The
-  AMD64 archive uses a distinct assembly body, which needs its own source
-  disposition.
+  AMD64 archive uses the generated assembly from Go's pinned Avo port.
+  The [assembly replay](go-keccak-source-replay.json) links the generator
+  to the original Go port and the Keccak team's 2015 GNU assembly. The
+  source header names the implementers and dedicates the code under CC0.
+  The first 36 normalised macro instructions match the original Go port.
+  The Go 1.24.6 generator reproduced its entire assembly file, including
+  the generated header when invoked with the recorded output filename.
+  Avo and its dependencies ran during generation and are outside the D2
+  runtime selection.
 - **Bit Twiddling Hacks.** Go's page-scavenger routine credits the
   byte-detection technique and includes a short quotation from the
   accompanying explanation. Sean Eron Anderson's page dedicates its

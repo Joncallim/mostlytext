@@ -43,6 +43,7 @@ CANDIDATE_EVIDENCE = (
     'ipow-compare.go', 'verify-ipow.py', 'go-stdlib-current.json', 'go-stdlib-current.tsv',
     'go-retained-origins.json',
     'go-runtime-source-replay.json', 'go-runtime-source-comment.txt',
+    'go-keccak-source-replay.json',
 )
 
 

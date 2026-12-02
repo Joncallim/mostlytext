@@ -1,0 +1,16 @@
+{
+  "xkcp_reference_revision": "543b3c53ba402efd8c7e5382cbf58eeb269e6a3c",
+  "xkcp_x86_source_sha256": "8af5a44f2c52b9107ee333db0aa0338e8b1aa6b044faf8784c74da5490256eba",
+  "original_go_x86_revision": "80b25ed484de142ae08d13ec3ce45de80093b801",
+  "original_go_x86_sha256": "22437fdfa8459230a177d2ba78333ecbbcc38b419a9b5e87c5e2910987a21a0d",
+  "normalised_consecutive_matching_macro_instructions": 36,
+  "go_1_24_6_avo_recipe_sha256": "6e810bbe85eb630b0bbdd290cc01dc907994c5521251fdabb4f711da40391e61",
+  "go_1_24_6_regenerated_x86_sha256": "1819fe8ad5360a3df9c8504aeb9d1320c1394eecb259a192b3798a9983100870",
+  "generator_first_attempt": "Assembly body matches; emitted comment differs when output name is renamed. Replaying exact relative output name matches complete file.",
+  "xkcp_x86_source": "https://github.com/XKCP/XKCP/blob/543b3c53ba402efd8c7e5382cbf58eeb269e6a3c/SnP/KeccakF-1600/OptimizedAsmX86-64/KeccakF-1600-x86-64-gas.s",
+  "old_go_assembly": "https://go.googlesource.com/crypto/+/80b25ed484de142ae08d13ec3ce45de80093b801/sha3/keccakf_amd64.s",
+  "avo_port": "https://go.googlesource.com/crypto/+/e983fa27418787af5c51d172b508cd85bc6644d0",
+  "stdlib_import": "https://go.googlesource.com/go/+/7557a24927080557fc9baec62786e8c1d1aaa4b5",
+  "source_licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "emitter_module": "github.com/mmcloughlin/avo v0.6.0"
+}
