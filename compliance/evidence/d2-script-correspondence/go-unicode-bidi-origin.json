@@ -1,0 +1,214 @@
+{
+  "browser": {
+    "lookup_functions": {
+      "vendor/golang.org/x/text/unicode/bidi.Lookup": {
+        "code_bytes": 2262,
+        "code_sha256": "1f094fb137d090623648eedb21967baa713feb2b1d6c59eac7b1608f7bfc666a",
+        "go_pc": 527695872,
+        "table_index": 8052,
+        "wasm_function_index": 3979
+      },
+      "vendor/golang.org/x/text/unicode/bidi.LookupRune": {
+        "code_bytes": 511,
+        "code_sha256": "c1b934f5b304013fc61dd3d254c54963c6aec8a2f472661f186547995b32086a",
+        "go_pc": 527630336,
+        "table_index": 8051,
+        "wasm_function_index": 3978
+      }
+    },
+    "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
+  },
+  "donors": {
+    "BidiPBAReference.java": {
+      "archive_2013": {
+        "bytes": 16624,
+        "sha256": "2610c48f86a4ccdb945174de9c30497df46ada02674bf6c3adaf9f3996fa6e8e",
+        "url": "https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/archive-2013-09-16/BidiPBAReference.java"
+      },
+      "matching_comment_count": 3,
+      "notice_end": 391,
+      "notice_format": "Strip trailing whitespace from each line.",
+      "notice_start": 27,
+      "update_2016": {
+        "bytes": 18148,
+        "sha256": "a899dde8c0cfc841135cc91e48a3c8050598a4b0130fa7c6d5e2524984bbc832",
+        "url": "https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/BidiPBAReference.java"
+      }
+    },
+    "BidiReference.java": {
+      "archive_2013": {
+        "bytes": 51093,
+        "sha256": "8784ac7a4357852593d0cbf7d8cfc3b133097abbb0c7d18e83703fe0fbcfa872",
+        "url": "https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/archive-2013-09-16/BidiReference.java"
+      },
+      "matching_comment_count": 3,
+      "notice_end": 715,
+      "notice_format": "Strip trailing whitespace from each line.",
+      "notice_start": 53,
+      "update_2016": {
+        "bytes": 51454,
+        "sha256": "5e64b9c3e13e68e7712e33e222456e6e02f1e6b585123cb5707f6cfd0926973c",
+        "url": "https://www.unicode.org/Public/PROGRAMS/BidiReferenceJava/BidiReference.java"
+      }
+    }
+  },
+  "go_release": {
+    "bytes": 30794139,
+    "sha256": "e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdbd"
+  },
+  "licence_url": "https://www.unicode.org/license.txt",
+  "native": {
+    "archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+    "slices": {
+      "arm64": {
+        "lookup_functions": {
+          "vendor/golang.org/x/text/unicode/bidi.Lookup": {
+            "kind": "t",
+            "value_hex": "45b030"
+          },
+          "vendor/golang.org/x/text/unicode/bidi.LookupRune": {
+            "kind": "t",
+            "value_hex": "45afa0"
+          },
+          "vendor/golang.org/x/text/unicode/bidi.LookupString": {
+            "kind": "t",
+            "value_hex": "45b3a0"
+          }
+        },
+        "other_bidi_symbols": {
+          "vendor/golang.org/x/text/unicode/bidi.bidiIndex": {
+            "kind": "s",
+            "value_hex": "16fa400"
+          },
+          "vendor/golang.org/x/text/unicode/bidi.bidiValues": {
+            "kind": "s",
+            "value_hex": "171c1e0"
+          },
+          "vendor/golang.org/x/text/unicode/bidi.controlByteToClass": {
+            "kind": "s",
+            "value_hex": "16e18c0"
+          }
+        },
+        "positive_control": "compress/flate.(*huffmanDecoder).init",
+        "sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8"
+      },
+      "x86_64": {
+        "lookup_functions": {
+          "vendor/golang.org/x/text/unicode/bidi.Lookup": {
+            "kind": "t",
+            "value_hex": "4bc860"
+          },
+          "vendor/golang.org/x/text/unicode/bidi.LookupRune": {
+            "kind": "t",
+            "value_hex": "4bc7e0"
+          },
+          "vendor/golang.org/x/text/unicode/bidi.LookupString": {
+            "kind": "t",
+            "value_hex": "4bcb40"
+          }
+        },
+        "other_bidi_symbols": {
+          "vendor/golang.org/x/text/unicode/bidi.bidiIndex": {
+            "kind": "s",
+            "value_hex": "17d5440"
+          },
+          "vendor/golang.org/x/text/unicode/bidi.bidiValues": {
+            "kind": "s",
+            "value_hex": "17f7220"
+          },
+          "vendor/golang.org/x/text/unicode/bidi.controlByteToClass": {
+            "kind": "s",
+            "value_hex": "17bc900"
+          }
+        },
+        "positive_control": "compress/flate.(*huffmanDecoder).init",
+        "sha256": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa"
+      }
+    }
+  },
+  "notices": {
+    "d2-go-unicode-bidi-java--NOTICE.txt": {
+      "bytes": 1067,
+      "sha256": "691442a03651cc5e816611d7f65e9c5919a5f58f4afd9346f9efb4025e58e6da"
+    },
+    "d2-go-unicode-bidi-java--Unicode-3.0.txt": {
+      "bytes": 1995,
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+    }
+  },
+  "port_function_names": [
+    "Len",
+    "Less",
+    "String",
+    "Swap",
+    "applyLevelsAndTypes",
+    "assertOnly",
+    "assignBracketType",
+    "assignLevelsToCharactersRemovedByX9",
+    "classBeforePair",
+    "classifyPairContent",
+    "computeMultilineReordering",
+    "computeReordering",
+    "depth",
+    "determineExplicitEmbeddingLevels",
+    "determineIsolatingRunSequences",
+    "determineLevelRuns",
+    "determineMatchingIsolates",
+    "determineParagraphEmbeddingLevel",
+    "empty",
+    "findRunLimit",
+    "getLevels",
+    "getReordering",
+    "getStrongTypeN0",
+    "in",
+    "isRemovedByX9",
+    "isWhitespace",
+    "isolatingRunSequence",
+    "lastDirectionalIsolateStatus",
+    "lastDirectionalOverrideStatus",
+    "lastEmbeddingLevel",
+    "locateBrackets",
+    "matchOpener",
+    "maxLevel",
+    "newParagraph",
+    "pop",
+    "push",
+    "resolveBrackets",
+    "resolveImplicitLevels",
+    "resolveNeutralTypes",
+    "resolvePairedBrackets",
+    "resolveWeakTypes",
+    "run",
+    "setBracketsToType",
+    "setLevels",
+    "setTypes",
+    "typeForLevel",
+    "validateLineBreaks",
+    "validateParagraphEmbeddingLevel",
+    "validatePbTypes",
+    "validatePbValues",
+    "validateTypes"
+  ],
+  "publisher_terms_url": "https://www.unicode.org/copyright.html",
+  "schema": 1,
+  "scope": "The Java reference ports in Go vendor source, including the Unicode 8 pairing-depth update.",
+  "source_files": {
+    "go/src/vendor/golang.org/x/text/LICENSE": {
+      "bytes": 1453,
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+    },
+    "go/src/vendor/golang.org/x/text/PATENTS": {
+      "bytes": 1303,
+      "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    },
+    "go/src/vendor/golang.org/x/text/unicode/bidi/bracket.go": {
+      "bytes": 11492,
+      "sha256": "5caa24f9c4e04a54d18875468f976b4b7c09c8700e88286f2fd96828f134107e"
+    },
+    "go/src/vendor/golang.org/x/text/unicode/bidi/core.go": {
+      "bytes": 30096,
+      "sha256": "2db172697a044a9214d72f5d01c65a4040e7c40e777057ce018302637a6e84eb"
+    }
+  },
+  "vendor_module": "golang.org/x/text v0.21.0"
+}

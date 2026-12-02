@@ -10,16 +10,20 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
-PLAN_SHA = 'bb820532c1371deea1797c0d44ff3a6fb309ab7843e1afe31bb342864bcbe980'
+PLAN_SHA = 'd511e73c2676d66d369a8b70627f6a099fdc5b29a30ac20b8e8919728adbf0c6'
 EXPECTED = {
     'khroma_color_channels': 'khroma-channel',
+    'entity_decode': 'entity-decode',
     'rough_flatness': 'flatness',
     'yaml_exception': 'yaml-error',
     'rounded_wrappers': 'round',
+    'affinity_declarations': 'remove',
     'rounded_scratch': 'remove',
     'hsl_channel_helper': 'hsl',
     'hsl_channel_use': 'hsl-use',
+    'affinity_initializer': 'empty-affinity-mixin',
     'rounded_initializer': 'remove',
+    'webgl_shape_distances': 'cytoscape-webgl-shapes',
     'seed_1': 'seed',
     'gantt_unique_sections': 'gantt',
     'seed_2': 'seed',
@@ -33,11 +37,24 @@ def sha(data):
 def recipe(root, name):
     if name == 'remove':
         return b''
+    if name == 'empty-affinity-mixin':
+        return b'zht={},'
     if name == 'hsl-use':
         return b'r=[...hslRgbChannels(n,i,a),o]'
+    if name == 'cytoscape-webgl-shapes':
+        source = (root / EVIDENCE / 'cytoscape-webgl-shapes.glsl').read_text().strip()
+        shapes = source.removeprefix('float ').split('\n\nfloat ')
+        assignments = (
+            binding + '=' + json.dumps('float ' + shape + '\n')
+            for binding, shape in zip(('kmt', 'Emt', 'Amt', 'Rmt'), shapes, strict=True)
+        )
+        return (','.join(assignments) + ',').encode()
     body = (root / EVIDENCE / (name + '.js')).read_bytes().strip()
     if name == 'khroma-channel':
         return body
+    if name == 'entity-decode':
+        return body.replace(b'function decodeEntities(', b'function(').replace(
+            b'entityTextDecoder', b'r4')
     if name == 'hsl':
         return b';' + body + b'\n'
     if name == 'yaml-error':

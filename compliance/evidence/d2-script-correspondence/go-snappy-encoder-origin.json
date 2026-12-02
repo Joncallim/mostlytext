@@ -1,0 +1,135 @@
+{
+  "browser": {
+    "functions": {
+      "compress/flate.(*deflateFast).encode": {
+        "code_bytes": 5201,
+        "code_sha256": "d9ba35c646ca7247a49c5f8ae5b5883ff0b49848162574ebbbee3523418d5374",
+        "go_pc": 481230848,
+        "table_index": 7343,
+        "wasm_function_index": 3270
+      }
+    },
+    "wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
+  },
+  "go_file": {
+    "bytes": 9537,
+    "path": "go/src/compress/flate/deflatefast.go",
+    "sha256": "778d7457e4c48d2f6133d22e9f08c72e3299c0cb594c02d44cfc4d229cf05b08"
+  },
+  "historical": {
+    "go_cross_block_update": {
+      "bytes": 8479,
+      "path": "src/compress/flate/deflatefast.go",
+      "revision": "2e196b15b94e48009369aae25299a59cbc7d45f4",
+      "sha256": "c6cffd33c55f4062102067b30f3287ed626514992b662894c3c40ee5f1f02b3a",
+      "upstream": "https://github.com/golang/go"
+    },
+    "go_match_offset_update": {
+      "bytes": 8371,
+      "path": "src/compress/flate/deflatefast.go",
+      "revision": "590fce48849cc7f81b890d6e9b6120fc6681e19a",
+      "sha256": "8ff37cf8f45a73e0bdbae82bcc00655c0d3ad9cd1b9242fc2b07ccf15753ba9a",
+      "upstream": "https://github.com/golang/go"
+    },
+    "go_snappy": {
+      "bytes": 14527,
+      "path": "encode.go",
+      "revision": "17e435849f9b5cc7818817bb6e1d5c002f486fef",
+      "sha256": "2539348b0f8054da3d01b0f802e9ae72255d5a5b84f8f672f603f54dbd331aac",
+      "upstream": "https://github.com/golang/snappy"
+    },
+    "initial_go_port": {
+      "bytes": 6508,
+      "path": "src/compress/flate/deflatefast.go",
+      "revision": "d8b7bd6a1f89df1fbcf43fcaee72a94e291dcdb1",
+      "sha256": "ef43f55b9eb39f0cd1fb74d21ec4a67f870d9942cb6304d8e55ab380bd0f5ab8",
+      "upstream": "https://github.com/golang/go"
+    }
+  },
+  "native": {
+    "archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+    "slices": {
+      "arm64": {
+        "slice_sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8",
+        "symbol": "_compress/flate.(*deflateFast).encode",
+        "symbol_type": "t",
+        "text_value": 1648208
+      },
+      "x86_64": {
+        "slice_sha256": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa",
+        "symbol": "_compress/flate.(*deflateFast).encode",
+        "symbol_type": "t",
+        "text_value": 1743776
+      }
+    }
+  },
+  "notice": {
+    "bytes": 1486,
+    "path": "d2-go-snappy-encoder--BSD-3-Clause.txt",
+    "sha256": "f69f157b0be75da373605dbc8bbf142e8924ee82d8f44f11bcaf351335bf98cf"
+  },
+  "schema": 1,
+  "scope": "Go Snappy ancestry of Go 1.24.6 compress/flate deflateFast.encode.",
+  "source_fragments": {
+    "go_cross_block_update": {
+      "continuation": {
+        "end": 6514,
+        "sha256": "2f889d58965eaa932ed445d964625740cd36eab9eb95e298b9a3dd20120dd3c6",
+        "start": 6006
+      },
+      "skip": {
+        "end": 3988,
+        "sha256": "78cbd9df93b9386912f176dd403cbb9601bef9a70c828546cfefa39472b1fd46",
+        "start": 3865
+      }
+    },
+    "go_match_offset_update": {
+      "continuation": {
+        "end": 6406,
+        "sha256": "ba828546e35a0d3c97689bc38170059df08258e702bb56a6bf6f576264ca4246",
+        "start": 5952
+      },
+      "skip": {
+        "end": 3988,
+        "sha256": "78cbd9df93b9386912f176dd403cbb9601bef9a70c828546cfefa39472b1fd46",
+        "start": 3865
+      }
+    },
+    "go_release": {
+      "continuation": {
+        "end": 6713,
+        "sha256": "ba828546e35a0d3c97689bc38170059df08258e702bb56a6bf6f576264ca4246",
+        "start": 6259
+      },
+      "skip": {
+        "end": 4295,
+        "sha256": "78cbd9df93b9386912f176dd403cbb9601bef9a70c828546cfefa39472b1fd46",
+        "start": 4172
+      }
+    },
+    "go_snappy": {
+      "continuation": {
+        "end": 8052,
+        "sha256": "eb40e75f792c915b496098db3331d9ce229224c2273081c3957b13fcd9a1e01d",
+        "start": 7728
+      },
+      "skip": {
+        "end": 6066,
+        "sha256": "78cbd9df93b9386912f176dd403cbb9601bef9a70c828546cfefa39472b1fd46",
+        "start": 5943
+      }
+    },
+    "initial_go_port": {
+      "continuation": {
+        "end": 6252,
+        "sha256": "d47e8127a8a00e49e4394ddab15000fd42f8e9796d6a944ebc0835912ca801be",
+        "start": 5900
+      },
+      "skip": {
+        "end": 3893,
+        "sha256": "78cbd9df93b9386912f176dd403cbb9601bef9a70c828546cfefa39472b1fd46",
+        "start": 3770
+      }
+    }
+  }
+}

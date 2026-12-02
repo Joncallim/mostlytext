@@ -1,0 +1,38 @@
+BidiReference.java
+
+/*
+ * Last Revised: 2016-09-21
+ *
+ * Credits:
+ * Originally written by Doug Felt
+ *
+ * Updated for Unicode 6.3 by Roozbeh Pournader, with feedback by Aharon Lanin
+ *
+ * Updated by Asmus Freytag to implement the Paired Bracket Algorithm (PBA)
+ *
+ * Updated for Unicode 8.0 by Deepak Jois, with feedback from Ken Whistler
+ *
+ * Disclaimer and legal rights:
+ * (C) Copyright IBM Corp. 1999, All Rights Reserved
+ * (C) Copyright Google Inc. 2013, All Rights Reserved
+ * (C) Copyright ASMUS, Inc. 2013. All Rights Reserved
+ * (C) Copyright Deepak Jois 2016, All Rights Reserved
+ *
+ * Distributed under the Terms of Use in http://www.unicode.org/copyright.html.
+ */
+
+BidiPBAReference.java
+
+/*
+ * Last Revised: 2016-09-21
+ *
+ * Credits:
+ * Originally written by Asmus Freytag
+ *
+ * Updated for Unicode 8.0 by Deepak Jois, with feedback from Ken Whistler
+ *
+ * (C) Copyright ASMUS, Inc. 2013, All Rights Reserved
+ * (C) Copyright Deepak Jois 2016, All Rights Reserved
+ *
+ * Distributed under the Terms of Use in http://www.unicode.org/copyright.html.
+ */

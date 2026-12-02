@@ -254,6 +254,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
            'graphviz-libcxx-unicode-format-tables', 'graphviz-libcxx-atomic-sandia',
            'graphviz-libunwind-sdk-header', 'graphviz-musl-arm-parameter-header',
            'graphviz-colorbrewer-palettes', 'graphviz-graphics-gems-root-finder',
+           'graphviz-ortho-seidel',
            'graphviz-xorg-rgb-table', 'graphviz-w3c-svg-colour-keywords', 'graphviz-w3c-iso-html4-entities',
            'graphviz-randomkit', 'graphviz-murmurhash64a', 'renderer-build-bison-skeleton', 'renderer-build-emscripten', 'graphviz-emscripten-js-imports', 'graphviz-emscripten-js-startup',
            'graphviz-emscripten-js-glue', 'graphviz-emscripten-installed-header-notices',
@@ -293,7 +294,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     return bodies, manifest
 
 
-CURRENT_TAR_SHA256 = '8a748ad234c3b78c08c11b451e11a78aa93809e6ab6e528b4b18125249e21cbb'
+CURRENT_TAR_SHA256 = '8abe6291c8bd33567cb5bd53bf426275c3332123987cb1be24b7dbff2fd4c051'
 EMSCRIPTEN_REFERENCE = 'upstream/emscripten-263db4cf-source-reference.tar.gz'
 EMSCRIPTEN_PROJECTION = 'upstream/emscripten-263db4cf-source-projection.tar.gz'
 EMSCRIPTEN_PROJECTION_TAR_SHA256 = '663c67c982862f730d96176bf773b79302f220681dea1a05ada143c518faa2f2'
@@ -433,8 +434,16 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
                  'js-emission-postclean.js.gz', 'js-emission-factory.js.gz',
                  'backend-js-emission-review.md', 'generated-data.json'):
         bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
-    for name in ('backend.map.gz', 'why-extract.tsv.gz', 'verify-active-link.py'):
+    for name in ('backend.map.gz', 'why-extract.tsv.gz', 'verify-active-link.py',
+                 'current-parser-functions.json', 'parser-function-review.md',
+                 'parser-generator-reproduction.json', 'replay-parser-functions.cjs',
+                 'verify-parser-functions.py'):
         bodies['evidence/current-renderer/' + name] = (header_folder / name).read_bytes()
+    parser_functions = json.loads(bodies['evidence/current-renderer/current-parser-functions.json'])
+    active_map = gzip.decompress(bodies['evidence/current-renderer/backend.map.gz'])
+    if (parser_functions['renderer_sha256'] != receipt['outputs']['viz-global.js']['sha256']
+            or parser_functions['link_map_sha256'] != sha(active_map)):
+        raise ValueError('Graphviz parser function evidence differs from the active renderer or map')
     path = folder / 'apply-source-overlay.py'
     spec = importlib.util.spec_from_file_location('graphviz_current_source_overlay', path)
     overlay = importlib.util.module_from_spec(spec)
@@ -473,12 +482,49 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
             if renderer.backend.record(body) != receipt['inherited_context'][name]:
                 raise ValueError(f'Current Viz wrapper input differs: {name}')
             bodies['wrapper-context/' + name] = body
+    project_path = header_folder / 'verify-project-inputs.py'
+    spec = importlib.util.spec_from_file_location('graphviz_project_inputs', project_path)
+    project_inputs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(project_inputs)
+    project_ledger, project_receipt = project_inputs.verify(
+        header_folder, bodies['wrapper-context/graphviz-16.0.0.tar.gz'],
+        bodies['wrapper-context/expat-2.8.4.tar.gz'], bodies['wrapper-context/viz.c'])
+    if (project_ledger != (header_folder / 'project-inputs.tsv').read_bytes()
+            or project_receipt != json.loads((header_folder / 'project-inputs.json').read_bytes())):
+        raise ValueError('Graphviz project dependency evidence differs')
+    configs = project_receipt['configuration_capture']
+    active_why = gzip.decompress(bodies['evidence/current-renderer/why-extract.tsv.gz'])
+    if (configs['backend_sha256'] != receipt['outputs']['backend.js']['sha256']
+            or configs['backend_map_sha256'] != renderer.backend.sha(active_map)
+            or configs['why_extract_sha256'] != renderer.backend.sha(active_why)):
+        raise ValueError('Graphviz configuration capture is from a different link')
+    for record in project_receipt['generated_configuration_inputs'].values():
+        name = record['output']['name']
+        add_body(bodies, 'evidence/installed-headers/generated-configs/' + name,
+                 (header_folder / 'generated-configs' / name).read_bytes())
+    project_inputs.verify_ortho_origin(
+        header_folder, project_ledger, active_map, receipt['outputs']['viz-global.js']['sha256'],
+        bodies['notices/graphviz-ortho-seidel--PUBLIC-DOMAIN.txt'])
+    ast_notice = 'graphviz-ast--EPL-1.0.txt'
+    ast_terms = (header_folder / ast_notice).read_bytes()
+    project_inputs.verify_archived_ast_origin(
+        header_folder, project_ledger,
+        {'backend.map': active_map, 'why-extract.tsv': active_why},
+        ast_terms)
+    add_body(bodies, 'notices/' + ast_notice, ast_terms)
+    for name in ('ast-source-only.md', 'ast-source-only.json'):
+        add_body(bodies, 'evidence/installed-headers/' + name, (header_folder / name).read_bytes())
+    for name in ('verify-project-inputs.py', 'project-inputs.tsv', 'project-inputs.json',
+                 'project-input-review.md', 'ortho-origin.json', 'ortho-runtime.json', 'verify-ortho.cjs'):
+        add_body(bodies, 'evidence/installed-headers/' + name, (header_folder / name).read_bytes())
     for name in ('verify-generated-data.py', 'verify-generated-parsers.py', 'generated-data.json',
                  'generated-data-review.md', 'xorg-reference-rgb.txt'):
         bodies['evidence/generated-data/' + name] = (header_folder / name).read_bytes()
     for name in ('result.json', 'renderer-result.json', 'colour-origin-result.json',
                  'qualify-colour-origin.cjs', 'cylinder-geometry.json', 'qualify-cylinder.cjs', 'cylinder-oracle.c',
                  'GRAPHVIZ-CYLINDER-REMEDY.md', 'current-parser-tables.json',
+                 'GRAPHVIZ-OBSTACLE-ROUTE-REMEDY.md', 'obstacle-route-oracle.c',
+                 'qualify-obstacle-route.cjs', 'obstacle-route-renderer.json',
                  'current-spacing-tables.json', 'GRAPHVIZ-LABEL-REMEDY.md', 'apply-source-overlay.py'):
         bodies['evidence/current-renderer/' + name] = (folder / name).read_bytes()
     for name in ('node-reference.json', 'dependencies.json'):

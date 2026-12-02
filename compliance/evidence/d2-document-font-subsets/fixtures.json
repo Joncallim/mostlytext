@@ -1,0 +1,6 @@
+{
+  "historical": "a: Bonjour Café\nb: **Gras Å** { style.bold: true }\nc: Curved Italic { style.italic: true }\nd: |go\n  // Hello 世界\n  package main\n  const label = \"Café\"\n|\na -> b -> c -> d\n",
+  "markdown-and-code": "title: Café déjà vu\nintro: |md\n  # Aperçu — Γειά\n  **Fort Å** et *légèreté* à côté de `char_é`.\n|\ncode: |go\n  // déjà vu — Γειά\n  package main\n  const café = \"Ångström\"\n|\nslanted: Grüß Gott {style.italic: true}\nedge: Ångström {style.bold: false}\ntitle -> intro -> code -> slanted -> edge\n",
+  "mono-variants": "a: Ordinary £ é\nb: Bold Å {style.bold: true}\nc: Italic Ä {style.italic: true}\nm: Mono £é {style.font: mono}\nmb: Mono bold Å {style.font: mono; style.bold: true}\nmi: Mono italic Ä {style.font: mono; style.italic: true}\na -> b -> c -> m -> mb -> mi\n",
+  "sketch": "vars: {d2-config: {sketch: true}}\na: Café £ {style.bold: false}\nb: Unicode Å {style.italic: true}\na -> b: dessin\n"
+}

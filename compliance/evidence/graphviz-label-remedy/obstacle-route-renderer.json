@@ -1,0 +1,367 @@
+{
+  "predecessorHash": "e5a392d6ccfb21472e7319f8826575790e49a3a0a4f589b749ca799721b4482c",
+  "candidateHash": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92",
+  "controls": 5,
+  "cases": [
+    {
+      "engine": "neato",
+      "style": "line",
+      "orientation": "horizontal",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "a6a0d20968675e30ba990bd76c01305d83d9e1984d0569243705ecc0be84ecfe",
+      "svgSha256": "386f6c5e72fb4c41745781234177055915d94130f14fd4a63542b5cec4fdea03",
+      "jsonSha256": "c097be2ba5496a96707821dbd245221e18d39daebe65e5fe65486457029e40d6"
+    },
+    {
+      "engine": "neato",
+      "style": "spline",
+      "orientation": "horizontal",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "6e8953862d3e0f70c6cb2bbb56275acaad83c15a561b1dc33d66cbbc8bb45272",
+      "svgSha256": "386f6c5e72fb4c41745781234177055915d94130f14fd4a63542b5cec4fdea03",
+      "jsonSha256": "aaf9d95396f30e074522e3a803f04d5039145c7a1f80f3e9ad38683f7a0e39ea"
+    },
+    {
+      "engine": "neato",
+      "style": "polyline",
+      "orientation": "horizontal",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "1691eaf964a92774dc683a3953bd3c619b93103f631add7edf3e81c2f04d7918",
+      "svgSha256": "386f6c5e72fb4c41745781234177055915d94130f14fd4a63542b5cec4fdea03",
+      "jsonSha256": "3e69633e61570d5e74062e2741346d64ef6acb44df570c0e43bfaea3acea3c3b"
+    },
+    {
+      "engine": "neato",
+      "style": "line",
+      "orientation": "horizontal",
+      "obstacles": 1,
+      "points": 4,
+      "sourceSha256": "9eeb22b06a48f1016ccb55162ae860a54300cf1bb9274d59e78fe5800ad208c3",
+      "svgSha256": "cbe750b301adc43b71877bcfab00056ac09725e3b2c090ecc4c9f782d1bdc8c1",
+      "jsonSha256": "f729bd08ed73f85a59793e8c3c9395ed8351c065bcc95bd0c6151ffa3f995c0c"
+    },
+    {
+      "engine": "neato",
+      "style": "spline",
+      "orientation": "horizontal",
+      "obstacles": 1,
+      "points": 7,
+      "sourceSha256": "48576b99e8431a2670c8bdce78cebd4093a2ebc6dd44b160a1220512ff9558dc",
+      "svgSha256": "8599200fd3285acb65ea75c6ce2f294b6ed7c8032f1a0c87ada2e288c9171d1e",
+      "jsonSha256": "3b30e6950470b24d75730730611b5d4094e5152fa7821ab83bde381d3be5df09"
+    },
+    {
+      "engine": "neato",
+      "style": "polyline",
+      "orientation": "horizontal",
+      "obstacles": 1,
+      "points": 10,
+      "sourceSha256": "359e8b1779aca6bdb5c16e0afc039104827a9bddeeb576765bfe2aa8d528c832",
+      "svgSha256": "65a7b8cebb22404650e08f0218247e0f59f62977375bea42a8d56bacf7fbd195",
+      "jsonSha256": "e06b9815682b18f7b324ecb1b68607c741d898661e96cfd489000bac181849d4"
+    },
+    {
+      "engine": "neato",
+      "style": "line",
+      "orientation": "horizontal",
+      "obstacles": 2,
+      "points": 4,
+      "sourceSha256": "4cfbbbe870de518fbfadeee6db2e67dfc7a9f4eea831835bc06a54561768df80",
+      "svgSha256": "2709ceb6519282acb2eba1825c73f1fde18a503fc43b914496b8e582e73b129e",
+      "jsonSha256": "824ddc0e1d7e007c221535473f6b8a077e1065fa0dde5f710a75a0312841f553"
+    },
+    {
+      "engine": "neato",
+      "style": "spline",
+      "orientation": "horizontal",
+      "obstacles": 2,
+      "points": 7,
+      "sourceSha256": "2590915c9d1d06e5f34db4bada4317bf2243a81c27a8cd13958b696aa22e665a",
+      "svgSha256": "732d3b9fa69aa2a65cf14e911e435c56081b974921d3280d1c1734ab7ba3c8e0",
+      "jsonSha256": "7b6f0120f808013fca514831c6dce4caeb2c69dd83964a7fb268c3eb2908831e"
+    },
+    {
+      "engine": "neato",
+      "style": "polyline",
+      "orientation": "horizontal",
+      "obstacles": 2,
+      "points": 13,
+      "sourceSha256": "91fa5fcdfb0ee7284418918052d649d1150382326d3e5a689247fd12a5f7fb21",
+      "svgSha256": "9c708ae244fa236007354fbb1a99418988068702ac8703012bfd2dbf43e11d3a",
+      "jsonSha256": "16724ddccdb30a062cdd7e260a5b367e2e8ad80804cd834561e01932a94eb904"
+    },
+    {
+      "engine": "neato",
+      "style": "line",
+      "orientation": "vertical",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "76fb3bf126b264c92cc87db2ed3d2a519c26d395893632f3832bd674b85dc9a2",
+      "svgSha256": "67590df5f9920bdb198c870ea7d8232ff3d20892f4074e11b4f2ef7680dc9405",
+      "jsonSha256": "62fad8900371fed28008f79eb3b6a603fc52995206e43bd39a7f19768969accf"
+    },
+    {
+      "engine": "neato",
+      "style": "spline",
+      "orientation": "vertical",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "6d4bad0396aa859171688270cd3021bfd055c92f566becca90870ca9ebd738c8",
+      "svgSha256": "67590df5f9920bdb198c870ea7d8232ff3d20892f4074e11b4f2ef7680dc9405",
+      "jsonSha256": "d9519cf67e76fd359d61326e0b3a6bfcc5bbdcb20f3664c7d79fb275f824afc0"
+    },
+    {
+      "engine": "neato",
+      "style": "polyline",
+      "orientation": "vertical",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "23b9d44b9c0c956a3acb2bc04a2dbd6f9e40f9befb370088a5b8f6c7568413f4",
+      "svgSha256": "67590df5f9920bdb198c870ea7d8232ff3d20892f4074e11b4f2ef7680dc9405",
+      "jsonSha256": "568408e738dbad22d6eb7e3bd1ac6a1d41c547025acdb5804f854a4912a52b88"
+    },
+    {
+      "engine": "neato",
+      "style": "line",
+      "orientation": "vertical",
+      "obstacles": 1,
+      "points": 4,
+      "sourceSha256": "32ff6bcc80ed0e52bce9ae05538a66c15bff7bc53b890d8e289a3343c8214a43",
+      "svgSha256": "e66479f8ae68e8e6ff33d98d2c8d3c28c698dc062db95700dd3dff005914353b",
+      "jsonSha256": "eddc4e0df32e17c2f07e7c0cfe4f93b8ba55b2201f40a0adc6b1a1cd32d05c59"
+    },
+    {
+      "engine": "neato",
+      "style": "spline",
+      "orientation": "vertical",
+      "obstacles": 1,
+      "points": 7,
+      "sourceSha256": "a21f8367ce55d37416c6bd9509a199d84508da7ba1483cf37c17f8a2fae4d8a9",
+      "svgSha256": "579c21b6c113e5511b5d57950c05d33f9d1600f6444e2c811f0456d801c30f87",
+      "jsonSha256": "5e4ac55300addce279f52a05bd3c864ca8fe8160ab2d72479b9364188cfdb07e"
+    },
+    {
+      "engine": "neato",
+      "style": "polyline",
+      "orientation": "vertical",
+      "obstacles": 1,
+      "points": 10,
+      "sourceSha256": "7067d8db09df0b1c9ecb8e9c3e39b503e87c3c72b284b92bd21c0003afb1b116",
+      "svgSha256": "3eaaa9543bafd7ce363f8e0db29673f23f6a5c5bb709030053ea88923b175ce0",
+      "jsonSha256": "511824c5619e8d72f5cf4372861f3c3d9c14e3efe5f922682aa38b0d44030a6c"
+    },
+    {
+      "engine": "neato",
+      "style": "line",
+      "orientation": "vertical",
+      "obstacles": 2,
+      "points": 4,
+      "sourceSha256": "067043e75d5a8472c768652295a669c73481d0f32e10063501b357739ffc463d",
+      "svgSha256": "7f29d2569258dd5851eb6dd59ea9a708617599c6a75c6ed8aba1b1be564c5434",
+      "jsonSha256": "9b99cd4c36d900a5a72da93ada3d2294cd2f22a495d0545a40c6a4cd2a25db61"
+    },
+    {
+      "engine": "neato",
+      "style": "spline",
+      "orientation": "vertical",
+      "obstacles": 2,
+      "points": 7,
+      "sourceSha256": "91c13afa6d02e528a4c8c1ce4685555e795af9363539fdb32afe2544cd35d67c",
+      "svgSha256": "44d03086efbf867cb60b2d7af657604da960753184727532ddabb2414e387fff",
+      "jsonSha256": "138e320bcdd48a3d91182ec51e2adfccde9b263464ee69ddd491c480a930f19c"
+    },
+    {
+      "engine": "neato",
+      "style": "polyline",
+      "orientation": "vertical",
+      "obstacles": 2,
+      "points": 13,
+      "sourceSha256": "c4d622a933392d99481fd83f7b822a6a186639d2c637a2761442479c0d82beb3",
+      "svgSha256": "3466ee55884f38d61b7fdddf12b726a0688cef435bc94fe2d7bf6b2374d4c5e4",
+      "jsonSha256": "04c5fa2118835d0c68abe33edcc3ceecfe254cd8c96f588b28fefa466cc202b6"
+    },
+    {
+      "engine": "fdp",
+      "style": "line",
+      "orientation": "horizontal",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "a6a0d20968675e30ba990bd76c01305d83d9e1984d0569243705ecc0be84ecfe",
+      "svgSha256": "386f6c5e72fb4c41745781234177055915d94130f14fd4a63542b5cec4fdea03",
+      "jsonSha256": "c097be2ba5496a96707821dbd245221e18d39daebe65e5fe65486457029e40d6"
+    },
+    {
+      "engine": "fdp",
+      "style": "spline",
+      "orientation": "horizontal",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "6e8953862d3e0f70c6cb2bbb56275acaad83c15a561b1dc33d66cbbc8bb45272",
+      "svgSha256": "386f6c5e72fb4c41745781234177055915d94130f14fd4a63542b5cec4fdea03",
+      "jsonSha256": "aaf9d95396f30e074522e3a803f04d5039145c7a1f80f3e9ad38683f7a0e39ea"
+    },
+    {
+      "engine": "fdp",
+      "style": "polyline",
+      "orientation": "horizontal",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "1691eaf964a92774dc683a3953bd3c619b93103f631add7edf3e81c2f04d7918",
+      "svgSha256": "386f6c5e72fb4c41745781234177055915d94130f14fd4a63542b5cec4fdea03",
+      "jsonSha256": "3e69633e61570d5e74062e2741346d64ef6acb44df570c0e43bfaea3acea3c3b"
+    },
+    {
+      "engine": "fdp",
+      "style": "line",
+      "orientation": "horizontal",
+      "obstacles": 1,
+      "points": 4,
+      "sourceSha256": "9eeb22b06a48f1016ccb55162ae860a54300cf1bb9274d59e78fe5800ad208c3",
+      "svgSha256": "cbe750b301adc43b71877bcfab00056ac09725e3b2c090ecc4c9f782d1bdc8c1",
+      "jsonSha256": "f729bd08ed73f85a59793e8c3c9395ed8351c065bcc95bd0c6151ffa3f995c0c"
+    },
+    {
+      "engine": "fdp",
+      "style": "spline",
+      "orientation": "horizontal",
+      "obstacles": 1,
+      "points": 7,
+      "sourceSha256": "48576b99e8431a2670c8bdce78cebd4093a2ebc6dd44b160a1220512ff9558dc",
+      "svgSha256": "7f9ba8c7e19d44e390922a80829c1f3b69ce13794e5b0a8af7d7f38e2ae817c7",
+      "jsonSha256": "f0dc359852a22809b380e465f851525ed2975d3ef29d92cdd7ecc8e49461c187"
+    },
+    {
+      "engine": "fdp",
+      "style": "polyline",
+      "orientation": "horizontal",
+      "obstacles": 1,
+      "points": 10,
+      "sourceSha256": "359e8b1779aca6bdb5c16e0afc039104827a9bddeeb576765bfe2aa8d528c832",
+      "svgSha256": "a2f54aa99b2126accdca07f1fc8a5512fc589b89ac981d08404f8134955e943f",
+      "jsonSha256": "7e9813165e29ffdcf541bfd2df68af027d836612011b6e86f6a17a93010d97b8"
+    },
+    {
+      "engine": "fdp",
+      "style": "line",
+      "orientation": "horizontal",
+      "obstacles": 2,
+      "points": 4,
+      "sourceSha256": "4cfbbbe870de518fbfadeee6db2e67dfc7a9f4eea831835bc06a54561768df80",
+      "svgSha256": "2709ceb6519282acb2eba1825c73f1fde18a503fc43b914496b8e582e73b129e",
+      "jsonSha256": "824ddc0e1d7e007c221535473f6b8a077e1065fa0dde5f710a75a0312841f553"
+    },
+    {
+      "engine": "fdp",
+      "style": "spline",
+      "orientation": "horizontal",
+      "obstacles": 2,
+      "points": 7,
+      "sourceSha256": "2590915c9d1d06e5f34db4bada4317bf2243a81c27a8cd13958b696aa22e665a",
+      "svgSha256": "1f1ba6c1fb6d330935e86067a95c63f9b5d6979bf1c33c3c58a53d670af57fd9",
+      "jsonSha256": "33a182454eae524afc2ada2ac5465f6f7418bc7c1a6b7c2f8e48c47a6fdbe7e8"
+    },
+    {
+      "engine": "fdp",
+      "style": "polyline",
+      "orientation": "horizontal",
+      "obstacles": 2,
+      "points": 13,
+      "sourceSha256": "91fa5fcdfb0ee7284418918052d649d1150382326d3e5a689247fd12a5f7fb21",
+      "svgSha256": "9c708ae244fa236007354fbb1a99418988068702ac8703012bfd2dbf43e11d3a",
+      "jsonSha256": "16724ddccdb30a062cdd7e260a5b367e2e8ad80804cd834561e01932a94eb904"
+    },
+    {
+      "engine": "fdp",
+      "style": "line",
+      "orientation": "vertical",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "76fb3bf126b264c92cc87db2ed3d2a519c26d395893632f3832bd674b85dc9a2",
+      "svgSha256": "67590df5f9920bdb198c870ea7d8232ff3d20892f4074e11b4f2ef7680dc9405",
+      "jsonSha256": "62fad8900371fed28008f79eb3b6a603fc52995206e43bd39a7f19768969accf"
+    },
+    {
+      "engine": "fdp",
+      "style": "spline",
+      "orientation": "vertical",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "6d4bad0396aa859171688270cd3021bfd055c92f566becca90870ca9ebd738c8",
+      "svgSha256": "67590df5f9920bdb198c870ea7d8232ff3d20892f4074e11b4f2ef7680dc9405",
+      "jsonSha256": "d9519cf67e76fd359d61326e0b3a6bfcc5bbdcb20f3664c7d79fb275f824afc0"
+    },
+    {
+      "engine": "fdp",
+      "style": "polyline",
+      "orientation": "vertical",
+      "obstacles": 0,
+      "points": 4,
+      "sourceSha256": "23b9d44b9c0c956a3acb2bc04a2dbd6f9e40f9befb370088a5b8f6c7568413f4",
+      "svgSha256": "67590df5f9920bdb198c870ea7d8232ff3d20892f4074e11b4f2ef7680dc9405",
+      "jsonSha256": "568408e738dbad22d6eb7e3bd1ac6a1d41c547025acdb5804f854a4912a52b88"
+    },
+    {
+      "engine": "fdp",
+      "style": "line",
+      "orientation": "vertical",
+      "obstacles": 1,
+      "points": 4,
+      "sourceSha256": "32ff6bcc80ed0e52bce9ae05538a66c15bff7bc53b890d8e289a3343c8214a43",
+      "svgSha256": "e66479f8ae68e8e6ff33d98d2c8d3c28c698dc062db95700dd3dff005914353b",
+      "jsonSha256": "eddc4e0df32e17c2f07e7c0cfe4f93b8ba55b2201f40a0adc6b1a1cd32d05c59"
+    },
+    {
+      "engine": "fdp",
+      "style": "spline",
+      "orientation": "vertical",
+      "obstacles": 1,
+      "points": 7,
+      "sourceSha256": "a21f8367ce55d37416c6bd9509a199d84508da7ba1483cf37c17f8a2fae4d8a9",
+      "svgSha256": "0f7a12e8b74321d10882d9ee8bde6a3173cb1d3d229311efa813c86c93187490",
+      "jsonSha256": "6136cb7234cc05b8f8c879743f8e41c7d9873cd8bf188263fddd55e08e7370b5"
+    },
+    {
+      "engine": "fdp",
+      "style": "polyline",
+      "orientation": "vertical",
+      "obstacles": 1,
+      "points": 10,
+      "sourceSha256": "7067d8db09df0b1c9ecb8e9c3e39b503e87c3c72b284b92bd21c0003afb1b116",
+      "svgSha256": "3d082aebe2730066ca5958a21bc0909425cf57ec65fb9ae5366c7eec1712ddd8",
+      "jsonSha256": "099d6f314d1fc6d2e73e642c128ba4a1d7decb971297356741d9b71fe5c62d36"
+    },
+    {
+      "engine": "fdp",
+      "style": "line",
+      "orientation": "vertical",
+      "obstacles": 2,
+      "points": 4,
+      "sourceSha256": "067043e75d5a8472c768652295a669c73481d0f32e10063501b357739ffc463d",
+      "svgSha256": "7f29d2569258dd5851eb6dd59ea9a708617599c6a75c6ed8aba1b1be564c5434",
+      "jsonSha256": "9b99cd4c36d900a5a72da93ada3d2294cd2f22a495d0545a40c6a4cd2a25db61"
+    },
+    {
+      "engine": "fdp",
+      "style": "spline",
+      "orientation": "vertical",
+      "obstacles": 2,
+      "points": 7,
+      "sourceSha256": "91c13afa6d02e528a4c8c1ce4685555e795af9363539fdb32afe2544cd35d67c",
+      "svgSha256": "32b2c2046182c76b46ff40ff67410c12d1c5f29516c71e28c4429bc0447acb64",
+      "jsonSha256": "5a8d6d5d6a11e6a67d2f5a24269520eacf31f5b81a756e14e9bec88e5f6f3413"
+    },
+    {
+      "engine": "fdp",
+      "style": "polyline",
+      "orientation": "vertical",
+      "obstacles": 2,
+      "points": 13,
+      "sourceSha256": "c4d622a933392d99481fd83f7b822a6a186639d2c637a2761442479c0d82beb3",
+      "svgSha256": "3466ee55884f38d61b7fdddf12b726a0688cef435bc94fe2d7bf6b2374d4c5e4",
+      "jsonSha256": "04c5fa2118835d0c68abe33edcc3ceecfe254cd8c96f588b28fefa466cc202b6"
+    }
+  ]
+}

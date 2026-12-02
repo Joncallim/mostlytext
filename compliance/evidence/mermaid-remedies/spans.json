@@ -12,12 +12,20 @@
       "leading_sha256": "d20abdbfb29a854891d94b1e38f824c723dd1a1a8dd5a38d47f7cccdfb3e2970"
     },
     {
+      "id": "entity_decode",
+      "start": 736599,
+      "end": 736767,
+      "recipe": "entity-decode",
+      "original_sha256": "0c387e3d687fbafde5ee62b20ec9a88c4861da302b4bb14a0d2cf1a16b2e62cf",
+      "leading_sha256": "20db187f7b94c1c84e0db2bef17c378c759919f9f5d2e9ebfc835e6102542c8b"
+    },
+    {
       "id": "rough_flatness",
       "start": 811863,
       "end": 812066,
       "recipe": "flatness",
       "original_sha256": "09073cf0979535a3f9191780a7c06977ace4ffb4bbb5864ab8d55c7c6b872599",
-      "leading_sha256": "e6a56c66a1a4f454ca51d50518b3d84a0b6540e24883bdea2c39b7c348893079"
+      "leading_sha256": "da7ae0f796e36d0c89136c68b0e85ebe1f7a528903f87269e6b0935afdcd250b"
     },
     {
       "id": "yaml_exception",
@@ -36,12 +44,20 @@
       "leading_sha256": "6e61d7e7791edbc8b3de050986aa816184507fda2c6de55b798173be0de8979c"
     },
     {
+      "id": "affinity_declarations",
+      "start": 1330393,
+      "end": 1330425,
+      "recipe": "remove",
+      "original_sha256": "3e154a8cd9f7e04c0fa621d0df28933aa73532d676046a066c561f9d340cc77a",
+      "leading_sha256": "4618c8f9d30ef95f6b6a712b06a285b7c0f246b3a9901fee7100ff446ce30290"
+    },
+    {
       "id": "rounded_scratch",
       "start": 1331555,
       "end": 1331629,
       "recipe": "remove",
       "original_sha256": "b42aef09195a220bfbfe5132adbabb63880db03e19a5317c5efc8c982e9482cf",
-      "leading_sha256": "6db08cb45b2cec061345b0d62e05833ad94c968377c548dc1b2a17a94732d99a"
+      "leading_sha256": "ecfee6341e43d349635edbae9a3a44040f1a89d6487736adfa36b71390678a3b"
     },
     {
       "id": "hsl_channel_helper",
@@ -60,12 +76,28 @@
       "leading_sha256": "e501c562b3ec3492f9a9a8c55079c11c321e1d1b93caabddb9543e1ef4adc8c6"
     },
     {
+      "id": "affinity_initializer",
+      "start": 1385405,
+      "end": 1388464,
+      "recipe": "empty-affinity-mixin",
+      "original_sha256": "ab12d1a96a0acd9dac6b739ff3309075c975cb3d91765c2e4345a4ba915aafe8",
+      "leading_sha256": "ff90f7206ff699fb4c509fb1ff327c43c2a700fdb9abeb06d769f74930b91e74"
+    },
+    {
       "id": "rounded_initializer",
       "start": 1579289,
       "end": 1580250,
       "recipe": "remove",
       "original_sha256": "90335b4831340c6116186ef3c3364877086dc333f6918d109d50f434bd3cdaea",
-      "leading_sha256": "03c824264d7f467f164a11addc2fdf7d00eeb75b95f283f1afc05f8efda25ff0"
+      "leading_sha256": "0fdb164b0fdebb325f59ad32c8db9fca00819a8aac6c37e5e9902ea634dbdb55"
+    },
+    {
+      "id": "webgl_shape_distances",
+      "start": 1713888,
+      "end": 1714931,
+      "recipe": "cytoscape-webgl-shapes",
+      "original_sha256": "b8fa67be3333229c047f8d555fe9d10188c0c57304925fc35c73be94fff82388",
+      "leading_sha256": "3cfbe4838a03fd54ff113ed2c6eb5f526bb75fe9b43d6149fbc038dbf02464b2"
     },
     {
       "id": "seed_1",
@@ -73,7 +105,7 @@
       "end": 1784608,
       "recipe": "seed",
       "original_sha256": "cc915bec3da30aced1cdd209fba3821a971168bfe4a915f39247b7db5d0f3d1a",
-      "leading_sha256": "623e979184c1c803630a185f16a11965091052895dd2d18dc47bdf7013765a46"
+      "leading_sha256": "67850641cbe301b16ccde56f5b24a53dbee58c63d71475f04017acb327b49903"
     },
     {
       "id": "gantt_unique_sections",

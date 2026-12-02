@@ -98,6 +98,11 @@
     "original": "7aa43601484b4abb8269b9190287446c742cec2424b6d4b7846a56b4956603bd",
     "replacement": "c426365b535bda63c966973cdbdeda9a1d50e1854adbc209a3a335cd1b4e85e6"
   },
+  "obstacle_route": {
+    "fragment": "415ea98e09ff85dce136ff49a3782ab1298a16c77b746ce75359ae939d4b4d28",
+    "original": "c2ed1cbd899c0c13b12715138d705a685c1d0d2fb88ff236cb256bc16aa4bc77",
+    "replacement": "3133da510e551e8cc9c1400ffb367090fd99ca451a0306017a38dfeab6784c8e"
+  },
   "original_sha256": "36a1de1aaf5a2023b14f95170a5f8f0b12522d1c305b517fc261966597050749",
   "overlay_paths": {
     "common-HTMLlat1.ent": "lib/common/HTMLlat1.ent",
