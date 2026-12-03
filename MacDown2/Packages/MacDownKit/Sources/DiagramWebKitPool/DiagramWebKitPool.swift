@@ -99,14 +99,14 @@ public actor DiagramWebKitPool {
         try await DiagramTimeoutRace.runWaitingForCancellationCleanupUntilMilestone(
             timeout: admissionTimeout,
             timeoutError: DiagramPoolError.timedOut
-        ) { acquired in
-            try await self.runWithPage(body, acquired: acquired)
+        ) { admit in
+            try await self.runWithPage(body, admit: admit)
         }
     }
 
     private func runWithPage<T: Sendable>(
         _ body: @escaping @Sendable (DiagramHarnessPage) async throws -> T,
-        acquired: @Sendable () -> Void
+        admit: @Sendable () throws -> Void
     ) async throws -> T {
         let index = try await checkout()
         let page: DiagramHarnessPage
@@ -115,6 +115,7 @@ public actor DiagramWebKitPool {
             page = try await self.page(at: index)
             guard !closed else { throw DiagramPoolError.pageUnavailable }
             try Task.checkCancellation()
+            try admit()
         } catch {
             if error is CancellationError, let page = slots[index] {
                 slots[index] = nil
@@ -124,7 +125,6 @@ public actor DiagramWebKitPool {
             checkin(index)
             throw error
         }
-        acquired()
         do {
             let result = try await DiagramTimeoutRace.run(
                 timeout: timeout,
