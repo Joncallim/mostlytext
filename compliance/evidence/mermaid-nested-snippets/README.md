@@ -41,3 +41,21 @@ serialized ASTs contain at least 400 characters. The [comparison receipt](rounde
 exact normalized set digests. Neither expression set contains an expression unique to one of those answer revisions. Retained
 code still needs a supported licence disposition or a replacement with
 rendering checks.
+
+## Weighted bilayer crossing count in Dagre
+
+The shipped Mermaid bundle contains the weighted accumulator routine from
+Dagre's cross-count module. The exact npm member in dagre-d3-es 7.0.14
+matches source 772 in the pinned Mermaid map. The map associates 76 positions
+with the tree construction and weighted walk. All those positions survive
+MostlyText's renderer splices. The [receipt](bilayer-cross-count.json) records
+the module, map, archive, renderer and retained range identities.
+
+The [published article](https://www.jgaa.info/index.php/jgaa/article/view/paper88)
+credits Wilhelm Barth, Petra Mutzel and Michael Jünger and specifies CC BY
+4.0. Figure 10 shows the C weighted accumulator routine. Dagre's JavaScript
+keeps the tree sizing, leaf insertion, sibling weight accumulation,
+parent walk and weighted result update, and replaces the inputs, arrays
+and integer indexing with its graph and JavaScript operations. The
+distributed notices give the article title, original copyright, terms
+and modification credit for that routine. The surrounding Dagre code keeps its package notice.
