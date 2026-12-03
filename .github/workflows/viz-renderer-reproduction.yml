@@ -48,7 +48,7 @@ jobs:
           source="$RUNNER_TEMP/viz-label/graphviz-label-source.tar.gz"
           gzip -dc "$source" | sha256sum | cut -d' ' -f1 | tee "$RUNNER_TEMP/viz-label/tar-sha256.txt"
           test "$(cat "$RUNNER_TEMP/viz-label/tar-sha256.txt")" = \
-            5268f1e14039c4c3ee990118906b96ea9602054aacd3592c9b44dbb4afd547b8
+            1781d5ae71d02eaa1d3a797a403871846cc6ab251f54237afd1dc7549deed7e8
           mkdir "$RUNNER_TEMP/spatial-oracle"
           graphviz=graphviz-16.0.0/lib
           tar -xzf "$source" -C "$RUNNER_TEMP/spatial-oracle" \

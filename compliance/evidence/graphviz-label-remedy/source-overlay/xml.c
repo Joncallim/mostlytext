@@ -108,8 +108,18 @@ static int xml_core(char previous, const char **current, xml_flags_t flags,
   unsigned char uc = (unsigned char)c;
   if (uc > 0x7f && flags.utf8) {
 
-    // Select the width from the leading byte prefix. The encoding rules
-    // and valid byte ranges are defined in RFC 3629, sections 3 and 4.
+    // Select a byte count from the leading-byte prefixes in RFC 3629, section 3.
+    // Preserve source line numbers for Graphviz's runtime diagnostics.
+
+
+
+
+
+
+
+
+
+
     size_t length = (uc >> 5) == 6    ? 2
                     : (uc >> 4) == 14 ? 3
                     : (uc >> 3) == 30 ? 4
@@ -127,6 +137,7 @@ static int xml_core(char previous, const char **current, xml_flags_t flags,
     }
 
     // Combine the lead-byte payload and the continuation payloads.
+
     uint32_t utf8_char = 0;
     switch (length) {
     case 2: {
