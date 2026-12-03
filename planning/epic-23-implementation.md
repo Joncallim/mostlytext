@@ -920,3 +920,32 @@ and `af16d9c0d12d67c3aca03b9c3dd31762c370882ada618f1699c07f93b02154a7`.
 The UI pass does not erase attempt 1's cold Mermaid miss, establish a general
 Mermaid latency guarantee or qualify a signed final candidate. The source
 supplement remains local and #14's rights/source-offer gate stays open.
+
+### System-adaptive reader appearance
+
+On main `1eb6aa51`, the installed Finder provider presents static Markdown, math,
+and diagrams. The reply still uses the system HTML defaults. The Intel Finder
+capture shows the long unbroken fixture heading clipped at the preview edge.
+Issue #7 requires one reader palette that follows the system appearance.
+
+Keep the reader appearance in the existing `QuickLookSourceFallback` HTML
+envelope, shared by rendered and escaped-source replies. Use the existing Paper
+and Slate foreground and background values for light and dark. Preserve a light
+surface for static math and diagrams so their author and renderer colors remain
+legible. Wrap long headings and preformatted source to the preview width and
+preserve the complete underlying text. Tables, code, and quotes keep the static
+structure coming from the already shared Markdown parser.
+
+Hash the exact first-party stylesheet into the document's content security
+policy. Keep all other style sources and inline attributes blocked. The
+stylesheet has no external assets. Source selection, file access, worker
+ownership, parser/renderer deadlines, byte caps, and SVG admission stay in their
+existing modules, with no new runtime dependency or preferences.
+
+Verify both output paths, exact hash matching, sizing and fallback at the source
+cap, and unchanged passive-source rules with the owning package tests. The Finder
+fixture also checks the exact heading under the preview's WebView, covering the
+title used by the Intel accessibility bridge. Verify the installed Release
+provider with the ordinary and technical fixtures. Inspect light and dark
+presentation on the protected signed candidate before marking native appearance
+acceptance complete. Keep earlier Intel generic and selector failures separate.
