@@ -6113,6 +6113,40 @@
       "notes": "Conservative source-build attribution. Not an independent rebuild, proof that every package file was emitted, or exhaustive nested-code review."
     },
     {
+      "id": "d2-chroma-pygments",
+      "name": "Pygments material retained in D2 through Chroma",
+      "kind": "attribution",
+      "version": "Pygments 2.2.0 comparison for Chroma v2.14.0",
+      "upstream": "https://github.com/pygments/pygments/tree/f442d0e155a062c4a851cfb344056d8abbf8d865",
+      "licence": "BSD-2-Clause",
+      "copyright": [
+        "Copyright (c) 2006-2017 by the respective authors (see AUTHORS file).",
+        "Paraíso Dark and Light Pygments templates by Jan T. Sott, created with Base16 Builder by Chris Kempson."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-chroma-pygments--LICENSE.txt",
+          "sha256": "548dea95a6089c06299a1a32085af96ae5d511c8e5dd7cc635a9c6b97a0e57fb",
+          "upstream": "https://github.com/pygments/pygments/blob/f442d0e155a062c4a851cfb344056d8abbf8d865/LICENSE",
+          "upstream_path": "LICENSE"
+        },
+        {
+          "path": "compliance/licenses/d2-chroma-pygments--AUTHORS.txt",
+          "sha256": "4d11ef075dfd3b1bb490cf883a893ec1beaa1293d1c78120459016bce08d8f88",
+          "upstream": "https://github.com/pygments/pygments/blob/f442d0e155a062c4a851cfb344056d8abbf8d865/AUTHORS",
+          "upstream_path": "AUTHORS"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "Chroma import history, exact converted style comparisons and byte-level retention in WebAssembly and both native archives",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/chroma-pygments-origin.json",
+      "notes": "Scoped to Pygments-derived Chroma styles, lexer inputs and lexer commentary. The three matched styles and documentation comparison do not identify the source revision of every embedded lexer or style. Pygments itself is not a runtime dependency."
+    },
+    {
       "id": "d2-build-github.com-andybalholm-brotli",
       "name": "github.com/andybalholm/brotli (D2 publisher-build attribution)",
       "kind": "attribution",
