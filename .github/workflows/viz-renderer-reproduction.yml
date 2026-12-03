@@ -38,8 +38,14 @@ jobs:
           instruction = b'  -o "${OUTPUT}/backend.js" '
           flag = b"  --emit-symbol-map " + bytes([92, 10])
           if original.count(instruction) != 1:
-              raise SystemExit("Verified recipe output instruction changed")
-          recipe.write_bytes(original.replace(instruction, flag + instruction))
+              raise SystemExit("Verified recipe output instructions changed")
+          beginning = original.index(b"RUN emcc ")
+          end = original.index(b"\n\n\nFROM scratch", beginning)
+          link = original[beginning:end]
+          instrumented = link.replace(instruction, flag + b'  -o "${OUTPUT}/captured/backend.js" ')
+          instrumented = instrumented.replace(b"-Wl,-Map=/output/backend.map,--why-extract=/output/why-extract.tsv",
+              b"-Wl,-Map=/output/captured/backend.map,--why-extract=/output/captured/why-extract.tsv")
+          recipe.write_bytes(original[:end] + b"\nRUN mkdir ${OUTPUT}/captured\n" + instrumented + original[end:])
           PYTHON
       - name: Build with fresh caches and no RUN network
         run: |
@@ -60,6 +66,9 @@ jobs:
           import shutil
           import sys
 
+          import hashlib
+          import runpy
+
           sys.path.insert(0, 'compliance/tools')
           import verify_graphviz_label_renderer as current
 
@@ -68,20 +77,47 @@ jobs:
           evidence = Path(os.environ['RUNNER_TEMP']) / 'viz-sidecars'
           expected = current.verify()['outputs']['backend.js']
           record = current.renderer.backend.record
-          raw_backend = (built/'backend.js').read_bytes()
-          result = {'backend': record(raw_backend), 'expected': expected,
-                    'head': os.environ['GITHUB_SHA'], 'run': os.environ['GITHUB_RUN_ID'],
-                    'attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'sidecars': {},
-                    'recipe': record((capture/'link-context/Dockerfile').read_bytes())}
+          plain = (built / 'backend.js').read_bytes()
+          marked = (built / 'captured/backend.js').read_bytes()
+          parser = Path("compliance/evidence/graphviz-link-inputs")
+          decode = runpy.run_path(str(parser / "verify-generated-parsers.py"))["wasm_payload"]
+          read_leb = runpy.run_path(str(parser / "verify-parser-functions.py"))["uleb"]
+
+          def section_identities(wasm):
+              slices = []
+              bodies = []
+              cursor = 8
+              while cursor < len(wasm):
+                  section = wasm[cursor]
+                  size, start = read_leb(wasm, cursor + 1)
+                  cursor = start + size
+                  slices.append({"id": section, **record(wasm[start:cursor])})
+                  if section == 10:
+                      count, offset = read_leb(wasm, start)
+                      for index in range(count):
+                          length, body = read_leb(wasm, offset)
+                          offset = body + length
+                          bodies.append(hashlib.sha256(wasm[body:offset]).hexdigest())
+                      assert offset == cursor
+              assert cursor == len(wasm)
+              return {"wasm": record(wasm), "sections": slices, "bodies": bodies}
+
+          result = {'baseline_backend': record(plain), 'instrumented_backend': record(marked),
+                    'expected': expected, 'head': os.environ['GITHUB_SHA'],
+                    'run': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+                    'sidecars': {}, 'recipe': record((capture/'link-context/Dockerfile').read_bytes())}
           for name in ('backend.js.symbols', 'backend.map', 'why-extract.tsv'):
-              path = built / name
-              if not path.is_file() or not 0 < path.stat().st_size <= (16 << 20):
+              artifact = built / 'captured' / name
+              if not artifact.is_file() or not 0 < artifact.stat().st_size <= (16 << 20):
                   raise ValueError(f'Missing or out-of-range sidecar: {name}')
-              result['sidecars'][name] = record(path.read_bytes())
-              shutil.copyfile(path, evidence/name)
+              result['sidecars'][name] = record(artifact.read_bytes())
+              shutil.copyfile(artifact, evidence/name)
           (evidence/'symbol-result.json').write_text(json.dumps(result, indent=2)+'\n')
-          if result['backend'] != expected:
-              raise ValueError('Instrumented backend differs from the exact shipped backend')
+          if result['baseline_backend'] != expected:
+              raise ValueError('Baseline backend differs from the exact shipped backend')
+          result['baseline'] = section_identities(decode(plain))
+          result['instrumented'] = section_identities(decode(marked))
+          (evidence/'body-comparison.json').write_text(json.dumps(result, indent=2)+'\n')
           PYTHON
       - name: Retain only public compiler diagnostics and validation receipts
         if: always()
@@ -94,5 +130,6 @@ jobs:
             ${{ runner.temp }}/viz-sidecars/backend.map
             ${{ runner.temp }}/viz-sidecars/why-extract.tsv
             ${{ runner.temp }}/viz-sidecars/symbol-result.json
+            ${{ runner.temp }}/viz-sidecars/body-comparison.json
             ${{ runner.temp }}/link-capture/link-prepared.json
             ${{ runner.temp }}/link-capture/build.log
