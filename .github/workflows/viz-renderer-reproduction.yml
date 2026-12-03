@@ -115,8 +115,14 @@ jobs:
           (evidence/'symbol-result.json').write_text(json.dumps(result, indent=2)+'\n')
           if result['baseline_backend'] != expected:
               raise ValueError('Baseline backend differs from the exact shipped backend')
-          result['baseline'] = section_identities(decode(plain))
-          result['instrumented'] = section_identities(decode(marked))
+          def decode_backend(raw):
+              anchor = b"binaryDecode('\x00asm"
+              if raw.count(anchor) != 1:
+                  raise ValueError("Expected one nul-prefixed backend Wasm literal")
+              return decode(raw.replace(anchor, b"binaryDecode('\\0asm", 1))
+
+          result['baseline'] = section_identities(decode_backend(plain))
+          result['instrumented'] = section_identities(decode_backend(marked))
           (evidence/'body-comparison.json').write_text(json.dumps(result, indent=2)+'\n')
           PYTHON
       - name: Retain only public compiler diagnostics and validation receipts
