@@ -24,12 +24,13 @@ public enum DiagramTimeoutRace {
     }
 
     /// Bounds admission and page construction. Once the page is acquired,
-    /// the caller signals the milestone and its existing evaluation timer
-    /// owns the next phase. Cancellation still waits for page cleanup.
+    /// the worker claims admission and its evaluation timer owns the next
+    /// phase. Admission can be refused even before task cancellation reaches
+    /// the worker. The worker still owns the page cleanup.
     static func runWaitingForCancellationCleanupUntilMilestone<T: Sendable>(
         timeout: Duration,
         timeoutError: any Error,
-        operation: @escaping @Sendable (@Sendable () -> Void) async throws -> T
+        operation: @escaping @Sendable (@Sendable () throws -> Void) async throws -> T
     ) async throws -> T {
         try await race(timeout: timeout, timeoutError: timeoutError, waitForOperationOnCancellation: true,
                        operation: operation)
@@ -39,7 +40,7 @@ public enum DiagramTimeoutRace {
         timeout: Duration,
         timeoutError: any Error,
         waitForOperationOnCancellation: Bool,
-        operation: @escaping @Sendable (@Sendable () -> Void) async throws -> T
+        operation: @escaping @Sendable (@Sendable () throws -> Void) async throws -> T
     ) async throws -> T {
         let gate = Gate<T>(waitForOperationOnCancellation: waitForOperationOnCancellation)
         return try await withTaskCancellationHandler {
@@ -47,7 +48,7 @@ public enum DiagramTimeoutRace {
                 gate.install(continuation)
                 let work = Task {
                     do {
-                        try await gate.resolveOperation(.success(operation { gate.disarmTimeout() }))
+                        try await gate.resolveOperation(.success(operation { try gate.admit() }))
                     } catch {
                         gate.resolveOperation(.failure(error))
                     }
@@ -121,10 +122,13 @@ public enum DiagramTimeoutRace {
             cleanup?()
         }
 
-        func disarmTimeout() {
+        func admit() throws {
             lock.lock()
+            defer { lock.unlock() }
+            // The cancellation handler records the request before forwarding
+            // it to the worker. Admit against that state at the handoff.
+            guard !finished, !cancellationRequested else { throw CancellationError() }
             timerStopped = true
-            lock.unlock()
         }
 
         func resolveTimeout(_ error: any Error) {
