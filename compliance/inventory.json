@@ -926,11 +926,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78"
+          "sha256": "284602c9bafd8230060ccc57b226f561e97bf79338ef5a7171825ce75c5e7ce0"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver.",
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package.",
       "provenance": "verified",
       "evidence": "compliance/evidence/mermaid-remedies/spans.json",
       "lc": [
@@ -1029,7 +1029,7 @@
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78",
+          "sha256": "284602c9bafd8230060ccc57b226f561e97bf79338ef5a7171825ce75c5e7ce0",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js",
@@ -1270,6 +1270,45 @@
       ],
       "evidence": "compliance/evidence/katex-react-attribution/mapping.json",
       "notes": "Conservative attribution for the hyphenate and escape helpers that KaTeX 0.16.47 explicitly credits to Facebook React under Apache 2. The verified Mermaid source map reaches both helper lines. React v0.11.0 is a matching Apache-era reference for the full licence text, not a proven exact original adaptation revision. The remaining Mermaid nested-attribution item stays open."
+    },
+    {
+      "id": "katex-amsmath",
+      "name": "AMS-LaTeX adaptations in KaTeX (via Mermaid)",
+      "kind": "attribution",
+      "version": "AMS-LaTeX historical source, KaTeX 0.16.47",
+      "upstream": "https://github.com/latex3/latex2e/tree/0cf17617a59288ea404791b50da04b4a0bf56cd9/required/amsmath",
+      "licence": "LPPL-1.3c",
+      "copyright": [
+        "Copyright 1995, 2000, 2013 American Mathematical Society",
+        "Copyright 2016–2017 LaTeX3 Project and American Mathematical Society"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/katex-amsmath--LPPL-1.3c.txt",
+          "sha256": "c1ae6e179a6d28bbd5c483fbacc744acc75e922d598281dc3390aab26126e163",
+          "upstream": "https://www.latex-project.org/lppl/lppl-1-3c.txt"
+        },
+        {
+          "path": "compliance/licenses/katex-amsmath--NOTICE.txt",
+          "sha256": "e4e7a9550ea7c68ab709caef39eab72a77a0ef128fdf9c34720d83081b37e2f1",
+          "upstream": "https://github.com/latex3/latex2e/blob/0cf17617a59288ea404791b50da04b4a0bf56cd9/required/amsmath/amsmath.dtx"
+        }
+      ],
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07",
+        "LC-09"
+      ],
+      "source_offer": {
+        "required": true,
+        "reason": "Retained AMS-LaTeX code and adaptations in compiled KaTeX JavaScript, LPPL 1.3c conditions 6 and 7",
+        "status": "planned",
+        "location": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/"
+      },
+      "evidence": "compliance/evidence/katex-amsmath/scope.json",
+      "notes": "The exact retained arrow expansions and cited ellipsis, spacing, alignment, size and operator code are scoped to AMS-LaTeX references. The local package includes the complete historical AMS-LaTeX volumes, matching KaTeX preferred source and distribution instructions. The adjacent Mathtools and base LaTeX origins retain their own scope. The source offer needs public retrieval and the distributed copy needs exact signed-app acceptance."
     },
     {
       "id": "katex-braket",

@@ -2,10 +2,9 @@
 
 **Owner summary.** The current inventory requires corresponding-source offers
 for Graphviz (EPL-2.0, compiled into Viz.js) and D2 (MPL-2.0, with a local
-browser export patch and a narrowly rebuilt font-bearing WASM). This plan says
-what we publish for each release, where, and how
-we prove it can be downloaded. Independent review of other nested and build
-inputs remains open; these two recorded offers do not clear those obligations.
+browser export patch and a narrowly rebuilt font-bearing WASM). It also
+records the offer for AMS-LaTeX material retained in KaTeX via Mermaid.
+Independent review of other nested and build inputs remains open.
 The recommended home is
 `mostlytext.app/opensource/<version>/` for the index pages, with large source
 packages at an approved durable source-only location linked from those pages.
@@ -32,8 +31,7 @@ mostlytext.app/opensource/
     d2/index.html                   D2 corresponding source and our patch (LC-03)
 ```
 
-Large packages are published with the source-only publication described under "Order of work" (not as assets of an unpublished draft release). The
-`graphviz-r2/` and `d2-r2/` pages link to them and list their SHA-256 digests.
+Large packages are published with the source-only publication described under "Order of work" (not as assets of an unpublished draft release). The versioned pages link to the packages and list their SHA-256 digests.
 
 ## What each source page contains
 
@@ -41,13 +39,13 @@ Large packages are published with the source-only publication described under "O
 |---|---|---|
 | Graphviz 16.0.0 via @viz-js/viz 3.30.0 | The current [Graphviz 16.0.0 source overlay](evidence/graphviz-label-remedy/) and exact rebuilt Viz.js runtime; pinned Viz.js 3.30.0 wrapper source, Expat source, corresponding build instructions and required generated/compiler inputs; the EPL-2.0 text and scoped VPSC, Expat, Emscripten and musl notices. Preserve the original VPSC CPL text and the owner-elected EPL successor record. The predecessor npm renderer and unmodified Graphviz archive belong to the historical review. | Current archive URLs and SHA-256; upstream revisions; current modified source and five-output rebuild receipt; separate historical `npm_file_sha256` |
 | D2 via @terrastruct/d2 0.1.33 and native Quick Look | The [current D2 source projection](evidence/d2-script-correspondence/), 16 unmodified browser/native module ZIPs and three patched module source directories. The native build adds goja, go-sourcemap/sourcemap and google/pprof; goja's retained formatter also needs its Lucent and V8 notices. Include the current JavaScript inputs and patches, the Chroma source and narrow font patch, official Liberation Mono 2.00.5 TTF and deterministic WOFF conversion, browser export/payload patch procedure, ELK/Java and JavaScript Brotli source references, pinned D2 ELK modification history, Go runtime source, notices and both build records. The exact historical publisher optimizer remains unattested. | Source revisions and archive SHA-256 values; patch/converter and browser/native output hashes; completed nested/per-file review, then verified public source-offer receipts. The native closure is recorded in `evidence/d2-native-quicklook/native-module-closure.json`. The [30 November local review package](evidence/d2-native-quicklook/source-package-2026-11-30.md) now contains the three additional native modules and build record; independent rights/per-file review and publication remain open. |
+| AMS-LaTeX adaptations in KaTeX 0.16.47 via Mermaid 11.17.2 | Complete historical AMS-LaTeX distribution volumes, matching KaTeX editable source and npm module, LPPL terms, notices, mapped byte evidence and the exact Mermaid distribution replay recipe. | [Local assembly and scope](evidence/katex-amsmath/README.md), approved archive URL and verified anonymous retrieval receipt. |
 
 The inventory also records MIT, BSD, Apache-2.0, ISC, FTL, OFL and GUST terms,
 mixed expressions, a Bison GPL text with its exception, and selected root
 texts under `LicenseRef` identifiers. LC-01 covers distribution of the recorded
-notices. The current inventory marks only Graphviz and D2 as requiring source
-offers; that is not a completed review of nested code, per-file obligations or
-whether every recorded build input is retained in the final binary. The SBOM
+notices. The inventory lists the recorded source offers. Further review still
+covers nested code, per-file obligations and build inputs in the final binary. The SBOM
 records the known versions and source references, including entries whose exact
 original provenance remains unresolved.
 

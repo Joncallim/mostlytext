@@ -18,6 +18,15 @@ class MermaidRemedyTests(unittest.TestCase):
     def test_production_resource_matches_the_first_party_recipes(self):
         patch.verify(ROOT, (ROOT / patch.RESOURCE).read_bytes())
 
+    def test_amsmath_distribution_notice_cannot_be_omitted_or_rewritten(self):
+        shipped = (ROOT / patch.RESOURCE).read_bytes()
+        body = patch.mermaid_body(ROOT, shipped)
+        with self.assertRaisesRegex(ValueError, 'notice is missing or changed'):
+            patch.verify(ROOT, body)
+        altered = shipped.replace(b'mermaid-ams-r6/', b'mermaid-ams-r5/')
+        with self.assertRaisesRegex(ValueError, 'notice is missing or changed'):
+            patch.verify(ROOT, altered)
+
     def test_affinity_implementation_is_excluded_and_registry_slot_is_pinned(self):
         shipped = (ROOT / patch.RESOURCE).read_bytes()
         self.assertNotIn(b'affinityPropagation', shipped)

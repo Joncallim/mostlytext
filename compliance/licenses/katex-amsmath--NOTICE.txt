@@ -1,0 +1,20 @@
+AMS-LaTeX material adapted in KaTeX 0.16.47, distributed in Mermaid 11.17.2.
+
+The amsmath source records copyright 1995, 2000, 2013 American Mathematical
+Society and copyright 2016–2017 LaTeX3 Project and American Mathematical
+Society. See the original upstream materials for their complete notices.
+The original is maintained by the LaTeX Project.
+
+The AMS-LaTeX material is made available under the LaTeX Project Public
+License, version 1.3c or later. The scoped KaTeX adaptations implement arrow
+expansions, automatic ellipses, sizing and spacing, and operator notation.
+KaTeX integrates them into its JavaScript macro engine and HTML/MathML
+typesetting. The original .sty files remain the LaTeX installation.
+
+The distribution page lists the unmodified upstream archives and provides the
+KaTeX source, licensed source references, scope receipt, and build and
+adaptation instructions for these contributions:
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+
+KaTeX and Mermaid preserve their own applicable licences. Direct support
+questions about this distribution to MostlyText.

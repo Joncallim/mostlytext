@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "mermaid_version": "11.17.2",
+  "mermaid_source_revision": "dcb694ddb58dc5ad3502e7e903cac05fd812eac3",
+  "upstream_mermaid_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "publisher_map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
+  "reviewed_mermaid_body_sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78",
+  "katex_version": "0.16.47",
+  "katex_source_revision": "878a61be7743a8ec4ee725b0b5efa810b5167c79",
+  "katex_module_path": "package/dist/katex.mjs",
+  "katex_module_sha256": "09a78a9812d1e7d3ace85033512e6a450127b9554ef281b4b6567408694c6e36",
+  "katex_map_source_index": 67,
+  "amsmath_exact_matches": {
+    "iff": {
+      "source_line": 14055,
+      "source_index": 67,
+      "outer_mappings": 4,
+      "current_start": 487951,
+      "current_end_exclusive": 487999,
+      "sha256": "caeaf23c99f93afa42c6a37615e5333a790d8bfc93820bdd05b2a994a1a2f02f"
+    },
+    "implies": {
+      "source_line": 14056,
+      "source_index": 67,
+      "outer_mappings": 4,
+      "current_start": 487999,
+      "current_end_exclusive": 488047,
+      "sha256": "9de4e8a7916167fa8597efcf6a1b5165a3d6d160718555c2228b87f8884e75f0"
+    },
+    "impliedby": {
+      "source_line": 14057,
+      "source_index": 67,
+      "outer_mappings": 4,
+      "current_start": 488047,
+      "current_end_exclusive": 488096,
+      "sha256": "e6f5caa00316acd3fe59098aef2563717455d3dee60a54fa53b2824b32ad5941"
+    }
+  },
+  "conservatively_carried_ranges": {
+    "amsmath macro definitions": {
+      "source_lines": [
+        14030,
+        14263
+      ],
+      "mapped_positions": 458,
+      "segments": [
+        {
+          "source_mappings": 3,
+          "range_in_original": [
+            260452,
+            260462
+          ],
+          "range_in_shipped_body": [
+            261174,
+            261184
+          ],
+          "range_sha256": "7dba163b46468a7a7b04b9a68b577a8aee62fe73e4ccb282aac28553774b5118"
+        },
+        {
+          "source_mappings": 455,
+          "range_in_original": [
+            486623,
+            490561
+          ],
+          "range_in_shipped_body": [
+            487345,
+            491283
+          ],
+          "range_sha256": "d43aa4f1cc406db29a1da128028c0010b679ad17403cf508a78b3db710c4b05f"
+        }
+      ],
+      "enclosed_macro_declarations": [
+        "\\varGamma",
+        "\\varDelta",
+        "\\varTheta",
+        "\\varLambda",
+        "\\varXi",
+        "\\varPi",
+        "\\varSigma",
+        "\\varUpsilon",
+        "\\varPhi",
+        "\\varPsi",
+        "\\varOmega",
+        "\\substack",
+        "\\colon",
+        "\\boxed",
+        "\\iff",
+        "\\implies",
+        "\\impliedby",
+        "\\dddot",
+        "\\ddddot",
+        "\\dots",
+        "\\dotso",
+        "\\dotsc",
+        "\\cdots",
+        "\\dotsb",
+        "\\dotsm",
+        "\\dotsi",
+        "\\dotsx",
+        "\\DOTSI",
+        "\\DOTSB",
+        "\\DOTSX",
+        "\\tmspace",
+        "\\,",
+        "\\thinspace",
+        "\\>",
+        "\\:",
+        "\\medspace",
+        "\\;",
+        "\\thickspace",
+        "\\!",
+        "\\negthinspace",
+        "\\negmedspace",
+        "\\negthickspace",
+        "\\enspace",
+        "\\enskip",
+        "\\quad",
+        "\\qquad",
+        "\\tag",
+        "\\tag@paren",
+        "\\tag@literal",
+        "\\bmod",
+        "\\pod",
+        "\\pmod",
+        "\\mod"
+      ]
+    },
+    "amsopn macro definitions": {
+      "source_lines": [
+        14366,
+        14372
+      ],
+      "mapped_positions": 24,
+      "segments": [
+        {
+          "source_mappings": 24,
+          "range_in_original": [
+            493758,
+            494117
+          ],
+          "range_in_shipped_body": [
+            494480,
+            494839
+          ],
+          "range_sha256": "1edf15bb31f48a0912fba4c52256d2d119a4c3b3297cf7f73ea065fc727eea5f"
+        }
+      ],
+      "enclosed_macro_declarations": [
+        "\\injlim",
+        "\\projlim",
+        "\\varlimsup",
+        "\\varliminf",
+        "\\varinjlim",
+        "\\varprojlim"
+      ]
+    },
+    "stretchy arrows with AMS width references": {
+      "source_lines": [
+        7147,
+        7184
+      ],
+      "mapped_positions": 140,
+      "segments": [
+        {
+          "source_mappings": 140,
+          "range_in_original": [
+            407976,
+            408536
+          ],
+          "range_in_shipped_body": [
+            408698,
+            409258
+          ],
+          "range_sha256": "1e594a392455082150393786d56030688acac0dc80bc874a365273007dede1ac"
+        }
+      ],
+      "enclosed_macro_declarations": []
+    },
+    "AMS aligned environment binary placement": {
+      "source_lines": [
+        10089,
+        10125
+      ],
+      "mapped_positions": 132,
+      "segments": [
+        {
+          "source_mappings": 132,
+          "range_in_original": [
+            438451,
+            438905
+          ],
+          "range_in_shipped_body": [
+            439173,
+            439627
+          ],
+          "range_sha256": "33d1d975bd80d218cb2a25e99b6545f86234189a99b5d7041022d8e46481d6f5"
+        }
+      ],
+      "enclosed_macro_declarations": []
+    },
+    "AMS small matrix spacing": {
+      "source_lines": [
+        9696,
+        9719
+      ],
+      "mapped_positions": 63,
+      "segments": [
+        {
+          "source_mappings": 63,
+          "range_in_original": [
+            433636,
+            433952
+          ],
+          "range_in_shipped_body": [
+            434358,
+            434674
+          ],
+          "range_sha256": "a6614f20d1fe17a8228f5cee1a0ffe00abc342e7f851318523df96b3e037a127"
+        }
+      ],
+      "enclosed_macro_declarations": []
+    },
+    "AMS array environments and mathtools boundary": {
+      "source_lines": [
+        10198,
+        10345
+      ],
+      "mapped_positions": 422,
+      "segments": [
+        {
+          "source_mappings": 422,
+          "range_in_original": [
+            439575,
+            441416
+          ],
+          "range_in_shipped_body": [
+            440297,
+            442138
+          ],
+          "range_sha256": "5ca026c347fca911a7eddac0c4383c71a706363b4923611ea4d557ee01085d13"
+        }
+      ],
+      "enclosed_macro_declarations": []
+    },
+    "AMS operator setup": {
+      "source_lines": [
+        12276,
+        12302
+      ],
+      "mapped_positions": 63,
+      "segments": [
+        {
+          "source_mappings": 63,
+          "range_in_original": [
+            464668,
+            465063
+          ],
+          "range_in_shipped_body": [
+            465390,
+            465785
+          ],
+          "range_sha256": "c0a7418107f276e8e1b0de258c5d7cbb50e09869bd6eea06dc82db978ee28922"
+        }
+      ],
+      "enclosed_macro_declarations": [
+        "\\operatorname"
+      ]
+    },
+    "AMS smash layout": {
+      "source_lines": [
+        12631,
+        12667
+      ],
+      "mapped_positions": 92,
+      "segments": [
+        {
+          "source_mappings": 91,
+          "range_in_original": [
+            468999,
+            469294
+          ],
+          "range_in_shipped_body": [
+            469721,
+            470016
+          ],
+          "range_sha256": "9f822ad5affa28392c503cbff3789238fde6ca8b0e921945525e15c4b2e34daf"
+        },
+        {
+          "source_mappings": 1,
+          "range_in_original": [
+            469297,
+            469308
+          ],
+          "range_in_shipped_body": [
+            470019,
+            470030
+          ],
+          "range_sha256": "91d0eca2de44f3663e084c3b744a6743905ced7fe8fcb85c4a950e3f3507013a"
+        }
+      ],
+      "enclosed_macro_declarations": []
+    }
+  },
+  "limits": "Ranges bind emitted bytes to cited code. The primary macro blocks contain exact matches and JavaScript adaptations. The adjacent cited ranges also contain original KaTeX instructions and independently sourced code. This is not a determination that every byte is derived from AMS-LaTeX.",
+  "katex_macros_source_sha256": "e22db57094cebe0742a274a3f996110f30d8ec1c0fcb07da6078d748ad357cb7"
+}

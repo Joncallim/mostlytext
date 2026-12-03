@@ -3533,6 +3533,37 @@
       "version": "2b2019cabfe5697f54fde2f95c5d00395909458f"
     },
     {
+      "bom-ref": "katex-amsmath",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/latex3/latex2e/tree/0cf17617a59288ea404791b50da04b4a0bf56cd9/required/amsmath"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LPPL-1.3c"
+        }
+      ],
+      "name": "AMS-LaTeX adaptations in KaTeX (via Mermaid)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "AMS-LaTeX historical source, KaTeX 0.16.47"
+    },
+    {
       "bom-ref": "katex-braket",
       "externalReferences": [
         {
@@ -3699,7 +3730,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "22dfb20864b8efa83b768cfc06376eddcf236a2a900689690c625eb81e27d434"
+          "content": "3ba8bf546a777120e82cb18043b56e81b46f1ded89b2cafbde7b5c852ef2ccea"
         }
       ],
       "licenses": [
@@ -3709,7 +3740,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package."
       },
       "properties": [
         {
@@ -8340,6 +8371,7 @@
         "graphviz-w3c-svg-colour-keywords",
         "graphviz-wasi-api-header",
         "graphviz-xorg-rgb-table",
+        "katex-amsmath",
         "katex-braket",
         "katex-react-helpers",
         "libcxx-recorded-image-root-notices",
@@ -8502,7 +8534,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:66ee49b8-a754-53c5-9a2c-66db045119c4",
+  "serialNumber": "urn:uuid:b04983db-1ff2-55c5-b7ad-51514e40c684",
   "specVersion": "1.5",
   "version": 1
 }
