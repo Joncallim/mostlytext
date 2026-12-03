@@ -40,6 +40,21 @@ class MermaidRemedyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Reviewed input differs: package-inputs.json'):
                 offer.related_contents(root, root, b'', {}, b'')
 
+    def test_digest_pinned_notice_cannot_offer_another_source_revision(self):
+        import prepare_mermaid_ams_offer as offer
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = Path('notice.txt')
+            location = 'https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/'
+            notice = f'Current source:\n{location}\n'.encode()
+            (root / path).write_bytes(notice)
+            self.assertEqual(offer.checked_offer_notice(root, path, offer.sha(notice), location), notice)
+            stale = notice.replace(b'-r7/', b'-r6/')
+            (root / path).write_bytes(stale)
+            with self.assertRaisesRegex(ValueError, 'KaTeX source offer URL differs in notice.txt'):
+                offer.checked_offer_notice(root, path, offer.sha(stale), location)
+
     def test_affinity_implementation_is_excluded_and_registry_slot_is_pinned(self):
         shipped = (ROOT / patch.RESOURCE).read_bytes()
         self.assertNotIn(b'affinityPropagation', shipped)

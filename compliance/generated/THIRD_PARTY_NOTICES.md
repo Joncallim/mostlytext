@@ -1803,7 +1803,7 @@ typesetting. The original .sty files remain the LaTeX installation.
 The distribution page lists the unmodified upstream archives and provides the
 KaTeX source, licensed source references, scope receipt, and build and
 adaptation instructions for these contributions:
-https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 KaTeX and Mermaid preserve their own applicable licences. Direct support
 questions about this distribution to MostlyText.
@@ -11771,7 +11771,7 @@ OFL and AMSFonts texts. Original Computer Modern and Ralph Smith terms and
 files are preserved in the source package.
 
 Sources and measured correspondence:
-https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 ```
 
 ### katex-metrics-amsfonts--OFL-1.1.txt
@@ -15886,7 +15886,7 @@ JavaScript, HTML and MathML. It runs inside KaTeX and is not an installable
 replacement for a LaTeX2e format or source file.
 
 Original work and KaTeX adaptations:
-https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 Direct support questions concerning this distribution to MostlyText.
 ```
@@ -19006,7 +19006,7 @@ Mathtools 1.21 publisher volumes and DocStrip-reproduced companion files
 are included in the local source package.
 
 Original work and KaTeX adaptations:
-https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 Direct support questions concerning this distribution to MostlyText.
 ```
@@ -20110,7 +20110,7 @@ filenames. The TeXbook is a behavioral reference and is not part of the
 source offer.
 
 Source and adaptation details:
-https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 Direct support questions concerning this distribution to MostlyText.
 ```

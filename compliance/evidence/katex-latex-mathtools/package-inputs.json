@@ -112,10 +112,10 @@
     "font-metrics/ttf-original-metadata.json": "03461a5fe622c0261eb75b83782e5e70b536ab179bb0c07e9df98f212fc8e2a0"
   },
   "notices": {
-    "compliance/licenses/katex-latex-base--NOTICE.txt": "7d7e0ae8b70740ec66d19d969e343482185c90f7a7545eff623c1b7f4442ba60",
-    "compliance/licenses/katex-mathtools--NOTICE.txt": "2f466cbaec65defa807e7363af59203937124539b7d7fe0d9cfea64f8ed58af5",
-    "compliance/licenses/katex-plain-tex--NOTICE.txt": "2662da9f73352be1f61f13ff6f73eded34ff065adec873cd0cc71ce1dff59aa6",
-    "compliance/licenses/katex-font-metrics--NOTICE.txt": "6ac21989a9e26a12820352c38a11e9891d6e373691fa122c481b53acf50d1629",
+    "compliance/licenses/katex-latex-base--NOTICE.txt": "399e98bf02c8ce6134a96a3e04dc2238fb3a40ffadb67a86665fdabd5774d8b4",
+    "compliance/licenses/katex-mathtools--NOTICE.txt": "f9ebfc0cbf18ab0dc5c5e22c85fee9ef5f202d4207f58f8577e3cecefb12b190",
+    "compliance/licenses/katex-plain-tex--NOTICE.txt": "e808bafa7f4416973003e94f8d4516c0abf821ae72386453a548d7f3c250550c",
+    "compliance/licenses/katex-font-metrics--NOTICE.txt": "c734795a106198467d847753710655e3a5f3a30bda8ee98369fc216be0677fb0",
     "compliance/licenses/katex-metrics-amsfonts--OFL-1.1.txt": "aa783fdd47e92743bafe79277ac4067d20339344dc5b64a09c2d0f869b2999dc",
     "compliance/licenses/katex-metrics--OFL-1.1.txt": "ebc109078c06f79af74cf2b27454c262830d12a65749f0e2bf25d1ac1db7a02a",
     "compliance/licenses/katex-mathjax-mapping--NOTICE.txt": "c573675e0bfa8c0b0920109aafc449ebaae71db59334388564df0bf55ac2ab84",

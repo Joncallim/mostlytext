@@ -166,6 +166,7 @@
     "first_result": "Refused",
     "reason": "KaTeX source package location differs from the renderer notice",
     "underlying_difference": "The renderer notice used mermaid-ams-r6 and all three current KaTeX inventory offers used mermaid-ams-r7.",
-    "current_result": "Packaged source, editable notice, renderer trailer and inventory use the same revision 7 address. The assembler and exact archive readback pass."
+    "current_result": "The packaged source, five first-party notices, renderer trailer and inventory use the revision 7 address. The assembler and exact archive readback pass.",
+    "additional_first_result": "Refused stale revision 6 URL in the packaged AMS notice after the embedded trailer was corrected."
   }
 }
