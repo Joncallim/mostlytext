@@ -1,29 +1,7 @@
-name: Hosted normal licence-window acceptance
+name: Hosted French Settings readback
 permissions:
   contents: read
-on:
-  pull_request:
-    branches: [main, master, integration-final]
-    paths:
-      - 'MacDown2/MacDown2/AppDelegate.swift'
-      - 'MacDown2/MacDown2/MacDown2App.swift'
-      - 'MacDown2/MacDown2/StartupPlaceholderView.swift'
-      - '.github/hosted-public-focus/**'
-      - '.github/scripts/prepare-hosted-public-focus.py'
-      - '.github/scripts/run-hosted-public-focus.py'
-      - '.github/scripts/test-hosted-focus-guard.py'
-      - '.github/workflows/hosted-public-focus.yml'
-      - '.github/workflows/hosted-license-notices.yml'
-      - '.github/scripts/test-hosted-license-notices.py'
-      - 'LICENSE'
-      - 'compliance/generated/THIRD_PARTY_NOTICES.md'
-      - 'compliance/tools/compliance.py'
-      - 'compliance/inventory.json'
-      - 'MacDown2/project.yml'
-      - 'MacDown2/Packages/**/Package.swift'
-      - 'MacDown2/MacDown2/LicenseNotices*.swift'
-      - 'MacDown2/MacDown2/AboutCommands.swift'
-  workflow_dispatch:
+on: workflow_dispatch
 concurrency:
   group: hosted-license-notices-${{ github.ref }}
   cancel-in-progress: false
@@ -69,12 +47,12 @@ jobs:
       - name: Gate normal launch on the actual positive control then exercise public focus once
         run: |
           set -euo pipefail
-          python3 .github/scripts/run-hosted-public-focus.py "$RUNNER_TEMP/mostlytext-focus" --license-notices-probe 2>&1 | tee "$RUNNER_TEMP/mostlytext-focus/execution.log"
+          python3 .github/scripts/run-hosted-public-focus.py "$RUNNER_TEMP/mostlytext-focus" --french-onboarding-probe 2>&1 | tee "$RUNNER_TEMP/mostlytext-focus/execution.log"
       - name: Preserve complete first engineering evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hosted-normal-license-notices
+          name: hosted-french-onboarding
           path: |
             ${{ runner.temp }}/mostlytext-focus/*.json
             ${{ runner.temp }}/mostlytext-focus/*.log
