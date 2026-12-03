@@ -294,7 +294,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     return bodies, manifest
 
 
-CURRENT_TAR_SHA256 = '8abe6291c8bd33567cb5bd53bf426275c3332123987cb1be24b7dbff2fd4c051'
+CURRENT_TAR_SHA256 = '1781d5ae71d02eaa1d3a797a403871846cc6ab251f54237afd1dc7549deed7e8'
 EMSCRIPTEN_REFERENCE = 'upstream/emscripten-263db4cf-source-reference.tar.gz'
 EMSCRIPTEN_PROJECTION = 'upstream/emscripten-263db4cf-source-projection.tar.gz'
 EMSCRIPTEN_PROJECTION_TAR_SHA256 = '663c67c982862f730d96176bf773b79302f220681dea1a05ada143c518faa2f2'

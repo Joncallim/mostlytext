@@ -10,7 +10,7 @@ import rebuild_viz_renderer as renderer
 ROOT = renderer.ROOT
 PACKET = Path('compliance/evidence/graphviz-label-remedy')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js')
-RECEIPT_SHA256 = '4511b6132f39d7790306afe9df6f34d0507dc9b4898bc2b38841d77ae860e961'
+RECEIPT_SHA256 = '9e0f07b1c225d99104c084473a0da7702f507cc8fad74747ec638acb10450342'
 
 
 def verify(root=ROOT):

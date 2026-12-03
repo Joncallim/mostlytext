@@ -8,7 +8,7 @@
       "dotSha256": "6bca2ab9d9af867447fc1118562b6dc3b1b8c39b846b6e6efcd503c7a053d3ad",
       "oldOverlaps": 30,
       "currentOverlaps": 30,
-      "elapsed": 6.889333000000008,
+      "elapsed": 15.258820000000014,
       "oldSvgSha256": "6c16ab234a10bf704f50706587eac5f71b0832e2cf488c0c25d4beaa05e81f0c",
       "currentSvgSha256": "6c16ab234a10bf704f50706587eac5f71b0832e2cf488c0c25d4beaa05e81f0c"
     },
@@ -17,7 +17,7 @@
       "dotSha256": "8aa50890ca98f386411e1a4b3c2af1d67813340ea682ec3e8d7b75b624f8fb4e",
       "oldOverlaps": 31,
       "currentOverlaps": 31,
-      "elapsed": 3.6853339999999974,
+      "elapsed": 7.1373899999998685,
       "oldSvgSha256": "7cb439aa9d7b5a44fe5cf395f37f06df15b681decbd27e37e9666904e40edb82",
       "currentSvgSha256": "7cb439aa9d7b5a44fe5cf395f37f06df15b681decbd27e37e9666904e40edb82"
     },
@@ -26,7 +26,7 @@
       "dotSha256": "bc9da26db035e251c48e8a143fe635ae8d74e59e2e9ef07e9982eb4882f5db19",
       "oldOverlaps": 54,
       "currentOverlaps": 31,
-      "elapsed": 3.441500000000005,
+      "elapsed": 6.645340000000033,
       "oldSvgSha256": "fc41c26ee6b36553fee99c5e4a6d190929670d23aab29048e47ce3148f71d3b2",
       "currentSvgSha256": "12a3f88be1e0b9824e95c2b87c44366467097063ee4d7c3c11540fd37fddd5a1"
     },
@@ -35,7 +35,7 @@
       "dotSha256": "48ede623406528b9c1d1f03b0d909052c256e2ee5b724c86d92a09a873f0b92a",
       "oldOverlaps": 55,
       "currentOverlaps": 32,
-      "elapsed": 3.6211250000000064,
+      "elapsed": 5.595863000000463,
       "oldSvgSha256": "904df97ae36fc822ceac23fd9d92b397a0e7ed4c08be638f70ff7fda52096c42",
       "currentSvgSha256": "29bcc35855a2d7af9074a55b3e156cbe105cd982a20a58f19817eed788d913c7"
     },
@@ -44,7 +44,7 @@
       "dotSha256": "4d8ac619f45dedb2ca06f76aa855407086faba05f07f97813b9a545b49398c04",
       "oldOverlaps": 109,
       "currentOverlaps": 70,
-      "elapsed": 6.920625000000001,
+      "elapsed": 11.546602000000348,
       "oldSvgSha256": "29c8393d1ddb994255e06a8da3b0933a8deee6eb94848acd9d68cf867a154bd0",
       "currentSvgSha256": "4469ac18cb354e49385ea5d02e02f982053a94042bf83aae74e5cbe2c118b5fa"
     }
