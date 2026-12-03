@@ -1,10 +1,10 @@
 # Active Graphviz installed compiler headers
 
-The [instrumented compiler run](https://github.com/Joncallim/mostlytext/actions/runs/46922039838)
-captured the dependencies from 266 Graphviz and Expat Automake dependency files
+The [instrumented compiler run](https://github.com/Joncallim/mostlytext/actions/runs/47106907403)
+captured the dependencies from 264 Graphviz and Expat Automake dependency files
 and the direct Viz wrapper compile. The backend output still matched the active
 release backend, SHA-256
-`897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471`.
+`ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774`.
 The companion [active link trace](active-renderer-link-delta.json) identifies
 the changed direct and archive inputs. The dependency graph here describes the installed
 compiler headers, including inline and template sources. Graphviz and Expat

@@ -6,8 +6,8 @@ const fs = require('node:fs');
 const [wrapper, instrumented] = process.argv.slice(2);
 const digest = body => crypto.createHash('sha256').update(body).digest('hex');
 const counters = ['html_yytranslate', 'helper_yy_ec', 'scanner_yy_ec', 'dot_yytranslate'];
-const rendererHash = '2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92';
-const wasmHash = 'dddf8833d5adbecfa4d3b687b6c0edac65987259fe4e09a3fba2e361413a0b39';
+const rendererHash = 'f1aebb319d7a37df41fb8c5f2307b46395b1729fa431d29486cf314e57f613ae';
+const wasmHash = '0cd231ed9ab2405eed10ba7417fc79d1c5140b7abbf7cffaf21268d51dca496d';
 assert.equal(digest(fs.readFileSync(wrapper)), rendererHash);
 const { instance } = require(wrapper);
 const tests = [

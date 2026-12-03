@@ -1,6 +1,6 @@
 {
   "baseline_sha256": "ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef",
-  "candidate_sha256": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92",
+  "candidate_sha256": "f1aebb319d7a37df41fb8c5f2307b46395b1729fa431d29486cf314e57f613ae",
   "geometry_cases": 42,
   "exact_control_cases": 16,
   "maximum_point_delta": 0.060000000000002274,

@@ -1,19 +1,19 @@
 {
   "backend": {
-    "bytes": 1166234,
-    "sha256": "897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471"
+    "bytes": 1166074,
+    "sha256": "ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774"
   },
-  "current_union": 486,
+  "current_union": 484,
   "graphviz_source": {
-    "bytes": 26816039,
-    "sha256": "53945a07afd3232468f58b57649a5d2bf6c556535ae74e50164875c40021534c"
+    "bytes": 26814058,
+    "sha256": "a7b8bb73a3c51437d223ec37a4dbb8b784792da40eedefd7dada02ec896569d6"
   },
   "historical_union": 489,
-  "hosted_run": "https://github.com/Joncallim/mostlytext/actions/runs/46919366845",
+  "hosted_run": "https://github.com/Joncallim/mostlytext/actions/runs/47106907403",
   "javascript": {
     "backend": [
       "231b4cf7c8a4c260afb2c1e7200322eddff69449f7c6580d5b22df936bb2b873",
-      "897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471"
+      "ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774"
     ],
     "scope": "Complete generated backend JS with the embedded WASM string replaced by the literal <WASM>",
     "wrapper": [
@@ -33,40 +33,47 @@
       "added": [
         "libgvc.a(spatial.o)"
       ],
-      "current_count": 454,
+      "current_count": 452,
+      "historical_count": 457,
       "removed": [
         "libgvc.a(index.o)",
         "libgvc.a(node.o)",
         "libgvc.a(rectangle.o)",
-        "libgvc.a(split.q.o)"
+        "libgvc.a(split.q.o)",
+        "libgvplugin_neato_layout.a(lu.o)",
+        "libgvplugin_neato_layout.a(matinv.o)"
       ]
     },
     "map_archive_members": {
       "added": [
         "libgvc.a(spatial.o)"
       ],
-      "current_count": 423,
+      "current_count": 421,
+      "historical_count": 426,
       "removed": [
         "libgvc.a(index.o)",
         "libgvc.a(node.o)",
         "libgvc.a(rectangle.o)",
-        "libgvc.a(split.q.o)"
+        "libgvc.a(split.q.o)",
+        "libgvplugin_neato_layout.a(lu.o)",
+        "libgvplugin_neato_layout.a(matinv.o)"
       ]
     }
   },
+  "prior_circuit_predecessor_capture": "https://github.com/Joncallim/mostlytext/actions/runs/46919366845",
   "prior_cylinder_predecessor_capture": "https://github.com/Joncallim/mostlytext/actions/runs/46793923679",
   "prior_label_index_capture": "https://github.com/Joncallim/mostlytext/actions/runs/46617312899",
   "prior_obstacle_predecessor_capture": "https://github.com/Joncallim/mostlytext/actions/runs/46802835766",
   "raw": {
     "backend.map": {
-      "bytes": 1006692,
-      "sha256": "78241c2b7bcf80360eac83b73142ec56118e39e8afe528b4633fd3faa1b08a0b"
+      "bytes": 1005762,
+      "sha256": "9f62b5a868ba50e1917132dc5046cd85c76234db450f87bd2341dd66217f6260"
     },
     "why-extract.tsv": {
-      "bytes": 71535,
-      "sha256": "f30c3951efdc33256c05e34e6f61ad17fbbce5149e702b19d61e50927816371d"
+      "bytes": 71286,
+      "sha256": "d4ee7f39c689fd286c1e4fc8a4a3fe996409035fae38afb0c6119a2a27b7d183"
     }
   },
   "scope": "Wasm linker evidence before Emscripten/Binaryen final optimization",
-  "source_head": "0a1148f442b31b463a173e532a04dc96aa299cb0"
+  "source_head": "0039bef2fdbc2e5feeb035ec50540089c204a6c9"
 }

@@ -76,6 +76,26 @@
       "original": "e0feedb36146a3d324315b9d15f07ae63ef15573eed8d5b392b4f12dbe989304",
       "replacement": "13eb5aea49a46eb233dfc0e1fc592de7c974b7787c5efca4adb2052061e1577c"
     },
+    "neatogen-Makefile.am": {
+      "original": "6072a13484e32dc4175b2d1e262a1405a8fcc44b063a9a301c6bd594b82efad6",
+      "replacement": "f08a63683073246c1325c97d879f65cc879b881257f928a75ef3bb928574196b"
+    },
+    "neatogen-Makefile.in": {
+      "original": "d0c1fa0e85793d39c6273c30a252b285b17c40067924c56d63d0a109494eaaff",
+      "replacement": "4929abea5111beb673f6c088d91e596ca4e044561077ae763d2a3b1569589ad5"
+    },
+    "neatogen-circuit.c": {
+      "original": "b538d235e3d503c2365d9c96aa61ddc4d6c4b65e876ca0f617e89f3df32bd543",
+      "replacement": "9bf16e9f61ef97d5edcbf6af50f69f05d63aeadb767d30d951783f027ca6bbd2"
+    },
+    "neatogen-neato.h": {
+      "original": "b6a95c14cf5a8ab6b82d424d69401bfd674d05c12ac96fa2bd5affd29c1cdfba",
+      "replacement": "e7cf7bfd1c4735157c7510d17023e62e3e5ea530f0526df19403f88798aa45c1"
+    },
+    "neatogen-neatoprocs.h": {
+      "original": "f9141f4384fb88b2e6e9779e38df8176a21b2c23d2a6d8e1e3781ba9adef471b",
+      "replacement": "934977428e4ccd373e2fb421e20c7f7ecce81803cca1cc640c6d16439d6dca90"
+    },
     "spatial.c": {
       "original": null,
       "replacement": "1b5c38946400aafd772bcf09390d836e07f5f83bea0701106d324bf0e9b3177c"
@@ -127,6 +147,13 @@
     "graphviz.spec.fedora": "redhat/graphviz.spec.fedora",
     "graphviz.spec.fedora.in": "redhat/graphviz.spec.fedora.in",
     "graphviz.spec.rhel": "redhat/graphviz.spec.rhel",
+    "neatogen-Makefile.am": "lib/neatogen/Makefile.am",
+    "neatogen-Makefile.in": "lib/neatogen/Makefile.in",
+    "neatogen-circuit.c": "lib/neatogen/circuit.c",
+    "neatogen-lu.c": "lib/neatogen/lu.c",
+    "neatogen-matinv.c": "lib/neatogen/matinv.c",
+    "neatogen-neato.h": "lib/neatogen/neato.h",
+    "neatogen-neatoprocs.h": "lib/neatogen/neatoprocs.h",
     "xml.c": "lib/util/xml.c"
   },
   "removed": {
@@ -134,6 +161,8 @@
     "demo-entities.html": "79b316a37dda88a2389584125adafeb3a3c896830b8ac02168fc678b905f86a1",
     "index.c": "32d0a190ba2c03025a278f511135a2fab445e0bcd0b5ad1fa637409f379379d7",
     "index.h": "68bca82d917b74f887644b77c480a0816a4e2d5a0e41ecf43741166ad79bae20",
+    "neatogen-lu.c": "874eb6dca72ae6ef8c9efd78ff52f3f1e0130623b15bbe2f0e9ecd7c6b78b1b5",
+    "neatogen-matinv.c": "b7202b300b1a521c89c5a1700979f167f8fa480328be7bce889f63c81314c767",
     "node.c": "28ad22f16c58090abb937d09b1d826ce7e16fdddbb06d89ca4637a66e0597002",
     "node.h": "c5c2d1fb8a80e9b20a8bac93ddf2a1977919a65c0fcb84552f0f0b862a2b5df0",
     "rectangle.c": "47ae233688434a2b19affc83dd0863f22d35cc327911444ffd085ec63b283e19",

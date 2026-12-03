@@ -1,12 +1,12 @@
 {
-  "compile_rules": 267,
+  "compile_rules": 265,
   "configuration_capture": {
-    "artifact_id": 15631482592,
-    "backend_map_sha256": "78241c2b7bcf80360eac83b73142ec56118e39e8afe528b4633fd3faa1b08a0b",
-    "backend_sha256": "897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471",
-    "source_head": "a58b5b9d343ca194e8283a61a07e3b2093af600c",
-    "url": "https://github.com/Joncallim/mostlytext/actions/runs/46927399889",
-    "why_extract_sha256": "f30c3951efdc33256c05e34e6f61ad17fbbce5149e702b19d61e50927816371d"
+    "artifact_id": 15720792468,
+    "backend_map_sha256": "9f62b5a868ba50e1917132dc5046cd85c76234db450f87bd2341dd66217f6260",
+    "backend_sha256": "ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774",
+    "source_head": "0039bef2fdbc2e5feeb035ec50540089c204a6c9",
+    "url": "https://github.com/Joncallim/mostlytext/actions/runs/47106907403",
+    "why_extract_sha256": "d4ee7f39c689fd286c1e4fc8a4a3fe996409035fae38afb0c6119a2a27b7d183"
   },
   "generated_configuration_inputs": {
     "expat/expat_config.h": {
@@ -23,7 +23,7 @@
       }
     },
     "graphviz/config.h": {
-      "compiler_rules": 255,
+      "compiler_rules": 253,
       "output": {
         "bytes": 9640,
         "name": "graphviz-config.h",
@@ -37,10 +37,10 @@
     }
   },
   "installed_aliases": 13,
-  "ledger_sha256": "10cf66fc85a7da6dcb4c8984be912588426639a8621c32cf19b43e07a0b7f97a",
+  "ledger_sha256": "f124e7613fbe934e3f1e86b532c1a474502cb21da4edc817d88d7e1765f67347",
   "source_inputs": {
     "expat": 25,
-    "graphviz": 456,
+    "graphviz": 454,
     "viz": 1
   }
 }

@@ -33,7 +33,7 @@ graphviz/lib/ast/error.h	1902	e4451765cc6305d3af6f3acf20755e507b43edb97fa2a03e36
 graphviz/lib/ast/fmtesc.c	3064	c30142751186ebabbb74945c465f21d64cbf447222a82022b1c4005d3e1d5823	1	
 graphviz/lib/ast/stresc.c	932	bd97a91b0ca9dc2af2bfa5e32bc9a4768edf171446582fecdff015894e442f32	1	
 graphviz/lib/ast/strmatch.c	12602	84db6edc59461ed8728129ae6434e693c67fd553c4120c0808ea7db5ee665dc0	1	
-graphviz/lib/cdt/cdt.h	6949	5b0bc33c564a1290bfe47635f9018ab789d686519d3d538c5a6a8be1a991dea6	201	/prefix/include/graphviz/cdt.h
+graphviz/lib/cdt/cdt.h	6949	5b0bc33c564a1290bfe47635f9018ab789d686519d3d538c5a6a8be1a991dea6	199	/prefix/include/graphviz/cdt.h
 graphviz/lib/cdt/dtclose.c	475	a9789850f5d3b05ec9905d06af7bd7b490fe1f6e7ac29a544c7a9ddae1a2241b	1	
 graphviz/lib/cdt/dtdisc.c	971	c989790a5694bf21380f88ffaba05212f3175bf8d41dad5fa3307b25292a07b6	1	
 graphviz/lib/cdt/dtextract.c	609	9ac51e63b520f2d5e07274d0b8b0ea2cf8340cff4dcbf42df1b40b5ed4385a98	1	
@@ -56,7 +56,7 @@ graphviz/lib/cgraph/agstrcanon.h	449	5feb59e9b29003fcb8c2d1d983adab7691814b4a5d3
 graphviz/lib/cgraph/apply.c	2418	cbc336ea87cd749bc2c5fdaffc67c700b199500eed8f3425f5bc8e3976646caa	1	
 graphviz/lib/cgraph/attr.c	18493	8a85668a9bee496b4b2b32d05df21c961386911afdd07b635f565b00e3544a3d	1	
 graphviz/lib/cgraph/cghdr.h	4708	76e796fa403f32bcd98b4aeb63a86c550fe2ea2a5206b5bb5dea6e1c00a14e5b	21	
-graphviz/lib/cgraph/cgraph.h	40085	66e53ec6c369aaebf99bd9a54216cc24bd0017d68949c1196529d06029d1b373	173	/prefix/include/graphviz/cgraph.h
+graphviz/lib/cgraph/cgraph.h	40085	66e53ec6c369aaebf99bd9a54216cc24bd0017d68949c1196529d06029d1b373	171	/prefix/include/graphviz/cgraph.h
 graphviz/lib/cgraph/edge.c	11075	c58931292dce6d16992285ed8dcd619f7003521b440661e12c6ab30b67bcb0c6	1	
 graphviz/lib/cgraph/grammar.c	65401	cff31863b4dc52caddd4c43c09c3bdd75e18691cb6cc4e0158b2e7399e080a8f	1	
 graphviz/lib/cgraph/grammar.h	4469	37785f667945d5b073a9ad047f8514717f1b7a1b72a856128c622a35c490a8aa	2	
@@ -96,22 +96,22 @@ graphviz/lib/circogen/edgelist.h	1005	01b81b55585ddc6ae4ab1582a2610047482bbaf08c
 graphviz/lib/circogen/nodelist.c	2276	acc0bd13f68d7c45f9a2d2ec3036a82fc3afe0361069270cfd3c0cf963976b8a	1	
 graphviz/lib/circogen/nodelist.h	1298	afc1081f6070c8b10530ea6b0897fb97d0963fb1df954973ab7f3f639881fef1	7	
 graphviz/lib/common/args.c	5276	290f0999e29c5c7909c3b873feb7ac11a1b05b7560ec85547c660a63b29a9d7c	1	
-graphviz/lib/common/arith.h	1302	3f29a8b42b99faeb5ac3a07dc35c37e783fce91dcbbaa383863df617cf05fd4f	149	/prefix/include/graphviz/arith.h
+graphviz/lib/common/arith.h	1302	3f29a8b42b99faeb5ac3a07dc35c37e783fce91dcbbaa383863df617cf05fd4f	147	/prefix/include/graphviz/arith.h
 graphviz/lib/common/arrows.c	45085	d2dff9825d1aab524cba866f2f3148fc93f8ae3d2e8d1f58cc5669e678471e11	1	
 graphviz/lib/common/boxes.h	127	8c78553fbf130f6536a39f8b4c3657fe794107cb0ba106b66290a56ef0a3d18f	2	
-graphviz/lib/common/color.h	1247	7806a2b1c66b27ef6eedde31a640620cc9686084feeab70e1b15dc1ec088c5ef	127	
-graphviz/lib/common/colorprocs.h	1286	2122718a438ae208a71ae3af2a054225a446ff564fecf05c88adc58413677451	105	
+graphviz/lib/common/color.h	1247	7806a2b1c66b27ef6eedde31a640620cc9686084feeab70e1b15dc1ec088c5ef	125	
+graphviz/lib/common/colorprocs.h	1286	2122718a438ae208a71ae3af2a054225a446ff564fecf05c88adc58413677451	103	
 graphviz/lib/common/colortbl.h	102902	7cd53d4b8667696af35a23911a93875797511d5a70c1b46987c7e80d0563d6f3	2	
 graphviz/lib/common/colxlate.c	10717	40dd5d5e339e49543ba2daaf997d770ae42a1ec00fe3b497868065296a71de0d	2	
-graphviz/lib/common/const.h	7063	d095f8a983d9fb8507d1823b728c8efdf9d899db2401354e05870639caf7c78b	115	
+graphviz/lib/common/const.h	7063	d095f8a983d9fb8507d1823b728c8efdf9d899db2401354e05870639caf7c78b	113	
 graphviz/lib/common/ellipse.c	9505	b17d0b7670a4e046b345ac283772f32ae483b928956e95064f82248e4fd21aa7	1	
 graphviz/lib/common/emit.c	127732	c3275f54c858750572e657e4ee3faa56c1ce229f0f0434885551954222083fa6	1	
 graphviz/lib/common/entities.h	4751	3c4c841918e18424c51f58423e510b1537be15a1c6518ec25d88321a5fee2da1	1	
 graphviz/lib/common/geom.c	5433	59c75270d63d70df0a955139c9300366ef18de8cee85fc66298f580a2a9efc7b	1	
-graphviz/lib/common/geom.h	2400	aaf5fb3bd9ab1a97a248e02ccbab5e852cca5461350760efa306449b828ab4ad	136	/prefix/include/graphviz/geom.h
-graphviz/lib/common/geomprocs.h	3501	a80663648516ab15ba28827dd80e4fc9000dc9a8806840f09ad55ed1d16d6bfa	102	
+graphviz/lib/common/geom.h	2400	aaf5fb3bd9ab1a97a248e02ccbab5e852cca5461350760efa306449b828ab4ad	134	/prefix/include/graphviz/geom.h
+graphviz/lib/common/geomprocs.h	3501	a80663648516ab15ba28827dd80e4fc9000dc9a8806840f09ad55ed1d16d6bfa	100	
 graphviz/lib/common/globals.c	1205	8e65e2f93712df2413944234c82815bcf9778a9db9e41aa67301bc91245d09a0	1	
-graphviz/lib/common/globals.h	3454	77872f9f32173b5bb38a9eea504bfa22dca6c82f5b4016aa4067afd5e74d5713	116	
+graphviz/lib/common/globals.h	3454	77872f9f32173b5bb38a9eea504bfa22dca6c82f5b4016aa4067afd5e74d5713	114	
 graphviz/lib/common/htmllex.c	28582	355c6a1c22d0ce0b496ff94252f7896b6f967590d4c6a979e1e748efd5d76c77	1	
 graphviz/lib/common/htmllex.h	1027	7c10a68c00f613b16e4e90fc14e9f7acc03d9e3abbeee4748c5b969aa8d35cee	2	
 graphviz/lib/common/htmlparse.c	69548	3004295044c446ce4c47ea74a457ce1f82c7908b6c9c1d89c8a0b80fe364f183	1	
@@ -120,7 +120,7 @@ graphviz/lib/common/htmltable.c	52650	6d817a166f22041df7cb3057805e57b8d63e0daa71
 graphviz/lib/common/htmltable.h	4560	3907fc9726b4da913177df57d45c380cd5ef1f49a8bfc8abe917d03547bc9a69	8	
 graphviz/lib/common/input.c	26640	021555be20f0e13fecac12cc6aa532c323281dfb6d0687e2ec353f60358ce21b	1	
 graphviz/lib/common/labels.c	9914	1f7c421fecbe3fe15a67b86c992f547ef3b351220825601b7ac26bdea7d2e64f	1	
-graphviz/lib/common/macros.h	1063	3035445bfc71bc0acbe4c80319d3ddcbbf042ffd185cde36b9fc3c16df85aea0	106	
+graphviz/lib/common/macros.h	1063	3035445bfc71bc0acbe4c80319d3ddcbbf042ffd185cde36b9fc3c16df85aea0	104	
 graphviz/lib/common/ns.c	36831	2adadb84df9c7b79c398457ccc04ba4edd1b16d952dd55b0b772b2b5d8c1cabd	1	
 graphviz/lib/common/output.c	13133	38b96026633e0c61672abf4dca43a74e200810a6a35754af15d72d9bd9d949ec	1	
 graphviz/lib/common/pointset.c	3260	ca5199df6ace771e02b9c8ef72c9a077bed36af3eac15f3ca1074aad732a06c0	1	
@@ -128,20 +128,20 @@ graphviz/lib/common/pointset.h	1723	75b04101dc895a9227d621607f8d394f697a24270e66
 graphviz/lib/common/postproc.c	18676	638f446d644066a9446d71fc03f6f0f586cac6837fe1adfb1d16361f18e221a4	1	
 graphviz/lib/common/ps_font_equiv.h	3243	02c44cbaf9db4e0fcbd3925806289ed31a1cfdaf046bd480ae41623c0e9bb303	1	
 graphviz/lib/common/psusershape.c	7658	1eacf29d6b100c3e7a06d59d7f4ed958d5aa258618b6f6ede22074477b4fde1e	1	
-graphviz/lib/common/render.h	7522	66e2930bf992c14a7f15e725a66279266d4f8290452a261876b515fbe36d0dcb	100	
+graphviz/lib/common/render.h	7522	66e2930bf992c14a7f15e725a66279266d4f8290452a261876b515fbe36d0dcb	98	
 graphviz/lib/common/routespl.c	30574	14bbd3fc6fd2ad445a66c7b265c639f2bc6fba91f59bf049099677689d007ce1	1	
 graphviz/lib/common/shapes.c	122081	c426365b535bda63c966973cdbdeda9a1d50e1854adbc209a3a335cd1b4e85e6	1	
 graphviz/lib/common/splines.c	37540	fa8be9a6c50557975c5f3226e78913ee5a8c39b235995353dc7e61319b274873	1	
 graphviz/lib/common/taper.c	8496	89a12263e8353efda4f5b3970b25d8bf37a8b8de9873c91d28464b60b23b139e	1	
 graphviz/lib/common/textspan.c	4360	26c68006123726c815d5e1cfff8538cd29f7fa83f5cdede0a05f6c2c20313c7a	1	
-graphviz/lib/common/textspan.h	2076	09f39e31a35e884730acea8650bfe428d57fc65375e6828878b552ec8da88e11	133	/prefix/include/graphviz/textspan.h
+graphviz/lib/common/textspan.h	2076	09f39e31a35e884730acea8650bfe428d57fc65375e6828878b552ec8da88e11	131	/prefix/include/graphviz/textspan.h
 graphviz/lib/common/textspan_lut.c	47350	80217378185e50ef9d0a756f82d81bc4a59f3d7e6a128085611ac9a9c587ec67	1	
 graphviz/lib/common/textspan_lut.h	570	39ec5df91433cca482f460d24eecb6d5d23c2b6f5490de7ce69c598158691ba4	2	
 graphviz/lib/common/timing.c	805	5aac03a46ca3397ed3904f6f9a38e9db1e521a2706042759e745ea9114791066	1	
-graphviz/lib/common/types.h	21522	74c6c3f78a2b2bc06a36943097ae2f4f142892b48704406ec77fb1317a502290	133	/prefix/include/graphviz/types.h
-graphviz/lib/common/usershape.h	2202	c4fce98191af11b10063d7cf2e4adcebc814447677bae818bc5cf09b49768093	133	/prefix/include/graphviz/usershape.h
+graphviz/lib/common/types.h	21522	74c6c3f78a2b2bc06a36943097ae2f4f142892b48704406ec77fb1317a502290	131	/prefix/include/graphviz/types.h
+graphviz/lib/common/usershape.h	2202	c4fce98191af11b10063d7cf2e4adcebc814447677bae818bc5cf09b49768093	131	/prefix/include/graphviz/usershape.h
 graphviz/lib/common/utils.c	42413	48bb6e435bae1f37a4ce7424c12afc85acbe74b7e819db59b11f9e60d2cf0c22	1	
-graphviz/lib/common/utils.h	4844	3f005696e62bf3c773d01015f5b2e8e3623b7d4874870c0bac4d43e20b273990	110	
+graphviz/lib/common/utils.h	4844	3f005696e62bf3c773d01015f5b2e8e3623b7d4874870c0bac4d43e20b273990	108	
 graphviz/lib/dotgen/acyclic.c	1482	93470b6b987f6e83248e2294e7df354b364f2801d7502fb95e8fa7e85369e3ba	1	
 graphviz/lib/dotgen/aspect.c	1038	c655105f30645c04897cdc934b45e5c6c4b06b7e83079e309d6d9e6a3b867910	1	
 graphviz/lib/dotgen/aspect.h	566	8e5bf27bc8a762748ba55c784a647cd7da38b37f2d3adb94de0d7c03176aa144	16	
@@ -207,14 +207,14 @@ graphviz/lib/fdpgen/xlayout.c	9218	1e47e0e229cd97662be99aeb6d27c87e7e00febde6995
 graphviz/lib/fdpgen/xlayout.h	776	7d1a680b5d53fec3733d9b08e463d0701e69a1f6a7a5fba1b6ec8dd028600360	5	
 graphviz/lib/gvc/gvc.c	6771	f156543c84de1c92ba8b1db6580329fa94631859bc8159a85531a2442ae05f6a	1	
 graphviz/lib/gvc/gvc.h	4519	0e2a27fd0409dfdbcaea4b8321eb9b3818fb54d01117d8681d69317c47b96bb6	13	/prefix/include/graphviz/gvc.h
-graphviz/lib/gvc/gvcext.h	1501	17d11061fb77dc69dcaad63a825dec0589e2c9785a76e3d1459bbfd0e698d5c7	137	/prefix/include/graphviz/gvcext.h
-graphviz/lib/gvc/gvcint.h	4816	35ed91d5d3a75804a427920df9029f827421bdfc1267464cca10ad8daf697037	113	
-graphviz/lib/gvc/gvcjob.h	12552	4d564f2214457892251a5681b93794fb9d5e00a6d21674775cd54797a343440b	123	
-graphviz/lib/gvc/gvcommon.h	1065	f528989d7eb86b94b4cbb8f904cd1a75a586d542a357881932613b01fa8ea898	123	
+graphviz/lib/gvc/gvcext.h	1501	17d11061fb77dc69dcaad63a825dec0589e2c9785a76e3d1459bbfd0e698d5c7	135	/prefix/include/graphviz/gvcext.h
+graphviz/lib/gvc/gvcint.h	4816	35ed91d5d3a75804a427920df9029f827421bdfc1267464cca10ad8daf697037	111	
+graphviz/lib/gvc/gvcjob.h	12552	4d564f2214457892251a5681b93794fb9d5e00a6d21674775cd54797a343440b	121	
+graphviz/lib/gvc/gvcommon.h	1065	f528989d7eb86b94b4cbb8f904cd1a75a586d542a357881932613b01fa8ea898	121	
 graphviz/lib/gvc/gvconfig.c	19627	60dac4908aad01b102f309ff7724f88facdb2e72fae3c4aa95092b4998805b35	1	
 graphviz/lib/gvc/gvconfig.h	894	a44fac919e21a8772615236b571130388f3a9175d93576b01772611d1d2565dd	2	
 graphviz/lib/gvc/gvcontext.c	2933	615121ac4afb8a566e3d5253aeb99881bfbc502549e371c5b7ea9df5e312e1f1	1	
-graphviz/lib/gvc/gvcproc.h	4984	9748164329e2c4aec8323a5c9b29385f0ee140f9e1c8828de14c8bbb52a088d9	109	
+graphviz/lib/gvc/gvcproc.h	4984	9748164329e2c4aec8323a5c9b29385f0ee140f9e1c8828de14c8bbb52a088d9	107	
 graphviz/lib/gvc/gvdevice.c	13516	d5b127e939b7768c88ad6672628590b9e815ac268d04343520a82507e192dbbb	1	
 graphviz/lib/gvc/gvevent.c	14676	016a1eb1cb3a432d3db5240a222406fcc8befd16dd8cd2b939ea78f443c2182e	1	
 graphviz/lib/gvc/gvio.h	1811	dbffb20166ea35c0e419bf6d37544cfabe0c8d0a8ae775786c2c85c888d98e30	16	
@@ -222,7 +222,7 @@ graphviz/lib/gvc/gvjobs.c	3374	2acdb9a89aba1f06e927a88c7f290d769555d89f6592f68e0
 graphviz/lib/gvc/gvlayout.c	3033	5e92bf7dd190b863765b2448cb68ac7e5a5b7a3b5824aa7dd876fc67c31d94c0	1	
 graphviz/lib/gvc/gvloadimage.c	1848	f9848d547f64b0cdb844ccc02a082c622b26627328f4503eb8cd6c4097eac04c	1	
 graphviz/lib/gvc/gvplugin.c	29116	3c38949e0e00300a55fc88e9bb8ec67dab366532d09ccdc54a8fabf97b2caec1	1	
-graphviz/lib/gvc/gvplugin.h	1871	2286301f69395e8f0edec0dd298a899d3e80fe7d88f5dc206dbd6f42ec509bde	129	/prefix/include/graphviz/gvplugin.h
+graphviz/lib/gvc/gvplugin.h	1871	2286301f69395e8f0edec0dd298a899d3e80fe7d88f5dc206dbd6f42ec509bde	127	/prefix/include/graphviz/gvplugin.h
 graphviz/lib/gvc/gvplugin_device.h	876	4ff5122e9fd03d5b0bd51dae8737f45801ec3cb75b522a3912770f7c216aca10	12	
 graphviz/lib/gvc/gvplugin_layout.h	825	51e59f472cb8615c3eeeddfd6bcec5f34894608598c0fb1cac102c3b1f4eefc7	4	
 graphviz/lib/gvc/gvplugin_loadimage.h	1310	c8df604d5f53d21f9a89a2ccd1d5571e1193c0577875d7fdb8aff32da0769d4e	3	
@@ -251,12 +251,12 @@ graphviz/lib/label/spatial.h	644	a04f1a74ef80398c1b0566280962a9f7e6e3bba97158eaf
 graphviz/lib/label/xlabels.c	15180	116dd0d624dde499df0487dbcc951503e7e821f6cb5cf4dfcc2cbfd1994bef7c	1	
 graphviz/lib/label/xlabels.h	2338	bde6fc37776b98b88366cf8c82752072e9f4b1c692417edf4ecac47f82fc4180	2	
 graphviz/lib/neatogen/adjust.c	26828	e0065e2bd153be7d63117611f23a94c5e6e4636dc897c7b1a8999614b73541b4	1	
-graphviz/lib/neatogen/adjust.h	1744	6661e18ba12e5ef391a2495cb19a93bdf5679d3c5e7a7b9417dcaf51c0cd7af9	40	
+graphviz/lib/neatogen/adjust.h	1744	6661e18ba12e5ef391a2495cb19a93bdf5679d3c5e7a7b9417dcaf51c0cd7af9	38	
 graphviz/lib/neatogen/bfs.c	1802	e7bbe13136e76b7e4baf05f8002b2a8674390259d87892747483cc91c7937d25	1	
 graphviz/lib/neatogen/bfs.h	786	de9491491d265c87da2b2b86caed730397f5e38d55986141ba3c9bc0f54229dc	7	
 graphviz/lib/neatogen/call_tri.c	2805	d2da8842d96c9b223693a7732510db2dac0803f0d8f2252b7a52536eb47c6a75	1	
 graphviz/lib/neatogen/call_tri.h	719	7cc7e0ae9f97aef145dc7fcf41c18ea2b81b1147b0ddbe039e3ef33648dd91ba	2	
-graphviz/lib/neatogen/circuit.c	2003	b538d235e3d503c2365d9c96aa61ddc4d6c4b65e876ca0f617e89f3df32bd543	1	
+graphviz/lib/neatogen/circuit.c	5360	9bf16e9f61ef97d5edcbf6af50f69f05d63aeadb767d30d951783f027ca6bbd2	1	
 graphviz/lib/neatogen/closest.c	8424	dbfb59e5c844e2303d2a71a8f923a094c20c71af3fef8f453da4b79a8a965d2e	1	
 graphviz/lib/neatogen/closest.h	717	12a996e8a8de6b91da49886ed05d9294449d15a9506baa90a8199f591c378956	2	
 graphviz/lib/neatogen/compute_hierarchy.c	3575	63c44195c2fe5995aa2ffbd3daba93ce3d808828370164953245b04cda081a3c	1	
@@ -287,15 +287,13 @@ graphviz/lib/neatogen/info.h	1207	9896c9f964b292f20224f5f1997727dd1d74ed1416b37a
 graphviz/lib/neatogen/kkutils.c	5381	3076c384e9fe3a39faeb48173450f2602daa56e92ac1c1027899f1a5da1b8353	1	
 graphviz/lib/neatogen/kkutils.h	1331	a287eb5208e6f1651ae6859f5e9b8da0ef9c6a21659a4c79665450d8225a1408	11	
 graphviz/lib/neatogen/legal.c	9992	f0bfebca18c292e4129dc3da8e3361217fefe5cece13c9928d77fce6ef87323c	1	
-graphviz/lib/neatogen/lu.c	4909	874eb6dca72ae6ef8c9efd78ff52f3f1e0130623b15bbe2f0e9ecd7c6b78b1b5	1	
-graphviz/lib/neatogen/matinv.c	1893	b7202b300b1a521c89c5a1700979f167f8fa480328be7bce889f63c81314c767	1	
 graphviz/lib/neatogen/matrix_ops.c	12107	266d14079d7f5556fe884643c73366a0f015b2a83683f9b8bf97f7d005922c31	1	
 graphviz/lib/neatogen/matrix_ops.h	3095	a8782b7de9b725c6f5dcb2849fed900a2b74076d4af5c132369af317def55608	10	
 graphviz/lib/neatogen/multispline.c	30245	6b11ad6f91226ae7a349e4396a97a4d92baad6d5365f37a4e1745b54b0f18c64	1	
 graphviz/lib/neatogen/multispline.h	788	b52e07c986279d01562e4a43dd0d91f64984cc5a0320ed48532021ad9b8bd985	2	
-graphviz/lib/neatogen/neato.h	1426	b6a95c14cf5a8ab6b82d424d69401bfd674d05c12ac96fa2bd5affd29c1cdfba	30	
+graphviz/lib/neatogen/neato.h	1048	e7cf7bfd1c4735157c7510d17023e62e3e5ea530f0526df19403f88798aa45c1	28	
 graphviz/lib/neatogen/neatoinit.c	37934	94f72717672df16d05c3f8ed0757f5012d1d0a756452651a0a3d037e41580401	1	
-graphviz/lib/neatogen/neatoprocs.h	3160	f9141f4384fb88b2e6e9779e38df8176a21b2c23d2a6d8e1e3781ba9adef471b	39	
+graphviz/lib/neatogen/neatoprocs.h	3095	934977428e4ccd373e2fb421e20c7f7ecce81803cca1cc640c6d16439d6dca90	37	
 graphviz/lib/neatogen/neatosplines.c	30237	cb8f24c78616616c8f0709e8ff1e1ae73b090ec3691d02b3a7cc919c38de383c	1	
 graphviz/lib/neatogen/opt_arrangement.c	2525	be360d12be348807557d62fe1051e1574fce694afaf842fb9ad50bff27d66808	1	
 graphviz/lib/neatogen/overlap.c	18831	ba7ac4db3d5a76afbf17a2227e4ccdeb286aa6ea784a260ae322bc00d21cf216	1	
@@ -349,8 +347,8 @@ graphviz/lib/patchwork/tree_map.c	4395	89d94e438a76955816b28327565a86fad6d576b74
 graphviz/lib/patchwork/tree_map.h	756	402ecdb61063eec2b6c09c5bace74befc4b0d469137262881e1a319e3ac924b8	2	
 graphviz/lib/pathplan/cvt.c	4376	f2b2e918bfe5a018e4da786293513f0ab742b0abaf2fd16291995cb5180b9496	1	
 graphviz/lib/pathplan/inpoly.c	1066	e468710a4de288a4f956306bb02a83aaa61b748ba5ecb66b5dd3b059f6b6a28c	1	
-graphviz/lib/pathplan/pathgeom.h	1437	7499a0869bc311abc25b3b2edf6b8e1227d5469065013c31f9ac65cdff871465	141	/prefix/include/graphviz/pathgeom.h
-graphviz/lib/pathplan/pathplan.h	2057	2e89dc10a1feaa362f271f50eea76232b2f0307218d7a521baeb6c64339b38ab	41	
+graphviz/lib/pathplan/pathgeom.h	1437	7499a0869bc311abc25b3b2edf6b8e1227d5469065013c31f9ac65cdff871465	139	/prefix/include/graphviz/pathgeom.h
+graphviz/lib/pathplan/pathplan.h	2057	2e89dc10a1feaa362f271f50eea76232b2f0307218d7a521baeb6c64339b38ab	39	
 graphviz/lib/pathplan/pathutil.h	1113	9d1a2cde9818a6a2c6bc01168704c05b34da98c58892784a4ecd89491ac2eff1	11	
 graphviz/lib/pathplan/route.c	13207	6db8082cf21d3403e4c4c5959c355b708c7912156c532fe3f99137b6dbf93eb4	1	
 graphviz/lib/pathplan/shortest.c	12692	6b8dd871fc98e2f49f5be5fadcae03ec60fc95357ef1047f06d0f32adcade9e3	1	
@@ -390,7 +388,7 @@ graphviz/lib/sparse/DotIO.h	2299	e7fd39476d5ff764e4afab0018506dd6091ceed4441e2d4
 graphviz/lib/sparse/QuadTree.c	21213	db1ef7ee16deb7308a05a2ed9ab9740ce457c25cbfb1a4b66f7de17393ba5ead	1	
 graphviz/lib/sparse/QuadTree.h	2613	ba63f57ebf5e367e69a0522a036aa048651de0d0a03ecb3d916480076c6a53b8	6	
 graphviz/lib/sparse/SparseMatrix.c	39258	d3986deb22601e286c07e39aa855506e0c7fd4db4ff331d68b2275bd0fd2d6b8	1	
-graphviz/lib/sparse/SparseMatrix.h	7238	1ee12df5861a9b3541f1decc25aebf2c1769cdaf491d4b897a7c84aa74215844	55	
+graphviz/lib/sparse/SparseMatrix.h	7238	1ee12df5861a9b3541f1decc25aebf2c1769cdaf491d4b897a7c84aa74215844	53	
 graphviz/lib/sparse/clustering.c	13367	99c0e49d8f2b90654ed5e5e9e18ebc39f2e66fbebc1072b5d9089a7e201979c2	1	
 graphviz/lib/sparse/clustering.h	2540	6f35f52cf1ec86d22669ef8ae105fa3372c8a3b4b845bf427f10d6526e60cee4	2	
 graphviz/lib/sparse/color_palette.c	553356	3890047dd52332ca70562769d3ed5894f4e55e00087757734dc4b69338a11282	1	
@@ -398,15 +396,15 @@ graphviz/lib/sparse/color_palette.h	1342	2c00d91cf42caf3d2a780b3527bec1a8014cd2f
 graphviz/lib/sparse/colorutil.c	1022	651bdf43b9270857a51d20003a37cfa14828ad222d5efb4eb03c2bdd3252ba1a	1	
 graphviz/lib/sparse/colorutil.h	754	f592965d65882264562fe3e7873db97cda1fe94aeb5b2d60a7ed4934fa107625	2	
 graphviz/lib/sparse/general.c	3200	372c5d0bab84cbb5105334791042fd0ab01f114f4f8e8ae8ce8e69fa1a4dbe00	1	
-graphviz/lib/sparse/general.h	2286	525fb52fa3b2ec50585f74b0a4117e09f2c21798a331d3adb7b0536d7e0a15aa	61	
+graphviz/lib/sparse/general.h	2286	525fb52fa3b2ec50585f74b0a4117e09f2c21798a331d3adb7b0536d7e0a15aa	59	
 graphviz/lib/sparse/mq.c	19401	8ad2ce707a82e9bb5a49beb7f9d2bf9540d1dfc3554b5a7494bc855fa468b62e	1	
 graphviz/lib/sparse/mq.h	2583	596a244ca4c045b1599573d5433d86d1509811d82a9caeda5ac850c3031c82a8	2	
 graphviz/lib/twopigen/circle.c	8910	0979a4ca0c9a58a809354440d8a61f06766e08325e8fbe74425c8f9c0e66f196	1	
 graphviz/lib/twopigen/circle.h	1317	cbbce0b7f6581d162d8b13333ad985c8f78835b84f89110a2b82b9bfe831d65f	2	
 graphviz/lib/twopigen/twopiinit.c	4825	8807f5cbd458ca5f0be8253d8a21209d0fd26bf688957c66eeb7277b92057cc0	1	
-graphviz/lib/util/agxbuf.h	13582	0f70923963cbf35954ad0ed4c0e7cf017a2fa3cba9b7d8e2a7eec72de6253536	145	
-graphviz/lib/util/alloc.h	4479	75cea3372754ac0b4be6899ed725d7c6d647620561b17fc612d3b0420412ecff	188	
-graphviz/lib/util/api.h	1263	ded8a2f40730fa3a5fd40ef40d3c989b758c95a57736297bf5cddfa9bb1bb7a8	163	
+graphviz/lib/util/agxbuf.h	13582	0f70923963cbf35954ad0ed4c0e7cf017a2fa3cba9b7d8e2a7eec72de6253536	143	
+graphviz/lib/util/alloc.h	4479	75cea3372754ac0b4be6899ed725d7c6d647620561b17fc612d3b0420412ecff	186	
+graphviz/lib/util/api.h	1263	ded8a2f40730fa3a5fd40ef40d3c989b758c95a57736297bf5cddfa9bb1bb7a8	161	
 graphviz/lib/util/arena.c	5519	cb0d0374e9b8401c1fa2517f53a36e35a88f341350e56031ccca0c7c06464dde	1	
 graphviz/lib/util/arena.h	2534	4fc66630bf1dc2bfaa91320beb857ec828f7c8ce05dec6407285a52cfb949f79	22	
 graphviz/lib/util/asan.h	1077	615883da5513f99618886231a5421f4a68806b071c982fdad2a8948122ea8de5	2	
@@ -414,23 +412,23 @@ graphviz/lib/util/base64.c	1577	d41fa58895b29da30549c47c6ee0d85e7267c15dd409316a
 graphviz/lib/util/base64.h	825	b663cc84906573ff5fa66cef71ff939feea9a507b564d9d687c390e237828fa3	2	
 graphviz/lib/util/bitarray.h	3751	00e496e2dcc52df30baf8abdff53109b37eb12e8fcf0c17f3dcb164ef377b23f	13	
 graphviz/lib/util/debug.h	2007	9bc2b60807168c32146452e0157b400a9f56716fca4343fe162016d5f8da60ff	6	
-graphviz/lib/util/exit.h	700	9e68b531f1c78283ddcee176a49d87e161957507816f666f9310b7cced796de4	192	
+graphviz/lib/util/exit.h	700	9e68b531f1c78283ddcee176a49d87e161957507816f666f9310b7cced796de4	190	
 graphviz/lib/util/gv_ctype.h	2770	d5790d9900a46f5a25c0bb88427d04c2b55b61fad5ae61a54ad8fa45115a919f	34	
 graphviz/lib/util/gv_find_me.c	3820	a942cf36678cf6a373f3b5047d5813a1194e378d5ef3ac11ed57e6d5540ffb0f	1	
 graphviz/lib/util/gv_find_me.h	584	5eb30229ae82da4a6773596b9ed9424f8b11c2b3b9d3d6d776e19df1213f1378	2	
 graphviz/lib/util/gv_fopen.c	2841	39a199bc84c26f22a2b8a0da4e488f32c5754f4689322d64cec4fedc07618c53	1	
 graphviz/lib/util/gv_fopen.h	866	80483746afe28a651e9c25a8bfdf5e13c3b336889d079e70c24635cbfa1201ff	9	
 graphviz/lib/util/gv_ftell.h	416	4025c3c805b7766f3129ced2a08bc88c44e2682b5f5513f010b745868744987d	1	
-graphviz/lib/util/gv_math.h	6417	d6d3ebf2eb905fe84a57b05350266bc8357ea47a05f1f9d0fca6a108c59910ce	45	
+graphviz/lib/util/gv_math.h	6417	d6d3ebf2eb905fe84a57b05350266bc8357ea47a05f1f9d0fca6a108c59910ce	43	
 graphviz/lib/util/itos.h	1208	dca23a4386c98c5828cc044b379fb5b6a3a7008cd911823ff5d936a86a753ad9	6	
-graphviz/lib/util/list-private.h	8050	d5697d5f6e6210fd6b82bb9936d8b62fe04ad988fcb8b79f76f8e4558d4e40e6	134	
+graphviz/lib/util/list-private.h	8050	d5697d5f6e6210fd6b82bb9936d8b62fe04ad988fcb8b79f76f8e4558d4e40e6	132	
 graphviz/lib/util/list.c	14369	8843fcbb86dab6a39f5a8962971161c2bc29b2c6b0cf4990603ad532e94316a4	1	
-graphviz/lib/util/list.h	17500	16c42cf9b5e26d04f68f15ffdcf7c1ebc7860846b5a0f194e9ca44b61eb5e080	133	
+graphviz/lib/util/list.h	17500	16c42cf9b5e26d04f68f15ffdcf7c1ebc7860846b5a0f194e9ca44b61eb5e080	131	
 graphviz/lib/util/lockfile.h	381	39512e7bb0af669ed5cac4f439d40d7916c43b6c9e06d25c8a40cf979b10f270	6	
 graphviz/lib/util/optional.h	2396	3016a214dc1496752fadd978aeaad2ea5e384035c7b1f4071d5b0a9932ecde31	6	
 graphviz/lib/util/overflow.h	2719	90b6934226c90db2397c2d56880ebc8a94451bd54618601d6509ccf69bd37dd1	2	
 graphviz/lib/util/path.h	246	f28095182ea900af07682941d2c6d6c01ef805e5ffac739074c6a344173aae85	4	
-graphviz/lib/util/prisize_t.h	793	c643891710483c27ce74184a9a9e361b1932d0f2330196694493e2811607ad79	191	
+graphviz/lib/util/prisize_t.h	793	c643891710483c27ce74184a9a9e361b1932d0f2330196694493e2811607ad79	189	
 graphviz/lib/util/random.c	3039	e396cc950dd3a38c3eb2186ffc5d3a03a831fbd91e448c909760ec4022c8fa0e	1	
 graphviz/lib/util/random.h	1238	e9b46638849c4381aa085b423c2cd09dfb8bc2768a692ea2b6b5f21869561da1	3	
 graphviz/lib/util/sort.h	1252	5934c4e0b31013db005e6652c6a8d8ded422a2ce98ff108444247bc0a663220d	5	
@@ -440,7 +438,7 @@ graphviz/lib/util/streq.h	288	876317f680de1c092e9489840e601f15e31f281e6b07fdaeeb
 graphviz/lib/util/strview.h	3569	e2deb4f93d806ea401b3fdfe2c25060be0e8a9d70881d3fc6c4222ad2b3ab2fc	13	
 graphviz/lib/util/tokenize.h	3286	81c6dff76b1db7e18078ba26afd2653b93dd8c9972f607ec03472b8e168f4575	3	
 graphviz/lib/util/unreachable.h	1010	2d197773095c7fa45690552085ea4e284fc6b15429f223b9c5c5b1279072fc27	32	
-graphviz/lib/util/unused.h	1362	edc3b237f9d59a7ca532c62c5fc6b3add05dbfe8582e76bb23874d85169b8f34	154	
+graphviz/lib/util/unused.h	1362	edc3b237f9d59a7ca532c62c5fc6b3add05dbfe8582e76bb23874d85169b8f34	152	
 graphviz/lib/util/xml.c	7435	f05480659bff99f963881cccc8e0447b25363ec021df6163c217222e8471db6b	1	
 graphviz/lib/util/xml.h	958	0aca987f2d18e7bc5be95ad7040840be11dfae148f5778f3814250efd5100776	4	
 graphviz/lib/vpsc/block.cpp	12327	04859651a39473898f9e15db2d4c1011f26c393be5fb442415b771d98deb06b8	1	

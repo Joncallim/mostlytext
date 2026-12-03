@@ -8,13 +8,13 @@
     "emcc-14-applyImportAndExportNameChanges.js": "05e7feb6d8adcdd5190cba7c27fa0a90e7d70477a74362fead2ad4cda88a9f35",
     "emcc-15-postclean.js": "05e7feb6d8adcdd5190cba7c27fa0a90e7d70477a74362fead2ad4cda88a9f35",
     "emcc-18---minify-whitespace.js": "d56325009e290c8eb44de9af96e45f901a31e8bf6196fb7d672097fc5eee7542",
-    "emcc-19-modularized.js": "cea2754e645b32963a6676219d4f8fde39cefce91b25f3d46f103fffbb250ba6",
-    "emcc-20-js-mangling.js": "897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471"
+    "emcc-19-modularized.js": "f8c01fdf753b1e8a38c57aa136de2800fe19c0ba726158302fcff0a7cbee2c1b",
+    "emcc-20-js-mangling.js": "ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774"
   },
-  "backend_sha256": "897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471",
+  "backend_sha256": "ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774",
   "decoded_wasm": {
-    "bytes": 994765,
-    "sha256": "dddf8833d5adbecfa4d3b687b6c0edac65987259fe4e09a3fba2e361413a0b39"
+    "bytes": 994460,
+    "sha256": "0cd231ed9ab2405eed10ba7417fc79d1c5140b7abbf7cffaf21268d51dca496d"
   },
   "reader": {
     "member": "src/web_or_worker_shell_read.js",
@@ -41,7 +41,7 @@
   },
   "wasm_literal_byte_range": [
     1820,
-    1103099
+    1102939
   ],
-  "workflow": "https://github.com/Joncallim/mostlytext/actions/runs/46919366845"
+  "workflow": "https://github.com/Joncallim/mostlytext/actions/runs/47106907403"
 }

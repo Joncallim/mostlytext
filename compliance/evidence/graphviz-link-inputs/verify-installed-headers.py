@@ -62,7 +62,7 @@ def captured_dependencies(folder, report):
                 raise ValueError('Unexpected Automake dependency input')
             paths.update(installed_paths(archive.extractfile(entry).read()))
             count += 1
-    if count != 266:
+    if count != 264:
         raise ValueError('Compiler dependency file count differs')
 
     seen = {}

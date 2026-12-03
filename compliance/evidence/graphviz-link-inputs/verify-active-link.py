@@ -76,6 +76,13 @@ def verify(folder, overlay, captures=None):
                 or digest((overlay / 'xml.c').read_bytes()) != xml['replacement']):
             raise ValueError('Graphviz XML source overlay differs')
         path.update(source_sha256=xml['replacement'], route='active-xml-comment-overlay')
+    circuit = patch['changes']['neatogen-circuit.c']
+    path = source['libgvplugin_neato_layout.a(circuit.o)']
+    if (path['source_sha256'] != circuit['original']
+            or digest((overlay / 'neatogen-circuit.c').read_bytes()) != circuit['replacement']
+            or {'libgvplugin_neato_layout.a(lu.o)', 'libgvplugin_neato_layout.a(matinv.o)'} & current):
+        raise ValueError('Graphviz circuit source overlay or linked solvers differ')
+    path.update(source_sha256=circuit['replacement'], route='active-circuit-solver-overlay')
     if len(current) != delta['current_union'] or set(source) != current:
         raise ValueError('The active Graphviz source route set differs')
     return source

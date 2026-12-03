@@ -35,12 +35,20 @@ EXTRA_PATHS = {
     'graphviz.spec.fedora.in': 'redhat/graphviz.spec.fedora.in',
     'graphviz.spec.rhel': 'redhat/graphviz.spec.rhel',
     'xml.c': 'lib/util/xml.c',
+    'neatogen-neatoprocs.h': 'lib/neatogen/neatoprocs.h',
+    'neatogen-neato.h': 'lib/neatogen/neato.h',
+    'neatogen-matinv.c': 'lib/neatogen/matinv.c',
+    'neatogen-lu.c': 'lib/neatogen/lu.c',
+    'neatogen-circuit.c': 'lib/neatogen/circuit.c',
+    'neatogen-Makefile.in': 'lib/neatogen/Makefile.in',
+    'neatogen-Makefile.am': 'lib/neatogen/Makefile.am',
 }
 PATCH_PATHS = {name: 'graphviz-16.0.0/' + relative for name, relative in EXTRA_PATHS.items()}
 PATCH_PATHS['gvrender_core_pov.c'] = 'graphviz-16.0.0/plugin/core/gvrender_core_pov.c'
 PATCH_FILES = {value: name for name, value in PATCH_PATHS.items()}
 REMOVED = {'index.c', 'index.h', 'node.c', 'node.h', 'rectangle.c', 'rectangle.h', 'split.q.c', 'split.q.h',
-           'common-entities.html', 'demo-entities.html'}
+           'common-entities.html', 'demo-entities.html',
+           'neatogen-lu.c', 'neatogen-matinv.c'}
 REPLACED = {'xlabels.c', 'xlabels.h', 'spatial.c', 'spatial.h', 'Makefile.am', 'Makefile.in'}
 REPLACED.update(set(PATCH_PATHS) - REMOVED)
 

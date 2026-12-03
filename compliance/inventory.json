@@ -160,7 +160,7 @@
       "source_offer": {
         "required": true,
         "reason": "MPL-2.0 modified file",
-        "location": "https://mostlytext.app/opensource/1.0.0/d2-r6/",
+        "location": "https://mostlytext.app/opensource/1.0.0/d2-r7/",
         "status": "planned"
       },
       "open_items": [
@@ -1332,7 +1332,7 @@
         "required": true,
         "reason": "Retained AMS-LaTeX code and adaptations in compiled KaTeX JavaScript, LPPL 1.3c conditions 6 and 7",
         "status": "planned",
-        "location": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/"
+        "location": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/"
       },
       "evidence": "compliance/evidence/katex-amsmath/scope.json",
       "notes": "The exact retained arrow expansions and cited ellipsis, spacing, alignment, size and operator code are scoped to AMS-LaTeX references. The local package includes the complete historical AMS-LaTeX volumes, matching KaTeX preferred source and distribution instructions. The adjacent Mathtools and base LaTeX origins have separate inventory and scope records in the same source packet. The source offer needs public retrieval and the distributed copy needs exact signed-app acceptance."
@@ -1365,7 +1365,7 @@
         "required": true,
         "reason": "Retained LaTeX2e kernel TeX code and adaptations in KaTeX, LPPL 1.3c conditions 6 and 7",
         "status": "planned",
-        "location": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/"
+        "location": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/"
       },
       "evidence": "compliance/evidence/katex-latex-mathtools/scope.json",
       "notes": "Exact retained expansions and conservatively scoped JavaScript adaptations are in the bundled KaTeX module. The original work is covered by LPPL 1.3c or later. All 149 listed files are accounted for by the historical TeX Live volumes and original upstream distribution guide. The shared local offer requires publication and anonymous verification."
@@ -1399,7 +1399,7 @@
         "required": true,
         "reason": "Retained Mathtools TeX code and adaptations in KaTeX, LPPL 1.3c conditions 6 and 7",
         "status": "planned",
-        "location": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/"
+        "location": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/"
       },
       "evidence": "compliance/evidence/katex-latex-mathtools/mathtools-exact-matches.json",
       "notes": "Two literal expansions and thirteen exact TeX token sequences inside HTML wrappers are retained. The upstream work permits LPPL 1.3 or later. The shared LPPL 1.3c source packet includes the original three publisher volumes and two reproducibly regenerated companions. Compatibility names and the authoring references are scoped separately. The offer requires publication and anonymous verification."
@@ -3273,7 +3273,7 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
-          "sha256": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92"
+          "sha256": "f1aebb319d7a37df41fb8c5f2307b46395b1729fa431d29486cf314e57f613ae"
         }
       ],
       "npm_file_sha256": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab",
@@ -3331,16 +3331,16 @@
       "source_offer": {
         "required": true,
         "reason": "EPL-2.0 Graphviz and owner-elected EPL-2.0 terms for the identified VPSC files shipped as Viz.js WebAssembly object code",
-        "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r6/",
+        "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r7/",
         "status": "planned"
       },
       "open_items": [
-        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser and scanner routes have 21 exact tables in the final WebAssembly. Three optimized bodies reference all 21 table offsets. Seven traced offline cases verify the DOT, HTML label and scanner paths. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. The 284 active SDK archive members have 1,326 captured compiler input paths with exact source matches and supplemental Unicode, Sandia, libunwind and Arm notices. The project compiler ledger maps 482 source inputs and 13 installed aliases to their source bytes. The Graphviz ortho implementation carries the Graphics Gems V README dedication. The independently implemented obstacle router replaces the cited textbook adaptation. The new pinned build matches 36 ordinary layout fixtures and five renderer controls. Complete remaining linked-code review, verify the updated corresponding-source offer and inspect the exact signed artifact. The previous R-tree and copied Hilbert commentary were removed from the new build. The original Graphviz and Viz.js materials remain in the historical review only."
+        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser and scanner routes have 21 exact tables in the final WebAssembly. Three optimized bodies reference all 21 table offsets. Seven traced offline cases verify the DOT, HTML label and scanner paths. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. The 284 active SDK archive members have 1,326 captured compiler input paths with exact source matches and supplemental Unicode, Sandia, libunwind and Arm notices. The project compiler ledger maps 482 source inputs and 13 installed aliases to their source bytes. The Graphviz ortho implementation carries the Graphics Gems V README dedication. The independently implemented obstacle router replaces the cited textbook adaptation. The new pinned build matches 36 ordinary layout fixtures and five renderer controls. Complete remaining linked-code review, verify the updated corresponding-source offer and inspect the exact signed artifact. The previous R-tree and copied Hilbert commentary were removed from the new build. The Neato circuit layout uses in-place row reduction. The prior LU and matrix inversion inputs are absent from the new build and its draft source archive. The original Graphviz and Viz.js materials remain in the historical review only."
       ],
       "runtime_resources": [
         {
           "name": "viz-global.js",
-          "sha256": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92",
+          "sha256": "f1aebb319d7a37df41fb8c5f2307b46395b1729fa431d29486cf314e57f613ae",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/viz-global.js",

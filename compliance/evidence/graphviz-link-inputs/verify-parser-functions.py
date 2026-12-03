@@ -9,13 +9,13 @@ import runpy
 import subprocess
 from pathlib import Path
 
-RENDERER_WASM = "dddf8833d5adbecfa4d3b687b6c0edac65987259fe4e09a3fba2e361413a0b39"
+RENDERER_WASM = "0cd231ed9ab2405eed10ba7417fc79d1c5140b7abbf7cffaf21268d51dca496d"
 PROBES = {
-    293: {0xfb97: ("html_yytranslate", "2c00a0b408")},
-    718: {0x35c59: ("helper_yy_ec", "2d0090fc04")},
+    293: {0xfb96: ("html_yytranslate", "2c0080b408")},
+    718: {0x35c58: ("helper_yy_ec", "2d00f0fb04")},
     902: {
-        0x4c06f: ("scanner_yy_ec", "2d0090fc04"),
-        0x4d1d4: ("dot_yytranslate", "2c00f08c05"),
+        0x4c102: ("scanner_yy_ec", "2d00f0fb04"),
+        0x4d267: ("dot_yytranslate", "2c00d08c05"),
     },
 }
 NAMES = [name for instructions in PROBES.values() for name, _ in instructions.values()]
@@ -27,7 +27,7 @@ TABLE_OWNERS = {
     718: {"lib/cgraph/scan.c"},
     902: {"lib/cgraph/grammar.c", "lib/cgraph/scan.c"},
 }
-LINK_MAP_SHA256 = "78241c2b7bcf80360eac83b73142ec56118e39e8afe528b4633fd3faa1b08a0b"
+LINK_MAP_SHA256 = "9f62b5a868ba50e1917132dc5046cd85c76234db450f87bd2341dd66217f6260"
 WABT_OBJDUMP_SHA256 = "a9e6a2c224afeecd347c7f931b9efc8a817c146bfdeae2598974d5797284d214"
 WABT_NPM_INTEGRITY = "sha512-ba+dRL/75VQQY7RkU/CgriGbkoWAfS8TDyUlJfJhJ8KhtXgMl5dhNvoPNUcQ9IWRhW8u41glMSuZeTvsYq2rRg=="
 LINK_OBJECTS = {
@@ -75,7 +75,7 @@ def add_counters(wasm):
             assert uleb(data, 0)[0] == FUNCTION_IMPORTS
         if section == 6:
             old_count, offset = uleb(data, 0)
-            assert old_count == 1 and data[offset:] == b"\x7f\x01\x41\xf0\xf7\x0e\x0b", data.hex()
+            assert old_count == 1 and data[offset:] == b"\x7f\x01\x41\xd0\xf7\x0e\x0b", data.hex()
             counter_indices = {name: old_count + i for i, name in enumerate(NAMES)}
             data = encode(old_count + len(NAMES)) + data[offset:] + b"\x7f\x01\x41\x00\x0b" * len(NAMES)
         if section == 7:

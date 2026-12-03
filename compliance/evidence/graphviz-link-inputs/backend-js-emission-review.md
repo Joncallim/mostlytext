@@ -1,9 +1,9 @@
 # Compiler-stage replay of Graphviz's active JavaScript
 
-The [current backend build](https://github.com/Joncallim/mostlytext/actions/runs/46919366845)
+The [current backend build](https://github.com/Joncallim/mostlytext/actions/runs/47106907403)
 kept ten Emscripten JavaScript intermediates from the exact pinned compiler
-image. The final output matches the active 1,166,234-byte backend at SHA-256
-`897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471`.
+image. The final output matches the active 1,166,074-byte backend at SHA-256
+`ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774`.
 The active renderer reproduction separately binds the composed app resources.
 
 The source archive includes the original JavaScript before optimization,

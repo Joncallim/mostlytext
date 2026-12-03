@@ -14,12 +14,12 @@
   },
   "link_record": {
     "backend.map": {
-      "bytes": 1006692,
-      "sha256": "78241c2b7bcf80360eac83b73142ec56118e39e8afe528b4633fd3faa1b08a0b"
+      "bytes": 1005762,
+      "sha256": "9f62b5a868ba50e1917132dc5046cd85c76234db450f87bd2341dd66217f6260"
     },
     "why-extract.tsv": {
-      "bytes": 71535,
-      "sha256": "f30c3951efdc33256c05e34e6f61ad17fbbce5149e702b19d61e50927816371d"
+      "bytes": 71286,
+      "sha256": "d4ee7f39c689fd286c1e4fc8a4a3fe996409035fae38afb0c6119a2a27b7d183"
     }
   },
   "reference": {

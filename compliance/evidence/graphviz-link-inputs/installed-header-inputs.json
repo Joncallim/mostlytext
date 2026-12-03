@@ -1,6 +1,6 @@
 {
   "capture_artifacts": {
-    "automake-deps.tar.gz": "f39777a7fdaed9d1106f84a83ab49f63226091d7e883620d4b84e7771cd7cd6c",
+    "automake-deps.tar.gz": "d321b03f982e314996351ae70f365e25803ac5832ccaedc7157653bde9448203",
     "automake-headers.json": "8a9f4f2dab9e301521abc331eb88e0006d8d8623491dcd92d479d76f50ce7252",
     "viz-active.d": "a6cedd25cfca1986fa9e5efbf4f42d53d672a01a9dce98b6e9e632324da15f40",
     "viz-headers.json": "b8897372dbcc4b0d04f9d5f9f57beb2294405709166c30e2c05ec24d171e3d1f",
@@ -5141,8 +5141,8 @@
       ]
     }
   },
-  "release_backend_sha256": "897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471",
+  "release_backend_sha256": "ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774",
   "schema": 1,
-  "workflow": "https://github.com/Joncallim/mostlytext/actions/runs/46922039838",
-  "workflow_head": "b3bad5aca2e5db2427ebe6843f331751d7261de1"
+  "workflow": "https://github.com/Joncallim/mostlytext/actions/runs/47106907403",
+  "workflow_head": "0039bef2fdbc2e5feeb035ec50540089c204a6c9"
 }

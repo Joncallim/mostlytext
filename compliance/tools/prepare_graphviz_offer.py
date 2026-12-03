@@ -294,7 +294,7 @@ def payload(root, inputs, emscripten_source=None, image_inputs=None):
     return bodies, manifest
 
 
-CURRENT_TAR_SHA256 = '1781d5ae71d02eaa1d3a797a403871846cc6ab251f54237afd1dc7549deed7e8'
+CURRENT_TAR_SHA256 = '60cca2b71ccc02d845411b7b87a19f617bcfb7901e07324a72b33fbf5a337310'
 EMSCRIPTEN_REFERENCE = 'upstream/emscripten-263db4cf-source-reference.tar.gz'
 EMSCRIPTEN_PROJECTION = 'upstream/emscripten-263db4cf-source-projection.tar.gz'
 EMSCRIPTEN_PROJECTION_TAR_SHA256 = '663c67c982862f730d96176bf773b79302f220681dea1a05ada143c518faa2f2'
@@ -302,7 +302,7 @@ EMSCRIPTEN_DOCUMENTATION_FONTS = (
     'emscripten-263db4cffa6f9fc2ec514a70abac81362ea41849/'
     'site/source/_themes/emscripten_sphinx_rtd_theme/static/css/fonts/'
 )
-CURRENT_LIMITS = """MostlyText Graphviz source review, current label-index renderer.
+CURRENT_LIMITS = """MostlyText Graphviz source review, current renderer.
 This archive is private review material. Check the member hashes in manifest.json.
 It contains the modified Graphviz sources, Viz.js wrapper, Expat and the
 reviewed Emscripten source projection, excluding the documentation theme font
@@ -527,7 +527,8 @@ def current_payload(root, inputs, emscripten_source, image_inputs):
                  'GRAPHVIZ-CYLINDER-REMEDY.md', 'current-parser-tables.json',
                  'GRAPHVIZ-OBSTACLE-ROUTE-REMEDY.md', 'obstacle-route-oracle.c',
                  'qualify-obstacle-route.cjs', 'obstacle-route-renderer.json',
-                 'current-spacing-tables.json', 'GRAPHVIZ-LABEL-REMEDY.md', 'apply-source-overlay.py'):
+                 'current-spacing-tables.json', 'GRAPHVIZ-LABEL-REMEDY.md', 'apply-source-overlay.py',
+                 'circuit-layouts.json', 'qualify-circuit.cjs', 'GRAPHVIZ-CIRCUIT-REMEDY.md'):
         bodies['evidence/current-renderer/' + name] = (folder / name).read_bytes()
     for name in ('node-reference.json', 'dependencies.json'):
         bodies[name] = (root / renderer.PACKET / name).read_bytes()
