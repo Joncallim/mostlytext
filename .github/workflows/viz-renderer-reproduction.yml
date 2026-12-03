@@ -55,13 +55,17 @@ jobs:
       - name: Compare the uninstrumented and instrumented output identities
         run: |
           set -euo pipefail
-          python3 compliance/tools/verify_graphviz_label_renderer.py \
-            --prepared "$RUNNER_TEMP/viz-label" --built "$RUNNER_TEMP/viz-wrapper-built" \
-            | tee "$RUNNER_TEMP/viz-label/symbol-result.json"
+          mkdir "$RUNNER_TEMP/viz-sidecars"
           for sidecar in backend.symbols backend.map why-extract.tsv; do
             test -s "$RUNNER_TEMP/viz-wrapper-built/$sidecar"
             test "$(wc -c < "$RUNNER_TEMP/viz-wrapper-built/$sidecar")" -le 16777216
+            mv "$RUNNER_TEMP/viz-wrapper-built/$sidecar" "$RUNNER_TEMP/viz-sidecars/$sidecar"
           done
+          python3 compliance/tools/verify_graphviz_label_renderer.py \
+            --prepared "$RUNNER_TEMP/viz-label" --built "$RUNNER_TEMP/viz-wrapper-built" \
+            | tee "$RUNNER_TEMP/viz-label/symbol-result.json"
+          cd "$RUNNER_TEMP/viz-sidecars"
+          sha256sum backend.symbols backend.map why-extract.tsv > SHA256SUMS
       - name: Retain only public compiler diagnostics and validation receipts
         if: always()
         uses: actions/upload-artifact@v4
@@ -69,8 +73,9 @@ jobs:
           name: graphviz-final-symbols-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           path: |
-            ${{ runner.temp }}/viz-wrapper-built/backend.symbols
-            ${{ runner.temp }}/viz-wrapper-built/backend.map
-            ${{ runner.temp }}/viz-wrapper-built/why-extract.tsv
+            ${{ runner.temp }}/viz-sidecars/backend.symbols
+            ${{ runner.temp }}/viz-sidecars/backend.map
+            ${{ runner.temp }}/viz-sidecars/why-extract.tsv
+            ${{ runner.temp }}/viz-sidecars/SHA256SUMS
             ${{ runner.temp }}/viz-label/symbol-result.json
             ${{ runner.temp }}/viz-wrapper/build.log
