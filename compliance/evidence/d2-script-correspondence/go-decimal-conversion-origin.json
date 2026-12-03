@@ -1,0 +1,179 @@
+{
+  "scope": "Pinned D2 numeric parser/formatter and detailed-power table data; source and archive readback.",
+  "wuffs_sha256": {
+    "wuffs.c": "6698854f75b14390793d2905cb56c06e1d9b219018da8a090f4caecc7c5755ef",
+    "wuffs-table.c": "70c091eecb44e109fec1ffe59c499512787a9491883436d992b64d07265827d2",
+    "wuffs-powers.go": "bc8b43a12b44535db8f59fd1169fe7dedd35fee204e08aa354fb0e90cf54393c",
+    "wuffs-LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+  },
+  "fast_double_parser_sha256": {
+    "fast-double-parser.h": "a32acb03b8c3fd5f4c55defd7d63abf3d2cf620a61e8dd41261bfe3cecf439b8",
+    "fast-double-LICENSE": "017bb2a1e3a633a2827015571ba0d80c5f42d54d4cf9509fe3e301aa20076811"
+  },
+  "power_table": {
+    "exponents": [
+      -348,
+      347
+    ],
+    "rows": 696,
+    "exact_wuffs_rows": 596,
+    "bytes": 11136,
+    "little_endian_sha256": "3f7be0defb24b49fe3018d816f7ea9aa84b406be6b25788b19dd9c41660fed20",
+    "altered_control": "refused"
+  },
+  "wasm": {
+    "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+    "functions": {
+      "strconv.eiselLemire64": {
+        "go_pc": 376897536,
+        "table_index": 5751,
+        "wasm_function_index": 1678,
+        "code_bytes": 1276,
+        "code_sha256": "18c3e5bf43783c2d63976670c5893c1683c70263c28264ccb70fcc2644f186bb"
+      },
+      "strconv.eiselLemire32": {
+        "go_pc": 376963072,
+        "table_index": 5752,
+        "wasm_function_index": 1679,
+        "code_bytes": 1263,
+        "code_sha256": "ecd62e30e43f0ec6fe0da7096afd40d266bd1f67ceb2408579321847e3d79bff"
+      },
+      "strconv.ryuFtoaFixed32": {
+        "go_pc": 377552896,
+        "table_index": 5761,
+        "wasm_function_index": 1688,
+        "code_bytes": 1479,
+        "code_sha256": "284b1a244ea535d45f8567a3c9cf64aa37c69fe46345d709f27f191ac48745d3"
+      },
+      "strconv.ryuFtoaFixed64": {
+        "go_pc": 377618432,
+        "table_index": 5762,
+        "wasm_function_index": 1689,
+        "code_bytes": 1330,
+        "code_sha256": "edb105e6f729a75aaca76d9bd5b4815a858eee59c354fda11fe24d25fce78bf8"
+      },
+      "strconv.ryuFtoaShortest": {
+        "go_pc": 377749504,
+        "table_index": 5764,
+        "wasm_function_index": 1691,
+        "code_bytes": 2862,
+        "code_sha256": "f1a9b0c580c3cce89c989380e976d8b0ac09f9f5884c8f2567febbaa6be651e9"
+      }
+    },
+    "initialized_table_offset": 10073792
+  },
+  "universal_native": {
+    "sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+    "slices": {
+      "arm64": {
+        "sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8",
+        "table_archive_offset": 24243784,
+        "symbols": {
+          "_strconv.detailedPowersOfTen": {
+            "type": "s",
+            "address": "000000000170f500"
+          },
+          "_strconv.eiselLemire32": {
+            "type": "t",
+            "address": "00000000000ae3f0"
+          },
+          "_strconv.eiselLemire64": {
+            "type": "t",
+            "address": "00000000000ae260"
+          },
+          "_strconv.ryuFtoaFixed32": {
+            "type": "t",
+            "address": "00000000000b0290"
+          },
+          "_strconv.ryuFtoaFixed64": {
+            "type": "t",
+            "address": "00000000000b0500"
+          },
+          "_strconv.ryuFtoaShortest": {
+            "type": "t",
+            "address": "00000000000b0a20"
+          }
+        }
+      },
+      "x86_64": {
+        "sha256": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa",
+        "table_archive_offset": 25128440,
+        "symbols": {
+          "_strconv.detailedPowersOfTen": {
+            "type": "s",
+            "address": "00000000017ea540"
+          },
+          "_strconv.eiselLemire32": {
+            "type": "t",
+            "address": "00000000000b1440"
+          },
+          "_strconv.eiselLemire64": {
+            "type": "t",
+            "address": "00000000000b1260"
+          },
+          "_strconv.ryuFtoaFixed32": {
+            "type": "t",
+            "address": "00000000000b3760"
+          },
+          "_strconv.ryuFtoaFixed64": {
+            "type": "t",
+            "address": "00000000000b3a00"
+          },
+          "_strconv.ryuFtoaShortest": {
+            "type": "t",
+            "address": "00000000000b3f00"
+          }
+        }
+      }
+    }
+  },
+  "go_sources": {
+    "go/src/strconv/eisel_lemire.go": {
+      "sha256": "702cdbff7add80c64c79178226355c6c4fd228c19e31c0dac4479fe4b476e662",
+      "bytes": 42385
+    },
+    "go/src/strconv/ftoaryu.go": {
+      "sha256": "369cf8c283e9ca407d26b7faa7b2a91ee29bb75a535b7591f132dd8d1908932f",
+      "bytes": 16036
+    }
+  },
+  "references": {
+    "wuffs": {
+      "repository": "https://github.com/google/wuffs",
+      "revision": "ba3818cb6b473a2ed0b38ecfc07dbbd3a97e8ae7",
+      "paths": {
+        "wuffs.c": "internal/cgen/base/floatconv-submodule-code.c",
+        "wuffs-table.c": "internal/cgen/base/floatconv-submodule-data.c",
+        "wuffs-powers.go": "script/print-mpb-powers-of-10.go",
+        "wuffs-LICENSE": "LICENSE"
+      }
+    },
+    "fast_double_parser": {
+      "repository": "https://github.com/lemire/fast_double_parser",
+      "revision": "644bef4306059d3be01a04e77d3cc84b379c596f",
+      "paths": {
+        "fast-double-parser.h": "include/fast_double_parser.h",
+        "fast-double-LICENSE": "LICENSE"
+      }
+    },
+    "go_parsefloat": {
+      "introducing_change": "a2eb53c571607bb0e64cb2996ca2bd402ad6e347",
+      "float32_change": "7e01b3b3879593828b89f4ff4a04667a547b22d9",
+      "range_change": "ad36f871512ea54a9044e256b2743b8346b725dd"
+    },
+    "go_formatfloat": {
+      "fixed_precision_change": "0184b445c04a0f30e34ce624298547f12630f3aa",
+      "shortest_change": "61a08fc6ce996ec403601f30c402ecfa3d588bda",
+      "ryu_reference": "72e18e8d14d4392a4a3261f37cde248e4fbedbec",
+      "ryu_d2s_sha256": "7064fa597c87390ee90409cd40fec07bbbdb27985e83fd2a8e0a997ea61ebb45"
+    }
+  },
+  "licences": {
+    "d2-go-wuffs-decimal": {
+      "compliance/licenses/d2-go-wuffs-decimal--APACHE-2.0.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    "d2-go-fast-double-parser": {
+      "compliance/licenses/d2-go-fast-double-parser--APACHE-2.0.txt": "017bb2a1e3a633a2827015571ba0d80c5f42d54d4cf9509fe3e301aa20076811"
+    }
+  }
+}

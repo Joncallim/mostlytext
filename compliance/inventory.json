@@ -9095,6 +9095,147 @@
       "evidence": "compliance/evidence/d2-script-correspondence/go-snappy-encoder-origin.json"
     },
     {
+      "id": "d2-go-wuffs-decimal",
+      "name": "Wuffs decimal parser adaptation in Go",
+      "kind": "attribution",
+      "version": "ba3818cb6b473a2ed0b38ecfc07dbbd3a97e8ae7",
+      "upstream": "https://github.com/google/wuffs",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Copyright 2020 The Wuffs Authors."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-wuffs-decimal--APACHE-2.0.txt",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+          "upstream": "https://github.com/google/wuffs",
+          "upstream_revision": "ba3818cb6b473a2ed0b38ecfc07dbbd3a97e8ae7",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Go adapts Wuffs’s binary64 Eisel–Lemire routine, extends the range, adds a binary32 path and uses Go-specific fallback and sign handling. Wuffs also supplies the cited table generator. The original terms and attribution accompany the Go code in the three D2 builds.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-decimal-conversion-origin.json"
+    },
+    {
+      "id": "d2-go-fast-double-parser",
+      "name": "fast_double_parser source reference for Go’s decimal parser",
+      "kind": "attribution",
+      "version": "644bef4306059d3be01a04e77d3cc84b379c596f",
+      "upstream": "https://github.com/lemire/fast_double_parser",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "Copyright 2020 Daniel Lemire"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-fast-double-parser--APACHE-2.0.txt",
+          "sha256": "017bb2a1e3a633a2827015571ba0d80c5f42d54d4cf9509fe3e301aa20076811",
+          "upstream": "https://github.com/lemire/fast_double_parser",
+          "upstream_revision": "644bef4306059d3be01a04e77d3cc84b379c596f",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The Go source identifies this original C++ implementation and names Wuffs as the direct C reference. The notice covers the cited source conservatively. The C++ package is not a D2 build or runtime dependency.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-decimal-conversion-origin.json"
+    },
+    {
+      "id": "d2-go-wyhash",
+      "name": "wyhash and wyrand adaptations in Go",
+      "kind": "attribution",
+      "version": "056d04e13c79e6834205b189276111dabd66743b",
+      "upstream": "https://github.com/wangyi-fudan/wyhash",
+      "licence": "Unlicense",
+      "copyright": [
+        "Wang Yi and the wyhash contributors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-wyhash--Unlicense.txt",
+          "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c",
+          "upstream": "https://github.com/wangyi-fudan/wyhash",
+          "upstream_revision": "056d04e13c79e6834205b189276111dabd66743b",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Go adapts the reference fallback hash and wyrand state update. The public-domain dedication and permissive grant accompany the scoped source. No independent C library is linked.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-numeric-runtime-origins.json"
+    },
+    {
+      "id": "d2-go-pcg-dxsm",
+      "name": "PCG-DXSM reference for Go’s random-number source",
+      "kind": "attribution",
+      "version": "428802d1a5634f96bcd0705fab379ff0113bcf13",
+      "upstream": "https://github.com/imneme/pcg-cpp",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright 2014-2022 Melissa O’Neill and the PCG Project contributors",
+        "Copyright (c) 2014-2017 Melissa O'Neill and PCG Project contributors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-pcg-dxsm--MIT.txt",
+          "sha256": "67cce7e631a9068dad37306bd8fbf51753c918bcbd3acaf312b8ecc4707a3dae",
+          "upstream": "https://github.com/imneme/pcg-cpp",
+          "upstream_revision": "428802d1a5634f96bcd0705fab379ff0113bcf13",
+          "upstream_path": "LICENSE-MIT.txt"
+        }
+      ],
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "Distribute the selected MIT grant for the cited, matching DXSM transformation in the preferred Go source. The symbol readback found no named PCG method and makes no post-optimization omission claim.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-numeric-runtime-origins.json"
+    },
+    {
+      "id": "d2-go-boringssl-binary-gcd",
+      "name": "BoringSSL binary GCD port in Go",
+      "kind": "attribution",
+      "version": "5813c2c10c73d800f1b0d890a7d74ff973abbffc",
+      "upstream": "https://github.com/google/boringssl",
+      "licence": "ISC",
+      "copyright": [
+        "Copyright (c) 2018, Google Inc."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-go-boringssl-binary-gcd--ISC.txt",
+          "sha256": "6ccc42ba6be48779f5fbdb96137391c971731aac54aea1ea3a0985dfd93dd3fe",
+          "upstream": "https://github.com/google/boringssl",
+          "upstream_revision": "5813c2c10c73d800f1b0d890a7d74ff973abbffc",
+          "upstream_path": "crypto/fipsmodule/bn/gcd_extra.cc.inc"
+        }
+      ],
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "notes": "The Go change identifies a port of the BoringSSL binary GCD source. Go replaces fixed-time masked operations with variable-time branches and reuses the positive coefficient bounds. Both native slices retain Go’s GCD body. Preserve the specific source file’s ISC grant.",
+      "evidence": "compliance/evidence/d2-script-correspondence/go-numeric-runtime-origins.json"
+    },
+    {
       "id": "d2-go-ecgfp5-reference",
       "name": "Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines",
       "kind": "attribution",
