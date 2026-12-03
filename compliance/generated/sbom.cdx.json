@@ -4013,6 +4013,40 @@
       "version": "7.29.2 (emitted runtime only)"
     },
     {
+      "bom-ref": "mermaid-bilayer-cross-count",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.jgaa.info/index.php/jgaa/article/view/paper88"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "CC-BY-4.0"
+        }
+      ],
+      "name": "Simple and Efficient Bilayer Cross Counting (weighted routine via Dagre)",
+      "pedigree": {
+        "notes": "Dagre translates the weighted accumulator routine from C to JavaScript, uses its graph edges and utility arrays, and traverses the parent indices using integer shifts. Mermaid bundles and minifies the JavaScript."
+      },
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "JGAA 8(2), 2004, figure 10"
+    },
+    {
       "bom-ref": "mermaid-cytoscape-clusterfck",
       "externalReferences": [
         {
@@ -8572,6 +8606,7 @@
         "mermaid",
         "mermaid-babel-6-runtime",
         "mermaid-babel-7-runtime",
+        "mermaid-bilayer-cross-count",
         "mermaid-cytoscape-clusterfck",
         "mermaid-cytoscape-gl-matrix",
         "mermaid-cytoscape-heap",
@@ -8726,7 +8761,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:821d4f6a-2646-5195-baf5-483576aaf138",
+  "serialNumber": "urn:uuid:9d16526d-0205-557e-82b4-5d062950a8c9",
   "specVersion": "1.5",
   "version": 1
 }

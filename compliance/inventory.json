@@ -1160,6 +1160,33 @@
       "notes": "The feature probe adapts the WICG getter and event API. The scoped notice preserves the original grant and explains the changes."
     },
     {
+      "id": "mermaid-bilayer-cross-count",
+      "name": "Simple and Efficient Bilayer Cross Counting (weighted routine via Dagre)",
+      "kind": "attribution",
+      "version": "JGAA 8(2), 2004, figure 10",
+      "upstream": "https://www.jgaa.info/index.php/jgaa/article/view/paper88",
+      "licence": "CC-BY-4.0",
+      "copyright": [
+        "Copyright (c) 2004 Wilhelm Barth, Petra Mutzel, Michael Jünger"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-bilayer-cross-count--CC-BY-4.0.txt",
+          "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
+          "upstream": "https://creativecommons.org/licenses/by/4.0/legalcode.txt"
+        }
+      ],
+      "modifications": "Dagre translates the weighted accumulator routine from C to JavaScript, uses its graph edges and utility arrays, and traverses the parent indices using integer shifts. Mermaid bundles and minifies the JavaScript.",
+      "provenance": "verified",
+      "embedded_in": "mermaid",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/mermaid-nested-snippets/bilayer-cross-count.json",
+      "notes": "Scoped to the adapted weighted crossing routine in figure 10, “Simple and Efficient Bilayer Cross Counting”, DOI 10.7155/jgaa.00088. The surrounding Dagre and Mermaid code retains its existing notices."
+    },
+    {
       "id": "mermaid-intersection-graphics-gems",
       "name": "Graphics Gems II line intersection via Dagre and Mermaid",
       "kind": "attribution",

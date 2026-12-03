@@ -1,0 +1,58 @@
+{
+  "publisher_bundle_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "publisher_map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
+  "verified_renderer_sha256": "ad3d03511819186f7a33cfa02ea37813841a6fcb75188470ac8b3d77e5f026ab",
+  "package": "dagre-d3-es@7.0.14",
+  "package_sha256": "488d146fc076978029da937a54628f840dbbcb48e6f95ea79e6c58cc384fe157",
+  "package_member": "src/dagre/order/cross-count.js",
+  "package_member_sha256": "87b7c9135bb2cafdfdb0f5131fdf6ceb33af0102f3a5306070a24e9111c50702",
+  "article": {
+    "url": "https://www.jgaa.info/index.php/jgaa/article/view/paper88",
+    "doi": "10.7155/jgaa.00088",
+    "pdf_sha256": "2ff44588e1ac2a38db4a9595eaee788be5507145b52ea3432363e24b5f798a45",
+    "figure": "Figure 10, weighted crossings, printed page 192",
+    "license": "CC-BY-4.0",
+    "copyright": "Copyright (c) 2004 Wilhelm Barth, Petra Mutzel, Michael Jünger",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+    "canonical_license_sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+    "bundled_license_sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
+    "bundled_license_normalization": "Single final newline."
+  },
+  "outer_map_scope": {
+    "barth_weighted_tree": {
+      "source_index": 772,
+      "source_line_bounds": [
+        48,
+        76
+      ],
+      "positions": 76,
+      "original_envelope": [
+        1121142,
+        1121525
+      ],
+      "current_envelope": [
+        1124174,
+        1124557
+      ],
+      "envelope_sha256": "e1bde3dc8932d02f41deb0484752c3577e41df434b223d4a32b247330ef01745"
+    },
+    "dagre_cross_count_module": {
+      "source_index": 772,
+      "source_line_bounds": [
+        1,
+        79
+      ],
+      "positions": 175,
+      "original_envelope": [
+        1121042,
+        1121588
+      ],
+      "current_envelope": [
+        1124074,
+        1124620
+      ],
+      "envelope_sha256": "e505182d8d6d609b15df9912ba527abb9228258d84234f56af75bf0c04ca02ea"
+    }
+  },
+  "range_definition": "Half-open byte envelope between first and last selected mapping coordinates; the positions, rather than the envelope, identify source ownership."
+}
