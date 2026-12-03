@@ -1,0 +1,297 @@
+{
+  "go_archive_sha256": "e1cb5582aab588668bc04c07de18688070f6b8c9b2aaf361f821e19bd47cfdbd",
+  "source_selection_sha256": "34cfdc8aede0fcedc8184cb65c844e52025b46441544ffbf2067e043abcc595a",
+  "scope": "Pinned opaque objects and executables in Go testdata, unused by browser, ARM64 or Intel D2",
+  "omitted_files": {
+    "go/src/cmd/objdump/testdata/go116.o": {
+      "size": 478,
+      "sha256": "d2d178e9b22833a982336433d007f90896a0ed64be69246748f0f10c021d024e",
+      "format": "ar"
+    },
+    "go/src/debug/dwarf/testdata/bitfields.elf4": {
+      "size": 2464,
+      "sha256": "0dfc1e6ae98fd24bfe0a515325abb1f4e9ce740d9fe13efd017a7236b4180105",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/cppunsuptypes.elf": {
+      "size": 3920,
+      "sha256": "8ef75d72e0a8b040e631bbfda5f952853f6d4f0a2c5bbc185c1cb6c4f18fb149",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/cycle.elf": {
+      "size": 2624,
+      "sha256": "835eeac175aa25a4ab12bc9f2c441094e2eefe76be1f963773662f1bfcf559c6",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/line-clang-dwarf5.elf": {
+      "size": 18384,
+      "sha256": "4b7f1b24dd43f75ac4f1017073f5057c31be554955accb960a27efc14a516463",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/line-clang.elf": {
+      "size": 10271,
+      "sha256": "b439f35f4af6d8ad8be5817730520698b793d8e1f1aca9f27d933c9d4c50a7bc",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/line-gcc-dwarf5.elf": {
+      "size": 18040,
+      "sha256": "bd904e37837a42df7b6088ba0ac29c0508e61e4a8e70fe1c8482065b065b8829",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/line-gcc-win.bin": {
+      "size": 133202,
+      "sha256": "ae0722bf37aa01867c3647b75f357c23ec24617bbe56d7f5991da0fd811daf94",
+      "format": "DOS or PE"
+    },
+    "go/src/debug/dwarf/testdata/line-gcc-zstd.elf": {
+      "size": 17168,
+      "sha256": "0615a94dd91dbbbe29cc00f6cff760a10fd3531d4cd287390e69ca8b9addf649",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/line-gcc.elf": {
+      "size": 10113,
+      "sha256": "0acbeed10f2093e2fbef95ae84e4879f6a7f153318671ab752e52dfa8a1b6b9f",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/ranges.elf": {
+      "size": 10348,
+      "sha256": "3e005c381caf308f5a6b07bc9ba67bad8e9d2676348e17d77c546301b86f4607",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/rnglistx.elf": {
+      "size": 11024,
+      "sha256": "32e7f6a0adf60cad797aebfa205816c20842a8c6381efb5e65efab56b1b5b40e",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/split.elf": {
+      "size": 9509,
+      "sha256": "b36ed392ce3bdf74b8b98e230fa01198b8e64bd5eb26fe26326c648c89c77a84",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/typedef.elf": {
+      "size": 12448,
+      "sha256": "6026b9a3427d4b5a35807ab01f065d7e3d4bb9ae41e0c79c780fdb0da0bd6e79",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/typedef.elf4": {
+      "size": 9496,
+      "sha256": "e20529e44379b9ebd0703940b8ff1d7da8f5c75f4f2974067bbc342e361cccc7",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/typedef.elf5": {
+      "size": 6016,
+      "sha256": "8e03197d897a7b93f3642a4e001ec44e1019c24cafe89d21e4656fce6221e4d8",
+      "format": "ELF"
+    },
+    "go/src/debug/dwarf/testdata/typedef.macho": {
+      "size": 5024,
+      "sha256": "8122ac4e2559fd1b82858bb7940346df13407a74d5409cb4227e19f1aadd27a1",
+      "format": "Mach-O or Java"
+    },
+    "go/src/debug/dwarf/testdata/typedef.macho4": {
+      "size": 6220,
+      "sha256": "3b8ab42bf8a0ea1d8dcb8f7df95a10882668fcc3d41fd168de010957688acc46",
+      "format": "Mach-O or Java"
+    },
+    "go/src/debug/elf/testdata/compressed-32.obj": {
+      "size": 2208,
+      "sha256": "5f4f73b9e4b78881dbc133b777ef6504023a2e7ffd367690692b238e9e9b1f34",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/compressed-64.obj": {
+      "size": 3280,
+      "sha256": "97bf8d066a512d98f7c315396accd6e7d7b15ba43d70b97caf0b17c00a303a7d",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/gcc-386-freebsd-exec": {
+      "size": 5742,
+      "sha256": "e8a147f428f86cecb08283ae37ab76c70710f015a51589780ce64a5a727b2a27",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/gcc-amd64-linux-exec": {
+      "size": 8844,
+      "sha256": "1a6020203e76740ca714e07e661fa8e602aea6344d006ac21e962241531f7a77",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/gcc-amd64-openbsd-debug-with-rela.obj": {
+      "size": 6544,
+      "sha256": "c2217e3a1fa08ce099b83c0b0cdca2fa4393a49fd1056714e8ec3b2f4801a65c",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-clang-arm.obj": {
+      "size": 3092,
+      "sha256": "c430bcd7c5156012f69519cebdb41c628402a38e9e7a4d762201240030939dd1",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-clang-x86.obj": {
+      "size": 1900,
+      "sha256": "48477464bbd2c753c27833505f90065084aead6cb3901ed12cdee683a44642b1",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc424-x86-64.obj": {
+      "size": 3088,
+      "sha256": "8837b2d6e3f8ca14580cdf9762baa75ac67778a95ffb63497f966b32b1cd613a",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc441-x86-64.obj": {
+      "size": 2936,
+      "sha256": "7395869e6ff719fa89f9cb285958695b073c77a22925923282dd40d214147e00",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc441-x86.obj": {
+      "size": 1884,
+      "sha256": "e047a8828383904449b752aa5074031e2af90a3bd92df5deb4fc2f0afbbb8a1d",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc482-aarch64.obj": {
+      "size": 3392,
+      "sha256": "b77a9d858ab8132a3742bc6e9bd84cb644b59567aacaf78b127726485adc9d7a",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc482-ppc64le.obj": {
+      "size": 3016,
+      "sha256": "f1b3d89638fd31e3a503fff01ea9b04749541d4f81a2cf48c0409f1bff08d024",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc492-arm.obj": {
+      "size": 2648,
+      "sha256": "bac6fcea8bd34e1062af9d35d9f91fb5a01b54d9d52dc256bad90aed39dcbe49",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc492-mips64.obj": {
+      "size": 4120,
+      "sha256": "e455f54fe754687ec9b193068167f858322dc05b25f696921f23075dfe5475df",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc492-mipsle.obj": {
+      "size": 2864,
+      "sha256": "352badf2e25625d8a7e12f8ea0f19ed8907de13b8a2fe24f263807a7d1c09c8f",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc493-mips64le.obj": {
+      "size": 4160,
+      "sha256": "3f8b7732623e05bf23f8d766d294d544733ad127f0fae02fefe27891e6f75da4",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc5-ppc.obj": {
+      "size": 2356,
+      "sha256": "b18fffe1e6c6c6f26b3f59fee95002838a230db0448d6705afa219e47943f8c6",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc531-s390x.obj": {
+      "size": 3864,
+      "sha256": "01603594d04e2e7fc3f9bfe1014505fb85c3044a0091c6cc0171ff1200f88de7",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc540-mips.obj": {
+      "size": 3064,
+      "sha256": "0f1aaa29f60679bab240fe856fccca2eb48e6bd39b2f284199f2f1325d8aa433",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc620-sparc64.obj": {
+      "size": 5952,
+      "sha256": "4be5099dd1dc09bb2faca87e311d5c0002ec88a4336b8e3ea64715e610c1c537",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc720-riscv64.obj": {
+      "size": 9576,
+      "sha256": "6ec38b3539409145695cec679e5f0685466fcbe45d9b6d05ecae20d0163d9151",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc930-ranges-no-rela-x86-64": {
+      "size": 5696,
+      "sha256": "aec01ab27aaa0c2523a1bb228d6959ef486de83e6a6610d702a158948497975e",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc930-ranges-with-rela-x86-64": {
+      "size": 7680,
+      "sha256": "42147aabfd6a11f2cf1dafe490f1d4ffedc8b4b0ed632f37c0957b7c6e2d257e",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/hello-world-core.gz": {
+      "size": 12678,
+      "sha256": "6cbaef86ba040903e15c351f17988579dc20cc69557dff723938bed5f71d29f1",
+      "format": "gzip-compressed ELF"
+    },
+    "go/src/debug/elf/testdata/libtiffxx.so_": {
+      "size": 9064,
+      "sha256": "b404bb0dea8873c604573510c590f6766d167a4532756b5b67d9e9ecc995043c",
+      "format": "ELF"
+    },
+    "go/src/debug/elf/testdata/zdebug-test-gcc484-x86-64.obj": {
+      "size": 3216,
+      "sha256": "b9a453ff4b32cabd46013a39bea78d883288214f5c79c503ed06bf8ebbbf3bd8",
+      "format": "ELF"
+    },
+    "go/src/debug/pe/testdata/gcc-386-mingw-exec": {
+      "size": 29941,
+      "sha256": "41735cf200a619638541bfa8372df9a8bf736c77bb790863a58ff5c5c1160a36",
+      "format": "DOS or PE"
+    },
+    "go/src/debug/pe/testdata/gcc-386-mingw-no-symbols-exec": {
+      "size": 8704,
+      "sha256": "a939363feed3acf6732f95cd718a5237f31e955b6e97e903e0f097f1acf9675c",
+      "format": "DOS or PE"
+    },
+    "go/src/debug/pe/testdata/gcc-amd64-mingw-exec": {
+      "size": 273083,
+      "sha256": "fc2c31e826718712cb56787f7ea30dae8d2feb2c29c9f1b75f8fa019d0bbd08e",
+      "format": "DOS or PE"
+    },
+    "go/src/go/internal/gccgoimporter/testdata/libimportsar.a": {
+      "size": 9302,
+      "sha256": "6c174e63a8992d4de9de2d5aabf4f9179622f1c694cf8d07303fbd45f6984d49",
+      "format": "ar"
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.11_0i.a": {
+      "size": 2420,
+      "sha256": "15196eddb3775990645b55c41d34faba729723b246e4d91f82719ef1bd7bbc63",
+      "format": "ar"
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.11_6b.a": {
+      "size": 2426,
+      "sha256": "587ab31d2e7bb0a42219cfcc6184ff8e651521849b7790da9c8513953fa7cb2b",
+      "format": "ar"
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.11_999b.a": {
+      "size": 2600,
+      "sha256": "003030a28fdbfe3884475e2b987771723833f0ccc8e3a0c7a314ba9be3a51568",
+      "format": "ar"
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.11_999i.a": {
+      "size": 2420,
+      "sha256": "3110566e71edfb6a050811f21c03afa4d6a32da72c5d1439634fa7fd3101dbc0",
+      "format": "ar"
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.7_0.a": {
+      "size": 1862,
+      "sha256": "ac8f6a00a71ce3ecd672f571cd51e6084c4dba5b86d1e326bb5f08921e8dcd10",
+      "format": "ar"
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.7_1.a": {
+      "size": 2316,
+      "sha256": "70c97fbf0aab0b864848a810fcead061d7c9ec118f045b25737a7213e101b31f",
+      "format": "ar"
+    },
+    "go/src/runtime/pprof/testdata/test32": {
+      "size": 528,
+      "sha256": "827cd4089331a50008a2ff66efe1bff36aaf38164b9c37bd6dce29e7521c0c4c",
+      "format": "ELF"
+    },
+    "go/src/runtime/pprof/testdata/test32be": {
+      "size": 520,
+      "sha256": "e5eaa96312de0a2073c6f52934906cc2817440faeaca44a73dc8d9221abb0c50",
+      "format": "ELF"
+    },
+    "go/src/runtime/pprof/testdata/test64": {
+      "size": 760,
+      "sha256": "8d75f60224e34d6bdcb2b2d23daaf9fa2d771f4b60adbe6361a31faf91df2e45",
+      "format": "ELF"
+    },
+    "go/src/runtime/pprof/testdata/test64be": {
+      "size": 856,
+      "sha256": "d37dc2d5ec8d1d216efc5977af03497a2531df90f54c3225d7098ced92c5af46",
+      "format": "ELF"
+    }
+  }
+}
