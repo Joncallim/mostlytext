@@ -1229,6 +1229,37 @@
       "version": "1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2"
     },
     {
+      "bom-ref": "d2-go-boringssl-binary-gcd",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/google/boringssl"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "name": "BoringSSL binary GCD port in Go",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "5813c2c10c73d800f1b0d890a7d74ff973abbffc"
+    },
+    {
       "bom-ref": "d2-go-curve25519-dalek-naf",
       "externalReferences": [
         {
@@ -1444,6 +1475,37 @@
       ],
       "type": "library",
       "version": "0.4.0, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-go-pcg-dxsm",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/imneme/pcg-cpp"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "PCG-DXSM reference for Go’s random-number source",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "428802d1a5634f96bcd0705fab379ff0113bcf13"
     },
     {
       "bom-ref": "d2-go-pdqsort-rust",
@@ -1847,6 +1909,37 @@
       ],
       "type": "library",
       "version": "ba3818cb6b473a2ed0b38ecfc07dbbd3a97e8ae7"
+    },
+    {
+      "bom-ref": "d2-go-wyhash",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/wangyi-fudan/wyhash"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Unlicense"
+        }
+      ],
+      "name": "wyhash and wyrand adaptations in Go",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "056d04e13c79e6834205b189276111dabd66743b"
     },
     {
       "bom-ref": "d2-gofpdf-font-subsetting",
@@ -8579,6 +8672,7 @@
         "d2-font-source-code",
         "d2-font-source-sans",
         "d2-fontello-ttf2woff",
+        "d2-go-boringssl-binary-gcd",
         "d2-go-curve25519-dalek-naf",
         "d2-go-ecgfp5-reference",
         "d2-go-fast-double-parser",
@@ -8586,6 +8680,7 @@
         "d2-go-keccak-sources",
         "d2-go-native-client-browser-errno",
         "d2-go-nistec-addchain",
+        "d2-go-pcg-dxsm",
         "d2-go-pdqsort-rust",
         "d2-go-playground-colors",
         "d2-go-runtime",
@@ -8599,6 +8694,7 @@
         "d2-go-unicode-bidi-java",
         "d2-go-unicode-data",
         "d2-go-wuffs-decimal",
+        "d2-go-wyhash",
         "d2-gofpdf-font-subsetting",
         "d2-js-brotli",
         "d2-js-browser-pack",
@@ -8825,7 +8921,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:992ac223-164f-5f32-a433-6a0735d184b8",
+  "serialNumber": "urn:uuid:4608e189-5ed7-564b-8718-a40767fdec84",
   "specVersion": "1.5",
   "version": 1
 }

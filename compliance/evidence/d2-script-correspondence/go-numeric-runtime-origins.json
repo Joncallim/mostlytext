@@ -1,0 +1,113 @@
+{
+  "go_sources": {
+    "go/src/runtime/hash64.go": {
+      "bytes": 1939,
+      "sha256": "b04680f71967a64d2f366115d4158938a1833faadd2121408129bb378cb7b9bf"
+    },
+    "go/src/runtime/rand.go": {
+      "bytes": 8999,
+      "sha256": "f0c4935ece88ac3861ebd5060a3507831158bcf5ac47abae5860220c0da970c5"
+    },
+    "go/src/math/rand/v2/pcg.go": {
+      "bytes": 3111,
+      "sha256": "6ebd291420193e3d127c3c5bc46e7b3ee99eb5db6c3729e3ac9786c912a0ffa5"
+    },
+    "go/src/crypto/internal/fips140/bigmod/nat.go": {
+      "bytes": 35757,
+      "sha256": "52dfd03c563c99a8b93906f6b2aa273e51346fef8662f91439603ad128cf0f95"
+    }
+  },
+  "browser": {
+    "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+    "required": {
+      "runtime.memhashFallback": {
+        "go_pc": 283312128,
+        "table_index": 4323,
+        "wasm_function_index": 250,
+        "code_bytes": 3173,
+        "code_sha256": "027e32f512324c8b6e835dcea08b429f475aee5089b3c826750314b2a85344d4"
+      },
+      "runtime.randinit": {
+        "go_pc": 322961408,
+        "table_index": 4928,
+        "wasm_function_index": 855,
+        "code_bytes": 2045,
+        "code_sha256": "35328e8e410f6386e802caa79313f1904f0fc4b3f86afb2dbedabbdffdd0dc97"
+      }
+    },
+    "unmatched_symbols": [
+      "math/rand/v2.(*PCG).Uint64",
+      "crypto/internal/fips140/bigmod.extendedGCD"
+    ]
+  },
+  "native": {
+    "archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+    "slices": {
+      "x86_64": {
+        "sha256": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa",
+        "symbols": {
+          "_crypto/internal/fips140/bigmod.extendedGCD": "00000000007742c0",
+          "_runtime.memhashFallback": "00000000000149e0",
+          "_runtime.randinit": "000000000004fd00"
+        }
+      },
+      "arm64": {
+        "sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8",
+        "symbols": {
+          "_crypto/internal/fips140/bigmod.extendedGCD": "00000000006bfcd0",
+          "_runtime.memhashFallback": "0000000000012630",
+          "_runtime.randinit": "000000000004f190"
+        }
+      }
+    },
+    "unmatched_symbol_prefix": "_math/rand/v2.(*PCG)."
+  },
+  "reference_files": {
+    "wyhash.h": {
+      "bytes": 11734,
+      "sha256": "a95c98f039a3a4af1d182489de5fc4a0d483baef1563198c270439b7ed70cb27"
+    },
+    "wyhash-LICENSE": {
+      "bytes": 1212,
+      "sha256": "6a90b88421a0d9b090e121daa11b3c6d55eed5eeb3281a2fcc454d6a28b5547c"
+    },
+    "pcg_random.hpp": {
+      "bytes": 73456,
+      "sha256": "ea71df69343b36d212b76abc6a3ba21d77651893e87558d633f4854c37804ca3"
+    },
+    "pcg-LICENSE-MIT": {
+      "bytes": 1093,
+      "sha256": "67cce7e631a9068dad37306bd8fbf51753c918bcbd3acaf312b8ecc4707a3dae"
+    },
+    "boringssl-gcd.cc.inc": {
+      "bytes": 11906,
+      "sha256": "5e92d151379eeaa9ed2ed298a896d2528a1166479235d4669ea35494fa969c7f"
+    },
+    "boringssl-gcd-ISC": {
+      "bytes": 730,
+      "sha256": "6ccc42ba6be48779f5fbdb96137391c971731aac54aea1ea3a0985dfd93dd3fe"
+    }
+  },
+  "reference_revisions": {
+    "d2-go-wyhash": "056d04e13c79e6834205b189276111dabd66743b",
+    "d2-go-pcg-dxsm": "428802d1a5634f96bcd0705fab379ff0113bcf13",
+    "d2-go-boringssl-binary-gcd": "5813c2c10c73d800f1b0d890a7d74ff973abbffc"
+  },
+  "go_introductions": {
+    "hash_fallback": "7beb988a3b935a9db56b9e0544506491c4d5d06a",
+    "pcg_dxsm": "8631fcbf31334321ce7e32d036e8b150fa1c9d9b",
+    "gcd_port": "f7475a0af3169d3d91f6071646defcf103393cc0"
+  },
+  "licences": {
+    "d2-go-wyhash": {
+      "compliance/licenses/d2-go-wyhash--Unlicense.txt": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
+    },
+    "d2-go-pcg-dxsm": {
+      "compliance/licenses/d2-go-pcg-dxsm--MIT.txt": "67cce7e631a9068dad37306bd8fbf51753c918bcbd3acaf312b8ecc4707a3dae"
+    },
+    "d2-go-boringssl-binary-gcd": {
+      "compliance/licenses/d2-go-boringssl-binary-gcd--ISC.txt": "6ccc42ba6be48779f5fbdb96137391c971731aac54aea1ea3a0985dfd93dd3fe"
+    }
+  },
+  "notice_normalization": "The wyhash notice preserves all text and drops one trailing blank line."
+}
