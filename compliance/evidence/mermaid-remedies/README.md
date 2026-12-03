@@ -397,3 +397,31 @@ WebGL setting at its two private constructors. This compiled both
 screen and picking shaders for the new source while preserving the same
 paired output. No external requests occurred. Signed WebKit acceptance
 remains an exact-artifact requirement.
+
+## Dagre feedback-arc queue
+
+The predecessor module cites [Cormen and coauthors, section 10.2](https://www.cs.mcgill.ca/~akroit/math/compsci/Cormen%20Introduction%20to%20Algorithms.pdf#page=261).
+Its four sentinel-insertion pointer updates and two unlink updates occur
+in the same order as the book's pseudocode. The publisher source map
+contains 148 positions for the 609-byte predecessor module retained in
+the previous asset.
+
+The [replacement](dagre-feedback-queue.js) preserves insertion order
+with an ordered set and uses a weak map to find an entry's current
+bucket. Moving an entry removes it from its former bucket and appends
+it to the destination. Dequeue removes the first remaining entry.
+The persistent iterator is advanced only when the set contains an
+entry, so a drained bucket can receive more work. The greedy algorithm
+and its caller are unchanged. The pinned splice removes the complete
+old queue module, including the unlink code.
+
+The [comparison](dagre-feedback-queue-review.json) matched 50,000
+queue operations, including moves between buckets and repeated
+drain/refill. The unchanged production resource harness produced
+matching SVG and PNG bytes and dimensions on seven fixtures. Seven
+more pairs took the greedy branch using only test instrumentation.
+No external requests were made. The first unseeded SVG mismatch also
+reproduced with identical predecessor assets due to random curve
+control points in class diagrams. The comparisons fixed the
+browser random sequence without changing the shipped resource.
+The exact signed-app checks remain pending.

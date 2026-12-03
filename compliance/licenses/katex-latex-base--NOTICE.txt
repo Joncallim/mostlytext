@@ -18,6 +18,6 @@ JavaScript, HTML and MathML. It runs inside KaTeX and is not an installable
 replacement for a LaTeX2e format or source file.
 
 Original work and KaTeX adaptations:
-https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 Direct support questions concerning this distribution to MostlyText.

@@ -14,7 +14,7 @@ from patch_mermaid_remedies import distribution_notice, mermaid_body, sha, verif
 
 EVIDENCE = Path('compliance/evidence/katex-amsmath')
 RELATED = Path('compliance/evidence/katex-latex-mathtools')
-RELATED_INPUTS_SHA = '6afb5ce3a60d2674a6f825db98f0b116568eb8cb7517b0045594c5b1d7cf7ca5'
+RELATED_INPUTS_SHA = '12c84b9d11631fe8394a33644e10f63274bfc5dabc2910009db8005a6830bd31'
 TEXLIVE = {
     'amsmath.tar.xz': 'c23ff41476a579440b237ceadc2d29c619766d58bc2bf6e2ee97d2305a79c018',
     'amsmath.source.tar.xz': 'e3c31d14b601519ca4a68f7bd7d4cd9698958648117643dd7f8666d28961399a',
@@ -24,8 +24,8 @@ KATEX_SOURCE_SHA = 'eb14838c385bdedb785304c46c5b8c624ea052e7b002a86020337a163790
 KATEX_PUBLISHER_SHA = 'ad2d1ab2f7fcc227019784320e8a2c5218ff6bb333b36df4136d10365ae29375'
 LPPL_SHA = 'c1ae6e179a6d28bbd5c483fbacc744acc75e922d598281dc3390aab26126e163'
 
-NOTICE_SHA = 'e4e7a9550ea7c68ab709caef39eab72a77a0ef128fdf9c34720d83081b37e2f1'
-SCOPE_SHA = '5e9c8443c51c32bcff3f1dcb1cc5c9fbdf96c398da86fa069c7ce9e4c2bcaca7'
+NOTICE_SHA = 'ea666ae9895586b5be824e0baa8f60fc3a765a97fdb8675906f8202f0265f22f'
+SCOPE_SHA = 'c4b17271cc4665f866dd48e2dc8d51cc7d1b7a12eee8ce9075fdf007f6bd5637'
 TEXLIVE_MANIFEST_SHA = '05460c40ceb64cdf5fa424a690164100bf750ed8c88d62c1231a469a5aa6ca99'
 
 
@@ -33,6 +33,14 @@ def checked(path, digest):
     body = path.read_bytes()
     if sha(body) != digest:
         raise ValueError(f'Reviewed input differs: {path.name}')
+    return body
+
+
+def checked_offer_notice(root, path, digest, location):
+    body = checked(root / path, digest)
+    urls = [line for line in body.splitlines() if line.startswith(b'https://mostlytext.app/opensource/')]
+    if urls != [location.encode()]:
+        raise ValueError(f'KaTeX source offer URL differs in {Path(path).name}')
     return body
 
 
@@ -96,7 +104,7 @@ def related_contents(root, inputs, body, inventory, module):
                 or not component['source_offer']['required']
                 or component['source_offer']['location'] != location):
             raise ValueError(f'{cid}: source package notice or location differs from the inventory')
-        files[f'licences/{Path(notice).name}'] = checked(root / notice, expected)
+        files[f'licences/{Path(notice).name}'] = checked_offer_notice(root, notice, expected, location)
     for cid in ('katex-plain-tex', 'katex-font-metrics', 'katex-mathjax-mapping-generator'):
         component_notices = {row['path']: row['sha256'] for row in components[cid]['licence_texts']}
         if not component_notices:
@@ -104,7 +112,11 @@ def related_contents(root, inputs, body, inventory, module):
         for name, expected in component_notices.items():
             if pins['notices'].get(name) != expected:
                 raise ValueError(f'{cid}: source package notice differs from the inventory')
-            files[f'licences/{Path(name).name}'] = checked(root / name, expected)
+            if cid in ('katex-plain-tex', 'katex-font-metrics') and name.endswith('--NOTICE.txt'):
+                text = checked_offer_notice(root, name, expected, location)
+            else:
+                text = checked(root / name, expected)
+            files[f'licences/{Path(name).name}'] = text
     expected_notices = {f'licences/{Path(name).name}' for name in pins['notices']}
     if expected_notices - files.keys():
         raise ValueError('Related source package notice coverage differs')
@@ -149,7 +161,9 @@ def contents(root, inputs, related_inputs):
             if not 0 <= start < stop <= len(body) or sha(body[start:stop]) != segment['range_sha256']:
                 raise ValueError('Mapped AMS-LaTeX range differs from the distributed code')
     source_map = checked(inputs / 'mermaid.min.js.map', scope['publisher_map_sha256'])
-    source_input = json.loads(source_map)['sourcesContent'][scope['katex_map_source_index']].encode()
+    publisher_map = json.loads(source_map)
+    source_index = scope['katex_map_source_index']
+    source_input = publisher_map['sourcesContent'][source_index].encode()
 
     known_paths = set()
     for name, checksum in TEXLIVE.items():
@@ -181,7 +195,15 @@ def contents(root, inputs, related_inputs):
     files['katex-distribution/src/macros.ts'] = notice + source_macros
     files['katex-distribution/dist/katex.mjs'] = notice + module
     files['katex-distribution/LICENSE'] = source_licence
-    files['source-map/mermaid.min.js.map'] = source_map
+    files['source-map/katex-binding.json'] = (json.dumps({
+        'publisher_package': 'https://registry.npmjs.org/mermaid/-/mermaid-11.17.2.tgz',
+        'publisher_map_path': 'package/source-map/mermaid.min.js.map',
+        'publisher_map_sha256': sha(source_map),
+        'source_index': source_index,
+        'source_path': publisher_map['sources'][source_index],
+        'source_sha256': sha(source_input),
+        'source_bytes': len(source_input),
+    }, indent=2) + '\n').encode()
     inventory = json.loads((root / 'compliance/inventory.json').read_bytes())
     component = next((row for row in inventory['components'] if row['id'] == 'katex-amsmath'), None)
     notices = {row['path']: row['sha256'] for row in component['licence_texts']} if component else {}
@@ -190,7 +212,8 @@ def contents(root, inputs, related_inputs):
     if notices != {licence_path: LPPL_SHA, notice_path: NOTICE_SHA}:
         raise ValueError('AMS-LaTeX package notices differ from the distribution inventory')
     files['licences/LPPL-1.3c.txt'] = checked(root / licence_path, LPPL_SHA)
-    files['licences/NOTICE.txt'] = checked(root / notice_path, NOTICE_SHA)
+    location = component['source_offer']['location']
+    files['licences/NOTICE.txt'] = checked_offer_notice(root, notice_path, NOTICE_SHA, location)
     files['README.md'] = (root / EVIDENCE / 'README.md').read_bytes()
     files['scope.json'] = scope_data
     related = related_contents(root, related_inputs, body, inventory, module)

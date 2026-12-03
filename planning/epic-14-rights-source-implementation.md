@@ -53,6 +53,26 @@ their presence in the artifact contract. All existing release and source-offer
 predicates still apply.
 
 
+### Dagre queue and KaTeX source offer
+
+The retained Dagre feedback-arc queue uses the six cited textbook
+pointer updates. Replace the private bucket implementation using an
+ordered set and a weak map. Keep the greedy consumer, ordered queue
+operations and bundle entry points. Verify the exact splice, normal
+and forced greedy rendering, and unchanged mapped KaTeX ranges and
+C4 shape bytes. These checks cover the replacement and the affected
+source package, with installed Release and signed-artifact checks
+recorded separately.
+
+Verify the complete original Mermaid source map against its pin when
+assembling the KaTeX source offer. The archive carries the exact
+KaTeX entry identity and the already included preferred source and
+module. It excludes the original map container because its other
+entries include the historical renderer fragments that MostlyText
+replaced. The embedded notice, inventory and source package use the same
+revision 7 address. The assembler's first retry identified the older
+revision 6 link in the runtime trailer.
+
 ## D2 default font name amendment
 
 The licence review found five bundled Adobe-derived TrueType faces that retain

@@ -50,9 +50,12 @@ with the current splices in `compliance/`. Extract
 use it as the `--upstream` argument to the packaged
 `patch_mermaid_remedies.py`. The script writes the current
 `mermaid.min.js` with the reviewed distribution notice. This step replays
-the MostlyText changes over the publisher output. The archive binds the
-publisher's map to the KaTeX module and includes the upstream source and
-version links for rebuilding and examining those inputs.
+the MostlyText changes over the publisher output. The archive records
+the exact publisher map digest, KaTeX entry and module hash in
+`source-map/katex-binding.json`. The full publisher map is a verification
+input obtained from the pinned npm package. The source offer carries the
+KaTeX source and module. It omits unrelated publisher map entries,
+including historical Mermaid code replaced in the distributed renderer.
 
 Public source availability requires approved deployment followed by full
 anonymous download verification. The local archive is not a retrieval

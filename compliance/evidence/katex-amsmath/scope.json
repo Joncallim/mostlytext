@@ -4,7 +4,7 @@
   "mermaid_source_revision": "dcb694ddb58dc5ad3502e7e903cac05fd812eac3",
   "upstream_mermaid_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
   "publisher_map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
-  "reviewed_mermaid_body_sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78",
+  "reviewed_mermaid_body_sha256": "5a8497fd770f04734e0937f1f1390a67e960714f81fdec82d54c8446a5c086ee",
   "katex_version": "0.16.47",
   "katex_source_revision": "878a61be7743a8ec4ee725b0b5efa810b5167c79",
   "katex_module_path": "package/dist/katex.mjs",

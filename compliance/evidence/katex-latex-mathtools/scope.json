@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "reviewed_product_sha256": "ad3d03511819186f7a33cfa02ea37813841a6fcb75188470ac8b3d77e5f026ab",
-  "mermaid_body_sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78",
+  "reviewed_product_sha256": "85d2dfc1b68430c547602117ce334867c152513e30bb915fcac6d1e24e30aaf9",
+  "mermaid_body_sha256": "5a8497fd770f04734e0937f1f1390a67e960714f81fdec82d54c8446a5c086ee",
   "publisher_map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
   "katex_module_sha256": "09a78a9812d1e7d3ace85033512e6a450127b9554ef281b4b6567408694c6e36",
   "observed_2014_latex_exact_expansions": {

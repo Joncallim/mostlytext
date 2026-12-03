@@ -1803,7 +1803,7 @@ typesetting. The original .sty files remain the LaTeX installation.
 The distribution page lists the unmodified upstream archives and provides the
 KaTeX source, licensed source references, scope receipt, and build and
 adaptation instructions for these contributions:
-https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 KaTeX and Mermaid preserve their own applicable licences. Direct support
 questions about this distribution to MostlyText.
@@ -11771,7 +11771,7 @@ OFL and AMSFonts texts. Original Computer Modern and Ralph Smith terms and
 files are preserved in the source package.
 
 Sources and measured correspondence:
-https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 ```
 
 ### katex-metrics-amsfonts--OFL-1.1.txt
@@ -15886,7 +15886,7 @@ JavaScript, HTML and MathML. It runs inside KaTeX and is not an installable
 replacement for a LaTeX2e format or source file.
 
 Original work and KaTeX adaptations:
-https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 Direct support questions concerning this distribution to MostlyText.
 ```
@@ -19006,7 +19006,7 @@ Mathtools 1.21 publisher volumes and DocStrip-reproduced companion files
 are included in the local source package.
 
 Original work and KaTeX adaptations:
-https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 Direct support questions concerning this distribution to MostlyText.
 ```
@@ -19019,7 +19019,7 @@ Direct support questions concerning this distribution to MostlyText.
 - Upstream: https://github.com/mermaid-js/mermaid
 - Licence: MIT
 - Copyright (c) 2014 - 2022 Knut Sveidqvist
-- Local modifications: Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package.
+- Local modifications: Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package.
 - Bundles: @braintree/sanitize-url, @iconify/utils, @mermaid-js/parser, @upsetjs/venn.js, cytoscape, cytoscape-cose-bilkent, cytoscape-fcose, d3, d3-sankey, dagre-d3-es, dayjs, dompurify, es-toolkit, fastdom, katex, khroma, marked, roughjs, stylis, ts-dedent, uuid
 
 ### MERMAID-LICENSE.txt
@@ -20110,7 +20110,7 @@ filenames. The TeXbook is a behavioral reference and is not part of the
 source offer.
 
 Source and adaptation details:
-https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 Direct support questions concerning this distribution to MostlyText.
 ```
