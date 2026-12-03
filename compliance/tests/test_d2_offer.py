@@ -16,12 +16,37 @@ import verify_d2_offer  # noqa: E402
 import prepare_d2_source_offer as prepare  # noqa: E402
 from prepare_current_d2_source import (  # noqa: E402
     ELKJS_UNUSED_WRAPPER,
+    go_test_binary_exclusions,
     project_elkjs_source,
     verify_mathjax_webfonts,
 )
 
 
 class D2OfferVerifierTests(unittest.TestCase):
+    def test_unused_go_object_fixtures_exclude_no_renderer_build_input(self):
+        evidence = REPO / 'compliance/evidence/d2-script-correspondence'
+        selection = (evidence / 'go-stdlib-current.tsv').read_bytes()
+        digest = hashlib.sha256(selection).hexdigest()
+        selected = {line.partition('\t')[0] for line in selection.decode().splitlines()[1:]}
+        libtiff = 'go/src/debug/elf/testdata/libtiffxx.so_'
+        fixtures = go_test_binary_exclusions(evidence, digest, selected)
+
+        self.assertEqual(len(fixtures), 58)
+        self.assertEqual(fixtures[libtiff]['size'], 9064)
+        self.assertIn('go/src/debug/elf/testdata/hello-world-core.gz', fixtures)
+        self.assertNotIn('go/src/debug/elf/symbols_test.go', fixtures)
+        self.assertFalse(selected & fixtures.keys())
+        with self.assertRaisesRegex(ValueError, 'Go test binary exclusion scope'):
+            go_test_binary_exclusions(evidence, digest, selected | {libtiff})
+        with self.assertRaisesRegex(ValueError, 'Go test binary exclusion scope'):
+            go_test_binary_exclusions(evidence, '0' * 64, selected)
+        with tempfile.TemporaryDirectory() as tmp:
+            receipt = 'go-unused-test-binaries.json'
+            data = (evidence / receipt).read_bytes()
+            (Path(tmp) / receipt).write_bytes(data.replace(b'libtiffxx.so_', b'libtiffyy.so_'))
+            with self.assertRaisesRegex(ValueError, 'Reviewed source input differs'):
+                go_test_binary_exclusions(Path(tmp), digest, selected)
+
     def test_elkjs_projection_excludes_only_the_pinned_unused_gradle_wrapper(self):
         retained = 'elkjs-0.8.2/src/java/Worker.java'
         contents = b'preferred source'

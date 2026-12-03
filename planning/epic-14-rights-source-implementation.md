@@ -77,3 +77,20 @@ original evidence. The browser keeps the same bundle route, decoder, Go JS
 runtime and public preview/export API. Validate error recovery, output and
 performance before integrating. Guide and exact artifact bindings are in the
 [ELK replacement record](../compliance/evidence/d2-elk-replacement/README.md).
+
+## Go test binary exclusion
+
+At `ca03d6a007d42f8994fd8febbf79fa43aa74ce28`, the staged D2 preferred Go
+source still carries a LibTIFF shared library used by Go's ELF parser tests.
+The other recognized object fixtures are also outside the three D2 build
+selections. The recipient needs source that can rebuild the shipped renderers.
+Go's complete test corpus is available from its original distribution.
+
+Extend the existing Go archive projection with the explicit, hash-bound list
+of test-only binary members. Keep the test sources, build inputs, generated
+SDK metadata and licences. Refuse a changed binary identity, a duplicate
+exclusion or any overlap with the selected renderer source. Leave the
+renderer, notice bundle, inventory and strict release rules intact. Rebuild
+the unpublished archive and compare every retained member to the previous
+packet, including each selected Go source and the renderer build receipts.
+The historical public archive digests and fixtures remain evidence.
