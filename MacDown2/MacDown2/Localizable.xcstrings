@@ -7448,13 +7448,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open a Sample Document"
+            "value": "サンプル書類を開く"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open a Sample Document"
+            "value": "Otwórz przykładowy dokument"
           }
         }
       }
@@ -10445,13 +10445,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Start Writing"
+            "value": "書き始める"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Start Writing"
+            "value": "Zacznij pisać"
           }
         }
       }
@@ -13257,6 +13257,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "źródło diagramu jest zbyt duże"
+          }
+        }
+      }
+    },
+    "firstRun.sampleDocument": {
+      "comment": "Editable Markdown sample. Translate prose and diagram labels. Preserve fences, URLs, code, TeX, and Mermaid node IDs and arrows.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "# Welcome to MostlyText\n\nThis is a sample document, open for you to explore — edit it, or start a\nnew one from the **File** menu whenever you're ready.\n\n## Formatting\n\nMostlyText supports **bold**, *italic*, `inline code`, and [links](https://example.com).\n\n- A bullet list\n- With a couple of items\n- Including one nested below\n    - Like this\n\n> A blockquote, for quoting something worth quoting.\n\n## Code\n\n```swift\nlet greeting = \"Hello, Markdown!\"\nprint(greeting)\n```\n\n## Math\n\nInline math like $E = mc^2$, or a display equation:\n\n$$\n\\int_0^\\infty e^{-x} \\, dx = 1\n$$\n\n## Diagrams\n\n```mermaid\ngraph LR\n    Write[Write Markdown] --> Preview[Live Preview]\n    Preview --> Export[Export to HTML or PDF]\n```\n\nHappy writing!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "# Bienvenue dans MostlyText\n\nExplorez cet exemple de document. Vous pouvez le modifier ou créer un document depuis le menu **Fichier**.\n\n## Mise en forme\n\nMostlyText prend en charge le **gras**, l’*italique*, le `code en ligne` et les [liens](https://example.com).\n\n- Un élément de liste\n- Un deuxième élément\n- Un autre élément de la liste\n    - Comme ceci\n\n> Une citation pour mettre en valeur un passage.\n\n## Code\n\n```swift\nlet greeting = \"Hello, Markdown!\"\nprint(greeting)\n```\n\n## Mathématiques\n\nUne formule dans le texte, comme $E = mc^2$, ou une équation sur sa propre ligne :\n\n$$\n\\int_0^\\infty e^{-x} \\, dx = 1\n$$\n\n## Diagrammes\n\n```mermaid\ngraph LR\n    Write[Écrire en Markdown] --> Preview[Aperçu en direct]\n    Preview --> Export[Exporter en HTML ou PDF]\n```\n\nBonne écriture !"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "# MostlyTextへようこそ\n\nこのサンプル書類を自由に編集してみましょう。**ファイル**メニューから新規書類を作成することもできます。\n\n## 書式\n\nMostlyText は **太字**、*斜体*、`インラインコード`、[リンク](https://example.com) に対応しています。\n\n- 箇条書きの項目\n- 2つ目の項目\n- もう1つの項目\n    - このように入れ子にできます\n\n> 引用文を目立たせたいときは、ブロック引用を使います。\n\n## コード\n\n```swift\nlet greeting = \"Hello, Markdown!\"\nprint(greeting)\n```\n\n## 数式\n\n$E = mc^2$ のようなインライン数式や、独立した行に表示する数式を入力できます。\n\n$$\n\\int_0^\\infty e^{-x} \\, dx = 1\n$$\n\n## 図表\n\n```mermaid\ngraph LR\n    Write[Markdownを書く] --> Preview[ライブプレビュー]\n    Preview --> Export[HTMLまたはPDFに書き出す]\n```\n\nさっそく書き始めましょう！"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "# Witamy w MostlyText\n\nMożesz dowolnie zmieniać ten przykładowy dokument lub utworzyć nowy z menu **Plik**.\n\n## Formatowanie\n\nMostlyText obsługuje **pogrubienie**, *kursywę*, `kod w tekście` oraz [łącza](https://example.com).\n\n- Element listy punktowanej\n- Drugi element\n- Kolejny element\n    - Tak wygląda zagnieżdżenie\n\n> Cytat blokowy pozwala wyróżnić przytaczany fragment.\n\n## Kod\n\n```swift\nlet greeting = \"Hello, Markdown!\"\nprint(greeting)\n```\n\n## Matematyka\n\nWzór w tekście, na przykład $E = mc^2$, albo równanie w osobnym wierszu:\n\n$$\n\\int_0^\\infty e^{-x} \\, dx = 1\n$$\n\n## Diagramy\n\n```mermaid\ngraph LR\n    Write[Pisz w Markdownie] --> Preview[Podgląd na żywo]\n    Preview --> Export[Eksportuj do HTML lub PDF]\n```\n\nMiłego pisania!"
           }
         }
       }

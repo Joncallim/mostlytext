@@ -6801,7 +6801,7 @@
       "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
       "bundle": "Bundle.main (project target resource)",
       "key": "Line %@, column %@: %@",
-      "source_default_value": "Line %@, column %@: %@",
+      "source_default_value": "Line %1$@, column %2$@: %3$@",
       "translator_comment": "unknown_no_catalog_comment",
       "required_locales": [
         "fr",
@@ -16228,6 +16228,39 @@
         "MacDown2/MacDown2/DiagramFailurePresentation.swift:21"
       ],
       "callsite_evidence": "direct_literal_static_match",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
+      "key": "firstRun.sampleDocument",
+      "source_default_value": "# Welcome to MostlyText\n\nThis is a sample document, open for you to explore — edit it, or start a\nnew one from the **File** menu whenever you're ready.\n\n## Formatting\n\nMostlyText supports **bold**, *italic*, `inline code`, and [links](https://example.com).\n\n- A bullet list\n- With a couple of items\n- Including one nested below\n    - Like this\n\n> A blockquote, for quoting something worth quoting.\n\n## Code\n\n```swift\nlet greeting = \"Hello, Markdown!\"\nprint(greeting)\n```\n\n## Math\n\nInline math like $E = mc^2$, or a display equation:\n\n$$\n\\int_0^\\infty e^{-x} \\, dx = 1\n$$\n\n## Diagrams\n\n```mermaid\ngraph LR\n    Write[Write Markdown] --> Preview[Live Preview]\n    Preview --> Export[Export to HTML or PDF]\n```\n\nHappy writing!",
+      "translator_comment": "Editable Markdown sample. Translate prose and diagram labels. Preserve fences, URLs, code, TeX, and Mermaid node IDs and arrows.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {

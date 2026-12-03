@@ -50,46 +50,55 @@ struct FirstRunView: View {
 /// Document" action — a brief tour of the editor's own headline features,
 /// written in the Markdown it demonstrates.
 enum FirstRunSampleDocument {
-    static let text = """
-    # Welcome to MostlyText
+    static var text: String {
+        String(
+            localized: "firstRun.sampleDocument",
+            defaultValue: """
+            # Welcome to MostlyText
 
-    This is a sample document, open for you to explore — edit it, or start a
-    new one from the **File** menu whenever you're ready.
+            This is a sample document, open for you to explore — edit it, or start a
+            new one from the **File** menu whenever you're ready.
 
-    ## Formatting
+            ## Formatting
 
-    MostlyText supports **bold**, *italic*, `inline code`, and [links](https://example.com).
+            MostlyText supports **bold**, *italic*, `inline code`, and [links](https://example.com).
 
-    - A bullet list
-    - With a couple of items
-    - Including one nested below
-        - Like this
+            - A bullet list
+            - With a couple of items
+            - Including one nested below
+                - Like this
 
-    > A blockquote, for quoting something worth quoting.
+            > A blockquote, for quoting something worth quoting.
 
-    ## Code
+            ## Code
 
-    ```swift
-    let greeting = "Hello, Markdown!"
-    print(greeting)
-    ```
+            ```swift
+            let greeting = "Hello, Markdown!"
+            print(greeting)
+            ```
 
-    ## Math
+            ## Math
 
-    Inline math like $E = mc^2$, or a display equation:
+            Inline math like $E = mc^2$, or a display equation:
 
-    $$
-    \\int_0^\\infty e^{-x} \\, dx = 1
-    $$
+            $$
+            \\int_0^\\infty e^{-x} \\, dx = 1
+            $$
 
-    ## Diagrams
+            ## Diagrams
 
-    ```mermaid
-    graph LR
-        Write[Write Markdown] --> Preview[Live Preview]
-        Preview --> Export[Export to HTML or PDF]
-    ```
+            ```mermaid
+            graph LR
+                Write[Write Markdown] --> Preview[Live Preview]
+                Preview --> Export[Export to HTML or PDF]
+            ```
 
-    Happy writing!
-    """
+            Happy writing!
+            """,
+            comment: """
+            Editable Markdown sample. Translate prose and diagram labels. \
+            Preserve fences, URLs, code, TeX, and Mermaid node IDs and arrows.
+            """
+        )
+    }
 }
