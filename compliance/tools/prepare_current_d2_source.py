@@ -15,7 +15,7 @@ from zipfile import ZipFile
 import prepare_d2_source_offer as historical
 from audit_d2_go_runtime import inspect_wasm
 from project_d2_cctld import project as project_cctld, verify_query as verify_cctld_query
-from seed_d2_module_proxy import CURRENT_OVERRIDES
+from seed_d2_module_proxy import CURRENT_OVERRIDES, MODULE_PROJECTIONS, project_module, projected_module_path
 
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/d2-script-correspondence')
@@ -29,6 +29,7 @@ GO_KECCAK_RECEIPT_SHA = 'de4bb63f78123ace8df92f9159e50b7e8e331cce2f93864d3544c49
 GO_DECIMAL_RECEIPT_SHA = 'bebdcccff36a964b247a7b0ed0ede0a574727a9e46b4d1ec34d4301f7882fb12'
 GO_NUMERIC_RUNTIME_RECEIPT_SHA = '99cfa0b675e0926ef85335a95c7a8364c5b91bab6f3c372ea89acd1be7974c63'
 GO_BORINGSSL_RSA_RECEIPT_SHA = '599500c396da944b0e49fb06758c623e2e8f6d979273546e0c5b08e6b1cdbc27'
+GO_MODULE_FIXTURE_RECEIPT_SHA = 'cbc084b75f85283ce06c8f0782c99d9aecac835b3b154773321445e80575090b'
 GO_INFLATE_RECEIPT_SHA = 'ac5eb8a5daa39baadb0c6fbc10cf4259a7b752a4d460dd313edae4ac4d03fa76'
 GO_BIDI_RECEIPT_SHA = '23954a7c14c1b94aa64b7efb94dfa09a04affa2943488e5d44359d4381b97ba8'
 GO_PDQSORT_RECEIPT_SHA = '653cec020b765e63ef4474c1917f04b58eb4585300578cf19b9d722393fb13da'
@@ -89,6 +90,7 @@ CANDIDATE_EVIDENCE = (
     'go-pdqsort-origin.json', 'go-pdqsort-origin.md',
     'go-numeric-runtime-origins.json', 'go-numeric-runtime-origins.md',
     'go-boringssl-rsa-table.json', 'go-boringssl-rsa-table.md',
+    'go-module-fixture-exclusions.json', 'go-module-fixture-exclusions.md',
     'go-swiss-map-origin.json', 'go-swiss-map-origin.md',
     'go-sizeclass-origin.json', 'go-sizeclass-origin.md',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
@@ -476,12 +478,26 @@ from preferred-source/go1.24.6-mostlytext.tar.gz. Verify each file against
 its replacement_sha256 receipt. The commands below use GO_ROOT for the
 modified SDK's root directly above bin/go.
 
-Run the module-proxy seeder against the complete archive. The report lists
-16 exact unmodified module/version pairs. The other three build from the
-patched source directories in the preferred D2 archive. Populate an empty
-cache from that local proxy with only the reported pairs. For example:
+The source archive retains every source member of three Go modules except
+the optional test or viewer fixtures listed in the source review. Copies
+of the original module ZIPs are needed to preserve Go's exact module
+checksums. Fetch these original ZIPs into MODULE_INPUTS before going
+offline:
 
-  python3 build/seed_d2_module_proxy.py --archive ARCHIVE --include-native --output PROXY > modules.json
+  https://proxy.golang.org/github.com/dlclark/regexp2/@v/v1.11.4.zip
+      Save as regexp2.zip
+  https://proxy.golang.org/github.com/golang/freetype/@v/v0.0.0-20170609003504-e2365dfdc4a0.zip
+      Save as freetype.zip
+  https://proxy.golang.org/github.com/google/pprof/@v/v0.0.0-20240927180334-d43a67379298.zip
+      Save as pprof.zip
+
+The module-proxy seeder checks their hashes and proves that each included
+projection matches the original ZIP after omitting only the named files.
+The report lists 16 exact unmodified module/version pairs. The other three
+build from the patched source directories in the preferred D2 archive.
+Populate an empty cache from that local proxy using only the reported pairs.
+
+  python3 build/seed_d2_module_proxy.py --archive ARCHIVE --include-native --upstream-module-dir MODULE_INPUTS --output PROXY > modules.json
   python3 -c 'import json; print("\\n".join(m["module"]+"@"+m["version"] for m in json.load(open("modules.json"))["modules"]))' > modules.txt
   GOPROXY=file:///ABSOLUTE/PROXY GOMODCACHE=/ABSOLUTE/MODULE_CACHE GOSUMDB=off \\
     GOTOOLCHAIN=local GOWORK=off GOENV=off xargs GO_ROOT/bin/go mod download < modules.txt
@@ -1012,6 +1028,14 @@ def project(args):
     files['native-source/notices/D2-NOTICE.txt'] = installed_notice
     files['native-source/README.txt'] = (b'Native supplement source and notices. This projection uses the top-level manifest. '
                                           b'Current build instructions are in the archive root README.txt.\n')
+    fixtures = json.loads(checked(folder / 'go-module-fixture-exclusions.json', GO_MODULE_FIXTURE_RECEIPT_SHA))
+    projections = fixtures['projections']
+    if (projections.keys() != MODULE_PROJECTIONS.keys()
+            or fixtures['wasm_sha256'] != runtime['wasm_sha256']
+            or fixtures['native_archive_sha256'] != runtime['universal_archive_sha256']):
+        raise ValueError('Optional fixture review differs from the D2 builds')
+    for entry, record in projections.items():
+        files[projected_module_path(entry)] = project_module(files.pop(entry), record)
     files['README.txt'] = README
     files['original-review/README.txt'] = (b'Historical review inputs retained selectively. The original manifest lives '
                                             b'in the historical archive; this candidate has its own manifest.\n')
@@ -1020,6 +1044,7 @@ def project(args):
             raise ValueError(f'Local private path in source scope: {name}')
     manifest = {'schema': 1, 'status': 'local source-only review', 'runtime': runtime,
                 'module_overrides': CURRENT_OVERRIDES,
+                'module_projections': projections,
                 'files': list(manifest_files(files).values())}
     files['manifest.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
     return files, manifest

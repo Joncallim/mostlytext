@@ -7,6 +7,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -14,6 +15,7 @@ sys.path.insert(0, str(REPO / "compliance" / "tools"))
 
 import verify_d2_offer  # noqa: E402
 import prepare_d2_source_offer as prepare  # noqa: E402
+from seed_d2_module_proxy import project_module  # noqa: E402
 from prepare_current_d2_source import (  # noqa: E402
     ELKJS_UNUSED_WRAPPER,
     go_test_binary_exclusions,
@@ -23,6 +25,37 @@ from prepare_current_d2_source import (  # noqa: E402
 
 
 class D2OfferVerifierTests(unittest.TestCase):
+
+    def test_go_module_projection_keeps_build_source_and_licence(self):
+        module = 'example.org/example'
+        version = 'v1.0.0'
+        root = f'{module}@{version}/'
+        members = {'build.go': b'build source', 'tests/fixture': b'optional test', 'LICENSE': b'module terms'}
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, 'w') as archive:
+            for name, data in members.items():
+                archive.writestr(root + name, data)
+        original = buffer.getvalue()
+
+        def identity(name):
+            return {'bytes': len(members[name]), 'sha256': hashlib.sha256(members[name]).hexdigest()}
+
+        record = {'module': module, 'version': version, 'zip_sha256': hashlib.sha256(original).hexdigest(),
+                  'selected': {'build.go': identity('build.go')},
+                  'excluded': {'tests/fixture': identity('tests/fixture')}}
+        projected = project_module(original, record)
+        self.assertEqual(projected, project_module(original, record))
+        with zipfile.ZipFile(io.BytesIO(projected)) as archive:
+            self.assertEqual(archive.namelist(), [root + 'LICENSE', root + 'build.go'])
+            self.assertEqual(archive.read(root + 'build.go'), members['build.go'])
+            self.assertEqual(archive.read(root + 'LICENSE'), members['LICENSE'])
+        with self.assertRaisesRegex(ValueError, 'ZIP differs'):
+            project_module(original + b'!', record)
+        with self.assertRaisesRegex(ValueError, 'overlap'):
+            project_module(original, {**record, 'excluded': record['selected']})
+        with self.assertRaisesRegex(ValueError, 'member differs'):
+            project_module(original, {**record, 'excluded': {'tests/fixture': identity('build.go')}})
+
     def test_unused_go_object_fixtures_exclude_no_renderer_build_input(self):
         evidence = REPO / 'compliance/evidence/d2-script-correspondence'
         selection = (evidence / 'go-stdlib-current.tsv').read_bytes()
