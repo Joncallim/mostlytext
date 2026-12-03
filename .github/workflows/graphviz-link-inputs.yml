@@ -27,7 +27,7 @@ jobs:
           python3 "$overlay/apply-source-overlay.py" "$RUNNER_TEMP/link-capture/context/graphviz-16.0.0.tar.gz" \
             "$overlay/source-overlay" "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz"
           set -o pipefail
-          gzip -dc "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz" | sha256sum -c <(printf '%s  -\n' a08af46fdddc36a97803ac0ed98ae674b0d16929919d94803ee8c3b44283e9e1)
+          gzip -dc "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz" | sha256sum -c <(printf '%s  -\n' 60cca2b71ccc02d845411b7b87a19f617bcfb7901e07324a72b33fbf5a337310)
           cp "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz" "$RUNNER_TEMP/link-capture/link-context/graphviz-16.0.0.tar.gz"
           cp compliance/evidence/graphviz-header-probe/headers.py "$RUNNER_TEMP/link-capture/link-context/headers.py"
           cp compliance/evidence/graphviz-header-probe/sdk-dependencies.py "$RUNNER_TEMP/link-capture/link-context/sdk-dependencies.py"

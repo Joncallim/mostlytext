@@ -125,19 +125,32 @@ int circuit_model(graph_t * g, int nG)
     double **const Gm = new_array(nG, nG, 0.0);
     double **const Gm_inv = new_array(nG, nG, 0.0);
 
-    /* set non-diagonal entries */
+    int rv = 0;
+    /* Use the dense indices assigned by scan_graph_mode for this graph. */
     for (node_t *v = agfstnode(g); v; v = agnxtnode(g, v)) {
-	for (edge_t *e = agfstedge(g, v); e; e = agnxtedge(g, e, v)) {
-	    const long i = AGSEQ(agtail(e));
-	    const long j = AGSEQ(aghead(e));
-	    if (i == j)
-		continue;
-	    /* conductance is 1/resistance */
-	    Gm[i][j] = Gm[j][i] = -1.0 / ED_dist(e);	/* negate */
-	}
+        for (edge_t *e = agfstedge(g, v); e; e = agnxtedge(g, e, v)) {
+            const int i = ND_id(agtail(e));
+            const int j = ND_id(aghead(e));
+            if (i < 0 || j < 0 || i >= nG || j >= nG) {
+                goto cleanup;
+            }
+            if (i == j) {
+                continue;
+            }
+            /* conductance is 1/resistance */
+            const double resistance = ED_dist(e);
+            if (resistance <= 0 || !isfinite(resistance)) {
+                goto cleanup;
+            }
+            const double conductance = -1.0 / resistance;
+            if (!isfinite(conductance)) {
+                goto cleanup;
+            }
+            Gm[i][j] = Gm[j][i] = conductance;
+        }
     }
 
-    const int rv = solveCircuit(nG, Gm, Gm_inv);
+    rv = solveCircuit(nG, Gm, Gm_inv);
 
     if (rv)
 	for (int i = 0; i < nG; i++) {
@@ -146,6 +159,7 @@ int circuit_model(graph_t * g, int nG)
 		    Gm_inv[i][i] + Gm_inv[j][j] - 2.0 * Gm_inv[i][j];
 	    }
 	}
+cleanup:
     free_array(Gm);
     free_array(Gm_inv);
     return rv;

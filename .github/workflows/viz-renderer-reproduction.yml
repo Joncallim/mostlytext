@@ -26,7 +26,7 @@ jobs:
           source="$RUNNER_TEMP/viz-circuit/graphviz-label-source.tar.gz"
           gzip -dc "$source" | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/viz-circuit/source-tar.sha256"
           test "$(cat "$RUNNER_TEMP/viz-circuit/source-tar.sha256")" = \
-            a08af46fdddc36a97803ac0ed98ae674b0d16929919d94803ee8c3b44283e9e1
+            60cca2b71ccc02d845411b7b87a19f617bcfb7901e07324a72b33fbf5a337310
           tar -tzf "$source" > "$RUNNER_TEMP/viz-circuit/source-paths.txt"
           if grep -Eq '/neatogen/(lu|matinv)\.c$' "$RUNNER_TEMP/viz-circuit/source-paths.txt"; then exit 1; fi
           git rev-parse HEAD > "$RUNNER_TEMP/viz-circuit/source-head.txt"
@@ -51,6 +51,8 @@ jobs:
           node "$driver" "$candidate" "$(sha256sum "$candidate" | cut -d' ' -f1)" \
             > "$RUNNER_TEMP/viz-circuit/candidate-layouts.json"
           cmp "$RUNNER_TEMP/viz-circuit/baseline-layouts.json" "$RUNNER_TEMP/viz-circuit/candidate-layouts.json"
+          node "$driver" "$candidate" "$(sha256sum "$candidate" | cut -d' ' -f1)" KK \
+            > "$RUNNER_TEMP/viz-circuit/kk-circuit-layouts.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
