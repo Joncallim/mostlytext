@@ -17870,12 +17870,14 @@ Licence URL: http://www.stixfonts.org/user_license.html
 - Version: KaTeX 0.16.47
 - Upstream: https://github.com/mathjax/MathJax-dev/blob/c385ab91ea8839ca30319b3ec9e746e1c817a92f/fonts/OTF/TeX/makeFF
 - Licence: Apache-2.0
-- MathJax project and contributors
+- Copyright (c) 2009-2011 Design Science, Inc.
 
 ### katex-mathjax-mapping--NOTICE.txt
 
 ```text
 MathJax TeX font generation contribution to the KaTeX source package.
+
+Copyright (c) 2009-2011 Design Science, Inc.
 
 KaTeX labels its glyph mapping generator as an adaptation of
 MathJax-dev/fonts/OTF/TeX/makeFF under the Apache License, Version 2.0.
@@ -17884,8 +17886,9 @@ and emits a JSON mapping for KaTeX. An exact source comparison is included
 with the metric replay. The Perl program is a source-build input. The app
 contains the resulting KaTeX glyph metrics.
 
-Original MathJax project and contributors:
+Original generator and upstream licensing notice:
 https://github.com/mathjax/MathJax-dev/tree/c385ab91ea8839ca30319b3ec9e746e1c817a92f/fonts/OTF/TeX
+https://raw.githubusercontent.com/mathjax/MathJax-dev/c385ab91ea8839ca30319b3ec9e746e1c817a92f/README.txt
 ```
 
 ### katex-mathjax-mapping--APACHE-2.0.txt

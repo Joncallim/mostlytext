@@ -14,7 +14,7 @@ from patch_mermaid_remedies import distribution_notice, mermaid_body, sha, verif
 
 EVIDENCE = Path('compliance/evidence/katex-amsmath')
 RELATED = Path('compliance/evidence/katex-latex-mathtools')
-RELATED_INPUTS_SHA = 'c2090eadcb6f3d7fbed07210a5641e495e41af761ef2d67229e32b969f1b6e21'
+RELATED_INPUTS_SHA = '6afb5ce3a60d2674a6f825db98f0b116568eb8cb7517b0045594c5b1d7cf7ca5'
 TEXLIVE = {
     'amsmath.tar.xz': 'c23ff41476a579440b237ceadc2d29c619766d58bc2bf6e2ee97d2305a79c018',
     'amsmath.source.tar.xz': 'e3c31d14b601519ca4a68f7bd7d4cd9698958648117643dd7f8666d28961399a',

@@ -1451,13 +1451,13 @@
       "upstream": "https://github.com/mathjax/MathJax-dev/blob/c385ab91ea8839ca30319b3ec9e746e1c817a92f/fonts/OTF/TeX/makeFF",
       "licence": "Apache-2.0",
       "copyright": [
-        "MathJax project and contributors"
+        "Copyright (c) 2009-2011 Design Science, Inc."
       ],
       "licence_texts": [
         {
           "path": "compliance/licenses/katex-mathjax-mapping--NOTICE.txt",
-          "sha256": "eddd43863945157206c38b038c97d13d931df5f1130ff07202b24047b0f6ad53",
-          "upstream": "https://github.com/mathjax/MathJax-dev/blob/c385ab91ea8839ca30319b3ec9e746e1c817a92f/fonts/OTF/TeX/makeFF"
+          "sha256": "c573675e0bfa8c0b0920109aafc449ebaae71db59334388564df0bf55ac2ab84",
+          "upstream": "https://raw.githubusercontent.com/mathjax/MathJax-dev/c385ab91ea8839ca30319b3ec9e746e1c817a92f/README.txt"
         },
         {
           "path": "compliance/licenses/katex-mathjax-mapping--APACHE-2.0.txt",

@@ -91,6 +91,10 @@
     "original/font-metrics/rsfs.tar.xz": {
       "sha256": "4f3676623c81b1f6f4704718da2a6a34ae65cf64762720a7fba75b6cec52df91",
       "bytes": 56088
+    },
+    "original/font-metrics/mathjax-dev-README.txt": {
+      "sha256": "53c2d3de5c8cbcb44bd6330e1e061374c2699b97aae1702cf707ab105e180021",
+      "bytes": 2525
     }
   },
   "evidence": {
@@ -114,7 +118,7 @@
     "compliance/licenses/katex-font-metrics--NOTICE.txt": "6ac21989a9e26a12820352c38a11e9891d6e373691fa122c481b53acf50d1629",
     "compliance/licenses/katex-metrics-amsfonts--OFL-1.1.txt": "aa783fdd47e92743bafe79277ac4067d20339344dc5b64a09c2d0f869b2999dc",
     "compliance/licenses/katex-metrics--OFL-1.1.txt": "ebc109078c06f79af74cf2b27454c262830d12a65749f0e2bf25d1ac1db7a02a",
-    "compliance/licenses/katex-mathjax-mapping--NOTICE.txt": "eddd43863945157206c38b038c97d13d931df5f1130ff07202b24047b0f6ad53",
+    "compliance/licenses/katex-mathjax-mapping--NOTICE.txt": "c573675e0bfa8c0b0920109aafc449ebaae71db59334388564df0bf55ac2ab84",
     "compliance/licenses/katex-mathjax-mapping--APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
   }
 }
