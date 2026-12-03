@@ -134,6 +134,7 @@ class ReleaseScriptModeTests(unittest.TestCase):
         (self.repo / "compliance/tools").mkdir(parents=True)
         (self.repo / "MacDown2").mkdir()
         shutil.copy(SCRIPT, self.repo / "release/macos/sign-notarize-dmg.sh")
+        shutil.copyfile(REPO / "LICENSE", self.repo / "LICENSE")
         (self.repo / "compliance/tools/compliance.py").write_text(FAKE_COMPLIANCE)
         package_dir = self.repo / "MacDown2/Packages/MacDownKit"
         package_dir.mkdir(parents=True)
@@ -436,6 +437,15 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertNotIn("mostlytext.zip", sums.split("# not distributed")[0])
         self.assertIn("MostlyText-0.1.0-7.dmg", sums.split("# not distributed")[0])
         self.assertIn("syspolicy_check distribution ", self.calls.read_text())
+
+    def test_closed_beta_dmg_stages_the_canonical_mit_licence(self) -> None:
+        result = self.run_script("--closed-beta")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        licence = self.out / "dmg-stage/LICENSE.txt"
+        self.assertTrue(licence.is_file())
+        self.assertEqual(licence.read_bytes(), (REPO / "LICENSE").read_bytes())
+        self.assertIn("MIT License", licence.read_text())
+        self.assertIn("MacDown", licence.read_text())
 
     def test_missing_or_nonexecutable_embedded_cli_stops_before_notarisation(self) -> None:
         for failure in ("MISSING_EMBEDDED_CLI", "NONEXECUTABLE_EMBEDDED_CLI"):
