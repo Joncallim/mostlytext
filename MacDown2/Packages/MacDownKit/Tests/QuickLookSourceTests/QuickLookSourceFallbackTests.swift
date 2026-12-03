@@ -1,3 +1,4 @@
+import CryptoKit
 import Darwin
 import ExportService
 import FileCore
@@ -274,4 +275,26 @@ struct QuickLookSourceFallbackTests {
     }
 
     private final class TestBundleMarker: NSObject {}
+}
+
+struct QuickLookReaderStyleTests {
+    @Test func readerStyleIsHashPinnedInBothReplyPaths() throws {
+        let source = "# Portable heading"
+        let rendered = try #require(QuickLookSourceFallback.renderedReplyHTML(
+            forSource: source, contributions: [], sourceGeneration: 1
+        ))
+        let fallback = QuickLookSourceFallback.sourceOnlyReplyHTML(forSource: source)
+        for bytes in [rendered, fallback] {
+            let html = try #require(String(data: bytes, encoding: .utf8))
+            let pieces = html.components(separatedBy: "<style>")
+            try #require(pieces.count == 2)
+            let stylesheet = try #require(pieces[1].range(of: "</style>")).lowerBound
+            let css = String(pieces[1][..<stylesheet])
+            let digest = Data(SHA256.hash(data: Data(css.utf8))).base64EncodedString()
+            #expect(html.contains("style-src 'sha256-\(digest)'; style-src-attr 'none'"))
+            #expect(!html.contains("'unsafe-inline'"))
+            #expect(css.contains("@media (prefers-color-scheme: dark)"))
+            #expect(css.contains("overflow-wrap: anywhere"))
+        }
+    }
 }

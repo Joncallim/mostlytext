@@ -28,7 +28,7 @@ final class ProductionFinderTests: XCTestCase {
         }
         finder.typeKey(.space, modifierFlags: [])
 
-        let marker = finder.staticTexts["MOSTLYTEXT_PRODUCTION_QUICKLOOK_20261111"].firstMatch
+        let marker = previewHeading("MOSTLYTEXT_PRODUCTION_QUICKLOOK_20261111", in: finder)
         let visible = marker.waitForExistence(timeout: 15)
         let gfmCell = finder.staticTexts["GFM_COLUMN_VALUE"].firstMatch
         let renderedGFM = gfmCell.waitForExistence(timeout: 5)
@@ -57,6 +57,17 @@ final class ProductionFinderTests: XCTestCase {
         assertRelatedDocuments(in: finder, beside: source)
     }
 
+    private func previewHeading(_ text: String, in finder: XCUIApplication) -> XCUIElement {
+        // Finder's HTML accessibility bridge can expose headings as a title
+        // without a matching identifier or label. Require the full text
+        // inside the rendered Quick Look web view.
+        let heading = NSPredicate(
+            format: "title == %@ OR label == %@ OR value == %@ OR identifier == %@", text, text, text, text
+        )
+        return finder.windows["Quick Look"].webViews.descendants(matching: .staticText)
+            .matching(heading).firstMatch
+    }
+
     private func assertRelatedDocuments(in finder: XCUIApplication, beside source: URL) {
         assertSelectedSymlink(in: finder, source: source)
         assertEncodedUnicodeSource(in: finder, beside: source)
@@ -83,7 +94,7 @@ final class ProductionFinderTests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: 5), "Finder must select the linked Markdown file")
         item.click()
         finder.typeKey(.space, modifierFlags: [])
-        let marker = finder.staticTexts["MOSTLYTEXT_PRODUCTION_QUICKLOOK_20261111"].firstMatch
+        let marker = previewHeading("MOSTLYTEXT_PRODUCTION_QUICKLOOK_20261111", in: finder)
         let visible = marker.waitForExistence(timeout: 15)
         let gfmCell = finder.staticTexts["GFM_COLUMN_VALUE"].firstMatch
         let renderedGFM = gfmCell.waitForExistence(timeout: 5)
@@ -113,7 +124,7 @@ final class ProductionFinderTests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: 5), "Finder must select the UTF-16 BE Markdown file")
         item.click()
         finder.typeKey(.space, modifierFlags: [])
-        let heading = finder.staticTexts["QUICKLOOK_UTF16_BE_MARKER"].firstMatch
+        let heading = previewHeading("QUICKLOOK_UTF16_BE_MARKER", in: finder)
         let unicode = finder.staticTexts["日本語 😀"].firstMatch
         let visible = heading.waitForExistence(timeout: 15) && unicode.waitForExistence(timeout: 5)
         let tree = XCTAttachment(string: String(finder.debugDescription.prefix(65536)))
@@ -140,7 +151,7 @@ final class ProductionFinderTests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: 5), "Finder must select the Graphviz fixture")
         item.click()
         finder.typeKey(.space, modifierFlags: [])
-        let heading = finder.staticTexts["MOSTLYTEXT_GRAPHVIZ_QUICKLOOK"].firstMatch
+        let heading = previewHeading("MOSTLYTEXT_GRAPHVIZ_QUICKLOOK", in: finder)
         let renderedNode = finder.staticTexts["ALPHA"].firstMatch
         let visible = heading.waitForExistence(timeout: 15)
             && renderedNode.waitForExistence(timeout: 5)
@@ -167,7 +178,7 @@ final class ProductionFinderTests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: 5), "Finder must select the mixed fixture")
         item.click()
         finder.typeKey(.space, modifierFlags: [])
-        let heading = finder.staticTexts["MOSTLYTEXT_MIXED_GRAPHVIZ_QUICKLOOK"].firstMatch
+        let heading = previewHeading("MOSTLYTEXT_MIXED_GRAPHVIZ_QUICKLOOK", in: finder)
         let math = finder.images["x^2"].firstMatch
         let goodNode = finder.staticTexts["GAMMA"].firstMatch
         let headingVisible = heading.waitForExistence(timeout: 15)
@@ -200,7 +211,7 @@ final class ProductionFinderTests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: 5), "Finder must select the two-graph fixture")
         item.click()
         finder.typeKey(.space, modifierFlags: [])
-        let heading = finder.staticTexts["MOSTLYTEXT_TWO_GRAPHVIZ_QUICKLOOK"].firstMatch
+        let heading = previewHeading("MOSTLYTEXT_TWO_GRAPHVIZ_QUICKLOOK", in: finder)
         let math = finder.images["x^2"].firstMatch
         let first = finder.staticTexts["FIRST"].firstMatch
         let third = finder.staticTexts["THIRD"].firstMatch
@@ -231,7 +242,7 @@ final class ProductionFinderTests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: 5), "Finder must select the oversized fixture")
         item.click()
         finder.typeKey(.space, modifierFlags: [])
-        let heading = finder.staticTexts["MOSTLYTEXT_OVERSIZED_GRAPHVIZ_QUICKLOOK"].firstMatch
+        let heading = previewHeading("MOSTLYTEXT_OVERSIZED_GRAPHVIZ_QUICKLOOK", in: finder)
         let headingVisible = heading.waitForExistence(timeout: 15)
         let treeText = String(finder.debugDescription.prefix(65536))
         let tree = XCTAttachment(string: treeText)
@@ -262,7 +273,7 @@ private extension ProductionFinderTests {
         XCTAssertTrue(item.waitForExistence(timeout: 5), "Finder must select the Mermaid fixture")
         item.click()
         finder.typeKey(.space, modifierFlags: [])
-        let heading = finder.staticTexts["MOSTLYTEXT_MERMAID_QUICKLOOK"].firstMatch
+        let heading = previewHeading("MOSTLYTEXT_MERMAID_QUICKLOOK", in: finder)
         let renderedNode = finder.staticTexts["MERMAID_RENDERED_NODE"].firstMatch
         let visible = heading.waitForExistence(timeout: 15)
             && renderedNode.waitForExistence(timeout: 5)
@@ -295,7 +306,7 @@ private extension ProductionFinderTests {
         item.click()
         let started = ProcessInfo.processInfo.systemUptime
         finder.typeKey(.space, modifierFlags: [])
-        let heading = finder.staticTexts["MOSTLYTEXT_D2_QUICKLOOK"].firstMatch
+        let heading = previewHeading("MOSTLYTEXT_D2_QUICKLOOK", in: finder)
         let first = finder.staticTexts["STATIC_D2_ALPHA"].firstMatch
         let second = finder.staticTexts["STATIC_D2_BETA"].firstMatch
         let visible = heading.waitForExistence(timeout: 15)
@@ -330,7 +341,7 @@ private extension ProductionFinderTests {
         XCTAssertTrue(item.waitForExistence(timeout: 5), "Finder must select the invalid D2 fixture")
         item.click()
         finder.typeKey(.space, modifierFlags: [])
-        let heading = finder.staticTexts["MOSTLYTEXT_D2_INVALID_QUICKLOOK"].firstMatch
+        let heading = previewHeading("MOSTLYTEXT_D2_INVALID_QUICKLOOK", in: finder)
         XCTAssertTrue(heading.waitForExistence(timeout: 15))
         let treeText = String(finder.debugDescription.prefix(65536))
         let tree = XCTAttachment(string: treeText)
