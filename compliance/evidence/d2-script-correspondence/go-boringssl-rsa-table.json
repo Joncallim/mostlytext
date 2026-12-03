@@ -1,0 +1,66 @@
+{
+  "scope": "BoringSSL RSA key-generation threshold table in the preferred Go source archive",
+  "go_source": {
+    "path": "go/src/crypto/internal/fips140/rsa/keygen.go",
+    "bytes": 11849,
+    "sha256": "2371f38173f327bddf7c8a7dce1ed01c20838473a197aaa3b1103eae2ea115c3"
+  },
+  "boringssl_source": {
+    "revision": "3a138e43694c381cbd3d35f3237afed5724a67e8",
+    "path": "crypto/fipsmodule/bn/prime.c.inc",
+    "bytes": 37818,
+    "sha256": "b38117ecc7b92810a6fa2fc8b1b5dbd2add7cb2af8eaadc71ac03b0679d9662c",
+    "notice_extraction": "both leading file comments, through the line before the first include"
+  },
+  "matching_thresholds": [
+    [
+      3747,
+      3
+    ],
+    [
+      1345,
+      4
+    ],
+    [
+      476,
+      5
+    ],
+    [
+      400,
+      6
+    ],
+    [
+      347,
+      7
+    ],
+    [
+      308,
+      8
+    ],
+    [
+      55,
+      27
+    ]
+  ],
+  "matching_default": 34,
+  "notice": {
+    "filename": "d2-go-boringssl-rsa-table--SOURCE-NOTICE.txt",
+    "sha256": "5b03f419a929bc643976ed7cf4f6afa34beedd49269e20800abcaa9262398423"
+  },
+  "wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+  "native_archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+  "native_slices": {
+    "x86_64": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa",
+    "arm64": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8"
+  },
+  "source_table_removal_control": {
+    "perturbation": "Replace the threshold selection with a constant iteration count while preserving source line numbers.",
+    "native_universal_archive_identical": true,
+    "wasm_equal_sections": 11,
+    "wasm_changed_sections": [
+      "go:buildid"
+    ],
+    "control_wasm_sha256": "1330a8d02e6fbb7dc6a7628b4e245815e3093d0bc83399ab884d3398f5aa4efd",
+    "first_attempt": "Removing the table shifted source lines. Go metadata then differed in native and in browser data."
+  }
+}
