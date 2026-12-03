@@ -240,7 +240,7 @@ def inventory(repo: Path) -> dict[str, Any]:
             })
     return {
         "schema": SCHEMA,
-        "scope": "catalog-backed product strings only; excludes authored document text and stable engine codes by construction",
+        "scope": "catalog-backed product strings and bundled first-run content; excludes user-authored document text and stable engine codes",
         "limitations": [
             "Static call sites include only direct String/AttributedString localized literals; nonliteral and SwiftUI extraction evidence is unknown.",
             "Translation quality, native-speaker review, runtime resolution, catalog compilation, CLDR behavior, and layout acceptance are not evaluated.",
