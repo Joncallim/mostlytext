@@ -47,9 +47,10 @@ build without redistributing the compiler container.
 The current archive-member source routes are replayed by
 [verify-active-link.py](verify-active-link.py) from the retained raw map and
 extraction trace and the predecessor’s checked source routes. This produces
-486 current source routes in the Graphviz source packet, accounting for the
-four deletions, the updated label handling, POV colours, cylinder and obstacle routing sources, and
-the new `spatial.o` source.
+484 current archive-member source routes in the Graphviz source packet.
+The current link excludes the retired Neato `lu.o` and `matinv.o` objects and
+binds the replacement `circuit.o` to its reviewed source. The direct Viz wrapper
+is accounted for separately by the compiler-input ledger.
 The review conservatively retains applicable notices for candidate code rather
 than requiring statement-level optimizer retention evidence.
 
