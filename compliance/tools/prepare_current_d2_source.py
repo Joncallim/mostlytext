@@ -30,6 +30,7 @@ GO_INFLATE_RECEIPT_SHA = 'ac5eb8a5daa39baadb0c6fbc10cf4259a7b752a4d460dd313edae4
 GO_BIDI_RECEIPT_SHA = '23954a7c14c1b94aa64b7efb94dfa09a04affa2943488e5d44359d4381b97ba8'
 GO_PDQSORT_RECEIPT_SHA = '653cec020b765e63ef4474c1917f04b58eb4585300578cf19b9d722393fb13da'
 GO_SWISS_MAP_RECEIPT_SHA = 'eac31e0e9e43b537c2ed89e9b71c5da15dc4cb75e33300011e26a409e7fb3f84'
+REGEXP2_RECEIPT_SHA = '296d5efa4b74265c1d11a7322c50edeefb7859c5b795d843d129122e703add3f'
 GO_SIZECLASS_RECEIPT_SHA = '9413fcb8472170d610e6b96610b418f1f6d1a00f7aa6c423a7e2e3e9be669f12'
 GO_UNUSED_PLATFORM_BINARY_RECEIPT_SHA = '0dd5d93691b5d008af5326549911f4c2eec7ff31bd3d39aaace99d25bf56e517'
 GO_UNUSED_TEST_BINARY_RECEIPT_SHA = '8a3fa880087ff507e1eacd76cb0c8b9615c39833376c81558c40a5278fd24571'
@@ -84,7 +85,7 @@ CANDIDATE_EVIDENCE = (
     'go-sizeclass-origin.json', 'go-sizeclass-origin.md',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
-    'xerrors-printf-origin.json',
+    'xerrors-printf-origin.json', 'regexp2-origin.json', 'regexp2-origin.md',
 )
 
 
@@ -669,6 +670,25 @@ def project(args):
         raise ValueError('Swiss map attribution differs from the D2 builds')
     swiss_go_source = swiss_map['go_current']
     native_sources[swiss_go_source['path']] = swiss_go_source
+    regexp2 = json.loads(checked(folder / 'regexp2-origin.json', REGEXP2_RECEIPT_SHA))
+    regexp2_functions = regexp2['wasm']['functions']
+    if (regexp2['wasm']['sha256'] != runtime['wasm_sha256']
+            or regexp2['native']['archive_sha256'] != runtime['universal_archive_sha256']
+            or {arch: entry['slice_sha256'] for arch, entry in regexp2['native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(regexp2_functions))['runtime_functions'] != regexp2_functions):
+        raise ValueError('Regexp2 attribution evidence differs from the D2 renderers')
+    regexp2_module = regexp2['module']
+    module_zip = files[regexp2_module['archive']]
+    if sha(module_zip) != regexp2_module['archive_sha256']:
+        raise ValueError('Regexp2 source archive differs from the reviewed module')
+    regexp2_notice = regexp2['notice']
+    notice_bytes = checked(args.root / regexp2_notice['path'], regexp2_notice['sha256'])
+    with ZipFile(io.BytesIO(module_zip)) as module:
+        for member, expected in regexp2_module['members'].items():
+            if sha(module.read(member)) != expected:
+                raise ValueError(f'Regexp2 source member differs: {member}')
+        if module.read(regexp2_notice['member']) != notice_bytes:
+            raise ValueError('Regexp2 ATTRIB notice differs from the reviewed source archive')
     allocator = json.loads(checked(folder / 'go-sizeclass-origin.json', GO_SIZECLASS_RECEIPT_SHA))
     if (allocator['wasm_sha256'] != runtime['wasm_sha256']
             or allocator['native_archive_sha256'] != runtime['universal_archive_sha256']
@@ -835,6 +855,7 @@ def project(args):
             'compliance/licenses/' + pdqsort['rust']['selected_notice']['path']:
                 pdqsort['rust']['selected_notice']['sha256'],
         },
+        'd2-regexp2-source-attribution': {regexp2_notice['path']: regexp2_notice['sha256']},
         'd2-go-tcmalloc-size-classes': {
             allocator['licence']['path']: allocator['licence']['sha256'],
         },

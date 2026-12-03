@@ -5941,6 +5941,36 @@
       "notes": "Conservative source-build attribution. Not an independent rebuild, proof that every package file was emitted, or exhaustive nested-code review."
     },
     {
+      "id": "d2-regexp2-source-attribution",
+      "name": "Microsoft and Go source adaptations in regexp2",
+      "kind": "attribution",
+      "version": "regexp2 v1.11.4",
+      "upstream": "https://github.com/dlclark/regexp2/blob/5f3687ab77460347a912d278c2e13844542834fd/ATTRIB",
+      "licence": "MIT AND BSD-3-Clause",
+      "copyright": [
+        "Copyright (c) Microsoft Corporation",
+        "Copyright (c) 2012 The Go Authors. All rights reserved."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-regexp2--ATTRIB.txt",
+          "sha256": "8db174fc98abc02f154c20ffdacdfbd37528ef25e0f098e20a2c21defd76329a",
+          "upstream": "https://proxy.golang.org/github.com/dlclark/regexp2/@v/v1.11.4.zip",
+          "upstream_path": "ATTRIB",
+          "upstream_archive_sha256": "29613e60dfc18d0f94c6382522b2496716e01dce8bd660fe68c83d3e9acd7386"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "pinned upstream attribution and browser/arm64/x86_64 compiled function readback",
+      "lc": [
+        "LC-01",
+        "LC-07",
+        "LC-09"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/regexp2-origin.json",
+      "notes": "The exact module ATTRIB identifies the Microsoft CoreFX parser and runner adaptations, and copied Go regexp helpers. The pinned D2 browser and both native Quick Look builds retain named implementations of these routines. The verbatim file also credits Mono source tests whose code is outside this runtime attribution."
+    },
+    {
       "id": "d2-build-github.com-golang-freetype",
       "name": "github.com/golang/freetype (D2 publisher-build attribution)",
       "kind": "attribution",

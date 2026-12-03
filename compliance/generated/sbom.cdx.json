@@ -2345,6 +2345,37 @@
       "version": "early public-domain SLEEF adaptation, Go 1.24.6"
     },
     {
+      "bom-ref": "d2-regexp2-source-attribution",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/dlclark/regexp2/blob/5f3687ab77460347a912d278c2e13844542834fd/ATTRIB"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND BSD-3-Clause"
+        }
+      ],
+      "name": "Microsoft and Go source adaptations in regexp2",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "pinned upstream attribution and browser/arm64/x86_64 compiled function readback"
+        }
+      ],
+      "type": "library",
+      "version": "regexp2 v1.11.4"
+    },
+    {
       "bom-ref": "d2-xnet-whatwg-tables",
       "externalReferences": [
         {
@@ -8209,6 +8240,7 @@
         "d2-native-go-sha1-avx2-intel",
         "d2-native-go-sha512-avx2-intel",
         "d2-native-go-sleef-exp",
+        "d2-regexp2-source-attribution",
         "d2-xnet-whatwg-tables",
         "d2-xtext-cctld-wikidata",
         "d2-xtext-iana-registry",
@@ -8406,7 +8438,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:f61a6a01-08f0-5c70-8134-9f34ce718a12",
+  "serialNumber": "urn:uuid:da444838-0d6b-57b2-9bce-79b1150d1b0b",
   "specVersion": "1.5",
   "version": 1
 }
