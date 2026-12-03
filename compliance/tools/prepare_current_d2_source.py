@@ -28,6 +28,7 @@ GO_SNAPPY_RECEIPT_SHA = 'ae4ee39413e1e1eedb0206c3487094b243bcab2c1e207f9dab68a8e
 GO_KECCAK_RECEIPT_SHA = 'de4bb63f78123ace8df92f9159e50b7e8e331cce2f93864d3544c495244a3484'
 GO_DECIMAL_RECEIPT_SHA = 'bebdcccff36a964b247a7b0ed0ede0a574727a9e46b4d1ec34d4301f7882fb12'
 GO_NUMERIC_RUNTIME_RECEIPT_SHA = '99cfa0b675e0926ef85335a95c7a8364c5b91bab6f3c372ea89acd1be7974c63'
+GO_BORINGSSL_RSA_RECEIPT_SHA = '599500c396da944b0e49fb06758c623e2e8f6d979273546e0c5b08e6b1cdbc27'
 GO_INFLATE_RECEIPT_SHA = 'ac5eb8a5daa39baadb0c6fbc10cf4259a7b752a4d460dd313edae4ac4d03fa76'
 GO_BIDI_RECEIPT_SHA = '23954a7c14c1b94aa64b7efb94dfa09a04affa2943488e5d44359d4381b97ba8'
 GO_PDQSORT_RECEIPT_SHA = '653cec020b765e63ef4474c1917f04b58eb4585300578cf19b9d722393fb13da'
@@ -87,6 +88,7 @@ CANDIDATE_EVIDENCE = (
     'go-unicode-bidi-origin.json', 'go-decimal-conversion-origin.json', 'go-decimal-conversion-origin.md',
     'go-pdqsort-origin.json', 'go-pdqsort-origin.md',
     'go-numeric-runtime-origins.json', 'go-numeric-runtime-origins.md',
+    'go-boringssl-rsa-table.json', 'go-boringssl-rsa-table.md',
     'go-swiss-map-origin.json', 'go-swiss-map-origin.md',
     'go-sizeclass-origin.json', 'go-sizeclass-origin.md',
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
@@ -446,6 +448,12 @@ modified module source projections. The old
 D2 publisher bundle, old browser shims, Go SDK binaries and Mac app binaries
 are outside the package. Evidence marked historical is retained for traceability.
 
+The preferred Go source archive includes a BoringSSL-derived RSA
+key-generation threshold table. Both original source-file licence texts
+and their acknowledgements appear in
+licences/d2-go-boringssl-rsa-table--SOURCE-NOTICE.txt. The corresponding
+readback is in evidence/d2-script-correspondence/go-boringssl-rsa-table.md.
+
 The preferred Go source replaces prose in src/runtime/mgcscavenge.go and
 selects Go's existing fallback for IEEE CRC32 on amd64. The upstream
 selection ledger records the official Go files. The three files to copy
@@ -696,6 +704,17 @@ def project(args):
                             forbidden=numeric_browser['unmatched_symbols'])['runtime_functions'] != numeric_functions):
         raise ValueError('Numeric-runtime attribution differs from the D2 builds')
     native_sources.update(numeric['go_sources'])
+    rsa_table = json.loads(checked(folder / 'go-boringssl-rsa-table.json', GO_BORINGSSL_RSA_RECEIPT_SHA))
+    if (rsa_table['wasm_sha256'] != runtime['wasm_sha256']
+            or rsa_table['native_archive_sha256'] != runtime['universal_archive_sha256']
+            or rsa_table['native_slices'] != slices):
+        raise ValueError('RSA source notice evidence differs from the D2 builds')
+    rsa_source = rsa_table['go_source']
+    native_sources[rsa_source['path']] = rsa_source
+    rsa_notice = rsa_table['notice']
+    rsa_notice_name = rsa_notice['filename']
+    files['licences/' + rsa_notice_name] = checked(
+        args.root / 'compliance/licenses' / rsa_notice_name, rsa_notice['sha256'])
     bidi = json.loads(checked(folder / 'go-unicode-bidi-origin.json', GO_BIDI_RECEIPT_SHA))
     bidi_lookup = bidi['browser']['lookup_functions']
     if (bidi['go_release']['sha256'] != GO_SOURCE_SHA
