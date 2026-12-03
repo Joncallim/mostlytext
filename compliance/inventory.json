@@ -1164,14 +1164,14 @@
       "name": "C4 model person-shape reference in Mermaid",
       "kind": "attribution",
       "version": "5a58d11ac2113ba6d57e5250d2d1bc730984e5f7",
-      "upstream": "https://c4model.com/diagrams/notation",
+      "upstream": "https://github.com/simonbrowndotje/c4model/blob/5a58d11ac2113ba6d57e5250d2d1bc730984e5f7/images/examples/SystemContext.png",
       "licence": "CC-BY-4.0",
       "copyright": [
-        "Simon Brown, creator of the C4 model and its example diagrams"
+        "Simon Brown, creator of the C4 model"
       ],
       "licence_texts": [
         {
-          "path": "compliance/licenses/mermaid-bilayer-cross-count--CC-BY-4.0.txt",
+          "path": "compliance/licenses/CC-BY-4.0.txt",
           "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
           "upstream": "https://creativecommons.org/licenses/by/4.0/legalcode.txt"
         }
@@ -1181,7 +1181,8 @@
         "LC-01",
         "LC-07"
       ],
-      "notes": "Mermaid credits c4model.com for the head, overlap, and rounded-corner proportions. Mermaid's SVG paths adapt those proportions to the label and theme, including a clamped head size, hand-drawn outline and silhouette intersections. This credit covers the C4 visual reference. The Mermaid source retains its separate MIT terms.",
+      "modifications": "Mermaid adapts the C4 example proportions into its own SVG shape. It scales the figure to the label and theme, clamps the head size, and adds a hand-drawn outline and silhouette intersections.",
+      "notes": "Mermaid credits c4model.com for the head, overlap and rounded-corner proportions. The pinned example is the visual reference examined. Mermaid's comment identifies the site without naming a specific diagram. The Mermaid source retains its separate MIT terms.",
       "evidence": "compliance/evidence/mermaid-c4-person/origin.json"
     },
     {

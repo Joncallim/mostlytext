@@ -11,6 +11,13 @@ covers its example diagrams under CC BY 4.0. The scoped credit applies to
 the example proportions and names the C4 model creator, Simon Brown.
 The comment names the site without identifying an individual diagram.
 
+The reviewed [C4 system context example](https://github.com/simonbrowndotje/c4model/blob/5a58d11ac2113ba6d57e5250d2d1bc730984e5f7/images/examples/SystemContext.png)
+shows a circular head overlapping a rounded body. The comparison
+checks those three visual features. Mermaid's source supplies the
+numerical ratios. The pinned example identifies the image examined
+and the credit covers the original site reference. Mermaid generates
+its own shape without embedding that PNG.
+
 The [source and runtime record](origin.json) binds 388 map positions,
 the 1,284-byte emitted shape, and all three ratios to the current
 renderer. The publisher's person-shape TypeScript matches the content

@@ -4206,7 +4206,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://c4model.com/diagrams/notation"
+          "url": "https://github.com/simonbrowndotje/c4model/blob/5a58d11ac2113ba6d57e5250d2d1bc730984e5f7/images/examples/SystemContext.png"
         }
       ],
       "licenses": [
@@ -4215,6 +4215,9 @@
         }
       ],
       "name": "C4 model person-shape reference in Mermaid",
+      "pedigree": {
+        "notes": "Mermaid adapts the C4 example proportions into its own SVG shape. It scales the figure to the label and theme, clamps the head size, and adds a hand-drawn outline and silhouette intersections."
+      },
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -8953,7 +8956,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:20174672-6189-5796-ae71-4ccec8f78fb2",
+  "serialNumber": "urn:uuid:69528928-54fb-5021-80df-58a41e5b92ab",
   "specVersion": "1.5",
   "version": 1
 }

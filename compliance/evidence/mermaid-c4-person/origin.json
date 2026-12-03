@@ -52,7 +52,19 @@
     },
     "bundled_cc_text": {
       "bytes": 18656,
-      "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94"
+      "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
+      "normalization": "Removed one blank line at end of official licence text."
+    },
+    "compared_example": {
+      "path": "images/examples/SystemContext.png",
+      "url": "https://github.com/simonbrowndotje/c4model/blob/5a58d11ac2113ba6d57e5250d2d1bc730984e5f7/images/examples/SystemContext.png",
+      "bytes": 266392,
+      "sha256": "7ad1e8928211e999b08079bcc1c52f4bc3eb86b1616ed21f253d669c996e4eb9",
+      "image_dimensions": [
+        1710,
+        1415
+      ],
+      "comparison_basis": "Visual check of the circular head, its overlap with the body, and the rounded body corners in the pinned system context example. The three numeric constants come from Mermaid source, whose comment identifies the site without naming a specific diagram."
     }
   },
   "layout_reference_inputs": {

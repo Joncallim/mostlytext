@@ -2797,11 +2797,12 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ## C4 model person-shape reference in Mermaid
 
 - Version: 5a58d11ac2113ba6d57e5250d2d1bc730984e5f7
-- Upstream: https://c4model.com/diagrams/notation
+- Upstream: https://github.com/simonbrowndotje/c4model/blob/5a58d11ac2113ba6d57e5250d2d1bc730984e5f7/images/examples/SystemContext.png
 - Licence: CC-BY-4.0
-- Simon Brown, creator of the C4 model and its example diagrams
+- Simon Brown, creator of the C4 model
+- Local modifications: Mermaid adapts the C4 example proportions into its own SVG shape. It scales the figure to the label and theme, clamps the head size, and adds a hand-drawn outline and silhouette intersections.
 
-### mermaid-bilayer-cross-count--CC-BY-4.0.txt
+### CC-BY-4.0.txt
 
 ```text
 Attribution 4.0 International
