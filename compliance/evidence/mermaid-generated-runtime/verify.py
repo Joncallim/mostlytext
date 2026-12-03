@@ -27,15 +27,16 @@ def verify_runtime(root, notices, record):
     shipped = (root / RESOURCE).read_bytes()
     shipped_sha = sha(shipped)
     if shipped_sha != record['current_sha256']:
-        require(shipped_sha == REVIEWED_REMEDIATED_SHA,
-                'Mermaid generated runtime resource changed')
         # Bind the reviewed successor to the same pinned publisher bundle.
         sys.path.insert(0, str(EVIDENCE.parents[1] / 'tools'))
-        from patch_mermaid_remedies import BASE_SHA, verify as verify_remedies
+        from patch_mermaid_remedies import BASE_SHA, mermaid_body, verify as verify_remedies
 
         require(record['historical_sha256'] == BASE_SHA,
                 'Mermaid generated runtime publisher baseline changed')
         verify_remedies(root, shipped)
+        shipped = mermaid_body(root, shipped)
+        require(sha(shipped) == REVIEWED_REMEDIATED_SHA,
+                'Mermaid generated runtime resource changed')
     outer = record['esbuild_outer']
     require(sha(shipped[outer['start']:outer['end']]) == outer['rawSha256'],
             'Mermaid outer esbuild runtime changed')

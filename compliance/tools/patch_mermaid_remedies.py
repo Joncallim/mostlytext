@@ -11,6 +11,7 @@ EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
 PLAN_SHA = '9fa05eb7b338ef058c1fa3a97bab0f416a61586541f31b26442a16d476d91275'
+AMSMATH_NOTICE_SHA = '78de6555abb09f8e569f92814153a6015560049d216aeb2b11aae0df5d1d6ea5'
 EXPECTED = {
     'khroma_color_channels': 'khroma-channel',
     'natural_spline': 'natural-spline',
@@ -36,6 +37,20 @@ EXPECTED = {
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def amsmath_notice(root):
+    notice = (root / EVIDENCE / 'amsmath-notice.js').read_bytes()
+    if sha(notice) != AMSMATH_NOTICE_SHA:
+        raise ValueError('Mermaid AMS-LaTeX distribution notice changed')
+    return notice
+
+
+def mermaid_body(root, shipped):
+    notice = amsmath_notice(root)
+    if not shipped.endswith(notice):
+        raise ValueError('Mermaid AMS-LaTeX distribution notice is missing or changed')
+    return shipped[:-len(notice)]
 
 
 def recipe(root, name):
@@ -123,11 +138,12 @@ def apply(root, upstream):
     tail = upstream[end:]
     if sha(tail) != manifest['tail_sha256']:
         raise ValueError('Mermaid upstream tail differs')
-    return b''.join((*result, tail))
+    return b''.join((*result, tail, amsmath_notice(root)))
 
 
 def verify(root, shipped):
     """Verify the replacement bytes and preserve all unmodified upstream ranges."""
+    shipped = mermaid_body(root, shipped)
     manifest = read_manifest(root)
     original_end = current_end = 0
     for row in manifest['splices']:
