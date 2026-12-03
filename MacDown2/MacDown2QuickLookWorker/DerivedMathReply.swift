@@ -18,8 +18,32 @@ private let derivedLogger = Logger(subsystem: "app.mostlytext.quicklook.worker",
 /// before a later renderer runs.
 @MainActor
 enum DerivedMathReply {
+    /// Complete snapshots stay independent of which renderer completes first.
+    @MainActor
+    private final class Snapshots {
+        enum Kind: CaseIterable { case math, graphviz, d2, mermaid }
+
+        let source: String
+        let deadline: Double
+        let onSnapshot: @MainActor (Data) -> Bool
+        private var results: [Kind: [ContributionResult]] = [:]
+
+        init(source: String, deadline: Double, onSnapshot: @escaping @MainActor (Data) -> Bool) {
+            self.source = source
+            self.deadline = deadline
+            self.onSnapshot = onSnapshot
+        }
+
+        func accept(_ accepted: [ContributionResult], for kind: Kind) {
+            guard !accepted.isEmpty, ProcessInfo.processInfo.systemUptime < deadline else { return }
+            results[kind] = accepted
+            let completed = Kind.allCases.flatMap { results[$0] ?? [] }
+            DerivedMathReply.publishSnapshot(source: source, results: completed, onSnapshot: onSnapshot)
+        }
+    }
+
     static func render(
-        _ source: String, publishDeadline: Double, onSnapshot: @MainActor (Data) -> Bool
+        _ source: String, publishDeadline: Double, onSnapshot: @escaping @MainActor (Data) -> Bool
     ) async {
         // The source-only snapshot is already marked. Preserve ordinary GFM
         // when it completes, even for files with no technical content.
@@ -32,7 +56,10 @@ enum DerivedMathReply {
               ProcessInfo.processInfo.systemUptime < publishDeadline else { return }
         do {
             let document = try await ParseEngine().parse(source, revision: 1)
-            var mathResults: [ContributionResult] = []
+            let fences = MermaidFenceScanner.scan(document, sourceText: source)
+            let snapshots = Snapshots(source: source, deadline: publishDeadline, onSnapshot: onSnapshot)
+            async let mermaid: Void = renderMermaid(fences, publishDeadline: publishDeadline, snapshots: snapshots)
+            if !fences.isEmpty { await Task.yield() }
             if source.contains("$") {
                 do {
                     let context = ExportMathRenderContext(
@@ -44,57 +71,36 @@ enum DerivedMathReply {
                             try MathImageRenderer.render(body: body, style: style, context: context)
                         }
                     }
-                    mathResults = try await contributor.run(document: document, sourceText: source, sourceGeneration: 1)
+                    let math = try await contributor.run(document: document, sourceText: source, sourceGeneration: 1)
+                    snapshots.accept(math, for: .math)
                 } catch {
                     // A failed equation keeps its source but must not suppress a valid diagram.
                     derivedLogger.error("Static math unavailable; preserving equation source")
                 }
             }
-            if !mathResults.isEmpty {
-                // Publish a complete math snapshot before synchronous Graphviz work.
-                // A killed child may still return this immutable snapshot.
-                publishSnapshot(source: source, results: mathResults, onSnapshot: onSnapshot)
-            }
-            await renderDiagrams(
-                document: document, source: source, mathResults: mathResults,
-                publishDeadline: publishDeadline, onSnapshot: onSnapshot
-            )
+            renderNativeDiagrams(document, source: source, publishDeadline: publishDeadline, snapshots: snapshots)
+            await mermaid
         } catch {
             return
         }
     }
 
-    private static func renderDiagrams(
-        document: MarkdownDocument, source: String, mathResults: [ContributionResult],
-        publishDeadline: Double, onSnapshot: @MainActor (Data) -> Bool
-    ) async {
-        var graphvizResults: [ContributionResult] = []
-        if !GraphvizFenceScanner.scan(document, sourceText: source).isEmpty {
-            graphvizResults = QuickLookGraphvizJSC.render(
-                document: document, sourceText: source, generation: 1, publishDeadline: publishDeadline,
-                onAccepted: { diagrams in
-                    publishSnapshot(source: source, results: mathResults + diagrams, onSnapshot: onSnapshot)
-                }
-            )
-        }
-        let completedBeforeD2 = mathResults + graphvizResults
-        let d2Results = QuickLookD2Native.render(
+    private static func renderNativeDiagrams(
+        _ document: MarkdownDocument, source: String, publishDeadline: Double, snapshots: Snapshots
+    ) {
+        _ = QuickLookGraphvizJSC.render(
             document: document, sourceText: source, generation: 1, publishDeadline: publishDeadline,
-            onAccepted: { diagrams in
-                publishSnapshot(source: source, results: completedBeforeD2 + diagrams, onSnapshot: onSnapshot)
-            }
+            onAccepted: { snapshots.accept($0, for: .graphviz) }
         )
-        await renderMermaid(
-            document: document, source: source, priorResults: completedBeforeD2 + d2Results,
-            publishDeadline: publishDeadline, onSnapshot: onSnapshot
+        _ = QuickLookD2Native.render(
+            document: document, sourceText: source, generation: 1, publishDeadline: publishDeadline,
+            onAccepted: { snapshots.accept($0, for: .d2) }
         )
     }
 
     private static func renderMermaid(
-        document: MarkdownDocument, source: String, priorResults: [ContributionResult],
-        publishDeadline: Double, onSnapshot: @MainActor (Data) -> Bool
+        _ fences: [MermaidFence], publishDeadline: Double, snapshots: Snapshots
     ) async {
-        let fences = MermaidFenceScanner.scan(document, sourceText: source)
         let remaining = publishDeadline - ProcessInfo.processInfo.systemUptime
         if !fences.isEmpty { derivedLogger.notice("Mermaid phase entry, seconds remaining: \(remaining)") }
         guard !fences.isEmpty, remaining > 0.25 else { return }
@@ -117,7 +123,7 @@ enum DerivedMathReply {
                     ),
                     sourceGeneration: 1
                 ))
-                publishSnapshot(source: source, results: priorResults + results, onSnapshot: onSnapshot)
+                snapshots.accept(results, for: .mermaid)
             } catch {
                 derivedLogger.error("Static Mermaid unavailable; preserving source: \(String(describing: error))")
             }
