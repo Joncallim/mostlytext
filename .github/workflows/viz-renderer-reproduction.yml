@@ -73,7 +73,7 @@ jobs:
                     'head': os.environ['GITHUB_SHA'], 'run': os.environ['GITHUB_RUN_ID'],
                     'attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'sidecars': {},
                     'recipe': record((capture/'link-context/Dockerfile').read_bytes())}
-          for name in ('backend.symbols', 'backend.map', 'why-extract.tsv'):
+          for name in ('backend.js.symbols', 'backend.map', 'why-extract.tsv'):
               path = built / name
               if not path.is_file() or not 0 < path.stat().st_size <= (16 << 20):
                   raise ValueError(f'Missing or out-of-range sidecar: {name}')
@@ -90,7 +90,7 @@ jobs:
           name: graphviz-final-symbols-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           path: |
-            ${{ runner.temp }}/viz-sidecars/backend.symbols
+            ${{ runner.temp }}/viz-sidecars/backend.js.symbols
             ${{ runner.temp }}/viz-sidecars/backend.map
             ${{ runner.temp }}/viz-sidecars/why-extract.tsv
             ${{ runner.temp }}/viz-sidecars/symbol-result.json
