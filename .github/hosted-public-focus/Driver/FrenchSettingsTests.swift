@@ -30,21 +30,19 @@ extension PublicFocusTests {
         XCTAssertTrue(document.waitForExistence(timeout: 5))
         XCTAssertEqual(document.textViews.firstMatch.value as? String, "- item")
         app.typeKey(",", modifierFlags: .command)
-        let general = app.checkBoxes.matching(NSPredicate(format: "label == %@", "Afficher les fichiers masqués"))
-            .firstMatch
-        XCTAssertTrue(general.waitForExistence(timeout: 5), "Original General checkbox appears in French")
-        XCTAssertTrue(general.isHittable)
-        let settings = app.windows.containing(
-            NSPredicate(format: "label == %@", "Afficher les fichiers masqués")
-        ).firstMatch
-        XCTAssertTrue(settings.exists)
-        let frenchSingleClick = settings.checkBoxes.matching(
-            NSPredicate(format: "label == %@", "Ouvrir les éléments d’un seul clic")
-        ).firstMatch
-        XCTAssertTrue(frenchSingleClick.isHittable)
-        XCTAssertFalse(settings.checkBoxes["Show hidden files"].exists)
-        XCTAssertFalse(settings.checkBoxes["Open items with a single click"].exists)
+        let settings = app.windows["com_apple_SwiftUI_Settings_window"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
         captureFrenchPane("Général", window: settings)
+        XCTAssertEqual(settings.title, "Général")
+        XCTAssertEqual(settings.switches.count, 2)
+        requireSettingsText("Navigateur de dossiers", in: settings)
+        requireSettingsText("Afficher les fichiers masqués", in: settings)
+        requireSettingsText("Ouvrir les éléments d’un seul clic", in: settings)
+        for english in ["Show hidden files", "Open items with a single click"] {
+            XCTAssertFalse(settings.staticTexts.matching(
+                NSPredicate(format: "label == %@ OR value == %@", english, english)
+            ).firstMatch.exists)
+        }
 
         let panes: [(tab: String, expected: String)] = [
             ("Apparence", "Réinitialiser les thèmes"),
@@ -54,21 +52,22 @@ extension PublicFocusTests {
             ("Formats", "Formats pris en charge"),
         ]
         for pane in panes {
-            let matches = settings.descendants(matching: .any)
-                .matching(NSPredicate(format: "label == %@", pane.tab))
-            XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: 5), pane.tab)
-            let button = try XCTUnwrap(matches.allElementsBoundByIndex.first {
-                $0.isHittable && ($0.elementType == .button || $0.elementType == .radioButton)
-            }, pane.tab)
+            let button = settings.toolbars.buttons[pane.tab].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 5), pane.tab)
+            XCTAssertTrue(button.isHittable, pane.tab)
             button.click()
-            let sentinel = settings.descendants(matching: .any)
-                .matching(NSPredicate(format: "label BEGINSWITH %@", pane.expected)).firstMatch
-            XCTAssertTrue(sentinel.waitForExistence(timeout: 5), pane.expected)
-            let frame = sentinel.frame
-            XCTAssertFalse(frame.isEmpty, pane.expected)
-            XCTAssertTrue(settings.frame.insetBy(dx: -2, dy: -2).intersects(frame), pane.expected)
+            requireSettingsText(pane.expected, in: settings)
             captureFrenchPane(pane.tab, window: settings)
         }
+    }
+
+    private func requireSettingsText(_ expected: String, in window: XCUIElement) {
+        let sentinel = window.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@", expected, expected)
+        ).firstMatch
+        XCTAssertTrue(sentinel.waitForExistence(timeout: 5), expected)
+        XCTAssertFalse(sentinel.frame.isEmpty, expected)
+        XCTAssertTrue(window.frame.insetBy(dx: -2, dy: -2).intersects(sentinel.frame), expected)
     }
 
     private func captureFrenchPane(_ name: String, window: XCUIElement) {
