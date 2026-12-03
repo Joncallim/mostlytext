@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import stat
 import subprocess
 import tempfile
 import textwrap
@@ -447,10 +448,15 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertIn("syspolicy_check distribution ", self.calls.read_text())
 
     def test_closed_beta_dmg_stages_the_canonical_mit_licence(self) -> None:
-        result = self.run_script("--closed-beta")
+        previous_umask = os.umask(0o077)
+        try:
+            result = self.run_script("--closed-beta")
+        finally:
+            os.umask(previous_umask)
         self.assertEqual(result.returncode, 0, result.stdout)
         licence = self.out / "dmg-stage/LICENSE.txt"
         self.assertTrue(licence.is_file())
+        self.assertEqual(stat.S_IMODE(licence.stat().st_mode), 0o644)
         self.assertIn("hdiutil create includes LICENSE.txt", self.calls.read_text())
         self.assertEqual(licence.read_bytes(), (REPO / "LICENSE").read_bytes())
         self.assertIn("MIT License", licence.read_text())
