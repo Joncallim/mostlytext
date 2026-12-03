@@ -212,11 +212,14 @@ jobs:
       - name: Preserve first Finder outcome
         if: always()
         run: |
-          log show --info --last 5m --style compact --predicate 'subsystem == "app.mostlytext.quicklook.worker" || subsystem == "app.mostlytext.diagram"' \
+          log show --info --last 5m --style compact --predicate 'subsystem BEGINSWITH "app.mostlytext.quicklook." || subsystem == "app.mostlytext.diagram"' \
             > "$RUNNER_TEMP/production-quicklook-worker.log" 2>&1 || true
           log show --last 3m --style compact --predicate \
             '(process CONTAINS "WebContent" || process == "sandboxd") && (eventMessage CONTAINS[c] "MostlyText" || eventMessage CONTAINS[c] "WebContent" || eventMessage CONTAINS[c] "deny" || eventMessage CONTAINS[c] "kill")' \
             > "$RUNNER_TEMP/production-quicklook-webcontent.log" 2>&1 || true
+          log show --info --last 3m --style compact --predicate \
+            'subsystem BEGINSWITH[c] "com.apple.quicklook" && (eventMessage CONTAINS[c] "mostlytext-production" || eventMessage CONTAINS[c] "app.mostlytext.MostlyText" || messageType >= error)' \
+            > "$RUNNER_TEMP/production-quicklook-system.log" 2>&1 || true
       - name: Upload Finder outcome
         if: always()
         uses: actions/upload-artifact@v4
