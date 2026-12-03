@@ -1,6 +1,6 @@
 {
   "exact_generated_js_sha256": "1e72fc6b451a565e60b1eb7e89f4738eb74f35edfcf3c9c273015700b42ae04d",
-  "actual_mermaid_numeric_readback_sha256": "190a13ba524ecd68339e3db090317c5d225cc79cc6ac637d95ae25abca860d4f",
+  "actual_mermaid_numeric_readback_sha256": "14e980fbf414de31dc8e4183d8da0360cfb1171881ffaf8fde8938d105ad1ffd",
   "original_tfm_inputs": {
     "cmbsy10": {
       "archive": "cm.tar.xz",

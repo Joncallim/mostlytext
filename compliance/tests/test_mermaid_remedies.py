@@ -40,6 +40,20 @@ class MermaidRemedyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Reviewed input differs: package-inputs.json'):
                 offer.related_contents(root, root, b'', {}, b'')
 
+    def test_stale_katex_font_metrics_links_are_rejected(self):
+        import prepare_mermaid_ams_offer as offer
+
+        replay_path = 'font-metrics/source-replay-inputs.json'
+        receipt_path = 'font-metrics/distributed-metrics-receipt.json'
+        related = {name: (ROOT / offer.RELATED / name).read_bytes() for name in (replay_path, receipt_path)}
+        for field in ('actual_mermaid_numeric_readback_sha256', 'exact_generated_js_sha256'):
+            with self.subTest(field=field):
+                replay = json.loads(related[replay_path])
+                replay[field] = '0' * 64
+                stale = {**related, replay_path: json.dumps(replay).encode()}
+                with self.assertRaisesRegex(ValueError, 'KaTeX metric source and distributed readback do not match'):
+                    offer.verify_font_metrics_inputs(None, '', stale)
+
     def test_digest_pinned_notice_cannot_offer_another_source_revision(self):
         import prepare_mermaid_ams_offer as offer
 
