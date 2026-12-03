@@ -19,13 +19,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Array"
+            "value": "配列"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Array"
+            "value": "Tablica"
           }
         }
       }
@@ -70,13 +70,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Document exceeds the maximum nesting depth of %lld."
+            "value": "書類が最大ネスト深度%lldを超えています。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Document exceeds the maximum nesting depth of %lld."
+            "value": "Dokument przekracza maksymalną głębokość zagnieżdżenia wynoszącą %lld."
           }
         }
       }
@@ -121,13 +121,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Duplicate object key '%@' (first defined at line %lld)."
+            "value": "オブジェクトキー「%@」が重複しています(最初の定義は%lld行目)。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Duplicate object key '%@' (first defined at line %lld)."
+            "value": "Zduplikowany klucz obiektu „%@” (po raz pierwszy zdefiniowany w wierszu %lld)."
           }
         }
       }
@@ -414,13 +414,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Object"
+            "value": "オブジェクト"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Object"
+            "value": "Obiekt"
           }
         }
       }
