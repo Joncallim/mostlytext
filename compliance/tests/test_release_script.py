@@ -49,7 +49,15 @@ STUBS = {
                  'CFBundleName|CFBundleDisplayName) if [ "${WRONG_APP_NAME:-0}" = 1 ]; then echo MacDown2; '
                  'else echo MostlyText; fi;; *) echo com.example.App;; esac'),
     "codesign": 'case "$*" in *-d*) printf "Authority=Developer ID Application: Test Owner (TEAMID1234)\\nTimestamp=now\\nflags=0x10000(runtime)\\n" >&2;; esac; true',
-    "hdiutil": 'for last in "$@"; do :; done; touch "$last"',
+    "hdiutil": textwrap.dedent("""\
+        while [ $# -gt 1 ]; do
+          if [ "$1" = -srcfolder ] && [ -f "$2/LICENSE.txt" ]; then
+            echo "hdiutil create includes LICENSE.txt" >> "$CALLS"
+          fi
+          shift
+        done
+        touch "$1"
+        """),
     "ditto": 'echo "ditto $*" >> "$CALLS"; if [ "$1" = -c ]; then for last in "$@"; do :; done; touch "$last"; else cp -R "$1" "$2"; fi',
     "xcodebuild": textwrap.dedent("""\
         if [ "$1" = -version ]; then echo "Xcode 26.0"; exit 0; fi
@@ -443,6 +451,7 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         licence = self.out / "dmg-stage/LICENSE.txt"
         self.assertTrue(licence.is_file())
+        self.assertIn("hdiutil create includes LICENSE.txt", self.calls.read_text())
         self.assertEqual(licence.read_bytes(), (REPO / "LICENSE").read_bytes())
         self.assertIn("MIT License", licence.read_text())
         self.assertIn("MacDown", licence.read_text())
