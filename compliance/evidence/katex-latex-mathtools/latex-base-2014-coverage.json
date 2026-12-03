@@ -1,0 +1,9 @@
+{
+  "declared_work": "% The following files form the LaTeX2e distribution of 2014-05-01",
+  "manifest_listed_count": 149,
+  "manifest_listed_names_missing": [],
+  "upstream_readme_revision": "314692a855703d284543ebab810148e1e5cbaddc",
+  "upstream_readme_sha256": "4da03fc115665f280c24c2d34f5d425a0f9356811cfa44fc0b7676e8d86c252d",
+  "texlive_readme_sha256": "4cac67149201f1f5714cf73e996c5333c72500be981b29b2b63bb87c0c9c82a5",
+  "readme_difference": "Archive documentation README omits trailing whitespace. Exact upstream 00readme.txt, named in the archive manifest, is kept separately."
+}

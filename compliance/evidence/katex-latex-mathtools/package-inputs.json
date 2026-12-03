@@ -1,0 +1,124 @@
+{
+  "external": {
+    "original/colonequals/colonequals.dtx": {
+      "bytes": 16563,
+      "sha256": "2bee07967cedc728206995f4af4726cc17515bda6eff8602c8f4ff458d9b6366"
+    },
+    "original/colonequals/colonequals.pdf": {
+      "bytes": 310810,
+      "sha256": "44a7fc94878cc161b89ceea2420728a81055cc5b32312f35f4e768966efbcae1"
+    },
+    "original/latex-base-2014/00readme.txt": {
+      "bytes": 4011,
+      "sha256": "4da03fc115665f280c24c2d34f5d425a0f9356811cfa44fc0b7676e8d86c252d"
+    },
+    "original/latex-base-2014/latex.doc.tar.xz": {
+      "bytes": 8317856,
+      "sha256": "acab9666120759f5b2ff6f9e04c91d012d804565a75e350b6ceb24fe5d3f75f3"
+    },
+    "original/latex-base-2014/latex.source.tar.xz": {
+      "bytes": 618776,
+      "sha256": "bb5fdd42e6c1c897639427571a19207914d99a1363751e01e39bf48aeea8a8c2"
+    },
+    "original/latex-base-2014/latex.tar.xz": {
+      "bytes": 151140,
+      "sha256": "dd64b8f0e2ec493ed8f7401537f396e1b3fb7ef02e33199230e04d5f5c1cebb8"
+    },
+    "original/latex-base-2014/legal.txt": {
+      "bytes": 1374,
+      "sha256": "6508578012d74f6fb7555e2767a97ab1e3b39373e76c25bae76f32aa95340246"
+    },
+    "original/latex-base-2014/manifest.txt": {
+      "bytes": 9728,
+      "sha256": "2220877d3a1dd7aadf6095769ebd39cfd146705f1f736fd13927b4e30f04f308"
+    },
+    "original/mathtools-1.21/mathtools.doc.tar.xz": {
+      "bytes": 965592,
+      "sha256": "9baaae6838c5fdd735b52c803897b22afa16c4a034c4dc2c641b398dcde2068e"
+    },
+    "original/mathtools-1.21/mathtools.source.tar.xz": {
+      "bytes": 81732,
+      "sha256": "6e0b82725c4e02a7043432a311f90fb0288e4977b6e100c00fc6a36c14597142"
+    },
+    "original/mathtools-1.21/mathtools.tar.xz": {
+      "bytes": 19112,
+      "sha256": "fe7d5b2d3e292afeafae3a59586cabfe03d562e3501c005c807a657967e2ccd9"
+    },
+    "original/ncctools/ncctools.zip": {
+      "bytes": 2845510,
+      "sha256": "aa5698774cb1e462280852052fed271b8c267fb38cc041c2d90a30cf9378d982"
+    },
+    "replay/colonequals/colonequals.drv": {
+      "bytes": 1566,
+      "sha256": "8410fd848ec747152cb6a217296a3e8670ab7c7f3d057e2a12ab86ecf58a7da7"
+    },
+    "replay/colonequals/colonequals.ins": {
+      "bytes": 3325,
+      "sha256": "a3943ac1e5b0eac1da441b4dfbb924e5d189d0a6e328940e50d88afdf2b53a5d"
+    },
+    "replay/colonequals/colonequals.sty": {
+      "bytes": 3035,
+      "sha256": "4d8d7ee7bdb5c6f4c0a2f71abc73ccab0cf834b27cf2454c948904e764ade0c1"
+    },
+    "replay/mathtools-1.21/mathtools.drv": {
+      "bytes": 5083,
+      "sha256": "a3711ba17f8f94e502285c8b28f5496080ae28a7907af457b75f97cd4aced1bc"
+    },
+    "replay/mathtools-1.21/mathtools.ins": {
+      "bytes": 2693,
+      "sha256": "0218192112d74b88ede5f03de70bd612f9a3b0d58f2874a7fb5412a8adf1bfb6"
+    },
+    "original/plain-tex/plain.tex": {
+      "sha256": "2a7138e6ff36ed7e577457993523194c56a9d4f5d93019671a929bdfd759dcb4",
+      "bytes": 44616
+    },
+    "original/font-metrics/amsfonts.doc.tar.xz": {
+      "sha256": "b58eb2456c1d6e555df99683017ace4033d1bb1ed6fef5eebf52bfff77d59476",
+      "bytes": 1162516
+    },
+    "original/font-metrics/amsfonts.tar.xz": {
+      "sha256": "7ce30d61d64d64f7cdc464ee3f88938c763431d055685a8eb7da1b32a29e81ba",
+      "bytes": 3626440
+    },
+    "original/font-metrics/cm.tar.xz": {
+      "sha256": "f9b7eee0d627f86ae2b6b5a2647277017294c0bdac75771b86aa1a0804a1cb17",
+      "bytes": 238104
+    },
+    "original/font-metrics/rsfs.doc.tar.xz": {
+      "sha256": "0152874a82c6db0b14a4ef59291d4142ac4be94d3fcd2d2efca3ed453aa4bf5a",
+      "bytes": 2276
+    },
+    "original/font-metrics/rsfs.tar.xz": {
+      "sha256": "4f3676623c81b1f6f4704718da2a6a34ae65cf64762720a7fba75b6cec52df91",
+      "bytes": 56088
+    },
+    "original/font-metrics/mathjax-dev-README.txt": {
+      "sha256": "53c2d3de5c8cbcb44bd6330e1e061374c2699b97aae1702cf707ab105e180021",
+      "bytes": 2525
+    }
+  },
+  "evidence": {
+    "base-release-comparison.json": "e42e6b949573b8e717b03e13073ba5a9dcda0c95eb27bcbf02a57a06b883c71c",
+    "docstrip-readback.json": "d43e00014a40761620708dc8cdd77d223fd0570197dda421c7062e9a06408be6",
+    "latex-base-2014-coverage.json": "790465d05e3c6ece1dc7959cf909d65670846436a1e50ed6d0ca0a16e2325dab",
+    "mathtools-exact-matches.json": "7d24a89fe3a530b1f8bfde60b0597afa2714682b034aff7798e98abaee656659",
+    "plain-tex-reference.json": "1bf6171cc463483507bba3425d3c9746079249c7fc06e78a417601982fa3b86b",
+    "render-readback.json": "a8136943de452bf6384b6ab7f0d335c3bfbfb8637a104d0c22f07baf11f070d1",
+    "scope.json": "f2c5c93972288a872525490a0fd1f244561caf987e286e57692194d0f66ec4b6",
+    "font-metrics/README.md": "dd1d7c056a70a011c3eb2ddccee7bcd974d588cf4a73778c206602a271bddb3d",
+    "font-metrics/distributed-metrics-receipt.json": "190a13ba524ecd68339e3db090317c5d225cc79cc6ac637d95ae25abca860d4f",
+    "font-metrics/read-distributed-metrics.mjs": "a1c0ba17b2f1390ab82ca6be203b3e3614957fc5d77f2eb1e097490251e496ac",
+    "font-metrics/source-replay-inputs.json": "715c76dd9e289dedb2d9fd5b63ec041943764d184af87504f3311825578e7802",
+    "font-metrics/ttf-original-metadata.json": "03461a5fe622c0261eb75b83782e5e70b536ab179bb0c07e9df98f212fc8e2a0"
+  },
+  "notices": {
+    "compliance/licenses/katex-latex-base--NOTICE.txt": "7d7e0ae8b70740ec66d19d969e343482185c90f7a7545eff623c1b7f4442ba60",
+    "compliance/licenses/katex-mathtools--NOTICE.txt": "2f466cbaec65defa807e7363af59203937124539b7d7fe0d9cfea64f8ed58af5",
+    "compliance/licenses/katex-plain-tex--NOTICE.txt": "2662da9f73352be1f61f13ff6f73eded34ff065adec873cd0cc71ce1dff59aa6",
+    "compliance/licenses/katex-font-metrics--NOTICE.txt": "6ac21989a9e26a12820352c38a11e9891d6e373691fa122c481b53acf50d1629",
+    "compliance/licenses/katex-metrics-amsfonts--OFL-1.1.txt": "aa783fdd47e92743bafe79277ac4067d20339344dc5b64a09c2d0f869b2999dc",
+    "compliance/licenses/katex-metrics--OFL-1.1.txt": "ebc109078c06f79af74cf2b27454c262830d12a65749f0e2bf25d1ac1db7a02a",
+    "compliance/licenses/katex-mathjax-mapping--NOTICE.txt": "c573675e0bfa8c0b0920109aafc449ebaae71db59334388564df0bf55ac2ab84",
+    "compliance/licenses/katex-mathjax-mapping--APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  }
+}

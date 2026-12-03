@@ -1,0 +1,529 @@
+{
+  "exact_generated_js_sha256": "1e72fc6b451a565e60b1eb7e89f4738eb74f35edfcf3c9c273015700b42ae04d",
+  "actual_mermaid_numeric_readback_sha256": "190a13ba524ecd68339e3db090317c5d225cc79cc6ac637d95ae25abca860d4f",
+  "original_tfm_inputs": {
+    "cmbsy10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmbsy10.tfm",
+      "sha256": "b5a0bf8a30db124f56f4e48237b510be6b1a78886da1540f2394ddfaf3186c25",
+      "metrics_mapped_before_true_type": 101
+    },
+    "cmbx10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmbx10.tfm",
+      "sha256": "ae296e8e41b2b0f73e9a17fdc42c743b9ddcc58d23c30acaa3411206f7824780",
+      "metrics_mapped_before_true_type": 126
+    },
+    "cmbxti10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmbxti10.tfm",
+      "sha256": "2ba218c04e402c9d013cf5e36ffffe6ae420c1f2192291606405ef9f3f86df70",
+      "metrics_mapped_before_true_type": 126
+    },
+    "cmex10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmex10.tfm",
+      "sha256": "0890bccea1dd4d27f001ac30e86c63af35bc803e0557c35aafb1903c8d208e92",
+      "metrics_mapped_before_true_type": 134
+    },
+    "cmmi10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmmi10.tfm",
+      "sha256": "e442c5487f84df70218ff37f775c87060856f5b6e04c011b6cadbbadfcf46645",
+      "metrics_mapped_before_true_type": 124
+    },
+    "cmmib10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmmib10.tfm",
+      "sha256": "4465d20955917959c68d0254647e5caba1f38c4516a1fd212eab2da9b8645874",
+      "metrics_mapped_before_true_type": 125
+    },
+    "cmr10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmr10.tfm",
+      "sha256": "87f2d8981927644cbecaf3d639e96e348ea4e7be49d8804468bd8ba9ff3f5244",
+      "metrics_mapped_before_true_type": 126
+    },
+    "cmss10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmss10.tfm",
+      "sha256": "431472f34665b6243a32936215f2e17d1f124cdf8513e86e2bedc4c3de3f980b",
+      "metrics_mapped_before_true_type": 119
+    },
+    "cmssbx10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmssbx10.tfm",
+      "sha256": "59fcefaa9436cb00b1579a549b4a16b38606bb1b6138743d05ea35a74f168f54",
+      "metrics_mapped_before_true_type": 118
+    },
+    "cmssi10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmssi10.tfm",
+      "sha256": "9faee1d46e86de1eb7a8f7a53522d15fa8f06e75d292d8e6989dfcd252b322c7",
+      "metrics_mapped_before_true_type": 119
+    },
+    "cmsy10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmsy10.tfm",
+      "sha256": "0ca13d421ac7133271aed7c935099ecf3d1d08ac9e15f81acb34a16564ab8a46",
+      "metrics_mapped_before_true_type": 129
+    },
+    "cmti10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmti10.tfm",
+      "sha256": "46a66e937f809c4fbe317947b583a14b408aca41ecb835eca3be46391190432a",
+      "metrics_mapped_before_true_type": 124
+    },
+    "cmtt10": {
+      "archive": "cm.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/cm/cmtt10.tfm",
+      "sha256": "11f3331c958b696fd484fe45c28285622617a2593d7a34511a1d6b279e1578a2",
+      "metrics_mapped_before_true_type": 123
+    },
+    "eufm10": {
+      "archive": "amsfonts.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/amsfonts/euler/eufm10.tfm",
+      "sha256": "f0b7018ade501b4647c116a9ed1df10612cf8c173d0657ea17c5f1f6003fd1a1",
+      "metrics_mapped_before_true_type": 91
+    },
+    "msam10": {
+      "archive": "amsfonts.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/amsfonts/symbols/msam10.tfm",
+      "sha256": "3b54bde5cb0e0bd071eea7bc702ed3a1a284f786779ef8e75b06eba4104bb9f2",
+      "metrics_mapped_before_true_type": 130
+    },
+    "msbm10": {
+      "archive": "amsfonts.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/amsfonts/symbols/msbm10.tfm",
+      "sha256": "d9f5f519ec718e9dbccb8527c1f5d3b4a008dfb946377f97f71611b385d3d010",
+      "metrics_mapped_before_true_type": 131
+    },
+    "rsfs10": {
+      "archive": "rsfs.tar.xz",
+      "archive_revision": "TeX Live 2017 tlnet-final",
+      "source_path": "fonts/tfm/public/rsfs/rsfs10.tfm",
+      "sha256": "863f5a439583ec3bf15929a2ef4d0e4b82732ba189cd637437d51daafe1dd600",
+      "metrics_mapped_before_true_type": 26
+    }
+  },
+  "original_ttf_count": 20,
+  "normalized_changes_after_ttf": {
+    "AMS-Regular": [
+      32,
+      160,
+      8672,
+      8674
+    ],
+    "Caligraphic-Regular": [
+      32,
+      160
+    ],
+    "Fraktur-Regular": [
+      32,
+      160
+    ],
+    "Main-Bold": [
+      32,
+      160,
+      8773
+    ],
+    "Main-BoldItalic": [
+      32,
+      160
+    ],
+    "Main-Italic": [
+      32,
+      160
+    ],
+    "Main-Regular": [
+      32,
+      160,
+      8230,
+      8614,
+      8617,
+      8618,
+      8652,
+      8773,
+      8784,
+      8872,
+      8904,
+      8942,
+      8943,
+      8945,
+      9136,
+      9137,
+      10222,
+      10223,
+      10229,
+      10230,
+      10231,
+      10232,
+      10233,
+      10234,
+      10236
+    ],
+    "Math-BoldItalic": [
+      32,
+      160
+    ],
+    "Math-Italic": [
+      32,
+      160
+    ],
+    "SansSerif-Bold": [
+      32,
+      160
+    ],
+    "SansSerif-Italic": [
+      32,
+      160
+    ],
+    "SansSerif-Regular": [
+      32,
+      160
+    ],
+    "Script-Regular": [
+      32,
+      160
+    ],
+    "Size1-Regular": [
+      32,
+      160,
+      8748,
+      8749
+    ],
+    "Size2-Regular": [
+      32,
+      160,
+      8748,
+      8749
+    ],
+    "Size3-Regular": [
+      32,
+      160
+    ],
+    "Size4-Regular": [
+      32,
+      160
+    ],
+    "Typewriter-Regular": [
+      32,
+      160
+    ]
+  },
+  "all_original_input_archives": {
+    "amsfonts.doc.tar.xz": "b58eb2456c1d6e555df99683017ace4033d1bb1ed6fef5eebf52bfff77d59476",
+    "amsfonts.tar.xz": "7ce30d61d64d64f7cdc464ee3f88938c763431d055685a8eb7da1b32a29e81ba",
+    "cm.tar.xz": "f9b7eee0d627f86ae2b6b5a2647277017294c0bdac75771b86aa1a0804a1cb17",
+    "rsfs.doc.tar.xz": "0152874a82c6db0b14a4ef59291d4142ac4be94d3fcd2d2efca3ed453aa4bf5a",
+    "rsfs.tar.xz": "4f3676623c81b1f6f4704718da2a6a34ae65cf64762720a7fba75b6cec52df91"
+  },
+  "mathjax_dev_mapping_reference": {
+    "revision": "c385ab91ea8839ca30319b3ec9e746e1c817a92f",
+    "file": "fonts/OTF/TeX/makeFF",
+    "exact_blocks_of_at_least_five_lines": [
+      {
+        "mathjax_lines": [
+          13,
+          24
+        ],
+        "katex_lines": [
+          11,
+          22
+        ],
+        "lines": 12,
+        "sha256": "25ce3de64234b5477bfa45cebb7830d555ecb468637d5e953bfbf4cd4d541e20"
+      },
+      {
+        "mathjax_lines": [
+          43,
+          55
+        ],
+        "katex_lines": [
+          33,
+          45
+        ],
+        "lines": 13,
+        "sha256": "dc99be836d7fd299c23b71fc7f3b81bab06d808913793ffe5f47ab7aa79a7e4a"
+      },
+      {
+        "mathjax_lines": [
+          113,
+          136
+        ],
+        "katex_lines": [
+          66,
+          89
+        ],
+        "lines": 24,
+        "sha256": "e05caa5f840b0f27a93c605ec2660285cf9b5b997e8880aaecd05ab3d5c526b9"
+      },
+      {
+        "mathjax_lines": [
+          144,
+          154
+        ],
+        "katex_lines": [
+          97,
+          107
+        ],
+        "lines": 11,
+        "sha256": "5fe43b47c9081df7c747d511606008a8b8a100db7117a8e93ac255e9d6ae1620"
+      },
+      {
+        "mathjax_lines": [
+          157,
+          167
+        ],
+        "katex_lines": [
+          108,
+          118
+        ],
+        "lines": 11,
+        "sha256": "4832156a772a01029515b805ba3fae0c129d4a46a05cd396dc50cf8a9685f972"
+      },
+      {
+        "mathjax_lines": [
+          220,
+          265
+        ],
+        "katex_lines": [
+          127,
+          172
+        ],
+        "lines": 46,
+        "sha256": "a8441c7e489016edc8c1ad035d42d8a5c3e2c1a506ba0699a60f980c3ddd4b22"
+      },
+      {
+        "mathjax_lines": [
+          267,
+          305
+        ],
+        "katex_lines": [
+          174,
+          212
+        ],
+        "lines": 39,
+        "sha256": "ba0a390d1bdc75793797220f6622e2853d65105269da652d7333b6bc86a5276a"
+      },
+      {
+        "mathjax_lines": [
+          309,
+          314
+        ],
+        "katex_lines": [
+          216,
+          221
+        ],
+        "lines": 6,
+        "sha256": "d818a522b235f28b5c254715c9b4451289fc9ba4f93754658e467eab2d656328"
+      },
+      {
+        "mathjax_lines": [
+          376,
+          531
+        ],
+        "katex_lines": [
+          225,
+          380
+        ],
+        "lines": 156,
+        "sha256": "0bfc8504b8f448806a7579b4991f71eb0670e2d753435c091428758407ec3753"
+      },
+      {
+        "mathjax_lines": [
+          590,
+          602
+        ],
+        "katex_lines": [
+          381,
+          393
+        ],
+        "lines": 13,
+        "sha256": "b237bf600221141e934d13831a199e0e21ba78a10d7dfbd007c42632c9977b81"
+      },
+      {
+        "mathjax_lines": [
+          615,
+          624
+        ],
+        "katex_lines": [
+          405,
+          414
+        ],
+        "lines": 10,
+        "sha256": "1ff7111eeff89beb52cea4efe9dcc460c96f0d45b332c5c2d6659fe122cf372a"
+      },
+      {
+        "mathjax_lines": [
+          639,
+          652
+        ],
+        "katex_lines": [
+          436,
+          449
+        ],
+        "lines": 14,
+        "sha256": "ec3193358ff9d321270502c56980f7ed48a741c81dfd801f28ac8e24a59a47e0"
+      },
+      {
+        "mathjax_lines": [
+          671,
+          683
+        ],
+        "katex_lines": [
+          460,
+          472
+        ],
+        "lines": 13,
+        "sha256": "dc99be836d7fd299c23b71fc7f3b81bab06d808913793ffe5f47ab7aa79a7e4a"
+      },
+      {
+        "mathjax_lines": [
+          700,
+          707
+        ],
+        "katex_lines": [
+          494,
+          501
+        ],
+        "lines": 8,
+        "sha256": "bc5fa1485816f300ff5ee8eaf1c4afa4e638aa6bc899cf8a03181c434e3ef246"
+      },
+      {
+        "mathjax_lines": [
+          708,
+          737
+        ],
+        "katex_lines": [
+          547,
+          576
+        ],
+        "lines": 30,
+        "sha256": "cd539578f10173b51226e2626d24588910f7ea6574a99c98fa2179b97305116f"
+      },
+      {
+        "mathjax_lines": [
+          743,
+          753
+        ],
+        "katex_lines": [
+          582,
+          592
+        ],
+        "lines": 11,
+        "sha256": "f12dc72703bb839f0197eeda6c83838a868ad83e97158bc0f904a51e361ec675"
+      },
+      {
+        "mathjax_lines": [
+          756,
+          767
+        ],
+        "katex_lines": [
+          593,
+          604
+        ],
+        "lines": 12,
+        "sha256": "d5fc3d88c0f2aefbe31916f520617ecbea28cdd69560c05a778ae4ed3449adc1"
+      },
+      {
+        "mathjax_lines": [
+          820,
+          865
+        ],
+        "katex_lines": [
+          613,
+          658
+        ],
+        "lines": 46,
+        "sha256": "a8441c7e489016edc8c1ad035d42d8a5c3e2c1a506ba0699a60f980c3ddd4b22"
+      },
+      {
+        "mathjax_lines": [
+          867,
+          913
+        ],
+        "katex_lines": [
+          660,
+          706
+        ],
+        "lines": 47,
+        "sha256": "4c3c5e60ce8089fd452f2e1dc79d3b852784f2e0596b4946245fe43357aa6318"
+      },
+      {
+        "mathjax_lines": [
+          976,
+          1116
+        ],
+        "katex_lines": [
+          707,
+          847
+        ],
+        "lines": 141,
+        "sha256": "55e914bd91e84fae2713e453e92bb3895da421bc6c93e51eaafa9b54bb90c807"
+      },
+      {
+        "mathjax_lines": [
+          1144,
+          1265
+        ],
+        "katex_lines": [
+          848,
+          969
+        ],
+        "lines": 122,
+        "sha256": "b450d125248508a9f324eb23dc21f2e5cd48e8981beea47a40d84f1987e9a765"
+      },
+      {
+        "mathjax_lines": [
+          1408,
+          1428
+        ],
+        "katex_lines": [
+          970,
+          990
+        ],
+        "lines": 21,
+        "sha256": "6510b91ed79f0263237577972027f04bb3a4ef4d7ea88b2d5200b6aa8fec1e56"
+      },
+      {
+        "mathjax_lines": [
+          1481,
+          1490
+        ],
+        "katex_lines": [
+          993,
+          1002
+        ],
+        "lines": 10,
+        "sha256": "fff05ef5d0ed7c1744a99d81f8ad4427513db9003ced0c61b8213746a0e68e12"
+      }
+    ],
+    "scope": "Static loci and upstream KaTeX attribution describe a source-package build helper. The Perl code does not execute in Mermaid."
+  },
+  "katex_source_generator_files": {
+    "src/fontMetricsData.js": "1e72fc6b451a565e60b1eb7e89f4738eb74f35edfcf3c9c273015700b42ae04d",
+    "src/metrics/mapping.pl": "064d5725db05baf0c663cde540deb4fb4aea1b5bfb4ebc17ed849b6260d27317",
+    "src/metrics/extract_tfms.py": "92e0b20a2aefe0965e66004e04881efce3e2eb6efaefa0d2e83278be8e7f622e",
+    "src/metrics/extract_ttfs.py": "89ac56c19c6be1f814c907cedaa101246193bd11011e32877e79bc45623214b0",
+    "src/metrics/format_json.py": "ae6f6661043aaece4a833168e3e78faa2bd4931f1a307e5b1bc4a487260f84d8",
+    "src/metrics/parse_tfm.py": "76486ee9ab1d5e762dff74eae61f9549554a05ec5f949a9a469ec7dd2ba0fd82",
+    "dockers/fonts/buildMetrics.sh": "247a09491e2657d2bb0650a6fa8c5f71619cd19c1a03b40fb8b873745c65a939"
+  }
+}

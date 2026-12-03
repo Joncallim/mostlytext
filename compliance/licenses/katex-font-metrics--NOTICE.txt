@@ -1,0 +1,23 @@
+Font metrics in KaTeX 0.16.47, distributed by MostlyText via Mermaid.
+
+The renderer contains a generated table of glyph dimensions. KaTeX's original
+calculation uses Computer Modern metrics by Donald E. Knuth, AMSFonts from the
+American Mathematical Society and Ralph Smith's Formal Script. Selected
+measurements come from KaTeX TrueType files derived from the MathJax fonts.
+The font metadata states:
+
+Copyright (c) 2009–2010 Design Science, Inc.
+Copyright (c) 2014–2018 Khan Academy.
+
+The corresponding-source archive carries the unchanged KaTeX fonts with their
+individual licence and Reserved Font Name metadata, the original metric inputs,
+and the reproduction procedure. AMSFonts credits the American Mathematical
+Society and supplies its own OFL 1.1 text with Reserved Font Names. Computer
+Modern preserves the original Knuth terms and source-file naming restrictions.
+Ralph Smith permits use and distribution and asks for a changed name and
+original-author credit on modification. The release notice includes the full
+OFL and AMSFonts texts. Original Computer Modern and Ralph Smith terms and
+files are preserved in the source package.
+
+Sources and measured correspondence:
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/

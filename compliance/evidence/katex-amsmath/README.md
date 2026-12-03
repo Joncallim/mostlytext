@@ -31,8 +31,8 @@ original KaTeX authors is unestablished.
 The [scope record](scope.json) identifies the original map and exact retained
 byte ranges. The three exact expansions have separate entries. The matched
 ranges include surrounding KaTeX instructions. The scope is a conservative
-attribution record and leaves distinct Mathtools and base LaTeX origins for
-their own review.
+attribution record. The separately reviewed [base LaTeX and Mathtools
+origins](../katex-latex-mathtools/README.md) share this source package.
 
 ## Local package and replay
 
@@ -41,7 +41,8 @@ from pinned inputs and validates the runtime, source scope and complete
 AMS-LaTeX package manifest. Its output includes the unmodified AMS-LaTeX
 volumes, complete KaTeX source, the exact readable npm module used by
 Mermaid, and the same editable KaTeX files with the distribution notice
-applied at the points recorded in `overlays.json`.
+applied at the points recorded in `overlays.json`. Use `--related-inputs`
+for the pinned base LaTeX, Mathtools, and reference works.
 
 The exact assembly recipe for the shipped Mermaid resource is provided
 with the current splices in `compliance/`. Extract

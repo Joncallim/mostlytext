@@ -1,0 +1,14 @@
+MathJax TeX font generation contribution to the KaTeX source package.
+
+Copyright (c) 2009-2011 Design Science, Inc.
+
+KaTeX labels its glyph mapping generator as an adaptation of
+MathJax-dev/fonts/OTF/TeX/makeFF under the Apache License, Version 2.0.
+The adaptation uses the original font-slot mapping to drive metric extraction
+and emits a JSON mapping for KaTeX. An exact source comparison is included
+with the metric replay. The Perl program is a source-build input. The app
+contains the resulting KaTeX glyph metrics.
+
+Original generator and upstream licensing notice:
+https://github.com/mathjax/MathJax-dev/tree/c385ab91ea8839ca30319b3ec9e746e1c817a92f/fonts/OTF/TeX
+https://raw.githubusercontent.com/mathjax/MathJax-dev/c385ab91ea8839ca30319b3ec9e746e1c817a92f/README.txt

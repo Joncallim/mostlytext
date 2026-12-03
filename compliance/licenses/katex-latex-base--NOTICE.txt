@@ -1,0 +1,23 @@
+LaTeX2e kernel adaptations in KaTeX 0.16.47, distributed by MostlyText via Mermaid.
+
+Copyright 1993–2009, 2011 and 2014 The LaTeX3 Project and individual authors:
+Leslie Lamport, Johannes Braams, David Carlisle, Morten Hoegholm, Alan Jeffrey,
+Frank Mittelbach, Chris Rowley and Rainer Schoepf. The original 2014-05-01 legal
+notice lists the individual copyright years.
+
+The LaTeX2e base work is available under the LaTeX Project Public License,
+version 1.3c or later. The full LPPL 1.3c text is reproduced in this distribution.
+The local corresponding-source package contains the unmodified historical
+publisher volumes and original upstream distribution guide, matching
+KaTeX source, and an itemized byte and source comparison.
+
+The retained expansions include spacing, asterisk handling and text quotes
+and accents. The surrounding KaTeX implementation adapts argument handling,
+array rendering, negated symbols, vertical dots, logos and spacing to
+JavaScript, HTML and MathML. It runs inside KaTeX and is not an installable
+replacement for a LaTeX2e format or source file.
+
+Original work and KaTeX adaptations:
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+
+Direct support questions concerning this distribution to MostlyText.

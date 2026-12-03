@@ -3595,6 +3595,161 @@
       "version": "braket.sty 2006-09-12; KaTeX 0.16.47"
     },
     {
+      "bom-ref": "katex-font-metrics",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/KaTeX/KaTeX/tree/878a61be7743a8ec4ee725b0b5efa810b5167c79/src/metrics"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND OFL-1.1 AND LicenseRef-Knuth-CM-Metrics AND LicenseRef-RSFS-Grant"
+        }
+      ],
+      "name": "Generated KaTeX glyph metrics (via Mermaid)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "data"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "data",
+      "version": "KaTeX 0.16.47"
+    },
+    {
+      "bom-ref": "katex-latex-base",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/latex3/latex2e/tree/314692a855703d284543ebab810148e1e5cbaddc/base"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LPPL-1.3c"
+        }
+      ],
+      "name": "LaTeX2e kernel adaptations in KaTeX (via Mermaid)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "2014-05-01, KaTeX 0.16.47"
+    },
+    {
+      "bom-ref": "katex-mathjax-mapping-generator",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/mathjax/MathJax-dev/blob/c385ab91ea8839ca30319b3ec9e746e1c817a92f/fonts/OTF/TeX/makeFF"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "MathJax font mapping generator (KaTeX source-build attribution)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "KaTeX 0.16.47"
+    },
+    {
+      "bom-ref": "katex-mathtools",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://ctan.org/pkg/mathtools"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LPPL-1.3c"
+        }
+      ],
+      "name": "Mathtools adaptations in KaTeX (via Mermaid)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "1.21, KaTeX 0.16.47"
+    },
+    {
+      "bom-ref": "katex-plain-tex",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://ctan.org/pkg/plain"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Knuth-Plain-TeX"
+        }
+      ],
+      "name": "Plain TeX macro references in KaTeX (via Mermaid)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Plain TeX 3.141592653, KaTeX 0.16.47"
+    },
+    {
       "bom-ref": "katex-react-helpers",
       "externalReferences": [
         {
@@ -3730,7 +3885,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3ba8bf546a777120e82cb18043b56e81b46f1ded89b2cafbde7b5c852ef2ccea"
+          "content": "3f622daedbb8adcb9356ec1263422b3757e16a67b92302bdcb301bb0d93d408b"
         }
       ],
       "licenses": [
@@ -8373,6 +8528,11 @@
         "graphviz-xorg-rgb-table",
         "katex-amsmath",
         "katex-braket",
+        "katex-font-metrics",
+        "katex-latex-base",
+        "katex-mathjax-mapping-generator",
+        "katex-mathtools",
+        "katex-plain-tex",
         "katex-react-helpers",
         "libcxx-recorded-image-root-notices",
         "libcxxabi-recorded-image-root-notices",
@@ -8534,7 +8694,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:b04983db-1ff2-55c5-b7ad-51514e40c684",
+  "serialNumber": "urn:uuid:c15c8fc6-dacd-5bb1-9f14-4fa2712f21a0",
   "specVersion": "1.5",
   "version": 1
 }

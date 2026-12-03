@@ -1,0 +1,18 @@
+{
+  "resource_sha256": "ad3d03511819186f7a33cfa02ea37813841a6fcb75188470ac8b3d77e5f026ab",
+  "module_sha256": "09a78a9812d1e7d3ace85033512e6a450127b9554ef281b4b6567408694c6e36",
+  "fixtures": 46,
+  "byte_equal_outputs": 276,
+  "exact_error_matches": 2,
+  "readback_sha256": "b21e3a113ea7c2036f5776215b68cc775a7e36b7e2598dc2e851288109a3f6bb",
+  "invalid": [
+    {
+      "expression": "x \\hspace{wat} y",
+      "message": "KaTeX parse error: Invalid size: 'w' at position 11: x \\hspace{w̲at} y"
+    },
+    {
+      "expression": "\\begin{darray}{Q} x \\end{darray}",
+      "message": "KaTeX parse error: Unknown column alignment: Q at position 16: \\begin{darray}{Q̲} x \\end{darray…"
+    }
+  ]
+}

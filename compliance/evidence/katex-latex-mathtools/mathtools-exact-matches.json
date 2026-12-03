@@ -1,0 +1,203 @@
+{
+  "body_sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78",
+  "renderer_sha256": "284602c9bafd8230060ccc57b226f561e97bf79338ef5a7171825ce75c5e7ce0",
+  "mathtools_runtime_sha256": "efc3d7aa25065f34b7b667bc0c70968ed997e3e048f6fe9b509c933ddb067e69",
+  "colonequals_dtx_sha256": "2bee07967cedc728206995f4af4726cc17515bda6eff8602c8f4ff458d9b6366",
+  "mathtools_matches": {
+    "ordinarycolon": {
+      "source_line": 14303,
+      "tex_line": 432,
+      "matches_exactly": true,
+      "within_html_layout": false,
+      "tex_tokens_sha256": "e7ac0786668e0ff0f02b62bd04f45ff636fd82db63b1104601c975dc005f3a67",
+      "outer_mappings": 4,
+      "body_range": [
+        491848,
+        491874
+      ],
+      "emitted_sha256": "3bcae16e11ab749e9454f1f269c830e5b6b6424000b6858fa5662f113f2e284e"
+    },
+    "vcentcolon": {
+      "source_line": 14306,
+      "tex_line": 431,
+      "matches_exactly": true,
+      "within_html_layout": false,
+      "tex_tokens_sha256": "3534c9e2b000367d1ddf461798c6bf04889a00553e36aed7c0123feed28a6fa1",
+      "outer_mappings": 4,
+      "body_range": [
+        491874,
+        491930
+      ],
+      "emitted_sha256": "86d5806f0b23d0b78766b735cf8fdef8d8d4355ef3ce68a7889b04c75011ff06"
+    },
+    "dblcolon": {
+      "source_line": 14308,
+      "tex_line": 463,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "56f31fa31755ec7e11c72f49543e6283e141ae3bdb71a35601e57d4e61e13b34",
+      "outer_mappings": 4,
+      "body_range": [
+        491930,
+        492046
+      ],
+      "emitted_sha256": "7768abec646b09966c3fd8e2ace7a5cebdcbd9a517ecc9d240d769011c5e7e12"
+    },
+    "coloneqq": {
+      "source_line": 14310,
+      "tex_line": 464,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "b2823b478baef35623a9cf2aee0bd6fdb4fa76b2d27df8952b99fabe6c3095b1",
+      "outer_mappings": 4,
+      "body_range": [
+        492046,
+        492152
+      ],
+      "emitted_sha256": "420d8d0206b05ef64562324d10066223606844f1bbdc26d1ce11cea1ff2f9359"
+    },
+    "Coloneqq": {
+      "source_line": 14312,
+      "tex_line": 465,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "5750fae194590d8cbcfff619375606b6f65b1a27d4d5595a73686b074ebecb7a",
+      "outer_mappings": 4,
+      "body_range": [
+        492152,
+        492265
+      ],
+      "emitted_sha256": "228884c199fb1c01e53bb93d52fbf2891a6c16c8092724f68e32d9066609029b"
+    },
+    "coloneq": {
+      "source_line": 14314,
+      "tex_line": 466,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "6a80e21a12e4a8b7f0322eb43e28bff458c3f2d14616c788047ad800376730f5",
+      "outer_mappings": 4,
+      "body_range": [
+        492265,
+        492390
+      ],
+      "emitted_sha256": "a7662a1aa52be715169396b690d1d7fa3d35df5fb8fc558077b102054968dff9"
+    },
+    "Coloneq": {
+      "source_line": 14316,
+      "tex_line": 467,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "bcf11157d9161879c6cc69c5b36978be07c7fd58448c319b1b5d1179daab337b",
+      "outer_mappings": 4,
+      "body_range": [
+        492390,
+        492515
+      ],
+      "emitted_sha256": "f2c4030e0c89714f991ddc6f96ebb028facbce4e3f8e254f19095458a43aae4d"
+    },
+    "eqqcolon": {
+      "source_line": 14318,
+      "tex_line": 468,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "db9d76b1bf8a8c5db81f6fed419e9e2a4992d93f71d9b8dd3f9daef645ecf749",
+      "outer_mappings": 4,
+      "body_range": [
+        492515,
+        492621
+      ],
+      "emitted_sha256": "3b871b7d6bc17f4eca8e57f8bd426214468cbf6a6267e318c37dd241810613ca"
+    },
+    "Eqqcolon": {
+      "source_line": 14320,
+      "tex_line": 469,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "62fa6bd166ce8aeffcf56c2d2d69937e1aca3e22f323033a1b84e5485032023b",
+      "outer_mappings": 4,
+      "body_range": [
+        492621,
+        492734
+      ],
+      "emitted_sha256": "593e86fd7815a96a672854476ba5a0c8256f89774d407391f0745760236e7d61"
+    },
+    "eqcolon": {
+      "source_line": 14322,
+      "tex_line": 470,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "95334f76cc05cb95210aa693adc67c00d7505d399a61e04b679ea278117855e0",
+      "outer_mappings": 4,
+      "body_range": [
+        492734,
+        492850
+      ],
+      "emitted_sha256": "be51a8a38974edf03a1b060aa4bb1464e1368f039deac5f13cb5021bc39ca7f0"
+    },
+    "Eqcolon": {
+      "source_line": 14324,
+      "tex_line": 471,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "0b12924016cb33b1b0d58637302fd978941f3a296f4eb0b3a218d24d534e3447",
+      "outer_mappings": 4,
+      "body_range": [
+        492850,
+        492975
+      ],
+      "emitted_sha256": "9d342659f9effeea76d1cfffd69bde00e3f3af340029db5ba0f695942cb0016e"
+    },
+    "colonapprox": {
+      "source_line": 14326,
+      "tex_line": 472,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "35e6d38722841241c5bb09f8c8d0eb4d800f633717ad97d719c6acff0bbfe8f1",
+      "outer_mappings": 4,
+      "body_range": [
+        492975,
+        493100
+      ],
+      "emitted_sha256": "eec0ff91764fee35c430b2ef8a0078d9f0404ee6346e646ceea118086a602f5d"
+    },
+    "Colonapprox": {
+      "source_line": 14328,
+      "tex_line": 473,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "dd7dfd6629df5148e2db63226986c96aa2a04a76886f9f9fa8ee565e5ba7e47a",
+      "outer_mappings": 4,
+      "body_range": [
+        493100,
+        493225
+      ],
+      "emitted_sha256": "39720575aae4678bf2aafd28a78a9aeef3b1b22c7e39a60e8b449fe5b88b1e3c"
+    },
+    "colonsim": {
+      "source_line": 14330,
+      "tex_line": 474,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "fca2ed2efaf5401800f508a95a7faea7d10c180ecd22efcc7c5b29a31fae1d6c",
+      "outer_mappings": 4,
+      "body_range": [
+        493225,
+        493344
+      ],
+      "emitted_sha256": "e13139221f4bc678ea8438d1a56891fe8b96e99c3648fb75ebfbee744963567c"
+    },
+    "Colonsim": {
+      "source_line": 14332,
+      "tex_line": 475,
+      "matches_exactly": false,
+      "within_html_layout": true,
+      "tex_tokens_sha256": "910addc48e9830592f30aac85b97129e5fe662e416cf121bc6be621778462638",
+      "outer_mappings": 4,
+      "body_range": [
+        493344,
+        493463
+      ],
+      "emitted_sha256": "abcdabe39032363909a99fde4226d4bff4993e82ba2728c6a1a987d00a28e8da"
+    }
+  }
+}
