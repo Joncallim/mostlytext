@@ -181,6 +181,8 @@ struct ViewportDisplayBudgetBenchmarkTests {
         let environment = ProcessInfo.processInfo.environment
         let cpuSamplingEnabled = environment["MACDOWN_VIEWPORT_MAIN_THREAD_CPU"] == "1"
         let mainQueueProbeEnabled = environment["MACDOWN_VIEWPORT_MAIN_QUEUE_PROBE"] == "1"
+        let explicitWakeEnabled = environment["MACDOWN_VIEWPORT_EXPLICIT_WAKE"] == "1"
+        try #require(!explicitWakeEnabled || mainQueueProbeEnabled)
         let waitTrace = environment["MACDOWN_VIEWPORT_MAIN_RUN_LOOP_TRACE"] == "1" ? MainRunLoopWaitTrace() : nil
         let mainLoop = CFRunLoopGetMain()
         let waitObserver = waitTrace?.makeObserver()
@@ -203,6 +205,11 @@ struct ViewportDisplayBudgetBenchmarkTests {
             session.onPublicationProbe = { request in
                 DispatchQueue.main.async {
                     queueSamples.record(request: request, entry: DispatchTime.now().uptimeNanoseconds)
+                }
+                // Both arms enqueue the identical observer on the main queue.
+                // Only the treatment calls the explicit wake after enqueueing it.
+                if explicitWakeEnabled {
+                    CFRunLoopWakeUp(CFRunLoopGetMain())
                 }
             }
         }
@@ -347,6 +354,7 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 "style_to_display_readback_ms": milliseconds(styleReadback, displayReadback),
                 "input_to_display_readback_ms": total,
                 "main_queue_probe_enabled": mainQueueProbeEnabled,
+                "explicit_run_loop_wake_enabled": explicitWakeEnabled,
                 "main_thread_cpu_sampling_enabled": cpuSamplingEnabled,
                 "under_50_ms": total < 50,
                 "pixel_changed": pixelChanged,

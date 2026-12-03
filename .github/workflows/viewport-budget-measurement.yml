@@ -22,6 +22,12 @@ jobs:
   viewport-budget:
     runs-on: macos-26
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        order: [control-first, wake-first]
+    env:
+      MEASUREMENT_ORDER: ${{ matrix.order }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,13 +83,21 @@ jobs:
         run: |
           set -euo pipefail
           cd MacDown2/Packages/MacDownKit
-          for variant in control-a probe-a probe-b control-b; do
+          if [[ "$MEASUREMENT_ORDER" == control-first ]]; then
+            variants=(control-a wake-a wake-b control-b)
+          else
+            test "$MEASUREMENT_ORDER" = wake-first
+            variants=(wake-a control-a control-b wake-b)
+          fi
+          printf '%s\n' "${variants[@]}" > "$RUNNER_TEMP/viewport-budget/order.txt"
+          for variant in "${variants[@]}"; do
             args=()
-            if [[ "$variant" != control-a ]]; then args+=(--skip-build); fi
-            enabled=0
-            if [[ "$variant" == probe-* ]]; then enabled=1; fi
+            if [[ "$variant" != "${variants[0]}" ]]; then args+=(--skip-build); fi
+            explicit_wake=0
+            if [[ "$variant" == wake-* ]]; then explicit_wake=1; fi
             MACDOWN_VIEWPORT_DISPLAY_BENCH=quiet MACDOWN_VIEWPORT_MAIN_THREAD_CPU=1 \
-              MACDOWN_VIEWPORT_MAIN_QUEUE_PROBE="$enabled" MACDOWN_VIEWPORT_MAIN_RUN_LOOP_TRACE=1 \
+              MACDOWN_VIEWPORT_MAIN_QUEUE_PROBE=1 MACDOWN_VIEWPORT_MAIN_RUN_LOOP_TRACE=1 \
+              MACDOWN_VIEWPORT_EXPLICIT_WAKE="$explicit_wake" \
               swift test -c release ${args[@]+"${args[@]}"} --force-resolved-versions \
                 --filter ViewportDisplayBudgetBenchmarkTests --no-parallel \
                   2>&1 | tee "$RUNNER_TEMP/viewport-budget/$variant.log"
@@ -99,7 +113,12 @@ jobs:
           runs = {}
           reference = None
           keys = ("case", "source_utf8_bytes", "source_utf16_units", "source_sha256")
-          for name in ("control-a", "probe-a", "probe-b", "control-b"):
+          expected_order = {
+              "control-first": ["control-a", "wake-a", "wake-b", "control-b"],
+              "wake-first": ["wake-a", "control-a", "control-b", "wake-b"],
+          }[os.environ["MEASUREMENT_ORDER"]]
+          assert (root / "order.txt").read_text().splitlines() == expected_order
+          for name in expected_order:
               log = (root / f"{name}.log").read_text()
               prefix = "VIEWPORT-DISPLAY-BUDGET "
               records = [json.loads(line[len(prefix):]) for line in log.splitlines() if line.startswith(prefix)]
@@ -110,9 +129,10 @@ jobs:
               if reference is None:
                   reference = source
               assert source == reference, name
-              enabled = name.startswith("probe")
+              expected_wake = name.startswith("wake")
               for case in cases:
-                  assert case["main_queue_probe_enabled"] == enabled
+                  assert case["main_queue_probe_enabled"] is True
+                  assert case["explicit_run_loop_wake_enabled"] == expected_wake
                   assert case["main_thread_cpu_sampling_enabled"] is True
                   assert case["source_utf8_bytes"] >= 1 << 20
                   assert case["oracle_accent_pixel_samples"] > 0
@@ -138,13 +158,13 @@ jobs:
                   assert all(wait > 0 for wait in waits)
                   assert sum(waits) <= case["storage_return_to_publication_entry_ms"] + 0.001
                   if "main_queue_wait_ms" in case:
-                      assert enabled
                       assert case["main_queue_wait_ms"] >= 0
                       assert abs(case["main_queue_wait_ms"] + case["publication_entry_minus_main_queue_ms"]
                                  - case["publication_request_to_entry_ms"]) < 0.001
               assert any(case["run_loop_wait_pairs_observed"] > 0 for case in cases)
+              assert any("main_queue_wait_ms" in case for case in cases)
               runs[name] = cases
-          (root / "run-loop-wait-comparison.json").write_text(json.dumps(runs, indent=2) + "\n")
+          (root / "explicit-wake-comparison.json").write_text(json.dumps(runs, indent=2) + "\n")
           for name, cases in runs.items():
               sampled = sum("main_queue_wait_ms" in case for case in cases)
               budget = sum(case["under_50_ms"] for case in cases)
@@ -153,6 +173,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mounted-viewport-release-measurement
+          name: mounted-viewport-release-measurement-${{ matrix.order }}
           path: ${{ runner.temp }}/viewport-budget/
           if-no-files-found: error
