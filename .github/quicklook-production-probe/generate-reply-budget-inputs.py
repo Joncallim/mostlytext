@@ -7,7 +7,6 @@ from pathlib import Path
 root = Path(sys.argv[1])
 root.mkdir(parents=True)
 records = []
-ordinary_sizes = [1024, 8192, 25000, 100000, 250000, 512000, 768000, 1000000]
 ordinary_blocks = [
     "This paragraph describes an ordinary Markdown file and its local Finder preview. "
     "The paper document compares several types of prose for the same test.\n\n",
@@ -38,9 +37,11 @@ def write(kind, number, size, leading_text, body):
                     "sha256":hashlib.sha256(source).hexdigest()})
 
 
-for block_number, body in enumerate(ordinary_blocks):
-    for size_number, size in enumerate(ordinary_sizes, start=1):
-        write("ordinary", block_number * len(ordinary_sizes) + size_number, size, "", body)
-for number, size in enumerate([110000,150000,195000,245000], start=1):
+sizes = [110000, 150000, 195000, 245000]
+for number, size in enumerate(sizes, start=1):
     write("technical", number, size, technical, ordinary_blocks[(number - 1) % len(ordinary_blocks)])
+for number, size in enumerate(sizes, start=1):
+    # Identical bytes outside the two fence info strings and the unique heading.
+    no_other_engines = technical.replace("```d2\n", "```xx\n").replace("```dot\n", "```txt\n")
+    write("technical", number + 4, size, no_other_engines, ordinary_blocks[(number - 1) % len(ordinary_blocks)])
 (root.parent / "production-quicklook-budget-fixtures.json").write_text(json.dumps(records, indent=2) + "\n")

@@ -101,7 +101,7 @@ jobs:
             "$RUNNER_TEMP/production-quicklook-process-rss.tsv" &
           sampler=$!
           trap 'kill "$sampler" 2>/dev/null || true' EXIT
-          open -R "$RUNNER_TEMP/mostlytext-reply-budget/budget-ordinary-01.md"
+          open -R "$RUNNER_TEMP/mostlytext-reply-budget/budget-technical-01.md"
           python3 .github/scripts/run-owned-app-tests.py "$RUNNER_TEMP/production-quicklook/owned" \
             "$provider/Contents/MacOS/MostlyTextQuickLook" -- \
             xcodebuild -project "$RUNNER_TEMP/production-quicklook/fixture/MostlyTextProductionFinderProbe.xcodeproj" \

@@ -4,12 +4,11 @@ import XCTest
 
 @MainActor
 final class QuickLookReplyBudgetTests: XCTestCase {
-    func testBudgetAOrdinaryFiles01Through08() throws { try measure("ordinary", ids: 1...8) }
-    func testBudgetBOrdinaryFiles09Through16() throws { try measure("ordinary", ids: 9...16) }
-    func testBudgetCOrdinaryFiles17Through24() throws { try measure("ordinary", ids: 17...24) }
-    func testBudgetDTechnicalFiles01Through04() throws { try measure("technical", ids: 1...4) }
+    func testMixedAndMermaidOnlyComparedInBothOrders() throws {
+        try measure("technical", ids: [1, 5, 6, 2, 3, 7, 8, 4])
+    }
 
-    private func measure(_ kind: String, ids: ClosedRange<Int>) throws {
+    private func measure(_ kind: String, ids: [Int]) throws {
         continueAfterFailure = false
         let account = try XCTUnwrap(getpwuid(getuid()))
         XCTAssertEqual(String(cString: account.pointee.pw_name), "runner")
@@ -50,7 +49,7 @@ final class QuickLookReplyBudgetTests: XCTestCase {
         XCTAssertTrue(NSRunningApplication.runningApplications(withBundleIdentifier: "app.mostlytext.MostlyText").isEmpty)
         let bytes = try JSONSerialization.data(withJSONObject: records, options: [.sortedKeys])
         let attachment = XCTAttachment(string: String(decoding: bytes, as: UTF8.self))
-        attachment.name = "Quick Look reply budget: \(kind) \(ids.lowerBound)-\(ids.upperBound)"
+        attachment.name = "Quick Look reply budget: \(kind) \(ids.first ?? 0)-\(ids.last ?? 0)"
         attachment.lifetime = .keepAlways
         add(attachment)
     }

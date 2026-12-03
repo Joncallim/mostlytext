@@ -95,7 +95,9 @@ enum DerivedMathReply {
         publishDeadline: Double, onSnapshot: @MainActor (Data) -> Bool
     ) async {
         let fences = MermaidFenceScanner.scan(document, sourceText: source)
-        guard !fences.isEmpty, ProcessInfo.processInfo.systemUptime < publishDeadline - 0.25 else { return }
+        let remaining = publishDeadline - ProcessInfo.processInfo.systemUptime
+        if !fences.isEmpty { derivedLogger.notice("Mermaid phase entry, seconds remaining: \(remaining)") }
+        guard !fences.isEmpty, remaining > 0.25 else { return }
         // This renderer never has a window and its disposable child already
         // owns a hard publication deadline.
         let renderer = MermaidWebRenderer(
@@ -106,6 +108,7 @@ enum DerivedMathReply {
             guard ProcessInfo.processInfo.systemUptime < publishDeadline - 0.25 else { break }
             do {
                 let diagram = try await renderer.render(fence, context: .neutralLight)
+                derivedLogger.notice("Mermaid vector received")
                 results.append(ContributionResult(
                     contributionID: "mermaid",
                     content: ContributionContent(

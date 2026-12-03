@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import WebKit
 
 /// Completes a harness load only for the navigation returned by its own `loadFileURL` call.
@@ -92,6 +93,7 @@ public struct DiagramHarnessResult: Sendable {
 ///   harness HTML) additionally blocks network `fetch`/`XHR`/`WebSocket`.
 @MainActor
 public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDelegate {
+    private static let phaseLog = Logger(subsystem: "app.mostlytext.quicklook.worker", category: "budget-phase")
     private let webView: WKWebView
     private let allowedDirectory: URL
     private let navigationURL: URL
@@ -179,6 +181,12 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
         webView.uiDelegate = self
     }
 
+    private func recordBudgetPhase(_ phase: String) {
+        if ProcessInfo.processInfo.arguments.dropFirst() == ["--source-worker"] {
+            Self.phaseLog.notice("WebKit \(phase, privacy: .public)")
+        }
+    }
+
     private func load(harnessURL: URL) async throws {
         try Task.checkCancellation()
         try await withTaskCancellationHandler {
@@ -187,6 +195,7 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
                     continuation.resume(throwing: DiagramPoolError.pageUnavailable)
                     return
                 }
+                recordBudgetPhase("navigation requested")
                 loadCompletion.begin(continuation) {
                     if let schemeHarnessURL {
                         webView.load(URLRequest(url: schemeHarnessURL))
@@ -208,6 +217,7 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
     /// each language still interprets success and syntax failures itself.
     public func evaluate(_ functionBody: String, arguments: [String: Any]) async throws -> DiagramHarnessResult {
         try Task.checkCancellation()
+        recordBudgetPhase("evaluation requested")
         guard !isTerminated else { throw DiagramPoolError.pageUnavailable }
         let id = UUID()
         return try await withTaskCancellationHandler {
@@ -253,7 +263,12 @@ public final class DiagramHarnessPage: NSObject, WKNavigationDelegate, WKUIDeleg
 
     // MARK: - WKNavigationDelegate
 
+    public func webView(_: WKWebView, didStartProvisionalNavigation _: WKNavigation!) {
+        recordBudgetPhase("provisional navigation began")
+    }
+
     public func webView(_: WKWebView, didFinish navigation: WKNavigation!) {
+        recordBudgetPhase("navigation finished")
         loadCompletion.finish(for: navigation, with: .success(()))
     }
 
