@@ -1,0 +1,162 @@
+{
+  "module": {
+    "version": "v1.11.4",
+    "tag_commit": "5f3687ab77460347a912d278c2e13844542834fd",
+    "archive": "original-review/modules/05/source.zip",
+    "archive_sha256": "29613e60dfc18d0f94c6382522b2496716e01dce8bd660fe68c83d3e9acd7386",
+    "members": {
+      "github.com/dlclark/regexp2@v1.11.4/ATTRIB": "8db174fc98abc02f154c20ffdacdfbd37528ef25e0f098e20a2c21defd76329a",
+      "github.com/dlclark/regexp2@v1.11.4/LICENSE": "9be5d04bb4d706914d5bf943710da4afeb42048f7c529902fb57c82762a991a9",
+      "github.com/dlclark/regexp2@v1.11.4/README.md": "5ad09fdea37a4c31f277356ebc552709a1d3246cabef3e95799dd719b0cbacfe",
+      "github.com/dlclark/regexp2@v1.11.4/runner.go": "7f67269d39bc6b976c746d296dc6bb135b49416c2239b1cfb89abc046442096e",
+      "github.com/dlclark/regexp2@v1.11.4/regexp.go": "b3952e09c400ccb560f7fc3ec62ab2b1b13309417c7f44a8d6a582d5205c3575",
+      "github.com/dlclark/regexp2@v1.11.4/syntax/parser.go": "915ca8a3a48179570a0dcdde9ff35ff88afe349b976c42ad418a5a366a6b5605",
+      "github.com/dlclark/regexp2@v1.11.4/syntax/escape.go": "cece641c5b0a4827c5edad207a6dbb5ecf824a414a048f94a77c2fded12892fb"
+    }
+  },
+  "corefx": {
+    "commit": "cc07fbf1a2fdac12523573ffb2dd273d82542f8d",
+    "sources": {
+      "RegexParser.cs": "ce7928153382505fcf7a1980fff4a1e40bd3acb9a4bf195284cff8206989191b",
+      "RegexInterpreter.cs": "ee006b9c845a822a4f292be7cfc9c967e5bb1f16b000fe9d3fb9ecd7c3a6d7d6",
+      "LICENSE": "b5cb7ff7859e7d282d98fc43ab081b0dda5dc659dc3385cf65740c759a7e6a6c"
+    },
+    "parser_comment_match": "Scans \\-style backreferences and character escapes",
+    "interpreter_case_names": [
+      "Backjump",
+      "Beginning",
+      "Bol",
+      "Boundary",
+      "Branchcount",
+      "Branchmark",
+      "Capturemark",
+      "ECMABoundary",
+      "End",
+      "EndZ",
+      "Eol",
+      "Forejump",
+      "Getmark",
+      "Goto",
+      "Lazybranch",
+      "Lazybranchcount",
+      "Lazybranchmark",
+      "Multi",
+      "NonECMABoundary",
+      "Nonboundary",
+      "Nothing",
+      "Notone",
+      "Notoneloop",
+      "Notonerep",
+      "Nullcount",
+      "Nullmark",
+      "One",
+      "Oneloop",
+      "Onerep",
+      "Ref",
+      "Set",
+      "Setcount",
+      "Setjump",
+      "Setlazy",
+      "Setloop",
+      "Setmark",
+      "Setrep",
+      "Start",
+      "Stop",
+      "Testref"
+    ]
+  },
+  "go": {
+    "tag": "go1.5.2",
+    "regexp_sha256": "7ecd7a4778beab679d8781d30845e0a589deed712121738bedb18bec8e2cb616",
+    "licence_sha256": "dd26a7abddd02e2d0aba97805b31f248ef7835d9e10da289b22e3b8ab78b324d",
+    "must_compile_panic_expression_matches": true
+  },
+  "wasm": {
+    "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+    "functions": {
+      "github.com/dlclark/regexp2/syntax.Escape": {
+        "go_pc": 720633856,
+        "table_index": 10996,
+        "wasm_function_index": 6923,
+        "code_bytes": 677,
+        "code_sha256": "cc1e91171f6fd14b3ac9c65d54c67ad10fc0f286d06237455ab11fc08b2a4dcc"
+      },
+      "github.com/dlclark/regexp2/syntax.Parse": {
+        "go_pc": 720896000,
+        "table_index": 11000,
+        "wasm_function_index": 6927,
+        "code_bytes": 2506,
+        "code_sha256": "607233e510e23577aa2e05202da68603d7aa6b220750b4a1bac451cf0fbee1d1"
+      },
+      "github.com/dlclark/regexp2/syntax.(*parser).scanRegex": {
+        "go_pc": 721092608,
+        "table_index": 11003,
+        "wasm_function_index": 6930,
+        "code_bytes": 13752,
+        "code_sha256": "734d335ec62e6fd944f4d11fed9e90ddcb8c35da4b7a6fd208829389ee35a233"
+      },
+      "github.com/dlclark/regexp2/syntax.(*parser).scanGroupOpen": {
+        "go_pc": 721158144,
+        "table_index": 11004,
+        "wasm_function_index": 6931,
+        "code_bytes": 17388,
+        "code_sha256": "a2cc35ccec30ca9d08b84f097a8b2f870b776e6ba8c858af5467f35f415ff5af"
+      },
+      "github.com/dlclark/regexp2/syntax.(*parser).scanBackslash": {
+        "go_pc": 721223680,
+        "table_index": 11005,
+        "wasm_function_index": 6932,
+        "code_bytes": 8239,
+        "code_sha256": "1939fe87094e16d374cdeb217351988c69eb8b782b2e4f49e8342c72e9086953"
+      },
+      "github.com/dlclark/regexp2.MustCompile": {
+        "go_pc": 725811200,
+        "table_index": 11075,
+        "wasm_function_index": 7002,
+        "code_bytes": 793,
+        "code_sha256": "59799e65ba713776a86098ddf79343ae5d511956a5956caaed962bf059eaa5dc"
+      },
+      "github.com/dlclark/regexp2.(*runner).execute": {
+        "go_pc": 726597632,
+        "table_index": 11087,
+        "wasm_function_index": 7014,
+        "code_bytes": 57360,
+        "code_sha256": "9258fe6b54456c6f99ffb79487ac4da7110b289571ba7f11065446b9a1d36e31"
+      }
+    }
+  },
+  "native": {
+    "archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+    "slices": {
+      "arm64": {
+        "slice_sha256": "b4dd4e99f4427eb3f4084822fad049519e2b38b0fcef957ffb11ab708f83bad8",
+        "text_symbols": {
+          "github.com/dlclark/regexp2.(*runner).execute": "0x0000000000226370",
+          "github.com/dlclark/regexp2.MustCompile": "0x00000000002241f0",
+          "github.com/dlclark/regexp2/syntax.Escape": "0x000000000020fbd0",
+          "github.com/dlclark/regexp2/syntax.Parse": "0x000000000020ffb0",
+          "github.com/dlclark/regexp2/syntax.(*parser).scanRegex": "0x00000000002111c0",
+          "github.com/dlclark/regexp2/syntax.(*parser).scanGroupOpen": "0x0000000000212bb0",
+          "github.com/dlclark/regexp2/syntax.(*parser).scanBackslash": "0x0000000000214230"
+        }
+      },
+      "x86_64": {
+        "slice_sha256": "93c0eb0e1fe03927aed01d42da5f8c55541d8506b795fa24418a21b3ee7c74aa",
+        "text_symbols": {
+          "github.com/dlclark/regexp2.(*runner).execute": "0x000000000024d5a0",
+          "github.com/dlclark/regexp2.MustCompile": "0x000000000024b000",
+          "github.com/dlclark/regexp2/syntax.Escape": "0x00000000002357e0",
+          "github.com/dlclark/regexp2/syntax.Parse": "0x0000000000235c00",
+          "github.com/dlclark/regexp2/syntax.(*parser).scanRegex": "0x0000000000237100",
+          "github.com/dlclark/regexp2/syntax.(*parser).scanGroupOpen": "0x0000000000238ba0",
+          "github.com/dlclark/regexp2/syntax.(*parser).scanBackslash": "0x000000000023a380"
+        }
+      }
+    }
+  },
+  "notice": {
+    "path": "compliance/licenses/d2-regexp2--ATTRIB.txt",
+    "member": "github.com/dlclark/regexp2@v1.11.4/ATTRIB",
+    "sha256": "8db174fc98abc02f154c20ffdacdfbd37528ef25e0f098e20a2c21defd76329a"
+  }
+}
