@@ -1,0 +1,29 @@
+{
+  "resource_sha256": "ad3d03511819186f7a33cfa02ea37813841a6fcb75188470ac8b3d77e5f026ab",
+  "publisher_module_sha256": "09a78a9812d1e7d3ace85033512e6a450127b9554ef281b4b6567408694c6e36",
+  "metrics_source_sha256": "1e72fc6b451a565e60b1eb7e89f4738eb74f35edfcf3c9c273015700b42ae04d",
+  "metrics_canonical_json_sha256": "4029f6b25ed6062e4bb2a11795fecb5dc579c77e864ddebb4b2755716d465a6b",
+  "exact_mermaid_namespace": "Bc",
+  "families": {
+    "AMS-Regular": 257,
+    "Caligraphic-Regular": 28,
+    "Fraktur-Regular": 93,
+    "Main-Bold": 252,
+    "Main-BoldItalic": 127,
+    "Main-Italic": 126,
+    "Main-Regular": 276,
+    "Math-BoldItalic": 107,
+    "Math-Italic": 107,
+    "SansSerif-Bold": 120,
+    "SansSerif-Italic": 121,
+    "SansSerif-Regular": 121,
+    "Script-Regular": 28,
+    "Size1-Regular": 45,
+    "Size2-Regular": 37,
+    "Size3-Regular": 21,
+    "Size4-Regular": 47,
+    "Typewriter-Regular": 125
+  },
+  "total_glyph_rows": 2038,
+  "verified_all_fields_per_glyph": 5
+}

@@ -3595,6 +3595,37 @@
       "version": "braket.sty 2006-09-12; KaTeX 0.16.47"
     },
     {
+      "bom-ref": "katex-font-metrics",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/KaTeX/KaTeX/tree/878a61be7743a8ec4ee725b0b5efa810b5167c79/src/metrics"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND OFL-1.1 AND LicenseRef-Knuth-CM-Metrics AND LicenseRef-RSFS-Grant"
+        }
+      ],
+      "name": "Generated KaTeX glyph metrics (via Mermaid)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "data"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "data",
+      "version": "KaTeX 0.16.47"
+    },
+    {
       "bom-ref": "katex-latex-base",
       "externalReferences": [
         {
@@ -3624,6 +3655,37 @@
       ],
       "type": "library",
       "version": "2014-05-01, KaTeX 0.16.47"
+    },
+    {
+      "bom-ref": "katex-mathjax-mapping-generator",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/mathjax/MathJax-dev/blob/c385ab91ea8839ca30319b3ec9e746e1c817a92f/fonts/OTF/TeX/makeFF"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "MathJax font mapping generator (KaTeX source-build attribution)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "KaTeX 0.16.47"
     },
     {
       "bom-ref": "katex-mathtools",
@@ -8466,7 +8528,9 @@
         "graphviz-xorg-rgb-table",
         "katex-amsmath",
         "katex-braket",
+        "katex-font-metrics",
         "katex-latex-base",
+        "katex-mathjax-mapping-generator",
         "katex-mathtools",
         "katex-plain-tex",
         "katex-react-helpers",
@@ -8630,7 +8694,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:d23ef368-7524-5835-aef0-d80036790696",
+  "serialNumber": "urn:uuid:c15c8fc6-dacd-5bb1-9f14-4fa2712f21a0",
   "specVersion": "1.5",
   "version": 1
 }

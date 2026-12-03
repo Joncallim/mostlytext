@@ -81,6 +81,11 @@ official KaTeX 0.16.47 npm `dist/katex.mjs` to `node render-check.mjs`. This
 runs the exact renderer's internal KaTeX entry point in a local Node context
 with a small test-only export.
 
+The [font metrics replay](font-metrics/README.md) verifies the additional
+Computer Modern, AMSFonts, RSFS and KaTeX measurement inputs. This part
+of the same source archive carries their original terms and the Apache
+notice for the source-build mapping script.
+
 ## Original locations
 
 - [TeX Live 2014 archive](https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2014/tlnet-final/archive/)

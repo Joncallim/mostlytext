@@ -1404,6 +1404,76 @@
       "notes": "The scoped attribution covers the syntax adaptation of mathstrut and a behavioral reference for underbar. The package contains the verbatim 2017 plain.tex. The KaTeX adaptation uses the published KaTeX filenames. The referenced book is distinct from the Plain TeX source and is not distributed."
     },
     {
+      "id": "katex-font-metrics",
+      "name": "Generated KaTeX glyph metrics (via Mermaid)",
+      "kind": "data",
+      "version": "KaTeX 0.16.47",
+      "upstream": "https://github.com/KaTeX/KaTeX/tree/878a61be7743a8ec4ee725b0b5efa810b5167c79/src/metrics",
+      "licence": "MIT AND OFL-1.1 AND LicenseRef-Knuth-CM-Metrics AND LicenseRef-RSFS-Grant",
+      "copyright": [
+        "Computer Modern by Donald E. Knuth",
+        "Copyright 1997, 2009 American Mathematical Society",
+        "Ralph Smith Formal Script by Ralph Smith",
+        "Copyright 2009–2010 Design Science",
+        "Copyright 2014–2018 Khan Academy"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/katex-font-metrics--NOTICE.txt",
+          "sha256": "6ac21989a9e26a12820352c38a11e9891d6e373691fa122c481b53acf50d1629",
+          "upstream": "https://github.com/KaTeX/KaTeX/tree/878a61be7743a8ec4ee725b0b5efa810b5167c79/src/metrics"
+        },
+        {
+          "path": "compliance/licenses/katex-metrics-amsfonts--OFL-1.1.txt",
+          "sha256": "aa783fdd47e92743bafe79277ac4067d20339344dc5b64a09c2d0f869b2999dc",
+          "upstream": "https://ctan.org/pkg/amsfonts"
+        },
+        {
+          "path": "compliance/licenses/katex-metrics--OFL-1.1.txt",
+          "sha256": "ebc109078c06f79af74cf2b27454c262830d12a65749f0e2bf25d1ac1db7a02a",
+          "upstream": "https://openfontlicense.org/documents/OFL.txt"
+        }
+      ],
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/katex-latex-mathtools/font-metrics/distributed-metrics-receipt.json",
+      "notes": "All 2,038 five-field rows across 18 families match the upstream generated file and the exact Mermaid runtime. Corresponding original font and metric files are retained with their notices in the shared TeX source archive.",
+      "embedded_in": "mermaid"
+    },
+    {
+      "id": "katex-mathjax-mapping-generator",
+      "name": "MathJax font mapping generator (KaTeX source-build attribution)",
+      "kind": "attribution",
+      "version": "KaTeX 0.16.47",
+      "upstream": "https://github.com/mathjax/MathJax-dev/blob/c385ab91ea8839ca30319b3ec9e746e1c817a92f/fonts/OTF/TeX/makeFF",
+      "licence": "Apache-2.0",
+      "copyright": [
+        "MathJax project and contributors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/katex-mathjax-mapping--NOTICE.txt",
+          "sha256": "eddd43863945157206c38b038c97d13d931df5f1130ff07202b24047b0f6ad53",
+          "upstream": "https://github.com/mathjax/MathJax-dev/blob/c385ab91ea8839ca30319b3ec9e746e1c817a92f/fonts/OTF/TeX/makeFF"
+        },
+        {
+          "path": "compliance/licenses/katex-mathjax-mapping--APACHE-2.0.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "upstream": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/katex-latex-mathtools/font-metrics/source-replay-inputs.json",
+      "notes": "The KaTeX source package carries an explicitly credited Apache-2.0 adaptation of the font mapping generator. The app uses the generated values. The source package preserves the adaptation notice and full Apache terms."
+    },
+    {
       "id": "katex-braket",
       "name": "Donald Arseneau’s Braket macro definitions in KaTeX (via Mermaid)",
       "kind": "attribution",

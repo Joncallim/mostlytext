@@ -14,7 +14,7 @@ from patch_mermaid_remedies import distribution_notice, mermaid_body, sha, verif
 
 EVIDENCE = Path('compliance/evidence/katex-amsmath')
 RELATED = Path('compliance/evidence/katex-latex-mathtools')
-RELATED_INPUTS_SHA = '0fbaab4d37bfdd1e8516d405750eefeada64963ce22b08cb05074986da5aaf6f'
+RELATED_INPUTS_SHA = 'c2090eadcb6f3d7fbed07210a5641e495e41af761ef2d67229e32b969f1b6e21'
 TEXLIVE = {
     'amsmath.tar.xz': 'c23ff41476a579440b237ceadc2d29c619766d58bc2bf6e2ee97d2305a79c018',
     'amsmath.source.tar.xz': 'e3c31d14b601519ca4a68f7bd7d4cd9698958648117643dd7f8666d28961399a',
@@ -97,15 +97,41 @@ def related_contents(root, inputs, body, inventory, module):
                 or component['source_offer']['location'] != location):
             raise ValueError(f'{cid}: source package notice or location differs from the inventory')
         files[f'licences/{Path(notice).name}'] = checked(root / notice, expected)
-    plain_notice = 'compliance/licenses/katex-plain-tex--NOTICE.txt'
-    expected = pins['notices'][plain_notice]
-    if {row['path']: row['sha256'] for row in components['katex-plain-tex']['licence_texts']} != {plain_notice: expected}:
-        raise ValueError('Plain TeX source package notice differs from the inventory')
-    files[f'licences/{Path(plain_notice).name}'] = checked(root / plain_notice, expected)
+    for cid in ('katex-plain-tex', 'katex-font-metrics', 'katex-mathjax-mapping-generator'):
+        component_notices = {row['path']: row['sha256'] for row in components[cid]['licence_texts']}
+        if not component_notices:
+            raise ValueError(f'{cid}: source package notice missing')
+        for name, expected in component_notices.items():
+            if pins['notices'].get(name) != expected:
+                raise ValueError(f'{cid}: source package notice differs from the inventory')
+            files[f'licences/{Path(name).name}'] = checked(root / name, expected)
+    expected_notices = {f'licences/{Path(name).name}' for name in pins['notices']}
+    if expected_notices - files.keys():
+        raise ValueError('Related source package notice coverage differs')
+    metrics = json.loads(files['font-metrics/distributed-metrics-receipt.json'])
+    if metrics['resource_sha256'] != resource_sha or metrics['publisher_module_sha256'] != sha(module):
+        raise ValueError('KaTeX metric receipt refers to different bytes')
     files['package-inputs.json'] = input_manifest
     for name in ('README.md', 'render-check.mjs'):
         files[name] = (root / RELATED / name).read_bytes()
     return files
+
+
+def verify_font_metrics_inputs(archive, katex_root, related):
+    replay = json.loads(related['font-metrics/source-replay-inputs.json'])
+    fonts = json.loads(related['font-metrics/ttf-original-metadata.json'])
+    inputs = dict(replay['katex_source_generator_files'])
+    inputs.update({f'fonts/{name}': facts['sha256'] for name, facts in fonts.items()})
+    for name, expected in inputs.items():
+        if sha(archive.extractfile(katex_root + name).read()) != expected:
+            raise ValueError(f'KaTeX font metrics source differs: {name}')
+    tfm_inputs = replay['original_tfm_inputs'].values()
+    for filename in sorted({font['archive'] for font in tfm_inputs}):
+        data = related['original/font-metrics/' + filename]
+        with tarfile.open(fileobj=io.BytesIO(data), mode='r:xz') as original:
+            for font in tfm_inputs:
+                if font['archive'] == filename and sha(original.extractfile(font['source_path']).read()) != font['sha256']:
+                    raise ValueError(f"Original KaTeX TFM differs: {font['source_path']}")
 
 
 def contents(root, inputs, related_inputs):
@@ -167,8 +193,10 @@ def contents(root, inputs, related_inputs):
     files['licences/NOTICE.txt'] = checked(root / notice_path, NOTICE_SHA)
     files['README.md'] = (root / EVIDENCE / 'README.md').read_bytes()
     files['scope.json'] = scope_data
-    for path, payload in related_contents(root, related_inputs, body, inventory, module).items():
-        files[f'related/{path}'] = payload
+    related = related_contents(root, related_inputs, body, inventory, module)
+    with tarfile.open(fileobj=io.BytesIO(source), mode='r:gz') as archive:
+        verify_font_metrics_inputs(archive, source_path.removesuffix('src/macros.ts'), related)
+    files.update({f'related/{path}': payload for path, payload in related.items()})
 
     replay = [Path('compliance/tools/patch_mermaid_remedies.py'), REMEDIES / 'spans.json']
     replay += sorted(p.relative_to(root) for p in (root / REMEDIES).iterdir() if p.suffix in ('.js', '.glsl'))
