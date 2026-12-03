@@ -926,11 +926,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "ad3d03511819186f7a33cfa02ea37813841a6fcb75188470ac8b3d77e5f026ab"
+          "sha256": "85d2dfc1b68430c547602117ce334867c152513e30bb915fcac6d1e24e30aaf9"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package.",
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package.",
       "provenance": "verified",
       "evidence": "compliance/evidence/mermaid-remedies/spans.json",
       "lc": [
@@ -1029,7 +1029,7 @@
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "ad3d03511819186f7a33cfa02ea37813841a6fcb75188470ac8b3d77e5f026ab",
+          "sha256": "85d2dfc1b68430c547602117ce334867c152513e30bb915fcac6d1e24e30aaf9",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js",

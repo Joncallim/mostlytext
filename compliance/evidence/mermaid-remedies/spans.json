@@ -52,12 +52,20 @@
       "leading_sha256": "f7ee5afc5d006f5370080e68c78821e92747ae29fa65436267adc66c606660d8"
     },
     {
+      "id": "dagre_feedback_queue",
+      "start": 1106706,
+      "end": 1107315,
+      "recipe": "dagre-feedback-queue",
+      "original_sha256": "ecace39e856440477524ebdbb8a0baf2ce9927bde60e6ec98f645ff7db39399f",
+      "leading_sha256": "b9ef8bd35166ae12720d24188f470887618da6432c4eae95b60cde8e7e49326b"
+    },
+    {
       "id": "dagre_rectangle",
       "start": 1109969,
       "end": 1110239,
       "recipe": "dagre-rectangle",
       "original_sha256": "c391557a9c4f6108011752face22398b5cef999ada073f2f26275bdbac3dfab6",
-      "leading_sha256": "ca026440f37fdfaa6c06d2779654f20c0b61b163ea64a006ba270c4024fc5dc3"
+      "leading_sha256": "1eacc729a98a6b6ad0925d65aa5ca4df606a051286d91ea796ea61fbbff0b6cb"
     },
     {
       "id": "rounded_wrappers",

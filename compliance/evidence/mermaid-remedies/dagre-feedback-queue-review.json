@@ -1,0 +1,171 @@
+{
+  "reference": {
+    "book": "Introduction to Algorithms, third edition, section 10.2",
+    "publisher": "MIT Press",
+    "source_url": "https://www.cs.mcgill.ca/~akroit/math/compsci/Cormen%20Introduction%20to%20Algorithms.pdf#page=261",
+    "correspondence": "The four sentinel-insertion updates and two link-deletion updates occur in the same order as the pseudocode. The module also names the book."
+  },
+  "predecessor": {
+    "source_map_index": 744,
+    "map_positions": 148,
+    "source_sha256": "5d68f04da855e274c4983d8720f8e014808554d99e759af391551ca698b71abc",
+    "emitted_bytes": 609,
+    "sha256": "ecace39e856440477524ebdbb8a0baf2ce9927bde60e6ec98f645ff7db39399f",
+    "shipped_offset": 1109430,
+    "consumer_source_map_index": 745
+  },
+  "replacement": {
+    "path": "compliance/evidence/mermaid-remedies/dagre-feedback-queue.js",
+    "sha256": "c74eb4b443b78d32ac121188355dc08408b9415353225073ca9397aca6206696",
+    "previous_mermaid_sha256": "ad3d03511819186f7a33cfa02ea37813841a6fcb75188470ac8b3d77e5f026ab",
+    "new_mermaid_sha256": "85d2dfc1b68430c547602117ce334867c152513e30bb915fcac6d1e24e30aaf9",
+    "ams_ranges_with_identical_bytes": 10,
+    "related_katex_ranges_with_identical_bytes": 10,
+    "unchanged_c4_shape_sha256": "405ca4fb756b76b3a692a5ea83d49da744f76845991fc19f0d9c6c20373081ad"
+  },
+  "queue_comparison": {
+    "operations": 50000,
+    "matched": 800000,
+    "dequeues": 19933
+  },
+  "browser": {
+    "engine": "Chromium headless",
+    "scope": "The app resource harness made seven normal comparisons. Seven more explicitly took Dagre\u2019s greedy branch in test copies only.",
+    "randomness_control": "The first raw SVG comparison failed in a class diagram. An identical-assets control reproduced the hand-drawn control-point variance with matching PNGs. With a fixed browser random sequence the identical-assets and replacement comparisons both passed.",
+    "report": [
+      {
+        "name": "acyclic",
+        "forced": false,
+        "svg": "d00a73535e0d98ea935d7262561262f25676f6ddc1fc3f97586dbef93994cadc",
+        "png": "7c03f2d60caa49d0bf336077419f6e5d7bff3c553e5de13f7988a1fe701dfb7a",
+        "width": 428.4375,
+        "height": 174,
+        "calls": 0
+      },
+      {
+        "name": "simple cycle",
+        "forced": false,
+        "svg": "e9c8988a37ea7216808c0b2bdc8d4ac86554012cb16d9a94dbc7907e84e31dd7",
+        "png": "3a84c014f21826a81c72e960c3e51ebbe40c9738eb53c39a0850f3fce40030d7",
+        "width": 422.953125,
+        "height": 174,
+        "calls": 0
+      },
+      {
+        "name": "overlapping cycles",
+        "forced": false,
+        "svg": "910fddcf6fb8d5e11040dda853973fe713f37dd2ec8dc62bd64ae061195c133d",
+        "png": "c02bd0effb020541cd8a80fd0086d2148e51b6e19078a6f1f7f6b6b5da266f0f",
+        "width": 204.42578125,
+        "height": 694,
+        "calls": 0
+      },
+      {
+        "name": "parallel edges",
+        "forced": false,
+        "svg": "558dab9832fdae0117c1ce11c3f0d61aae28a05654be1db847c2a3d0af4cfd14",
+        "png": "8823bc8f5bf557a8541617e8d91fd222f3dc673cc6a275e263b51893b2cb2eda",
+        "width": 477.8125,
+        "height": 216,
+        "calls": 0
+      },
+      {
+        "name": "separate components",
+        "forced": false,
+        "svg": "8a842ca5882cb1491345b59451d068fbb71adaad4c545e096bf80b4c29281668",
+        "png": "0a768d3381b35d2c0bc1d84bbe80a82cba69cf4cec1a873fb305c1ccc0595076",
+        "width": 424.46875,
+        "height": 278,
+        "calls": 0
+      },
+      {
+        "name": "class graph cycle",
+        "forced": false,
+        "svg": "dd8522400a892c02ced3d0122a961f3b0ae469c1a6ea0a3a17bb056db53e3fdc",
+        "png": "2474a37ecf3501eb0746c72f474f04041ea938f003b65d41683653843a7ffd12",
+        "width": 116.34375,
+        "height": 368,
+        "calls": 0
+      },
+      {
+        "name": "Dagre state chart",
+        "forced": false,
+        "svg": "352b17a21ceb285cf8002f75297f6084365e05a9c96c981c0da408eb391021b3",
+        "png": "b62d0a66f90e13fadeae386ea3a5f8dac67bed41c2aed81f5814d068a0080990",
+        "width": 72.21875,
+        "height": 274,
+        "calls": 0
+      },
+      {
+        "name": "acyclic",
+        "forced": true,
+        "svg": "d00a73535e0d98ea935d7262561262f25676f6ddc1fc3f97586dbef93994cadc",
+        "png": "7c03f2d60caa49d0bf336077419f6e5d7bff3c553e5de13f7988a1fe701dfb7a",
+        "width": 428.4375,
+        "height": 174,
+        "calls": 1
+      },
+      {
+        "name": "simple cycle",
+        "forced": true,
+        "svg": "e9c8988a37ea7216808c0b2bdc8d4ac86554012cb16d9a94dbc7907e84e31dd7",
+        "png": "3a84c014f21826a81c72e960c3e51ebbe40c9738eb53c39a0850f3fce40030d7",
+        "width": 422.953125,
+        "height": 174,
+        "calls": 1
+      },
+      {
+        "name": "overlapping cycles",
+        "forced": true,
+        "svg": "01932b84046a44129333b1b4920d888ceec6993413dea91ce7f0fa3abbe9221a",
+        "png": "ced7476d415b43b68061f7748628b1a9b055b04825b5800a4eb44676f7038406",
+        "width": 340.83984375,
+        "height": 486,
+        "calls": 1
+      },
+      {
+        "name": "parallel edges",
+        "forced": true,
+        "svg": "558dab9832fdae0117c1ce11c3f0d61aae28a05654be1db847c2a3d0af4cfd14",
+        "png": "8823bc8f5bf557a8541617e8d91fd222f3dc673cc6a275e263b51893b2cb2eda",
+        "width": 477.8125,
+        "height": 216,
+        "calls": 1
+      },
+      {
+        "name": "separate components",
+        "forced": true,
+        "svg": "8a842ca5882cb1491345b59451d068fbb71adaad4c545e096bf80b4c29281668",
+        "png": "0a768d3381b35d2c0bc1d84bbe80a82cba69cf4cec1a873fb305c1ccc0595076",
+        "width": 424.46875,
+        "height": 278,
+        "calls": 1
+      },
+      {
+        "name": "class graph cycle",
+        "forced": true,
+        "svg": "dd8522400a892c02ced3d0122a961f3b0ae469c1a6ea0a3a17bb056db53e3fdc",
+        "png": "2474a37ecf3501eb0746c72f474f04041ea938f003b65d41683653843a7ffd12",
+        "width": 116.34375,
+        "height": 368,
+        "calls": 1
+      },
+      {
+        "name": "Dagre state chart",
+        "forced": true,
+        "svg": "fbe1e30a1ca5703efe586684b87697eb878fe65d96a0900b7e7461d3fc5c79fa",
+        "png": "444c6a060e2fd8dafb733ec38a4da40b3be74a50bd70b0c1d5d1d1d88f77e109",
+        "width": 136.2386932373047,
+        "height": 146,
+        "calls": 1
+      }
+    ],
+    "externalRequests": 0
+  },
+  "source_offer_check": {
+    "first_result": "Refused",
+    "reason": "KaTeX source package location differs from the renderer notice",
+    "underlying_difference": "The renderer notice used mermaid-ams-r6 and all three current KaTeX inventory offers used mermaid-ams-r7.",
+    "current_result": "Packaged source, editable notice, renderer trailer and inventory use the same revision 7 address. The assembler and exact archive readback pass."
+  }
+}

@@ -14,7 +14,7 @@ from patch_mermaid_remedies import distribution_notice, mermaid_body, sha, verif
 
 EVIDENCE = Path('compliance/evidence/katex-amsmath')
 RELATED = Path('compliance/evidence/katex-latex-mathtools')
-RELATED_INPUTS_SHA = '6afb5ce3a60d2674a6f825db98f0b116568eb8cb7517b0045594c5b1d7cf7ca5'
+RELATED_INPUTS_SHA = 'c2813cb5b472ff85c77d8d7e5b258836f2169b12d9b53080e985309d85e3b12a'
 TEXLIVE = {
     'amsmath.tar.xz': 'c23ff41476a579440b237ceadc2d29c619766d58bc2bf6e2ee97d2305a79c018',
     'amsmath.source.tar.xz': 'e3c31d14b601519ca4a68f7bd7d4cd9698958648117643dd7f8666d28961399a',
@@ -25,7 +25,7 @@ KATEX_PUBLISHER_SHA = 'ad2d1ab2f7fcc227019784320e8a2c5218ff6bb333b36df4136d10365
 LPPL_SHA = 'c1ae6e179a6d28bbd5c483fbacc744acc75e922d598281dc3390aab26126e163'
 
 NOTICE_SHA = 'e4e7a9550ea7c68ab709caef39eab72a77a0ef128fdf9c34720d83081b37e2f1'
-SCOPE_SHA = '5e9c8443c51c32bcff3f1dcb1cc5c9fbdf96c398da86fa069c7ce9e4c2bcaca7'
+SCOPE_SHA = 'c4b17271cc4665f866dd48e2dc8d51cc7d1b7a12eee8ce9075fdf007f6bd5637'
 TEXLIVE_MANIFEST_SHA = '05460c40ceb64cdf5fa424a690164100bf750ed8c88d62c1231a469a5aa6ca99'
 
 
@@ -149,7 +149,9 @@ def contents(root, inputs, related_inputs):
             if not 0 <= start < stop <= len(body) or sha(body[start:stop]) != segment['range_sha256']:
                 raise ValueError('Mapped AMS-LaTeX range differs from the distributed code')
     source_map = checked(inputs / 'mermaid.min.js.map', scope['publisher_map_sha256'])
-    source_input = json.loads(source_map)['sourcesContent'][scope['katex_map_source_index']].encode()
+    publisher_map = json.loads(source_map)
+    source_index = scope['katex_map_source_index']
+    source_input = publisher_map['sourcesContent'][source_index].encode()
 
     known_paths = set()
     for name, checksum in TEXLIVE.items():
@@ -181,7 +183,15 @@ def contents(root, inputs, related_inputs):
     files['katex-distribution/src/macros.ts'] = notice + source_macros
     files['katex-distribution/dist/katex.mjs'] = notice + module
     files['katex-distribution/LICENSE'] = source_licence
-    files['source-map/mermaid.min.js.map'] = source_map
+    files['source-map/katex-binding.json'] = (json.dumps({
+        'publisher_package': 'https://registry.npmjs.org/mermaid/-/mermaid-11.17.2.tgz',
+        'publisher_map_path': 'package/source-map/mermaid.min.js.map',
+        'publisher_map_sha256': sha(source_map),
+        'source_index': source_index,
+        'source_path': publisher_map['sources'][source_index],
+        'source_sha256': sha(source_input),
+        'source_bytes': len(source_input),
+    }, indent=2) + '\n').encode()
     inventory = json.loads((root / 'compliance/inventory.json').read_bytes())
     component = next((row for row in inventory['components'] if row['id'] == 'katex-amsmath'), None)
     notices = {row['path']: row['sha256'] for row in component['licence_texts']} if component else {}

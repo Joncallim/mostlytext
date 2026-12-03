@@ -23,7 +23,7 @@ class MermaidRemedyTests(unittest.TestCase):
         body = patch.mermaid_body(ROOT, shipped)
         with self.assertRaisesRegex(ValueError, 'notice is missing or changed'):
             patch.verify(ROOT, body)
-        altered = shipped.replace(b'mermaid-ams-r6/', b'mermaid-ams-r5/')
+        altered = shipped.replace(b'mermaid-ams-r7/', b'mermaid-ams-r6/')
         with self.assertRaisesRegex(ValueError, 'notice is missing or changed'):
             patch.verify(ROOT, altered)
 

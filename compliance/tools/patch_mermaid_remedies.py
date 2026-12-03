@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
-PLAN_SHA = '9fa05eb7b338ef058c1fa3a97bab0f416a61586541f31b26442a16d476d91275'
-DISTRIBUTION_NOTICE_SHA = '500240cca686c66a5168efb8e1c7645c47f040318aaac5d36167e8645790a1fb'
+PLAN_SHA = 'aef3e1eafc0efb2c38d0127be1751c300eb4d5d2c8415823aed6be2ebd838e11'
+DISTRIBUTION_NOTICE_SHA = '7a727a4017b3dbbfde4305807ac87463169148292acd061bbd58277c71334cbd'
 EXPECTED = {
     'khroma_color_channels': 'khroma-channel',
     'natural_spline': 'natural-spline',
@@ -19,6 +19,7 @@ EXPECTED = {
     'mermaid_rectangle': 'mermaid-rectangle',
     'rough_flatness': 'flatness',
     'yaml_exception': 'yaml-error',
+    'dagre_feedback_queue': 'dagre-feedback-queue',
     'dagre_rectangle': 'dagre-rectangle',
     'rounded_wrappers': 'round',
     'affinity_declarations': 'remove',
@@ -80,7 +81,7 @@ def recipe(root, name):
         )
         return (','.join(assignments) + ',').encode()
     body = (root / EVIDENCE / (name + '.js')).read_bytes().strip()
-    if name == 'khroma-channel':
+    if name in ('khroma-channel', 'dagre-feedback-queue'):
         return body
     if name == 'natural-spline':
         return body.replace(b'function naturalControlPoints(', b'function kie(')
