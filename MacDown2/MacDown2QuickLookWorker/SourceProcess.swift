@@ -1,7 +1,6 @@
 import Darwin
 import Dispatch
 import Foundation
-import OSLog
 import QuickLookBoundary
 
 /// One selected descriptor, one child, one monotonic deadline and one reaper.
@@ -25,7 +24,6 @@ enum SourceProcess {
         let latest: UInt8?
     }
 
-    private static let trace = Logger(subsystem: "app.mostlytext.quicklook.worker", category: "lifetime")
     private static let seconds = 3.0
     private static let maximumOutputBytes = QuickLookSourceBudget.maximumHTMLBytes
     private static let childSlots = ChildSlots()
@@ -48,7 +46,6 @@ enum SourceProcess {
             childSlots.release()
             return Result(data: nil, status: .failed)
         }
-        trace.notice("Spawned child \(child) at \(ProcessInfo.processInfo.systemUptime)")
         return awaitChild(child, outputs: outputs)
     }
 
@@ -115,7 +112,6 @@ enum SourceProcess {
             var status: Int32 = 0
             let waited = waitpid(child, &status, WNOHANG)
             if waited == child {
-                trace.notice("Child \(child) exited with status \(status) at \(ProcessInfo.processInfo.systemUptime)")
                 childSlots.release()
                 if status == 0 {
                     if let preferred = completedDerived(outputs) {
@@ -143,7 +139,6 @@ enum SourceProcess {
             }
             let remaining = deadline - ProcessInfo.processInfo.systemUptime
             if remaining <= 0 {
-                trace.notice("Child \(child) deadline at \(ProcessInfo.processInfo.systemUptime)")
                 killAndReap(child)
                 return completedDerived(outputs)
                     ?? completedFallback(outputs)

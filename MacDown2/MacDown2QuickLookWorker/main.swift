@@ -1,11 +1,9 @@
 import Darwin
 import Foundation
-import OSLog
 import QuickLookBoundary
 import QuickLookSource
 import Security
 
-private let protocolTrace = Logger(subsystem: "app.mostlytext.quicklook.worker", category: "protocol")
 private let maximumOutputBytes = QuickLookSourceBudget.maximumHTMLBytes
 
 private func hasRequiredSandbox() -> Bool {
@@ -49,7 +47,6 @@ private final class DerivedReplyState {
 }
 
 private func sourceWorkerMain() -> Never {
-    protocolTrace.notice("Source child entered at \(ProcessInfo.processInfo.systemUptime)")
     // The service also kills/reaps this exact child at three seconds. This
     // independent in-child guard prevents an orphaned blocked read if the
     // service itself disappears after spawning it.
@@ -75,7 +72,6 @@ private func sourceWorkerMain() -> Never {
           writeAll(4, bytes: fallback),
           writeAll(6, bytes: Data([0x46]))
     else { Darwin._exit(1) }
-    protocolTrace.notice("Fallback marker stored at \(ProcessInfo.processInfo.systemUptime)")
     // The escaped source and marker are immutable before GFM parsing or any
     // technical renderer starts. Ordinary GFM is the first derived snapshot.
     guard Thread.isMainThread else { Darwin._exit(1) }
@@ -87,7 +83,6 @@ private func sourceWorkerMain() -> Never {
                 guard snapshot.count <= maximumOutputBytes else { return false }
                 let descriptor = state.nextDescriptor
                 publishDerived(snapshot, descriptor: descriptor, marker: descriptor == 5 ? 0x44 : 0x47)
-                protocolTrace.notice("Derived marker stored at \(ProcessInfo.processInfo.systemUptime)")
                 state.nextDescriptor = descriptor == 5 ? 7 : 5
                 return true
             }
@@ -98,7 +93,6 @@ private func sourceWorkerMain() -> Never {
           !MainActor.assumeIsolated({ state.completed }) {
         RunLoop.main.run(until: Date().addingTimeInterval(0.01))
     }
-    protocolTrace.notice("Source child finished at \(ProcessInfo.processInfo.systemUptime)")
     Darwin._exit(0)
 }
 
@@ -141,7 +135,6 @@ private final class SourceReply: @unchecked Sendable {
 private final class SourceHandler: NSObject, QuickLookWorkerProtocol {
     func renderSource(_ selectedFile: FileHandle,
                       withReply reply: @escaping (NSData?, NSNumber) -> Void) {
-        protocolTrace.notice("Worker received request at \(ProcessInfo.processInfo.systemUptime)")
         guard hasRequiredSandbox(), admission.claim() else {
             reply(nil, NSNumber(value: QuickLookWorkerStatus.refused.rawValue))
             return
@@ -151,7 +144,6 @@ private final class SourceHandler: NSObject, QuickLookWorkerProtocol {
         Thread.detachNewThread {
             defer { admission.release() }
             let result = SourceProcess.run(selectedDescriptor: retained.fileDescriptor)
-            protocolTrace.notice("Worker sending status \(result.status.rawValue), bytes \(result.data?.count ?? 0), at \(ProcessInfo.processInfo.systemUptime)")
             completion.finish(result.data, status: result.status)
         }
     }
