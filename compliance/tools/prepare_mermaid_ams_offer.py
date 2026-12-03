@@ -14,7 +14,7 @@ from patch_mermaid_remedies import distribution_notice, mermaid_body, sha, verif
 
 EVIDENCE = Path('compliance/evidence/katex-amsmath')
 RELATED = Path('compliance/evidence/katex-latex-mathtools')
-RELATED_INPUTS_SHA = '12c84b9d11631fe8394a33644e10f63274bfc5dabc2910009db8005a6830bd31'
+RELATED_INPUTS_SHA = 'd9ea365d584d5ca396379a315672fac53b6c0b7ec47c2261e1bc010d430c2cc1'
 TEXLIVE = {
     'amsmath.tar.xz': 'c23ff41476a579440b237ceadc2d29c619766d58bc2bf6e2ee97d2305a79c018',
     'amsmath.source.tar.xz': 'e3c31d14b601519ca4a68f7bd7d4cd9698958648117643dd7f8666d28961399a',
@@ -131,6 +131,10 @@ def related_contents(root, inputs, body, inventory, module):
 
 def verify_font_metrics_inputs(archive, katex_root, related):
     replay = json.loads(related['font-metrics/source-replay-inputs.json'])
+    metrics_receipt = related['font-metrics/distributed-metrics-receipt.json']
+    if (replay['actual_mermaid_numeric_readback_sha256'] != sha(metrics_receipt)
+            or replay['exact_generated_js_sha256'] != json.loads(metrics_receipt)['metrics_source_sha256']):
+        raise ValueError('KaTeX metric source and distributed readback do not match')
     fonts = json.loads(related['font-metrics/ttf-original-metadata.json'])
     inputs = dict(replay['katex_source_generator_files'])
     inputs.update({f'fonts/{name}': facts['sha256'] for name, facts in fonts.items()})

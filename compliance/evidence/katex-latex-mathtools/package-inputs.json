@@ -108,7 +108,7 @@
     "font-metrics/README.md": "dd1d7c056a70a011c3eb2ddccee7bcd974d588cf4a73778c206602a271bddb3d",
     "font-metrics/distributed-metrics-receipt.json": "14e980fbf414de31dc8e4183d8da0360cfb1171881ffaf8fde8938d105ad1ffd",
     "font-metrics/read-distributed-metrics.mjs": "a1c0ba17b2f1390ab82ca6be203b3e3614957fc5d77f2eb1e097490251e496ac",
-    "font-metrics/source-replay-inputs.json": "715c76dd9e289dedb2d9fd5b63ec041943764d184af87504f3311825578e7802",
+    "font-metrics/source-replay-inputs.json": "811f67cfe9807b6b7ffe0ca0475bd0658626d6f715b54d19a945ca532106eef7",
     "font-metrics/ttf-original-metadata.json": "03461a5fe622c0261eb75b83782e5e70b536ab179bb0c07e9df98f212fc8e2a0"
   },
   "notices": {
