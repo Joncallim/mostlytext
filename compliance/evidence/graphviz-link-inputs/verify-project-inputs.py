@@ -12,9 +12,9 @@ import posixpath
 import re
 import tarfile
 
-CAPTURE_SHA = 'f39777a7fdaed9d1106f84a83ab49f63226091d7e883620d4b84e7771cd7cd6c'
+CAPTURE_SHA = 'd321b03f982e314996351ae70f365e25803ac5832ccaedc7157653bde9448203'
 VIZ_RULE_SHA = 'a6cedd25cfca1986fa9e5efbf4f42d53d672a01a9dce98b6e9e632324da15f40'
-GRAPHVIZ_TAR_SHA = '1781d5ae71d02eaa1d3a797a403871846cc6ab251f54237afd1dc7549deed7e8'
+GRAPHVIZ_TAR_SHA = '60cca2b71ccc02d845411b7b87a19f617bcfb7901e07324a72b33fbf5a337310'
 EXPAT_SHA = 'b8ece2437692dad44d851c4532723390a5a330990007706be9c8d2b90d294f36'
 VIZ_C_SHA = '98a136782d13a293f2ecea4f5f7e0dbf7f5ee34ccc7c5d1da6cb07cfad7d1492'
 SYSTEM_PREFIXES = ('/emsdk/upstream/', '/sdk-capture-cache/sysroot/include/')
@@ -42,12 +42,12 @@ CONFIG_OUTPUTS = {
     'expat/expat_config.h': ('expat-config.h', '3293bfca0372dc67f24afe62f6c9ce2ef4453101c1db462ac4c88263fc17ab3f'),
 }
 CONFIG_CAPTURE = {
-    'url': 'https://github.com/Joncallim/mostlytext/actions/runs/46927399889',
-    'artifact_id': 15631482592,
-    'source_head': 'a58b5b9d343ca194e8283a61a07e3b2093af600c',
-    'backend_sha256': '897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471',
-    'backend_map_sha256': '78241c2b7bcf80360eac83b73142ec56118e39e8afe528b4633fd3faa1b08a0b',
-    'why_extract_sha256': 'f30c3951efdc33256c05e34e6f61ad17fbbce5149e702b19d61e50927816371d',
+    'url': 'https://github.com/Joncallim/mostlytext/actions/runs/47106907403',
+    'artifact_id': 15720792468,
+    'source_head': '0039bef2fdbc2e5feeb035ec50540089c204a6c9',
+    'backend_sha256': 'ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774',
+    'backend_map_sha256': '9f62b5a868ba50e1917132dc5046cd85c76234db450f87bd2341dd66217f6260',
+    'why_extract_sha256': 'd4ee7f39c689fd286c1e4fc8a4a3fe996409035fae38afb0c6119a2a27b7d183',
 }
 
 
@@ -116,7 +116,7 @@ def capture(folder):
                     f'Unexpected dependency member: {entry.name}')
             record(entry.name, str(rule.parent.parent), archive.extractfile(entry).read())
     record('viz-active.d', 'viz', viz_rule)
-    require(len(rules) == 267 and aliases == PREFIX_HEADERS.keys(), 'Project compiler capture scope differs')
+    require(len(rules) == 265 and aliases == PREFIX_HEADERS.keys(), 'Project compiler capture scope differs')
     return compiled, installed
 
 
@@ -167,12 +167,12 @@ def verify(folder, graphviz, expat, viz_c):
         body = sources[project][relative]
         rows.append((path, len(body), sha(body), len(rules), ','.join(sorted(installed.get(path, ())))))
     counts = dict(Counter(row[0].partition('/')[0] for row in rows))
-    require(counts == {'expat': 25, 'graphviz': 456, 'viz': 1} and set(generated) == CONFIG_INPUTS.keys(),
+    require(counts == {'expat': 25, 'graphviz': 454, 'viz': 1} and set(generated) == CONFIG_INPUTS.keys(),
             f'Compiled source ledger scope differs: {counts}')
     ledger = 'path\tbytes\tsha256\trules\tinstalled_path\n' + ''.join(
         '\t'.join(map(str, row)) + '\n' for row in rows)
     receipt = {
-        'compile_rules': 267, 'source_inputs': counts, 'installed_aliases': len(PREFIX_HEADERS),
+        'compile_rules': 265, 'source_inputs': counts, 'installed_aliases': len(PREFIX_HEADERS),
         'generated_configuration_inputs': generated, 'ledger_sha256': sha(ledger.encode()),
         'configuration_capture': CONFIG_CAPTURE,
     }

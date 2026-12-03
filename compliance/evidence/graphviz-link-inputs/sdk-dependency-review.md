@@ -1,9 +1,9 @@
 # Compiler dependencies of the active Graphviz SDK objects
 
-The [network-disabled capture](https://github.com/Joncallim/mostlytext/actions/runs/46919366845)
+The [network-disabled capture](https://github.com/Joncallim/mostlytext/actions/runs/47106907403)
 rebuilt the active Viz.js backend with the pinned Emscripten compiler image and
-current Graphviz source overlay. Its 1,166,234-byte backend matched SHA-256
-`897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471`.
+current Graphviz source overlay. Its 1,166,074-byte backend matched SHA-256
+`ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774`.
 The SDK was rebuilt in a fresh cache with compiler dependency output enabled.
 The receipt retains the raw rules and hashes of resolved files. The
 [earlier capture failure](https://github.com/Joncallim/mostlytext/actions/runs/46789811912)

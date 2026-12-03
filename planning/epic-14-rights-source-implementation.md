@@ -94,3 +94,45 @@ renderer, notice bundle, inventory and strict release rules intact. Rebuild
 the unpublished archive and compare every retained member to the previous
 packet, including each selected Go source and the renderer build receipts.
 The historical public archive digests and fixtures remain evidence.
+
+## Graphviz circuit solver amendment
+
+The current `9df8022469755ef7d57b1a308059b782201c0c69` renderer still carries
+Ken Turkowski's matrix solver. The original 1983 distribution identifies the
+implementation. The permission record for that implementation is incomplete,
+so the proposed revision 6 Graphviz archive stays held. Users should still
+have the Neato circuit layout, both with ordinary edge lengths and with
+weighted or disconnected graphs.
+
+Keep the existing Graphviz 16.0.0 build and local rendering interface. Inside
+Graphviz's Neato layout, replace the circuit matrix factorization with
+Gauss–Jordan row reduction. The two callers already allocate and exclusively
+own both working matrices. They use the inverse only after success and free
+both arrays after failure. The solver may overwrite their contents while
+keeping each row pointer fixed, which preserves Graphviz's array deallocation
+contract and avoids allocating another matrix.
+
+Use the same grounded conductance matrix and resistance-distance formula.
+Keep the current failure return so the surrounding layout can select its
+existing fallback. Check for invalid values, singular or non-finite pivots
+and non-finite intermediate results. Preserve the final unused row and column
+of the two scratch matrices. The output of a failed inversion is discarded
+within the existing Neato call boundary.
+
+The separate Kamada–Kawai entry point formerly used Graphviz's global node
+sequence numbers to address a component-sized matrix. The layout scan already
+assigns dense component-local indices. Use those indices and check both
+endpoints before writing. Invalid resistance and conductance values return
+through the existing fallback. Test the default stress layout against the
+predecessor and require successful weighted circuit layout in Kamada–Kawai.
+
+First qualify the numerical behavior against an exact fraction inverse,
+including pivot swaps, singular matrices and weighted graph inputs. Compare
+the previous and new renderer using fixed-seed circuit fixtures and independent
+ordinary layouts. Rebuild with the pinned compiler, verify that the archived
+sources and linked objects for the retired solver are absent, and regenerate
+the linker/compiler receipts, notices, inventory and package. Verify
+performance on the affected rendering path before integrating. Keep the
+historical attribution in the review record. Publication still needs approval
+of the exact new manifest and anonymous verification, and the exact signed app
+still needs the protected acceptance checks.

@@ -67,7 +67,7 @@ def verify(routes, archive, evidence, notices):
             if hashlib.file_digest(projected_tar, 'sha256').hexdigest() != PROJECTION_TAR_SHA:
                 raise ValueError('Emscripten source projection differs')
     rows = list(csv.DictReader(io.StringIO(routes.decode()), delimiter='\t'))
-    if len(rows) != 486 or len({row['archive-member'] for row in rows}) != 486:
+    if len(rows) != 484 or len({row['archive-member'] for row in rows}) != 484:
         raise ValueError('Active Graphviz link route set changed')
     sdk = {row['archive-member']: row for row in rows if row['source-family'] == 'emscripten'}
     roots = {name: notice for texts in ROOTS.values() for name, notice in texts.items()}

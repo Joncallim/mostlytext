@@ -1,16 +1,20 @@
 {
+  "circuit_layouts": {
+    "bytes": 11961,
+    "sha256": "1612cae43294078564ba843be5226cac07c06ecb73997aa629f3d0ba20f3e1ce"
+  },
   "colour_origin": {
     "bytes": 9070,
-    "sha256": "28e64bf7fb29f12b947cfa4121b087eba30bade5c0cbea8d916968df9df051b2"
+    "sha256": "4bdbd3121ea40413a31c0c4b28256cdb06d3af71da3b30101848ee253f4eec08"
   },
   "cylinder_geometry": {
     "bytes": 322,
-    "sha256": "31f9856b82d68949353ac536dc5e4c61c3498376b7431b55ca75d4e5f887aecc"
+    "sha256": "1669e61e8d09fdc96fb6095fb43f1bb92bc6bc2991adccca63e490dc5a6e9b18"
   },
   "hosted": {
-    "run_id": "47056970888",
-    "source_head": "9a30ef72dc1d03a59476dd21ab80ec45b45a8cb4",
-    "url": "https://github.com/Joncallim/mostlytext/actions/runs/47056970888"
+    "run_id": "47106901564",
+    "source_head": "0039bef2fdbc2e5feeb035ec50540089c204a6c9",
+    "url": "https://github.com/Joncallim/mostlytext/actions/runs/47106901564"
   },
   "inherited_context": {
     "Dockerfile": {
@@ -43,43 +47,43 @@
     }
   },
   "measurements": {
-    "bytes": 2175,
-    "sha256": "0c38af99aff7346e77066226f3a7509c4ca234fe1b55cb4557875898d31831c6"
+    "bytes": 2174,
+    "sha256": "9be7041196439486f644786ab966e79ea070bb02a93ebb1d102659c63ad5daae"
   },
   "obstacle_route": {
     "bytes": 14657,
-    "sha256": "009687f4383e486441801c937c1e3e6dd67c67572388639383186153dd4ebaaf"
+    "sha256": "205a977a13b84960971cdbeefb4a97914b3187896674b6931fbeb5d934d5968e"
   },
   "outputs": {
     "backend.js": {
-      "bytes": 1166234,
-      "sha256": "897b19098268daa8aa44ed93062fcc90816a1f72b137b229f520f556100cb471"
+      "bytes": 1166074,
+      "sha256": "ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774"
     },
     "metadata.js": {
       "bytes": 390,
       "sha256": "93aaf62515bbabe886fa45c8bb69fe123101ff348bdf125c0605d1bfae448560"
     },
     "viz-global.js": {
-      "bytes": 1316797,
-      "sha256": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92"
+      "bytes": 1316506,
+      "sha256": "f1aebb319d7a37df41fb8c5f2307b46395b1729fa431d29486cf314e57f613ae"
     },
     "viz.cjs": {
-      "bytes": 1177872,
-      "sha256": "bc46cd84ccf15a783e4f912b2444dcab226a7baa362c0144e77476636419f8f4"
+      "bytes": 1177712,
+      "sha256": "a27f8877ee6396977e7f573345886560431ad1243d857f0e91509d375e1a800e"
     },
     "viz.js": {
-      "bytes": 1177459,
-      "sha256": "150ddd459f0d937e215bd124b74d271fc39edf74ed3f41c32572d1a3819bf2ac"
+      "bytes": 1177299,
+      "sha256": "5baae44bb32d6e4261fd72c9b458d8140889a10fa02ab2a50fe56025c1db9691"
     }
   },
   "overlay": {
-    "bytes": 7141,
-    "sha256": "cdbe57782db279af496b524f3b28a5120d2506c1945755698917f3b46a8d73ac"
+    "bytes": 8735,
+    "sha256": "bcf11a342b39959d5f6ad0dfd0d8f0c2a00d8977c4f8764380785a9631d78a27"
   },
   "schema": 1,
   "source": {
-    "bytes": 26815887,
-    "sha256": "73128481e6b91ac3f3b18c317d93cf23f92e8ec0623a79c7e2160ab176c98ce0"
+    "bytes": 26814058,
+    "sha256": "a7b8bb73a3c51437d223ec37a4dbb8b784792da40eedefd7dada02ec896569d6"
   },
   "versions": [
     "v24.19.0",

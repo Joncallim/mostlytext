@@ -1,6 +1,6 @@
 {
-  "instrumented_wasm_sha256": "46731d8f44773dbfd18f4a8bb5a18c5ecce981bd1544cfdea722791008d8a2c4",
-  "link_map_sha256": "78241c2b7bcf80360eac83b73142ec56118e39e8afe528b4633fd3faa1b08a0b",
+  "instrumented_wasm_sha256": "88b8741de6557897cb5ea7d0788830b4fb088cf351804853088d28d7e767cfe1",
+  "link_map_sha256": "9f62b5a868ba50e1917132dc5046cd85c76234db450f87bd2341dd66217f6260",
   "pre_optimization_symbols": {
     "lib/cgraph/grammar.c": {
       "archive_member": "libcgraph.a(grammar.o)",
@@ -25,38 +25,38 @@
   "probes": {
     "dot_yytranslate": {
       "body_bytes": 7173,
-      "body_offset": 310706,
-      "body_sha256": "104bb33d191b3b5dcc74ed23232f302b59758613d07d604b88cfe11282604db4",
+      "body_offset": 310853,
+      "body_sha256": "1d992d3cf2fc8633b1a1702dc45f3e269ed3dc4cd61f786f3793979cbb71bf8e",
       "function": 902,
-      "instruction_hex": "2c00f08c05",
-      "instruction_offset": 315860
+      "instruction_hex": "2c00d08c05",
+      "instruction_offset": 316007
     },
     "helper_yy_ec": {
       "body_bytes": 206,
-      "body_offset": 220184,
-      "body_sha256": "c5ada4e87bb795fe57f74732e0d2a98afc8623b72b936912b5c171ffc476ee45",
+      "body_offset": 220183,
+      "body_sha256": "ad9fc270ca76420f9cab005d987035dd3d9cd5f18cc8ceb65f97596478469575",
       "function": 718,
-      "instruction_hex": "2d0090fc04",
-      "instruction_offset": 220249
+      "instruction_hex": "2d00f0fb04",
+      "instruction_offset": 220248
     },
     "html_yytranslate": {
       "body_bytes": 7047,
-      "body_offset": 60964,
-      "body_sha256": "1e2dd02b9408b3b0fd4728816425d479f64a88fb2f75b39f4f093cb1f24f3993",
+      "body_offset": 60963,
+      "body_sha256": "53272dbd94d10ca706d6c4f6a776d8da07849f52c50410931f0efcfb2781f6b5",
       "function": 293,
-      "instruction_hex": "2c00a0b408",
-      "instruction_offset": 64407
+      "instruction_hex": "2c0080b408",
+      "instruction_offset": 64406
     },
     "scanner_yy_ec": {
       "body_bytes": 7173,
-      "body_offset": 310706,
-      "body_sha256": "104bb33d191b3b5dcc74ed23232f302b59758613d07d604b88cfe11282604db4",
+      "body_offset": 310853,
+      "body_sha256": "1d992d3cf2fc8633b1a1702dc45f3e269ed3dc4cd61f786f3793979cbb71bf8e",
       "function": 902,
-      "instruction_hex": "2d0090fc04",
-      "instruction_offset": 311407
+      "instruction_hex": "2d00f0fb04",
+      "instruction_offset": 311554
     }
   },
-  "renderer_sha256": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92",
+  "renderer_sha256": "f1aebb319d7a37df41fb8c5f2307b46395b1729fa431d29486cf314e57f613ae",
   "replay": [
     {
       "calls": {
@@ -149,62 +149,62 @@
     "293": {
       "lib/common/htmlparse.c": [
         {
-          "instruction_offset": 63395,
-          "memory_offset": 137520,
+          "instruction_offset": 63394,
+          "memory_offset": 137488,
           "opcode": "i32.const",
           "table": "yypact"
         },
         {
-          "instruction_offset": 64407,
-          "memory_offset": 137760,
+          "instruction_offset": 64406,
+          "memory_offset": 137728,
           "opcode": "i32.load8_s",
           "table": "yytranslate"
         },
         {
-          "instruction_offset": 64431,
-          "memory_offset": 138064,
+          "instruction_offset": 64430,
+          "memory_offset": 138032,
           "opcode": "i32.load8_s",
           "table": "yycheck"
         },
         {
-          "instruction_offset": 64441,
-          "memory_offset": 138336,
+          "instruction_offset": 64440,
+          "memory_offset": 138304,
           "opcode": "i32.load8_s",
           "table": "yytable"
         },
         {
-          "instruction_offset": 64493,
-          "memory_offset": 138608,
+          "instruction_offset": 64492,
+          "memory_offset": 138576,
           "opcode": "i32.const",
           "table": "yydefact"
         },
         {
-          "instruction_offset": 64513,
-          "memory_offset": 138736,
+          "instruction_offset": 64512,
+          "memory_offset": 138704,
           "opcode": "i32.const",
           "table": "yyr2"
         },
         {
-          "instruction_offset": 66327,
-          "memory_offset": 138816,
+          "instruction_offset": 66326,
+          "memory_offset": 138784,
           "opcode": "i32.const",
           "table": "yyr1"
         },
         {
-          "instruction_offset": 66362,
-          "memory_offset": 138064,
+          "instruction_offset": 66361,
+          "memory_offset": 138032,
           "opcode": "i32.load8_u",
           "table": "yycheck"
         },
         {
-          "instruction_offset": 66378,
-          "memory_offset": 138336,
+          "instruction_offset": 66377,
+          "memory_offset": 138304,
           "opcode": "i32.const",
           "table": "yytable"
         },
         {
-          "instruction_offset": 66482,
-          "memory_offset": 137520,
+          "instruction_offset": 66481,
+          "memory_offset": 137488,
           "opcode": "i32.const",
           "table": "yypact"
         }
@@ -213,44 +213,44 @@
     "718": {
       "lib/cgraph/scan.c": [
         {
-          "instruction_offset": 220249,
-          "memory_offset": 81424,
+          "instruction_offset": 220248,
+          "memory_offset": 81392,
           "opcode": "i32.load8_u",
           "table": "yy_ec"
         },
         {
-          "instruction_offset": 220265,
-          "memory_offset": 81680,
+          "instruction_offset": 220264,
+          "memory_offset": 81648,
           "opcode": "i32.const",
           "table": "yy_accept"
         },
         {
-          "instruction_offset": 220305,
-          "memory_offset": 82416,
+          "instruction_offset": 220304,
+          "memory_offset": 82384,
           "opcode": "i32.const",
           "table": "yy_base"
         },
         {
-          "instruction_offset": 220321,
-          "memory_offset": 81872,
+          "instruction_offset": 220320,
+          "memory_offset": 81840,
           "opcode": "i32.const",
           "table": "yy_chk"
         },
         {
-          "instruction_offset": 220334,
-          "memory_offset": 82640,
+          "instruction_offset": 220333,
+          "memory_offset": 82608,
           "opcode": "i32.const",
           "table": "yy_def"
         },
         {
-          "instruction_offset": 220353,
-          "memory_offset": 82864,
+          "instruction_offset": 220352,
+          "memory_offset": 82832,
           "opcode": "i32.load8_u",
           "table": "yy_meta"
         },
         {
-          "instruction_offset": 220373,
-          "memory_offset": 82928,
+          "instruction_offset": 220372,
+          "memory_offset": 82896,
           "opcode": "i32.const",
           "table": "yy_nxt"
         }
@@ -259,154 +259,154 @@
     "902": {
       "lib/cgraph/grammar.c": [
         {
-          "instruction_offset": 311145,
-          "memory_offset": 83488,
+          "instruction_offset": 311292,
+          "memory_offset": 83456,
           "opcode": "i32.const",
           "table": "yypact"
         },
         {
-          "instruction_offset": 315860,
-          "memory_offset": 83568,
+          "instruction_offset": 316007,
+          "memory_offset": 83536,
           "opcode": "i32.load8_s",
           "table": "yytranslate"
         },
         {
-          "instruction_offset": 315883,
-          "memory_offset": 83840,
+          "instruction_offset": 316030,
+          "memory_offset": 83808,
           "opcode": "i32.load8_s",
           "table": "yycheck"
         },
         {
-          "instruction_offset": 315893,
-          "memory_offset": 83904,
+          "instruction_offset": 316040,
+          "memory_offset": 83872,
           "opcode": "i32.load8_s",
           "table": "yytable"
         },
         {
-          "instruction_offset": 315965,
-          "memory_offset": 83968,
+          "instruction_offset": 316112,
+          "memory_offset": 83936,
           "opcode": "i32.const",
           "table": "yydefact"
         },
         {
-          "instruction_offset": 315985,
-          "memory_offset": 84048,
+          "instruction_offset": 316132,
+          "memory_offset": 84016,
           "opcode": "i32.const",
           "table": "yyr2"
         },
         {
-          "instruction_offset": 317339,
-          "memory_offset": 84112,
+          "instruction_offset": 317486,
+          "memory_offset": 84080,
           "opcode": "i32.const",
           "table": "yyr1"
         },
         {
-          "instruction_offset": 317367,
-          "memory_offset": 83840,
+          "instruction_offset": 317514,
+          "memory_offset": 83808,
           "opcode": "i32.load8_u",
           "table": "yycheck"
         },
         {
-          "instruction_offset": 317383,
-          "memory_offset": 83904,
+          "instruction_offset": 317530,
+          "memory_offset": 83872,
           "opcode": "i32.const",
           "table": "yytable"
         },
         {
-          "instruction_offset": 317493,
-          "memory_offset": 83488,
+          "instruction_offset": 317640,
+          "memory_offset": 83456,
           "opcode": "i32.const",
           "table": "yypact"
         }
       ],
       "lib/cgraph/scan.c": [
         {
-          "instruction_offset": 311407,
-          "memory_offset": 81424,
+          "instruction_offset": 311554,
+          "memory_offset": 81392,
           "opcode": "i32.load8_u",
           "table": "yy_ec"
         },
         {
-          "instruction_offset": 311419,
-          "memory_offset": 81680,
+          "instruction_offset": 311566,
+          "memory_offset": 81648,
           "opcode": "i32.const",
           "table": "yy_accept"
         },
         {
-          "instruction_offset": 311467,
-          "memory_offset": 82416,
+          "instruction_offset": 311614,
+          "memory_offset": 82384,
           "opcode": "i32.const",
           "table": "yy_base"
         },
         {
-          "instruction_offset": 311483,
-          "memory_offset": 81872,
+          "instruction_offset": 311630,
+          "memory_offset": 81840,
           "opcode": "i32.const",
           "table": "yy_chk"
         },
         {
-          "instruction_offset": 311496,
-          "memory_offset": 82640,
+          "instruction_offset": 311643,
+          "memory_offset": 82608,
           "opcode": "i32.const",
           "table": "yy_def"
         },
         {
-          "instruction_offset": 311515,
-          "memory_offset": 82864,
+          "instruction_offset": 311662,
+          "memory_offset": 82832,
           "opcode": "i32.load8_u",
           "table": "yy_meta"
         },
         {
-          "instruction_offset": 311535,
-          "memory_offset": 82928,
+          "instruction_offset": 311682,
+          "memory_offset": 82896,
           "opcode": "i32.const",
           "table": "yy_nxt"
         },
         {
-          "instruction_offset": 311548,
-          "memory_offset": 82416,
+          "instruction_offset": 311695,
+          "memory_offset": 82384,
           "opcode": "i32.const",
           "table": "yy_base"
         },
         {
-          "instruction_offset": 311573,
-          "memory_offset": 81680,
+          "instruction_offset": 311720,
+          "memory_offset": 81648,
           "opcode": "i32.const",
           "table": "yy_accept"
         },
         {
-          "instruction_offset": 311601,
-          "memory_offset": 81680,
+          "instruction_offset": 311748,
+          "memory_offset": 81648,
           "opcode": "i32.const",
           "table": "yy_accept"
         },
         {
-          "instruction_offset": 314727,
-          "memory_offset": 81680,
+          "instruction_offset": 314874,
+          "memory_offset": 81648,
           "opcode": "i32.const",
           "table": "yy_accept"
         },
         {
-          "instruction_offset": 314770,
-          "memory_offset": 82416,
+          "instruction_offset": 314917,
+          "memory_offset": 82384,
           "opcode": "i32.const",
           "table": "yy_base"
         },
         {
-          "instruction_offset": 314788,
-          "memory_offset": 81872,
+          "instruction_offset": 314935,
+          "memory_offset": 81840,
           "opcode": "i32.const",
           "table": "yy_chk"
         },
         {
-          "instruction_offset": 314801,
-          "memory_offset": 82640,
+          "instruction_offset": 314948,
+          "memory_offset": 82608,
           "opcode": "i32.const",
           "table": "yy_def"
         },
         {
-          "instruction_offset": 314829,
-          "memory_offset": 82928,
+          "instruction_offset": 314976,
+          "memory_offset": 82896,
           "opcode": "i32.const",
           "table": "yy_nxt"
         }
@@ -418,5 +418,5 @@
     "wabt_npm_version": "1.0.39",
     "wasm_objdump_sha256": "a9e6a2c224afeecd347c7f931b9efc8a817c146bfdeae2598974d5797284d214"
   },
-  "wasm_sha256": "dddf8833d5adbecfa4d3b687b6c0edac65987259fe4e09a3fba2e361413a0b39"
+  "wasm_sha256": "0cd231ed9ab2405eed10ba7417fc79d1c5140b7abbf7cffaf21268d51dca496d"
 }

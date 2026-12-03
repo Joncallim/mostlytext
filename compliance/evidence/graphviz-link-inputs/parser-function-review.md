@@ -12,7 +12,7 @@ lengths and digests identify them in the shipped resource.
 | 718 | `lib/cgraph/scan.c` | All seven Flex scanner table offsets. A long DOT comment exercises the refill path and reads the scanner character-class table. |
 | 902 | `lib/cgraph/grammar.c`, `lib/cgraph/scan.c` | All seven DOT parser and all seven scanner table offsets. Both table families are read in the same optimized body during DOT parsing. |
 
-The [pinned link capture](https://github.com/Joncallim/mostlytext/actions/runs/46919366845)
+The [pinned link capture](https://github.com/Joncallim/mostlytext/actions/runs/47106907403)
 places `aagparse`, `aaglex` and `yy_get_previous_state`, and `htmlparse`
 under their original archive members before optimization. The final bodies
 are identified by their table operands and verified execution. Link offsets

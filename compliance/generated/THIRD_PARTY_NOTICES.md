@@ -1356,7 +1356,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - Licence: LPPL-1.3c
 - Copyright 1995, 2000, 2013 American Mathematical Society
 - Copyright 2016–2017 LaTeX3 Project and American Mathematical Society
-- Source code: https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+- Source code: https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 ### katex-amsmath--LPPL-1.3c.txt
 
@@ -5330,7 +5330,7 @@ SOFTWARE.
 - Licence: MPL-2.0
 - Copyright Terrastruct, Inc.
 - Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy.
-- Source code: https://mostlytext.app/opensource/1.0.0/d2-r6/
+- Source code: https://mostlytext.app/opensource/1.0.0/d2-r7/
 
 ### D2-LICENSE.txt
 
@@ -15203,7 +15203,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SO
 - Upstream: https://github.com/latex3/latex2e/tree/314692a855703d284543ebab810148e1e5cbaddc/base
 - Licence: LPPL-1.3c
 - Copyright 1993–2009, 2011 and 2014 The LaTeX3 Project and the individual authors in the original legal notice
-- Source code: https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+- Source code: https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 ### katex-latex-base--NOTICE.txt
 
@@ -18325,7 +18325,7 @@ https://raw.githubusercontent.com/mathjax/MathJax-dev/c385ab91ea8839ca30319b3ec9
 - Licence: LPPL-1.3c
 - Copyright 2002–2011 Morten Hoegholm
 - Copyright 2012– Lars Madsen
-- Source code: https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+- Source code: https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/
 
 ### katex-mathtools--NOTICE.txt
 
@@ -23834,7 +23834,7 @@ SOFTWARE.
 - Copyright (c) Michael Daines (wrapper)
 - Graphviz: Copyright AT&T Research and the Graphviz authors
 - Local modifications: Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry. Obstacle routing uses a new shortest-path implementation that keeps settled state separate from tentative distance.
-- Source code: https://mostlytext.app/opensource/1.0.0/graphviz-r6/
+- Source code: https://mostlytext.app/opensource/1.0.0/graphviz-r7/
 
 ### VIZJS-LICENSE.txt
 

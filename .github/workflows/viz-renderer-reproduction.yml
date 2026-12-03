@@ -48,7 +48,7 @@ jobs:
           source="$RUNNER_TEMP/viz-label/graphviz-label-source.tar.gz"
           gzip -dc "$source" | sha256sum | cut -d' ' -f1 | tee "$RUNNER_TEMP/viz-label/tar-sha256.txt"
           test "$(cat "$RUNNER_TEMP/viz-label/tar-sha256.txt")" = \
-            1781d5ae71d02eaa1d3a797a403871846cc6ab251f54237afd1dc7549deed7e8
+            60cca2b71ccc02d845411b7b87a19f617bcfb7901e07324a72b33fbf5a337310
           mkdir "$RUNNER_TEMP/spatial-oracle"
           graphviz=graphviz-16.0.0/lib
           tar -xzf "$source" -C "$RUNNER_TEMP/spatial-oracle" \
@@ -157,6 +157,18 @@ jobs:
           node "$evidence/qualify-obstacle-route.cjs" "$before" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" \
             | tee "$RUNNER_TEMP/viz-label/obstacle-route-renderer.json"
           cmp "$evidence/obstacle-route-renderer.json" "$RUNNER_TEMP/viz-label/obstacle-route-renderer.json"
+      - name: Verify both Neato circuit layout modes
+        run: |
+          set -euo pipefail
+          resource=MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js
+          before="$RUNNER_TEMP/viz-label/before-circuit.js"
+          source_url=https://raw.githubusercontent.com/Joncallim/mostlytext/9df8022469755ef7d57b1a308059b782201c0c69
+          curl --proto '=https' --fail --silent --show-error --max-time 30 \
+            "$source_url/$resource" --output "$before"
+          evidence=compliance/evidence/graphviz-label-remedy
+          node "$evidence/qualify-circuit.cjs" "$before" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" \
+            > "$RUNNER_TEMP/viz-label/circuit-layouts.json"
+          cmp "$evidence/circuit-layouts.json" "$RUNNER_TEMP/viz-label/circuit-layouts.json"
       - name: Retain receipts and logs only
         if: always()
         uses: actions/upload-artifact@v4
@@ -172,6 +184,7 @@ jobs:
             ${{ runner.temp }}/viz-label/route-oracle.log
             ${{ runner.temp }}/viz-label/obstacle-route-renderer.json
             ${{ runner.temp }}/viz-label/colour-origin.json
+            ${{ runner.temp }}/viz-label/circuit-layouts.json
             ${{ runner.temp }}/viz-label/tar-sha256.txt
             ${{ runner.temp }}/viz-label/spatial-oracle.log
             ${{ runner.temp }}/viz-label/parser-tables.json

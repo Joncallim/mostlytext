@@ -1,0 +1,586 @@
+{
+  "baselineHash": "2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92",
+  "candidateHash": "f1aebb319d7a37df41fb8c5f2307b46395b1729fa431d29486cf314e57f613ae",
+  "cases": [
+    {
+      "fixture": "weightedCycle",
+      "modes": {
+        "circuit": {
+          "source_sha256": "b29453fc7531749a62c173c65dc5fa89b517bffbf21ff01dab88eed97373eee6",
+          "positions": [
+            [
+              "A",
+              [
+                80.107,
+                53.374
+              ]
+            ],
+            [
+              "B",
+              [
+                27,
+                18
+              ]
+            ],
+            [
+              "C",
+              [
+                60.998,
+                139.67
+              ]
+            ],
+            [
+              "D",
+              [
+                119.33,
+                157.26
+              ]
+            ],
+            [
+              "E",
+              [
+                265,
+                319.79
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        },
+        "shortpath": {
+          "source_sha256": "2e6a7b3a2e528c8b2624a8bd9e8a62167154e21301eb9f7d74ccb0495d060c89",
+          "positions": [
+            [
+              "A",
+              [
+                70.156,
+                75.838
+              ]
+            ],
+            [
+              "B",
+              [
+                27,
+                18
+              ]
+            ],
+            [
+              "C",
+              [
+                121.23,
+                211.95
+              ]
+            ],
+            [
+              "D",
+              [
+                166.45,
+                268.27
+              ]
+            ],
+            [
+              "E",
+              [
+                303.26,
+                436.22
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        }
+      },
+      "differing_geometry": true
+    },
+    {
+      "fixture": "disconnected",
+      "modes": {
+        "circuit": {
+          "source_sha256": "d51aa8972a1d6787c8b27dfff458c529c0677d0a8d28766ee63e83f794df3248",
+          "positions": [
+            [
+              "A",
+              [
+                141.76,
+                42
+              ]
+            ],
+            [
+              "B",
+              [
+                82.605,
+                83.509
+              ]
+            ],
+            [
+              "C",
+              [
+                39,
+                141.17
+              ]
+            ],
+            [
+              "D",
+              [
+                218.44,
+                138
+              ]
+            ],
+            [
+              "E",
+              [
+                147,
+                146.98
+              ]
+            ],
+            [
+              "F",
+              [
+                27,
+                18
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        },
+        "shortpath": {
+          "source_sha256": "2197cfb3546500ca078aea360432726a35030e310636b885d12790eb6ad506c4",
+          "positions": [
+            [
+              "A",
+              [
+                141.76,
+                42
+              ]
+            ],
+            [
+              "B",
+              [
+                82.605,
+                83.509
+              ]
+            ],
+            [
+              "C",
+              [
+                39,
+                141.17
+              ]
+            ],
+            [
+              "D",
+              [
+                218.44,
+                138
+              ]
+            ],
+            [
+              "E",
+              [
+                147,
+                146.98
+              ]
+            ],
+            [
+              "F",
+              [
+                27,
+                18
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        }
+      },
+      "differing_geometry": false
+    },
+    {
+      "fixture": "oneNode",
+      "modes": {
+        "circuit": {
+          "source_sha256": "363a0c6c19e44ea21230cb50f87be8a29ccf9647f8911e0b65ef33bd6723b6de",
+          "positions": [
+            [
+              "A",
+              [
+                27,
+                18
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        },
+        "shortpath": {
+          "source_sha256": "5e0fd40cdc552b2647189ddfa7283d8d9b2b391ea097ff84195cc2c04951ec54",
+          "positions": [
+            [
+              "A",
+              [
+                27,
+                18
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        }
+      },
+      "differing_geometry": false
+    },
+    {
+      "fixture": "triangle",
+      "modes": {
+        "circuit": {
+          "source_sha256": "8a17cfe989af4d95c090f769f074abe48113316fd0707efd71717ca827ad80d8",
+          "positions": [
+            [
+              "A",
+              [
+                72.968,
+                31.611
+              ]
+            ],
+            [
+              "B",
+              [
+                27,
+                18
+              ]
+            ],
+            [
+              "C",
+              [
+                37.975,
+                64.656
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        },
+        "shortpath": {
+          "source_sha256": "a6dda70ef8f07b6288fc7ffc5f99a033c2017e93bbef757c030d3af1daeca366",
+          "positions": [
+            [
+              "A",
+              [
+                95.952,
+                38.416
+              ]
+            ],
+            [
+              "B",
+              [
+                27,
+                18
+              ]
+            ],
+            [
+              "C",
+              [
+                43.463,
+                87.984
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        }
+      },
+      "differing_geometry": true
+    },
+    {
+      "fixture": "weightSkew",
+      "modes": {
+        "circuit": {
+          "source_sha256": "e74dd30568a84b88ee79e331290050d798bf1d9ecce2877c7568929885920b7a",
+          "positions": [
+            [
+              "A",
+              [
+                72.407,
+                18
+              ]
+            ],
+            [
+              "B",
+              [
+                71.689,
+                18.058
+              ]
+            ],
+            [
+              "C",
+              [
+                27,
+                49.195
+              ]
+            ],
+            [
+              "D",
+              [
+                88.627,
+                29.988
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        },
+        "shortpath": {
+          "source_sha256": "e9cebc43011f6a062a60dac1f06f7ee6033bab20637fde0e86de3908d944d842",
+          "positions": [
+            [
+              "A",
+              [
+                97.103,
+                18
+              ]
+            ],
+            [
+              "B",
+              [
+                96.387,
+                18.075
+              ]
+            ],
+            [
+              "C",
+              [
+                27,
+                38.646
+              ]
+            ],
+            [
+              "D",
+              [
+                118.04,
+                23.528
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        }
+      },
+      "differing_geometry": true
+    }
+  ],
+  "kamadaKawai": [
+    {
+      "fixture": "weightedCycle",
+      "modes": {
+        "circuit": {
+          "source_sha256": "289b79a0df0633b94716c8cec965afe8dca78870ec6ac7544504d1fa8cfc249a",
+          "positions": [
+            [
+              "A",
+              [
+                78.578,
+                280.57
+              ]
+            ],
+            [
+              "B",
+              [
+                27,
+                317.94
+              ]
+            ],
+            [
+              "C",
+              [
+                57.434,
+                194.84
+              ]
+            ],
+            [
+              "D",
+              [
+                115.3,
+                175.8
+              ]
+            ],
+            [
+              "E",
+              [
+                266.32,
+                18
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        },
+        "shortpath": {
+          "source_sha256": "16d46ca82b53361f601f0687bbb05fc14afcff7ad18224e269b635d47a07a22c",
+          "positions": [
+            [
+              "A",
+              [
+                197.79,
+                54.475
+              ]
+            ],
+            [
+              "B",
+              [
+                261.75,
+                18
+              ]
+            ],
+            [
+              "C",
+              [
+                54.431,
+                160.05
+              ]
+            ],
+            [
+              "D",
+              [
+                27,
+                227.6
+              ]
+            ],
+            [
+              "E",
+              [
+                138.85,
+                104.28
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        }
+      },
+      "differing_geometry": true
+    },
+    {
+      "fixture": "triangle",
+      "modes": {
+        "circuit": {
+          "source_sha256": "64b0ab01ac4e0e37df1a8c64d1470ce8b2b3e4f9fea2c87337f311bd8de9ec9c",
+          "positions": [
+            [
+              "A",
+              [
+                71.71,
+                35.478
+              ]
+            ],
+            [
+              "B",
+              [
+                27,
+                18
+              ]
+            ],
+            [
+              "C",
+              [
+                34.222,
+                65.454
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        },
+        "shortpath": {
+          "source_sha256": "52b40d30599ee5ab945157b2c1fd98b1c66f95e1c5621e4179548a77554e469f",
+          "positions": [
+            [
+              "A",
+              [
+                96.454,
+                36.984
+              ]
+            ],
+            [
+              "B",
+              [
+                27,
+                18
+              ]
+            ],
+            [
+              "C",
+              [
+                45.283,
+                87.645
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        }
+      },
+      "differing_geometry": true
+    },
+    {
+      "fixture": "weightSkew",
+      "modes": {
+        "circuit": {
+          "source_sha256": "7c6318f4c9dab3980b22ea3545c0399aad9d0882e732908d5bdbfe5e53bf62f3",
+          "positions": [
+            [
+              "A",
+              [
+                76.953,
+                18.636
+              ]
+            ],
+            [
+              "B",
+              [
+                77.29,
+                18
+              ]
+            ],
+            [
+              "C",
+              [
+                27,
+                55.629
+              ]
+            ],
+            [
+              "D",
+              [
+                61.587,
+                29.885
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        },
+        "shortpath": {
+          "source_sha256": "daf021c92418bbe0a38a039c7c3f1d452bc0766e1e728e3174db580e0771d3c9",
+          "positions": [
+            [
+              "A",
+              [
+                91.868,
+                18.627
+              ]
+            ],
+            [
+              "B",
+              [
+                92.222,
+                18
+              ]
+            ],
+            [
+              "C",
+              [
+                27,
+                68.385
+              ]
+            ],
+            [
+              "D",
+              [
+                75.356,
+                31.163
+              ]
+            ]
+          ],
+          "diagnostic_messages": []
+        }
+      },
+      "differing_geometry": true
+    }
+  ]
+}
