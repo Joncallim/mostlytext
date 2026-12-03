@@ -36,7 +36,9 @@ private struct GeneralSettingsForm: View {
 
             Section("Folder Browser") {
                 Toggle("Show hidden files", isOn: $fileTreePreferences.filter.showsHiddenFiles)
+                    .accessibilityLabel("Show hidden files")
                 Toggle("Open items with a single click", isOn: $fileTreePreferences.opensOnSingleClick)
+                    .accessibilityLabel("Open items with a single click")
             }
         }
         .formStyle(.grouped)
