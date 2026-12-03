@@ -12421,11 +12421,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",

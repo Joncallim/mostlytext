@@ -1488,13 +1488,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Auto-increment ordered list numbers"
+            "value": "番号付きリストの番号を自動で増やす"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Auto-increment ordered list numbers"
+            "value": "Automatycznie zwiększaj numery na listach numerowanych"
           }
         }
       }
@@ -1517,13 +1517,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Auto-pair brackets and Markdown delimiters"
+            "value": "括弧と Markdown の区切り記号を自動で補完する"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Auto-pair brackets and Markdown delimiters"
+            "value": "Automatycznie domykaj nawiasy i znaczniki Markdown"
           }
         }
       }
@@ -2430,13 +2430,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Continue lists, quotes, and indentation on Return"
+            "value": "Return キーでリスト、引用、インデントを継続する"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Continue lists, quotes, and indentation on Return"
+            "value": "Kontynuuj listy, cytaty i wcięcia po naciśnięciu Return"
           }
         }
       }
@@ -2786,13 +2786,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dark"
+            "value": "ダーク"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dark"
+            "value": "Ciemny"
           }
         }
       }
@@ -2867,13 +2867,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Default encoding for new documents"
+            "value": "新規書類のデフォルトの文字エンコーディング"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Default encoding for new documents"
+            "value": "Domyślne kodowanie nowych dokumentów"
           }
         }
       }
@@ -2896,13 +2896,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Default format"
+            "value": "デフォルトの形式"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Default format"
+            "value": "Domyślny format"
           }
         }
       }
@@ -2925,13 +2925,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Default layout for new tabs"
+            "value": "新規タブのデフォルトレイアウト"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Default layout for new tabs"
+            "value": "Domyślny układ nowych kart"
           }
         }
       }
@@ -2954,13 +2954,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Default stylesheet delivery"
+            "value": "スタイルシートのデフォルトの適用方法"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Default stylesheet delivery"
+            "value": "Domyślny sposób dołączania arkusza stylów"
           }
         }
       }
@@ -3249,13 +3249,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Editing Assists"
+            "value": "編集補助"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Editing Assists"
+            "value": "Ułatwienia edycji"
           }
         }
       }
@@ -3278,13 +3278,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Editor"
+            "value": "エディタ"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Editor"
+            "value": "Edytor"
           }
         }
       }
@@ -3448,13 +3448,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Enable editing assists"
+            "value": "編集補助を有効にする"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Enable editing assists"
+            "value": "Włącz ułatwienia edycji"
           }
         }
       }
@@ -3819,13 +3819,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Family"
+            "value": "フォントファミリー"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Family"
+            "value": "Rodzina czcionek"
           }
         }
       }
@@ -4074,13 +4074,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder Browser"
+            "value": "フォルダブラウザ"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder Browser"
+            "value": "Przeglądarka folderów"
           }
         }
       }
@@ -4270,13 +4270,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Follow System"
+            "value": "システム設定に従う"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Follow System"
+            "value": "Zgodnie z ustawieniami systemu"
           }
         }
       }
@@ -4299,13 +4299,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Font"
+            "value": "フォント"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Font"
+            "value": "Czcionka"
           }
         }
       }
@@ -4415,13 +4415,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Formats"
+            "value": "形式"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Formats"
+            "value": "Formaty"
           }
         }
       }
@@ -4444,13 +4444,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "General"
+            "value": "一般"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "General"
+            "value": "Ogólne"
           }
         }
       }
@@ -5079,13 +5079,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Indent width: %lld spaces"
+            "value": "インデント幅: %lld スペース"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Indent width: %lld spaces"
+            "value": "Szerokość wcięcia (w spacjach): %lld"
           }
         }
       }
@@ -5224,13 +5224,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Insert spaces for Tab"
+            "value": "Tab キーでスペースを挿入する"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Insert spaces for Tab"
+            "value": "Wstawiaj spacje po naciśnięciu Tab"
           }
         }
       }
@@ -5468,13 +5468,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Launch behavior"
+            "value": "起動時の動作"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Launch behavior"
+            "value": "Zachowanie przy uruchamianiu"
           }
         }
       }
@@ -5526,13 +5526,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Layout"
+            "value": "レイアウト"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Layout"
+            "value": "Układ"
           }
         }
       }
@@ -5601,13 +5601,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Light"
+            "value": "ライト"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Light"
+            "value": "Jasny"
           }
         }
       }
@@ -6119,13 +6119,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Markdown-aware assists below. Applies to Markdown documents only."
+            "value": "以下の編集補助は Markdown 書類にのみ適用されます。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Markdown-aware assists below. Applies to Markdown documents only."
+            "value": "Poniższe ułatwienia dotyczą tylko dokumentów Markdown."
           }
         }
       }
@@ -7051,13 +7051,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On launch:"
+            "value": "起動時:"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On launch:"
+            "value": "Przy uruchamianiu:"
           }
         }
       }
@@ -7477,13 +7477,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open items with a single click"
+            "value": "1 回のクリックで項目を開く"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open items with a single click"
+            "value": "Otwieraj elementy pojedynczym kliknięciem"
           }
         }
       }
@@ -7714,13 +7714,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Parse block directives (`@Name { … }`)"
+            "value": "ブロックディレクティブ（`@Name { … }`）を解析する"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Parse block directives (`@Name { … }`)"
+            "value": "Analizuj dyrektywy blokowe (`@Name { … }`)"
           }
         }
       }
@@ -7859,13 +7859,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preview & Export"
+            "value": "プレビューと書き出し"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preview & Export"
+            "value": "Podgląd i eksport"
           }
         }
       }
@@ -10040,13 +10040,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show hidden files"
+            "value": "隠しファイルを表示"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show hidden files"
+            "value": "Pokazuj ukryte pliki"
           }
         }
       }
@@ -10069,13 +10069,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show invisible characters"
+            "value": "不可視文字を表示"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show invisible characters"
+            "value": "Pokazuj znaki niedrukowalne"
           }
         }
       }
@@ -10127,13 +10127,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show status bar"
+            "value": "ステータスバーを表示"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show status bar"
+            "value": "Pokazuj pasek stanu"
           }
         }
       }
@@ -10156,13 +10156,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Size: %lldpt"
+            "value": "サイズ: %lld pt"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Size: %lldpt"
+            "value": "Rozmiar: %lld pkt"
           }
         }
       }
@@ -10180,6 +10180,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Touche Début intelligente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "スマート Home キー"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inteligentny klawisz Home"
           }
         }
       }
@@ -10295,13 +10307,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Some saved settings cannot be read. Changes to those settings last only until you quit; their saved originals are preserved."
+            "value": "保存された設定の一部を読み取れません。該当する設定への変更はアプリを終了するまで有効です。元の設定は保持されます。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Some saved settings cannot be read. Changes to those settings last only until you quit; their saved originals are preserved."
+            "value": "Nie można odczytać niektórych zapisanych ustawień. Zmiany tych ustawień obowiązują tylko do zamknięcia aplikacji. Oryginalne wartości pozostają zapisane."
           }
         }
       }
@@ -10600,13 +10612,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Supported Formats"
+            "value": "対応形式"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Supported Formats"
+            "value": "Obsługiwane formaty"
           }
         }
       }
@@ -10680,13 +10692,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Tables, task lists, and strikethrough always parse and cannot be turned off. Autolinks are recognised only in <https://…> form, and footnotes are not supported yet. Block directives affect document structure; Preview and exports render their source as ordinary Markdown, without DocC callout styling. An unfinished directive falls back to ordinary Markdown if it would hide content."
+            "value": "表、タスクリスト、取り消し線は常に解析され、無効にはできません。自動リンクは <https://…> の形式のみ認識されます。脚注にはまだ対応していません。ブロックディレクティブは書類の構造に影響します。プレビューと書き出しでは、DocC のコールアウトのスタイルを適用せず、ディレクティブのソースを通常の Markdown として表示します。未完のディレクティブによって内容が隠れる場合は、通常の Markdown として扱います。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Tables, task lists, and strikethrough always parse and cannot be turned off. Autolinks are recognised only in <https://…> form, and footnotes are not supported yet. Block directives affect document structure; Preview and exports render their source as ordinary Markdown, without DocC callout styling. An unfinished directive falls back to ordinary Markdown if it would hide content."
+            "value": "Tabele, listy zadań i przekreślenia są zawsze rozpoznawane i nie można tego wyłączyć. Automatyczne łącza są rozpoznawane tylko w postaci <https://…>. Przypisy nie są jeszcze obsługiwane. Dyrektywy blokowe wpływają na strukturę dokumentu. Podgląd i eksport wyświetlają ich kod źródłowy jako zwykły Markdown, bez stylu wyróżnień DocC. Nieukończona dyrektywa jest traktowana jak zwykły Markdown, jeśli ukryłaby treść."
           }
         }
       }
@@ -12852,13 +12864,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Wrap lines"
+            "value": "行を折り返す"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Wrap lines"
+            "value": "Zawijaj wiersze"
           }
         }
       }
