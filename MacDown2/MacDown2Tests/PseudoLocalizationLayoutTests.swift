@@ -135,6 +135,26 @@ struct PseudoLocalizationLayoutTests {
         #expect(result.nonBlank, "\(localeIdentifier) first-run welcome screen rendered a uniformly blank image")
     }
 
+    @Test(arguments: ["en", "fr", "pl", "ja"])
+    func firstRunSamplePreservesExamplesInLocale(_ localeIdentifier: String) throws {
+        let path = try #require(Bundle.main.path(forResource: localeIdentifier, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        let title = bundle.localizedString(forKey: "Welcome to MostlyText", value: nil, table: nil)
+        let sample = bundle.localizedString(forKey: "firstRun.sampleDocument", value: nil, table: nil)
+
+        #expect(sample.hasPrefix("# \(title)\n\n"))
+        #expect(sample.contains("](https://example.com)"))
+        #expect(sample.contains("""
+        ```swift
+        let greeting = "Hello, Markdown!"
+        print(greeting)
+        ```
+        """))
+        #expect(sample.contains(#"\int_0^\infty e^{-x} \, dx = 1"#))
+        #expect(sample.contains("```mermaid\ngraph LR\n    Write["))
+        #expect(sample.contains("] --> Preview[") && sample.contains("    Preview --> Export["))
+    }
+
     @Test(arguments: ["fr", "pl", "ja"])
     func settingsRendersInLocale(_ localeIdentifier: String) throws {
         let view = SettingsView()
