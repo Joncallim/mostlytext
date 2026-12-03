@@ -35,6 +35,7 @@ REGEXP2_RECEIPT_SHA = '296d5efa4b74265c1d11a7322c50edeefb7859c5b795d843d129122e7
 GO_SIZECLASS_RECEIPT_SHA = '9413fcb8472170d610e6b96610b418f1f6d1a00f7aa6c423a7e2e3e9be669f12'
 GO_UNUSED_PLATFORM_BINARY_RECEIPT_SHA = '0dd5d93691b5d008af5326549911f4c2eec7ff31bd3d39aaace99d25bf56e517'
 GO_UNUSED_TEST_BINARY_RECEIPT_SHA = '8a3fa880087ff507e1eacd76cb0c8b9615c39833376c81558c40a5278fd24571'
+ELK_EMULATION_RECEIPT_SHA = 'a40ff49d98e4cd7fadeb1fd614ecbdb330094a103fc536f041a823282ab6c8d8'
 ELKJS_ARCHIVE = 'upstream/elkjs-0.8.2-source.tar.gz'
 ELKJS_SHA = 'b711d4b94005ae4a8deeeec5ccb8e3eab1ef9017991e613ce9a93ccd4453af10'
 ELKJS_UNUSED_WRAPPER = {
@@ -915,6 +916,32 @@ def project(args):
     with ZipFile(io.BytesIO(files[guava_jar])) as archive:
         if sha(archive.read('com/google/common/collect/Hashing.java')) != hashing['guava_hashing_source_sha256']:
             raise ValueError('Guava hash origin differs from the preferred Java source')
+    emulation_receipt = checked(elk / 'java-emulation-origins.json', ELK_EMULATION_RECEIPT_SHA)
+    emulation = json.loads(emulation_receipt)
+    emulation_body = emulation['warren']['compiled']
+    compiler_report = gzip.decompress(files['evidence/d2-elk-replacement/stories0.xml.gz'])
+    if (sha(worker) != emulation['worker_sha256']
+            or sha(worker[emulation_body['start']:emulation_body['end_exclusive']]) != emulation_body['sha256']
+            or sha(compiler_report) != emulation['compiler_sizes_sha256']):
+        raise ValueError('Java emulation attribution differs from the compiled ELK worker')
+    gwt = emulation['gwt']
+    gwt_sources = files[gwt['source_jar']]
+    if sha(gwt_sources) != gwt['source_jar_sha256']:
+        raise ValueError('Java emulation attribution differs from the GWT source JAR')
+    with ZipFile(io.BytesIO(gwt_sources)) as archive:
+        for member, expected in gwt['members'].items():
+            if sha(archive.read(member)) != expected:
+                raise ValueError(f'Java emulation source member differs: {member}')
+    emulation_notices = {
+        row['path']: row['sha256']
+        for item in source_inventory if item['id'] in {'d2-elk-gwt-walker', 'd2-elk-gwt-warren'}
+        for row in item['licence_texts']
+    }
+    if emulation_notices != emulation['notice_sha256']:
+        raise ValueError('Java emulation attribution differs from the distribution inventory')
+    for path, expected in emulation_notices.items():
+        files['licences/' + Path(path).name] = checked(args.root / path, expected)
+    files['evidence/d2-elk-replacement/java-emulation-origins.json'] = emulation_receipt
     guava = next(item for item in source_inventory if item['id'] == 'd2-elk-guava')
     for licence in guava['licence_texts']:
         path = Path(licence['path'])

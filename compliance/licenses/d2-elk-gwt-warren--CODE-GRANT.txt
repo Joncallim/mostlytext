@@ -1,0 +1,15 @@
+Henry S. Warren, Jr. — Hacker's Delight, nlz4
+
+GWT 2.9.0's java.lang.Integer.numberOfLeadingZeros cites Hacker's Delight.
+Its nonzero arithmetic matches Warren's nlz4, published in HDcode/nlz.c.
+The compiled JavaScript retains that arithmetic in the D2 layout worker.
+
+Warren permits use, copying, modification and distribution of code on his
+site without an attribution condition. The grant distinguishes the site's
+prose and illustrations. GWT's implementation also retains the Google
+copyright and the Apache License, Version 2.0.
+
+Author's source:
+https://web.archive.org/web/20070510111949id_/http://www.hackersdelight.org:80/HDcode/nlz.c
+Author's code grant:
+https://web.archive.org/web/20060108180340id_/http://www.hackersdelight.org:80/permissions.htm

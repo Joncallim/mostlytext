@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "worker_sha256": "9cfdc0f2318b646b7e37f7bb96c961ceacf57e882b85ee9489bdaf52b6417469",
+  "compiler_sizes_sha256": "df5134414361a05b017271990895cea9a4baf8ad018d29a2e9852e46ca66eadc",
+  "compiler_method_bytes": {
+    "java.lang.Integer::numberOfLeadingZeros(I)I": 229,
+    "java.util.TreeMap::$insert(Ljava/util/TreeMap;Ljava/util/TreeMap$Node;Ljava/util/TreeMap$Node;Ljava/util/TreeMap$State;)Ljava/util/TreeMap$Node;": 302,
+    "java.util.TreeMap::$isRed(Ljava/util/TreeMap;Ljava/util/TreeMap$Node;)Z": 32,
+    "java.util.TreeMap::$removeWithState(Ljava/util/TreeMap;Ljava/lang/Object;Ljava/util/TreeMap$State;)Z": 692,
+    "java.util.TreeMap::$rotateDouble(Ljava/util/TreeMap;Ljava/util/TreeMap$Node;I)Ljava/util/TreeMap$Node;": 67,
+    "java.util.TreeMap::$rotateSingle(Ljava/util/TreeMap;Ljava/util/TreeMap$Node;I)Ljava/util/TreeMap$Node;": 92
+  },
+  "gwt": {
+    "revision": "8188fd9f8e1b70396ba02ce01b1d73a467225a64",
+    "source_jar": "upstream/elk-java-replay-candidates/gwt-user-2.9.0-sources.jar",
+    "source_jar_sha256": "ba6aae23211ac53ed4efe60b1cb3fd74a9fb1862d18142d6c526a04a8dbbe084",
+    "members": {
+      "com/google/gwt/emul/java/util/TreeMap.java": "231b168cf8063a18ef08edd8f44361a85c03c33ab9e3deb7e5c2df4ab6bdd1bb",
+      "com/google/gwt/emul/java/lang/Integer.java": "16221277e4d5d1945a25b19169e4944f86bd12ef0e9c732495ff2dcb9759d200"
+    }
+  },
+  "walker": {
+    "source": "https://web.archive.org/web/20070927222509id_/http://eternallyconfuzzled.com/tuts/datastructures/jsw_tut_rbtree.aspx",
+    "archive_sha256": "7ed7a0cd2133e782ca24b5cb38f0e26f7bbe99e3bd486a1f466e684fe10a9e36",
+    "selected_c_examples": {
+      "block_8_sha256": "cd00f80f5132a825ef7c129ff43c88f14139301950d2db77098ac1e1ea7c486a",
+      "block_18_sha256": "04896d99c86382905e5570c18b2330a3db4f3b0506be91648f83222ee4254c95",
+      "block_36_sha256": "4985814bd3256dcd07a0db4084e93a496e41fcd9299b2ff33e902a3581492b74"
+    },
+    "comparison": [
+      "Single rotation transfers the inner child, assigns the old root to the promoted node, then recolours both roots.",
+      "Double rotation calls the single rotation on the opposite child, then on the root.",
+      "Recursive insertion performs the same opposite-side colour flip and two red-grandchild rotation cases.",
+      "Top-down removal uses a false root, remembers the matched node, and pushes red down with the same ordered sibling checks. Java also records value matching and preserves entry identity by replacing the node."
+    ]
+  },
+  "warren": {
+    "source": "https://web.archive.org/web/20070510111949id_/http://www.hackersdelight.org:80/HDcode/nlz.c",
+    "archive_sha256": "6b29c35056e93652e11c1184a971770e35851c7f1d1311f1f72d520486e95810",
+    "grant": "https://web.archive.org/web/20060108180340id_/http://www.hackersdelight.org:80/permissions.htm",
+    "grant_sha256": "8104c8d6123735b33663df91dcb6a6eab5630b5ebf7ea874be342b11c3d07d8f",
+    "normalized_arithmetic_sha256": "1cdff57dbd441228a5f2139c8839624a7bc9a2979bf3847ec42985986eaa98c1",
+    "compiled": {
+      "start": 373916,
+      "end_exclusive": 374145,
+      "sha256": "d9ac0e4cb96b3613f8a4aab76cc8ea6fad353018f923caf4596a67b4e1d62bb8"
+    },
+    "compiled_constants": {
+      "Rje": 4096,
+      "oie": 16384
+    }
+  },
+  "notice_sha256": {
+    "compliance/licenses/d2-elk-gwt-walker--PUBLIC-DOMAIN.txt": "f9e5f122bf398976a82f6b17cd0460780e55115065d9b4c5e5beb7dbe93a0187",
+    "compliance/licenses/d2-elk-gwt-warren--CODE-GRANT.txt": "6ee8b982844b93b6c12cf144a2f33fa83004dc51525170a8374c5bd2138e3dc2"
+  }
+}

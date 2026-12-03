@@ -154,6 +154,7 @@ This file is generated from `compliance/inventory.json` by
 | GWT and Java emulation runtime in D2 ELK | GWT 2.9.0 | Apache-2.0 |
 | hachure-fill (Rough.js publisher-build attribution) | publisher source-build input 0.5.2 | MIT |
 | Heap 0.2.7 in Cytoscape | 0.2.7 | MIT |
+| Henry S. Warren, Jr. in the D2 ELK Java emulation runtime | HDcode/nlz.c, 2007-05-10 capture | LicenseRef-Hackers-Delight-Code-Grant |
 | IANA Character Sets and Language Subtag Registry inputs in D2 | IANA/IETF licensing statement, 10 November 2021 | CC0-1.0 |
 | Intel AVX2 SHA-1 attribution for Go in D2 Quick Look | 2014 Intel AVX2 source, Go 1.24.6 | BSD-3-Clause |
 | Intel AVX2 SHA-512 attribution for Go in D2 Quick Look | 2013 Intel AVX2 source, Go 1.24.6 | LicenseRef-Intel-SHA512-OpenIB-BSD |
@@ -166,6 +167,7 @@ This file is generated from `compliance/inventory.json` by
 | jison-lex generated lexer runtime | 0.3.4 (emitted runtime only) | MIT |
 | jQuery-derived event object (via Cytoscape/Mermaid) | Cytoscape 3.34.0; licensed reference jQuery 1.11.0 | MIT |
 | js-yaml (via Mermaid) | 4.3.0 | MIT |
+| Julienne Walker in the D2 ELK Java emulation runtime | Red Black Trees, 2007-09-27 capture | LicenseRef-Walker-Public-Domain |
 | katex (via Mermaid) | 0.16.47 | MIT |
 | Keccak reference C and x86 assembly adapted by Go | 3.2 and 543b3c53ba402efd8c7e5382cbf58eeb269e6a3c | CC0-1.0 |
 | khroma (via Mermaid) | 2.1.0 | MIT |
@@ -13003,6 +13005,35 @@ THE SOFTWARE.
 
 ---
 
+## Henry S. Warren, Jr. in the D2 ELK Java emulation runtime
+
+- Version: HDcode/nlz.c, 2007-05-10 capture
+- Upstream: https://web.archive.org/web/20070510111949id_/http://www.hackersdelight.org:80/HDcode/nlz.c
+- Licence: LicenseRef-Hackers-Delight-Code-Grant
+- Henry S. Warren, Jr.
+
+### d2-elk-gwt-warren--CODE-GRANT.txt
+
+```text
+Henry S. Warren, Jr. — Hacker's Delight, nlz4
+
+GWT 2.9.0's java.lang.Integer.numberOfLeadingZeros cites Hacker's Delight.
+Its nonzero arithmetic matches Warren's nlz4, published in HDcode/nlz.c.
+The compiled JavaScript retains that arithmetic in the D2 layout worker.
+
+Warren permits use, copying, modification and distribution of code on his
+site without an attribution condition. The grant distinguishes the site's
+prose and illustrations. GWT's implementation also retains the Google
+copyright and the Apache License, Version 2.0.
+
+Author's source:
+https://web.archive.org/web/20070510111949id_/http://www.hackersdelight.org:80/HDcode/nlz.c
+Author's code grant:
+https://web.archive.org/web/20060108180340id_/http://www.hackersdelight.org:80/permissions.htm
+```
+
+---
+
 ## IANA Character Sets and Language Subtag Registry inputs in D2
 
 - Version: IANA/IETF licensing statement, 10 November 2021
@@ -13993,6 +14024,31 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+```
+
+---
+
+## Julienne Walker in the D2 ELK Java emulation runtime
+
+- Version: Red Black Trees, 2007-09-27 capture
+- Upstream: https://web.archive.org/web/20070927222509id_/http://eternallyconfuzzled.com/tuts/datastructures/jsw_tut_rbtree.aspx
+- Licence: LicenseRef-Walker-Public-Domain
+- Julienne Walker
+
+### d2-elk-gwt-walker--PUBLIC-DOMAIN.txt
+
+```text
+Julienne Walker — Red Black Trees
+
+GWT 2.9.0's java.util.TreeMap credits Walker's C implementation for its
+red-black tree adaptation. Walker marks her tutorial code “License: Public
+Domain” in the 27 September 2007 capture. This credit covers the adapted
+insertion, rotation and removal routines, including their compiled JavaScript
+in the D2 layout worker. GWT's Java implementation also retains the Google
+copyright and its Apache License, Version 2.0.
+
+Author's source and dedication:
+https://web.archive.org/web/20070927222509id_/http://eternallyconfuzzled.com/tuts/datastructures/jsw_tut_rbtree.aspx
 ```
 
 ---

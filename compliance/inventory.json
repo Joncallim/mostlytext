@@ -456,6 +456,60 @@
       "notes": "The controlled compiler report names GWT and JRE emulation owners. The official GWT user jar has the same Apache text in all six core, emulation, i18n, JSON, user and XML COPYING files. The historical stack routine review and exact source link remain preserved separately. Includes the scoped Android and Apache Harmony NOTICE for the retained GWT emulation of OutputStream and FilterOutputStream. The original libcore text and the GWT source mapping are recorded separately. The six compiled GWT java.math owners and java.util.Random retain the original Google/Apache and Richard Zschech modification credit and the relevant Apache Harmony Class Library NOTICE sections. The exact GWT class and qualified historical source references are in compliance/evidence/d2-elk-replacement/harmony-java-emulation-notice.json."
     },
     {
+      "id": "d2-elk-gwt-walker",
+      "name": "Julienne Walker in the D2 ELK Java emulation runtime",
+      "kind": "attribution",
+      "version": "Red Black Trees, 2007-09-27 capture",
+      "upstream": "https://web.archive.org/web/20070927222509id_/http://eternallyconfuzzled.com/tuts/datastructures/jsw_tut_rbtree.aspx",
+      "licence": "LicenseRef-Walker-Public-Domain",
+      "copyright": [
+        "Julienne Walker"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-elk-gwt-walker--PUBLIC-DOMAIN.txt",
+          "sha256": "f9e5f122bf398976a82f6b17cd0460780e55115065d9b4c5e5beb7dbe93a0187",
+          "upstream": "https://web.archive.org/web/20070927222509id_/http://eternallyconfuzzled.com/tuts/datastructures/jsw_tut_rbtree.aspx"
+        }
+      ],
+      "embedded_in": "d2-elkjs",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-elk-replacement/java-emulation-origins.json",
+      "notes": "The pinned GWT TreeMap credits Walker. The archived C examples and Java source share the insertion, rotation and top-down removal paths. The exact worker compiler report records five associated methods. The publisher marks the tutorial code public domain. GWT's Apache-2.0 notice remains applicable."
+    },
+    {
+      "id": "d2-elk-gwt-warren",
+      "name": "Henry S. Warren, Jr. in the D2 ELK Java emulation runtime",
+      "kind": "attribution",
+      "version": "HDcode/nlz.c, 2007-05-10 capture",
+      "upstream": "https://web.archive.org/web/20070510111949id_/http://www.hackersdelight.org:80/HDcode/nlz.c",
+      "licence": "LicenseRef-Hackers-Delight-Code-Grant",
+      "copyright": [
+        "Henry S. Warren, Jr."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-elk-gwt-warren--CODE-GRANT.txt",
+          "sha256": "6ee8b982844b93b6c12cf144a2f33fa83004dc51525170a8374c5bd2138e3dc2",
+          "upstream": "https://web.archive.org/web/20060108180340id_/http://www.hackersdelight.org:80/permissions.htm"
+        }
+      ],
+      "embedded_in": "d2-elkjs",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-elk-replacement/java-emulation-origins.json",
+      "notes": "The pinned GWT Integer source cites Hacker's Delight. Its leading-zero arithmetic matches archived nlz4 after normalization and is bound to the exact worker. Warren's site code grant applies to the compared routine. GWT's Apache-2.0 notice remains applicable."
+    },
+    {
       "id": "d2-elk-gwt-locale-data",
       "name": "Unicode locale data generated into the GWT layout worker",
       "kind": "attribution",
