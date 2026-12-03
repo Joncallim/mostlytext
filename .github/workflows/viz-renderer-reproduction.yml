@@ -14,58 +14,75 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Prepare pinned source, compiler recipe and Node reference
+      - name: Prepare verified sources and diagnostic-only recipe
         run: |
-          python3 compliance/tools/rebuild_viz_renderer.py prepare --download \
-            --inputs "$RUNNER_TEMP/viz-wrapper-inputs" --node "$RUNNER_TEMP/node-reference.tar.xz" \
-            --packages "$RUNNER_TEMP/viz-package-tarballs" \
-            --output "$RUNNER_TEMP/viz-wrapper"
-      - name: Stage the verified Graphviz label source overlay
+          python3 compliance/tools/capture_graphviz_link.py prepare --download \
+            --inputs "$RUNNER_TEMP/link-inputs" --output "$RUNNER_TEMP/link-capture"
+      - name: Apply current renderer source
         run: |
-          evidence=compliance/evidence/graphviz-label-remedy
-          python3 "$evidence/prepare-label-wrapper.py" "$PWD" "$RUNNER_TEMP/viz-wrapper" \
-            "$evidence/apply-source-overlay.py" "$evidence/source-overlay" "$RUNNER_TEMP/viz-label"
-      - name: Enable the pinned compiler symbol sidecars
+          overlay=compliance/evidence/graphviz-label-remedy
+          python3 "$overlay/apply-source-overlay.py" "$RUNNER_TEMP/link-capture/context/graphviz-16.0.0.tar.gz" \
+            "$overlay/source-overlay" "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz"
+          set -o pipefail
+          gzip -dc "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz" | sha256sum -c <(printf '%s  -\n' 8abe6291c8bd33567cb5bd53bf426275c3332123987cb1be24b7dbff2fd4c051)
+          cp "$RUNNER_TEMP/link-capture/graphviz-current.tar.gz" "$RUNNER_TEMP/link-capture/link-context/graphviz-16.0.0.tar.gz"
+      - name: Enable the pinned compiler symbol sidecar
         run: |
           set -euo pipefail
-          python3 - "$RUNNER_TEMP/viz-label/wrapper-context/Dockerfile" <<'PYTHON'
+          python3 - "$RUNNER_TEMP/link-capture/link-context/Dockerfile" <<'PYTHON'
           import sys
           from pathlib import Path
 
           recipe = Path(sys.argv[1])
           original = recipe.read_bytes()
-          output_instruction = b'  -o "${OUTPUT}/backend.js" '
-          continuation = bytes([92, 10])
-          flag = (b"  --emit-symbol-map " + continuation
-                  + b"  -Wl,-Map=/output/backend.map,--why-extract=/output/why-extract.tsv " + continuation)
-          export = b"COPY --from=wrapper /wrapped /\n"
-          if original.count(output_instruction) != 1 or original.count(export) != 1:
-              raise SystemExit("Verified recipe output instructions changed")
-          recipe.write_bytes(original.replace(output_instruction, flag + output_instruction).replace(
-              export, export + b"COPY --from=viz /output/backend.symbols /output/backend.map /output/why-extract.tsv /\n"))
+          instruction = b'  -o "${OUTPUT}/backend.js" '
+          flag = b"  --emit-symbol-map " + bytes([92, 10])
+          if original.count(instruction) != 1:
+              raise SystemExit("Verified recipe output instruction changed")
+          recipe.write_bytes(original.replace(instruction, flag + instruction))
           PYTHON
-      - name: Rebuild backend and all generated wrapper formats
+      - name: Build with fresh caches and no RUN network
         run: |
           set -o pipefail
           docker pull --platform linux/amd64 emscripten/emsdk@sha256:c2ac84c26ee40ae2f2c5a15bd3f9e608d1959e1b37413fa7f08138046a188dc5
-          docker image inspect emscripten/emsdk@sha256:c2ac84c26ee40ae2f2c5a15bd3f9e608d1959e1b37413fa7f08138046a188dc5 > "$RUNNER_TEMP/viz-wrapper/image-inspect.json"
+          docker image inspect emscripten/emsdk@sha256:c2ac84c26ee40ae2f2c5a15bd3f9e608d1959e1b37413fa7f08138046a188dc5 > "$RUNNER_TEMP/link-capture/image-inspect.json"
           docker build --platform linux/amd64 --no-cache --network=none --progress=plain \
-            --output "type=local,dest=$RUNNER_TEMP/viz-wrapper-built" "$RUNNER_TEMP/viz-label/wrapper-context" \
-            2>&1 | tee "$RUNNER_TEMP/viz-wrapper/build.log"
-      - name: Compare the uninstrumented and instrumented output identities
+            --output "type=local,dest=$RUNNER_TEMP/link-built" "$RUNNER_TEMP/link-capture/link-context" \
+            2>&1 | tee "$RUNNER_TEMP/link-capture/build.log"
+      - name: Verify the backend and bind the compiler sidecars
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/viz-sidecars"
-          for sidecar in backend.symbols backend.map why-extract.tsv; do
-            test -s "$RUNNER_TEMP/viz-wrapper-built/$sidecar"
-            test "$(wc -c < "$RUNNER_TEMP/viz-wrapper-built/$sidecar")" -le 16777216
-            mv "$RUNNER_TEMP/viz-wrapper-built/$sidecar" "$RUNNER_TEMP/viz-sidecars/$sidecar"
-          done
-          python3 compliance/tools/verify_graphviz_label_renderer.py \
-            --prepared "$RUNNER_TEMP/viz-label" --built "$RUNNER_TEMP/viz-wrapper-built" \
-            | tee "$RUNNER_TEMP/viz-label/symbol-result.json"
-          cd "$RUNNER_TEMP/viz-sidecars"
-          sha256sum backend.symbols backend.map why-extract.tsv > SHA256SUMS
+          python3 - <<'PYTHON'
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import sys
+
+          sys.path.insert(0, 'compliance/tools')
+          import verify_graphviz_label_renderer as current
+
+          built = Path(os.environ['RUNNER_TEMP']) / 'link-built'
+          capture = Path(os.environ['RUNNER_TEMP']) / 'link-capture'
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'viz-sidecars'
+          expected = current.verify()['outputs']['backend.js']
+          record = current.renderer.backend.record
+          raw_backend = (built/'backend.js').read_bytes()
+          result = {'backend': record(raw_backend), 'expected': expected,
+                    'head': os.environ['GITHUB_SHA'], 'run': os.environ['GITHUB_RUN_ID'],
+                    'attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'sidecars': {},
+                    'recipe': record((capture/'link-context/Dockerfile').read_bytes())}
+          for name in ('backend.symbols', 'backend.map', 'why-extract.tsv'):
+              path = built / name
+              if not path.is_file() or not 0 < path.stat().st_size <= (16 << 20):
+                  raise ValueError(f'Missing or out-of-range sidecar: {name}')
+              result['sidecars'][name] = record(path.read_bytes())
+              shutil.copyfile(path, evidence/name)
+          (evidence/'symbol-result.json').write_text(json.dumps(result, indent=2)+'\n')
+          if result['backend'] != expected:
+              raise ValueError('Instrumented backend differs from the exact shipped backend')
+          PYTHON
       - name: Retain only public compiler diagnostics and validation receipts
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,6 +93,6 @@ jobs:
             ${{ runner.temp }}/viz-sidecars/backend.symbols
             ${{ runner.temp }}/viz-sidecars/backend.map
             ${{ runner.temp }}/viz-sidecars/why-extract.tsv
-            ${{ runner.temp }}/viz-sidecars/SHA256SUMS
-            ${{ runner.temp }}/viz-label/symbol-result.json
-            ${{ runner.temp }}/viz-wrapper/build.log
+            ${{ runner.temp }}/viz-sidecars/symbol-result.json
+            ${{ runner.temp }}/link-capture/link-prepared.json
+            ${{ runner.temp }}/link-capture/build.log
