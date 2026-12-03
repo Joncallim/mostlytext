@@ -1,0 +1,11 @@
+Julienne Walker — Red Black Trees
+
+GWT 2.9.0's java.util.TreeMap credits Walker's C implementation for its
+red-black tree adaptation. Walker marks her tutorial code “License: Public
+Domain” in the 27 September 2007 capture. This credit covers the adapted
+insertion, rotation and removal routines, including their compiled JavaScript
+in the D2 layout worker. GWT's Java implementation also retains the Google
+copyright and its Apache License, Version 2.0.
+
+Author's source and dedication:
+https://web.archive.org/web/20070927222509id_/http://eternallyconfuzzled.com/tuts/datastructures/jsw_tut_rbtree.aspx

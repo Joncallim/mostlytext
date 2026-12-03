@@ -919,6 +919,68 @@
       "version": "GWT 2.9.0"
     },
     {
+      "bom-ref": "d2-elk-gwt-walker",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://web.archive.org/web/20070927222509id_/http://eternallyconfuzzled.com/tuts/datastructures/jsw_tut_rbtree.aspx"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Walker-Public-Domain"
+        }
+      ],
+      "name": "Julienne Walker in the D2 ELK Java emulation runtime",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Red Black Trees, 2007-09-27 capture"
+    },
+    {
+      "bom-ref": "d2-elk-gwt-warren",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://web.archive.org/web/20070510111949id_/http://www.hackersdelight.org:80/HDcode/nlz.c"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Hackers-Delight-Code-Grant"
+        }
+      ],
+      "name": "Henry S. Warren, Jr. in the D2 ELK Java emulation runtime",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "HDcode/nlz.c, 2007-05-10 capture"
+    },
+    {
       "bom-ref": "d2-elk-xbase",
       "externalReferences": [
         {
@@ -8194,6 +8256,8 @@
         "d2-elk-guava",
         "d2-elk-gwt-locale-data",
         "d2-elk-gwt-stacktrace",
+        "d2-elk-gwt-walker",
+        "d2-elk-gwt-warren",
         "d2-elk-xbase",
         "d2-elkjs",
         "d2-faiface-pixel-text",
@@ -8438,7 +8502,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:da444838-0d6b-57b2-9bce-79b1150d1b0b",
+  "serialNumber": "urn:uuid:66ee49b8-a754-53c5-9a2c-66db045119c4",
   "specVersion": "1.5",
   "version": 1
 }

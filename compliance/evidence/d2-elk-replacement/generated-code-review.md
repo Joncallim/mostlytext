@@ -90,3 +90,26 @@ with Acorn 8.14.0, the exact Gradle-generated worker and symbol map, the
 source JAR, and the exact upstream file linked above. The
 [receipt](guava-hash-origin.json) records all four digests and the inlined
 consumer methods.
+
+## Two origins in the Java emulation runtime
+
+GWT's `java.util.TreeMap` credits Julienne Walker's C red-black tree.
+The [author's 2007 source capture](https://web.archive.org/web/20070927222509id_/http://eternallyconfuzzled.com/tuts/datastructures/jsw_tut_rbtree.aspx)
+marks the code public domain. Its single and double rotations, red-child
+insertion cases and top-down removal match the corresponding GWT operations.
+The Java port also handles map entries and optional value matching.
+The shipped-worker compiler report attributes five emitted routines to those
+operations, including 302 bytes for insertion and 692 bytes for removal.
+
+GWT's `java.lang.Integer.numberOfLeadingZeros` cites Henry S. Warren, Jr.
+Its arithmetic matches [Warren's nlz4](https://web.archive.org/web/20070510111949id_/http://www.hackersdelight.org:80/HDcode/nlz.c)
+after removing comments, renaming the input and normalizing compound
+assignments. The report's 229-byte method matches a unique function in the
+worker. The comparisons also verify the two constants moved outside the body.
+The notice references [Warren's separate permissions page](https://web.archive.org/web/20060108180340id_/http://www.hackersdelight.org:80/permissions.htm)
+for site code.
+
+The [receipt](java-emulation-origins.json) binds both credits to the exact GWT
+source JAR, compiler report and compiled worker. The GWT Apache-2.0 text
+continues to cover its Java sources. The working browser and native renderers
+use the same worker bytes.
