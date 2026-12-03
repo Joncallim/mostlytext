@@ -4025,7 +4025,7 @@
           "expression": "CC-BY-4.0"
         }
       ],
-      "name": "Bilayer Cross Counting adaptation via Dagre and Mermaid",
+      "name": "Simple and Efficient Bilayer Cross Counting (weighted routine via Dagre)",
       "pedigree": {
         "notes": "Dagre translates the weighted accumulator routine from C to JavaScript, uses its graph edges and utility arrays, and traverses the parent indices using integer shifts. Mermaid bundles and minifies the JavaScript."
       },
@@ -8761,7 +8761,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:5961e3cc-63b4-5dba-bce5-d01817f2d0d5",
+  "serialNumber": "urn:uuid:9d16526d-0205-557e-82b4-5d062950a8c9",
   "specVersion": "1.5",
   "version": 1
 }

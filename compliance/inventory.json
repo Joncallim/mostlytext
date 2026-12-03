@@ -1161,7 +1161,7 @@
     },
     {
       "id": "mermaid-bilayer-cross-count",
-      "name": "Bilayer Cross Counting adaptation via Dagre and Mermaid",
+      "name": "Simple and Efficient Bilayer Cross Counting (weighted routine via Dagre)",
       "kind": "attribution",
       "version": "JGAA 8(2), 2004, figure 10",
       "upstream": "https://www.jgaa.info/index.php/jgaa/article/view/paper88",
