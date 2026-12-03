@@ -792,6 +792,37 @@
       "version": "publisher source-build input v0.0.0-20250213174338-243d8661088a"
     },
     {
+      "bom-ref": "d2-chroma-pygments",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/pygments/pygments/tree/f442d0e155a062c4a851cfb344056d8abbf8d865"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "name": "Pygments material retained in D2 through Chroma",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "Chroma import history, exact converted style comparisons and byte-level retention in WebAssembly and both native archives"
+        }
+      ],
+      "type": "library",
+      "version": "Pygments 2.2.0 comparison for Chroma v2.14.0"
+    },
+    {
       "bom-ref": "d2-elk-emf",
       "externalReferences": [
         {
@@ -8438,6 +8469,7 @@
         "d2-build-golang.org-x-text",
         "d2-build-golang.org-x-xerrors",
         "d2-build-oss.terrastruct.com-util-go",
+        "d2-chroma-pygments",
         "d2-elk-emf",
         "d2-elk-guava",
         "d2-elk-gwt-locale-data",
@@ -8694,7 +8726,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:c15c8fc6-dacd-5bb1-9f14-4fa2712f21a0",
+  "serialNumber": "urn:uuid:821d4f6a-2646-5195-baf5-483576aaf138",
   "specVersion": "1.5",
   "version": 1
 }

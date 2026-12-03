@@ -69,6 +69,13 @@ def verify(folder, overlay, captures=None):
             or digest((overlay / 'obstacle-shortest-path.inc').read_bytes()) != obstacle_route['fragment']):
         raise ValueError('Graphviz obstacle route link source differs')
     path.update(source_sha256=obstacle_route['replacement'], route='active-obstacle-route-source-overlay')
+    xml = patch['changes'].get('xml.c')
+    if xml is not None:
+        path = source['libgvplugin_dot_layout.a(libutil_C_la-xml.o)']
+        if (path['source_sha256'] != xml['original']
+                or digest((overlay / 'xml.c').read_bytes()) != xml['replacement']):
+            raise ValueError('Graphviz XML source overlay differs')
+        path.update(source_sha256=xml['replacement'], route='active-xml-comment-overlay')
     if len(current) != delta['current_union'] or set(source) != current:
         raise ValueError('The active Graphviz source route set differs')
     return source

@@ -69,3 +69,27 @@ The [first hosted oracle attempt](https://github.com/Joncallim/mostlytext/action
 verified the source tar, then hit missing glibc declarations for `strdup` and
 `strndup` in strict C17 mode. The oracle build now explicitly selects POSIX
 2008 declarations. Neither the source overlay nor the renderer changed.
+
+## UTF-8 source commentary
+
+Graphviz 16.0.0 copied a UTF-8 table into the comments of
+`lib/util/xml.c`. The corresponding-source overlay removes the table and
+points readers to [RFC 3629 §3](https://www.rfc-editor.org/rfc/rfc3629#section-3).
+The leading-byte width calculation, decoder and upstream file notice remain
+unchanged. The full source tar differs by exactly one member. Its uncompressed
+SHA-256 is `1781d5ae71d02eaa1d3a797a403871846cc6ab251f54237afd1dc7549deed7e8`.
+
+The [first rebuild](https://github.com/Joncallim/mostlytext/actions/runs/47055894477)
+failed the exact-output comparison. It removed 11 lines before the decoder's
+`UNREACHABLE()` call, whose diagnostic includes `__LINE__`. The final overlay
+keeps executable source positions, including line 165, and the
+[second rebuild](https://github.com/Joncallim/mostlytext/actions/runs/47056970888)
+matched all five shipped or generated files byte for byte. The layout outputs,
+colour and entity data, cylinder checks, obstacle routes and parser table
+receipts matched the retained fixtures. The layout receipt records the new
+run's timings.
+
+The project and active-link records associate the changed file with one
+compiler dependency rule and `libgvplugin_dot_layout.a(libutil_C_la-xml.o)`.
+They reuse the earlier link capture for the byte-identical backend. The
+historical source and compiler receipts retain their original identities.

@@ -8,9 +8,9 @@
     "sha256": "31f9856b82d68949353ac536dc5e4c61c3498376b7431b55ca75d4e5f887aecc"
   },
   "hosted": {
-    "run_id": "46919894583",
-    "source_head": "11c28bbd765d017267dcddb4cf24bfc384458cbe",
-    "url": "https://github.com/Joncallim/mostlytext/actions/runs/46919894583"
+    "run_id": "47056970888",
+    "source_head": "9a30ef72dc1d03a59476dd21ab80ec45b45a8cb4",
+    "url": "https://github.com/Joncallim/mostlytext/actions/runs/47056970888"
   },
   "inherited_context": {
     "Dockerfile": {
@@ -43,8 +43,8 @@
     }
   },
   "measurements": {
-    "bytes": 2174,
-    "sha256": "839d2cbc3ed572669588260bdcc26fd28a0ef5579d51c6ddd9d68ab7566c96fa"
+    "bytes": 2175,
+    "sha256": "0c38af99aff7346e77066226f3a7509c4ca234fe1b55cb4557875898d31831c6"
   },
   "obstacle_route": {
     "bytes": 14657,
@@ -73,13 +73,13 @@
     }
   },
   "overlay": {
-    "bytes": 6914,
-    "sha256": "e95fd4f04133362dc0d38f5b8a7f83bf132cb7773b206645d584050c9a6fdb3a"
+    "bytes": 7141,
+    "sha256": "cdbe57782db279af496b524f3b28a5120d2506c1945755698917f3b46a8d73ac"
   },
   "schema": 1,
   "source": {
-    "bytes": 26816039,
-    "sha256": "53945a07afd3232468f58b57649a5d2bf6c556535ae74e50164875c40021534c"
+    "bytes": 26815887,
+    "sha256": "73128481e6b91ac3f3b18c317d93cf23f92e8ec0623a79c7e2160ab176c98ce0"
   },
   "versions": [
     "v24.19.0",

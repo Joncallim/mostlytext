@@ -32,6 +32,7 @@ GO_PDQSORT_RECEIPT_SHA = '653cec020b765e63ef4474c1917f04b58eb4585300578cf19b9d72
 GO_SWISS_MAP_RECEIPT_SHA = 'eac31e0e9e43b537c2ed89e9b71c5da15dc4cb75e33300011e26a409e7fb3f84'
 PUBLIC_SUFFIX_RECEIPT_SHA = '508aa2063e385340e557e3f8952c9726fa8fd21703ec19084a2135445fb87444'
 REGEXP2_RECEIPT_SHA = '296d5efa4b74265c1d11a7322c50edeefb7859c5b795d843d129122e703add3f'
+CHROMA_PYGMENTS_RECEIPT_SHA = '6c389c66b551b7bef636b3f6894310695e383e06a86526499596bfaf76d20d8c'
 GO_SIZECLASS_RECEIPT_SHA = '9413fcb8472170d610e6b96610b418f1f6d1a00f7aa6c423a7e2e3e9be669f12'
 GO_UNUSED_PLATFORM_BINARY_RECEIPT_SHA = '0dd5d93691b5d008af5326549911f4c2eec7ff31bd3d39aaace99d25bf56e517'
 GO_UNUSED_TEST_BINARY_RECEIPT_SHA = '8a3fa880087ff507e1eacd76cb0c8b9615c39833376c81558c40a5278fd24571'
@@ -88,6 +89,7 @@ CANDIDATE_EVIDENCE = (
     'registry-data-origins.json', 'cctld-wikidata-snapshot.json', 'cctld-wikidata-response.json.gz',
     'locale-table-replay.json',
     'xerrors-printf-origin.json', 'regexp2-origin.json', 'regexp2-origin.md',
+    'chroma-embedded-inputs.json.gz', 'chroma-pygments-origin.json',
 )
 
 
@@ -717,6 +719,14 @@ def project(args):
                 raise ValueError(f'Regexp2 source member differs: {member}')
         if module.read(regexp2_notice['member']) != notice_bytes:
             raise ValueError('Regexp2 ATTRIB notice differs from the reviewed source archive')
+    pygments = json.loads(checked(folder / 'chroma-pygments-origin.json', CHROMA_PYGMENTS_RECEIPT_SHA))
+    chroma = pygments['chroma']
+    chroma_inputs = gzip.decompress((folder / 'chroma-embedded-inputs.json.gz').read_bytes())
+    if (pygments['wasm_sha256'] != runtime['wasm_sha256']
+            or pygments['universal_archive_sha256'] != runtime['universal_archive_sha256']
+            or sha(files[chroma['module_archive']]) != chroma['module_archive_sha256']
+            or sha(chroma_inputs) != chroma['embedded_input_receipt_sha256']):
+        raise ValueError('Chroma Pygments attribution differs from the D2 builds or source archive')
     allocator = json.loads(checked(folder / 'go-sizeclass-origin.json', GO_SIZECLASS_RECEIPT_SHA))
     if (allocator['wasm_sha256'] != runtime['wasm_sha256']
             or allocator['native_archive_sha256'] != runtime['universal_archive_sha256']
@@ -884,6 +894,7 @@ def project(args):
                 pdqsort['rust']['selected_notice']['sha256'],
         },
         'd2-regexp2-source-attribution': {regexp2_notice['path']: regexp2_notice['sha256']},
+        'd2-chroma-pygments': pygments['notices'],
         'd2-go-tcmalloc-size-classes': {
             allocator['licence']['path']: allocator['licence']['sha256'],
         },

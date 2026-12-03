@@ -91,6 +91,10 @@
     "xlabels.h": {
       "original": "98a189aafaff3b5741e61681c92585551f76fb315c3cd0688f358d9907a54dc4",
       "replacement": "bde6fc37776b98b88366cf8c82752072e9f4b1c692417edf4ecac47f82fc4180"
+    },
+    "xml.c": {
+      "original": "43e2202d18054d3e7d3e923f2d2aa7c2a6ccc08ead237fce3aa9ac2d607b1d18",
+      "replacement": "f05480659bff99f963881cccc8e0447b25363ec021df6163c217222e8471db6b"
     }
   },
   "cylinder": {
@@ -122,7 +126,8 @@
     "graphviz.spec": "graphviz.spec",
     "graphviz.spec.fedora": "redhat/graphviz.spec.fedora",
     "graphviz.spec.fedora.in": "redhat/graphviz.spec.fedora.in",
-    "graphviz.spec.rhel": "redhat/graphviz.spec.rhel"
+    "graphviz.spec.rhel": "redhat/graphviz.spec.rhel",
+    "xml.c": "lib/util/xml.c"
   },
   "removed": {
     "common-entities.html": "d90554950424a27e062eedaf43683132886dfe31570d5b0c5a2cb97ced46ba2a",

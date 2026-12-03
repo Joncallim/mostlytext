@@ -382,3 +382,29 @@ the build inputs. The current D2 renderer uses MathJax's SVG path and
 the source archive check covers the CommonHTML files. The same two upstream
 archives occur in the published D2 revisions 2 and 3. A companion notice can
 accompany those historical downloads after separate publication approval.
+
+## Pygments material retained through Chroma
+
+[Chroma's import history](https://github.com/alecthomas/chroma/commit/d12529ae612a5d63d38a92e28accfe91d66bf2bf)
+records the Pygments style import. Chroma v2.14.0 retains the converter tools
+and embeds 240 lexer XML files and 64 style XML files. Every one of those
+files occurs verbatim in the current D2 browser WebAssembly and in both
+native renderer archive slices. The [compressed input index](chroma-embedded-inputs.json.gz)
+records each source digest and its byte offsets in these artifacts.
+
+The [scoped receipt](chroma-pygments-origin.json) records three complete
+token-to-style matches with Pygments 2.2.0 under Chroma's conversion rules:
+Monokai (27 entries), Paraíso Dark (35) and Paraíso Light (35). The
+Paraíso templates credit Jan T. Sott and Chris Kempson’s Base16 Builder. Chroma's
+`regexp.go` also repeats 267 bytes of the Pygments lexer development guide
+after comment and whitespace normalization. These comparisons establish the
+lineage of the matched styles and excerpt. The embedded input index records
+Chroma’s complete XML footprint separately.
+
+The distributed notices and D2 source package include the original
+[Pygments BSD terms](https://github.com/pygments/pygments/blob/f442d0e155a062c4a851cfb344056d8abbf8d865/LICENSE)
+and [author credits](https://github.com/pygments/pygments/blob/f442d0e155a062c4a851cfb344056d8abbf8d865/AUTHORS).
+The source package retains the exact Chroma 2.14.0 ZIP with its XML files,
+tools and separate MIT notice. The corresponding-source preparer checks
+the receipt against the browser and native renderer digests and the exact
+Chroma source ZIP before including the Pygments notices.

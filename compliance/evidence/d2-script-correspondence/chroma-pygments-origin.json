@@ -1,0 +1,84 @@
+{
+  "chroma": {
+    "documentation_copy": {
+      "chroma_source": "https://github.com/alecthomas/chroma/blob/1e983e734d1c03b5d614250822984e0d62d0d654/regexp.go#L215-L219",
+      "chroma_source_member_sha256": "98f1441481ec88f041e0cc82e0368ec45b9202cc58c9556d2f3c3d65b8b4d841",
+      "normalized_text_sha256": "ffe528811143c89f08baa10d5a122d181c2e688cdab57612f1a090ff57f840af",
+      "reference": "https://github.com/pygments/pygments/blob/f442d0e155a062c4a851cfb344056d8abbf8d865/doc/docs/lexerdevelopment.rst#L303-L306",
+      "reference_source_sha256": "b90a6fa722458df73fd4acca05da9ed2f9c6ce080effb1d61615c1b7ba8b13f1"
+    },
+    "embedded_input_receipt_sha256": "f8f02ae0d55f270e5c77f1d62b3a747fb62f2a92c3d59b02c51ffd55695a6c8a",
+    "exact_embedded_input_counts": {
+      "lexers": 240,
+      "styles": 64
+    },
+    "exact_style_matches": {
+      "styles/monokai.xml": {
+        "entries": 27,
+        "payload": {
+          "arm64_archive_offset": 37592728,
+          "bytes": 1279,
+          "payload_sha256": "3a045297eb268662483b1fa91932dd94d86732a2d32f9a5d93076ce1e86d1d15",
+          "wasm_file_offset": 13461263,
+          "x86_64_archive_offset": 8247752
+        },
+        "reference": {
+          "path": "pygments/styles/monokai.py",
+          "sha256": "420494ba1bfa0c3cfb2e1c9f2fd956e55308449223d080ff1aa4c9ba9ba75a0b"
+        },
+        "style_class": "pygments.styles.monokai.MonokaiStyle"
+      },
+      "styles/paraiso-dark.xml": {
+        "entries": 35,
+        "payload": {
+          "arm64_archive_offset": 37615864,
+          "bytes": 1685,
+          "payload_sha256": "3858a76665519becb88c11473caeb795a9ac996abc23f44b1d9660bbc6aca129",
+          "wasm_file_offset": 13484268,
+          "x86_64_archive_offset": 8270888
+        },
+        "reference": {
+          "base16_builder_author": "Chris Kempson",
+          "path": "pygments/styles/paraiso_dark.py",
+          "sha256": "6317400ecdca04d0f86577d8aa44015c6c48b36cb85718da88ac3c7f701da05a",
+          "style_author": "Jan T. Sott"
+        },
+        "style_class": "pygments.styles.paraiso_dark.ParaisoDarkStyle"
+      },
+      "styles/paraiso-light.xml": {
+        "entries": 35,
+        "payload": {
+          "arm64_archive_offset": 37617560,
+          "bytes": 1686,
+          "payload_sha256": "725c395cbd750d211b02abab6cc7e6d0353c233fc64c7f3a6143fdec09fde6df",
+          "wasm_file_offset": 13485962,
+          "x86_64_archive_offset": 8272584
+        },
+        "reference": {
+          "base16_builder_author": "Chris Kempson",
+          "path": "pygments/styles/paraiso_light.py",
+          "sha256": "f871ee6079c9057ed87a1cdaf3be438d4e25cbde404c2d6c87aa3f46ea9b7ae2",
+          "style_author": "Jan T. Sott"
+        },
+        "style_class": "pygments.styles.paraiso_light.ParaisoLightStyle"
+      }
+    },
+    "module_archive": "original-review/modules/02/source.zip",
+    "module_archive_sha256": "1fc346b3317079b8c8ab6927cd3f3da494561116f0e9613a08a714bd9cfbd76a",
+    "revision": "1e983e734d1c03b5d614250822984e0d62d0d654",
+    "upstream_style_import": "d12529ae612a5d63d38a92e28accfe91d66bf2bf",
+    "version": "2.14.0"
+  },
+  "notices": {
+    "compliance/licenses/d2-chroma-pygments--AUTHORS.txt": "4d11ef075dfd3b1bb490cf883a893ec1beaa1293d1c78120459016bce08d8f88",
+    "compliance/licenses/d2-chroma-pygments--LICENSE.txt": "548dea95a6089c06299a1a32085af96ae5d511c8e5dd7cc635a9c6b97a0e57fb"
+  },
+  "pygments_reference": {
+    "archive_sha256": "8ff7a5098a5eea6e55cc8e21b4779acf2a17dc14202ca7b37ca93f18240d8015",
+    "license": "BSD-2-Clause",
+    "revision": "f442d0e155a062c4a851cfb344056d8abbf8d865",
+    "version": "2.2.0"
+  },
+  "universal_archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+  "wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
+}
