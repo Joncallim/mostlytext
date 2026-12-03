@@ -4202,6 +4202,37 @@
       "version": "JGAA 8(2), 2004, figure 10"
     },
     {
+      "bom-ref": "mermaid-c4-person-reference",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://c4model.com/diagrams/notation"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "CC-BY-4.0"
+        }
+      ],
+      "name": "C4 model person-shape reference in Mermaid",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "5a58d11ac2113ba6d57e5250d2d1bc730984e5f7"
+    },
+    {
       "bom-ref": "mermaid-cytoscape-clusterfck",
       "externalReferences": [
         {
@@ -8767,6 +8798,7 @@
         "mermaid-babel-6-runtime",
         "mermaid-babel-7-runtime",
         "mermaid-bilayer-cross-count",
+        "mermaid-c4-person-reference",
         "mermaid-cytoscape-clusterfck",
         "mermaid-cytoscape-gl-matrix",
         "mermaid-cytoscape-heap",
@@ -8921,7 +8953,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:4608e189-5ed7-564b-8718-a40767fdec84",
+  "serialNumber": "urn:uuid:20174672-6189-5796-ae71-4ccec8f78fb2",
   "specVersion": "1.5",
   "version": 1
 }

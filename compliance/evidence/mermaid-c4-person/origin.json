@@ -1,0 +1,128 @@
+{
+  "publisher_resource": {
+    "bytes": 3572661,
+    "sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8"
+  },
+  "publisher_map": {
+    "bytes": 13346621,
+    "sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004"
+  },
+  "shipped_resource": {
+    "bytes": 3577347,
+    "sha256": "ad3d03511819186f7a33cfa02ea37813841a6fcb75188470ac8b3d77e5f026ab"
+  },
+  "person": {
+    "source_map_index": 399,
+    "map_positions": 388,
+    "source": {
+      "bytes": 4331,
+      "sha256": "5f66584f62282841a2de4582d14f2ad109f9e1175e36c25ef3e4f606a2fc2a1a"
+    },
+    "introduction": "ae3e1157c166fab7520d9ee2ed67b16613f6c243",
+    "initial_pull_request": "https://github.com/mermaid-js/mermaid/pull/7842",
+    "publisher_revision": "dcb694ddb58dc5ad3502e7e903cac05fd812eac3",
+    "historical_byte_range": [
+      846876,
+      848160
+    ],
+    "shipped_byte_range": [
+      849584,
+      850868
+    ],
+    "byte_identical_bound_span": {
+      "bytes": 1284,
+      "sha256": "405ca4fb756b76b3a692a5ea83d49da744f76845991fc19f0d9c6c20373081ad"
+    },
+    "geometry": {
+      "head_radius_ratio": 0.23,
+      "head_overlap_ratio": 0.27,
+      "corner_radius_ratio": 0.177
+    }
+  },
+  "reference": {
+    "site_revision": "5a58d11ac2113ba6d57e5250d2d1bc730984e5f7",
+    "site_terms_path": "_includes/nav_footer_custom.html",
+    "site_terms": {
+      "bytes": 233,
+      "sha256": "50734ac90453c31af293be085cec6b4e47d7a7049a9cf46152f1b045ca0ab63a"
+    },
+    "official_cc_text": {
+      "bytes": 18657,
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    "bundled_cc_text": {
+      "bytes": 18656,
+      "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94"
+    }
+  },
+  "layout_reference_inputs": {
+    "gansner-north-network-simplex.pdf": {
+      "url": "https://graphviz.org/documentation/TSE93.pdf",
+      "bytes": 123640,
+      "sha256": "1572e926cbd9613d96c97aa7b624f34129225138cc8f6d904d178c206991785c",
+      "source_map_inputs": [
+        {
+          "index": 752,
+          "path": "../../../node_modules/.pnpm/dagre-d3-es@7.0.14/node_modules/dagre-d3-es/src/dagre/rank/feasible-tree.js",
+          "origins_sha256": "ac4db776d64d0788fbcc51e18760ebfb2d7f7495ec5ff1d9b7639a1873d2d84f",
+          "retained_positions": 208,
+          "replaced_positions": 0
+        },
+        {
+          "index": 767,
+          "path": "../../../node_modules/.pnpm/dagre-d3-es@7.0.14/node_modules/dagre-d3-es/src/dagre/rank/network-simplex.js",
+          "origins_sha256": "62f8bfdc486ea82a62bad39194b9f9fa2c24f22c27459a6d2ddf7db42c641c3f",
+          "retained_positions": 617,
+          "replaced_positions": 0
+        },
+        {
+          "index": 768,
+          "path": "../../../node_modules/.pnpm/dagre-d3-es@7.0.14/node_modules/dagre-d3-es/src/dagre/rank/index.js",
+          "origins_sha256": "d6bda6a568923fa8aa6e425b44e10dbd777ea8a07afa7b0306adc53cfe840669",
+          "retained_positions": 72,
+          "replaced_positions": 0
+        }
+      ]
+    },
+    "forster-constrained-crossing.pdf": {
+      "url": "https://michael.forster.pro/publication/constrained-crossing-reduction/constrained-crossing-reduction.pdf",
+      "bytes": 173634,
+      "sha256": "828b5e5e769a02aabfe650503377bbce03b78e1cafb8c198566d5a55af54bf42",
+      "source_map_inputs": [
+        {
+          "index": 775,
+          "path": "../../../node_modules/.pnpm/dagre-d3-es@7.0.14/node_modules/dagre-d3-es/src/dagre/order/resolve-conflicts.js",
+          "origins_sha256": "537e4f7e9e0a0cd8105916ff9bb200c9d66a2713b5e65d18797a78fadf788601",
+          "retained_positions": 304,
+          "replaced_positions": 0
+        }
+      ]
+    },
+    "brandes-koepf-coordinate-assignment.pdf": {
+      "url": "https://boriskoepf.de/papers/gd01a.pdf",
+      "bytes": 200911,
+      "sha256": "1df0d3f763aa4f104d99768491fd4b2dd36dfb2b40284fecef02d8a6c8493cac",
+      "source_map_inputs": [
+        {
+          "index": 780,
+          "path": "../../../node_modules/.pnpm/dagre-d3-es@7.0.14/node_modules/dagre-d3-es/src/dagre/position/bk.js",
+          "origins_sha256": "d37012c11a27f1da050798792854e4a39102b400dec46d8af6b84975690680e7",
+          "retained_positions": 1319,
+          "replaced_positions": 0
+        }
+      ]
+    },
+    "graphviz-ns.c": {
+      "bytes": 36831,
+      "sha256": "2adadb84df9c7b79c398457ccc04ba4edd1b16d952dd55b0b772b2b5d8c1cabd"
+    },
+    "graphviz-mincross.c": {
+      "bytes": 47092,
+      "sha256": "e1bb31bfdc3094ee389c650263784da08fab25d7d95b5aca4a243acbec54cae7"
+    },
+    "graphviz-position.c": {
+      "bytes": 31078,
+      "sha256": "c361de59c10fc4fc5dfa54a42dca80cb97e62f1b11528db65cadee703f14376b"
+    }
+  }
+}

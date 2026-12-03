@@ -1160,6 +1160,31 @@
       "notes": "The feature probe adapts the WICG getter and event API. The scoped notice preserves the original grant and explains the changes."
     },
     {
+      "id": "mermaid-c4-person-reference",
+      "name": "C4 model person-shape reference in Mermaid",
+      "kind": "attribution",
+      "version": "5a58d11ac2113ba6d57e5250d2d1bc730984e5f7",
+      "upstream": "https://c4model.com/diagrams/notation",
+      "licence": "CC-BY-4.0",
+      "copyright": [
+        "Simon Brown, creator of the C4 model and its example diagrams"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/mermaid-bilayer-cross-count--CC-BY-4.0.txt",
+          "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
+          "upstream": "https://creativecommons.org/licenses/by/4.0/legalcode.txt"
+        }
+      ],
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "notes": "Mermaid credits c4model.com for the head, overlap, and rounded-corner proportions. Mermaid's SVG paths adapt those proportions to the label and theme, including a clamped head size, hand-drawn outline and silhouette intersections. This credit covers the C4 visual reference. The Mermaid source retains its separate MIT terms.",
+      "evidence": "compliance/evidence/mermaid-c4-person/origin.json"
+    },
+    {
       "id": "mermaid-bilayer-cross-count",
       "name": "Simple and Efficient Bilayer Cross Counting (weighted routine via Dagre)",
       "kind": "attribution",
