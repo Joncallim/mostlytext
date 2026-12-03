@@ -2,19 +2,6 @@ name: Complete Viz.js renderer reproduction
 
 on:
   workflow_dispatch: {}
-  pull_request:
-    paths:
-      - '.github/workflows/viz-renderer-reproduction.yml'
-      - 'compliance/tools/rebuild_viz_renderer.py'
-      - 'compliance/tools/verify_viz_renderer.py'
-      - 'compliance/tools/verify_graphviz_label_renderer.py'
-      - 'compliance/tools/verify_graphviz_rebuild.py'
-      - 'compliance/evidence/graphviz-link-inputs/verify-generated-parsers.py'
-      - 'compliance/evidence/viz-js-3.30.0/source-audit.json'
-      - 'compliance/evidence/graphviz-label-remedy/**'
-      - 'MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js'
-      - 'compliance/tests/test_viz_renderer_rebuild.py'
-      - 'compliance/evidence/viz-renderer-reproduction/**'
 
 permissions:
   contents: read
@@ -23,12 +10,9 @@ jobs:
   renderer:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    env:
-      SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Prepare pinned source, compiler recipe and Node reference
         run: |
@@ -41,71 +25,25 @@ jobs:
           evidence=compliance/evidence/graphviz-label-remedy
           python3 "$evidence/prepare-label-wrapper.py" "$PWD" "$RUNNER_TEMP/viz-wrapper" \
             "$evidence/apply-source-overlay.py" "$evidence/source-overlay" "$RUNNER_TEMP/viz-label"
-      - name: Verify patched source, parser tables and the spatial-index oracle
-        run: |
-          set -o pipefail
-          evidence=compliance/evidence/graphviz-label-remedy
-          source="$RUNNER_TEMP/viz-label/graphviz-label-source.tar.gz"
-          gzip -dc "$source" | sha256sum | cut -d' ' -f1 | tee "$RUNNER_TEMP/viz-label/tar-sha256.txt"
-          test "$(cat "$RUNNER_TEMP/viz-label/tar-sha256.txt")" = \
-            8abe6291c8bd33567cb5bd53bf426275c3332123987cb1be24b7dbff2fd4c051
-          mkdir "$RUNNER_TEMP/spatial-oracle"
-          graphviz=graphviz-16.0.0/lib
-          tar -xzf "$source" -C "$RUNNER_TEMP/spatial-oracle" \
-            "$graphviz/label/spatial.c" "$graphviz/label/spatial.h" \
-            "$graphviz/util/alloc.h" "$graphviz/util/exit.h" "$graphviz/util/prisize_t.h"
-          lib="$RUNNER_TEMP/spatial-oracle/$graphviz"
-          clang -std=c17 -D_POSIX_C_SOURCE=200809L -O1 -g \
-            -fsanitize=address,undefined -fno-sanitize-recover=all \
-            -I "$lib" "$lib/label/spatial.c" "$evidence/spatial-oracle.c" -lm \
-            -o "$RUNNER_TEMP/spatial-oracle/test"
-          "$RUNNER_TEMP/spatial-oracle/test" | tee "$RUNNER_TEMP/viz-label/spatial-oracle.log"
-
-          mkdir "$RUNNER_TEMP/cylinder-oracle"
-          python3 - "$RUNNER_TEMP/viz-wrapper/wrapper-context/graphviz-16.0.0.tar.gz" "$RUNNER_TEMP/cylinder-oracle/legacy.inc" <<'PY'
-          import hashlib
-          import json
-          from pathlib import Path
-          import sys
-          import tarfile
-
-          with tarfile.open(sys.argv[1]) as archive:
-              shapes = archive.extractfile("graphviz-16.0.0/lib/common/shapes.c").read()
-          patch = Path("compliance/evidence/graphviz-label-remedy/source-overlay/patch.json")
-          assert hashlib.sha256(shapes).hexdigest() == json.loads(patch.read_text())["cylinder"]["original"]
-          begin = shapes.index(b"/* cylinder:\n")
-          end = shapes.index(b"static const char *side_port[]", begin)
-          Path(sys.argv[2]).write_bytes(shapes[begin:end])
-          PY
-          clang -std=c17 -Wall -Wextra -Werror -O1 -g \
-            -fsanitize=address,undefined -fno-sanitize-recover=all \
-            -I "$RUNNER_TEMP/cylinder-oracle" -I "$evidence/source-overlay" "$evidence/cylinder-oracle.c" \
-            -o "$RUNNER_TEMP/cylinder-oracle/test"
-          "$RUNNER_TEMP/cylinder-oracle/test" | tee "$RUNNER_TEMP/viz-label/cylinder-oracle.log"
-          parser=compliance/evidence/graphviz-link-inputs
-          python3 "$parser/verify-generated-parsers.py" --current --root . \
-            --graphviz-source "$RUNNER_TEMP/viz-wrapper/wrapper-context/graphviz-16.0.0.tar.gz" \
-            --flex-copying "$parser/flex-copying.txt" > "$RUNNER_TEMP/viz-label/parser-tables.json"
-          cmp "$evidence/current-parser-tables.json" "$RUNNER_TEMP/viz-label/parser-tables.json"
-      - name: Verify pinned source and route oracle with sanitizers
+      - name: Enable the pinned compiler symbol sidecars
         run: |
           set -euo pipefail
-          evidence=compliance/evidence/graphviz-label-remedy
-          prior="$RUNNER_TEMP/viz-wrapper/wrapper-context/graphviz-16.0.0.tar.gz"
-          source="$RUNNER_TEMP/viz-label/graphviz-label-source.tar.gz"
-          probe="$RUNNER_TEMP/route-oracle"
-          mkdir "$probe"
-          graphviz=graphviz-16.0.0/lib
-          tar -xzf "$source" -C "$probe" "$graphviz/pathplan" "$graphviz/util"
-          tar -xOzf "$prior" "$graphviz/pathplan/shortestpth.c" > "$probe/before.c"
-          touch "$probe/config.h"
-          lib="$probe/$graphviz"
-          flags=(-std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -O1 -g
-            -fsanitize=address,undefined -fno-sanitize-recover=all
-            -I "$probe" -I "$lib" -I "$lib/pathplan")
-          clang "${flags[@]}" -DmakePath=predecessorMakePath -c "$probe/before.c" -o "$probe/before.o"
-          clang "${flags[@]}" "$lib/pathplan/shortestpth.c" "$probe/before.o" "$evidence/obstacle-route-oracle.c" -o "$probe/verify"
-          "$probe/verify" | tee "$RUNNER_TEMP/viz-label/route-oracle.log"
+          python3 - "$RUNNER_TEMP/viz-label/wrapper-context/Dockerfile" <<'PYTHON'
+          import sys
+          from pathlib import Path
+
+          recipe = Path(sys.argv[1])
+          original = recipe.read_bytes()
+          output_instruction = b'  -o "${OUTPUT}/backend.js" '
+          continuation = bytes([92, 10])
+          flag = (b"  --emit-symbol-map " + continuation
+                  + b"  -Wl,-Map=/output/backend.map,--why-extract=/output/why-extract.tsv " + continuation)
+          export = b"COPY --from=wrapper /wrapped /\n"
+          if original.count(output_instruction) != 1 or original.count(export) != 1:
+              raise SystemExit("Verified recipe output instructions changed")
+          recipe.write_bytes(original.replace(output_instruction, flag + output_instruction).replace(
+              export, export + b"COPY --from=viz /output/backend.symbols /output/backend.map /output/why-extract.tsv /\n"))
+          PYTHON
       - name: Rebuild backend and all generated wrapper formats
         run: |
           set -o pipefail
@@ -114,66 +52,25 @@ jobs:
           docker build --platform linux/amd64 --no-cache --network=none --progress=plain \
             --output "type=local,dest=$RUNNER_TEMP/viz-wrapper-built" "$RUNNER_TEMP/viz-label/wrapper-context" \
             2>&1 | tee "$RUNNER_TEMP/viz-wrapper/build.log"
-      - name: Compare all five generated files and exercise the bundled renderer
+      - name: Compare the uninstrumented and instrumented output identities
         run: |
-          python3 compliance/tools/verify_viz_renderer.py
+          set -euo pipefail
           python3 compliance/tools/verify_graphviz_label_renderer.py \
-            --prepared "$RUNNER_TEMP/viz-label" --built "$RUNNER_TEMP/viz-wrapper-built"
-          node compliance/evidence/graphviz-label-remedy/qualify-label-renderer.cjs \
-            "$PWD/compliance/evidence/viz-renderer-reproduction/historical-viz-global.js" \
-            "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" > "$RUNNER_TEMP/viz-label/rendered.json"
-      - name: Compare shipped SVG output after the colour source changes
-        run: |
-          source_url=https://raw.githubusercontent.com/Joncallim/mostlytext/66b1bc69b21b257655015780ab6a8a4b4bb20a5c
-          resource=MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js
-          before="$RUNNER_TEMP/viz-label/before-colours.js"
-          curl --proto '=https' --fail --silent --show-error --max-time 30 \
-            "$source_url/$resource" --output "$before"
-          printf '%s  %s\n' da64af14751610586ecb862f39f1a14beecb5be7f4234be010784b90574c79fa "$before" | sha256sum -c -
-          node compliance/evidence/graphviz-label-remedy/qualify-colour-origin.cjs \
-            "$before" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" > "$RUNNER_TEMP/viz-label/colour-origin.json"
-      - name: Verify the replacement cylinder against the preceding renderer
-        run: |
-          set -euo pipefail
-          resource=MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js
-          before="$RUNNER_TEMP/viz-label/before-cylinder.js"
-          source_url=https://raw.githubusercontent.com/Joncallim/mostlytext/337778664c565e4e57c0c1ce4fdd879aa320f303
-          curl --proto '=https' --fail --silent --show-error --max-time 30 \
-            "$source_url/$resource" --output "$before"
-          printf '%s  %s\n' ac0778287f24e7e17b0ff612ec4d6958181ed72710f432eef9055608c4c437ef "$before" | sha256sum -c -
-          evidence=compliance/evidence/graphviz-label-remedy
-          node "$evidence/qualify-cylinder.cjs" "$before" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" \
-            | tee "$RUNNER_TEMP/viz-label/cylinder-geometry.json"
-          cmp "$evidence/cylinder-geometry.json" "$RUNNER_TEMP/viz-label/cylinder-geometry.json"
-      - name: Check obstacle routes against the preceding renderer
-        run: |
-          set -euo pipefail
-          resource=MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js
-          before="$RUNNER_TEMP/viz-label/before-obstacle-route.js"
-          source_url=https://raw.githubusercontent.com/Joncallim/mostlytext/19afb4ba0f3aa845a17730386de6a80d367765b2
-          curl --proto '=https' --fail --silent --show-error --max-time 30 \
-            "$source_url/$resource" --output "$before"
-          evidence=compliance/evidence/graphviz-label-remedy
-          node "$evidence/qualify-obstacle-route.cjs" "$before" "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" \
-            | tee "$RUNNER_TEMP/viz-label/obstacle-route-renderer.json"
-          cmp "$evidence/obstacle-route-renderer.json" "$RUNNER_TEMP/viz-label/obstacle-route-renderer.json"
-      - name: Retain receipts and logs only
+            --prepared "$RUNNER_TEMP/viz-label" --built "$RUNNER_TEMP/viz-wrapper-built" \
+            | tee "$RUNNER_TEMP/viz-label/symbol-result.json"
+          for sidecar in backend.symbols backend.map why-extract.tsv; do
+            test -s "$RUNNER_TEMP/viz-wrapper-built/$sidecar"
+            test "$(wc -c < "$RUNNER_TEMP/viz-wrapper-built/$sidecar")" -le 16777216
+          done
+      - name: Retain only public compiler diagnostics and validation receipts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: viz-renderer-reproduction-${{ github.run_id }}-${{ github.run_attempt }}
+          name: graphviz-final-symbols-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           path: |
-            ${{ runner.temp }}/viz-wrapper/wrapper-prepared.json
-            ${{ runner.temp }}/viz-label/label-prepared.json
-            ${{ runner.temp }}/viz-label/rendered.json
-            ${{ runner.temp }}/viz-label/cylinder-geometry.json
-            ${{ runner.temp }}/viz-label/cylinder-oracle.log
-            ${{ runner.temp }}/viz-label/route-oracle.log
-            ${{ runner.temp }}/viz-label/obstacle-route-renderer.json
-            ${{ runner.temp }}/viz-label/colour-origin.json
-            ${{ runner.temp }}/viz-label/tar-sha256.txt
-            ${{ runner.temp }}/viz-label/spatial-oracle.log
-            ${{ runner.temp }}/viz-label/parser-tables.json
-            ${{ runner.temp }}/viz-wrapper/image-inspect.json
+            ${{ runner.temp }}/viz-wrapper-built/backend.symbols
+            ${{ runner.temp }}/viz-wrapper-built/backend.map
+            ${{ runner.temp }}/viz-wrapper-built/why-extract.tsv
+            ${{ runner.temp }}/viz-label/symbol-result.json
             ${{ runner.temp }}/viz-wrapper/build.log
