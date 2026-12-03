@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 
 @MainActor
@@ -27,10 +28,18 @@ extension PublicFocusTests {
         ])
         for switchControl in switches.suffix(2) {
             XCTAssertTrue(switchControl.isHittable)
-            XCTAssertEqual(switchControl.value as? String, "0")
+            XCTAssertEqual(switchValue(switchControl), "0")
             switchControl.click()
-            XCTAssertEqual(switchControl.value as? String, "1")
+            XCTAssertEqual(switchValue(switchControl), "1")
         }
-        XCTAssertEqual(switches.prefix(2).map { $0.value as? String }, ["0", "0"])
+        XCTAssertEqual(switches.prefix(2).map { switchValue($0) }, ["0", "0"])
+    }
+
+    private func switchValue(_ control: XCUIElement) -> String? {
+        let value = control.value
+        if let number = value as? NSNumber {
+            return number.stringValue
+        }
+        return value as? String
     }
 }
