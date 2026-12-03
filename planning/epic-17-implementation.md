@@ -53,6 +53,10 @@ package lock. An explicit `--closed-beta` mode requires a clean tree, a
 Developer ID identity, successful strict artifact compliance and successful
 notarization with retained logs. The script supplies the mode in the app's
 Info.plist and validates the staged metadata before any notarization submission.
+The mounted disk image includes the canonical MIT licence as `LICENSE.txt`
+alongside the app and the Applications shortcut. This file preserves the
+MacDown lineage and original copyright before the app is opened.
+
 A beta DMG has a `-closed-beta` suffix. Future release and delivery approvals
 are tracked in the release sequence.
 

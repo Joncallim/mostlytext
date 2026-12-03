@@ -9,7 +9,7 @@
 #                 ID, the hardened runtime and a secure timestamp
 #   4. licences   compliance.py check --release --artifact against the built app
 #   5. notarise   submit the app (including its CLI), wait, save logs, staple the app
-#   6. dmg        build a DMG (app + /Applications link), sign, notarise, staple
+#   6. dmg        build a DMG (app, MIT licence, /Applications link), sign, notarise, staple
 #   7. verify     codesign, spctl, stapler validate, syspolicy_check
 #
 # The mode is a required argument, so failure tolerance is always a
@@ -378,6 +378,7 @@ step "Build the DMG"
 STAGE="$OUT/dmg-stage"
 rm -rf "$STAGE" && mkdir -p "$STAGE"
 ditto "$APP" "$STAGE/$APP_NAME.app"
+install -m 0644 "$REPO/LICENSE" "$STAGE/LICENSE.txt"
 ln -s /Applications "$STAGE/Applications"
 hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
 codesign --force --timestamp --sign "$IDENTITY" "$DMG"

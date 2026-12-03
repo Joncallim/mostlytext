@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import stat
 import subprocess
 import tempfile
 import textwrap
@@ -49,7 +50,15 @@ STUBS = {
                  'CFBundleName|CFBundleDisplayName) if [ "${WRONG_APP_NAME:-0}" = 1 ]; then echo MacDown2; '
                  'else echo MostlyText; fi;; *) echo com.example.App;; esac'),
     "codesign": 'case "$*" in *-d*) printf "Authority=Developer ID Application: Test Owner (TEAMID1234)\\nTimestamp=now\\nflags=0x10000(runtime)\\n" >&2;; esac; true',
-    "hdiutil": 'for last in "$@"; do :; done; touch "$last"',
+    "hdiutil": textwrap.dedent("""\
+        while [ $# -gt 1 ]; do
+          if [ "$1" = -srcfolder ] && [ -f "$2/LICENSE.txt" ]; then
+            echo "hdiutil create includes LICENSE.txt" >> "$CALLS"
+          fi
+          shift
+        done
+        touch "$1"
+        """),
     "ditto": 'echo "ditto $*" >> "$CALLS"; if [ "$1" = -c ]; then for last in "$@"; do :; done; touch "$last"; else cp -R "$1" "$2"; fi',
     "xcodebuild": textwrap.dedent("""\
         if [ "$1" = -version ]; then echo "Xcode 26.0"; exit 0; fi
@@ -134,6 +143,7 @@ class ReleaseScriptModeTests(unittest.TestCase):
         (self.repo / "compliance/tools").mkdir(parents=True)
         (self.repo / "MacDown2").mkdir()
         shutil.copy(SCRIPT, self.repo / "release/macos/sign-notarize-dmg.sh")
+        shutil.copyfile(REPO / "LICENSE", self.repo / "LICENSE")
         (self.repo / "compliance/tools/compliance.py").write_text(FAKE_COMPLIANCE)
         package_dir = self.repo / "MacDown2/Packages/MacDownKit"
         package_dir.mkdir(parents=True)
@@ -436,6 +446,21 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertNotIn("mostlytext.zip", sums.split("# not distributed")[0])
         self.assertIn("MostlyText-0.1.0-7.dmg", sums.split("# not distributed")[0])
         self.assertIn("syspolicy_check distribution ", self.calls.read_text())
+
+    def test_closed_beta_dmg_stages_the_canonical_mit_licence(self) -> None:
+        previous_umask = os.umask(0o077)
+        try:
+            result = self.run_script("--closed-beta")
+        finally:
+            os.umask(previous_umask)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        licence = self.out / "dmg-stage/LICENSE.txt"
+        self.assertTrue(licence.is_file())
+        self.assertEqual(stat.S_IMODE(licence.stat().st_mode), 0o644)
+        self.assertIn("hdiutil create includes LICENSE.txt", self.calls.read_text())
+        self.assertEqual(licence.read_bytes(), (REPO / "LICENSE").read_bytes())
+        self.assertIn("MIT License", licence.read_text())
+        self.assertIn("MacDown", licence.read_text())
 
     def test_missing_or_nonexecutable_embedded_cli_stops_before_notarisation(self) -> None:
         for failure in ("MISSING_EMBEDDED_CLI", "NONEXECUTABLE_EMBEDDED_CLI"):
