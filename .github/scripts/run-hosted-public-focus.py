@@ -11,16 +11,18 @@ import re
 
 LICENSE_NOTICES_QUALIFIED_MAIN = "aff49a5eb4b7bb111ce949daef66b0b41ddfb274"
 STATUS_LAYOUT_QUALIFIED_MAIN = "6b49777d0f36c3d7a23cd0089e0823da1986660a"
+FRENCH_SETTINGS_PRODUCT = "f6a2d5691650c208020937d5abb71530af61d605"
 from native_cli_endpoint_probe import probe_endpoint
 
 
 def main():
     if sys.flags.optimize:
         raise RuntimeError("Optimized Python is refused before public-UI preparation")
-    if len(sys.argv) not in [2, 3] or (len(sys.argv) == 3 and sys.argv[2] not in ["--license-notices-probe", "--status-layout-probe"]):
-        raise RuntimeError("Select the private root and, optionally, a fixed public licence or status journey")
+    if len(sys.argv) not in [2, 3] or (len(sys.argv) == 3 and sys.argv[2] not in ["--license-notices-probe", "--status-layout-probe", "--french-settings-probe"]):
+        raise RuntimeError("Select the private root and, optionally, a fixed public licence, status or French Settings journey")
     license_probe = len(sys.argv) == 3 and sys.argv[2] == "--license-notices-probe"
     layout_probe = len(sys.argv) == 3 and sys.argv[2] == "--status-layout-probe"
+    french_probe = len(sys.argv) == 3 and sys.argv[2] == "--french-settings-probe"
     if layout_probe and not re.fullmatch(r"[0-9a-f]{40}", STATUS_LAYOUT_QUALIFIED_MAIN):
         raise RuntimeError("Status-layout execution is held until verified PR122 qualification and actual main intake")
     if license_probe and not re.fullmatch(r"[0-9a-f]{40}", LICENSE_NOTICES_QUALIFIED_MAIN):
@@ -30,6 +32,11 @@ def main():
     preparation = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(preparation)
     preparation.check_host(root)
+    if french_probe:
+        actual = subprocess.check_output(["git", "diff", "--name-only", FRENCH_SETTINGS_PRODUCT, "HEAD", "--", "MacDown2"],
+                                         text=True, timeout=15)
+        assert not actual, "French Settings requires the exact merged product sources"
+        assert os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
     if license_probe:
         subprocess.run(["git", "merge-base", "--is-ancestor", LICENSE_NOTICES_QUALIFIED_MAIN, "HEAD"], check=True, timeout=15)
     if layout_probe:
@@ -37,6 +44,7 @@ def main():
     path = root / "receipt.json"
     receipt = json.loads(path.read_text())
     current = None
+    override_installed = False
 
     def persist():
         path.write_text(json.dumps(receipt, indent=2) + "\n")
@@ -95,6 +103,17 @@ def main():
         assert facts["returncode"] == 0
         receipt["actual_gui"] = json.loads(facts["stdout"])
         persist()
+        if french_probe:
+            result = command("select-only-French-for-this-hosted-app", [
+                "defaults", "write", "app.mostlytext.MostlyText", "AppleLanguages", "-array", "fr"])
+            assert result["returncode"] == 0, result
+            override_installed = True
+            value = command("read-French-app-override", [
+                "defaults", "read", "app.mostlytext.MostlyText", "AppleLanguages"])
+            assert value["returncode"] == 0 and re.fullmatch(r"\(\s*fr\s*\)", value["stdout"].strip()), value
+            receipt["test_language"] = "fr"
+            receipt["exact_product_source"] = FRENCH_SETTINGS_PRODUCT
+            persist()
         # The normal app is never launched before the actual positive control succeeds.
         current = app_action("launch")
         (root / "current-application.json").write_text(json.dumps(current, indent=2) + "\n")
@@ -120,7 +139,8 @@ def main():
         opened = command("public-file-open", [receipt["public_cli"], receipt["source_file"]])
         receipt["criteria"]["file_open_acknowledged"] = opened["returncode"] == 0
         assert opened["returncode"] == 0
-        method = ("testNormalBundledLicensesAreReadableAndSearchable" if license_probe else
+        method = ("testNormalSettingsDisplaysFrenchControls" if french_probe else
+                  "testNormalBundledLicensesAreReadableAndSearchable" if license_probe else
                   "testNormalStatusBarRemainsReadableAtNarrowAndWideWidths" if layout_probe else
                   "testNormalPublicFocusBoldAndUndo")
         receipt["selected_public_method"] = method
@@ -149,6 +169,16 @@ def main():
                 app_action("cleanup", current)
             except Exception as error:
                 receipt.setdefault("cleanup_errors", []).append(str(error)[:4096])
+        if override_installed:
+            removed = command("remove-hosted-French-app-override", [
+                "defaults", "delete", "app.mostlytext.MostlyText", "AppleLanguages"])
+            readback = command("verify-hosted-French-app-override-is-absent", [
+                "defaults", "read", "app.mostlytext.MostlyText", "AppleLanguages"])
+            receipt["french_override_removed"] = (removed["returncode"] == 0
+                                                   and readback["returncode"] != 0
+                                                   and "does not exist" in readback["stderr"])
+            if not receipt["french_override_removed"]:
+                receipt["errors"].append({"type": "Cleanup", "message": "Scoped AppleLanguages key still present"})
         receipt["passed"] = (not receipt["errors"] and len(receipt["criteria"]) == 5 and all(receipt["criteria"].values()))
         persist()
     assert receipt["passed"], receipt["errors"]
