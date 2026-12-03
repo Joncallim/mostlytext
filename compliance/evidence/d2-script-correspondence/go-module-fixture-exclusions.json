@@ -1,0 +1,225 @@
+{
+  "wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+  "native_archive_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+  "projections": {
+    "original-review/modules/05/source.zip": {
+      "module": "github.com/dlclark/regexp2",
+      "version": "v1.11.4",
+      "zip_sha256": "29613e60dfc18d0f94c6382522b2496716e01dce8bd660fe68c83d3e9acd7386",
+      "excluded": {
+        "regexp_mono_test.go": {
+          "bytes": 78637,
+          "sha256": "59eff8995d2f09ed7eb257d50aabea052eda85f457d4d3cc0fb00cd928609c53"
+        },
+        "testoutput1": {
+          "bytes": 108336,
+          "sha256": "3022578323e2d68412c1e22a492acd3326b51d19f1ece95516e8ef54879bc2aa"
+        },
+        "regexp_pcre_test.go": {
+          "bytes": 9685,
+          "sha256": "11c3ef3e65833152e0561688f8f4d0c93d6abb1f737a5dd97cafb90f26568afe"
+        }
+      },
+      "selected": {
+        "fastclock.go": {
+          "bytes": 3586,
+          "sha256": "c3a769d2b46c24da30f55d5bace2698d61e5cdf61211950bdb6103e30543a685"
+        },
+        "match.go": {
+          "bytes": 8894,
+          "sha256": "1e2e1a914894a4b862c3618c4bc705ea0cd3134faf1e02826d7ad3ce31ab768f"
+        },
+        "regexp.go": {
+          "bytes": 11324,
+          "sha256": "b3952e09c400ccb560f7fc3ec62ab2b1b13309417c7f44a8d6a582d5205c3575"
+        },
+        "replace.go": {
+          "bytes": 4062,
+          "sha256": "7ea1258b0b8c81dc23a8e8bd2a8ab19a26882373b330922c7d36009a9f8d3693"
+        },
+        "runner.go": {
+          "bytes": 34832,
+          "sha256": "7f67269d39bc6b976c746d296dc6bb135b49416c2239b1cfb89abc046442096e"
+        },
+        "syntax/charclass.go": {
+          "bytes": 23142,
+          "sha256": "253ca28270d737ad081aace106b4d762e17c3557f2f984c7cc32e476e55945b6"
+        },
+        "syntax/code.go": {
+          "bytes": 8398,
+          "sha256": "c780ab296dad7ea89d3b58d3c74567b09021afe2a2eee45380ca95c3bedbe3b5"
+        },
+        "syntax/escape.go": {
+          "bytes": 1691,
+          "sha256": "cece641c5b0a4827c5edad207a6dbb5ecf824a414a048f94a77c2fded12892fb"
+        },
+        "syntax/parser.go": {
+          "bytes": 52079,
+          "sha256": "915ca8a3a48179570a0dcdde9ff35ff88afe349b976c42ad418a5a366a6b5605"
+        },
+        "syntax/prefix.go": {
+          "bytes": 19783,
+          "sha256": "4aeb1d53d8202f5ff0752014f779fcd806f40c883b357ccb6f1e114328673f7f"
+        },
+        "syntax/replacerdata.go": {
+          "bytes": 1666,
+          "sha256": "ee60538fa0c0e1ad7d883641bab5b8c6c800cdcf9916d7273cfd8cf22db71d15"
+        },
+        "syntax/tree.go": {
+          "bytes": 16021,
+          "sha256": "963fa1ac521c28ecbc637de812eecfef32d2abb8dfeae1b85fa79291960797c3"
+        },
+        "syntax/writer.go": {
+          "bytes": 11025,
+          "sha256": "74150fd601fb58e458fe294e895a2e1d431547d492fef41016d9796ebd7aeaf6"
+        }
+      }
+    },
+    "original-review/modules/06/source.zip": {
+      "module": "github.com/golang/freetype",
+      "version": "v0.0.0-20170609003504-e2365dfdc4a0",
+      "zip_sha256": "cdcb9e6a14933dcbf167b44dcd5083fc6a2e52c4fae8fb79747c691efeb7d84e",
+      "excluded": {
+        "testdata/COPYING": {
+          "bytes": 2049,
+          "sha256": "27d47d50006773f1c0bd97661252ae27bb8cfd6951f253bd9d3ef81ed1243934"
+        },
+        "testdata/README": {
+          "bytes": 610,
+          "sha256": "15f03b3e597d3d27efca758e9e5301961dc2d6974de13de9fe76f6e2a899444d"
+        },
+        "testdata/luximr.ttf": {
+          "bytes": 71784,
+          "sha256": "c01beb574c20a697cff608597083b3c7770d70a08714dee913f2c294aba70d80"
+        },
+        "testdata/luximr.ttx": {
+          "bytes": 770947,
+          "sha256": "d4a4df70b415a37148640f80d481dad49723504b2e23480700b77a9ae472861b"
+        },
+        "testdata/luxirr.ttf": {
+          "bytes": 88732,
+          "sha256": "d574b4a5e60d6a4f2f7a4c7bf72ed7b8c8a2e0b9c7479a5423d8908a0dda2dc9"
+        },
+        "testdata/luxirr.ttx": {
+          "bytes": 969185,
+          "sha256": "514aae0cf6a1ca85b331fe9e9d455fad73c9f6ec113da6d9e0b3f8cd997e3a2b"
+        },
+        "testdata/luxisr-12pt-sans-hinting.txt": {
+          "bytes": 105760,
+          "sha256": "6207ea009c3da661aafbc02a58fb3e2a3ff717e58ccd8e4b2d52b647517a37a9"
+        },
+        "testdata/luxisr-12pt-with-hinting.txt": {
+          "bytes": 104910,
+          "sha256": "2b8d2264da82f9a89fcf1087eb3daba655470d8b8511791c289eb7eacaddbbe9"
+        },
+        "testdata/luxisr.ttf": {
+          "bytes": 67548,
+          "sha256": "19f7bd6b9f7a400f4c7c1f1e8a817533df16f352d42050a0dbb4553f435df707"
+        },
+        "testdata/luxisr.ttx": {
+          "bytes": 709182,
+          "sha256": "0b8f19f2608f7f7e1f01da5291a4bad945379cf504314738d5acb557d2583be0"
+        },
+        "testdata/make-other-hinting-txts.sh": {
+          "bytes": 1814,
+          "sha256": "a4a1ed992d17cdea7d83673a8ee9cfeab414badeca9c0de6148ae96b5c25e24c"
+        }
+      },
+      "selected": {
+        "raster/geom.go": {
+          "bytes": 6748,
+          "sha256": "f0a4c889b5caa52ca09e76026d2c52f8982bc602ff7751d241b85627f6f864ee"
+        },
+        "raster/paint.go": {
+          "bytes": 7623,
+          "sha256": "20588da83d5df32a639e67845c4ce76fb7ba1fb28d22150cd5d2300c39010fd8"
+        },
+        "raster/raster.go": {
+          "bytes": 15310,
+          "sha256": "980e1d10897c2daac66506069e2ede6a81576ec335f8cf8e75412f0c77ec8b1e"
+        },
+        "raster/stroke.go": {
+          "bytes": 15203,
+          "sha256": "14458bc88c23b2b700d2d7ad4f2237e2c4262302966088639e088547acc0a7b9"
+        },
+        "truetype/face.go": {
+          "bytes": 13686,
+          "sha256": "3a91d5185e0503f9990f9f1799de8e666ad13addea450121a16e67bdee6779e7"
+        },
+        "truetype/glyph.go": {
+          "bytes": 15326,
+          "sha256": "ba1b4019592dc477114bf9564dfb1bafd96fd6491eeaeba15ae7d827fa0b0e34"
+        },
+        "truetype/hint.go": {
+          "bytes": 44339,
+          "sha256": "0560c553397b1aea0dc61b4dc06f91060473d072f3840d1a9893024464f8fd49"
+        },
+        "truetype/opcodes.go": {
+          "bytes": 10320,
+          "sha256": "63dfe7debdbb88bf6acb111bfbae751abb52638581d5f16d35435624a5bb8679"
+        },
+        "truetype/truetype.go": {
+          "bytes": 20208,
+          "sha256": "a8e1a2ee4b14ec8625dd0bfd860581ff75038344beac5cb6c44a8943a3bb4a3c"
+        }
+      }
+    },
+    "native-source/modules/pprof/source.zip": {
+      "module": "github.com/google/pprof",
+      "version": "v0.0.0-20240927180334-d43a67379298",
+      "zip_sha256": "bd08fa1f0ddf40ed2d439819467432810ac672b33524e24d03c640ddf7a02655",
+      "excluded": {
+        "third_party/svgpan/LICENSE": {
+          "bytes": 1754,
+          "sha256": "154c946c17de61ca71d28e13673d76a5798e6e25995a7397fbae157afc8f62b4"
+        },
+        "third_party/svgpan/svgpan.go": {
+          "bytes": 196,
+          "sha256": "60934804de3de0c513db25ce0e1a9230eec4b0e18d1c05d0541d9d1d5d19e043"
+        },
+        "third_party/svgpan/svgpan.js": {
+          "bytes": 7136,
+          "sha256": "b3344910910dd1d109fc9faab121e39e964a37c7e501311fe9db121ce252e268"
+        }
+      },
+      "selected": {
+        "profile/encode.go": {
+          "bytes": 17734,
+          "sha256": "9a11d98a312a67d76a0dfd7454700e437debde939ac97880f9c16499225772f4"
+        },
+        "profile/filter.go": {
+          "bytes": 7691,
+          "sha256": "bafa0c715906a8130f995f2060c8893ff5c5320a659d104e2dead48ad3978d66"
+        },
+        "profile/index.go": {
+          "bytes": 1954,
+          "sha256": "5daf4730c8723fd74c8df35041e962fbfa8b95e350733b48a46881ed30e6ca36"
+        },
+        "profile/legacy_java_profile.go": {
+          "bytes": 9048,
+          "sha256": "da5f44b9f7703bd778e8ac7e84e189fe0bf651e6b67287fe39c74268f1f5d923"
+        },
+        "profile/legacy_profile.go": {
+          "bytes": 33614,
+          "sha256": "80c15260588453853e704ae47eccc1ff8c92bd67a94b09fc37576b3fd3d5be84"
+        },
+        "profile/merge.go": {
+          "bytes": 17486,
+          "sha256": "0b0dbcad93dbe349f0cedda25ca2c8fc54759c89ba54bb41b0c46764e246af5c"
+        },
+        "profile/profile.go": {
+          "bytes": 22970,
+          "sha256": "3810cb41596e52daf30dc37625d3568258a9160053a2fa4c1411ba4916cc9e07"
+        },
+        "profile/proto.go": {
+          "bytes": 7615,
+          "sha256": "f4c7a1d4c1d674d9170d5bf2c2a3b9b5056af9f4cf1b83a43d542327bd0d577c"
+        },
+        "profile/prune.go": {
+          "bytes": 5621,
+          "sha256": "720428bf99a13bd0664823ded3a4010c5ee3bf9c109422f162fc1dbf55a86197"
+        }
+      }
+    }
+  }
+}
