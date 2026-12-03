@@ -1,0 +1,111 @@
+{
+  "upstream_commit": "63cbc63d470d7b52c35266aa96c4c98c96ec499c",
+  "source": {
+    "path": "public_suffix_list.dat.gz",
+    "sha256": "4dd388d5006a37c0748f17e1088ecd05c821da88eff36963bcc36297d7dea96e",
+    "gzip_sha256": "f2635eaf604222b17acd80181a79d79a2b0e336a537735b81469a9c7f77b8f84",
+    "size": 227027
+  },
+  "licence": {
+    "path": "LICENSE",
+    "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172"
+  },
+  "module": {
+    "archive": "original-review/modules/13/source.zip",
+    "sha256": "9c746c215d695e80d6f4d1b1f1d55deaae5e451b4c031223af25f2b2f0757215",
+    "package": "golang.org/x/net/publicsuffix",
+    "generated_members": {
+      "golang.org/x/net@v0.35.0/publicsuffix/data/children": "051dc06990dc6ef433997c5e52d30ac19ad4b57996a23dfd81e3f8ab331bd4a7",
+      "golang.org/x/net@v0.35.0/publicsuffix/data/nodes": "a06662eb78499ccf6887651a179abac8132b663572ab5a42686912130ef7c592",
+      "golang.org/x/net@v0.35.0/publicsuffix/data/text": "2a9b61bae749acd676e2c8736847623deb6c48f7857327e8679c9019577bcedf",
+      "golang.org/x/net@v0.35.0/publicsuffix/table.go": "3a2116f9909995b2a0e52caaec5bee3c38cefe1e00373d4bb38490cde3dfc4ee",
+      "golang.org/x/net@v0.35.0/publicsuffix/table_test.go": "c8a1c9cb233c4cd725e1d840f1cdd1f3f973d35f45d7632c5de3bd6fbd617068"
+    }
+  },
+  "generator": {
+    "version": "go1.24.6",
+    "source_member": "golang.org/x/net@v0.35.0/publicsuffix/gen.go",
+    "sha256": "f5957a46ed3840b5d3b2afa3fa7317aa3b44ff75e1a584bfb672419278f3b86a",
+    "outputs_matched": 5
+  },
+  "renderers": {
+    "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm": {
+      "size": 23633184,
+      "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+      "table_payloads": {
+        "children": {
+          "size": 2976,
+          "sha256": "051dc06990dc6ef433997c5e52d30ac19ad4b57996a23dfd81e3f8ab331bd4a7",
+          "exact_copies": 0
+        },
+        "nodes": {
+          "size": 46610,
+          "sha256": "a06662eb78499ccf6887651a179abac8132b663572ab5a42686912130ef7c592",
+          "exact_copies": 0
+        },
+        "text": {
+          "size": 30878,
+          "sha256": "2a9b61bae749acd676e2c8736847623deb6c48f7857327e8679c9019577bcedf",
+          "exact_copies": 0
+        }
+      },
+      "package_names_present": false
+    },
+    "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a": {
+      "size": 62253240,
+      "sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+      "table_payloads": {
+        "children": {
+          "size": 2976,
+          "sha256": "051dc06990dc6ef433997c5e52d30ac19ad4b57996a23dfd81e3f8ab331bd4a7",
+          "exact_copies": 0
+        },
+        "nodes": {
+          "size": 46610,
+          "sha256": "a06662eb78499ccf6887651a179abac8132b663572ab5a42686912130ef7c592",
+          "exact_copies": 0
+        },
+        "text": {
+          "size": 30878,
+          "sha256": "2a9b61bae749acd676e2c8736847623deb6c48f7857327e8679c9019577bcedf",
+          "exact_copies": 0
+        }
+      },
+      "package_names_present": false
+    }
+  },
+  "dependency_probe": {
+    "browser": {
+      "listed_packages": 287,
+      "source_package_selected": false,
+      "sha256": "db41987ceb36dac76e9ea346f89b7f1257f9f2237aec0beb95193d28e43a24d9"
+    },
+    "native-arm64": {
+      "listed_packages": 293,
+      "source_package_selected": false,
+      "sha256": "c363737be92fad6369b71dc83f55b94a84de2b3cd4d8d6c8bb7a04805de556dc"
+    },
+    "native-amd64": {
+      "listed_packages": 294,
+      "source_package_selected": false,
+      "sha256": "8d975f78b6cab0f2862b014a30542d9907b5d2ae5d1feb1bbef724eefc2958f2"
+    }
+  },
+  "previous_source_archives": {
+    "r2": {
+      "d2_archive_sha256": "c2f22100104e68f22560c972872181050d1198d05c7eb59d4c4d31e133dd300c",
+      "module_path": "original-review/modules/13/source.zip",
+      "module_sha256": "9c746c215d695e80d6f4d1b1f1d55deaae5e451b4c031223af25f2b2f0757215"
+    },
+    "r3": {
+      "d2_archive_sha256": "dd6651721e6b3337f2d54654d29d8ce983656ff223658e247776042ffc560502",
+      "module_path": "original-review/modules/13/source.zip",
+      "module_sha256": "9c746c215d695e80d6f4d1b1f1d55deaae5e451b4c031223af25f2b2f0757215"
+    },
+    "r6": {
+      "d2_archive_sha256": "06dccc13a17b8eed2ffee27385ef1d400a42e71efb17780370d336300f4785ad",
+      "module_path": "original-review/modules/13/source.zip",
+      "module_sha256": "9c746c215d695e80d6f4d1b1f1d55deaae5e451b4c031223af25f2b2f0757215"
+    }
+  }
+}

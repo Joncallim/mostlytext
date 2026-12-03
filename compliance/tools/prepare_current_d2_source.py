@@ -30,6 +30,7 @@ GO_INFLATE_RECEIPT_SHA = 'ac5eb8a5daa39baadb0c6fbc10cf4259a7b752a4d460dd313edae4
 GO_BIDI_RECEIPT_SHA = '23954a7c14c1b94aa64b7efb94dfa09a04affa2943488e5d44359d4381b97ba8'
 GO_PDQSORT_RECEIPT_SHA = '653cec020b765e63ef4474c1917f04b58eb4585300578cf19b9d722393fb13da'
 GO_SWISS_MAP_RECEIPT_SHA = 'eac31e0e9e43b537c2ed89e9b71c5da15dc4cb75e33300011e26a409e7fb3f84'
+PUBLIC_SUFFIX_RECEIPT_SHA = '508aa2063e385340e557e3f8952c9726fa8fd21703ec19084a2135445fb87444'
 REGEXP2_RECEIPT_SHA = '296d5efa4b74265c1d11a7322c50edeefb7859c5b795d843d129122e703add3f'
 GO_SIZECLASS_RECEIPT_SHA = '9413fcb8472170d610e6b96610b418f1f6d1a00f7aa6c423a7e2e3e9be669f12'
 GO_UNUSED_PLATFORM_BINARY_RECEIPT_SHA = '0dd5d93691b5d008af5326549911f4c2eec7ff31bd3d39aaace99d25bf56e517'
@@ -579,6 +580,32 @@ def project(args):
             or crc['native_slices'] != runtime['native_slices']):
         raise ValueError('Current native CRC32 source and renderer receipts disagree')
     files = read_review(args.review)
+    suffix_folder = folder / 'public-suffix-list'
+    suffix_bytes = checked(suffix_folder / 'receipt.json', PUBLIC_SUFFIX_RECEIPT_SHA)
+    suffix = json.loads(suffix_bytes)
+    suffix_module = suffix['module']
+    suffix_zip = files[suffix_module['archive']]
+    if sha(suffix_zip) != suffix_module['sha256']:
+        raise ValueError('Public Suffix List source ZIP differs from the reviewed x/net input')
+    with ZipFile(io.BytesIO(suffix_zip)) as module:
+        for member, expected in suffix_module['generated_members'].items():
+            if sha(module.read(member)) != expected:
+                raise ValueError(f'Public Suffix List generated member differs: {member}')
+        generator = suffix['generator']
+        if sha(module.read(generator['source_member'])) != generator['sha256']:
+            raise ValueError('Public Suffix List generator differs from the reviewed x/net input')
+    if any(suffix['renderers'][resources[key]]['sha256'] != runtime[key]
+           for key in ('wasm_sha256', 'universal_archive_sha256')):
+        raise ValueError('Public Suffix List evidence differs from the D2 renderers')
+    suffix_input = suffix['source']
+    suffix_body = gzip.decompress(checked(suffix_folder / suffix_input['path'], suffix_input['gzip_sha256']))
+    if len(suffix_body) != suffix_input['size'] or sha(suffix_body) != suffix_input['sha256']:
+        raise ValueError('Exact Public Suffix List preferred data differs')
+    files['upstream/public-suffix-list/public_suffix_list.dat'] = suffix_body
+    files['upstream/public-suffix-list/LICENSE'] = checked(
+        suffix_folder / suffix['licence']['path'], suffix['licence']['sha256'])
+    files['evidence/public-suffix-list/receipt.json'] = suffix_bytes
+    files['evidence/public-suffix-list/README.md'] = (suffix_folder / 'README.md').read_bytes()
     sdk_bytes = files['build-inputs/go1.24.6.darwin-arm64.tar.gz']
     go_source = checked(args.go_source, GO_SOURCE_SHA)
     zversion = 'go/src/internal/runtime/sys/zversion.go'
