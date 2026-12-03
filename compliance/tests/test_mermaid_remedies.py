@@ -18,7 +18,7 @@ class MermaidRemedyTests(unittest.TestCase):
     def test_production_resource_matches_the_first_party_recipes(self):
         patch.verify(ROOT, (ROOT / patch.RESOURCE).read_bytes())
 
-    def test_amsmath_distribution_notice_cannot_be_omitted_or_rewritten(self):
+    def test_katex_distribution_notice_cannot_be_omitted_or_rewritten(self):
         shipped = (ROOT / patch.RESOURCE).read_bytes()
         body = patch.mermaid_body(ROOT, shipped)
         with self.assertRaisesRegex(ValueError, 'notice is missing or changed'):
@@ -26,6 +26,19 @@ class MermaidRemedyTests(unittest.TestCase):
         altered = shipped.replace(b'mermaid-ams-r6/', b'mermaid-ams-r5/')
         with self.assertRaisesRegex(ValueError, 'notice is missing or changed'):
             patch.verify(ROOT, altered)
+
+    def test_related_source_offer_cannot_omit_a_pinned_original(self):
+        import prepare_mermaid_ams_offer as offer
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / offer.RELATED / 'package-inputs.json'
+            path.parent.mkdir(parents=True)
+            plan = json.loads((ROOT / offer.RELATED / path.name).read_text())
+            del plan['external']['original/mathtools-1.21/mathtools.source.tar.xz']
+            path.write_text(json.dumps(plan))
+            with self.assertRaisesRegex(ValueError, 'Reviewed input differs: package-inputs.json'):
+                offer.related_contents(root, root, b'', {}, b'')
 
     def test_affinity_implementation_is_excluded_and_registry_slot_is_pinned(self):
         shipped = (ROOT / patch.RESOURCE).read_bytes()

@@ -174,6 +174,7 @@ This file is generated from `compliance/inventory.json` by
 | khroma (via Mermaid) | 2.1.0 | MIT |
 | Koen Bok Framer spring helper (via Cytoscape/Mermaid) | Matching Framer 3.0.0 MIT reference; original adaptation unspecified | MIT |
 | langium (via Mermaid) | 4.2.1 | MIT |
+| LaTeX2e kernel adaptations in KaTeX (via Mermaid) | 2014-05-01, KaTeX 0.16.47 | LPPL-1.3c |
 | layout-base (via Mermaid) | 1.0.2 | MIT |
 | layout-base (via Mermaid) | 2.0.1 | MIT |
 | libc++ complete root licence and credits (recorded compiler image) | Emscripten 5.0.7 recorded compiler image | LicenseRef-Libcxx-Complete-Root |
@@ -191,6 +192,7 @@ This file is generated from `compliance/inventory.json` by
 | marked (via Mermaid) | 16.3.0 | MIT |
 | Math fonts bundled by SwiftUIMath | 0.1.0 | OFL-1.1 AND LicenseRef-GUST-Font-License AND MIT |
 | MathJax in D2 LaTeX rendering | 3.2.2 | Apache-2.0 |
+| Mathtools adaptations in KaTeX (via Mermaid) | 1.21, KaTeX 0.16.47 | LPPL-1.3c |
 | Mermaid | 11.17.2 | MIT |
 | mhchemParser chemistry notation in D2 MathJax | 4.1.1 | Apache-2.0 |
 | Microsoft and Go source adaptations in regexp2 | regexp2 v1.11.4 | MIT AND BSD-3-Clause |
@@ -205,6 +207,7 @@ This file is generated from `compliance/inventory.json` by
 | path-data-parser (Rough.js publisher-build attribution) | publisher source-build input 0.1.0 | MIT |
 | Philip J. Schneider’s Graphics Gems Bézier root-finder in Graphviz | Graphics Gems (1990) | Graphics-Gems |
 | Pixel text measurement routines in D2 | fd73dd5216fc15d19d39df97838f107f6a28ce04 | MIT |
+| Plain TeX macro references in KaTeX (via Mermaid) | Plain TeX 3.141592653, KaTeX 0.16.47 | LicenseRef-Knuth-Plain-TeX |
 | points-on-curve (Rough.js publisher-build attribution) | publisher source-build input 0.2.0 | MIT |
 | points-on-path (Rough.js publisher-build attribution) | publisher source-build input 0.2.1 | MIT |
 | Prism.js bundled by Textual | 1.29.0 | MIT |
@@ -14816,6 +14819,44 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SO
 
 ---
 
+## LaTeX2e kernel adaptations in KaTeX (via Mermaid)
+
+- Version: 2014-05-01, KaTeX 0.16.47
+- Upstream: https://github.com/latex3/latex2e/tree/314692a855703d284543ebab810148e1e5cbaddc/base
+- Licence: LPPL-1.3c
+- Copyright 1993–2009, 2011 and 2014 The LaTeX3 Project and the individual authors in the original legal notice
+- Source code: https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+
+### katex-latex-base--NOTICE.txt
+
+```text
+LaTeX2e kernel adaptations in KaTeX 0.16.47, distributed by MostlyText via Mermaid.
+
+Copyright 1993–2009, 2011 and 2014 The LaTeX3 Project and individual authors:
+Leslie Lamport, Johannes Braams, David Carlisle, Morten Hoegholm, Alan Jeffrey,
+Frank Mittelbach, Chris Rowley and Rainer Schoepf. The original 2014-05-01 legal
+notice lists the individual copyright years.
+
+The LaTeX2e base work is available under the LaTeX Project Public License,
+version 1.3c or later. The full LPPL 1.3c text is reproduced in this distribution.
+The local corresponding-source package contains the unmodified historical
+publisher volumes and original upstream distribution guide, matching
+KaTeX source, and an itemized byte and source comparison.
+
+The retained expansions include spacing, asterisk handling and text quotes
+and accents. The surrounding KaTeX implementation adapts argument handling,
+array rendering, negated symbols, vertical dots, logos and spacing to
+JavaScript, HTML and MathML. It runs inside KaTeX and is not an installable
+replacement for a LaTeX2e format or source file.
+
+Original work and KaTeX adaptations:
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+
+Direct support questions concerning this distribution to MostlyText.
+```
+
+---
+
 ## layout-base (via Mermaid)
 
 - Version: 1.0.2
@@ -17664,6 +17705,43 @@ Licence URL: http://www.stixfonts.org/user_license.html
 
 ---
 
+## Mathtools adaptations in KaTeX (via Mermaid)
+
+- Version: 1.21, KaTeX 0.16.47
+- Upstream: https://ctan.org/pkg/mathtools
+- Licence: LPPL-1.3c
+- Copyright 2002–2011 Morten Hoegholm
+- Copyright 2012– Lars Madsen
+- Source code: https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+
+### katex-mathtools--NOTICE.txt
+
+```text
+Mathtools 1.21 adaptations in KaTeX 0.16.47, distributed by MostlyText via Mermaid.
+
+Copyright (C) 2002–2011 Morten Hoegholm.
+Copyright (C) 2012– Lars Madsen.
+
+The original work is available under the LaTeX Project Public License,
+version 1.3 or later. This distribution uses the terms of LPPL 1.3c and
+reproduces that text in the bundled notices.
+
+The retained TeX expansions include the centered colon and compound colon
+relations. KaTeX places several expansions into its HTML representation,
+emits Unicode relations in MathML, and registers compatibility spellings.
+The KaTeX distribution runs in JavaScript and does not replace a TeX
+package with the same filename. The matching KaTeX source, original
+Mathtools 1.21 publisher volumes and DocStrip-reproduced companion files
+are included in the local source package.
+
+Original work and KaTeX adaptations:
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+
+Direct support questions concerning this distribution to MostlyText.
+```
+
+---
+
 ## Mermaid
 
 - Version: 11.17.2
@@ -18696,6 +18774,40 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+---
+
+## Plain TeX macro references in KaTeX (via Mermaid)
+
+- Version: Plain TeX 3.141592653, KaTeX 0.16.47
+- Upstream: https://ctan.org/pkg/plain
+- Licence: LicenseRef-Knuth-Plain-TeX
+- Plain TeX by Donald E. Knuth
+
+### katex-plain-tex--NOTICE.txt
+
+```text
+Plain TeX macro references in KaTeX 0.16.47, distributed by MostlyText via Mermaid.
+
+Plain TeX was written by Donald E. Knuth. The original plain.tex states:
+
+Unlimited copying and redistribution of this file are permitted as long
+as this file is not modified. Modifications are permitted, but only if
+the resulting file is not named plain.tex.
+
+KaTeX's mathstrut applies the vertical phantom operation to an opening
+parenthesis, using its own braced macro syntax. KaTeX renders underbar
+through its text and underline instructions instead of the original TeX
+box operations. The original plain.tex is included verbatim as source
+reference. The adapted KaTeX sources and Mermaid bundle use different
+filenames. The TeXbook is a behavioral reference and is not part of the
+source offer.
+
+Source and adaptation details:
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+
+Direct support questions concerning this distribution to MostlyText.
 ```
 
 ---

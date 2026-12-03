@@ -1,0 +1,80 @@
+{
+  "engine": "Tectonic 0.17.0, local untrusted Plain TeX",
+  "docstrip": "2.5e <2014/09/29>, TeX Live 2017",
+  "mathtools_historical_sty_exact": true,
+  "mathtools_independent_installer_replay": "Each member is identical except for one empty generated preamble comment.",
+  "outputs": {
+    "docstrip-engine/plain-local/docstrip.tex": {
+      "sha256": "7bca344b31fec0b679a799f1a78ff9da05b0d76d15c8fbfcb280b10a44af4bda",
+      "bytes": 33106
+    },
+    "docstrip-engine/plain-local/cm.tar.xz": {
+      "sha256": "f9b7eee0d627f86ae2b6b5a2647277017294c0bdac75771b86aa1a0804a1cb17",
+      "bytes": 238104
+    },
+    "docstrip-engine/plain-local/hyphen-base.tar.xz": {
+      "sha256": "c950de55f7ed3b6e46040a4c2a77dc901e022c6c9d26627206d0df46aedbae9b",
+      "bytes": 22388
+    },
+    "docstrip-engine/plain-local/knuth-lib.tar.xz": {
+      "sha256": "11db4d7571641e0d96e383c0d4f01f1ec2e89cfe715de00ccddb1a5c2ec84853",
+      "bytes": 30400
+    },
+    "docstrip-engine/plain-local/plain.tar.xz": {
+      "sha256": "339c8150ba761879ba769c3f6e9ecc17068e3ec0d2a51e828a53be751e79c39f",
+      "bytes": 60724
+    },
+    "docstrip-engine/plain-local/bundle/plain.tex": {
+      "sha256": "2a7138e6ff36ed7e577457993523194c56a9d4f5d93019671a929bdfd759dcb4",
+      "bytes": 44616
+    },
+    "docstrip-engine/plain-local/bundle/hyphen.tex": {
+      "sha256": "2c18acdc04c1a066aeb1759905e7ca449f0616c314b5ed6aebe55b9d4a89b8d4",
+      "bytes": 27860
+    },
+    "docstrip-engine/plain-local/bundle/tectonic-format-plain.tex": {
+      "sha256": "baf6ea2e5c7088d86934e91e6b4658283ce1b65eec8604cd9d4a78cb85347b32",
+      "bytes": 19
+    },
+    "docstrip-engine/plain-local/mathtools.dtx": {
+      "sha256": "1b692c0802cc3c5828aad88aa70434c290867a1211bf2f051b29f8fab262e659",
+      "bytes": 216347
+    },
+    "docstrip-engine/plain-local/publisher-mathtools.pdf": {
+      "sha256": "8020c6b9a98542ba7c48078f22eeb7aeb2d6e14de13c683311c33a5e179968bb",
+      "bytes": 436462
+    },
+    "docstrip-engine/plain-local/output/mathtools.drv": {
+      "sha256": "a3711ba17f8f94e502285c8b28f5496080ae28a7907af457b75f97cd4aced1bc",
+      "bytes": 5083
+    },
+    "docstrip-engine/plain-local/output/mathtools.ins": {
+      "sha256": "0218192112d74b88ede5f03de70bd612f9a3b0d58f2874a7fb5412a8adf1bfb6",
+      "bytes": 2693
+    },
+    "docstrip-engine/plain-local/output/mathtools.sty": {
+      "sha256": "efc3d7aa25065f34b7b667bc0c70968ed997e3e048f6fe9b509c933ddb067e69",
+      "bytes": 53430
+    },
+    "colonequals-engine/colonequals.dtx": {
+      "sha256": "2bee07967cedc728206995f4af4726cc17515bda6eff8602c8f4ff458d9b6366",
+      "bytes": 16563
+    },
+    "colonequals-engine/colonequals.pdf": {
+      "sha256": "44a7fc94878cc161b89ceea2420728a81055cc5b32312f35f4e768966efbcae1",
+      "bytes": 310810
+    },
+    "colonequals-engine/output/colonequals.drv": {
+      "sha256": "8410fd848ec747152cb6a217296a3e8670ab7c7f3d057e2a12ab86ecf58a7da7",
+      "bytes": 1566
+    },
+    "colonequals-engine/output/colonequals.ins": {
+      "sha256": "a3943ac1e5b0eac1da441b4dfbb924e5d189d0a6e328940e50d88afdf2b53a5d",
+      "bytes": 3325
+    },
+    "colonequals-engine/output/colonequals.sty": {
+      "sha256": "4d8d7ee7bdb5c6f4c0a2f71abc73ccab0cf834b27cf2454c948904e764ade0c1",
+      "bytes": 3035
+    }
+  }
+}

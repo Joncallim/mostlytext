@@ -1,0 +1,49 @@
+{
+  "2014": {
+    "listed_with_description": 149,
+    "unmatched": [
+      "00readme.txt"
+    ],
+    "volumes": {
+      "latex.source.tar.xz": {
+        "bytes": 618776,
+        "sha256": "bb5fdd42e6c1c897639427571a19207914d99a1363751e01e39bf48aeea8a8c2"
+      },
+      "latex.tar.xz": {
+        "bytes": 151140,
+        "sha256": "dd64b8f0e2ec493ed8f7401537f396e1b3fb7ef02e33199230e04d5f5c1cebb8"
+      },
+      "latex.doc.tar.xz": {
+        "bytes": 8317856,
+        "sha256": "acab9666120759f5b2ff6f9e04c91d012d804565a75e350b6ceb24fe5d3f75f3"
+      }
+    },
+    "strict_file_members": 331,
+    "manifest_sha256": "2220877d3a1dd7aadf6095769ebd39cfd146705f1f736fd13927b4e30f04f308",
+    "declared_work": "% The following files form the LaTeX2e distribution of 2014-05-01"
+  },
+  "2017": {
+    "listed_with_description": 152,
+    "unmatched": [
+      "fixltx2e.ins",
+      "patches.txt"
+    ],
+    "volumes": {
+      "latex.source.tar.xz": {
+        "bytes": 516036,
+        "sha256": "1cca22c9a7a44aea05098fe2eee348dab4c99f7ed90d5b3ecd2242f154bccc0a"
+      },
+      "latex.tar.xz": {
+        "bytes": 163892,
+        "sha256": "c8f8028e96e9e062118a1a09402c824362eceb09214678a688d1268b88678e3c"
+      },
+      "latex.doc.tar.xz": {
+        "bytes": 12812184,
+        "sha256": "4793ad580d2769fbf2ba86f5863e23c85283c91a8d17906ac95e64394d42131b"
+      }
+    },
+    "strict_file_members": 351,
+    "manifest_sha256": "218f089f5a9d853245a0cede510f72ba815ea090994b064a87bed03123e3cd92",
+    "declared_work": "% The following files form the LaTeX2e distribution of 2017-04-15"
+  }
+}

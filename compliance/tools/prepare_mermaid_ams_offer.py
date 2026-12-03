@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Assemble the local AMS-LaTeX source and distribution evidence for Mermaid."""
+"""Assemble the local LaTeX and Mathtools source used by KaTeX in Mermaid."""
 
 import argparse
 import gzip
 import io
 import json
 from pathlib import Path
+import re
 import tarfile
 
 from patch_mermaid_remedies import EVIDENCE as REMEDIES, RESOURCE, ROOT
-from patch_mermaid_remedies import amsmath_notice, mermaid_body, sha, verify
+from patch_mermaid_remedies import distribution_notice, mermaid_body, sha, verify
 
 EVIDENCE = Path('compliance/evidence/katex-amsmath')
+RELATED = Path('compliance/evidence/katex-latex-mathtools')
+RELATED_INPUTS_SHA = '0fbaab4d37bfdd1e8516d405750eefeada64963ce22b08cb05074986da5aaf6f'
 TEXLIVE = {
     'amsmath.tar.xz': 'c23ff41476a579440b237ceadc2d29c619766d58bc2bf6e2ee97d2305a79c018',
     'amsmath.source.tar.xz': 'e3c31d14b601519ca4a68f7bd7d4cd9698958648117643dd7f8666d28961399a',
@@ -33,7 +36,79 @@ def checked(path, digest):
     return body
 
 
-def contents(root, inputs):
+def archive_names(data):
+    with tarfile.open(fileobj=io.BytesIO(data), mode='r:xz') as archive:
+        return {Path(row.name).name for row in archive if row.isfile()}
+
+
+def related_contents(root, inputs, body, inventory, module):
+    input_manifest = checked(root / RELATED / 'package-inputs.json', RELATED_INPUTS_SHA)
+    pins = json.loads(input_manifest)
+    components = {row['id']: row for row in inventory['components']}
+    location = components['katex-amsmath']['source_offer']['location']
+    trailer = distribution_notice(root)
+    if f' * {location}'.encode() not in trailer.splitlines():
+        raise ValueError('KaTeX source package location differs from the renderer notice')
+
+    files = {}
+    for path, expected in pins['external'].items():
+        data = checked(inputs / path, expected['sha256'])
+        if len(data) != expected['bytes']:
+            raise ValueError(f'Reviewed input size differs: {path}')
+        files[path] = data
+
+    prefix = 'original/latex-base-2014/'
+    manifest = files[prefix + 'manifest.txt']
+    names = set(re.findall(r'^%\s*([^ \t]+\.[a-z][a-z0-9]+)\s+--', manifest.decode(), re.I | re.M))
+    covered = {'00readme.txt'}
+    for basename in ('latex.tar.xz', 'latex.source.tar.xz', 'latex.doc.tar.xz'):
+        covered |= archive_names(files[prefix + basename])
+    if len(names) != 149 or names - covered:
+        raise ValueError(f'Incomplete LaTeX2e base work: {sorted(names - covered)}')
+
+    for basename, member in (('mathtools.tar.xz', 'mathtools.sty'),
+                             ('mathtools.source.tar.xz', 'mathtools.dtx'),
+                             ('mathtools.doc.tar.xz', 'mathtools.pdf')):
+        if member not in archive_names(files['original/mathtools-1.21/' + basename]):
+            raise ValueError(f'Mathtools work is missing {member}')
+
+    files.update({name: checked(root / RELATED / name, digest)
+                  for name, digest in pins['evidence'].items()})
+    scope = json.loads(files['scope.json'])
+    rendered = json.loads(files['render-readback.json'])
+    resource_sha = sha(body + trailer)
+    if (scope['mermaid_body_sha256'] != sha(body) or scope['katex_module_sha256'] != sha(module)
+            or scope['reviewed_product_sha256'] != resource_sha or rendered['resource_sha256'] != resource_sha
+            or rendered['module_sha256'] != scope['katex_module_sha256']):
+        raise ValueError('Related KaTeX scope or rendering receipt refers to different bytes')
+    for group in scope['outer_map_source_ranges'].values():
+        for segment in group['exact_byte_spans']:
+            start, stop = segment['shipped_body_bytes']
+            if not 0 <= start < stop <= len(body) or sha(body[start:stop]) != segment['sha256']:
+                raise ValueError('Mapped related KaTeX range differs from the distributed code')
+
+    for cid in ('katex-latex-base', 'katex-mathtools'):
+        notice = f'compliance/licenses/{cid}--NOTICE.txt'
+        expected = pins['notices'][notice]
+        component = components[cid]
+        notice_pins = {row['path']: row['sha256'] for row in component['licence_texts']}
+        if (notice_pins != {notice: expected}
+                or not component['source_offer']['required']
+                or component['source_offer']['location'] != location):
+            raise ValueError(f'{cid}: source package notice or location differs from the inventory')
+        files[f'licences/{Path(notice).name}'] = checked(root / notice, expected)
+    plain_notice = 'compliance/licenses/katex-plain-tex--NOTICE.txt'
+    expected = pins['notices'][plain_notice]
+    if {row['path']: row['sha256'] for row in components['katex-plain-tex']['licence_texts']} != {plain_notice: expected}:
+        raise ValueError('Plain TeX source package notice differs from the inventory')
+    files[f'licences/{Path(plain_notice).name}'] = checked(root / plain_notice, expected)
+    files['package-inputs.json'] = input_manifest
+    for name in ('README.md', 'render-check.mjs'):
+        files[name] = (root / RELATED / name).read_bytes()
+    return files
+
+
+def contents(root, inputs, related_inputs):
     files = {}
     distribution = (root / RESOURCE).read_bytes()
     verify(root, distribution)
@@ -76,7 +151,7 @@ def contents(root, inputs):
         publisher_licence = archive.extractfile('package/LICENSE').read()
     if module != source_input or sha(module) != scope['katex_module_sha256'] or source_licence != publisher_licence:
         raise ValueError('KaTeX module or licence differs from the build input')
-    notice = amsmath_notice(root)
+    notice = distribution_notice(root)
     files['katex-distribution/src/macros.ts'] = notice + source_macros
     files['katex-distribution/dist/katex.mjs'] = notice + module
     files['katex-distribution/LICENSE'] = source_licence
@@ -92,6 +167,8 @@ def contents(root, inputs):
     files['licences/NOTICE.txt'] = checked(root / notice_path, NOTICE_SHA)
     files['README.md'] = (root / EVIDENCE / 'README.md').read_bytes()
     files['scope.json'] = scope_data
+    for path, payload in related_contents(root, related_inputs, body, inventory, module).items():
+        files[f'related/{path}'] = payload
 
     replay = [Path('compliance/tools/patch_mermaid_remedies.py'), REMEDIES / 'spans.json']
     replay += sorted(p.relative_to(root) for p in (root / REMEDIES).iterdir() if p.suffix in ('.js', '.glsl'))
@@ -130,10 +207,11 @@ def encode(files):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inputs', type=Path, required=True)
+    parser.add_argument('--related-inputs', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--verify-only', action='store_true')
     args = parser.parse_args()
-    files = contents(ROOT, args.inputs)
+    files = contents(ROOT, args.inputs, args.related_inputs)
     archive = encode(files)
     if args.verify_only:
         if args.output.read_bytes() != archive:

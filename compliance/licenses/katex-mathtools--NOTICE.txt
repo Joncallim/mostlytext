@@ -1,0 +1,21 @@
+Mathtools 1.21 adaptations in KaTeX 0.16.47, distributed by MostlyText via Mermaid.
+
+Copyright (C) 2002–2011 Morten Hoegholm.
+Copyright (C) 2012– Lars Madsen.
+
+The original work is available under the LaTeX Project Public License,
+version 1.3 or later. This distribution uses the terms of LPPL 1.3c and
+reproduces that text in the bundled notices.
+
+The retained TeX expansions include the centered colon and compound colon
+relations. KaTeX places several expansions into its HTML representation,
+emits Unicode relations in MathML, and registers compatibility spellings.
+The KaTeX distribution runs in JavaScript and does not replace a TeX
+package with the same filename. The matching KaTeX source, original
+Mathtools 1.21 publisher volumes and DocStrip-reproduced companion files
+are included in the local source package.
+
+Original work and KaTeX adaptations:
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+
+Direct support questions concerning this distribution to MostlyText.

@@ -1,0 +1,20 @@
+Plain TeX macro references in KaTeX 0.16.47, distributed by MostlyText via Mermaid.
+
+Plain TeX was written by Donald E. Knuth. The original plain.tex states:
+
+Unlimited copying and redistribution of this file are permitted as long
+as this file is not modified. Modifications are permitted, but only if
+the resulting file is not named plain.tex.
+
+KaTeX's mathstrut applies the vertical phantom operation to an opening
+parenthesis, using its own braced macro syntax. KaTeX renders underbar
+through its text and underline instructions instead of the original TeX
+box operations. The original plain.tex is included verbatim as source
+reference. The adapted KaTeX sources and Mermaid bundle use different
+filenames. The TeXbook is a behavioral reference and is not part of the
+source offer.
+
+Source and adaptation details:
+https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/
+
+Direct support questions concerning this distribution to MostlyText.

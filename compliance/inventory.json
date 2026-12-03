@@ -926,7 +926,7 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "284602c9bafd8230060ccc57b226f561e97bf79338ef5a7171825ce75c5e7ce0"
+          "sha256": "ad3d03511819186f7a33cfa02ea37813841a6fcb75188470ac8b3d77e5f026ab"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
@@ -1029,7 +1029,7 @@
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "284602c9bafd8230060ccc57b226f561e97bf79338ef5a7171825ce75c5e7ce0",
+          "sha256": "ad3d03511819186f7a33cfa02ea37813841a6fcb75188470ac8b3d77e5f026ab",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js",
@@ -1308,7 +1308,100 @@
         "location": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/"
       },
       "evidence": "compliance/evidence/katex-amsmath/scope.json",
-      "notes": "The exact retained arrow expansions and cited ellipsis, spacing, alignment, size and operator code are scoped to AMS-LaTeX references. The local package includes the complete historical AMS-LaTeX volumes, matching KaTeX preferred source and distribution instructions. The adjacent Mathtools and base LaTeX origins retain their own scope. The source offer needs public retrieval and the distributed copy needs exact signed-app acceptance."
+      "notes": "The exact retained arrow expansions and cited ellipsis, spacing, alignment, size and operator code are scoped to AMS-LaTeX references. The local package includes the complete historical AMS-LaTeX volumes, matching KaTeX preferred source and distribution instructions. The adjacent Mathtools and base LaTeX origins have separate inventory and scope records in the same source packet. The source offer needs public retrieval and the distributed copy needs exact signed-app acceptance."
+    },
+    {
+      "id": "katex-latex-base",
+      "name": "LaTeX2e kernel adaptations in KaTeX (via Mermaid)",
+      "version": "2014-05-01, KaTeX 0.16.47",
+      "upstream": "https://github.com/latex3/latex2e/tree/314692a855703d284543ebab810148e1e5cbaddc/base",
+      "copyright": [
+        "Copyright 1993–2009, 2011 and 2014 The LaTeX3 Project and the individual authors in the original legal notice"
+      ],
+      "kind": "attribution",
+      "licence": "LPPL-1.3c",
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07",
+        "LC-09"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/katex-latex-base--NOTICE.txt",
+          "sha256": "7d7e0ae8b70740ec66d19d969e343482185c90f7a7545eff623c1b7f4442ba60",
+          "upstream": "https://github.com/latex3/latex2e/tree/314692a855703d284543ebab810148e1e5cbaddc/base"
+        }
+      ],
+      "source_offer": {
+        "required": true,
+        "reason": "Retained LaTeX2e kernel TeX code and adaptations in KaTeX, LPPL 1.3c conditions 6 and 7",
+        "status": "planned",
+        "location": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/"
+      },
+      "evidence": "compliance/evidence/katex-latex-mathtools/scope.json",
+      "notes": "Exact retained expansions and conservatively scoped JavaScript adaptations are in the bundled KaTeX module. The original work is covered by LPPL 1.3c or later. All 149 listed files are accounted for by the historical TeX Live volumes and original upstream distribution guide. The shared local offer requires publication and anonymous verification."
+    },
+    {
+      "id": "katex-mathtools",
+      "name": "Mathtools adaptations in KaTeX (via Mermaid)",
+      "version": "1.21, KaTeX 0.16.47",
+      "upstream": "https://ctan.org/pkg/mathtools",
+      "copyright": [
+        "Copyright 2002–2011 Morten Hoegholm",
+        "Copyright 2012– Lars Madsen"
+      ],
+      "kind": "attribution",
+      "licence": "LPPL-1.3c",
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07",
+        "LC-09"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/katex-mathtools--NOTICE.txt",
+          "sha256": "2f466cbaec65defa807e7363af59203937124539b7d7fe0d9cfea64f8ed58af5",
+          "upstream": "https://ctan.org/pkg/mathtools"
+        }
+      ],
+      "source_offer": {
+        "required": true,
+        "reason": "Retained Mathtools TeX code and adaptations in KaTeX, LPPL 1.3c conditions 6 and 7",
+        "status": "planned",
+        "location": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r6/"
+      },
+      "evidence": "compliance/evidence/katex-latex-mathtools/mathtools-exact-matches.json",
+      "notes": "Two literal expansions and thirteen exact TeX token sequences inside HTML wrappers are retained. The upstream work permits LPPL 1.3 or later. The shared LPPL 1.3c source packet includes the original three publisher volumes and two reproducibly regenerated companions. Compatibility names and the authoring references are scoped separately. The offer requires publication and anonymous verification."
+    },
+    {
+      "id": "katex-plain-tex",
+      "name": "Plain TeX macro references in KaTeX (via Mermaid)",
+      "version": "Plain TeX 3.141592653, KaTeX 0.16.47",
+      "kind": "attribution",
+      "upstream": "https://ctan.org/pkg/plain",
+      "licence": "LicenseRef-Knuth-Plain-TeX",
+      "copyright": [
+        "Plain TeX by Donald E. Knuth"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/katex-plain-tex--NOTICE.txt",
+          "sha256": "2662da9f73352be1f61f13ff6f73eded34ff065adec873cd0cc71ce1dff59aa6",
+          "upstream": "https://ctan.org/pkg/plain"
+        }
+      ],
+      "embedded_in": "mermaid",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/katex-latex-mathtools/plain-tex-reference.json",
+      "notes": "The scoped attribution covers the syntax adaptation of mathstrut and a behavioral reference for underbar. The package contains the verbatim 2017 plain.tex. The KaTeX adaptation uses the published KaTeX filenames. The referenced book is distinct from the Plain TeX source and is not distributed."
     },
     {
       "id": "katex-braket",

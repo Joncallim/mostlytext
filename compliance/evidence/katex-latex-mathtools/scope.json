@@ -1,0 +1,670 @@
+{
+  "schema": 1,
+  "reviewed_product_sha256": "ad3d03511819186f7a33cfa02ea37813841a6fcb75188470ac8b3d77e5f026ab",
+  "mermaid_body_sha256": "8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78",
+  "publisher_map_sha256": "43cd977e8e0f351d6c47d31302c564f1c21fdc1e0be0d9e46370ee5e23cea004",
+  "katex_module_sha256": "09a78a9812d1e7d3ace85033512e6a450127b9554ef281b4b6567408694c6e36",
+  "observed_2014_latex_exact_expansions": {
+    "@ifstar": {
+      "tex_reference": "ltdefns.dtx",
+      "tex_line": 1359,
+      "tex_expression_sha256": "679767b0929536afa4642b8ba7861c6978aeef3ebb181ccf812b83645d0be1a1",
+      "katex_source_lines": [
+        13783,
+        13783
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            482269,
+            482322
+          ],
+          "shipped_body_bytes": [
+            482991,
+            483044
+          ],
+          "sha256": "32fd58f0bd2360208c00811abd1f177c323c1885b8837c0031ee1845656d7f6b"
+        }
+      ]
+    },
+    "hspace": {
+      "tex_reference": "ltspace.dtx",
+      "tex_line": 908,
+      "tex_expression_sha256": "a593ae234b824bba2b9de8a5552a6bf1ce2b78636331d17e1e2961d033582098",
+      "katex_source_lines": [
+        14297,
+        14297
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            490991,
+            491037
+          ],
+          "shipped_body_bytes": [
+            491713,
+            491759
+          ],
+          "sha256": "ecb983e9661f2e21338ae850dd55f1988b6969c88fb48170433096f47159df21"
+        }
+      ]
+    },
+    "@hspace": {
+      "tex_reference": "ltspace.dtx",
+      "tex_line": 917,
+      "tex_expression_sha256": "14517d64682a86ff5d8703723d67c6357bdee872d111b3ca293fe1598e7ff434",
+      "katex_source_lines": [
+        14298,
+        14298
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            491037,
+            491073
+          ],
+          "shipped_body_bytes": [
+            491759,
+            491795
+          ],
+          "sha256": "1b80d62806495fa37566a25a41c9f4150be2bb86292b1c5a3a8c67edbce001c2"
+        }
+      ]
+    },
+    "lq": {
+      "tex_reference": "latex.ltx",
+      "tex_line": 432,
+      "tex_expression_sha256": "8d33f520a3c4cef80d2453aef81b612bfe1cb44c8b2025630ad38662763f13d3",
+      "katex_source_lines": [
+        13946,
+        13946
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            484253,
+            484268
+          ],
+          "shipped_body_bytes": [
+            484975,
+            484990
+          ],
+          "sha256": "011e2ce2169b6e71d8b38b886c2db51ac8e9a20c359bd9fb31c8e19e5be521f2"
+        }
+      ]
+    },
+    "rq": {
+      "tex_reference": "latex.ltx",
+      "tex_line": 433,
+      "tex_expression_sha256": "265fda17a34611b1533d8a281ff680dc5791b0ce0a11c25b35e11c8e75685509",
+      "katex_source_lines": [
+        13947,
+        13947
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            484268,
+            484283
+          ],
+          "shipped_body_bytes": [
+            484990,
+            485005
+          ],
+          "sha256": "789f94e06cc63787ecff678d3be81a86dc40b75c041fb8bd2812a7101e600c82"
+        }
+      ]
+    },
+    "aa": {
+      "tex_reference": "latex.ltx",
+      "tex_line": 436,
+      "tex_expression_sha256": "c63f0339ca31d2a08278fdd8f37efcfa2ae61c9a78c7b2b86f446057473801df",
+      "katex_source_lines": [
+        13948,
+        13948
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            484283,
+            484302
+          ],
+          "shipped_body_bytes": [
+            485005,
+            485024
+          ],
+          "sha256": "9daa9f2567dad84fead9ed59a38ecab0361394d943971e295ea3073da3f0db0f"
+        }
+      ]
+    },
+    "AA": {
+      "tex_reference": "latex.ltx",
+      "tex_line": 437,
+      "tex_expression_sha256": "3008637709b7ba6775e35e162f6140dc8ad2c3f91f5ed5baf7eaaa5e1e751599",
+      "katex_source_lines": [
+        13949,
+        13949
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            484302,
+            484321
+          ],
+          "shipped_body_bytes": [
+            485024,
+            485043
+          ],
+          "sha256": "155dbaa36020a33bd60fba3c4e61a4ae5e4bf0a6260200815c008d6c4d94ee89"
+        }
+      ]
+    }
+  },
+  "colonequals_aliases_to_mathtools": {
+    "ratio": {
+      "target": "vcentcolon",
+      "katex_source_lines": [
+        14342,
+        14342
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            492870,
+            492899
+          ],
+          "shipped_body_bytes": [
+            493592,
+            493621
+          ],
+          "sha256": "89a1b8aab48ef1bb6830ef9a0e1b3c9d3f49670e0b90c33cb0b5a7646741d673"
+        }
+      ]
+    },
+    "coloncolon": {
+      "target": "dblcolon",
+      "katex_source_lines": [
+        14343,
+        14343
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            492899,
+            492931
+          ],
+          "shipped_body_bytes": [
+            493621,
+            493653
+          ],
+          "sha256": "e01c2f00a7fb0f033424d1f49c80cdb8a1f097fb7777ad4d2d1673fa7d1da23b"
+        }
+      ]
+    },
+    "colonequals": {
+      "target": "coloneqq",
+      "katex_source_lines": [
+        14344,
+        14344
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            492931,
+            492964
+          ],
+          "shipped_body_bytes": [
+            493653,
+            493686
+          ],
+          "sha256": "5ec83c74d04c49ee5be15e1e1eeafc2804208d0ed27eb5fa5d43875ffb93f2a1"
+        }
+      ]
+    },
+    "coloncolonequals": {
+      "target": "Coloneqq",
+      "katex_source_lines": [
+        14345,
+        14345
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            492964,
+            493002
+          ],
+          "shipped_body_bytes": [
+            493686,
+            493724
+          ],
+          "sha256": "8ebc47cb46493e395088425d2709ec727b20c0f9bbfa49ad7683de82298d917f"
+        }
+      ]
+    },
+    "equalscolon": {
+      "target": "eqqcolon",
+      "katex_source_lines": [
+        14346,
+        14346
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            493002,
+            493035
+          ],
+          "shipped_body_bytes": [
+            493724,
+            493757
+          ],
+          "sha256": "8cfa398cb69eae771af4de39bec862c84403c0724761d3c321d2c095be7e6dfe"
+        }
+      ]
+    },
+    "equalscoloncolon": {
+      "target": "Eqqcolon",
+      "katex_source_lines": [
+        14347,
+        14347
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            493035,
+            493073
+          ],
+          "shipped_body_bytes": [
+            493757,
+            493795
+          ],
+          "sha256": "971c0934725d1e49d7bc47b0eaeb930a5bdbc2c1f6be388c9a9d886f71e23ece"
+        }
+      ]
+    },
+    "colonminus": {
+      "target": "coloneq",
+      "katex_source_lines": [
+        14348,
+        14348
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            493073,
+            493104
+          ],
+          "shipped_body_bytes": [
+            493795,
+            493826
+          ],
+          "sha256": "6e2656259f53de902566e6351d0e97a00ee3413a29f5f8d0ffe1323b6e9da0b6"
+        }
+      ]
+    },
+    "coloncolonminus": {
+      "target": "Coloneq",
+      "katex_source_lines": [
+        14349,
+        14349
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            493104,
+            493140
+          ],
+          "shipped_body_bytes": [
+            493826,
+            493862
+          ],
+          "sha256": "efa561bde63a1629de91f9a65a4f014d9356397f2a8b223d8f4067a7710d00d3"
+        }
+      ]
+    },
+    "minuscolon": {
+      "target": "eqcolon",
+      "katex_source_lines": [
+        14350,
+        14350
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            493140,
+            493171
+          ],
+          "shipped_body_bytes": [
+            493862,
+            493893
+          ],
+          "sha256": "8f327b31874f83e0eea121c58d3a3bf237444bd417c687d29bd3c9fbfc5d3330"
+        }
+      ]
+    },
+    "minuscoloncolon": {
+      "target": "Eqcolon",
+      "katex_source_lines": [
+        14351,
+        14351
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            493171,
+            493207
+          ],
+          "shipped_body_bytes": [
+            493893,
+            493929
+          ],
+          "sha256": "88f2f9c7bd704ce816a6b3f7025607f21bb815af08753cb22f5dfd70c66a7342"
+        }
+      ]
+    },
+    "coloncolonapprox": {
+      "target": "Colonapprox",
+      "katex_source_lines": [
+        14353,
+        14353
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            493207,
+            493248
+          ],
+          "shipped_body_bytes": [
+            493929,
+            493970
+          ],
+          "sha256": "65d9523ab57f7e7352af28f21253b3167661a38f01b358f83c73accd37ad2a60"
+        }
+      ]
+    },
+    "coloncolonsim": {
+      "target": "Colonsim",
+      "katex_source_lines": [
+        14355,
+        14355
+      ],
+      "map_positions": 4,
+      "exact_byte_spans": [
+        {
+          "map_positions": 4,
+          "published_bytes": [
+            493248,
+            493283
+          ],
+          "shipped_body_bytes": [
+            493970,
+            494005
+          ],
+          "sha256": "10899b6068be09aaae56be3c46013351dca22acd8b6f1988c81aede02119a658"
+        }
+      ]
+    }
+  },
+  "outer_map_source_ranges": {
+    "Plain TeX mathstrut and underbar": {
+      "katex_source_lines": [
+        13977,
+        13980
+      ],
+      "map_positions": 8,
+      "exact_byte_spans": [
+        {
+          "map_positions": 8,
+          "published_bytes": [
+            485003,
+            485080
+          ],
+          "shipped_body_bytes": [
+            485725,
+            485802
+          ],
+          "sha256": "debcc76f954304f679ee8ebc90d03cbbd8fa6a089a8dd15ba026d153613040df"
+        }
+      ]
+    },
+    "ltdefns lookahead and argument selection": {
+      "katex_source_lines": [
+        13741,
+        13798
+      ],
+      "map_positions": 132,
+      "exact_byte_spans": [
+        {
+          "map_positions": 132,
+          "published_bytes": [
+            481911,
+            482448
+          ],
+          "shipped_body_bytes": [
+            482633,
+            483170
+          ],
+          "sha256": "abe87ecd9ccfd46379e854a3c56267a969cc89da4a222bda832e020ad9190d25"
+        }
+      ],
+      "upstream_reference": {
+        "name": "ltdefns.dtx",
+        "sha256": "61b4acb55d3a36f880261ca5bcfda2b6f9223d84d8e413cad2a62212be48c595"
+      }
+    },
+    "LaTeX array and nccmath boundary": {
+      "katex_source_lines": [
+        10149,
+        10197
+      ],
+      "map_positions": 121,
+      "exact_byte_spans": [
+        {
+          "map_positions": 121,
+          "published_bytes": [
+            439086,
+            439575
+          ],
+          "shipped_body_bytes": [
+            439808,
+            440297
+          ],
+          "sha256": "d1fc8bae7987d916c6d2acd3242a75439b5a3126c5a5c4f1c0653c1e9e0988c8"
+        }
+      ],
+      "upstream_reference": {
+        "name": "lttab.dtx",
+        "sha256": "c8db8f975bdfaafdb8e5a846ed809a8c57dada157bec0fa962bcd14ba492fcae"
+      }
+    },
+    "LaTeX kernel symbols and text ornaments": {
+      "katex_source_lines": [
+        13939,
+        13958
+      ],
+      "map_positions": 32,
+      "exact_byte_spans": [
+        {
+          "map_positions": 32,
+          "published_bytes": [
+            484228,
+            484548
+          ],
+          "shipped_body_bytes": [
+            484950,
+            485270
+          ],
+          "sha256": "414246b32c2d6229837d9d7aefc4ffaa7a3425567a1a61be03e45537047b6e1d"
+        }
+      ],
+      "upstream_reference": {
+        "name": "latex.ltx",
+        "sha256": "8642aab69bbf9d2fcd90e6e3531566d0b9747443a5286b815a2590d52cd5ae50"
+      }
+    },
+    "fontmath negated relations": {
+      "katex_source_lines": [
+        13981,
+        13996
+      ],
+      "map_positions": 24,
+      "exact_byte_spans": [
+        {
+          "map_positions": 24,
+          "published_bytes": [
+            485080,
+            485392
+          ],
+          "shipped_body_bytes": [
+            485802,
+            486114
+          ],
+          "sha256": "58eff5b69fbaa576191243503446bda95957eb1f7c615417171d0e406edee07a"
+        }
+      ],
+      "upstream_reference": {
+        "name": "fontmath.ltx",
+        "sha256": "68071d70d526d57024cef79ff67622c797e79cb60b006269dd4ac184b749dc04"
+      }
+    },
+    "LaTeX vertical ellipsis": {
+      "katex_source_lines": [
+        14021,
+        14028
+      ],
+      "map_positions": 8,
+      "exact_byte_spans": [
+        {
+          "map_positions": 8,
+          "published_bytes": [
+            486554,
+            486623
+          ],
+          "shipped_body_bytes": [
+            487276,
+            487345
+          ],
+          "sha256": "d1707aa76d591421ccb79e89409eb13cd1917262fc34b824670b3ad371c3aba3"
+        }
+      ],
+      "upstream_reference": {
+        "name": "fontmath.ltx",
+        "sha256": "68071d70d526d57024cef79ff67622c797e79cb60b006269dd4ac184b749dc04"
+      }
+    },
+    "LaTeX source2e newline, logos and spacing": {
+      "katex_source_lines": [
+        14265,
+        14299
+      ],
+      "map_positions": 55,
+      "exact_byte_spans": [
+        {
+          "map_positions": 1,
+          "published_bytes": [
+            260462,
+            260465
+          ],
+          "shipped_body_bytes": [
+            261184,
+            261187
+          ],
+          "sha256": "a1b3b5c181d48fdba955100efc99857fad73702effca4cfb24bcfe184413f24c"
+        },
+        {
+          "map_positions": 54,
+          "published_bytes": [
+            490561,
+            491126
+          ],
+          "shipped_body_bytes": [
+            491283,
+            491848
+          ],
+          "sha256": "1d705f5804e4a152acaf135549830673e6280f436e34198b939f40ed8c147c7b"
+        }
+      ],
+      "upstream_reference": {
+        "name": "ltspace.dtx",
+        "sha256": "cb0760827f9b9dbbc479a684351a2f605abc56e5f37c95be1564265030c17830"
+      }
+    },
+    "mathtools primary macro block": {
+      "katex_source_lines": [
+        14301,
+        14338
+      ],
+      "map_positions": 80,
+      "exact_byte_spans": [
+        {
+          "map_positions": 80,
+          "published_bytes": [
+            491126,
+            492870
+          ],
+          "shipped_body_bytes": [
+            491848,
+            493592
+          ],
+          "sha256": "cf0e8daefb7923574b17fd3c8a5644bb9d0980d012d26ed800088a76ca89c50f"
+        }
+      ]
+    },
+    "colonequals compatibility and adjacent KaTeX additions": {
+      "katex_source_lines": [
+        14340,
+        14360
+      ],
+      "map_positions": 64,
+      "exact_byte_spans": [
+        {
+          "map_positions": 64,
+          "published_bytes": [
+            492870,
+            493589
+          ],
+          "shipped_body_bytes": [
+            493592,
+            494311
+          ],
+          "sha256": "877c2bd6ef236b9c5f6bf7fd83468eeba0b8d17a0d5e02f7f1e8d12959eb49a7"
+        }
+      ]
+    }
+  }
+}

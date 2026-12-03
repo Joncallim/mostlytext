@@ -1,0 +1,19 @@
+{
+  "reference": "TeX Live 2017 tlnet-final/archive/plain.tar.xz, tex/plain/base/plain.tex",
+  "file_sha256": "2a7138e6ff36ed7e577457993523194c56a9d4f5d93019671a929bdfd759dcb4",
+  "references": {
+    "mathstrut": {
+      "original_line": 1034,
+      "first_line_sha256": "fede45572373c19004c93733c99b3d8eeeaf1be6c67dec83fe65c9e8418efe23"
+    },
+    "underbar": {
+      "original_line": 584,
+      "first_line_sha256": "f6c6aee4c0c2a2cb2d466b8e622bde9a0a43db8a4dac63791701981fcd787418"
+    }
+  },
+  "scope": {
+    "mathstrut": "Plain applies vphantom to the opening parenthesis as a single token. KaTeX retains the operand and braces it.",
+    "underbar": "Plain uses TeX box and baseline operations. KaTeX uses text layout and its underline instruction.",
+    "char": "KaTeX implements documented input syntax with its own numeric conversion, parser and font operations. It does not distribute the book."
+  }
+}
