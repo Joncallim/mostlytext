@@ -26,6 +26,7 @@ DOCUMENT_FONT_RECEIPT_SHA = '2fda9db9842af7c13373c889a76a8f66bcad2bcfef15d5f5d9d
 GO_POWER_RECEIPT_SHA = 'fe9f8b53636563c74d3c9ec29de722e71f7bb3eb6fc2c644f5317e6c71d87665'
 GO_SNAPPY_RECEIPT_SHA = 'ae4ee39413e1e1eedb0206c3487094b243bcab2c1e207f9dab68a8e937f9f8b7'
 GO_KECCAK_RECEIPT_SHA = 'de4bb63f78123ace8df92f9159e50b7e8e331cce2f93864d3544c495244a3484'
+GO_DECIMAL_RECEIPT_SHA = 'bebdcccff36a964b247a7b0ed0ede0a574727a9e46b4d1ec34d4301f7882fb12'
 GO_INFLATE_RECEIPT_SHA = 'ac5eb8a5daa39baadb0c6fbc10cf4259a7b752a4d460dd313edae4ac4d03fa76'
 GO_BIDI_RECEIPT_SHA = '23954a7c14c1b94aa64b7efb94dfa09a04affa2943488e5d44359d4381b97ba8'
 GO_PDQSORT_RECEIPT_SHA = '653cec020b765e63ef4474c1917f04b58eb4585300578cf19b9d722393fb13da'
@@ -82,7 +83,7 @@ CANDIDATE_EVIDENCE = (
     'go-native-assembly-origins.json', 'go-native-assembly-origins.md',
     'go-pow-origin.json', 'go-pow-origin.md',
     'go-snappy-encoder-origin.json', 'go-snappy-encoder-origin.md', 'go-inflate-table-origin.json',
-    'go-unicode-bidi-origin.json',
+    'go-unicode-bidi-origin.json', 'go-decimal-conversion-origin.json', 'go-decimal-conversion-origin.md',
     'go-pdqsort-origin.json', 'go-pdqsort-origin.md',
     'go-swiss-map-origin.json', 'go-swiss-map-origin.md',
     'go-sizeclass-origin.json', 'go-sizeclass-origin.md',
@@ -556,7 +557,8 @@ upstream headers, their shared licence and the exact compiled Go evidence are in
 The Go power routine's FreeBSD attribution and Sun notice accompany the
 standard-library source. The Rust sorter notice accompanies the generated
 Go sort and slices sources. The CockroachDB and Abseil notices accompany
-the Go map's inherited control-byte routines. The document font evidence
+the Go map's inherited control-byte routines. The Wuffs and fast_double_parser
+notices accompany the Go decimal parser. The document font evidence
 identifies the SVG fixtures and the exact preferred fonts used to generate
 their subsets.
 This review does not establish anonymous retrieval or signed-app acceptance.
@@ -672,6 +674,14 @@ def project(args):
             != inflate_functions):
         raise ValueError('Inflate table design evidence differs from the D2 renderers')
     native_sources['go/src/compress/flate/inflate.go'] = inflate['sources']['go_current']
+    decimal = json.loads(checked(folder / 'go-decimal-conversion-origin.json', GO_DECIMAL_RECEIPT_SHA))
+    decimal_functions = decimal['wasm']['functions']
+    if (decimal['wasm']['sha256'] != runtime['wasm_sha256']
+            or decimal['universal_native']['sha256'] != runtime['universal_archive_sha256']
+            or {arch: record['sha256'] for arch, record in decimal['universal_native']['slices'].items()} != slices
+            or inspect_wasm(browser_wasm, symbols=tuple(decimal_functions))['runtime_functions'] != decimal_functions):
+        raise ValueError('Decimal-conversion attribution differs from the D2 builds')
+    native_sources.update(decimal['go_sources'])
     bidi = json.loads(checked(folder / 'go-unicode-bidi-origin.json', GO_BIDI_RECEIPT_SHA))
     bidi_lookup = bidi['browser']['lookup_functions']
     if (bidi['go_release']['sha256'] != GO_SOURCE_SHA
@@ -903,6 +913,7 @@ def project(args):
         component_id: {'compliance/licenses/' + name: digest for name, digest in source['notices'].items()}
         for component_id, source in swiss_map['sources'].items()
     })
+    reviewed_go_licences.update(decimal['licences'])
     for component_id, reviewed_licences in reviewed_go_licences.items():
         component = next((item for item in source_inventory if item['id'] == component_id), None)
         if component is None or {

@@ -1291,6 +1291,37 @@
       "version": "82325b965f0c4043815e513954a426ba50de903b"
     },
     {
+      "bom-ref": "d2-go-fast-double-parser",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/lemire/fast_double_parser"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "fast_double_parser source reference for Go’s decimal parser",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "644bef4306059d3be01a04e77d3cc84b379c596f"
+    },
+    {
       "bom-ref": "d2-go-js-runtime",
       "externalReferences": [
         {
@@ -1785,6 +1816,37 @@
       ],
       "type": "library",
       "version": "UCD 15.0.0 and CLDR 32"
+    },
+    {
+      "bom-ref": "d2-go-wuffs-decimal",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/google/wuffs"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "Wuffs decimal parser adaptation in Go",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "ba3818cb6b473a2ed0b38ecfc07dbbd3a97e8ae7"
     },
     {
       "bom-ref": "d2-gofpdf-font-subsetting",
@@ -8519,6 +8581,7 @@
         "d2-fontello-ttf2woff",
         "d2-go-curve25519-dalek-naf",
         "d2-go-ecgfp5-reference",
+        "d2-go-fast-double-parser",
         "d2-go-js-runtime",
         "d2-go-keccak-sources",
         "d2-go-native-client-browser-errno",
@@ -8535,6 +8598,7 @@
         "d2-go-tcmalloc-size-classes",
         "d2-go-unicode-bidi-java",
         "d2-go-unicode-data",
+        "d2-go-wuffs-decimal",
         "d2-gofpdf-font-subsetting",
         "d2-js-brotli",
         "d2-js-browser-pack",
@@ -8761,7 +8825,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:d81b4be6-81a5-55d6-b9b8-1392b6b57b32",
+  "serialNumber": "urn:uuid:992ac223-164f-5f32-a433-6a0735d184b8",
   "specVersion": "1.5",
   "version": 1
 }
