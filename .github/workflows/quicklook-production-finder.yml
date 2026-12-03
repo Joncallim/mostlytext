@@ -85,94 +85,11 @@ jobs:
           app="$RUNNER_TEMP/production-quicklook/installed/MostlyText.app"
           built="$RUNNER_TEMP/production-quicklook/app-build/Build/Products/Release/MacDown2.app"
           provider="$app/Contents/PlugIns/MostlyTextQuickLook.appex"
-          cat > "$RUNNER_TEMP/mostlytext-production-quicklook.md" <<'MARKDOWN'
-          # MOSTLYTEXT_PRODUCTION_QUICKLOOK_20261111
-
-          | GFM_COLUMN_NAME | GFM_COLUMN_VALUE |
-          | --- | --- |
-          | one | ~~GFM_STRUCK_VALUE~~ |
-
-          MATH_INLINE_MARKER $x^2$ MATH_AFTER_MARKER
-          MARKDOWN
-          cat > "$RUNNER_TEMP/mostlytext-production-graphviz.md" <<'MARKDOWN'
-          # MOSTLYTEXT_GRAPHVIZ_QUICKLOOK
-
-          ```dot
-          digraph G { ALPHA -> BETA; }
-          ```
-          MARKDOWN
-          cat > "$RUNNER_TEMP/mostlytext-production-d2.md" <<'MARKDOWN'
-          # MOSTLYTEXT_D2_QUICKLOOK
-
-          ```d2
-          alpha: STATIC_D2_ALPHA
-          beta: STATIC_D2_BETA
-          alpha -> beta
-          ```
-          MARKDOWN
-          cp "$RUNNER_TEMP/mostlytext-production-d2.md" "$RUNNER_TEMP/mostlytext-production-d2-warm.md"
-          cat > "$RUNNER_TEMP/mostlytext-production-d2-invalid.md" <<'MARKDOWN'
-          # MOSTLYTEXT_D2_INVALID_QUICKLOOK
-
-          ```d2
-          D2_BAD_SOURCE: {
-          ```
-          MARKDOWN
-          cat > "$RUNNER_TEMP/mostlytext-production-mermaid.md" <<'MARKDOWN'
-          # MOSTLYTEXT_MERMAID_QUICKLOOK
-
-          ```mermaid
-          flowchart LR
-            A[MERMAID_RENDERED_NODE] --> B[DESTINATION]
-          ```
-          MARKDOWN
-          cat > "$RUNNER_TEMP/mostlytext-production-two-graphviz.md" <<'MARKDOWN'
-          # MOSTLYTEXT_TWO_GRAPHVIZ_QUICKLOOK
-
-          MATH_BESIDE_TWO_GRAPHVIZ $x^2$
-
-          ```dot
-          digraph G { FIRST -> SECOND; }
-          ```
-
-          ```graphviz
-          digraph H { THIRD -> FOURTH; }
-          ```
-          MARKDOWN
-          cat > "$RUNNER_TEMP/mostlytext-production-mixed-graphviz.md" <<'MARKDOWN'
-          # MOSTLYTEXT_MIXED_GRAPHVIZ_QUICKLOOK
-
-          MATH_BESIDE_DIAGRAM $x^2$
-
-          ```dot
-          digraph G {
-          ```
-
-          ```graphviz
-          digraph G { GAMMA -> DELTA; }
-          ```
-          MARKDOWN
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-          root = Path(os.environ['RUNNER_TEMP'])
-          oversized = ('digraph G {\nOVERSIZED_SOURCE_MARKER [shape=box];\n'
-                       + ('// ' + 'x' * 61 + '\n') * 1024 + 'TAIL;\n}\n')
-          (root / 'mostlytext-production-oversized-graphviz.md').write_text(
-              '# MOSTLYTEXT_OVERSIZED_GRAPHVIZ_QUICKLOOK\n\n'
-              '```dot\n' + oversized + '```\n',
-              encoding='utf-8',
-          )
-          PY
-          ln -s "$RUNNER_TEMP/mostlytext-production-quicklook.md" "$RUNNER_TEMP/mostlytext-production-linked.md"
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-          source = "# QUICKLOOK_UTF16_BE_MARKER\r\n\r\n日本語 😀\r\n"
-          (Path(os.environ['RUNNER_TEMP']) / 'mostlytext-production-utf16-be.md').write_bytes(
-              b'\xfe\xff' + source.encode('utf-16-be')
-          )
-          PY
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$GITHUB_REPOSITORY" = Joncallim/mostlytext
+          test "$(id -un)" = runner
+          python3 .github/quicklook-production-probe/generate-reply-budget-inputs.py \
+            "$RUNNER_TEMP/mostlytext-reply-budget"
           /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$built"
           /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
           pluginkit -a "$provider"
@@ -184,7 +101,7 @@ jobs:
             "$RUNNER_TEMP/production-quicklook-process-rss.tsv" &
           sampler=$!
           trap 'kill "$sampler" 2>/dev/null || true' EXIT
-          open -R "$RUNNER_TEMP/mostlytext-production-quicklook.md"
+          open -R "$RUNNER_TEMP/mostlytext-reply-budget/budget-ordinary-01.md"
           python3 .github/scripts/run-owned-app-tests.py "$RUNNER_TEMP/production-quicklook/owned" \
             "$provider/Contents/MacOS/MostlyTextQuickLook" -- \
             xcodebuild -project "$RUNNER_TEMP/production-quicklook/fixture/MostlyTextProductionFinderProbe.xcodeproj" \
@@ -193,6 +110,7 @@ jobs:
             -resultBundlePath "$RUNNER_TEMP/production-quicklook/Finder.xcresult" \
             -parallel-testing-enabled NO -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120 \
+            -only-testing:ProductionFinderTests/QuickLookReplyBudgetTests \
             test-without-building 2>&1 | tee "$RUNNER_TEMP/production-quicklook-finder.log"
           kill "$sampler" 2>/dev/null || true
           wait "$sampler" 2>/dev/null || true
@@ -200,7 +118,9 @@ jobs:
       - name: Preserve first Finder outcome
         if: always()
         run: |
-          log show --info --last 5m --style compact --predicate 'subsystem == "app.mostlytext.quicklook.worker" || subsystem == "app.mostlytext.diagram"' \
+          log show --info --last 10m --style compact --predicate 'subsystem == "app.mostlytext.quicklook.budget"' \
+            > "$RUNNER_TEMP/production-quicklook-budget.log" 2>&1 || true
+          log show --info --last 10m --style compact --predicate 'subsystem == "app.mostlytext.quicklook.worker" || subsystem == "app.mostlytext.diagram"' \
             > "$RUNNER_TEMP/production-quicklook-worker.log" 2>&1 || true
           log show --last 3m --style compact --predicate \
             '(process CONTAINS "WebContent" || process == "sandboxd") && (eventMessage CONTAINS[c] "MostlyText" || eventMessage CONTAINS[c] "WebContent" || eventMessage CONTAINS[c] "deny" || eventMessage CONTAINS[c] "kill")' \
@@ -212,6 +132,7 @@ jobs:
           name: production-quicklook-finder
           path: |
             ${{ runner.temp }}/production-quicklook-*.log
+            ${{ runner.temp }}/production-quicklook-budget-fixtures.json
             ${{ runner.temp }}/production-quicklook-process-rss.tsv
             ${{ runner.temp }}/provider-entitlements.plist
             ${{ runner.temp }}/worker-entitlements.plist
