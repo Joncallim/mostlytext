@@ -324,7 +324,7 @@ extension DiagramPoolTerminationTests {
     }
 }
 
-private actor DiagramPoolTestSignal {
+actor DiagramPoolTestSignal {
     private var fired = false
     private var waiter: CheckedContinuation<Void, Never>?
 

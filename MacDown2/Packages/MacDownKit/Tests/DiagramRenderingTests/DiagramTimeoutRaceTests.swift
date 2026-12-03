@@ -63,7 +63,7 @@ struct DiagramTimeoutRaceTests {
             timeout: .seconds(1),
             timeoutError: Timeout()
         ) { acquired in
-            acquired()
+            try acquired()
             try await Task.sleep(for: .milliseconds(1200))
             return 42
         }
@@ -78,9 +78,42 @@ struct DiagramTimeoutRaceTests {
                 timeoutError: Timeout()
             ) { acquired in
                 try await Task.sleep(for: .seconds(2))
-                acquired()
+                try acquired()
                 return 42
             }
+        }
+    }
+
+    @Test(arguments: [false, true])
+    func stoppedAdmissionRejectsTheHandoffEvenIfTheWorkerReachesIt(_ expired: Bool) async {
+        let started = DiagramPoolTestSignal()
+        let release = DiagramPoolTestSignal()
+        let checked = DiagramPoolTestSignal()
+        let request = Task {
+            try await DiagramTimeoutRace.runWaitingForCancellationCleanupUntilMilestone(
+                timeout: expired ? .milliseconds(100) : .seconds(30),
+                timeoutError: Timeout()
+            ) { admit in
+                await started.fire()
+                await release.wait()
+                // The fake worker does not consult its task cancellation flag.
+                // The gate itself must refuse the late handoff.
+                #expect(throws: CancellationError.self) { try admit() }
+                await checked.fire()
+                return 42
+            }
+        }
+
+        await started.wait()
+        if expired {
+            await #expect(throws: Timeout.self) { try await request.value }
+        } else {
+            request.cancel()
+        }
+        await release.fire()
+        await checked.wait()
+        if !expired {
+            await #expect(throws: CancellationError.self) { try await request.value }
         }
     }
 }
