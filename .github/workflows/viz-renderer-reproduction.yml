@@ -1,4 +1,4 @@
-name: Complete Viz.js renderer reproduction
+name: Graphviz XML comment source reproduction
 
 on:
   workflow_dispatch: {}
@@ -48,7 +48,7 @@ jobs:
           source="$RUNNER_TEMP/viz-label/graphviz-label-source.tar.gz"
           gzip -dc "$source" | sha256sum | cut -d' ' -f1 | tee "$RUNNER_TEMP/viz-label/tar-sha256.txt"
           test "$(cat "$RUNNER_TEMP/viz-label/tar-sha256.txt")" = \
-            8abe6291c8bd33567cb5bd53bf426275c3332123987cb1be24b7dbff2fd4c051
+            5268f1e14039c4c3ee990118906b96ea9602054aacd3592c9b44dbb4afd547b8
           mkdir "$RUNNER_TEMP/spatial-oracle"
           graphviz=graphviz-16.0.0/lib
           tar -xzf "$source" -C "$RUNNER_TEMP/spatial-oracle" \
@@ -117,8 +117,34 @@ jobs:
       - name: Compare all five generated files and exercise the bundled renderer
         run: |
           python3 compliance/tools/verify_viz_renderer.py
-          python3 compliance/tools/verify_graphviz_label_renderer.py \
-            --prepared "$RUNNER_TEMP/viz-label" --built "$RUNNER_TEMP/viz-wrapper-built"
+          python3 - <<'PYTHON'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'compliance/tools')
+          import rebuild_viz_renderer as renderer
+          root = Path(os.environ['RUNNER_TEMP'])
+          proof = root / 'viz-label'
+          data = Path('compliance/evidence/graphviz-label-remedy/result.json').read_bytes()
+          assert hashlib.sha256(data).hexdigest() == '4511b6132f39d7790306afe9df6f34d0507dc9b4898bc2b38841d77ae860e961'
+          expected = json.loads(data)
+          prepared = json.loads((proof / 'label-prepared.json').read_bytes())
+          assert prepared['inherited_context'] == expected['inherited_context']
+          resource = Path('MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/viz-global.js')
+          assert renderer.backend.record(resource.read_bytes()) == expected['outputs']['viz-global.js']
+          archive = proof / 'wrapper-context' / 'graphviz-16.0.0.tar.gz'
+          assert prepared['archive'] == renderer.backend.record(archive.read_bytes())
+          observed = renderer.compare_files(root / 'viz-wrapper-built', expected['outputs'])
+          result = {**observed, 'source': prepared['archive'],
+                    'uncompressed_source_sha256': (proof / 'tar-sha256.txt').read_text().strip(),
+                    'source_head': os.environ['SOURCE_HEAD'], 'run_id': os.environ['GITHUB_RUN_ID']}
+          (proof / 'xml-comment-reproduction.json').write_text(json.dumps(result, indent=2) + '\n')
+          print(json.dumps(result, indent=2))
+          assert observed['all_outputs_equal'], 'The edited source produced different generated renderer bytes'
+          assert [observed['measured_versions'][k] for k in ('node', 'npm')] == expected['versions']
+          PYTHON
           node compliance/evidence/graphviz-label-remedy/qualify-label-renderer.cjs \
             "$PWD/compliance/evidence/viz-renderer-reproduction/historical-viz-global.js" \
             "$RUNNER_TEMP/viz-wrapper-built/viz-global.js" > "$RUNNER_TEMP/viz-label/rendered.json"
@@ -167,6 +193,7 @@ jobs:
             ${{ runner.temp }}/viz-wrapper/wrapper-prepared.json
             ${{ runner.temp }}/viz-label/label-prepared.json
             ${{ runner.temp }}/viz-label/rendered.json
+            ${{ runner.temp }}/viz-label/xml-comment-reproduction.json
             ${{ runner.temp }}/viz-label/cylinder-geometry.json
             ${{ runner.temp }}/viz-label/cylinder-oracle.log
             ${{ runner.temp }}/viz-label/route-oracle.log
