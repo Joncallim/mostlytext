@@ -29,10 +29,10 @@ The bucket list follows the six pointer updates identified in the
 [Mermaid queue comparison](../mermaid-remedies/README.md#dagre-feedback-arc-queue).
 Reuse that first-party ordered-set and weak-map design for the D2 bucket
 list. The min-priority queue explicitly cites Cormen and coauthors. Prim
-calls that queue. Review the Graphlib callers before changing either,
-preserving Dijkstra and supported layout behavior. Exact artifact checks
+calls that queue. The caller review below establishes that D2’s layout
+does not use Dijkstra, Prim or their priority queue. Exact artifact checks
 must show removal or replacement from all three payloads, alongside
-deterministic cyclic Dagre and weighted-graph comparisons. A source-only
+deterministic cyclic Dagre and weighted-layout comparisons. A source-only
 patch would leave these bodies in the shipped renderer.
 
 ## Tested local replacement
@@ -60,7 +60,9 @@ The local build reproduced the replacement payload once in the browser
 WebAssembly and once per native slice. It rejected a modified input
 source before writing an overlay. The standalone JavaScript comparison
 matched 240 cyclic and weighted layouts, half with the greedy feedback
-queue enabled. The offline browser worker matched compilation and SVG
+queue enabled directly in Dagre. D2's current graph setup does not set
+`acyclicer`, so its product fixtures use Dagre's default depth-first path.
+The offline browser worker matched compilation and SVG
 output on 31 fixtures with Dagre and the same 31 with ELK. Direct calls
 to each native bridge matched 30 SVGs and identical rejection of empty
 input. The first bridge comparison stopped at the predecessor's empty
