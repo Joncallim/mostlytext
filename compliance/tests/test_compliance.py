@@ -254,6 +254,26 @@ class ComplianceCheckTests(unittest.TestCase):
         self.fx.write("MacDown2/Packages/MacDownKit/Package.swift", f'.package(url: "{REMOTE_URL}", exact: "1.1.0"),\n')
         self.assertFailsWith("stale mapping")
 
+    def test_known_source_obligation_cannot_be_dropped_or_disabled(self) -> None:
+        component = self.fx.inventory["components"][0]
+        offer = component.pop("source_offer")
+        for owner in ("d2", "katex-amsmath", "katex-latex-base", "katex-mathtools", "viz-js"):
+            component["id"] = owner
+            for value in (None, False, "true"):
+                with self.subTest(owner=owner, required=value):
+                    if value is None:
+                        component.pop("source_offer", None)
+                    else:
+                        component["source_offer"] = {**offer, "required": value}
+                    self.fx.save()
+                    message = f"{owner}: required source offer must be declared"
+                    self.assertFailsWith(message)
+                    self.assertFailsWith(message, release=True)
+        component["id"] = "d2"
+        component["source_offer"] = offer
+        self.fx.save()
+        self.assertEqual(self.fx.check(release=True).errors, [])
+
     def test_missing_required_source_location_fails(self) -> None:
         self.fx.inventory["components"][0]["source_offer"]["location"] = ""
         self.fx.save()

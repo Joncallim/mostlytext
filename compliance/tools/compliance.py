@@ -46,6 +46,12 @@ QUICK_LOOK_WORKER_RESOURCES = (
     "MostlyTextQuickLookWorker.xpc/Contents/Resources/"
 )
 
+# These retained distributions have documented corresponding-source obligations
+# under LC-09. Removing an offer from inventory cannot waive its obligation.
+REQUIRED_SOURCE_OFFER_OWNERS = frozenset({
+    "d2", "katex-amsmath", "katex-latex-base", "katex-mathtools", "viz-js",
+})
+
 REQUIRED_FIELDS = ("id", "name", "kind", "version", "upstream", "licence", "copyright", "licence_texts", "provenance")
 SKIP_DIRS = {".git", ".build", ".swiftpm", "DerivedData", "xcuserdata", "node_modules"}
 MACHO_MAGICS = {bytes.fromhex(value) for value in (
@@ -546,7 +552,10 @@ def check(root: Path, release: bool = False, artifact: Path | None = None) -> Re
                 report.error(f"{cid}: runtime resource needs distinct app-relative artifact paths: {resource.get('name')}")
 
         offer = component.get("source_offer")
-        if offer and offer.get("required"):
+        if cid in REQUIRED_SOURCE_OFFER_OWNERS and (
+                not isinstance(offer, dict) or offer.get("required") is not True):
+            report.error(f"{cid}: required source offer must be declared")
+        elif offer and offer.get("required"):
             if not offer.get("location"):
                 report.error(f"{cid}: source availability is required ({offer.get('reason', 'copyleft')}) but no source location is recorded")
             elif release and offer.get("status") != "verified":
