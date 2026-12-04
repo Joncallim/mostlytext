@@ -9,6 +9,15 @@ response, permission or completed review.
 
 ## Current origin dispositions
 
+The [public revision 7 replay](evidence/source-offers/revision-7-publication.md#fresh-replay-from-the-public-source-package)
+confirms exact D2 output from the published source and rechecks the Graphviz
+project and SDK input ledgers against the published projections. The
+[Graphlib initializer review](evidence/mermaid-generated-runtime/README.md#graphlib-initializers-in-dagre)
+bounds 74 Mermaid mappings to their emitted module initialization code. The
+four strict findings still require documented closure of their remaining
+origin and attribution scope.
+
+
 - **Current follow-up.** The [Graphviz label-index replacement](evidence/graphviz-label-remedy/)
   removes the historical R-tree and the reused Hilbert explanation. The current
   renderer and all five generated outputs have a separate source/build receipt.

@@ -35,3 +35,22 @@ The four remaining strict source findings concern D2 provenance, D2's
 aggregate review, Mermaid's aggregate review and the Viz.js aggregate review.
 The final signed-app licence interface, fonts and installed resource
 verification remain separate release gates.
+
+## Fresh replay from the public source package
+
+The [replay receipt](revision-7-replay.json) binds 744 archived members across
+the three release archives. On the owner build Mac, a freshly downloaded Go
+1.24.6 SDK, the public revision 7 D2 archive and the three pinned upstream
+module ZIPs produced the exact shipped browser WebAssembly, universal Quick
+Look archive and bridge header. The SDK supplied the one generated
+stdlib input. The archive supplied all other selected paths, including
+the three reviewed Go replacements with their pinned bytes.
+
+The revision 7 Graphviz archive supplied the exact files for the project
+dependency replay, including 265 compile rules, 480 source inputs and 13
+installed aliases. The Emscripten source projection supported the separate
+replay of 1,326 SDK compiler dependency paths and their selected notices.
+
+These checks bind the published preferred inputs to the current technical
+evidence. They leave the remaining per-file origin review and the exact
+signed-app acceptance open.

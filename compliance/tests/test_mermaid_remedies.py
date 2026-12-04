@@ -1,6 +1,7 @@
 """Negative controls for scoped Mermaid bundle replacement integrity."""
 
 import hashlib
+import importlib.util
 import json
 import shutil
 import sys
@@ -17,6 +18,52 @@ import patch_mermaid_remedies as patch  # noqa: E402
 class MermaidRemedyTests(unittest.TestCase):
     def test_production_resource_matches_the_first_party_recipes(self):
         patch.verify(ROOT, (ROOT / patch.RESOURCE).read_bytes())
+
+    def test_generated_runtime_evidence_requires_exact_replay_and_inventory(self):
+        script = ROOT / 'compliance/evidence/mermaid-generated-runtime/verify.py'
+        spec = importlib.util.spec_from_file_location('mermaid_generated_runtime_evidence', script)
+        evidence = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(evidence)
+        notices = ROOT / 'compliance/licenses'
+        evidence.verify(ROOT, notices)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            recipe = root / patch.EVIDENCE
+            recipe.parent.mkdir(parents=True)
+            shutil.copytree(ROOT / patch.EVIDENCE, recipe)
+            runtime = root / patch.RESOURCE
+            runtime.parent.mkdir(parents=True)
+            shipped = (ROOT / patch.RESOURCE).read_bytes()
+            runtime.write_bytes(shipped)
+            inventory = json.loads((ROOT / 'compliance/inventory.json').read_bytes())
+            component = next(row for row in inventory['components'] if row['id'] == 'mermaid')
+            binding = next(row for row in component['runtime_resources'] if row['path'] == patch.RESOURCE.as_posix())
+            binding['sha256'] = '0' * 64
+            inventory_path = root / 'compliance/inventory.json'
+            inventory_path.write_text(json.dumps(inventory))
+            with self.assertRaisesRegex(ValueError, 'differs from its inventory binding'):
+                evidence.verify(root, notices)
+
+            changed = b'!' + shipped[1:]
+            runtime.write_bytes(changed)
+            binding['sha256'] = hashlib.sha256(changed).hexdigest()
+            inventory_path.write_text(json.dumps(inventory))
+            with self.assertRaisesRegex(ValueError, 'Mermaid unchanged bytes differ'):
+                evidence.verify(root, notices)
+
+            previous_recipe = patch.recipe(root, 'natural-spline')
+            source = recipe / 'natural-spline.js'
+            source.write_bytes(source.read_bytes().rstrip() + b'\n/* unreviewed recipe change */\n')
+            current_recipe = patch.recipe(root, 'natural-spline')
+            self.assertEqual(shipped.count(previous_recipe), 1)
+            changed = shipped.replace(previous_recipe, current_recipe)
+            runtime.write_bytes(changed)
+            binding['sha256'] = hashlib.sha256(changed).hexdigest()
+            inventory_path.write_text(json.dumps(inventory))
+            patch.verify(root, changed)
+            with self.assertRaisesRegex(ValueError, 'successor hash is not reviewed'):
+                evidence.verify(root, notices)
 
     def test_katex_distribution_notice_cannot_be_omitted_or_rewritten(self):
         shipped = (ROOT / patch.RESOURCE).read_bytes()
