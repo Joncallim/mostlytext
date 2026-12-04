@@ -171,7 +171,7 @@ their original archive bytes and include links to the new notice supplements.
 | Component | Evidence available now | Remaining proof |
 | --- | --- | --- |
 | D2 | The [current source replay](evidence/d2-script-correspondence/README.md) matches the WebAssembly and both native Quick Look slices. The [Liberation Mono replacement](evidence/d2-font-replacement/README.md) preserves all 18 original font tables and the existing name. | Complete the current Go, browser and native provenance review, and check the fonts and notices in the exact signed app. |
-| Graphviz | All five renderer outputs reproduce. The [project input](evidence/graphviz-link-inputs/project-input-review.md) and [SDK dependency](evidence/graphviz-link-inputs/sdk-dependency-review.md) ledgers bind the packaged source to the active compiler inputs. | Finish the linked-code review, verify anonymous downloads, and inspect the installed renderer and notices. |
+| Graphviz | All five renderer outputs reproduce. The [project input](evidence/graphviz-link-inputs/project-input-review.md) and [SDK dependency](evidence/graphviz-link-inputs/sdk-dependency-review.md) ledgers bind the packaged source to the active compiler inputs. | Finish the linked-code review and inspect the renderer and notices in the exact signed app. |
 | Mermaid | The [current replacements and provenance](evidence/mermaid-remedies/README.md) record the retained Framer and Velocity notices and the replacement for the earlier Rough.js flatness helper. The original parser classification and generated runtime evidence are preserved. | Finish the wider nested-code review and check the exact installed renderer and notices. |
 
 The [archive plan](ARCHIVE_PLAN.md) governs packaging and download verification.
