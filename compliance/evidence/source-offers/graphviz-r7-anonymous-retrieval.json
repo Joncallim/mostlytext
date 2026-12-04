@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "method": "anonymous-https-get",
+  "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r7/",
+  "fetched_at_utc": "2026-12-04T02:39:43Z",
+  "files": [
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/SHA256SUMS",
+      "size": 1942,
+      "sha256": "21892cf5ed78ca41659eeef8deb607029b24a7f416e6d464eacf19928cd15260",
+      "http_status": 200
+    },
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/THIRD_PARTY_NOTICES.md",
+      "size": 1226966,
+      "sha256": "dd027719c8106ea77e11fbe6aae09562d889c5a5397f3bf1d4cf385139844a3d",
+      "http_status": 200
+    },
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/mostlytext-1.0.0-r7-graphviz-source.tar.gz",
+      "size": 61880911,
+      "sha256": "1d33a6e7406bac245c224ec69aabc520d36c06178f11edac02c0f5ef15dd1868",
+      "http_status": 200
+    },
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/sbom.cdx.json",
+      "size": 227784,
+      "sha256": "5b48971e87559f9fdb35bcd3253795e6ef59d75bad2aab354e8f7871f089b626",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/graphviz-r7/",
+      "size": 676,
+      "sha256": "0ecd9c0f7c5d42b7cfd30fba3c17dce55380043a3eee84d5aaaf6ef46b2f37bb",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r7/",
+      "size": 869,
+      "sha256": "2cb940cff61dd8f67dd0e46b6799ae77a082dd5068cea7ba090c4bbb31b407ab",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r7/GRAPHVIZ-R2-R3-SOURCE-NOTICES.txt",
+      "size": 27162,
+      "sha256": "e46537fdf4730dc6268f520933b032247a4141883dcda6272d8da95dc7bc83fd",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r7/SHA256SUMS",
+      "size": 1942,
+      "sha256": "21892cf5ed78ca41659eeef8deb607029b24a7f416e6d464eacf19928cd15260",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r7/THIRD_PARTY_NOTICES.md",
+      "size": 1226966,
+      "sha256": "dd027719c8106ea77e11fbe6aae09562d889c5a5397f3bf1d4cf385139844a3d",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r7/sbom.cdx.json",
+      "size": 227784,
+      "sha256": "5b48971e87559f9fdb35bcd3253795e6ef59d75bad2aab354e8f7871f089b626",
+      "http_status": 200
+    }
+  ]
+}
