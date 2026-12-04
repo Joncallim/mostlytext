@@ -7,12 +7,14 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "compliance" / "tools"))
 
+import verify_d2_browser_lineage as browser_lineage  # noqa: E402
 import verify_d2_offer  # noqa: E402
 import prepare_d2_source_offer as prepare  # noqa: E402
 from seed_d2_module_proxy import project_module  # noqa: E402
@@ -25,6 +27,37 @@ from prepare_current_d2_source import (  # noqa: E402
 
 
 class D2OfferVerifierTests(unittest.TestCase):
+
+    def test_browser_lineage_allows_only_the_reviewed_export_and_wasm_literal(self):
+        # A small substitute for the multi-megabyte external provenance inputs.
+        publisher = b'prefix;fw="QUJD";function Bf(){} export{lw as D2}'
+        current = b'prefix;fw="REVG";function Bf(){} window.D2=lw;'
+        patched = publisher.replace(browser_lineage.EXPORT, browser_lineage.GLOBAL_EXPORT)
+        with patch.multiple(browser_lineage, PUBLISHER_BROWSER_SHA=browser_lineage.sha(patched),
+                            FONT_PREDECESSOR_SHA=browser_lineage.sha(current)):
+            self.assertEqual(browser_lineage.compare_font_predecessor(publisher, current),
+                             b'prefix;fw="";function Bf(){} window.D2=lw;')
+            with self.assertRaisesRegex(ValueError, 'outside the WebAssembly literal'):
+                browser_lineage.compare_font_predecessor(publisher, b'changed;' + current)
+            with self.assertRaisesRegex(ValueError, 'not the reviewed build'):
+                browser_lineage.compare_font_predecessor(publisher, current.replace(b'REVG', b'QUJD'))
+            with self.assertRaisesRegex(ValueError, 'exactly one compressed WebAssembly literal'):
+                browser_lineage.compare_font_predecessor(publisher, current + current)
+            with self.assertRaisesRegex(ValueError, 'exactly one publisher export'):
+                browser_lineage.compare_font_predecessor(publisher + browser_lineage.EXPORT, current)
+
+    def test_browser_lineage_receipt_binds_public_archive_and_shipping_resource(self):
+        root = REPO / 'compliance/evidence'
+        receipt = json.loads((root / 'd2-script-correspondence/browser-lineage.json').read_bytes())
+        public = json.loads((root / 'source-offers/revision-7-replay.json').read_bytes())
+        archive = public['verified_source_archives']['mostlytext-1.0.0-r7-d2-source.tar.gz']
+        self.assertEqual(receipt['public_source_archive_sha256'], archive['sha256'])
+        self.assertEqual(receipt['public_source_archive_sha256'], browser_lineage.R7_OFFER_SHA)
+        repack = json.loads((root / 'd2-elk-replacement/browser-repack.json').read_bytes())
+        self.assertEqual(receipt['browser_repack'], repack)
+        browser = browser_lineage.BROWSER.read_bytes()
+        self.assertEqual((len(browser), browser_lineage.sha(browser)),
+                         (repack['candidateBytes'], repack['candidate']))
 
     def test_go_module_projection_keeps_build_source_and_licence(self):
         module = 'example.org/example'

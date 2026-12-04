@@ -1,0 +1,64 @@
+{
+  "status": "local_renderer_candidate",
+  "parent": "6feaef9a8a688e04788897b493dcb8e3fd869141",
+  "preferred_source_projection": {
+    "dagre.js": {
+      "sha256": "4508e073151b9626ef813a4d4c94fe009ee19567cb00c3259a493e01f632bb3e",
+      "bytes": 277242
+    },
+    "dagre.js.br": {
+      "sha256": "edd88807a636858e5cc8dcd4b6fb53e51170275713695bfa7667979ee28a3e72",
+      "bytes": 52577
+    }
+  },
+  "browser_wasm": {
+    "sha256": "b863e8f615f75a31151f9be0f4d6480ecb5b33e7dd5c2b49c7ca0610a1dc207b",
+    "bytes": 23631648,
+    "compressed_dagre_offset": 21563057
+  },
+  "native_archive": {
+    "sha256": "123f89b74261bdf7b30c8e9068f206417212a7aaa2bafd7482ff62bea214998f",
+    "bytes": 62228664,
+    "slices": {
+      "x86_64": {
+        "sha256": "a9507158b16f7ffacbeac90a7b2d560e6b4d9d3e7d4576d91cd22f214917a1df",
+        "bytes": 30090272,
+        "dagre_script_offset": 13113336
+      },
+      "arm64": {
+        "sha256": "39aa7eb03d77884a0d472e8be635394f469b5b533cc8e17042ed7970b9159f35",
+        "bytes": 32138344,
+        "dagre_script_offset": 12359848
+      }
+    }
+  },
+  "native_header": {
+    "sha256": "9b450c7ed42620703986ca3ef029e2358d1067722696184cf754b924a6d48153",
+    "bytes": 1807
+  },
+  "layout_fixtures": 240,
+  "browser_fixtures": {
+    "dagre": 31,
+    "elk": 31
+  },
+  "native_fixtures": {
+    "arm64": {
+      "svg_matches": 30,
+      "empty_input_rejections": 1
+    },
+    "x86_64": {
+      "svg_matches": 30,
+      "empty_input_rejections": 1
+    }
+  },
+  "renderer_fixture_sha256": "fb7b8e7fa87d6c4ba485414c8d2af0085ecb292ec7b3601f9dc2e0f778f89151",
+  "native_bridge_probe_sha256": "78f36fa38acaba4e70560f3f8a0706484f3f70e295662e2c8fb5ad6ac1f1008a",
+  "preferred_source_archive": {
+    "sha256": "b0f7875f71fa2717845b88a7c9ce025699b3e4898851ed158fc5772040be9266",
+    "members": 332
+  },
+  "checked_rebuilds": [
+    "browser_wasm",
+    "native_archive"
+  ]
+}

@@ -46,6 +46,20 @@ QUICK_LOOK_WORKER_RESOURCES = (
     "MostlyTextQuickLookWorker.xpc/Contents/Resources/"
 )
 
+# These retained distributions have documented corresponding-source obligations
+# under LC-09. An inventory edit cannot remove the owner while its renderer remains.
+D2_RESOURCE_DIRECTORY = Path("MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources")
+D2_NATIVE_ARCHIVE = Path(
+    "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a"
+)
+REQUIRED_SOURCE_OFFER_CARRIERS = {
+    "d2": (D2_RESOURCE_DIRECTORY / "d2-browser.js", D2_RESOURCE_DIRECTORY / "d2.wasm", D2_NATIVE_ARCHIVE),
+    "katex-amsmath": (patch_mermaid_remedies.RESOURCE,),
+    "katex-latex-base": (patch_mermaid_remedies.RESOURCE,),
+    "katex-mathtools": (patch_mermaid_remedies.RESOURCE,),
+    "viz-js": (verify_graphviz_label_renderer.RESOURCE,),
+}
+
 REQUIRED_FIELDS = ("id", "name", "kind", "version", "upstream", "licence", "copyright", "licence_texts", "provenance")
 SKIP_DIRS = {".git", ".build", ".swiftpm", "DerivedData", "xcuserdata", "node_modules"}
 MACHO_MAGICS = {bytes.fromhex(value) for value in (
@@ -482,6 +496,10 @@ def check(root: Path, release: bool = False, artifact: Path | None = None) -> Re
     for duplicate in sorted({i for i in ids if ids.count(i) > 1}):
         report.error(f"duplicate component id: {duplicate}")
 
+    for owner, carriers in REQUIRED_SOURCE_OFFER_CARRIERS.items():
+        if owner not in ids and any((root / carrier).is_file() for carrier in carriers):
+            report.error(f"{owner}: retained renderer requires a source-offer owner")
+
     first_party_text = root / inventory["first_party"]["licence_text"]
     if not first_party_text.is_file():
         report.error(f"first-party licence text missing: {inventory['first_party']['licence_text']}")
@@ -546,7 +564,11 @@ def check(root: Path, release: bool = False, artifact: Path | None = None) -> Re
                 report.error(f"{cid}: runtime resource needs distinct app-relative artifact paths: {resource.get('name')}")
 
         offer = component.get("source_offer")
-        if offer and offer.get("required"):
+        if offer is not None and not isinstance(offer, dict):
+            report.error(f"{cid}: source offer must be an object")
+        elif cid in REQUIRED_SOURCE_OFFER_CARRIERS and (offer is None or offer.get("required") is not True):
+            report.error(f"{cid}: required source offer must be declared")
+        elif offer and offer.get("required"):
             if not offer.get("location"):
                 report.error(f"{cid}: source availability is required ({offer.get('reason', 'copyleft')}) but no source location is recorded")
             elif release and offer.get("status") != "verified":
@@ -924,7 +946,7 @@ def render_notices(root: Path, inventory: dict) -> str:
         if component.get("modifications"):
             lines.append(f"- Local modifications: {component['modifications']}")
         offer = component.get("source_offer")
-        if offer and offer.get("required"):
+        if isinstance(offer, dict) and offer.get("required") and offer.get("location"):
             lines.append(f"- Source code: {offer['location']}")
         if component.get("fonts"):
             lines.append("- Fonts: " + ", ".join(f"{f['name']} ({f['licence']})" for f in component["fonts"]))
