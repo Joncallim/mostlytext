@@ -1,0 +1,30 @@
+{
+  "publisher_archive_sha256": "b84f8fe9b8d4e32223a436a54aa47867179856612174e803c04a725c93834191",
+  "publisher_browser_sha256": "9898965444a940cdbedda3b039f717e96a86ffe9b3170bf30f8fea94ffb66e8a",
+  "font_predecessor_sha256": "ef6d450712e4356ccdd5e9e3a732c4b9a761ac69ab7a71407012ad36dcf49fd0",
+  "export_patched_without_wasm_sha256": "f17128b5f18fb65f9b15c153bd4ebce346e95460044047a32709ccc37445a05e",
+  "export_patched_without_wasm_bytes": 867031,
+  "public_source_archive_sha256": "4e3a5721fdef725918e2e3661b3281b67bc1848dad633ef768680c1d8fe91c97",
+  "preferred_source_archive_sha256": "cc1fc36f5a7e4933c24da1368c6fc90e221f4da25b0d72af441f23bbedb24709",
+  "browser_repack": {
+    "node": "v26.11.1",
+    "brotliQuality": 11,
+    "original": "10d9bd5f664ee131783df6c39fc864452758ba8b7e39e05998fec81658426a1c",
+    "candidate": "d2dcda2735c3e30c340b54b069c9f7c0be13f24d9a61d455763c34e9e659f84b",
+    "candidateBytes": 794221,
+    "elements": {
+      "elkJsCompressed": {
+        "oldSourceSha256": "a297b92da4a257b95c129cc1d8cfb379e2c89bcd4442af90ac06fdd2b1e220b4",
+        "replacementSourceSha256": "a0365d9d1e37bbbaa42226a012d91eea38ecc64bdcbeda1b67275e4ba948c394",
+        "replacementBrotliSha256": "f4ed7397da2f672b1125e7c6f27b37e81eb063dd8898d71257cc23b4ead85337",
+        "replacementBrotliBytes": 329828
+      },
+      "setupJsCompressed": {
+        "oldSourceSha256": "f61eed4769932305445578c29a3e45d5f1232c1baca63b39a81101743d702aab",
+        "replacementSourceSha256": "c3ec683e69f427a96be240f31a13e65a1c51f79e0fe42d7791325c7fdfe6fe3b",
+        "replacementBrotliSha256": "802a501185a12f4f18d92d2fa8d8f8bd9dccc3e507b54c7c9c178076ed220acc",
+        "replacementBrotliBytes": 76
+      }
+    }
+  }
+}

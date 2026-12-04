@@ -33,6 +33,12 @@ origin and attribution scope.
   Pixel and Unicode input credits](evidence/d2-runtime-origins/README.md).
   The current exact browser and both native builds use the [curve and
   font-subset remedy](evidence/d2-geometry-and-subsets/README.md).
+  The [browser lineage replay](evidence/d2-script-correspondence/browser-lineage.md)
+  reproduces the exact shipping loader from the official npm bytes, the
+  pinned font-replacement predecessor and the public revision 7 D2 source.
+  A separate [Dagre payload review](evidence/d2-script-correspondence/dagre-retained.md)
+  locates the still-retained textbook-linked factory bodies in the shipped
+  browser WebAssembly and both native architectures.
   The original Particle In Cell/Schmitt, Graphics Gems/Gonum and Stack
   Overflow geometry routes remain predecessor evidence. The current
   app, browser worker and linked fixtures have separate acceptance.
@@ -70,9 +76,11 @@ origin and attribution scope.
   binds all 21 source-matched table offsets to three shipped Wasm bodies
   and verifies the parser and scanner paths through offline replay. The
   [project compiler ledger](evidence/graphviz-link-inputs/project-input-review.md)
-  binds 482 source files and 13 installed names to the packaged sources.
-  It records the Graphics Gems V author dedication for the adapted
-  orthogonal-routing code. The wider linked-code and exact-artifact review
+  binds 480 source paths and 13 installed names to the published sources.
+  The [radial layout review](evidence/graphviz-link-inputs/project-input-review.md#radial-layout)
+  compares the Graphviz implementation with the Wills paper it credits.
+  The project ledger also records the Graphics Gems V author dedication
+  for the adapted orthogonal-routing code. The wider linked-code and exact-artifact review
   stay open.
 
 The review history below records the state of its individual evidence

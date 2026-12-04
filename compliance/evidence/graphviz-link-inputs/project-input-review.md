@@ -55,3 +55,27 @@ Graphviz tar, the Expat tar and `viz.c`. The script binds these files to
 the included compiler capture and compares the complete ledger and
 configuration recipe receipt. The optional runtime check takes the
 matching repository `viz-global.js` as input.
+
+## Radial layout
+
+The published Graphviz source identifies Emden R. Gansner as the author
+of `twopiinit.c` and cites Graham Wills's
+[GD'97 NicheWorks paper](https://link.springer.com/chapter/10.1007/3-540-63938-1_85).
+The exact compiler inputs are `lib/twopigen/twopiinit.c` (4,825 bytes),
+`circle.c` (8,910 bytes) and `circle.h` (1,317 bytes). All three are
+bound by the project ledger and retain their AT&T copyright and EPL 2.0
+headers in the [public source archive](https://mostlytext.app/opensource/1.0.0/r7/).
+The [active link capture](https://github.com/Joncallim/mostlytext/actions/runs/47106907403)
+records `twopi_layout` pulling in `circleLayout`.
+This is a retained project route rather than an unused paper reference.
+
+Wills's [published follow-up, §3.1](https://ptacts.uspto.gov/ptacts/public-informations/petitions/1556631/download-documents?artifactId=IIJQh5LW2rADRa5-ZaFiCPSfNaBK_lD_LlAgHlVTpSdqdyAW8RsLe8I#page=4)
+describes a central root, layers by distance and angles based on subtree
+size. It uses a strongest-weight rule during tree construction and can
+add a synthetic root. The Graphviz code operates on its own graph and
+attribute records, walks the graph by distance, accepts an explicit root
+and allocates angular span proportional to subtree leaf count. The
+compiler inputs carry the short bibliographic credit and Graphviz's own
+comments and data structures. This comparison identifies the shared
+algorithmic approach. It provides no evidence of imported NicheWorks
+source and does not infer a grant for any such source.
