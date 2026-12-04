@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "source_commit": "db6d614436be18a24ec022f9dc00b11b36e9d6f1",
+  "source_tree": "2cc0c15b10d9ff0f8e3818271eae4584ed7e1824",
+  "verified_source_archives": {
+    "mostlytext-1.0.0-r7-d2-source.tar.gz": {
+      "sha256": "4e3a5721fdef725918e2e3661b3281b67bc1848dad633ef768680c1d8fe91c97",
+      "members_verified": 382
+    },
+    "mostlytext-1.0.0-r7-graphviz-source.tar.gz": {
+      "sha256": "1d33a6e7406bac245c224ec69aabc520d36c06178f11edac02c0f5ef15dd1868",
+      "members_verified": 285
+    },
+    "mostlytext-1.0.0-r7-mermaid-ams-source.tar.gz": {
+      "sha256": "61a5ffce49b2ae81eb9a3c3ba672fbe802932340eb0cd14c85a138a3678d122b",
+      "members_verified": 77
+    }
+  },
+  "d2": {
+    "go_sdk_sha256": "4e29202c49573b953be7cc3500e1f8d9e66ddd12faa8cf0939a4951411e09a2a",
+    "go_selected_source_paths": 1355,
+    "go_projected_overlay_paths": {
+      "go/src/hash/crc32/crc32_amd64.go": "9644a180760bd7d07290ff8764358df97629332fa83091c47cf88022c4fa1ac2",
+      "go/src/hash/crc32/crc32_amd64.s": "b34233ae94869efc733e075a63a6f0b1455c124d486d5e8033115e2822f2701f",
+      "go/src/runtime/mgcscavenge.go": "210b3e0560c1cfaad119f5b5ee53e0e7f4772f0453818dec26f28e1ab8fdaf16"
+    },
+    "go_sdk_generated_input": {
+      "path": "go/src/internal/runtime/sys/zversion.go",
+      "sha256": "f69c03727973664529c2e6fa2d2c53b2d3440c887938d0d9b22254f7984052f2"
+    },
+    "outputs": {
+      "wasm": {
+        "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
+        "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+        "bytes": 23633184
+      },
+      "native_archive": {
+        "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a",
+        "sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+        "bytes": 62253240
+      },
+      "bridge_header": {
+        "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/D2NativeQuickLook.h",
+        "sha256": "9b450c7ed42620703986ca3ef029e2358d1067722696184cf754b924a6d48153",
+        "bytes": 1807
+      }
+    }
+  },
+  "graphviz": {
+    "projection_sha256": "b9a8539a4f82d4f02eb2dcd35cf5eedbcba7cc6d7f7b83cff9505c5320d32a99",
+    "backend_binding": "ed3039ab4d38889da7c4e602af456246c62663191edb5178359abd5db3a4a774",
+    "project_compile_rules": 265,
+    "project_input_paths": 480,
+    "installed_aliases": 13,
+    "sdk_input_paths": 1326
+  }
+}

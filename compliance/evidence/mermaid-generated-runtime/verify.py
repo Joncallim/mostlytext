@@ -9,8 +9,8 @@ from collections import Counter
 from pathlib import Path
 
 EVIDENCE = Path(__file__).resolve().parent
+GRAPHLIB_RECEIPT_SHA = '6309b95d93884fec3f98325c47dec6d9c97ec9659ac0133168ed4bf6b94dc65e'
 RECEIPT_SHA = 'c2d8c6a48d2b30245134f232e5b29f234a0350fb994d6e3db484521c5c83b98a'
-REVIEWED_REMEDIATED_SHA = '8dbbf63356248acf0a487a0c9fd54350b20752dd0217d4eeec7c5d3c255eba78'
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 
 
@@ -23,20 +23,41 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def verify_runtime(root, notices, record):
+def verify_runtime(root, notices, record, graphlib_record):
     shipped = (root / RESOURCE).read_bytes()
     shipped_sha = sha(shipped)
+    splices = []
     if shipped_sha != record['current_sha256']:
         # Bind the reviewed successor to the same pinned publisher bundle.
         sys.path.insert(0, str(EVIDENCE.parents[1] / 'tools'))
-        from patch_mermaid_remedies import BASE_SHA, mermaid_body, verify as verify_remedies
+        from patch_mermaid_remedies import BASE_SHA, read_manifest, recipe, verify as verify_remedies
 
         require(record['historical_sha256'] == BASE_SHA,
                 'Mermaid generated runtime publisher baseline changed')
         verify_remedies(root, shipped)
-        shipped = mermaid_body(root, shipped)
-        require(sha(shipped) == REVIEWED_REMEDIATED_SHA,
-                'Mermaid generated runtime resource changed')
+        for row in read_manifest(root)['splices']:
+            start, end = row['start'], row['end']
+            splices.append((start, end, len(recipe(root, row['recipe'])) - (end - start)))
+        inventory = json.loads((root / 'compliance/inventory.json').read_bytes())
+        owners = [component for component in inventory['components'] if component['id'] == 'mermaid']
+        require(len(owners) == 1, 'Mermaid generated runtime requires one inventory owner')
+        expected = {'name': RESOURCE.name, 'path': RESOURCE.as_posix(), 'sha256': shipped_sha}
+        resources = [item for item in owners[0]['runtime_resources'] if item['path'] == expected['path']]
+        require(len(resources) == 1 and all(resources[0].get(key) == value for key, value in expected.items()),
+                'Mermaid generated runtime differs from its inventory binding')
+        require(shipped_sha == graphlib_record['reviewed_successor_sha256'],
+                'Mermaid generated runtime successor hash is not reviewed')
+    for row in graphlib_record['rows']:
+        initializer = row['initializer'].encode()
+        start = row['byte_start']
+        if splices:
+            require(all(end <= start or begin >= start + len(initializer) for begin, end, _ in splices),
+                    'Mermaid remedy overlaps a reviewed Graphlib initializer')
+            offset = start + sum(delta for _, end, delta in splices if end <= start)
+            preserved = shipped[offset:offset + len(initializer)] == initializer
+        else:
+            preserved = shipped.count(initializer) == 1
+        require(preserved, 'Mermaid Graphlib initializer changed: ' + row['source'])
     outer = record['esbuild_outer']
     require(sha(shipped[outer['start']:outer['end']]) == outer['rawSha256'],
             'Mermaid outer esbuild runtime changed')
@@ -46,7 +67,7 @@ def verify_runtime(root, notices, record):
             'Jison replay lock changed')
 
 
-def replay_mappings(root, path, record):
+def replay_mappings(root, path, record, graphlib):
     sys.path.insert(0, str(root / 'compliance/tools'))
     from source_map_evidence import mapped_positions
 
@@ -61,11 +82,24 @@ def replay_mappings(root, path, record):
     for index, row in sources.items():
         require(sha(raw['sourcesContent'][index].encode()) == row['generated_sha256'],
                 'Jison mapped grammar output changed')
+    graphlib_sources = {row['source']: row for row in graphlib}
+    initializers = {index: graphlib_sources[name] for index, name in enumerate(raw['sources'])
+                    if name in graphlib_sources}
+    require(len(initializers) == len(graphlib), 'Graphlib map source count changed')
+    positions = {index: [] for index in initializers}
+    successor = {}
+    previous_index = None
     counters = {index: Counter() for index in sources}
     updates = Counter()
     first_map_column = None
     webpack = {item['path']: item for item in record['webpack_prebundle_screen']}
-    for line, column, index, source_line, _ in mapped_positions(raw, original.decode()):
+    original_text = original.decode()
+    for line, column, index, source_line, source_column in mapped_positions(raw, original_text):
+        if previous_index in initializers:
+            successor[previous_index] = (line, column, index)
+        previous_index = index
+        if index in initializers:
+            positions[index].append([line, column, source_line, source_column])
         if first_map_column is None:
             require(line == 0, 'Mermaid first generated mapping moved')
             first_map_column = column
@@ -84,14 +118,40 @@ def replay_mappings(root, path, record):
         require(count == webpack[name]['counts']['webpack'], 'Webpack prebundle mapping count changed')
     require(updates.keys() == webpack.keys(), 'Webpack prebundle mapping group changed')
 
+    lines = original_text.split('\n')
+    for index, row in initializers.items():
+        require(sha(raw['sourcesContent'][index].encode()) == row['source_sha256'],
+                'Original Graphlib source changed')
+        require(positions[index] == row['positions'], 'Graphlib initializer mapping changed')
+        line, start, _, _ = row['positions'][0]
+        initializer = row['initializer'].encode('utf-16-le')
+        end = start + len(initializer) // 2
+        require(lines[line].encode('utf-16-le')[start * 2:end * 2] == initializer,
+                'Original Graphlib initializer span changed')
+        require(all(l == line and start <= c < end for l, c, _, _ in positions[index]),
+                'Graphlib source maps outside the generated initializer')
+        next_line, next_column, next_index = successor[index]
+        require((next_line, next_column) == (line, end) and next_index != index,
+                'Unaccounted generated code after the Graphlib initializer')
+        prefix = '\n'.join(lines[:line]) + ('\n' if line else '')
+        line_prefix = lines[line].encode('utf-16-le')[:start * 2].decode('utf-16-le')
+        require(len(prefix.encode()) + len(line_prefix.encode()) == row['byte_start'],
+                'Original Graphlib initializer byte address changed')
+
 
 def verify(root, notices, replay_dir=None):
     receipt = (EVIDENCE / 'scope.json').read_bytes()
     require(sha(receipt) == RECEIPT_SHA, 'Mermaid generated review receipt changed')
+    graphlib_receipt = (EVIDENCE / 'graphlib-initializers.json').read_bytes()
+    require(sha(graphlib_receipt) == GRAPHLIB_RECEIPT_SHA, 'Mermaid Graphlib initializer receipt changed')
+    graphlib_record = json.loads(graphlib_receipt)
+    graphlib = graphlib_record['rows']
+    notice = notices / 'mermaid-package-dagre-d3-es-7.0.14--1.txt'
+    require(sha(notice.read_bytes()) == graphlib_record['notice_sha256'], 'Dagre Graphlib notice changed')
     record = json.loads(receipt)
-    verify_runtime(root, notices, record)
+    verify_runtime(root, notices, record, graphlib_record)
     if replay_dir:
-        replay_mappings(root, replay_dir, record)
+        replay_mappings(root, replay_dir, record, graphlib)
 
 
 def main():

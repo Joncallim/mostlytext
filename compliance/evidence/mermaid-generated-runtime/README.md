@@ -73,10 +73,10 @@ python3 compliance/evidence/mermaid-generated-runtime/verify.py
 python3 compliance/evidence/mermaid-generated-runtime/verify.py --replay-maps /path/to/original-npm-capture
 ```
 
-The historical receipt remains pinned. The verifier also accepts the
-individually pinned successor when the exact reviewed remedy splices bind
-it to the same publisher bundle. Both paths compare the original outer
-helper byte range and notices.
+The historical receipt remains pinned. The current resource must match both
+the checked-in runtime inventory and the exact remedy replay against the
+same publisher bundle. Both paths compare the original outer helper byte
+range and notices.
 
 For the map replay, the capture must contain the original `mermaid.min.js`
 and its `mermaid.min.js.map`. For Jison reproduction, copy the lock and
@@ -116,3 +116,24 @@ bytes and then classified all 114,954 emitted map positions. The notices
 cover its CommonJS plugin helpers and the nested Lodash, Heap, gl-matrix
 and CPython inputs. The verified CSS, runtime resource and renderer bytes
 stay pinned.
+
+## Graphlib initializers in Dagre
+
+The [initializer receipt](graphlib-initializers.json) traces all 74 outer
+mappings for eleven Graphlib sources from `dagre-d3-es@7.0.14`, including
+the priority queue and Prim's algorithm. All eleven source texts match the
+exact members in the [pinned package](https://registry.npmjs.org/dagre-d3-es/-/dagre-d3-es-7.0.14.tgz).
+The archive SHA-256 is `488d146fc076978029da937a54628f840dbbcb48e6f95ea79e6c58cc384fe157`.
+The checked-in Dagre MIT notice, including the original Graphlib credit,
+matches the package's complete licence.
+
+The mapped spans contain module initializers. For the priority queue the
+initializer has only a strict-mode directive. Prim's initializer calls
+the queue and Graph module initializers. Neither span contains its cited
+textbook algorithm body. Dijkstra and Floyd–Warshall retain initializers
+with import or interoperability setup. These mapped spans contain no
+Dijkstra or Floyd–Warshall algorithm bodies. The first following mapping adjoins each
+initializer, and the reviewed Mermaid splices preserve the exact bytes
+at the relocated offsets in the current resource. The reviewed successor
+digest binds those observations to the exact bundle. This finding concerns
+the Mermaid distribution. D2's separate Graphlib input has its own review.
