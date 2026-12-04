@@ -274,6 +274,30 @@ class ComplianceCheckTests(unittest.TestCase):
         self.fx.save()
         self.assertEqual(self.fx.check(release=True).errors, [])
 
+    def test_retained_carrier_requires_the_known_source_offer_owner(self) -> None:
+        component = self.fx.inventory["components"][0]
+        del component["source_offer"]
+        d2 = "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2-browser.js"
+        self.fx.write(d2, "browser runtime")
+        self.fx.inventory["first_party"]["paths"].append(d2)
+        self.fx.save()
+        self.assertFailsWith("d2: retained renderer requires a source-offer owner", release=True)
+
+        mermaid = compliance.patch_mermaid_remedies.RESOURCE.as_posix()
+        self.fx.write(mermaid, "Mermaid runtime")
+        self.fx.inventory["first_party"]["paths"].append(mermaid)
+        self.fx.save()
+        report = self.fx.check(release=True)
+        for owner in ("katex-amsmath", "katex-latex-base", "katex-mathtools"):
+            self.assertIn(f"{owner}: retained renderer requires a source-offer owner", report.errors)
+
+    def test_malformed_source_offer_reports_an_error_without_crashing(self) -> None:
+        component = self.fx.inventory["components"][0]
+        component["id"] = "d2"
+        component["source_offer"] = ["not a source offer"]
+        self.fx.write(compliance.INVENTORY, json.dumps(self.fx.inventory))
+        self.assertFailsWith("d2: source offer must be an object", release=True)
+
     def test_missing_required_source_location_fails(self) -> None:
         self.fx.inventory["components"][0]["source_offer"]["location"] = ""
         self.fx.save()
