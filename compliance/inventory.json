@@ -161,7 +161,63 @@
         "required": true,
         "reason": "MPL-2.0 modified file",
         "location": "https://mostlytext.app/opensource/1.0.0/d2-r8/",
-        "status": "planned"
+        "status": "verified",
+        "materials": [
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/SHA256SUMS",
+            "size": 272,
+            "sha256": "82dfe314b7865984943ca10582f570200cce745d8400ddd594c417f3f73f44dc"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/THIRD_PARTY_NOTICES.md",
+            "size": 1227082,
+            "sha256": "259a794bd56c0e3b3dd1b1c893eeb6006003de662dee1d8c3eca67defb01a1d4"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/mostlytext-1.0.0-r8-d2-source.tar.gz",
+            "size": 147539490,
+            "sha256": "77ce1214827652022ef23225e3903d03ff80439ab4f91adb9c1c6692d4da15fe"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/sbom.cdx.json",
+            "size": 227916,
+            "sha256": "afddf4f59bd8dcf15822f730f840817aac63e58243c8d791359fca5824605f84"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/d2-r8/",
+            "size": 761,
+            "sha256": "3b3d32ab3fe22aa78d003cbe7b40148ca168042347a8c11be89b4c7511423488"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r8/",
+            "size": 833,
+            "sha256": "f733a325ce2a079dc855e79eca6c49d01615b3f04195a7c21ebc07ee4cf76323"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r8/SHA256SUMS",
+            "size": 272,
+            "sha256": "82dfe314b7865984943ca10582f570200cce745d8400ddd594c417f3f73f44dc"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r8/THIRD_PARTY_NOTICES.md",
+            "size": 1227082,
+            "sha256": "259a794bd56c0e3b3dd1b1c893eeb6006003de662dee1d8c3eca67defb01a1d4"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r8/mostlytext-1.0.0-r8-d2-source.tar.gz",
+            "size": 147539490,
+            "sha256": "77ce1214827652022ef23225e3903d03ff80439ab4f91adb9c1c6692d4da15fe"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r8/sbom.cdx.json",
+            "size": 227916,
+            "sha256": "afddf4f59bd8dcf15822f730f840817aac63e58243c8d791359fca5824605f84"
+          }
+        ],
+        "verification": {
+          "receipt": "compliance/evidence/source-offers/d2-r8-anonymous-retrieval.json",
+          "sha256": "971ff15e51aa8b7e39d374e919709082b9174cf4833d8c0f17d7469c8316ef8c"
+        }
       },
       "open_items": [
         "LC-03: finish the integrated per-file review of the retained Go, native, JavaScript and nested D2 inputs. Publish the matching revision 8 source-only package after owner approval and verify its public bytes. Verify the installed Quick Look worker, font behaviour and notices on the exact signed candidate."
