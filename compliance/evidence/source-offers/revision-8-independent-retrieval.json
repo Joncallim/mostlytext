@@ -1,0 +1,66 @@
+{
+  "checked_at_utc": "2026-12-05T07:01:56.264297+00:00",
+  "method": "anonymous-https-get",
+  "files": [
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/SHA256SUMS",
+      "size": 272,
+      "sha256": "82dfe314b7865984943ca10582f570200cce745d8400ddd594c417f3f73f44dc",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r8/SHA256SUMS",
+      "size": 272,
+      "sha256": "82dfe314b7865984943ca10582f570200cce745d8400ddd594c417f3f73f44dc",
+      "http_status": 200
+    },
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/THIRD_PARTY_NOTICES.md",
+      "size": 1227082,
+      "sha256": "259a794bd56c0e3b3dd1b1c893eeb6006003de662dee1d8c3eca67defb01a1d4",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r8/THIRD_PARTY_NOTICES.md",
+      "size": 1227082,
+      "sha256": "259a794bd56c0e3b3dd1b1c893eeb6006003de662dee1d8c3eca67defb01a1d4",
+      "http_status": 200
+    },
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/mostlytext-1.0.0-r8-d2-source.tar.gz",
+      "size": 147539490,
+      "sha256": "77ce1214827652022ef23225e3903d03ff80439ab4f91adb9c1c6692d4da15fe",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r8/mostlytext-1.0.0-r8-d2-source.tar.gz",
+      "size": 147539490,
+      "sha256": "77ce1214827652022ef23225e3903d03ff80439ab4f91adb9c1c6692d4da15fe",
+      "http_status": 200
+    },
+    {
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/sbom.cdx.json",
+      "size": 227916,
+      "sha256": "afddf4f59bd8dcf15822f730f840817aac63e58243c8d791359fca5824605f84",
+      "http_status": 200
+    },
+    {
+      "url": "https://mostlytext.app/opensource/1.0.0/r8/sbom.cdx.json",
+      "size": 227916,
+      "sha256": "afddf4f59bd8dcf15822f730f840817aac63e58243c8d791359fca5824605f84",
+      "http_status": 200
+    },
+    {
+      "sha256": "3b3d32ab3fe22aa78d003cbe7b40148ca168042347a8c11be89b4c7511423488",
+      "size": 761,
+      "url": "https://mostlytext.app/opensource/1.0.0/d2-r8/",
+      "http_status": 200
+    },
+    {
+      "sha256": "f733a325ce2a079dc855e79eca6c49d01615b3f04195a7c21ebc07ee4cf76323",
+      "size": 833,
+      "url": "https://mostlytext.app/opensource/1.0.0/r8/",
+      "http_status": 200
+    }
+  ]
+}

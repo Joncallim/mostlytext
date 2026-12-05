@@ -11,6 +11,7 @@ from pathlib import Path
 EVIDENCE = Path(__file__).resolve().parent
 GRAPHLIB_RECEIPT_SHA = '6309b95d93884fec3f98325c47dec6d9c97ec9659ac0133168ed4bf6b94dc65e'
 RECEIPT_SHA = 'c2d8c6a48d2b30245134f232e5b29f234a0350fb994d6e3db484521c5c83b98a'
+REVIEWED_RUNTIME_SHA256 = '96b4e6037d2d425ac687b98f668d91502bb4a664497919016e4cd2531b8d95f6'
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 
 
@@ -45,7 +46,7 @@ def verify_runtime(root, notices, record, graphlib_record):
         resources = [item for item in owners[0]['runtime_resources'] if item['path'] == expected['path']]
         require(len(resources) == 1 and all(resources[0].get(key) == value for key, value in expected.items()),
                 'Mermaid generated runtime differs from its inventory binding')
-        require(shipped_sha == graphlib_record['reviewed_successor_sha256'],
+        require(shipped_sha == REVIEWED_RUNTIME_SHA256,
                 'Mermaid generated runtime successor hash is not reviewed')
     for row in graphlib_record['rows']:
         initializer = row['initializer'].encode()

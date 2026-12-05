@@ -1,0 +1,26 @@
+Copyright © 2023 W3C®. This software or document includes material copied from or derived from Scalable Vector Graphics (SVG) 2, https://svgwg.org/svg2-draft/struct.html#Namespace.
+
+Original document status and copyright
+
+SVG 2 Editor's Draft, 14 September 2025
+Copyright © 2025 W3C® (MIT, ERCIM, Keio, Beihang).
+https://svgwg.org/svg2-draft/struct.html#Namespace
+
+The same passage appears in the 4 October 2018 W3C Candidate Recommendation.
+Copyright © 2018 W3C® (MIT, ERCIM, Keio, Beihang).
+https://www.w3.org/TR/2018/CR-SVG2-20181004/struct.html#Namespace
+
+W3C Document License
+https://www.w3.org/copyright/document-license-2023/
+
+Graphviz 16.0.0 cites section 5.1.2 and reproduces an excerpt of its
+namespace explanation in plugin/core/gvrender_core_svg.c at lines 265–269.
+The comment omits introductory words and capitalizes the first remaining
+word. This notice accompanies the source containing the excerpt. The
+quoted explanation is a C source comment. The renderer does not emit it.
+
+Graphviz release source file SHA-256
+1ce1bc970af21a692b884f21b9bf88285e26a67cdc0021da59e56cb525a34ca7
+
+Applies to the same source file in the versioned Graphviz revision 7
+and 9 source archives. Each archive retains its own digest.

@@ -13,7 +13,8 @@ The public verification made ten anonymous HTTPS downloads: the four
 release assets through GitHub, the same four through mostlytext.app,
 and the two new source pages. All ten matched the approved size and
 SHA-256. The [retrieval record](d2-r8-anonymous-retrieval.json) binds the
-D2 inventory source offer to those bytes.
+D2 inventory source offer to those bytes. A [separate-machine readback](revision-8-independent-retrieval.json)
+matched all ten URLs independently.
 
 Cloudflare Worker version `17c19b81-7970-4c48-9955-40580a8cfc93`
 passed at zero default traffic and again after promotion to 100%.
