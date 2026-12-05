@@ -33,7 +33,7 @@ struct D2HarnessResourcePolicyTests {
         let resources = package.appendingPathComponent("Sources/D2Rendering/Resources", isDirectory: true)
         let wasmResource = try Data(contentsOf: resources.appendingPathComponent("d2.wasm"), options: .mappedIfSafe)
         let resourceDigest = SHA256.hash(data: wasmResource).map { String(format: "%02x", $0) }.joined()
-        try #require(resourceDigest == "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1")
+        try #require(resourceDigest == "b863e8f615f75a31151f9be0f4d6480ecb5b33e7dd5c2b49c7ca0610a1dc207b")
         let bundle = try #require(Bundle(url: resources))
         let page = try await DiagramHarnessPage.make(
             harnessResourceName: "harness", bundle: bundle,

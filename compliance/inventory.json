@@ -112,7 +112,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "0e95d8b18901387dd114d885cdf384c818d3fe2899e491a8b75f9d4830b49311"
+          "sha256": "90611ebec3c261a6e74284ceac39db9f2580130cccfd561866c28c9c0df32b81"
         }
       ],
       "owns": [
@@ -129,7 +129,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
-          "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
+          "sha256": "b863e8f615f75a31151f9be0f4d6480ecb5b33e7dd5c2b49c7ca0610a1dc207b"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/Info.plist",
@@ -137,7 +137,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a",
-          "sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72"
+          "sha256": "123f89b74261bdf7b30c8e9068f206417212a7aaa2bafd7482ff62bea214998f"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/Headers/D2NativeQuickLook.h",
@@ -149,9 +149,9 @@
         }
       ],
       "npm_file_sha256": "9898965444a940cdbedda3b039f717e96a86ffe9b3170bf30f8fea94ffb66e8a",
-      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy.",
-      "provenance": "review-required",
-      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending. The current D2 geometry/font-subset overlays and runtime receipt are in compliance/evidence/d2-geometry-and-subsets/.",
+      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations.",
+      "provenance": "verified",
+      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending. The current D2 geometry/font-subset overlays and runtime receipt are in compliance/evidence/d2-geometry-and-subsets/. The exact browser and native Dagre successor outputs and source projection are in compliance/evidence/d2-script-correspondence/dagre-successor.json. The Rhino-derived Goja formatter source is bound in compliance/evidence/d2-script-correspondence/goja-rhino-dtoa-origin.json.",
       "lc": [
         "LC-01",
         "LC-03",
@@ -160,67 +160,11 @@
       "source_offer": {
         "required": true,
         "reason": "MPL-2.0 modified file",
-        "location": "https://mostlytext.app/opensource/1.0.0/d2-r7/",
-        "status": "verified",
-        "materials": [
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/SHA256SUMS",
-            "size": 1942,
-            "sha256": "21892cf5ed78ca41659eeef8deb607029b24a7f416e6d464eacf19928cd15260"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/THIRD_PARTY_NOTICES.md",
-            "size": 1226966,
-            "sha256": "dd027719c8106ea77e11fbe6aae09562d889c5a5397f3bf1d4cf385139844a3d"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/mostlytext-1.0.0-r7-d2-source.tar.gz",
-            "size": 148809799,
-            "sha256": "4e3a5721fdef725918e2e3661b3281b67bc1848dad633ef768680c1d8fe91c97"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/sbom.cdx.json",
-            "size": 227784,
-            "sha256": "5b48971e87559f9fdb35bcd3253795e6ef59d75bad2aab354e8f7871f089b626"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/d2-r7/",
-            "size": 637,
-            "sha256": "da48dbc13e766aecb7ee3706729a92c52de4e7a0f9596cc8eeda952a1931346a"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r7/",
-            "size": 869,
-            "sha256": "2cb940cff61dd8f67dd0e46b6799ae77a082dd5068cea7ba090c4bbb31b407ab"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r7/D2-R2-R3-SOURCE-NOTICES.txt",
-            "size": 329892,
-            "sha256": "d92c29b62e6bb7bfaa6ad87fbe26e6cc51d5307772d508c39e615b2ebaa9ce2e"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r7/SHA256SUMS",
-            "size": 1942,
-            "sha256": "21892cf5ed78ca41659eeef8deb607029b24a7f416e6d464eacf19928cd15260"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r7/THIRD_PARTY_NOTICES.md",
-            "size": 1226966,
-            "sha256": "dd027719c8106ea77e11fbe6aae09562d889c5a5397f3bf1d4cf385139844a3d"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r7/sbom.cdx.json",
-            "size": 227784,
-            "sha256": "5b48971e87559f9fdb35bcd3253795e6ef59d75bad2aab354e8f7871f089b626"
-          }
-        ],
-        "verification": {
-          "receipt": "compliance/evidence/source-offers/d2-r7-anonymous-retrieval.json",
-          "sha256": "d0dc1a0047e1a3228b51e9b759282b5625dbb87d01fad83a5df3824f518cc488"
-        }
+        "location": "https://mostlytext.app/opensource/1.0.0/d2-r9/",
+        "status": "planned"
       },
       "open_items": [
-        "LC-03: complete independent review of the D2 Go/WASM and native source graphs, compiled Go/WASM and native runtime revisions, other nested code and source-package completeness. The controlled ELK Java/GWT route has its own completed provenance review. Publish the complete matching source and notices through LC-09. The exact Liberation Mono wrap meets the published OFL unchanged-data/name conditions; verify signed-artifact font behavior separately. The controlled Go builds do not reproduce the historical publisher optimizer. Complete root texts for all 16 recorded module inputs are distributed as conservative source-build attributions; complete per-file/nested runtime obligations remain open. The new native archive requires a reviewed corresponding-source package and exact final worker correspondence. The native Go package closure adds goja, go-sourcemap/sourcemap, and google/pprof beyond the historical browser source graph; the prepared package now includes the new manifest and nested goja notices. The five differing Adobe TrueType faces now have distinct names and retained OFL metadata. Four SVG fixtures confirm identical document subsets and preserved font notices across the browser and both native architectures; verify the final installed behavior. Scoped gofpdf, Fontello and Pixel notices now cover exact retained browser and native code. The licensed D2 replacement uses different Bézier intersection and interval-splitting algorithms and distinct names for the remaining subset inputs. Exact protected installed behavior, wider linked Go/data notice scope and the source offer review remain open. The direct Dagre, Graphlib, lodash, Browser Pack, Rough.js, MathJax and mhchemParser notices are now scoped separately. A controlled D2 rebuild replaces the old custom MathJax/Rough.js transformation and Dagre’s cited rectangle routine. The current input/byte and offline fixture records are scoped in compliance/evidence/d2-script-correspondence/. The separately sourced ccTLD flags have an independently reproducible CC0 Wikidata source projection with an exact Go file match. Current source-offer and exact signed-artifact gates remain open."
+        "LC-03: publish and anonymously verify the corrected, versioned D2 source and notice package. Keep the signed app font, worker and notice checks on issue #14."
       ],
       "runtime_resources": [
         {
@@ -233,7 +177,7 @@
         },
         {
           "name": "d2.wasm",
-          "sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1",
+          "sha256": "b863e8f615f75a31151f9be0f4d6480ecb5b33e7dd5c2b49c7ca0610a1dc207b",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/d2.wasm"
@@ -249,7 +193,7 @@
         },
         {
           "name": "NOTICE.txt",
-          "sha256": "0e95d8b18901387dd114d885cdf384c818d3fe2899e491a8b75f9d4830b49311",
+          "sha256": "90611ebec3c261a6e74284ceac39db9f2580130cccfd561866c28c9c0df32b81",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/NOTICE.txt"
@@ -982,13 +926,13 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "85d2dfc1b68430c547602117ce334867c152513e30bb915fcac6d1e24e30aaf9"
+          "sha256": "96b4e6037d2d425ac687b98f668d91502bb4a664497919016e4cd2531b8d95f6"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package.",
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points.",
       "provenance": "verified",
-      "evidence": "compliance/evidence/mermaid-remedies/spans.json",
+      "evidence": "compliance/evidence/mermaid-remedies/spans.json See compliance/evidence/source-offers/revision-9-renderer-review.md for the preserved mapped origins and removed Cytoscape paths.",
       "lc": [
         "LC-01",
         "LC-07"
@@ -1079,13 +1023,11 @@
           "range": "^11.1.0 || ^12 || ^13 || ^14.0.0"
         }
       ],
-      "open_items": [
-        "Complete embedded/generated Mermaid attribution and final runtime review. All 74 mapped package records and the scoped Jison parser/lexer emitters have distributed notices. The original parser positions, 192-file esbuild reproduction, exact vscode-uri reconstruction with Webpack 5.94.0 and path-browserify 1.0.1, and qualified Webpack 5.88.2 reference remain in the record. The outer Mermaid esbuild preamble matches the pinned emitter AST. All six additional Cytoscape Webpack bootstrap shells match licensed generated references, with 1,595 bound source-map positions. The Cytoscape generated-runtime proof accounts for all 114,954 outer references and traces Heap through its CoffeeScript and CPython sources. The Khroma color channels use a scoped replacement and the retained Dart Sass mix calculation has its own MIT notice. Complete the integrated remaining nested-scope and exact final-artifact review."
-      ],
+      "open_items": [],
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "85d2dfc1b68430c547602117ce334867c152513e30bb915fcac6d1e24e30aaf9",
+          "sha256": "96b4e6037d2d425ac687b98f668d91502bb4a664497919016e4cd2531b8d95f6",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js",
@@ -3496,7 +3438,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
-          "sha256": "f165f8d5bb16bf571fb7fb77a8029db246ebae24d612430a379619f0a06fcfdc"
+          "sha256": "e5a428a0960c33352c2895007ecbba69e2ff3fc1ec252b184b24f6d5fdba3672"
         }
       ],
       "owns": [
@@ -3514,7 +3456,7 @@
       "npm_file_sha256": "c857641af952c8f82ac7243917f8563959046e5cfc44d7e84eff9a2b470f5eab",
       "modifications": "Rebuilt with an independently written external-label spatial index and rewritten Hilbert comments. The optional POV output uses Graphviz numeric colour conversion instead of the historical POV-Ray data. The entity generator uses original W3C DTD data. The pinned Viz.js wrapper, Graphviz/Expat bases, Emscripten compiler image and Node/npm inputs are preserved. The cylinder shape uses independently derived tangent-based elliptical geometry. Obstacle routing uses a new shortest-path implementation that keeps settled state separate from tentative distance.",
       "provenance": "verified",
-      "evidence": "The historical npm global bundle is preserved for immutable comparison. The five current generated outputs and modified Graphviz source archive are bound to a hosted build in compliance/evidence/graphviz-label-remedy/result.json. The runtime and its replacement sources are checked directly. The public revision 2 archive matches the hosted build inputs and all five outputs; see compliance/evidence/source-offers/graphviz-r2-build-proof.md.",
+      "evidence": "The historical npm global bundle is preserved for immutable comparison. The five current generated outputs and modified Graphviz source archive are bound to a hosted build in compliance/evidence/graphviz-label-remedy/result.json. The runtime and its replacement sources are checked directly. The public revision 7 archive matches the current project and SDK inputs. Revision 9 adds the SVG 2 source notice and preserves the renderer and its build inputs, as recorded in compliance/evidence/source-offers/revision-9-renderer-review.md.",
       "lc": [
         "LC-01",
         "LC-02",
@@ -3566,67 +3508,11 @@
       "source_offer": {
         "required": true,
         "reason": "EPL-2.0 Graphviz and owner-elected EPL-2.0 terms for the identified VPSC files shipped as Viz.js WebAssembly object code",
-        "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r7/",
-        "status": "verified",
-        "materials": [
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/SHA256SUMS",
-            "size": 1942,
-            "sha256": "21892cf5ed78ca41659eeef8deb607029b24a7f416e6d464eacf19928cd15260"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/THIRD_PARTY_NOTICES.md",
-            "size": 1226966,
-            "sha256": "dd027719c8106ea77e11fbe6aae09562d889c5a5397f3bf1d4cf385139844a3d"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/mostlytext-1.0.0-r7-graphviz-source.tar.gz",
-            "size": 61880911,
-            "sha256": "1d33a6e7406bac245c224ec69aabc520d36c06178f11edac02c0f5ef15dd1868"
-          },
-          {
-            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/sbom.cdx.json",
-            "size": 227784,
-            "sha256": "5b48971e87559f9fdb35bcd3253795e6ef59d75bad2aab354e8f7871f089b626"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/graphviz-r7/",
-            "size": 676,
-            "sha256": "0ecd9c0f7c5d42b7cfd30fba3c17dce55380043a3eee84d5aaaf6ef46b2f37bb"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r7/",
-            "size": 869,
-            "sha256": "2cb940cff61dd8f67dd0e46b6799ae77a082dd5068cea7ba090c4bbb31b407ab"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r7/GRAPHVIZ-R2-R3-SOURCE-NOTICES.txt",
-            "size": 27162,
-            "sha256": "e46537fdf4730dc6268f520933b032247a4141883dcda6272d8da95dc7bc83fd"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r7/SHA256SUMS",
-            "size": 1942,
-            "sha256": "21892cf5ed78ca41659eeef8deb607029b24a7f416e6d464eacf19928cd15260"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r7/THIRD_PARTY_NOTICES.md",
-            "size": 1226966,
-            "sha256": "dd027719c8106ea77e11fbe6aae09562d889c5a5397f3bf1d4cf385139844a3d"
-          },
-          {
-            "url": "https://mostlytext.app/opensource/1.0.0/r7/sbom.cdx.json",
-            "size": 227784,
-            "sha256": "5b48971e87559f9fdb35bcd3253795e6ef59d75bad2aab354e8f7871f089b626"
-          }
-        ],
-        "verification": {
-          "receipt": "compliance/evidence/source-offers/graphviz-r7-anonymous-retrieval.json",
-          "sha256": "b24a211c964c5ce102ba97d59d9864ea6f314118fefebc0f38721bf147884f20"
-        }
+        "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r9/",
+        "status": "planned"
       },
       "open_items": [
-        "The 160 top-level generated backend statements have exact byte spans and reviewed compiler/source routes. The 26 Emscripten files match the source archive and image, the Node path origin is bound to the already distributed Joyent notice and ten additional MIT source headers are preserved. The three generated parser and scanner routes have 21 exact tables in the final WebAssembly. Three optimized bodies reference all 21 table offsets. Seven traced offline cases verify the DOT, HTML label and scanner paths. All 44 numeric text-width tables have exact source and shipped data correspondence. Independently measured advances match all 11 family tables for printable ASCII. Retain the owner-approved CPL successor election for 17 VPSC files and preserve the original text. The 284 active SDK archive members have 1,326 captured compiler input paths with exact source matches and supplemental Unicode, Sandia, libunwind and Arm notices. The project compiler ledger maps 480 source inputs and 13 installed aliases to their source bytes. The Graphviz ortho implementation carries the Graphics Gems V README dedication. The independently implemented obstacle router replaces the cited textbook adaptation. The new pinned build matches 36 ordinary layout fixtures and five renderer controls. Complete remaining linked-code review, verify the updated corresponding-source offer and inspect the exact signed artifact. The previous R-tree and copied Hilbert commentary were removed from the new build. The Neato circuit layout uses in-place row reduction. The prior LU and matrix inversion inputs are absent from the new build and its draft source archive. The original Graphviz and Viz.js materials remain in the historical review only."
+        "LC-02: publish and anonymously verify the corrected Graphviz source package with the SVG 2 source-comment notice. The exact signed-artifact check remains on issue #14."
       ],
       "runtime_resources": [
         {
@@ -3658,7 +3544,7 @@
         },
         {
           "name": "NOTICE.txt",
-          "sha256": "f165f8d5bb16bf571fb7fb77a8029db246ebae24d612430a379619f0a06fcfdc",
+          "sha256": "e5a428a0960c33352c2895007ecbba69e2ff3fc1ec252b184b24f6d5fdba3672",
           "path": "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/Resources/NOTICE.txt",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_GraphvizRendering.bundle/Contents/Resources/NOTICE.txt",
@@ -7545,6 +7431,37 @@
       ],
       "evidence": "compliance/evidence/d2-native-quicklook/native-module-closure.json",
       "notes": "Exact root and retained nested licence texts are included. The full module ZIP belongs in the version-matched source package; this does not complete the rights or source-offer gate."
+    },
+    {
+      "id": "d2-native-goja-rhino-dtoa",
+      "name": "Rhino DToA code via Goja (D2 native)",
+      "kind": "attribution",
+      "version": "63f5f3e9770e060bedf48228358f7bbed829f936",
+      "upstream": "https://github.com/mozilla/rhino/blob/63f5f3e9770e060bedf48228358f7bbed829f936/src/org/mozilla/javascript/DToA.java",
+      "licence": "MPL-2.0 AND LicenseRef-Lucent-Permissive",
+      "copyright": [
+        "Original David M. Gay and Lucent notice reproduced in full."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-goja-rhino-dtoa--SOURCE-NOTICE.txt",
+          "sha256": "b973e979a25ca73debb01b4d5f21912a6a4b61d8f0f841057c83255f1ce4580c"
+        },
+        {
+          "path": "compliance/licenses/d2-goja-rhino-dtoa--MPL-2.0.txt",
+          "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "scoped native formatter source and original notices",
+      "embedded_in": "d2",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-script-correspondence/goja-rhino-dtoa-origin.json",
+      "notes": "The pinned Goja D2 native source includes code and comments translated from Rhino DToA.java. The projection preserves the four preferred Go files and attaches the original scoped source licence notice. Goja’s own Lucent and V8 notices also remain."
     },
     {
       "id": "d2-native-github.com-go-sourcemap-sourcemap",

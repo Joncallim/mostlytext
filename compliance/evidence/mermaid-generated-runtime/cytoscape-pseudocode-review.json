@@ -1,0 +1,66 @@
+{
+  "source": "cytoscape@3.34.0/dist/cytoscape.esm.mjs",
+  "publisher_revision": "22716bfb75834b56fa6679648b0abb06f4ae691c",
+  "source_sha256": "9ffbc8172ca3bd6723fba3513f96194f0e4c98225e00f380948f285869517803",
+  "runtime_sha256": "85d2dfc1b68430c547602117ce334867c152513e30bb915fcac6d1e24e30aaf9",
+  "historical_credit_revision": "d527744a14c508e4e89ad29969237068579b4158",
+  "source_lines": "one-based, inclusive",
+  "byte_ranges": "zero-based, end-exclusive",
+  "mappings_total": 1957,
+  "routes": [
+    {
+      "name": "Breadth-first and depth-first search",
+      "source_lines": [1889, 1989],
+      "mappings": 384,
+      "byte_range": [1353225, 1354372],
+      "sha256": "0fd9b5e1239d5e93f8d95ebda304e0c2223645f48e902c50fc3c4bf5238da232",
+      "references": ["https://en.wikipedia.org/w/index.php?oldid=684743736", "https://en.wikipedia.org/w/index.php?oldid=683396531"],
+      "review": "The article algorithms use separate queue/distance/parent or stack/visited examples. Cytoscape combines them, supports multiple roots and an early callback, filters a selected subgraph and returns element/edge collections. The shared behavior is the standard search method."
+    },
+    {
+      "name": "Kruskal",
+      "source_lines": [2522, 2566],
+      "mappings": 153,
+      "byte_range": [1355893, 1356351],
+      "sha256": "5b942c24ed0a98025677a77df385a423b88f6b02c9d7b12aaf672259bcee1cd4",
+      "references": ["https://en.wikipedia.org/w/index.php?oldid=684523029"],
+      "review": "The article uses abstract make/find/union operations. Cytoscape scans its collections and merges and splices the subsets in place. The shared order is the standard greedy algorithm."
+    },
+    {
+      "name": "A*",
+      "source_lines": [2582, 2722],
+      "mappings": 361,
+      "byte_range": [1356488, 1357533],
+      "sha256": "10c6ee2fe957bf33f5751f4da4e963f64fa647675b03f1912dde875c73471b58",
+      "references": ["https://en.wikipedia.org/w/index.php?oldid=685835947"],
+      "review": "Closer correspondence in open/closed set checks, predecessor and score updates and the tentative-cost threshold. Cytoscape uses a heap, tracks duplicate memberships, filters graph edges and returns a structured result. Scope of any direct adaptation remains unresolved."
+    },
+    {
+      "name": "Floyd–Warshall",
+      "source_lines": [2733, 2852],
+      "mappings": 390,
+      "byte_range": [1357603, 1358732],
+      "sha256": "ef00952fcc01824bcb122445f084a2ee6499b728694cc92a295771c670464174",
+      "references": ["https://en.wikipedia.org/w/index.php?oldid=684390815"],
+      "review": "Shares three nested loops and the next-hop recurrence, including the null-hop guard and while-advance path reconstruction. Cytoscape packs arrays and handles parallel edges, reversal and edge objects. Scope of any direct adaptation remains unresolved."
+    },
+    {
+      "name": "Bellman–Ford",
+      "source_lines": [2864, 3033],
+      "mappings": 581,
+      "byte_range": [1358812, 1360780],
+      "sha256": "332730c2db7298a8dd048a314b438b7f9cc4d215c7a6726e815b84d7077c2633",
+      "references": ["https://en.wikipedia.org/w/index.php?oldid=666772732"],
+      "review": "Shares initialization, V−1 relaxations and a negative-cycle scan. The warning has close wording to the period article. Cytoscape adds structured records, early exit, repeated edge handling, reverse edges and normalized cycles. Scope of any direct adaptation remains unresolved."
+    },
+    {
+      "name": "Closeness centrality",
+      "source_lines": [4792, 4820],
+      "mappings": 88,
+      "byte_range": [1378225, 1378532],
+      "sha256": "20b8ac3b53cbd51f80bd7cbf148f47e70c04873e0bb8a59e45467cca4fc8ba15",
+      "references": ["https://en.wikipedia.org/w/index.php?oldid=683249777#Closeness_centrality"],
+      "review": "The cited title redirected to the Centrality article. The contemporary section supplies the sum, reciprocal and harmonic formulas. Cytoscape uses its own distance records and output."
+    }
+  ]
+}

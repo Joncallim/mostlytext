@@ -1,0 +1,23 @@
+{
+  "identical_function_records": 0,
+  "decoded_functions_with_constant_changes": {
+    "syscall.Errno.Error": 1
+  },
+  "constant_delta": -1536,
+  "data_addresses_with_identical_eight_byte_values": 1,
+  "changed_constant_sites": 1,
+  "wasm": {
+    "sha256": "b863e8f615f75a31151f9be0f4d6480ecb5b33e7dd5c2b49c7ca0610a1dc207b",
+    "functions": {
+      "syscall.Errno.Error": {
+        "go_pc": 393478144,
+        "table_index": 6004,
+        "wasm_function_index": 1931,
+        "code_bytes": 437,
+        "code_sha256": "f133b93e163e2e693c0a4fa2471fa0f5c9eded16b1bafc2c1b457e4a56a9bdb9"
+      }
+    }
+  },
+  "wasm2wat_sha256": "ebeb4243764366f8fe71e224e90c13bf9217e7c694adf652e063c65cb757d57a",
+  "previous_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
+}

@@ -60,5 +60,7 @@
   "checked_rebuilds": [
     "browser_wasm",
     "native_archive"
-  ]
+  ],
+  "previous_native_sha256": "9472265fd9f1d6ea0764421813593d75afe8e8a1f47d666e711c8a8908ec9d72",
+  "previous_wasm_sha256": "eac36920eaffb458e59973ced8fe51a3035f3d331f4a89899b54646bd7b7b3d1"
 }

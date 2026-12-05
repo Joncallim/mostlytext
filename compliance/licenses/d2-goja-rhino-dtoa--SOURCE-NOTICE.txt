@@ -1,0 +1,40 @@
+Rhino-derived floating-point conversion in Goja, linked into D2 native Quick Look
+Preferred source at https://mostlytext.app/opensource/1.0.0/d2-r9/
+
+In the preferred D2 source archive, this notice applies to
+  module-overrides/goja/ftoa/common.go
+  module-overrides/goja/ftoa/ftoa.go
+  module-overrides/goja/ftoa/ftobasestr.go
+  module-overrides/goja/ftoa/ftostr.go
+
+These files include Go adaptations of Rhino DToA.java and carry the
+applicable Mozilla Public License, version 2.0, and the original
+David M. Gay/Lucent notice reproduced below. The surrounding Goja MIT
+notice and its independent V8 and Lucent notices are preserved.
+
+Rhino reference: https://github.com/mozilla/rhino/blob/63f5f3e9770e060bedf48228358f7bbed829f936/src/org/mozilla/javascript/DToA.java
+
+/* -*- Mode: java; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/****************************************************************
+  *
+  * The author of this software is David M. Gay.
+  *
+  * Copyright (c) 1991, 2000, 2001 by Lucent Technologies.
+  *
+  * Permission to use, copy, modify, and distribute this software for any
+  * purpose without fee is hereby granted, provided that this entire notice
+  * is included in all copies of any software which is or includes a copy
+  * or modification of this software and in all copies of the supporting
+  * documentation for such software.
+  *
+  * THIS SOFTWARE IS BEING PROVIDED "AS IS", WITHOUT ANY EXPRESS OR IMPLIED
+  * WARRANTY.  IN PARTICULAR, NEITHER THE AUTHOR NOR LUCENT MAKES ANY
+  * REPRESENTATION OR WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY
+  * OF THIS SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
+  *
+  ***************************************************************/
