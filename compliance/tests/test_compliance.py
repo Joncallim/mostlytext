@@ -776,6 +776,21 @@ class RepositoryTests(unittest.TestCase):
         report = compliance.check(REPO)
         self.assertEqual(report.errors, [], "\n".join(report.errors))
 
+    def test_bundled_renderer_notices_describe_the_current_source_offers(self) -> None:
+        inventory = compliance.load_inventory(REPO)
+        by_id = {component["id"]: component for component in inventory["components"]}
+        for owner in ("d2", "viz-js"):
+            with self.subTest(owner=owner):
+                component = by_id[owner]
+                notice, = (row for row in component["runtime_resources"] if row["name"] == "NOTICE.txt")
+                lines = (REPO / notice["path"]).read_text(encoding="utf-8").splitlines()
+                self.assertIn(component["source_offer"]["location"], lines)
+
+        viz, = (row for row in by_id["viz-js"]["runtime_resources"] if row["name"] == "viz-global.js")
+        notice, = (row for row in by_id["viz-js"]["runtime_resources"] if row["name"] == "NOTICE.txt")
+        body = (REPO / notice["path"]).read_text(encoding="utf-8")
+        self.assertIn(f"Its SHA-256 is {viz['sha256']}.", body)
+
     def test_generated_app_metadata_does_not_hide_unregistered_plists(self) -> None:
         """XcodeGen's app metadata ships; other plist files still need ownership."""
         fixture = Fixture()

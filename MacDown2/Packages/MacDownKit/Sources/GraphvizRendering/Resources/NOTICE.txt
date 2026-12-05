@@ -1,7 +1,7 @@
 viz-global.js is built from @viz-js/viz 3.30.0 with a MostlyText Graphviz
-16.0.0 label-index replacement, rewritten Hilbert comments, and independently
-derived cylinder geometry and obstacle routing.
-Its SHA-256 is 2c2f9220af57f2e9b5dacb17905f9ff5f9107cb9a9264e3032275b58cd8d7a92.
+16.0.0 label-index replacement, revised Hilbert comments, cylinder geometry,
+obstacle routing, scene colours, entity inputs and circuit solver.
+Its SHA-256 is f1aebb319d7a37df41fb8c5f2307b46395b1729fa431d29486cf314e57f613ae.
 
 The JavaScript wrapper is by Michael Daines under MIT (VIZJS-LICENSE.txt).
 The bundle embeds Graphviz 16.0.0. Graphviz's general terms are EPL-2.0
@@ -20,7 +20,7 @@ Graphviz source: https://gitlab.com/graphviz/graphviz
 Expat source: https://github.com/libexpat/libexpat
 
 Corresponding-source location for this version:
-https://mostlytext.app/opensource/1.0.0/graphviz-r6/
+https://mostlytext.app/opensource/1.0.0/graphviz-r7/
 The matching Graphviz source and renderer build records are documented in
 compliance/evidence/graphviz-label-remedy/. The VPSC notices and original
 CPL-1.0 text are preserved.

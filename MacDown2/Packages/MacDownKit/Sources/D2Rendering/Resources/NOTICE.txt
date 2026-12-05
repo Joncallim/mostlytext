@@ -36,6 +36,11 @@ MostlyText makes these changes to the published browser resource:
    interfaces remain the same. The source inputs and exact browser/native
    outputs are recorded in compliance/evidence/d2-script-correspondence/.
 
+7. Replace the Dagre feedback-arc queue and omit unused Graphlib
+   shortest-path and minimum-spanning-tree implementations. The edited
+   preferred JavaScript and its Go build inputs accompany both renderers
+   in the matching source package.
+
 MostlyText also statically links a separate native D2 renderer into the
 deadline-bound Quick Look worker. It is built from the same pinned D2 source
 commit, ELK worker and patched D2 and Chroma font inputs, with Go 1.24.6 for macOS arm64 and
@@ -49,19 +54,15 @@ inventory. Their licences, including the retained Lucent and V8 notices within
 goja's floating-point formatter, are in the bundled third-party notices.
 The linked Go runtime and other module notices remain applicable too.
 
-The minified browser resource and native archive are not by themselves
-sufficient readable corresponding source. The current local source-review
-package covers the browser and native build inputs, font patches, ELK and
-JavaScript Brotli references, build instructions and notices, including the
-three native-only source ZIPs. It still requires completion of the remaining
-nested-source and rights review before public upload. See
-compliance/ARCHIVE_PLAN.md.
+The corresponding-source package contains the preferred browser and native
+build inputs, font patches, ELK and JavaScript Brotli source, build
+instructions and notices. It includes the three native-only Go module source
+projections and identifies the original module checksums for offline replay.
 
 The full bundle also contains ELK JavaScript layout code under EPL-2.0, a
 JavaScript Brotli decoder under MIT and a Go JavaScript/WASM runtime under
-BSD-style terms. Their scoped attribution and remaining source-review limits
-are in the generated third-party notices and compliance evidence. This notice
-does not resolve uncertain original adaptation histories or approve release.
+BSD-style terms. Their scoped credits and terms are in the generated
+third-party notices and compliance evidence.
 
 Current browser and native source overlays replace the earlier Bézier
 geometry routines and apply distinct names to the remaining three Adobe
@@ -79,7 +80,7 @@ The bundled third-party notices include the original Google Inc.
 BSD-3-Clause licence for the cited header.
 
 Corresponding-source location for this version:
-https://mostlytext.app/opensource/1.0.0/d2-r6/
+https://mostlytext.app/opensource/1.0.0/d2-r8/
 The matching source package includes the modified D2 files under MPL-2.0 and the embedded
 ELK/elkjs source under EPL-2.0, including the scoped EPL-1.0 source used
 by that worker. The app notices preserve the separate terms and credits

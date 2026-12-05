@@ -13,10 +13,12 @@ class D2BrowserErrnoTests(unittest.TestCase):
     def test_retained_function_and_exact_licence_are_distributed(self):
         evidence = ROOT / EVIDENCE
         review = json.loads((evidence / 'go-browser-errno-origin.json').read_bytes())
+        successor = json.loads((evidence / 'dagre-successor-errno.json').read_bytes())
         wasm = (ROOT / RESOURCE_PATH / 'd2.wasm').read_bytes()
-        verify_browser_errno_function(wasm, review['wasm'])
+        self.assertEqual(successor['previous_sha256'], review['wasm']['sha256'])
+        verify_browser_errno_function(wasm, successor['wasm'])
         with self.assertRaisesRegex(ValueError, 'differs from the WebAssembly module'):
-            verify_browser_errno_function(wasm, {**review['wasm'], 'functions': {}})
+            verify_browser_errno_function(wasm, {**successor['wasm'], 'functions': {}})
 
         for key in ('donor', 'syscall_donor'):
             donor = review[key]
