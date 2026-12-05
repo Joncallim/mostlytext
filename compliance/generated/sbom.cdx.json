@@ -280,7 +280,7 @@
         },
         {
           "name": "mostlytext:provenance",
-          "value": "review-required"
+          "value": "verified"
         },
         {
           "name": "mostlytext:resolution",
@@ -8988,7 +8988,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:c5687242-1506-58fa-a749-3e6cc14c652b",
+  "serialNumber": "urn:uuid:adfd0079-2016-5eb9-8a69-7dfb834db35a",
   "specVersion": "1.5",
   "version": 1
 }
