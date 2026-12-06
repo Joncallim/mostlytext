@@ -5,8 +5,8 @@
 # What it does, in order (stops at the first failure):
 #   1. preflight  Team ID, Developer ID Application identity, notarytool profile
 #   2. build      Release build of the app and CLI with the hardened runtime
-#   3. sign-check confirm Xcode signed every Mach-O binary with this Developer
-#                 ID, the hardened runtime and a secure timestamp
+#   3. sign-check seal Sparkle helpers and verify this Developer ID, the
+#                 hardened runtime and a secure timestamp on every binary
 #   4. licences   compliance.py check --release --artifact against the built app
 #   5. notarise   submit the app (including its CLI), wait, save logs, staple the app
 #   6. dmg        build a DMG (app, MIT licence, /Applications link), sign, notarise, staple
@@ -238,7 +238,7 @@ fi
 [[ "$(defaults read "$APP/Contents/Info" SUVerifyUpdateBeforeExtraction)" == 1 \
   && "$(defaults read "$APP/Contents/Info" SURequireSignedFeed)" == 1 ]] \
   || fail "staged Sparkle signature-verification flags are absent"
-record "public app: $APP_NAME.app (built from $APP_SCHEME.app without modifying its contents)"
+record "public app: $APP_NAME.app (staged from $APP_SCHEME.app)"
 [[ -f "$CLI" && ! -L "$CLI" && -x "$CLI" ]] || fail "executable CLI not produced at $CLI"
 [[ -f "$EMBEDDED_CLI" && ! -L "$EMBEDDED_CLI" && -x "$EMBEDDED_CLI" ]] \
   || fail "embedded executable CLI not produced at $EMBEDDED_CLI"
@@ -251,9 +251,59 @@ record "version: $(defaults read "$APP/Contents/Info" CFBundleShortVersionString
 record "bundle id: $(defaults read "$APP/Contents/Info" CFBundleIdentifier)"
 
 # ---------------------------------------------------------------- 3. sign-check
-# Xcode signs the app, its nested code and the CLI from the build settings
-# above. Sparkle is a dynamic SwiftPM framework with nested helpers. Check
-# every Mach-O binary rather than re-signing blindly.
+# Xcode signs MostlyText's targets and the embedded Sparkle framework, but
+# a Release build can leave the SwiftPM binary's four Sparkle helpers ad-hoc.
+# Sign that pinned layout inside out before checking every Mach-O.
+step "Sign Sparkle's embedded helpers"
+python3 -B - "$REPO/compliance/tools" "$APP" <<'PY'
+import os
+from pathlib import Path
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from compliance import resolve_artifact_link
+
+app = Path(sys.argv[2]).resolve(strict=True)
+
+def unreadable(error):
+    raise error
+
+for root, dirs, files in os.walk(app, onerror=unreadable, followlinks=False):
+    for name in dirs + files:
+        path = Path(root) / name
+        if path.is_symlink():
+            try:
+                resolve_artifact_link(path, app)
+            except (OSError, ValueError) as error:
+                raise SystemExit(f"Unsafe staged app link before signing: {path.relative_to(app)}: {error}")
+PY
+sparkle="$APP/Contents/Frameworks/Sparkle.framework"
+sparkle_version="$sparkle/Versions/B"
+sparkle_helpers=(
+  "$sparkle_version/Autoupdate"
+  "$sparkle_version/Updater.app"
+  "$sparkle_version/XPCServices/Downloader.xpc"
+  "$sparkle_version/XPCServices/Installer.xpc"
+)
+for directory in "$APP/Contents" "$APP/Contents/Frameworks" "$sparkle" \
+  "$sparkle/Versions" "$sparkle_version" "$sparkle_version/XPCServices"; do
+  [[ -d "$directory" && ! -L "$directory" ]] || fail "unexpected Sparkle signing directory: $directory"
+done
+[[ -f "${sparkle_helpers[0]}" ]] || fail "expected Sparkle Autoupdate executable is missing"
+for helper in "${sparkle_helpers[@]:1}"; do
+  [[ -d "$helper" ]] || fail "expected Sparkle helper bundle is missing: $helper"
+done
+for helper in "${sparkle_helpers[@]}"; do
+  [[ ! -L "$helper" ]] || fail "refusing a symlink at the Sparkle signing path: $helper"
+done
+for helper in "${sparkle_helpers[@]}"; do
+  codesign --force --sign "$IDENTITY" --timestamp --options runtime \
+    --preserve-metadata=identifier,entitlements "$helper"
+done
+codesign --force --sign "$IDENTITY" --timestamp --options runtime --preserve-metadata=identifier "$sparkle"
+codesign --force --sign "$IDENTITY" --timestamp --options runtime \
+  --preserve-metadata=identifier,entitlements "$APP"
+
 step "Check signatures"
 codesign --verify --deep --strict --verbose=2 "$APP" 2>&1 | tee "$EVIDENCE/codesign-verify-app.txt"
 codesign --verify --strict --verbose=2 "$CLI" 2>&1 | tee "$EVIDENCE/codesign-verify-cli.txt"
