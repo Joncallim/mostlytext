@@ -161,11 +161,65 @@
         "required": true,
         "reason": "MPL-2.0 modified file",
         "location": "https://mostlytext.app/opensource/1.0.0/d2-r9/",
-        "status": "planned"
+        "status": "verified",
+        "materials": [
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/SHA256SUMS",
+            "size": 381,
+            "sha256": "3d0f462401f915d56d5818013ef4e267952ac0d6d6591e935ffe06bb20b6c88f"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/THIRD_PARTY_NOTICES.md",
+            "size": 1246596,
+            "sha256": "df3d19822366f8259028cab4ec2a74e877aedaa36ae4de5e8ece75848ac6a016"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/mostlytext-1.0.0-r9-d2-source.tar.gz",
+            "size": 147546978,
+            "sha256": "ac045a3ec64df0ef3614987857552e05d056bbaa03b004c7b46a6e67289df6a2"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/sbom.cdx.json",
+            "size": 228972,
+            "sha256": "15b08727cdabd23b0ae1d34698ca16f0a39d42adf397aaa9c760f7c62b5682d4"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/d2-r9/",
+            "size": 761,
+            "sha256": "6c5c36517d660e0811ff7e937bc8cc35eeb1b367c6575e0961745001ed3a5e64"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r9/",
+            "size": 992,
+            "sha256": "8dfeb541c725d61e92e72f8699d8e0d645d40ad85002c2fdf3f228e04f852455"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r9/SHA256SUMS",
+            "size": 381,
+            "sha256": "3d0f462401f915d56d5818013ef4e267952ac0d6d6591e935ffe06bb20b6c88f"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r9/THIRD_PARTY_NOTICES.md",
+            "size": 1246596,
+            "sha256": "df3d19822366f8259028cab4ec2a74e877aedaa36ae4de5e8ece75848ac6a016"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r9/mostlytext-1.0.0-r9-d2-source.tar.gz",
+            "size": 147546978,
+            "sha256": "ac045a3ec64df0ef3614987857552e05d056bbaa03b004c7b46a6e67289df6a2"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r9/sbom.cdx.json",
+            "size": 228972,
+            "sha256": "15b08727cdabd23b0ae1d34698ca16f0a39d42adf397aaa9c760f7c62b5682d4"
+          }
+        ],
+        "verification": {
+          "receipt": "compliance/evidence/source-offers/d2-r9-anonymous-retrieval.json",
+          "sha256": "9a50c467e5ca325fe9e7eb5400ea306c379f03237664fb02bdf4c2e36dfbf207"
+        }
       },
-      "open_items": [
-        "LC-03: publish and anonymously verify the corrected, versioned D2 source and notice package. Keep the signed app font, worker and notice checks on issue #14."
-      ],
+      "open_items": [],
       "runtime_resources": [
         {
           "name": "d2-browser.js",
@@ -3509,11 +3563,65 @@
         "required": true,
         "reason": "EPL-2.0 Graphviz and owner-elected EPL-2.0 terms for the identified VPSC files shipped as Viz.js WebAssembly object code",
         "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r9/",
-        "status": "planned"
+        "status": "verified",
+        "materials": [
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/SHA256SUMS",
+            "size": 381,
+            "sha256": "3d0f462401f915d56d5818013ef4e267952ac0d6d6591e935ffe06bb20b6c88f"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/THIRD_PARTY_NOTICES.md",
+            "size": 1246596,
+            "sha256": "df3d19822366f8259028cab4ec2a74e877aedaa36ae4de5e8ece75848ac6a016"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz",
+            "size": 61880938,
+            "sha256": "dfbc827faa9c8153276f936216de45d7cf972428a3f0145efa92bd1e870b1e14"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/sbom.cdx.json",
+            "size": 228972,
+            "sha256": "15b08727cdabd23b0ae1d34698ca16f0a39d42adf397aaa9c760f7c62b5682d4"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/graphviz-r9/",
+            "size": 819,
+            "sha256": "7460af23b40c44b05c17a49422fb8a6809e771e6bae9a9cf38e99ef95191e690"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r9/",
+            "size": 992,
+            "sha256": "8dfeb541c725d61e92e72f8699d8e0d645d40ad85002c2fdf3f228e04f852455"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r9/SHA256SUMS",
+            "size": 381,
+            "sha256": "3d0f462401f915d56d5818013ef4e267952ac0d6d6591e935ffe06bb20b6c88f"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r9/THIRD_PARTY_NOTICES.md",
+            "size": 1246596,
+            "sha256": "df3d19822366f8259028cab4ec2a74e877aedaa36ae4de5e8ece75848ac6a016"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz",
+            "size": 61880938,
+            "sha256": "dfbc827faa9c8153276f936216de45d7cf972428a3f0145efa92bd1e870b1e14"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r9/sbom.cdx.json",
+            "size": 228972,
+            "sha256": "15b08727cdabd23b0ae1d34698ca16f0a39d42adf397aaa9c760f7c62b5682d4"
+          }
+        ],
+        "verification": {
+          "receipt": "compliance/evidence/source-offers/graphviz-r9-anonymous-retrieval.json",
+          "sha256": "11c68e17f8acf17b536dd94c509919c4792d63766e633510c9d760b44a26e90d"
+        }
       },
-      "open_items": [
-        "LC-02: publish and anonymously verify the corrected Graphviz source package with the SVG 2 source-comment notice. The exact signed-artifact check remains on issue #14."
-      ],
+      "open_items": [],
       "runtime_resources": [
         {
           "name": "viz-global.js",

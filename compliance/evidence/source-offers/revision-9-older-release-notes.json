@@ -1,0 +1,16 @@
+[
+  {
+    "tag": "mostlytext-source-1.0.0-r7",
+    "url": "https://github.com/Joncallim/mostlytext-site/releases/tag/mostlytext-source-1.0.0-r7",
+    "body_sha256": "363fd13f63b9575e3ed356e6337f03acff61fdbab8adfda4ec432b072b7e455e",
+    "asset_count": 6,
+    "unchanged_asset_identity": true
+  },
+  {
+    "tag": "mostlytext-source-1.0.0-r8",
+    "url": "https://github.com/Joncallim/mostlytext-site/releases/tag/mostlytext-source-1.0.0-r8",
+    "body_sha256": "ef297d7d9c34dd31d8fa2bac8eff0633ee0708bea3bbdd44089f8f58f6970cb9",
+    "asset_count": 4,
+    "unchanged_asset_identity": true
+  }
+]

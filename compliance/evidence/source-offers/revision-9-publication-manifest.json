@@ -1,0 +1,522 @@
+{
+  "app_source": {
+    "local_commit": "db21a517e995050b73c97709754d77985915add5",
+    "repository": "https://github.com/Joncallim/mostlytext",
+    "tree": "630a975498afad830a9639e045a582a93a47bfd2"
+  },
+  "d2_archive": {
+    "manifest_entries": 399,
+    "manifest_sha256": "0a46e526ceef2a17bfa6ff7796c7989a8dd2f824b8a656ef0b9b8c4807dac940",
+    "preferred_source_members": 333,
+    "preferred_source_sha256": "bbc7dd334aacdb9948f3bf042f9bbb712f84e85c9ebd7ae9e33d0f9d0161302c",
+    "sha256": "ac045a3ec64df0ef3614987857552e05d056bbaa03b004c7b46a6e67289df6a2",
+    "size": 147546978
+  },
+  "graphviz_archive": {
+    "manifest_entries": 286,
+    "manifest_sha256": "b2daa8ecad5c65d33cb350887be48d47ae82fa61fa6339204bcb895719a531b1",
+    "quote_sha256": "82c7989743f5e3fa2087e746e459e5e69b06d2a5e336bae74aa4399761e9fa9a",
+    "sha256": "dfbc827faa9c8153276f936216de45d7cf972428a3f0145efa92bd1e870b1e14",
+    "size": 61880938,
+    "source_file_sha256": "1ce1bc970af21a692b884f21b9bf88285e26a67cdc0021da59e56cb525a34ca7"
+  },
+  "historical_release_note_appends": [
+    {
+      "change": "The Graphviz revision 7 archive remains unchanged. The [revision 9 Graphviz source offer](https://mostlytext.app/opensource/1.0.0/graphviz-r9/) includes the W3C SVG 2 notice for the same C source comment.",
+      "original_body_sha256": "a8701921d15f98e0101086c113da485e92925c49ebe798403f20b28716afb8aa",
+      "replacement_body_bytes": 1176,
+      "replacement_body_sha256": "363fd13f63b9575e3ed356e6337f03acff61fdbab8adfda4ec432b072b7e455e",
+      "replacement_file": "historical-release-notes/mostlytext-source-1.0.0-r7.md",
+      "tag": "mostlytext-source-1.0.0-r7",
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/tag/mostlytext-source-1.0.0-r7"
+    },
+    {
+      "change": "The D2 revision 8 archive remains unchanged. The [revision 9 D2 source offer](https://mostlytext.app/opensource/1.0.0/d2-r9/) includes the scoped Rhino and Lucent notices for the same native Goja formatter source.",
+      "original_body_sha256": "60b58fd10efcbbe035260ba7acc81ce34e8bf48e6dfa5f79bf6761af396d6ec3",
+      "replacement_body_bytes": 731,
+      "replacement_body_sha256": "ef297d7d9c34dd31d8fa2bac8eff0633ee0708bea3bbdd44089f8f58f6970cb9",
+      "replacement_file": "historical-release-notes/mostlytext-source-1.0.0-r8.md",
+      "tag": "mostlytext-source-1.0.0-r8",
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/tag/mostlytext-source-1.0.0-r8"
+    }
+  ],
+  "reused_public_revision_7_offers": [
+    {
+      "receipt_relative_to_app_source": "compliance/evidence/source-offers/mermaid-ams-r7-anonymous-retrieval.json",
+      "receipt_sha256": "9ee4788965c653cfc3b536e5240fe7867d5808321f6052a981c432cbcde455a9",
+      "source_offer": "mermaid-ams",
+      "source_page": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/"
+    }
+  ],
+  "scope": {
+    "authorized_if_approved": [
+      "five versioned GitHub source assets",
+      "three versioned mostlytext.app source pages and fixed redirects",
+      "append one source notice link to each older GitHub release description"
+    ],
+    "excluded": [
+      "app or installer",
+      "notarization",
+      "appcast or download links",
+      "changes to older archive files and source URLs"
+    ]
+  },
+  "site_deployment": {
+    "base_worker_version": "17c19b81-7970-4c48-9955-40580a8cfc93",
+    "download_redirects_http_308": {
+      "/opensource/1.0.0/r9/SHA256SUMS": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/SHA256SUMS",
+      "/opensource/1.0.0/r9/THIRD_PARTY_NOTICES.md": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/THIRD_PARTY_NOTICES.md",
+      "/opensource/1.0.0/r9/mostlytext-1.0.0-r9-d2-source.tar.gz": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/mostlytext-1.0.0-r9-d2-source.tar.gz",
+      "/opensource/1.0.0/r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz",
+      "/opensource/1.0.0/r9/sbom.cdx.json": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/sbom.cdx.json"
+    },
+    "existing_assets_retained": true,
+    "new_pages": [
+      {
+        "sha256": "6c5c36517d660e0811ff7e937bc8cc35eeb1b367c6575e0961745001ed3a5e64",
+        "size": 761,
+        "url": "https://mostlytext.app/opensource/1.0.0/d2-r9/"
+      },
+      {
+        "sha256": "7460af23b40c44b05c17a49422fb8a6809e771e6bae9a9cf38e99ef95191e690",
+        "size": 819,
+        "url": "https://mostlytext.app/opensource/1.0.0/graphviz-r9/"
+      },
+      {
+        "sha256": "8dfeb541c725d61e92e72f8699d8e0d645d40ad85002c2fdf3f228e04f852455",
+        "size": 992,
+        "url": "https://mostlytext.app/opensource/1.0.0/r9/"
+      }
+    ],
+    "page_aliases_http_308": {
+      "/opensource/1.0.0/d2-r9": "/opensource/1.0.0/d2-r9/",
+      "/opensource/1.0.0/d2-r9/index.html": "/opensource/1.0.0/d2-r9/",
+      "/opensource/1.0.0/graphviz-r9": "/opensource/1.0.0/graphviz-r9/",
+      "/opensource/1.0.0/graphviz-r9/index.html": "/opensource/1.0.0/graphviz-r9/",
+      "/opensource/1.0.0/r9": "/opensource/1.0.0/r9/",
+      "/opensource/1.0.0/r9/index.html": "/opensource/1.0.0/r9/"
+    },
+    "upload": {
+      "file": "mostlytext-site-r9-worker.zip",
+      "sha256": "43c5bb535b9cc7ba3fe3643b4e5558d77272bd4159149c4bba9265f651e57b29",
+      "size": 3001351
+    },
+    "upload_files": [
+      {
+        "path": "alias-worker/redirects.js",
+        "sha256": "ffb2fbb539096bb4bd1ba42b12e0c17d4fa10472a55b82dce80dd166403588e5",
+        "size": 14749
+      },
+      {
+        "path": "assets/_headers",
+        "sha256": "5bdf715933e508b0d12c86420911a9e0caac5b1448e78caa807eadff69d2a6f8",
+        "size": 831
+      },
+      {
+        "path": "assets/_redirects",
+        "sha256": "aa124c3ff895f6e33f97cdec3774734e2925abbc10ba7670844b1c4d53d3dd1b",
+        "size": 1698
+      },
+      {
+        "path": "assets/assets/index-CuaNcvON.js",
+        "sha256": "0dc8570c9861c40164d47849bfe33567b38a858c82f25a93983444d742b274dd",
+        "size": 340107
+      },
+      {
+        "path": "assets/assets/index-D6IeNhuF.css",
+        "sha256": "249049acda1984b8327d8d0a692ffc2fb8b3f4e5d754fc0cd2bd6d773e9b0ac1",
+        "size": 48119
+      },
+      {
+        "path": "assets/brand/mostlytext-lockup.svg",
+        "sha256": "78d610dc17038216f46d3dec182a1aac4f8e581bef862c6a459cd843e1342e8c",
+        "size": 5215
+      },
+      {
+        "path": "assets/brand/mostlytext-wordmark.svg",
+        "sha256": "3f866d0aced61fc66f7ddf00eeddefbbb552bb99c20af4c88fd3b838e67169ce",
+        "size": 4856
+      },
+      {
+        "path": "assets/brand/slant-master-outline.svg",
+        "sha256": "c13418d7c01c8a30ac36d11cf3bc88c735472ca978b356cfd3af09b59efb4872",
+        "size": 427
+      },
+      {
+        "path": "assets/brand/slant-s16-outline.svg",
+        "sha256": "51d91dde19c0d049f38a088be500ef9fe8c287bc5bd0cb30d52fdb64d177746a",
+        "size": 354
+      },
+      {
+        "path": "assets/fonts/Inter-OFL.txt",
+        "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+        "size": 4377
+      },
+      {
+        "path": "assets/fonts/README.md",
+        "sha256": "f68374367552a2642d9a8a2a996eaaa5428c38c462c16deb4d311882596c7e60",
+        "size": 1898
+      },
+      {
+        "path": "assets/fonts/inter-regular-core.woff2",
+        "sha256": "d08e13838c2c75a589cee47913dc73358113fae5196d343796b25cc6a3975c2b",
+        "size": 22792
+      },
+      {
+        "path": "assets/fonts/inter-regular-ext.woff2",
+        "sha256": "fdc48892fb33f38e8a0a213468ae16839abdfb597037a83f035add5986508286",
+        "size": 96208
+      },
+      {
+        "path": "assets/fonts/inter-regular.ttf",
+        "sha256": "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba",
+        "size": 324820
+      },
+      {
+        "path": "assets/fonts/inter-semibold-core.woff2",
+        "sha256": "f0de6066c50f84e79ceed5348d42ea925a7bf76bbb06c81ffc4bd8e336088d50",
+        "size": 23456
+      },
+      {
+        "path": "assets/fonts/inter-semibold-ext.woff2",
+        "sha256": "c16f35e1f99eb7bd2a80ec115077c74042720176f48b4322fb252a07f49aa406",
+        "size": 99568
+      },
+      {
+        "path": "assets/fonts/inter-semibold.ttf",
+        "sha256": "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7",
+        "size": 326048
+      },
+      {
+        "path": "assets/images/mostlytext-development-editor-preview-hero-1600.webp",
+        "sha256": "f28fcb0f48bc77caa338018b489866f4221276db57bffed0065d3ab2f89ff1e2",
+        "size": 56306
+      },
+      {
+        "path": "assets/images/mostlytext-development-editor-preview-hero-2448.webp",
+        "sha256": "fef8a0f4ed65692d6fae8d37bdab200eea7ba6ab374ce21b3b7ec09b52b330b9",
+        "size": 105490
+      },
+      {
+        "path": "assets/images/mostlytext-development-editor-preview-hero-960.webp",
+        "sha256": "7f70fe2f569052e3ed897b6fd210f1674d625264919fcb50660d568eae46e042",
+        "size": 26012
+      },
+      {
+        "path": "assets/images/mostlytext-development-editor-preview-phone-400.webp",
+        "sha256": "c70d8f3443d49b5816246e5d9e67a40eee1833331ba8ca4a17bd44f26ecd9ff7",
+        "size": 15756
+      },
+      {
+        "path": "assets/images/mostlytext-development-editor-preview-phone-800.webp",
+        "sha256": "0e7e8e53e57368f8f58997cd3ac43d6e3d5a4ba416d194dc541417e63fba80d3",
+        "size": 44452
+      },
+      {
+        "path": "assets/images/mostlytext-development-editor-preview-tablet-1640.webp",
+        "sha256": "f279dc1adf966c7a59c81070fe867b961fed97807025f00f5d432f4cfc9db604",
+        "size": 71450
+      },
+      {
+        "path": "assets/images/mostlytext-development-editor-preview-tablet-960.webp",
+        "sha256": "2740a048a2e999c5408fba63876fa88de5bcb36bcb2d61d684f54ba3fe803ff4",
+        "size": 39924
+      },
+      {
+        "path": "assets/images/mostlytext-development-editor-preview.png",
+        "sha256": "610c9d4675a3f9e34da59d2acee57f5cdcb79cd51ce51b18eb2782cf608a371f",
+        "size": 784934
+      },
+      {
+        "path": "assets/images/mostlytext-development-workspace-1600.webp",
+        "sha256": "25480111184af4bd91bc4cc8a307ec14cebbb8cb00138d71c8079e1f7cdc04a5",
+        "size": 85004
+      },
+      {
+        "path": "assets/images/mostlytext-development-workspace-2624.webp",
+        "sha256": "29765e6eec37f11b716b5fea13af16d5030aa2e196a7b689b3e47eb6b6a99e0b",
+        "size": 147238
+      },
+      {
+        "path": "assets/images/mostlytext-development-workspace-960.webp",
+        "sha256": "85bc6321b7ada7a468fc854cd5875f2a0f03e1d3523be8959b2ae563e73e6b07",
+        "size": 35430
+      },
+      {
+        "path": "assets/images/mostlytext-development-workspace.png",
+        "sha256": "9fa2e929ef087d5568e0c2dd1559404917613b89eaa9c6a8d5d0dacca0031dd5",
+        "size": 923289
+      },
+      {
+        "path": "assets/images/mostlytext-roadmap-identity.webp",
+        "sha256": "33736c246753a6656f177c1e4c0ab48999f41f4f04c434acad05611fb73ca566",
+        "size": 7974
+      },
+      {
+        "path": "assets/images/mostlytext-roadmap-preview.webp",
+        "sha256": "2148f7b2fa036d28a2cc23b06350933de83e4a65a489d356bcbe973f55647d81",
+        "size": 28982
+      },
+      {
+        "path": "assets/images/mostlytext-roadmap-sidebar.webp",
+        "sha256": "135b56d00412a0d350e22cc47b7a595d7ec2df59a9dfc49cbe1cc2cd9705cbd6",
+        "size": 36666
+      },
+      {
+        "path": "assets/images/mostlytext-roadmap-titlebar.webp",
+        "sha256": "2a08993e9a4cdee272c007b4ef8ea4167e4a8b93dc8d6c31b4f4c89f9c773615",
+        "size": 20622
+      },
+      {
+        "path": "assets/index.html",
+        "sha256": "208036f3f39b6f948c33cb7acf44029c1bf286c6069150902bf3d08f1358fc28",
+        "size": 21651
+      },
+      {
+        "path": "assets/opensource/1.0.0/d2/index.html",
+        "sha256": "23a1f02302eb39aac8ef0341cbd194fce3d925a65bca4dc7ea8a94fcb4e43611",
+        "size": 1537
+      },
+      {
+        "path": "assets/opensource/1.0.0/d2-r2/index.html",
+        "sha256": "063d60f824f0cac7fe6180dedfa3c2e8d688f170fa740ab862eb062edac605a3",
+        "size": 637
+      },
+      {
+        "path": "assets/opensource/1.0.0/d2-r3/index.html",
+        "sha256": "2c807ef3a8c08eb2fb1b8db32ed1e477b4267d650bbd665e426ae146c1704efb",
+        "size": 637
+      },
+      {
+        "path": "assets/opensource/1.0.0/d2-r7/index.html",
+        "sha256": "da48dbc13e766aecb7ee3706729a92c52de4e7a0f9596cc8eeda952a1931346a",
+        "size": 637
+      },
+      {
+        "path": "assets/opensource/1.0.0/d2-r8/index.html",
+        "sha256": "3b3d32ab3fe22aa78d003cbe7b40148ca168042347a8c11be89b4c7511423488",
+        "size": 761
+      },
+      {
+        "path": "assets/opensource/1.0.0/d2-r9/index.html",
+        "sha256": "6c5c36517d660e0811ff7e937bc8cc35eeb1b367c6575e0961745001ed3a5e64",
+        "size": 761
+      },
+      {
+        "path": "assets/opensource/1.0.0/graphviz/index.html",
+        "sha256": "aeed597920bda26c156b00b4d8b4093c29bb797277f6ddbacd79e0b94bff5c8c",
+        "size": 1278
+      },
+      {
+        "path": "assets/opensource/1.0.0/graphviz-r2/index.html",
+        "sha256": "b90baad4ffcb781d43a113ca25aca79acc7b7063f807a3f6c70c888afe6541f2",
+        "size": 676
+      },
+      {
+        "path": "assets/opensource/1.0.0/graphviz-r3/index.html",
+        "sha256": "1756dcc5098a1893ee975edd475264b6f8a9a43f4b297f1cdf392a8b00b7d7d4",
+        "size": 676
+      },
+      {
+        "path": "assets/opensource/1.0.0/graphviz-r7/index.html",
+        "sha256": "0ecd9c0f7c5d42b7cfd30fba3c17dce55380043a3eee84d5aaaf6ef46b2f37bb",
+        "size": 676
+      },
+      {
+        "path": "assets/opensource/1.0.0/graphviz-r9/index.html",
+        "sha256": "7460af23b40c44b05c17a49422fb8a6809e771e6bae9a9cf38e99ef95191e690",
+        "size": 819
+      },
+      {
+        "path": "assets/opensource/1.0.0/mermaid-ams-r7/index.html",
+        "sha256": "9b01fdfcadc6f0d8a5d6d5f68c72e1c051f4683f0b7e275bb9c80fa65fa9db30",
+        "size": 800
+      },
+      {
+        "path": "assets/opensource/1.0.0/r2/index.html",
+        "sha256": "718655bebbbe04fb25752075c5f56017c8b47fe4b8f5b68dc6fce47a76ef9fcf",
+        "size": 474
+      },
+      {
+        "path": "assets/opensource/1.0.0/r3/index.html",
+        "sha256": "702c601c03c824966fcf9dbdffdf3ebbf5c75eeb28d87db53f8693b6dc086e35",
+        "size": 474
+      },
+      {
+        "path": "assets/opensource/1.0.0/r7/D2-R2-R3-SOURCE-NOTICES.txt",
+        "sha256": "d92c29b62e6bb7bfaa6ad87fbe26e6cc51d5307772d508c39e615b2ebaa9ce2e",
+        "size": 329892
+      },
+      {
+        "path": "assets/opensource/1.0.0/r7/GRAPHVIZ-R2-R3-SOURCE-NOTICES.txt",
+        "sha256": "e46537fdf4730dc6268f520933b032247a4141883dcda6272d8da95dc7bc83fd",
+        "size": 27162
+      },
+      {
+        "path": "assets/opensource/1.0.0/r7/index.html",
+        "sha256": "2cb940cff61dd8f67dd0e46b6799ae77a082dd5068cea7ba090c4bbb31b407ab",
+        "size": 869
+      },
+      {
+        "path": "assets/opensource/1.0.0/r8/index.html",
+        "sha256": "f733a325ce2a079dc855e79eca6c49d01615b3f04195a7c21ebc07ee4cf76323",
+        "size": 833
+      },
+      {
+        "path": "assets/opensource/1.0.0/r9/index.html",
+        "sha256": "8dfeb541c725d61e92e72f8699d8e0d645d40ad85002c2fdf3f228e04f852455",
+        "size": 992
+      },
+      {
+        "path": "assets/roadmap/1-0-x/index.html",
+        "sha256": "a496c9366808878518c6ef45e9685f3f479e0402c7e8fc30eba7c62d21c40c18",
+        "size": 8741
+      },
+      {
+        "path": "assets/roadmap/1-1/index.html",
+        "sha256": "745c968e66e20dbff3a554dd8e0018254446789fb6a34c4d0c6630d931f996ae",
+        "size": 9269
+      },
+      {
+        "path": "assets/roadmap/1-10/index.html",
+        "sha256": "b0cf82ac0e9063b66115d00aac4681617b82c2d0ed184bbd7cabab24e2ff9e32",
+        "size": 9038
+      },
+      {
+        "path": "assets/roadmap/1-2/index.html",
+        "sha256": "f83d2753f3cd0df3b1139c2d8ccfb8d11c2c690630c4596d289c5934e9de6275",
+        "size": 9234
+      },
+      {
+        "path": "assets/roadmap/1-3/index.html",
+        "sha256": "f3150182dcf8c10ddf6a50a5ef86179e55842f50f85debb75a0e3038d7782dc8",
+        "size": 9108
+      },
+      {
+        "path": "assets/roadmap/1-4/index.html",
+        "sha256": "66838be28b29993838866c12359140d48a7022e8834d239e903d98c21f3b6f41",
+        "size": 9525
+      },
+      {
+        "path": "assets/roadmap/1-5/index.html",
+        "sha256": "4d109d03fd6167969ceb3c425303185061c232f796ba86a258036c20b753a2ff",
+        "size": 8516
+      },
+      {
+        "path": "assets/roadmap/1-6/index.html",
+        "sha256": "0bf39ccfc6da72f1e717a51e1371c231dee983489451d307a078a4cdcba76391",
+        "size": 9452
+      },
+      {
+        "path": "assets/roadmap/1-7/index.html",
+        "sha256": "e55c66f791f1cfdb9629edb44e425d05c6321b08af20b76181372ad741f8b161",
+        "size": 8809
+      },
+      {
+        "path": "assets/roadmap/1-8/index.html",
+        "sha256": "4e712249079a6beb630db528da2b02fa2e2510bae525147cc221eda83d949cf2",
+        "size": 8478
+      },
+      {
+        "path": "assets/roadmap/1-9/index.html",
+        "sha256": "c858267b7f2a2cf0b5784f3af9c95e165e47b31c01b25c172a846d52e3f104e3",
+        "size": 8611
+      },
+      {
+        "path": "assets/roadmap/a-verified-release/index.html",
+        "sha256": "dc60ca71df0b58edb290b4429a95fe365febed3d7aef689d9005dd66953888bf",
+        "size": 17740
+      },
+      {
+        "path": "assets/roadmap/explain-the-technical-work/index.html",
+        "sha256": "a1a85f618a7bc4c138afcdee023bbefa454e71b206720cbd224ec77f6488090e",
+        "size": 19165
+      },
+      {
+        "path": "assets/roadmap/feel-at-home-on-a-mac/index.html",
+        "sha256": "bd7030f53c4e727e2f0aaf213e046ac947bf56d2c39246ca93f5e2090fb0d397",
+        "size": 19463
+      },
+      {
+        "path": "assets/roadmap/index.html",
+        "sha256": "a80d45232b5af0b5c33ddbe85dc81929daf1bd877c73beaaaa8ad271f33e507a",
+        "size": 80471
+      },
+      {
+        "path": "assets/roadmap/later/index.html",
+        "sha256": "76507c51226c72bdbad17a87a1475bd6327010e6bd3dd65eeebadb532038e448",
+        "size": 14529
+      },
+      {
+        "path": "assets/roadmap/the-move-to-mostlytext/index.html",
+        "sha256": "db0d261d4cbb092da1ac442add37c0d5a89f1ed16c8934b6f8005aa9841b46d8",
+        "size": 19078
+      },
+      {
+        "path": "assets/roadmap/write-find-and-organise/index.html",
+        "sha256": "1e98c641ca8da1bb2619294ce92e73dd9bf3df98114f9d966be1b3c06aab8d5d",
+        "size": 22763
+      },
+      {
+        "path": "assets/robots.txt",
+        "sha256": "b32cfb2909df9d52e0d0651c9bb00da5dfb4baeb245c0198c0613e3733448cb7",
+        "size": 68
+      },
+      {
+        "path": "assets/sitemap.xml",
+        "sha256": "a5909cf9895e7200e8d26651f234430176f388d655258bf5fc7f2091f1f2c696",
+        "size": 1486
+      },
+      {
+        "path": "wrangler.json",
+        "sha256": "e21391a6cc9d9c28fc9b8af77b83faeec5129ca2da08581ff6d1816837367cc9",
+        "size": 1837
+      }
+    ],
+    "worker": "mostlytext"
+  },
+  "site_release": {
+    "assets": [
+      {
+        "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/SHA256SUMS",
+        "name": "SHA256SUMS",
+        "sha256": "3d0f462401f915d56d5818013ef4e267952ac0d6d6591e935ffe06bb20b6c88f",
+        "size": 381,
+        "website_url": "https://mostlytext.app/opensource/1.0.0/r9/SHA256SUMS"
+      },
+      {
+        "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/THIRD_PARTY_NOTICES.md",
+        "name": "THIRD_PARTY_NOTICES.md",
+        "sha256": "df3d19822366f8259028cab4ec2a74e877aedaa36ae4de5e8ece75848ac6a016",
+        "size": 1246596,
+        "website_url": "https://mostlytext.app/opensource/1.0.0/r9/THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/mostlytext-1.0.0-r9-d2-source.tar.gz",
+        "name": "mostlytext-1.0.0-r9-d2-source.tar.gz",
+        "sha256": "ac045a3ec64df0ef3614987857552e05d056bbaa03b004c7b46a6e67289df6a2",
+        "size": 147546978,
+        "website_url": "https://mostlytext.app/opensource/1.0.0/r9/mostlytext-1.0.0-r9-d2-source.tar.gz"
+      },
+      {
+        "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz",
+        "name": "mostlytext-1.0.0-r9-graphviz-source.tar.gz",
+        "sha256": "dfbc827faa9c8153276f936216de45d7cf972428a3f0145efa92bd1e870b1e14",
+        "size": 61880938,
+        "website_url": "https://mostlytext.app/opensource/1.0.0/r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz"
+      },
+      {
+        "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/sbom.cdx.json",
+        "name": "sbom.cdx.json",
+        "sha256": "15b08727cdabd23b0ae1d34698ca16f0a39d42adf397aaa9c760f7c62b5682d4",
+        "size": 228972,
+        "website_url": "https://mostlytext.app/opensource/1.0.0/r9/sbom.cdx.json"
+      }
+    ],
+    "repository": "https://github.com/Joncallim/mostlytext-site",
+    "set_as_latest": false,
+    "tag": "mostlytext-source-1.0.0-r9",
+    "target_commit": "d7691ed54eea916f96eb0e09bf995afda18e1a57"
+  },
+  "status": "proposed source-only publication; requires owner approval"
+}
