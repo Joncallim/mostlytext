@@ -261,7 +261,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "72f0e434d7f46e855fa3d3b14f4605574a2d85dab7164b0d3f26722d16f3a336"
+          "content": "dd1fb398c5aab119919970915c667cedca8c927894412ed78c6f5ac12bd22835"
         }
       ],
       "licenses": [
@@ -271,7 +271,7 @@
       ],
       "name": "D2 (@terrastruct/d2)",
       "pedigree": {
-        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy."
+        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations."
       },
       "properties": [
         {
@@ -280,7 +280,7 @@
         },
         {
           "name": "mostlytext:provenance",
-          "value": "review-required"
+          "value": "verified"
         },
         {
           "name": "mostlytext:resolution",
@@ -2593,6 +2593,37 @@
       "version": "early public-domain SLEEF adaptation, Go 1.24.6"
     },
     {
+      "bom-ref": "d2-native-goja-rhino-dtoa",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/mozilla/rhino/blob/63f5f3e9770e060bedf48228358f7bbed829f936/src/org/mozilla/javascript/DToA.java"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MPL-2.0 AND LicenseRef-Lucent-Permissive"
+        }
+      ],
+      "name": "Rhino DToA code via Goja (D2 native)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "scoped native formatter source and original notices"
+        }
+      ],
+      "type": "library",
+      "version": "63f5f3e9770e060bedf48228358f7bbed829f936"
+    },
+    {
       "bom-ref": "d2-regexp2-source-attribution",
       "externalReferences": [
         {
@@ -4071,7 +4102,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "99873988f151396de4c2cc8f982922295bbe0d93c64afe4c5ed4c3e99f0778c0"
+          "content": "6683e94ded1a1c8ba4c1f7a522981e2c0493b73132982b8a237220f85afe9a6b"
         }
       ],
       "licenses": [
@@ -4081,7 +4112,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points."
       },
       "properties": [
         {
@@ -8750,6 +8781,7 @@
         "d2-native-go-sha1-avx2-intel",
         "d2-native-go-sha512-avx2-intel",
         "d2-native-go-sleef-exp",
+        "d2-native-goja-rhino-dtoa",
         "d2-regexp2-source-attribution",
         "d2-xnet-whatwg-tables",
         "d2-xtext-cctld-wikidata",
@@ -8956,7 +8988,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:4f92cf60-9b2f-5b3d-af74-bcc433a3ecb1",
+  "serialNumber": "urn:uuid:adfd0079-2016-5eb9-8a69-7dfb834db35a",
   "specVersion": "1.5",
   "version": 1
 }

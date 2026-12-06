@@ -30,7 +30,7 @@ if [[ -f "$script_dir/apply_d2_font_remedy.py" ]]; then
   font_patch=$review_root/patches/chroma-liberation-mono.patch
 else
   repo_root=$(cd "$script_dir/../.." && pwd)
-  preferred_receipt=$repo_root/compliance/evidence/d2-script-correspondence/replay.json
+  preferred_receipt=$repo_root/compliance/evidence/d2-script-correspondence/dagre-successor.json
   crc_receipt=$repo_root/compliance/evidence/d2-script-correspondence/go-amd64-ieee-crc32.json
   bridge=$repo_root/compliance/evidence/d2-native-quicklook/bridge
   elk_tool=$repo_root/compliance/tools/apply_d2_elk_replacement.py
@@ -47,26 +47,30 @@ fi
   exit 1
 }
 if [[ "$preferred" == true ]]; then
-  expected=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["archive_sha256"])' "$preferred_receipt")
-  [[ -f "$d2_source" && "$(shasum -a 256 "$d2_source" | awk '{print $1}')" == "$expected" ]] || {
-    echo 'Preferred D2 source archive identity differs' >&2
-    exit 1
-  }
-  expected_native=$(python3 - "$go_root" "$crc_receipt" <<'PY'
+  identities=$(python3 - "$preferred_receipt" "$go_root" "$crc_receipt" <<'PY'
 import hashlib
 import json
 from pathlib import Path
 import sys
 
-sdk = Path(sys.argv[1])
-receipt = json.loads(Path(sys.argv[2]).read_bytes())
+preferred = json.loads(Path(sys.argv[1]).read_bytes())
+sdk = Path(sys.argv[2])
+receipt = json.loads(Path(sys.argv[3]).read_bytes())
 for name, source in receipt['source_files'].items():
     path = sdk / name.removeprefix('go/')
     if hashlib.sha256(path.read_bytes()).hexdigest() != source['replacement_sha256']:
         raise SystemExit(f'Go SDK does not contain the reviewed fallback: {name}')
-print(receipt['universal_archive_sha256'])
+if 'preferred_source_archive' in preferred:
+    print(preferred['preferred_source_archive']['sha256'], preferred['native_archive']['sha256'])
+else:
+    print(preferred['archive_sha256'], preferred['universal_archive_sha256'])
 PY
 )
+  read -r expected expected_native <<< "$identities"
+  [[ -f "$d2_source" && "$(shasum -a 256 "$d2_source" | awk '{print $1}')" == "$expected" ]] || {
+    echo 'Preferred D2 source archive identity differs' >&2
+    exit 1
+  }
 elif [[ -f "$d2_source" ]]; then
   [[ "$(shasum -a 256 "$d2_source" | awk '{print $1}')" == \
     '91e4234ad509b7e673a19541feda2b66f88311b3c6dd9f8257a0d2e350922391' ]] || {

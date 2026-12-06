@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
-PLAN_SHA = 'aef3e1eafc0efb2c38d0127be1751c300eb4d5d2c8415823aed6be2ebd838e11'
+PLAN_SHA = '507ace8225066fb6ab3df856af6dc514452fce4187d573a0128e2bcae99ffe3f'
 DISTRIBUTION_NOTICE_SHA = '7a727a4017b3dbbfde4305807ac87463169148292acd061bbd58277c71334cbd'
 EXPECTED = {
     'khroma_color_channels': 'khroma-channel',
@@ -22,11 +22,16 @@ EXPECTED = {
     'dagre_feedback_queue': 'dagre-feedback-queue',
     'dagre_rectangle': 'dagre-rectangle',
     'rounded_wrappers': 'round',
+    'cytoscape_path_declarations': 'remove',
     'affinity_declarations': 'remove',
     'rounded_scratch': 'remove',
     'hsl_channel_helper': 'hsl',
     'hsl_channel_use': 'hsl-use',
+    'cytoscape_path_implementations': 'remove',
+    'cytoscape_normalized_closeness': 'remove',
+    'cytoscape_normalized_closeness_aliases': 'remove',
     'affinity_initializer': 'empty-affinity-mixin',
+    'cytoscape_path_registration': 'remove',
     'rounded_initializer': 'remove',
     'webgl_shape_distances': 'cytoscape-webgl-shapes',
     'seed_1': 'seed',

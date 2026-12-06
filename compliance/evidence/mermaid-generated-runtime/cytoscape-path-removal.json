@@ -1,0 +1,11 @@
+{
+  "original_bundle_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "candidate_sha256": "96b4e6037d2d425ac687b98f668d91502bb4a664497919016e4cd2531b8d95f6",
+  "mapped_positions_removed": {
+    "a-star": 361,
+    "floyd-warshall": 390,
+    "bellman-ford": 581,
+    "dependent-normalized-closeness": 133
+  },
+  "strict_splices": 5
+}

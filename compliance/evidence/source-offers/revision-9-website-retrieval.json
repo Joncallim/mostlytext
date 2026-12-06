@@ -1,0 +1,227 @@
+{
+  "approval_manifest_sha256": "00cab12043e175c8d0b5811845af23a704328190b800111f5bc333e68a1f9990",
+  "checked_at_utc": "2026-12-06T00:06:31+00:00",
+  "existing": {
+    "/": [
+      200,
+      "",
+      21651,
+      "208036f3f39b6f948c33cb7acf44029c1bf286c6069150902bf3d08f1358fc28"
+    ],
+    "/mostlytext-source-verification-missing-20261206": [
+      404,
+      "",
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "/opensource/1.0.0/d2-r2/": [
+      200,
+      "",
+      637,
+      "063d60f824f0cac7fe6180dedfa3c2e8d688f170fa740ab862eb062edac605a3"
+    ],
+    "/opensource/1.0.0/d2-r3/": [
+      200,
+      "",
+      637,
+      "2c807ef3a8c08eb2fb1b8db32ed1e477b4267d650bbd665e426ae146c1704efb"
+    ],
+    "/opensource/1.0.0/d2-r7/": [
+      200,
+      "",
+      637,
+      "da48dbc13e766aecb7ee3706729a92c52de4e7a0f9596cc8eeda952a1931346a"
+    ],
+    "/opensource/1.0.0/d2-r8/": [
+      200,
+      "",
+      761,
+      "3b3d32ab3fe22aa78d003cbe7b40148ca168042347a8c11be89b4c7511423488"
+    ],
+    "/opensource/1.0.0/d2/": [
+      200,
+      "",
+      1537,
+      "23a1f02302eb39aac8ef0341cbd194fce3d925a65bca4dc7ea8a94fcb4e43611"
+    ],
+    "/opensource/1.0.0/graphviz-r2/": [
+      200,
+      "",
+      676,
+      "b90baad4ffcb781d43a113ca25aca79acc7b7063f807a3f6c70c888afe6541f2"
+    ],
+    "/opensource/1.0.0/graphviz-r3/": [
+      200,
+      "",
+      676,
+      "1756dcc5098a1893ee975edd475264b6f8a9a43f4b297f1cdf392a8b00b7d7d4"
+    ],
+    "/opensource/1.0.0/graphviz-r7/": [
+      200,
+      "",
+      676,
+      "0ecd9c0f7c5d42b7cfd30fba3c17dce55380043a3eee84d5aaaf6ef46b2f37bb"
+    ],
+    "/opensource/1.0.0/graphviz/": [
+      200,
+      "",
+      1278,
+      "aeed597920bda26c156b00b4d8b4093c29bb797277f6ddbacd79e0b94bff5c8c"
+    ],
+    "/opensource/1.0.0/mermaid-ams-r7/": [
+      200,
+      "",
+      800,
+      "9b01fdfcadc6f0d8a5d6d5f68c72e1c051f4683f0b7e275bb9c80fa65fa9db30"
+    ],
+    "/opensource/1.0.0/r2/": [
+      200,
+      "",
+      474,
+      "718655bebbbe04fb25752075c5f56017c8b47fe4b8f5b68dc6fce47a76ef9fcf"
+    ],
+    "/opensource/1.0.0/r3/": [
+      200,
+      "",
+      474,
+      "702c601c03c824966fcf9dbdffdf3ebbf5c75eeb28d87db53f8693b6dc086e35"
+    ],
+    "/opensource/1.0.0/r7/": [
+      200,
+      "",
+      869,
+      "2cb940cff61dd8f67dd0e46b6799ae77a082dd5068cea7ba090c4bbb31b407ab"
+    ],
+    "/opensource/1.0.0/r7/SHA256SUMS": [
+      308,
+      "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/SHA256SUMS",
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "/opensource/1.0.0/r7/THIRD_PARTY_NOTICES.md": [
+      308,
+      "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/THIRD_PARTY_NOTICES.md",
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "/opensource/1.0.0/r7/sbom.cdx.json": [
+      308,
+      "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/sbom.cdx.json",
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "/opensource/1.0.0/r8/": [
+      200,
+      "",
+      833,
+      "f733a325ce2a079dc855e79eca6c49d01615b3f04195a7c21ebc07ee4cf76323"
+    ],
+    "/opensource/1.0.0/r8/SHA256SUMS": [
+      308,
+      "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/SHA256SUMS",
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "/opensource/1.0.0/r8/THIRD_PARTY_NOTICES.md": [
+      308,
+      "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/THIRD_PARTY_NOTICES.md",
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "/opensource/1.0.0/r8/mostlytext-1.0.0-r8-d2-source.tar.gz": [
+      308,
+      "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/mostlytext-1.0.0-r8-d2-source.tar.gz",
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "/opensource/1.0.0/r8/sbom.cdx.json": [
+      308,
+      "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r8/sbom.cdx.json",
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "/roadmap": [
+      307,
+      "https://mostlytext.app/roadmap/",
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "/roadmap/": [
+      200,
+      "",
+      80471,
+      "a80d45232b5af0b5c33ddbe85dc81929daf1bd877c73beaaaa8ad271f33e507a"
+    ],
+    "/roadmap/?stage=after-1": [
+      200,
+      "",
+      80471,
+      "a80d45232b5af0b5c33ddbe85dc81929daf1bd877c73beaaaa8ad271f33e507a"
+    ]
+  },
+  "files": [
+    {
+      "http_status": 200,
+      "sha256": "6c5c36517d660e0811ff7e937bc8cc35eeb1b367c6575e0961745001ed3a5e64",
+      "size": 761,
+      "url": "https://mostlytext.app/opensource/1.0.0/d2-r9/"
+    },
+    {
+      "http_status": 200,
+      "sha256": "7460af23b40c44b05c17a49422fb8a6809e771e6bae9a9cf38e99ef95191e690",
+      "size": 819,
+      "url": "https://mostlytext.app/opensource/1.0.0/graphviz-r9/"
+    },
+    {
+      "http_status": 200,
+      "sha256": "8dfeb541c725d61e92e72f8699d8e0d645d40ad85002c2fdf3f228e04f852455",
+      "size": 992,
+      "url": "https://mostlytext.app/opensource/1.0.0/r9/"
+    },
+    {
+      "http_status": 200,
+      "sha256": "3d0f462401f915d56d5818013ef4e267952ac0d6d6591e935ffe06bb20b6c88f",
+      "size": 381,
+      "url": "https://mostlytext.app/opensource/1.0.0/r9/SHA256SUMS"
+    },
+    {
+      "http_status": 200,
+      "sha256": "df3d19822366f8259028cab4ec2a74e877aedaa36ae4de5e8ece75848ac6a016",
+      "size": 1246596,
+      "url": "https://mostlytext.app/opensource/1.0.0/r9/THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "http_status": 200,
+      "sha256": "ac045a3ec64df0ef3614987857552e05d056bbaa03b004c7b46a6e67289df6a2",
+      "size": 147546978,
+      "url": "https://mostlytext.app/opensource/1.0.0/r9/mostlytext-1.0.0-r9-d2-source.tar.gz"
+    },
+    {
+      "http_status": 200,
+      "sha256": "dfbc827faa9c8153276f936216de45d7cf972428a3f0145efa92bd1e870b1e14",
+      "size": 61880938,
+      "url": "https://mostlytext.app/opensource/1.0.0/r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz"
+    },
+    {
+      "http_status": 200,
+      "sha256": "15b08727cdabd23b0ae1d34698ca16f0a39d42adf397aaa9c760f7c62b5682d4",
+      "size": 228972,
+      "url": "https://mostlytext.app/opensource/1.0.0/r9/sbom.cdx.json"
+    }
+  ],
+  "mode": "public",
+  "redirects": {
+    "/opensource/1.0.0/d2-r9": "https://mostlytext.app/opensource/1.0.0/d2-r9/?proof=revision9",
+    "/opensource/1.0.0/d2-r9/index.html": "https://mostlytext.app/opensource/1.0.0/d2-r9/?proof=revision9",
+    "/opensource/1.0.0/graphviz-r9": "https://mostlytext.app/opensource/1.0.0/graphviz-r9/?proof=revision9",
+    "/opensource/1.0.0/graphviz-r9/index.html": "https://mostlytext.app/opensource/1.0.0/graphviz-r9/?proof=revision9",
+    "/opensource/1.0.0/r9": "https://mostlytext.app/opensource/1.0.0/r9/?proof=revision9",
+    "/opensource/1.0.0/r9/SHA256SUMS": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/SHA256SUMS",
+    "/opensource/1.0.0/r9/THIRD_PARTY_NOTICES.md": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/THIRD_PARTY_NOTICES.md",
+    "/opensource/1.0.0/r9/index.html": "https://mostlytext.app/opensource/1.0.0/r9/?proof=revision9",
+    "/opensource/1.0.0/r9/mostlytext-1.0.0-r9-d2-source.tar.gz": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/mostlytext-1.0.0-r9-d2-source.tar.gz",
+    "/opensource/1.0.0/r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz",
+    "/opensource/1.0.0/r9/sbom.cdx.json": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/sbom.cdx.json"
+  },
+  "version": "3f83b186-0b6c-412f-96d3-d1a32fe3f237"
+}

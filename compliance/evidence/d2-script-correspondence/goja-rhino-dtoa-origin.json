@@ -1,0 +1,29 @@
+{
+  "upstream": "https://github.com/mozilla/rhino/blob/63f5f3e9770e060bedf48228358f7bbed829f936/src/org/mozilla/javascript/DToA.java",
+  "upstream_source_sha256": "09e909ce95544554c0ae4ddb01b7770b00776b8a62af9484861d8875775ca69b",
+  "upstream_header_bytes": 1167,
+  "upstream_header_sha256": "7c52c4f30e2ca4d99729c80f2904cf3e489894166a9c02f11e20b653944e624b",
+  "goja_revision": "241b342198c2",
+  "goja_formatter_introduction": "d0b8fda54cd050cf727e06a1a7fe839ccab1abe6",
+  "preferred_source_paths": {
+    "module-overrides/goja/ftoa/common.go": "8ce9529ca827d6cccc7a1e23601567d7fcc9713bd5d1bca7753d1ff34d36dcdb",
+    "module-overrides/goja/ftoa/ftoa.go": "f899f57aafd985a4f8a5d2f112f586961a7938db3122f89717e508d0cf75b166",
+    "module-overrides/goja/ftoa/ftobasestr.go": "61b5a7ab9cfd8a903a219db619f00b4086efb4417f58f557500e1c304cd70045",
+    "module-overrides/goja/ftoa/ftostr.go": "3b605f4bc9f3748fcf74f084514c821fd8d0a6e6c6bd890fcdf875615ee37bd3"
+  },
+  "source_notice_sha256": "b973e979a25ca73debb01b4d5f21912a6a4b61d8f0f841057c83255f1ce4580c",
+  "native_archive_sha256": "123f89b74261bdf7b30c8e9068f206417212a7aaa2bafd7482ff62bea214998f",
+  "native_text_symbol_addresses": {
+    "arm64": {
+      "FToBaseStr": "0x1ded50",
+      "FToStr": "0x1df600",
+      "ftoa": "0x1dcca0"
+    },
+    "x86_64": {
+      "FToBaseStr": "0x201640",
+      "FToStr": "0x2022a0",
+      "ftoa": "0x1fece0"
+    }
+  },
+  "runtime_scope": "Native only. The exact source bytes and compiled library are unchanged by the notice remedy."
+}

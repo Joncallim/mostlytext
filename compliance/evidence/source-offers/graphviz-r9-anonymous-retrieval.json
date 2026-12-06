@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "method": "anonymous-https-get",
+  "location": "https://mostlytext.app/opensource/1.0.0/graphviz-r9/",
+  "fetched_at_utc": "2026-12-06T00:06:31Z",
+  "files": [
+    {
+      "http_status": 200,
+      "sha256": "3d0f462401f915d56d5818013ef4e267952ac0d6d6591e935ffe06bb20b6c88f",
+      "size": 381,
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/SHA256SUMS"
+    },
+    {
+      "http_status": 200,
+      "sha256": "df3d19822366f8259028cab4ec2a74e877aedaa36ae4de5e8ece75848ac6a016",
+      "size": 1246596,
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "http_status": 200,
+      "sha256": "dfbc827faa9c8153276f936216de45d7cf972428a3f0145efa92bd1e870b1e14",
+      "size": 61880938,
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz"
+    },
+    {
+      "http_status": 200,
+      "sha256": "15b08727cdabd23b0ae1d34698ca16f0a39d42adf397aaa9c760f7c62b5682d4",
+      "size": 228972,
+      "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/sbom.cdx.json"
+    },
+    {
+      "http_status": 200,
+      "sha256": "7460af23b40c44b05c17a49422fb8a6809e771e6bae9a9cf38e99ef95191e690",
+      "size": 819,
+      "url": "https://mostlytext.app/opensource/1.0.0/graphviz-r9/"
+    },
+    {
+      "http_status": 200,
+      "sha256": "8dfeb541c725d61e92e72f8699d8e0d645d40ad85002c2fdf3f228e04f852455",
+      "size": 992,
+      "url": "https://mostlytext.app/opensource/1.0.0/r9/"
+    },
+    {
+      "http_status": 200,
+      "sha256": "3d0f462401f915d56d5818013ef4e267952ac0d6d6591e935ffe06bb20b6c88f",
+      "size": 381,
+      "url": "https://mostlytext.app/opensource/1.0.0/r9/SHA256SUMS"
+    },
+    {
+      "http_status": 200,
+      "sha256": "df3d19822366f8259028cab4ec2a74e877aedaa36ae4de5e8ece75848ac6a016",
+      "size": 1246596,
+      "url": "https://mostlytext.app/opensource/1.0.0/r9/THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "http_status": 200,
+      "sha256": "dfbc827faa9c8153276f936216de45d7cf972428a3f0145efa92bd1e870b1e14",
+      "size": 61880938,
+      "url": "https://mostlytext.app/opensource/1.0.0/r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz"
+    },
+    {
+      "http_status": 200,
+      "sha256": "15b08727cdabd23b0ae1d34698ca16f0a39d42adf397aaa9c760f7c62b5682d4",
+      "size": 228972,
+      "url": "https://mostlytext.app/opensource/1.0.0/r9/sbom.cdx.json"
+    }
+  ]
+}

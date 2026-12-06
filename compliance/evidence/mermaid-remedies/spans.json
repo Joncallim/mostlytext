@@ -76,12 +76,20 @@
       "leading_sha256": "8c3f1d134fbae4e82020a463faf6f01556ea5d25343eb279113485244567bb97"
     },
     {
+      "id": "cytoscape_path_declarations",
+      "start": 1329920,
+      "end": 1329944,
+      "recipe": "remove",
+      "original_sha256": "c4bd637dcd36411b48303bd6ffeb13cf0655818efe0ce8d46a3070603ae24126",
+      "leading_sha256": "eff385a735bd46e4eeb9e297b5dac86138eb1a8ca99f89376c1de0f2f722d7df"
+    },
+    {
       "id": "affinity_declarations",
       "start": 1330393,
       "end": 1330425,
       "recipe": "remove",
       "original_sha256": "3e154a8cd9f7e04c0fa621d0df28933aa73532d676046a066c561f9d340cc77a",
-      "leading_sha256": "4618c8f9d30ef95f6b6a712b06a285b7c0f246b3a9901fee7100ff446ce30290"
+      "leading_sha256": "75d7c2c9727750bd06b42b468a287e8951177a5f813412ebac2b390351dbfcde"
     },
     {
       "id": "rounded_scratch",
@@ -108,12 +116,44 @@
       "leading_sha256": "e501c562b3ec3492f9a9a8c55079c11c321e1d1b93caabddb9543e1ef4adc8c6"
     },
     {
+      "id": "cytoscape_path_implementations",
+      "start": 1351089,
+      "end": 1355518,
+      "recipe": "remove",
+      "original_sha256": "aab17cda041083f476d167111cfbaff9eff2cb558ea83d7a9779de458806e3a0",
+      "leading_sha256": "3c8fb1bf06e46f0a01df86aeb564fc1f462154da3b6d592cae5c7a35fee4536d"
+    },
+    {
+      "id": "cytoscape_normalized_closeness",
+      "start": 1372502,
+      "end": 1372961,
+      "recipe": "remove",
+      "original_sha256": "16c8509817149a60208aba89d27629aee0860d4353dbe51b4197120ff8c2342e",
+      "leading_sha256": "74da47918df3dfa1d577003f12174ad3f01a97e9880646759af21e06de10fd15"
+    },
+    {
+      "id": "cytoscape_normalized_closeness_aliases",
+      "start": 1373299,
+      "end": 1373372,
+      "recipe": "remove",
+      "original_sha256": "fc3fb592ebbfd3913f17b34562f7af1d023d52a44dd89d8e67b52264918beaa6",
+      "leading_sha256": "62e9a78e05883b183aaa2b4a4f15c97f5657eb657bd43e7407adbf3f7948dda2"
+    },
+    {
       "id": "affinity_initializer",
       "start": 1385405,
       "end": 1388464,
       "recipe": "empty-affinity-mixin",
       "original_sha256": "ab12d1a96a0acd9dac6b739ff3309075c975cb3d91765c2e4345a4ba915aafe8",
-      "leading_sha256": "ff90f7206ff699fb4c509fb1ff327c43c2a700fdb9abeb06d769f74930b91e74"
+      "leading_sha256": "c0f53c50914f440086774d9c8f6f87b39fca45b4807783c1c4040df6bc64adfd"
+    },
+    {
+      "id": "cytoscape_path_registration",
+      "start": 1391913,
+      "end": 1391925,
+      "recipe": "remove",
+      "original_sha256": "382ba916c790df77b80c54add43a4dc0489edc2dc16655c233caa6d942b7f324",
+      "leading_sha256": "fcf24716dda388fc98fd503eb7d0fa1d37306126f4f1a5d927eb796a74478460"
     },
     {
       "id": "rounded_initializer",
@@ -121,7 +161,7 @@
       "end": 1580250,
       "recipe": "remove",
       "original_sha256": "90335b4831340c6116186ef3c3364877086dc333f6918d109d50f434bd3cdaea",
-      "leading_sha256": "0fdb164b0fdebb325f59ad32c8db9fca00819a8aac6c37e5e9902ea634dbdb55"
+      "leading_sha256": "d1a907214078914c4533b9b569115ec4f1b9b35f8fcf3d8475bd10dd0f88a4eb"
     },
     {
       "id": "webgl_shape_distances",

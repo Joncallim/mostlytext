@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -18,6 +19,14 @@ import patch_mermaid_remedies as patch  # noqa: E402
 class MermaidRemedyTests(unittest.TestCase):
     def test_production_resource_matches_the_first_party_recipes(self):
         patch.verify(ROOT, (ROOT / patch.RESOURCE).read_bytes())
+
+    def test_unused_cytoscape_paths_and_dependent_mixin_are_absent(self):
+        shipped = (ROOT / patch.RESOURCE).read_bytes()
+        for name in (b'aStar', b'floydWarshall', b'bellmanFord',
+                     b'closenessCentralityNormalized', b'closenessCentralityNormalised'):
+            with self.subTest(name=name):
+                self.assertIsNone(re.search(rb'(?<![\w$])' + name + rb'(?![\w$])', shipped))
+        self.assertIn(b'closenessCentrality:s(', shipped)
 
     def test_generated_runtime_evidence_requires_exact_replay_and_inventory(self):
         script = ROOT / 'compliance/evidence/mermaid-generated-runtime/verify.py'

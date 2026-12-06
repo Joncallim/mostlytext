@@ -32,7 +32,9 @@ class D2NativeClosureTests(unittest.TestCase):
         candidate = json.loads((elk_dir / "candidate-receipt.json").read_text())
         runtime = json.loads((EVIDENCE.parent / "d2-script-correspondence/runtime-receipt.json").read_text())
         self.assertEqual(remedy["native_sha256"], candidate["tested_baseline_sha256"]["libd2.a"])
-        self.assertEqual(runtime["universal_archive_sha256"], hashlib.sha256(
+        successor = json.loads((EVIDENCE.parent / "d2-script-correspondence/dagre-successor.json").read_text())
+        self.assertEqual(runtime["universal_archive_sha256"], successor["previous_native_sha256"])
+        self.assertEqual(successor["native_archive"]["sha256"], hashlib.sha256(
             (ROOT / "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework"
                     "/macos-arm64_x86_64/libd2.a").read_bytes()).hexdigest())
 
