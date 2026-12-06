@@ -49,7 +49,13 @@ STUBS = {
                  'SUVerifyUpdateBeforeExtraction|SURequireSignedFeed) echo 1;; '
                  'CFBundleName|CFBundleDisplayName) if [ "${WRONG_APP_NAME:-0}" = 1 ]; then echo MacDown2; '
                  'else echo MostlyText; fi;; *) echo com.example.App;; esac'),
-    "codesign": 'case "$*" in *-d*) printf "Authority=Developer ID Application: Test Owner (TEAMID1234)\\nTimestamp=now\\nflags=0x10000(runtime)\\n" >&2;; esac; true',
+    "codesign": textwrap.dedent("""\
+        echo "codesign $*" >> "$CALLS"
+        case "$*" in
+          *--force*Installer.xpc) [ "${FAIL_SPARKLE_SIGNING:-0}" != 1 ] || exit 1;;
+          *-d*) printf "Authority=Developer ID Application: Test Owner (TEAMID1234)\\nTimestamp=now\\nflags=0x10000(runtime)\\n" >&2;;
+        esac
+        true"""),
     "hdiutil": textwrap.dedent("""\
         while [ $# -gt 1 ]; do
           if [ "$1" = -srcfolder ] && [ -f "$2/LICENSE.txt" ]; then
@@ -95,8 +101,17 @@ STUBS = {
             printf '%s' "${STAGED_FEED-${feed-https://mostlytext.app/appcast.xml}}" > "$contents/Info.feed"
           fi
           printf '%s' "${STAGED_KEY-${key-$MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY}}" > "$contents/Info.key"
-          mkdir -p "$out/MacDown2.app/Contents/Frameworks/Sparkle.framework"
-          touch "$out/MacDown2.app/Contents/Frameworks/Sparkle.framework/Sparkle"
+          sparkle="$contents/Frameworks/Sparkle.framework"
+          version="$sparkle/Versions/B"
+          mkdir -p "$version/Updater.app" "$version/XPCServices/Downloader.xpc"
+          touch "$sparkle/Sparkle" "$version/Autoupdate"
+          if [ "${MISSING_SPARKLE_INSTALLER:-0}" != 1 ]; then
+            mkdir "$version/XPCServices/Installer.xpc"
+          fi
+          if [ "${ESCAPING_SPARKLE_VERSIONS:-0}" = 1 ]; then
+            mv "$sparkle/Versions" "$dd/outside-sparkle-versions"
+            ln -s "$dd/outside-sparkle-versions" "$sparkle/Versions"
+          fi
           if [ "${MISSING_EMBEDDED_CLI:-0}" != 1 ]; then
             touch "$out/MacDown2.app/Contents/MacOS/mostlytext-cli"
             if [ "${NONEXECUTABLE_EMBEDDED_CLI:-0}" != 1 ]; then chmod +x "$out/MacDown2.app/Contents/MacOS/mostlytext-cli"; fi
@@ -125,10 +140,17 @@ STUBS = {
 
 FAKE_COMPLIANCE = textwrap.dedent("""\
     import os, sys
-    if os.environ.get("COMPLIANCE_FAILS") == "1":
+    if __name__ != "__main__":
+        from pathlib import Path
+        from runpy import run_path
+        tools = Path(os.environ["RELEASE_TEST_COMPLIANCE_TOOLS"])
+        sys.path.insert(0, str(tools))
+        resolve_artifact_link = run_path(str(tools / "compliance.py"))["resolve_artifact_link"]
+    elif os.environ.get("COMPLIANCE_FAILS") == "1":
         print("FAIL: example release-gate failure")
         sys.exit(1)
-    print("compliance check (release): passed")
+    else:
+        print("compliance check (release): passed")
     """)
 
 
@@ -167,6 +189,7 @@ class ReleaseScriptModeTests(unittest.TestCase):
         subprocess.run([*git, "-c", "user.name=t", "-c", "user.email=t@e", "commit", "-qm", "init"], check=True)
         self.env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "CALLS": str(self.calls),
                     "TEAM_ID": "TEAMID1234", "NOTARY_PROFILE": "profile", "OUT": str(base / "out"),
+                    "RELEASE_TEST_COMPLIANCE_TOOLS": str(REPO / "compliance/tools"),
                     "MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="}
         self.out = base / "out"
 
@@ -190,6 +213,7 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertFalse((self.out / "DerivedData").exists())
         self.assertNotIn("notarytool submit", self.calls.read_text())
+        self.assertNotIn("codesign ", self.calls.read_text())
 
     def test_release_candidate_refuses_a_missing_update_key_before_build(self) -> None:
         result = self.run_script("--release-candidate", MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY="")
@@ -206,6 +230,41 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertEqual((info / "Info.key").read_text(), "")
         self.assertTrue((self.out / "MostlyText-0.1.0-7-closed-beta.dmg").is_file())
         self.assertIn("licence gate: passed", self.summary())
+
+    def test_sparkle_helpers_and_enclosing_bundles_are_signed_inside_out(self) -> None:
+        result = self.run_script("--closed-beta")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        calls = self.calls.read_text().splitlines()
+        submitted_app = next(index for index, call in enumerate(calls) if call.startswith("xcrun notarytool submit"))
+        signs = [line for line in calls[:submitted_app] if line.startswith("codesign --force")]
+        sparkle = self.out / "MostlyText.app/Contents/Frameworks/Sparkle.framework"
+        paths = [sparkle / "Versions/B" / name for name in (
+            "Autoupdate", "Updater.app", "XPCServices/Downloader.xpc", "XPCServices/Installer.xpc",
+        )]
+        paths.extend((sparkle, self.out / "MostlyText.app"))
+        self.assertEqual(len(signs), len(paths))
+        for call, path in zip(signs, paths, strict=True):
+            self.assertTrue(call.endswith(f" {path}"), call)
+            self.assertIn("--timestamp --options runtime", call)
+            metadata = "identifier" if path == sparkle else "identifier,entitlements"
+            self.assertIn(f"--preserve-metadata={metadata} ", call)
+            self.assertNotIn("--deep", call)
+
+    def test_missing_or_failed_sparkle_helper_prevents_notarisation(self) -> None:
+        for env_name in ("MISSING_SPARKLE_INSTALLER", "FAIL_SPARKLE_SIGNING"):
+            with self.subTest(env_name=env_name):
+                self.reset_release_evidence()
+                result = self.run_script("--closed-beta", **{env_name: "1"})
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertNotIn("notarytool submit", self.calls.read_text())
+                self.assertFalse(list(self.out.glob("*.dmg")))
+
+    def test_escape_from_staged_sparkle_cannot_reach_codesign(self) -> None:
+        result = self.run_script("--closed-beta", ESCAPING_SPARKLE_VERSIONS="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Unsafe staged app link before signing", result.stdout)
+        self.assertNotIn("codesign --force", self.calls.read_text())
+        self.assertNotIn("notarytool submit", self.calls.read_text())
 
     def test_candidate_refuses_staged_metadata_from_the_wrong_channel(self) -> None:
         for mode, settings, message in (
