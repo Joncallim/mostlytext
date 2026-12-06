@@ -33,6 +33,8 @@ STUBS = {
     "xcodegen": "mkdir -p MacDown2.xcodeproj",
     "spctl": "true",
     "syspolicy_check": 'echo "syspolicy_check $*" >> "$CALLS"; exit "${SYSPOLICY_STATUS:-0}"',
+    "file": 'case "$2" in */mostlytext-cli|*/mostlytext) echo Mach-O;; *) echo data;; esac',
+    "lipo": 'echo "arm64 x86_64"',
     "shasum": textwrap.dedent("""\
         shift 2
         for f in "$@"; do
@@ -53,6 +55,10 @@ STUBS = {
         echo "codesign $*" >> "$CALLS"
         case "$*" in
           *--force*Installer.xpc) [ "${FAIL_SPARKLE_SIGNING:-0}" != 1 ] || exit 1;;
+          *--arch*x86_64*--entitlements*mostlytext-cli)
+            if [ "${DEBUG_ENTITLEMENT:-0}" = 1 ]; then
+              printf '%s\\n' '<plist version="1.0"><dict><key>com.apple.security.get-task-allow</key><true/></dict></plist>'
+            fi;;
           *-d*) printf "Authority=Developer ID Application: Test Owner (TEAMID1234)\\nTimestamp=now\\nflags=0x10000(runtime)\\n" >&2;;
         esac
         true"""),
@@ -266,6 +272,13 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertNotIn("codesign --force", self.calls.read_text())
         self.assertNotIn("notarytool submit", self.calls.read_text())
 
+    def test_distribution_rejects_debug_entitlement_in_one_cli_slice(self) -> None:
+        result = self.run_script("--closed-beta", DEBUG_ENTITLEMENT="1")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("mostlytext-cli (x86_64)", result.stdout)
+        self.assertIn("com.apple.security.get-task-allow", result.stdout)
+        self.assertNotIn("notarytool submit", self.calls.read_text())
+
     def test_candidate_refuses_staged_metadata_from_the_wrong_channel(self) -> None:
         for mode, settings, message in (
             ("--closed-beta", {"UNREADABLE_FEED": "1"}, "staged appcast URL setting could not be read"),
@@ -309,6 +322,7 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertEqual(set(schemes), {"MacDown2", "MostlyTextCLI"})
         self.assertEqual(len({scheme.casefold() for scheme in schemes}), 2)
         self.assertTrue(all("-onlyUsePackageVersionsFromResolvedFile" in build for build in builds))
+        self.assertTrue(all("CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO" in build for build in builds))
         self.assertTrue((self.out / "MostlyText.app/Contents/MacOS/mostlytext-cli").is_file())
         self.assertTrue((self.out / "MostlyText-app.zip").is_file())
         self.assertFalse((self.out / "mostlytext.zip").exists())
