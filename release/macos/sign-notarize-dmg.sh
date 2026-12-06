@@ -189,10 +189,12 @@ step "Generate the Xcode project"
 build() {  # $1 scheme, $2 "app" to apply ENTITLEMENTS
   local extra=()
   [[ -n "$ENTITLEMENTS" && "${2:-}" == "app" ]] && extra+=(CODE_SIGN_ENTITLEMENTS="$ENTITLEMENTS")
+  # A custom distribution build must omit Xcode's injected debugging entitlement.
   xcodebuild -project "$REPO/MacDown2/MacDown2.xcodeproj" -scheme "$1" \
     -configuration Release -destination 'platform=macOS' -derivedDataPath "$DERIVED" \
     -onlyUsePackageVersionsFromResolvedFile \
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$IDENTITY" DEVELOPMENT_TEAM="$TEAM_ID" \
+    CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
     MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY="$UPDATE_PUBLIC_ED_KEY" \
     MOSTLYTEXT_DISTRIBUTION_CHANNEL="$DISTRIBUTION_CHANNEL" MOSTLYTEXT_UPDATE_FEED_URL="$UPDATE_FEED_URL" \
     ENABLE_HARDENED_RUNTIME=YES OTHER_CODE_SIGN_FLAGS=--timestamp \
@@ -307,20 +309,34 @@ codesign --force --sign "$IDENTITY" --timestamp --options runtime \
 step "Check signatures"
 codesign --verify --deep --strict --verbose=2 "$APP" 2>&1 | tee "$EVIDENCE/codesign-verify-app.txt"
 codesign --verify --strict --verbose=2 "$CLI" 2>&1 | tee "$EVIDENCE/codesign-verify-cli.txt"
-codesign -dvvv --entitlements - "$APP" > "$EVIDENCE/codesign-display-app.txt" 2>&1
+codesign -dvvv --xml --entitlements - "$APP" > "$EVIDENCE/codesign-display-app.txt" 2>&1
 codesign -dvvv "$CLI" > "$EVIDENCE/codesign-display-cli.txt" 2>&1
 : > "$EVIDENCE/macho-signatures.txt"
+macho_count=0
 while IFS= read -r -d '' binary; do
   file -b "$binary" | grep -q 'Mach-O' || continue
-  info="$(codesign -dvv "$binary" 2>&1 || true)"
   rel="${binary#"$OUT"/}"
   rel="${rel#"$PRODUCTS"/}"
-  grep -q "Authority=Developer ID Application: .*($TEAM_ID)" <<<"$info" || fail "$rel is not signed with the Developer ID identity"
-  grep -q 'Timestamp=' <<<"$info" || fail "$rel has no secure timestamp"
-  grep -Eq 'flags=0x[0-9a-f]+\(.*runtime' <<<"$info" || fail "$rel lacks the hardened runtime"
-  echo "ok  $rel" >> "$EVIDENCE/macho-signatures.txt"
+  arch_list="$(lipo -archs "$binary")" && [[ -n "$arch_list" ]] || fail "cannot read architectures for $rel"
+  read -r -a architectures <<< "$arch_list"
+  for arch in "${architectures[@]}"; do
+    info="$(codesign -dvv --arch "$arch" "$binary" 2>&1)" || fail "cannot read the signature for $rel ($arch)"
+    grep -q "Authority=Developer ID Application: .*($TEAM_ID)" <<<"$info" || fail "$rel ($arch) is not signed with the Developer ID identity"
+    grep -q 'Timestamp=' <<<"$info" || fail "$rel ($arch) has no secure timestamp"
+    grep -Eq 'flags=0x[0-9a-f]+\(.*runtime' <<<"$info" || fail "$rel ($arch) lacks the hardened runtime"
+    codesign -d --arch "$arch" --xml --entitlements - "$binary" 2>/dev/null | python3 -c '
+import plistlib, sys
+
+data = sys.stdin.buffer.read()
+if data and plistlib.loads(data).get("com.apple.security.get-task-allow", False) is not False:
+    sys.exit(1)
+' || fail "$rel ($arch) requests com.apple.security.get-task-allow or its entitlements could not be checked"
+    echo "ok  $rel ($arch)" >> "$EVIDENCE/macho-signatures.txt"
+  done
+  macho_count=$((macho_count + 1))
 done < <(find "$APP" "$CLI" -type f -print0)
-record "mach-o binaries checked: $(wc -l < "$EVIDENCE/macho-signatures.txt" | tr -d ' ')"
+record "mach-o binaries checked: $macho_count"
+record "mach-o architecture slices checked: $(wc -l < "$EVIDENCE/macho-signatures.txt" | tr -d ' ')"
 
 # ---------------------------------------------------------------- 4. licences
 # Before anything is sent to Apple: the built app must match the licence
