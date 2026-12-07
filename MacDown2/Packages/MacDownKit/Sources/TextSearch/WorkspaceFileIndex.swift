@@ -234,14 +234,15 @@ public actor WorkspaceFileIndex {
             // search can opt into them via `allPaths(includeHidden:)`), so
             // this filter is what keeps Quick Open's own behavior unchanged.
             guard !path.isHidden else { continue }
+            let bonus = recentRelativePaths.contains(path.relativePath) ? Self.recentFileBonus : 0
             guard let score = FuzzyPathScore.score(
                 foldedQuery: foldedQuery,
                 foldedPath: path.foldedRelativePath,
-                foldedBasename: path.foldedBasename
+                foldedBasename: path.foldedBasename,
+                minimumUsefulScore: (cutoff?.score ?? 0) - bonus
             ) else {
                 continue
             }
-            let bonus = recentRelativePaths.contains(path.relativePath) ? Self.recentFileBonus : 0
             let match = (path, score + bonus)
             if let cutoff, !ranksBefore(match, cutoff) {
                 continue

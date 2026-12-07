@@ -11,6 +11,9 @@ import Foundation
 /// workspace/tab state `TextSearch` has no knowledge of, per its "no
 /// window/tab knowledge" ownership boundary).
 public enum FuzzyPathScore {
+    private static let basenameFuzzyBonus: Double = 500
+    private static let maximumSubsequenceScore: Double = 99
+
     /// A case/diacritic-folded string plus its `[Unicode.Scalar]`
     /// decomposition, computed once together and reused for both the
     /// exact/prefix checks (need the `String`) and the subsequence scan
@@ -93,7 +96,11 @@ public enum FuzzyPathScore {
     /// pre-folded forms (`IndexedPath.foldedBasename`/`.foldedRelativePath`)
     /// and fold/decompose their own query once per query call should call
     /// this directly.
-    static func score(foldedQuery: FoldedText, foldedPath: FoldedText, foldedBasename: FoldedText) -> Double? {
+    /// A ranked caller may skip fuzzy tiers whose best possible score
+    /// falls below its cutoff. A score equal to the cutoff can still win
+    /// the caller's tie-break.
+    static func score(foldedQuery: FoldedText, foldedPath: FoldedText, foldedBasename: FoldedText,
+                      minimumUsefulScore: Double = 0) -> Double? {
         guard !foldedQuery.string.isEmpty else { return 0 }
         let queryMask = foldedQuery.asciiMask
         // Exact match and prefix match are both STRICTER than a subsequence
@@ -110,11 +117,12 @@ public enum FuzzyPathScore {
             if foldedBasename.string.hasPrefix(foldedQuery.string) {
                 return 900
             }
-            if let basenameScore = subsequenceScore(query: foldedQuery.scalars, in: foldedBasename.scalars) {
-                return 500 + basenameScore
+            if minimumUsefulScore <= basenameFuzzyBonus + maximumSubsequenceScore,
+               let basenameScore = subsequenceScore(query: foldedQuery.scalars, in: foldedBasename.scalars) {
+                return basenameFuzzyBonus + basenameScore
             }
         }
-        if queryMask & foldedPath.asciiMask == queryMask,
+        if minimumUsefulScore <= maximumSubsequenceScore, queryMask & foldedPath.asciiMask == queryMask,
            let pathScore = subsequenceScore(query: foldedQuery.scalars, in: foldedPath.scalars) {
             return pathScore
         }
@@ -169,6 +177,6 @@ public enum FuzzyPathScore {
         let earlyStartBonus = max(0, 20 - firstMatch)
         let gapPenalty = Double(totalGap)
         let score = 50 + contiguousRunBonus * 5 + Double(earlyStartBonus) - gapPenalty
-        return max(1, min(99, score))
+        return max(1, min(maximumSubsequenceScore, score))
     }
 }

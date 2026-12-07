@@ -41,6 +41,21 @@ struct FuzzyPathScoreTests {
         #expect(try #require(basenameMatch) > (try #require(pathOnlyMatch)))
     }
 
+    @Test func fuzzyCutoffPreservesTiesAtEachTierMaximum() {
+        let query = FuzzyPathScore.FoldedText("abcdefghijk")
+        let basename = FuzzyPathScore.FoldedText("zabcdefghijk.txt")
+        let path = FuzzyPathScore.FoldedText("abcdefghijk/file.txt")
+        let plainBasename = FuzzyPathScore.FoldedText("file.txt")
+        #expect(FuzzyPathScore.score(foldedQuery: query, foldedPath: basename, foldedBasename: basename,
+                                     minimumUsefulScore: 599) == 599)
+        #expect(FuzzyPathScore.score(foldedQuery: query, foldedPath: basename, foldedBasename: basename,
+                                     minimumUsefulScore: 600) == nil)
+        #expect(FuzzyPathScore.score(foldedQuery: query, foldedPath: path, foldedBasename: plainBasename,
+                                     minimumUsefulScore: 99) == 99)
+        #expect(FuzzyPathScore.score(foldedQuery: query, foldedPath: path, foldedBasename: plainBasename,
+                                     minimumUsefulScore: 100) == nil)
+    }
+
     @Test func nonSubsequenceReturnsNil() {
         #expect(FuzzyPathScore.score(query: "zzz", path: "Sources/main.swift", basename: "main.swift") == nil)
     }
