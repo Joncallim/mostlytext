@@ -96,8 +96,16 @@ struct ViewportDisplayBudgetBenchmarkTests {
         await session.waitForPendingParse()
         try #require(!session.visibleTokens().isEmpty)
 
+        let waitForPublishedResult = ProcessInfo.processInfo
+            .environment["MACDOWN_VIEWPORT_READBACK_AFTER_PUBLICATION"] == "1"
         var timing: [(MarkdownViewportSession.TimingEvent, UInt64)] = []
-        session.onTimingEvent = { event, time in timing.append((event, time)) }
+        var validationCountAtPublication: Int?
+        session.onTimingEvent = { event, time in
+            timing.append((event, time))
+            if event == .published {
+                validationCountAtPublication = painter.validationPassCount
+            }
+        }
         var results: [[String: Any]] = []
         let registry = GrammarRegistry()
         for edit in Self.cases {
@@ -123,6 +131,7 @@ struct ViewportDisplayBudgetBenchmarkTests {
             let beforePixels = try Self.displayReadback(host: host, window: window, region: displayRegion)
             let priorValidation = painter.validationPassCount
             timing.removeAll(keepingCapacity: true)
+            validationCountAtPublication = nil
 
             let input = DispatchTime.now().uptimeNanoseconds
             system.textView.insertText(edit.replacement, replacementRange: range)
@@ -136,7 +145,13 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 // before the independent oracle inspects TextKit. Polling the
                 // oracle first can itself occupy the actor and delay paint.
                 try await Task.sleep(for: .milliseconds(1))
-                guard painter.validationPassCount > priorValidation else { continue }
+                if waitForPublishedResult {
+                    guard let validationCountAtPublication,
+                          painter.validationPassCount > validationCountAtPublication
+                    else { continue }
+                } else {
+                    guard painter.validationPassCount > priorValidation else { continue }
+                }
                 guard let visible = system.visibleUTF16Range else { continue }
                 let painted = try Self.accentPaint(in: visible, oracle: oracle, theme: BundledThemes.light)
                 let actual = Self.renderedAccentRanges(in: system.textView, clippedTo: visible,
