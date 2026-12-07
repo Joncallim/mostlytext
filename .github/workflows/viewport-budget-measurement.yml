@@ -18,6 +18,14 @@ on:
       - 'MacDown2/Packages/MacDownKit/Tests/HighlightingTests/ViewportCacheRetirementBudgetTests.swift'
       - 'MacDown2/Packages/MacDownKit/Tests/HighlightingTests/BoundedMarkdownCacheRetirementTests.swift'
   workflow_dispatch:
+    inputs:
+      first:
+        description: First measurement mode on this fresh runner
+        type: choice
+        required: true
+        options:
+          - early
+          - after
 jobs:
   viewport-budget:
     runs-on: macos-26
@@ -75,12 +83,19 @@ jobs:
       - name: Compare early and post-publication readback in the same mounted editor
         env:
           MACDOWN_VIEWPORT_DISPLAY_BENCH: '1'
+          FIRST_MODE: ${{ inputs.first }}
         run: |
           set -euo pipefail
           cd MacDown2/Packages/MacDownKit
           outcome=0
           # Reverse the order for the second pair. Each test runs in a fresh process.
-          for arm in early-1 after-1 after-2 early-2; do
+          case "$FIRST_MODE" in
+            early) arms=(early-1 after-1 after-2 early-2) ;;
+            after) arms=(after-1 early-1 early-2 after-2) ;;
+            *) exit 2 ;;
+          esac
+          printf '%s\n' "${arms[@]}" > "$RUNNER_TEMP/viewport-budget/order.txt"
+          for arm in "${arms[@]}"; do
             wait_for_publication=0
             if [[ "$arm" == after-* ]]; then wait_for_publication=1; fi
             if ! MACDOWN_VIEWPORT_READBACK_AFTER_PUBLICATION="$wait_for_publication" \
