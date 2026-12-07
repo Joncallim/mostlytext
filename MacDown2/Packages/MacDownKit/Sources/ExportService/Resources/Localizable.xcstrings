@@ -60,6 +60,18 @@
             "state": "needs_review",
             "value": "Un fichier de préparation d'exportation nécessite une récupération à : %@"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "エクスポートの一時ファイルを復元する必要があります：%@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Plik tymczasowy eksportu wymaga odzyskania: %@"
+          }
         }
       }
     },
@@ -167,6 +179,18 @@
             "state": "needs_review",
             "value": "Choisissez une destination d'exportation qui n'est ni une source ni un document ouvert."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "元の文書や開いている文書とは別の場所をエクスポート先に選択してください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wybierz miejsce eksportu inne niż dokument źródłowy lub otwarty."
+          }
         }
       }
     },
@@ -182,6 +206,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Choisissez un autre nom ou une autre destination d'exportation. Les fichiers existants ont été conservés."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "エクスポート名または保存先を変更してください。既存のファイルは保持されています。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wybierz inną nazwę lub miejsce eksportu. Istniejące pliki zostały zachowane."
           }
         }
       }
@@ -268,6 +304,18 @@
             "state": "needs_review",
             "value": "Le stockage de récupération de l'exportation n'est pas disponible ou est en cours d'utilisation : %@"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "エクスポートの復元用ストレージを利用できないか、使用中です：%@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pamięć odzyskiwania eksportu jest niedostępna lub używana: %@"
+          }
         }
       }
     },
@@ -331,6 +379,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Terminez les autres exportations et réessayez. Si le problème persiste, conservez le dossier de récupération et contactez l'assistance."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "他のエクスポートが終わってからやり直してください。問題が続く場合は、復元用フォルダを保存してサポートにお問い合わせください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zakończ pozostałe eksporty i spróbuj ponownie. Jeśli problem będzie się powtarzał, zachowaj folder odzyskiwania i skontaktuj się z pomocą techniczną."
           }
         }
       }
@@ -460,6 +520,18 @@
             "state": "needs_review",
             "value": "Conservez ce fichier et choisissez une autre destination d'exportation."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "そのファイルを保持し、別のエクスポート先を選択してください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zachowaj ten plik i wybierz inne miejsce eksportu."
+          }
         }
       }
     },
@@ -545,6 +617,18 @@
             "state": "needs_review",
             "value": "La destination d'exportation a changé après sa sélection. Choisissez-la de nouveau."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "選択後にエクスポート先が変更されました。選び直してください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Miejsce eksportu zmieniło się po wybraniu. Wybierz je ponownie."
+          }
         }
       }
     },
@@ -561,6 +645,18 @@
             "state": "needs_review",
             "value": "La destination ou les ressources de l'exportation n'ont pas pu être réutilisées en toute sécurité."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "エクスポート先または関連リソースを安全に再利用できませんでした。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można bezpiecznie użyć ponownie miejsca eksportu lub jego zasobów."
+          }
         }
       }
     },
@@ -576,6 +672,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Les références aux images de l'exportation n'ont pas pu être assemblées en toute sécurité."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "エクスポート用の画像参照を安全に構成できませんでした。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można bezpiecznie zestawić odwołań do obrazów w eksporcie."
           }
         }
       }
@@ -594,6 +702,18 @@
             "state": "needs_review",
             "value": "Les entrées de l'exportation ne correspondent plus à leur source préparée. Réessayez l'exportation."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "エクスポート対象のデータが準備済みのソースと一致しなくなりました。もう一度エクスポートしてください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dane wejściowe eksportu nie odpowiadają już przygotowanemu źródłu. Spróbuj ponownie wyeksportować dokument."
+          }
         }
       }
     },
@@ -611,6 +731,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "L'exportation a été enregistrée, mais son enregistrement de récupération n'a pas pu être finalisé. Conservez le résultat et réessayez avec cette destination."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "エクスポートは保存されましたが、復元記録を確定できませんでした。出力ファイルを保持し、同じ保存先でもう一度お試しください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Eksport zapisano, ale nie udało się ukończyć zapisu danych odzyskiwania. Zachowaj plik wynikowy i ponownie spróbuj wyeksportować go w to samo miejsce."
           }
         }
       }
@@ -745,6 +877,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Réessayez d'exporter depuis le document d'origine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "元の文書からもう一度エクスポートしてください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spróbuj ponownie wyeksportować oryginalny dokument."
           }
         }
       }
@@ -1200,6 +1344,18 @@
             "state": "needs_review",
             "value": "le HTML final dépasse la limite de sécurité de l'exportation"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "生成された HTML がエクスポートの安全上限を超えています"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "końcowy dokument HTML przekracza limit bezpieczeństwa eksportu"
+          }
         }
       }
     },
@@ -1285,6 +1441,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "aucun dossier de ressources n'a été autorisé pour cette exportation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このエクスポートで利用を許可されたリソースフォルダがありません"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "nie zezwolono na żaden folder zasobów dla tego eksportu"
           }
         }
       }
@@ -1395,6 +1563,18 @@
             "state": "needs_review",
             "value": "la ressource n'a pas pu être lue par l'intermédiaire du dossier autorisé"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "許可されたフォルダ経由でリソースを読み込めませんでした"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "nie można odczytać zasobu z dozwolonego folderu"
+          }
         }
       }
     },
@@ -1456,6 +1636,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "les ressources conservées pour l'exportation dépassent la limite de sécurité"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保持されたエクスポート用リソースが安全上限を超えています"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "zachowane zasoby eksportu przekraczają limit bezpieczeństwa"
           }
         }
       }
@@ -1588,6 +1780,18 @@
             "state": "needs_review",
             "value": "la limite de travail de lecture des ressources d'exportation a été atteinte"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "エクスポート用リソースの読み込み処理が上限に達しました"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "osiągnięto limit operacji odczytu zasobów eksportu"
+          }
         }
       }
     },
@@ -1603,6 +1807,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "trop d'occurrences d'images"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "画像が使われている箇所が多すぎます"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "zbyt wiele wystąpień obrazów"
           }
         }
       }

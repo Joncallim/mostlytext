@@ -14,6 +14,18 @@
             "state": "needs_review",
             "value": "Une requête peut ouvrir au maximum 32 chemins de fichiers."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "1 回のリクエストで開けるファイルパスは最大 32 件です。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jedno żądanie może otworzyć maksymalnie 32 ścieżki plików."
+          }
         }
       }
     },
@@ -29,6 +41,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Chemins des fichiers ; - lit l'entrée standard. Utilisez -- avant les chemins qui ressemblent à des options."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ファイルパスを指定します。「-」は標準入力を読み込みます。オプションに見えるパスの前には「--」を付けてください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ścieżki plików. Znak - odczytuje standardowe wejście. Przed ścieżkami przypominającymi opcje wpisz --."
           }
         }
       }
@@ -46,6 +70,18 @@
             "state": "needs_review",
             "value": "Arguments de ligne de commande invalides. Utilisez --help pour afficher l'aide."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "コマンドライン引数が無効です。使い方は --help で確認できます。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nieprawidłowe argumenty wiersza poleceń. Użyj --help, aby wyświetlić pomoc."
+          }
         }
       }
     },
@@ -61,6 +97,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Afficher les formats de fichiers pris en charge."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "対応しているファイル形式を一覧表示します。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wyświetl obsługiwane formaty plików."
           }
         }
       }
@@ -78,6 +126,18 @@
             "state": "needs_review",
             "value": "MostlyText n'est pas disponible. Utilisez la commande intégrée à l'application installée."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "MostlyText を利用できません。インストール済みのアプリに含まれるコマンドを使用してください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "MostlyText jest niedostępny. Użyj polecenia dołączonego do zainstalowanej aplikacji."
+          }
         }
       }
     },
@@ -93,6 +153,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Une ou plusieurs cibles de la requête n'ont pas pu être ouvertes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "指定された対象の一部またはすべてを開けませんでした。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można otworzyć co najmniej jednego z żądanych dokumentów."
           }
         }
       }
@@ -110,6 +182,18 @@
             "state": "needs_review",
             "value": "Une seule entrée standard peut être demandée."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "標準入力を指定できるのは 1 回だけです。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Można użyć tylko jednego strumienia wejścia standardowego."
+          }
         }
       }
     },
@@ -125,6 +209,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ouvrir des documents dans MostlyText."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "MostlyText で文書を開きます。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Otwórz dokumenty w MostlyText."
           }
         }
       }
@@ -142,6 +238,18 @@
             "state": "needs_review",
             "value": "Ouvrir des fichiers ou lire l'entrée standard en UTF-8."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ファイルを開くか、UTF-8 の標準入力を読み込みます。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Otwórz pliki lub odczytaj wejście standardowe w UTF-8."
+          }
         }
       }
     },
@@ -157,6 +265,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Afficher la version de l'application hôte."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このコマンドを含むアプリのバージョンを表示します。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wyświetl wersję aplikacji zawierającej to polecenie."
           }
         }
       }
@@ -174,6 +294,18 @@
             "state": "needs_review",
             "value": "Impossible de lire l'entrée standard UTF-8 dans la limite autorisée."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "指定の上限内で UTF-8 の標準入力を読み込めませんでした。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można odczytać standardowego wejścia UTF-8 w ramach obowiązującego limitu."
+          }
         }
       }
     },
@@ -189,6 +321,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Utilisez --version seul."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "--version は単独で使用してください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Użyj --version bez innych argumentów."
           }
         }
       }
@@ -206,6 +350,18 @@
             "state": "needs_review",
             "value": "Utilisez --version pour afficher la version de l'application hôte."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このコマンドを含むアプリのバージョンを表示するには --version を使用してください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Użyj --version, aby wyświetlić wersję aplikacji zawierającej to polecenie."
+          }
         }
       }
     },
@@ -222,6 +378,18 @@
             "state": "needs_review",
             "value": "Attendre la fermeture des documents ouverts."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "開いた文書が閉じられるまで待機します。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Poczekaj na zamknięcie otwartych dokumentów."
+          }
         }
       }
     },
@@ -237,6 +405,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "mostlytext (version de développement hors application)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "mostlytext（アプリに含まれない開発ビルド）"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "mostlytext (kompilacja deweloperska poza aplikacją)"
           }
         }
       }

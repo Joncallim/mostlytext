@@ -192,6 +192,18 @@
             "state": "needs_review",
             "value": "%@ n'est pas disponible pour cette exportation ; le contenu source a été conservé"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このエクスポートでは %@ を利用できません。元のソースは保持されています"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ jest niedostępny dla tego eksportu. Zachowano oryginalny tekst źródłowy"
+          }
         }
       }
     },
@@ -1236,6 +1248,18 @@
             "state": "needs_review",
             "value": "Une table des matières nécessite une balise [TOC] explicite. La migration n'insère ni ne réécrit le texte du document."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "目次には明示的な [TOC] マーカーが必要です。移行時に文書のテキストが挿入されたり書き換えられたりすることはありません。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spis treści wymaga znacznika [TOC]. Migracja nie wstawia ani nie zmienia tekstu dokumentu."
+          }
         }
       }
     },
@@ -1358,6 +1382,18 @@
             "state": "needs_review",
             "value": "Autoriser les ressources de l'aperçu"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "プレビューのリソースを許可"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zezwól na zasoby podglądu"
+          }
         }
       }
     },
@@ -1369,6 +1405,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Autoriser les ressources de l'aperçu…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "プレビューのリソースを許可…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zezwól na zasoby podglądu…"
           }
         }
       }
@@ -1541,6 +1589,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Incrémenter automatiquement les listes numérotées"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "番号付きリストの番号を自動で続ける"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automatycznie kontynuuj numerację list"
           }
         }
       }
@@ -1841,6 +1901,18 @@
             "state": "needs_review",
             "value": "Vérifiez que MostlyText peut écrire dans le dossier Commands, puis réessayez."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "MostlyText が Commands フォルダに書き込めることを確認してから、やり直してください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sprawdź, czy MostlyText może zapisywać w folderze Commands, i spróbuj ponownie."
+          }
         }
       }
     },
@@ -1857,6 +1929,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Vérification des préférences de MacDown…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "MacDown の環境設定を確認中…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sprawdzanie preferencji MacDown…"
           }
         }
       }
@@ -1928,6 +2012,18 @@
             "state": "needs_review",
             "value": "Choisir de nouveau un fichier…"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ファイルを選び直す…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wybierz plik ponownie…"
+          }
         }
       }
     },
@@ -1939,6 +2035,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Choisir de nouveau un dossier…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "フォルダを選び直す…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wybierz folder ponownie…"
           }
         }
       }
@@ -1980,6 +2088,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Choisissez le dossier contenant ce document."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この文書があるフォルダを選択してください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wybierz folder zawierający ten dokument."
           }
         }
       }
@@ -2026,6 +2146,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Choisissez les préférences d'origine de MacDown à importer. Vos préférences d'origine restent inchangées."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "読み込む MacDown の環境設定を選択してください。元の環境設定はそのまま保持されます。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wybierz preferencje MacDown do zaimportowania. Oryginalne preferencje pozostaną bez zmian."
           }
         }
       }
@@ -2242,6 +2374,18 @@
             "state": "needs_review",
             "value": "Fermez les anciennes versions de l'application avant de réessayer. Les fichiers, les préférences et les copies de récupération existants sont conservés."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "古いバージョンを終了してから、やり直してください。既存のファイル、環境設定、復元用のコピーは保持されています。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zamknij starsze wersje aplikacji i spróbuj ponownie. Zachowano istniejące pliki, preferencje i kopie odzyskiwania."
+          }
         }
       }
     },
@@ -2392,6 +2536,18 @@
             "state": "needs_review",
             "value": "Continuer avec l'installation existante"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "既存のインストールで続ける"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kontynuuj z dotychczasową instalacją"
+          }
         }
       }
     },
@@ -2408,6 +2564,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Continuer sans importer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "読み込まずに続ける"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kontynuuj bez importowania"
           }
         }
       }
@@ -2512,6 +2680,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Convertir les tabulations en espaces"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "タブをスペースに変換"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konwertuj tabulatory na spacje"
           }
         }
       }
@@ -3324,6 +3504,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Police de l'éditeur"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "エディタのフォント"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Czcionka edytora"
           }
         }
       }
@@ -4609,6 +4801,18 @@
             "state": "needs_review",
             "value": "Graphviz est une fonctionnalité locale ; les anciens scripts et réglages du moteur de rendu ne sont pas importés."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Graphviz はローカルで動作します。古いスクリプトやレンダラーの設定は読み込まれません。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Graphviz działa lokalnie. Stare skrypty i ustawienia renderowania nie są importowane."
+          }
         }
       }
     },
@@ -4905,6 +5109,18 @@
             "state": "needs_review",
             "value": "Importer les préférences sélectionnées"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "選択した環境設定を読み込む"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Importuj wybrane preferencje"
+          }
         }
       }
     },
@@ -4921,6 +5137,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Importer cette valeur."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この値を読み込みます。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zaimportuj tę wartość."
           }
         }
       }
@@ -4939,6 +5167,18 @@
             "state": "needs_review",
             "value": "Valeur à importer : désactivée"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "読み込む値：オフ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wartość do zaimportowania: wyłączone"
+          }
         }
       }
     },
@@ -4955,6 +5195,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Valeur à importer : activée"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "読み込む値：オン"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wartość do zaimportowania: włączone"
           }
         }
       }
@@ -5251,6 +5503,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "L'installation doit être vérifiée"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "インストールの確認が必要です"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Instalacja wymaga sprawdzenia"
           }
         }
       }
@@ -6008,6 +6272,18 @@
             "state": "needs_review",
             "value": "Les ressources locales de l'aperçu ne sont pas disponibles."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "プレビューのローカルリソースを利用できません。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lokalne zasoby podglądu są niedostępne."
+          }
         }
       }
     },
@@ -6053,6 +6329,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Préférences de MacDown"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "MacDown の環境設定"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Preferencje MacDown"
           }
         }
       }
@@ -6147,6 +6435,18 @@
             "state": "needs_review",
             "value": "Les formules mathématiques utilisent le moteur local. Les anciens réglages MathJax ne le désactivent pas et ne chargent pas de moteur distant."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "数式はローカルエンジンを使用します。古い MathJax の設定によってエンジンが無効になったり、リモートのランタイムが読み込まれたりすることはありません。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Formuły korzystają z lokalnego silnika. Stare ustawienia MathJax nie wyłączają go ani nie powodują wczytania zdalnego środowiska uruchomieniowego."
+          }
         }
       }
     },
@@ -6158,6 +6458,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Mermaid est une fonctionnalité locale ; les anciens scripts et réglages du moteur de rendu ne sont pas importés."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mermaid はローカルで動作します。古いスクリプトやレンダラーの設定は読み込まれません。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mermaid działa lokalnie. Stare skrypty i ustawienia renderowania nie są importowane."
           }
         }
       }
@@ -6222,6 +6534,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Migration vers MostlyText"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "MostlyText への移行"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Migracja do MostlyText"
           }
         }
       }
@@ -7621,6 +7945,18 @@
             "state": "needs_review",
             "value": "Autres règles de migration"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "その他の移行ルール"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inne zasady migracji"
+          }
         }
       }
     },
@@ -7742,6 +8078,18 @@
             "state": "needs_review",
             "value": "Les mises à jour de préversion étaient désactivées."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "プレリリースのアップデートは以前は無効でした。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizacje wersji przedpremierowych były wcześniej wyłączone."
+          }
         }
       }
     },
@@ -7753,6 +8101,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Les mises à jour de préversion étaient activées."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "プレリリースのアップデートは以前は有効でした。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizacje wersji przedpremierowych były wcześniej włączone."
           }
         }
       }
@@ -7816,6 +8176,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Conservation de votre installation précédente…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "以前のインストールを保存中…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zachowywanie poprzedniej instalacji…"
           }
         }
       }
@@ -7996,6 +8368,18 @@
             "state": "needs_review",
             "value": "Désactivé précédemment"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "以前は無効"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wcześniej wyłączone"
+          }
         }
       }
     },
@@ -8007,6 +8391,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Activé précédemment"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "以前は有効"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wcześniej włączone"
           }
         }
       }
@@ -8858,6 +9254,18 @@
             "state": "needs_review",
             "value": "Remplacer la valeur enregistrée dans MostlyText."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "MostlyText に保存されている値を置き換えます。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zastąp wartość zapisaną w MostlyText."
+          }
         }
       }
     },
@@ -9270,6 +9678,18 @@
             "state": "needs_review",
             "value": "Réessayer la migration"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "移行をやり直す"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ponów migrację"
+          }
         }
       }
     },
@@ -9449,6 +9869,18 @@
             "state": "needs_review",
             "value": "Enregistrer les modifications"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "変更を保存"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zapisz zmiany"
+          }
         }
       }
     },
@@ -9459,6 +9891,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Enregistrer les modifications de « %@ » ? Si le fichier d'origine n'est pas disponible, vous devrez peut-être choisir un emplacement."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%@」への変更を保存しますか？元のファイルを利用できない場合は、保存先の選択を求められることがあります。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zapisać zmiany w „%@”? Jeśli pierwotny plik jest niedostępny, może być konieczne wybranie miejsca zapisu."
           }
         }
       }
@@ -9471,6 +9915,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Enregistrez ce document pour autoriser les ressources locales de l'aperçu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "プレビューでローカルリソースを使用するには、この文書を保存してください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zapisz dokument, aby zezwolić podglądowi na korzystanie z lokalnych zasobów."
           }
         }
       }
@@ -9998,6 +10454,18 @@
             "state": "needs_review",
             "value": "Afficher l'installation conservée"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保存済みのインストールを表示"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pokaż zachowaną instalację"
+          }
         }
       }
     },
@@ -10293,6 +10761,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Certains anciens signets nécessitent une nouvelle autorisation d'accès."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "以前のブックマークの一部には、再度アクセスの許可が必要です。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Niektóre wcześniejsze zakładki wymagają ponownego zezwolenia na dostęp."
           }
         }
       }
@@ -10777,6 +11257,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ce dossier n'a pas pu être utilisé. Choisissez le dossier contenant ce document."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "そのフォルダは使用できませんでした。この文書があるフォルダを選択してください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można użyć tego folderu. Wybierz folder zawierający ten dokument."
           }
         }
       }
@@ -11392,6 +11884,18 @@
             "state": "needs_review",
             "value": "L'importation n'a pas pu se poursuivre en toute sécurité. Fermez MacDown s'il est en cours d'exécution. Les préférences et les données de récupération existantes ont été conservées. Vous pouvez continuer sans importer et vérifier l'importation lors d'un prochain lancement."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "安全に読み込みを続けることができませんでした。元の MacDown が起動している場合は終了してください。既存の環境設定と復元データは保持されています。読み込まずに続けて、次回以降の起動時に読み込みを確認できます。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można bezpiecznie kontynuować importu. Zamknij MacDown, jeśli jest uruchomiony. Zachowano istniejące preferencje i dane odzyskiwania. Możesz kontynuować bez importowania i przejrzeć import przy następnym uruchomieniu."
+          }
         }
       }
     },
@@ -11491,6 +11995,18 @@
             "state": "needs_review",
             "value": "L'ancien réglage des délimiteurs dollar en ligne n'est pas importé. Cette version utilise ses règles actuelles d'analyse des formules."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "インライン数式のドル記号に関する古い設定は読み込まれません。このバージョンの数式解析ルールが適用されます。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stare ustawienie znaku dolara w formułach śródtekstowych nie jest importowane. Ta wersja używa aktualnych reguł rozpoznawania formuł."
+          }
         }
       }
     },
@@ -11508,6 +12024,18 @@
             "state": "needs_review",
             "value": "La police de l'éditeur d'origine ne peut pas être reproduite exactement et ne sera pas importée."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "元のエディタのフォントを正確に再現できないため、読み込みません。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można dokładnie odtworzyć pierwotnej czcionki edytora. Nie zostanie ona zaimportowana."
+          }
         }
       }
     },
@@ -11519,6 +12047,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "L'installation de développement précédente a été conservée séparément, y compris ses fichiers de récupération non enregistrés."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "以前の開発版のインストールは、未保存のデータの復元用ファイルを含めて別に保存されています。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Poprzednią instalację wersji deweloperskiej zachowano osobno, wraz z plikami odzyskiwania niezapisanych dokumentów."
           }
         }
       }
@@ -12405,6 +12945,18 @@
             "state": "needs_review",
             "value": "Les polices indisponibles, les préférences non prises en charge et les anciens thèmes restent inchangés. Vos choix de thèmes MostlyText sont conservés."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "利用できないフォント、未対応の環境設定、旧テーマはそのまま保持されます。MostlyText で選んだテーマも保持されます。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Niedostępne czcionki, nieobsługiwane preferencje i starsze motywy pozostają bez zmian. Zachowano wybór motywów w MostlyText."
+          }
         }
       }
     },
@@ -12475,6 +13027,18 @@
             "state": "needs_review",
             "value": "Un état non pris en charge ou modifié doit être examiné avant que cette version puisse l'ouvrir en toute sécurité."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "未対応または変更された状態は、このバージョンで安全に開く前に確認が必要です。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nieobsługiwany lub zmieniony stan wymaga sprawdzenia, zanim ta wersja będzie mogła go bezpiecznie otworzyć."
+          }
         }
       }
     },
@@ -12544,6 +13108,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Les canaux de mise à jour nécessitent un nouveau consentement. Aucun ancien flux, clé ni choix de préversion n'est importé."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アップデートチャンネルには新たな同意が必要です。以前のフィード、キー、プレリリースの設定は読み込まれません。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kanały aktualizacji wymagają ponownej zgody. Adres dotychczasowego kanału, klucz i ustawienie wersji przedpremierowych nie są importowane."
           }
         }
       }
@@ -12891,6 +13467,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Votre installation MostlyText existante a été conservée"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "既存の MostlyText のインストールはそのまま保持されました"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zachowano dotychczasową instalację MostlyText"
           }
         }
       }

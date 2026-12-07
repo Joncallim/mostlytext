@@ -308,10 +308,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -1314,10 +1318,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -1471,10 +1479,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/MacDown2/NSFilePanelProvider.swift:196"
@@ -1500,10 +1512,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -1725,11 +1741,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -2128,10 +2148,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/MacDown2/TextFilterCommands.swift:78"
@@ -2158,11 +2182,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -2254,10 +2282,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -2281,10 +2313,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -2341,10 +2377,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/MacDown2/NSFilePanelProvider.swift:197"
@@ -2407,11 +2447,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -2672,10 +2716,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -2862,10 +2910,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -2890,11 +2942,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -3018,11 +3074,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -4039,11 +4099,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -4840,7 +4904,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/OutlineRowView.swift:66"
+        "MacDown2/MacDown2/OutlineRowView.swift:121"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -5492,10 +5556,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -5632,6 +5700,37 @@
       },
       "locale_states": {
         "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
+      "key": "Heading range",
+      "source_default_value": "Heading range",
+      "translator_comment": "Picker for a range of visible headings in a long document outline.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
         "fr": "needs_review",
         "ja": "needs_review",
         "pl": "needs_review"
@@ -5864,11 +5963,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -5893,11 +5996,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -5922,11 +6029,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -5951,11 +6062,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -6321,10 +6436,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -7287,10 +7406,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -7348,11 +7471,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -7515,10 +7642,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -7542,10 +7673,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -7635,10 +7770,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/MacDown2/LegacyImportWindowController.swift:12"
@@ -9401,10 +9540,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -9441,7 +9584,7 @@
       },
       "callsites": [
         "MacDown2/MacDown2/HTMLPreviewPane.swift:79",
-        "MacDown2/MacDown2/OutlineRowView.swift:67"
+        "MacDown2/MacDown2/OutlineRowView.swift:122"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -9563,10 +9706,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -9590,10 +9737,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -9683,10 +9834,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -9911,10 +10066,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -9938,10 +10097,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -10851,11 +11014,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -11197,10 +11364,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -11431,10 +11602,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/MacDown2/WindowController+Close.swift:69"
@@ -11465,10 +11640,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -11492,10 +11671,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -11630,7 +11813,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/OutlineRowView.swift:68"
+        "MacDown2/MacDown2/OutlineRowView.swift:123"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -12190,10 +12373,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -12552,10 +12739,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -13151,10 +13342,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -13913,11 +14108,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -14046,10 +14245,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -14074,11 +14277,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -14102,10 +14309,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -15228,11 +15439,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -15268,7 +15483,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/SidebarView.swift:67"
+        "MacDown2/MacDown2/SidebarView.swift:75"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -15326,10 +15541,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -15369,7 +15588,7 @@
         "MacDown2/MacDown2/WindowController+Close.swift:76",
         "MacDown2/MacDown2/WindowController+Encoding.swift:52",
         "MacDown2/MacDown2/WindowController.swift:140",
-        "MacDown2/MacDown2/WindowController.swift:225",
+        "MacDown2/MacDown2/WindowController.swift:218",
         "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift:27"
       ],
       "callsite_evidence": "direct_literal_static_match",
@@ -15405,7 +15624,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/OutlineRowView.swift:58"
+        "MacDown2/MacDown2/OutlineRowView.swift:113"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -15428,10 +15647,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -15863,10 +16086,14 @@
         "contains_inflection_markup": false
       },
       "variants": {
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -17069,11 +17296,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:107"
@@ -17100,11 +17331,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:88"
@@ -17131,11 +17366,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineDiagnostics.swift:5"
@@ -17162,11 +17401,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:115"
@@ -17193,11 +17436,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineDiagnostics.swift:16"
@@ -17224,11 +17471,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineDiagnostics.swift:23"
@@ -17255,11 +17506,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:95"
@@ -17286,11 +17541,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:65"
@@ -17317,11 +17576,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:75"
@@ -17348,11 +17611,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:83"
@@ -17379,11 +17646,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineDiagnostics.swift:12"
@@ -17410,11 +17681,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:101"
@@ -17441,11 +17716,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:67"
@@ -17472,11 +17751,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineArguments.swift:79"
@@ -17503,11 +17786,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/CommandLineSupport/CommandLineDiagnostics.swift:27"
@@ -17900,7 +18187,7 @@
         "pl": "translated"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/DiagramsD2/D2Contribution.swift:67"
+        "MacDown2/Packages/MacDownKit/Sources/DiagramsD2/D2Contribution.swift:80"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -18007,7 +18294,7 @@
         "pl": "translated"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/DiagramsD2/D2Contribution.swift:70"
+        "MacDown2/Packages/MacDownKit/Sources/DiagramsD2/D2Contribution.swift:83"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -18040,7 +18327,7 @@
         "pl": "translated"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/DiagramsD2/D2Contribution.swift:66"
+        "MacDown2/Packages/MacDownKit/Sources/DiagramsD2/D2Contribution.swift:79"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -19690,11 +19977,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -19847,11 +20138,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:88"
@@ -19878,11 +20173,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:158"
@@ -20014,11 +20313,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -20110,11 +20413,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -20320,11 +20627,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:156"
@@ -20453,11 +20764,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:83"
@@ -20484,11 +20799,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:81"
@@ -20515,11 +20834,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:93"
@@ -20546,11 +20869,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:95"
@@ -20577,11 +20904,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [],
       "callsite_evidence": "unknown_or_nonliteral_static_callsite",
@@ -20775,11 +21106,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportError.swift:163"
@@ -21434,11 +21769,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/BoundedExportHTML.swift:17"
@@ -21562,11 +21901,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportResourceResolver.swift:140"
@@ -21726,11 +22069,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportResourceResolver.swift:191"
@@ -21827,11 +22174,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportPublicationRetention.swift:40"
@@ -22046,11 +22397,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportResourceResolver.swift:183"
@@ -22077,11 +22432,15 @@
       },
       "variants": {
         "en": {},
-        "fr": {}
+        "fr": {},
+        "ja": {},
+        "pl": {}
       },
       "locale_states": {
         "en": "translated",
-        "fr": "needs_review"
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
       },
       "callsites": [
         "MacDown2/Packages/MacDownKit/Sources/ExportService/ExportResourceSlots.swift:65"
@@ -22908,7 +23267,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/FileTree/FileTreeModel+Operations.swift:232"
+        "MacDown2/Packages/MacDownKit/Sources/FileTree/FileTreeModel+Operations.swift:230"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
