@@ -183,6 +183,21 @@ def verify_stage(stage, expected):
     return binding
 
 
+def seal_stage(stage):
+    # Xcode outputs and the copied entry point can inherit owner-only modes.
+    # The test account must read the whole Products tree during verification.
+    private_evidence = stage / 'evidence'
+    for path in [stage, *stage.rglob('*')]:
+        mode = path.lstat().st_mode
+        if stat.S_ISLNK(mode):
+            continue
+        if path.is_relative_to(private_evidence):
+            path.chmod(stat.S_IMODE(mode) & ~0o222)
+        else:
+            needs_execute = stat.S_ISDIR(mode) or bool(mode & 0o111)
+            path.chmod(0o555 if needs_execute else 0o444)
+
+
 def prepare(repo, sha):
     require(os.getuid() == os.geteuid() == 501, 'preparation requires owner UID 501')
     fixtures = source_identity(repo, sha)
@@ -236,12 +251,10 @@ def prepare(repo, sha):
                    'fixturesSHA256': digest(partial / 'source-fixtures.json'),
                    'checkpointSHA256': digest(partial / 'checkpoint.py'),
                    'signature': 'local ad hoc signed Release test build; not a formal V1 candidate'}
-        require(tree_manifest(partial / 'Products') == product_entries, 'copied products differ')
-        verify_local_test_signatures(partial / 'Products')
         (partial / 'binding.json').write_text(json.dumps(binding, indent=2, sort_keys=True) + '\n')
-        for path in [partial, *partial.rglob('*')]:
-            if not path.is_symlink():
-                path.chmod(path.stat().st_mode & ~0o222)
+        seal_stage(partial)
+        require(tree_manifest(partial / 'Products') == product_entries, 'sealed products differ')
+        verify_local_test_signatures(partial / 'Products')
         partial.rename(stage)
         staged = True
         print(json.dumps({'status': 'STAGED_NO_LAUNCH', 'sourceSHA': sha, 'stage': str(stage),
