@@ -113,29 +113,33 @@ struct WorkspaceFileIndexPerformanceTests {
         #else
             let budget = Duration.milliseconds(30)
         #endif
+        // "a" exercises the first keystroke, when most paths are eligible.
+        // A real 100k-file replay found a full sort missed the same budget.
         let clock = ContinuousClock()
-        var durations: [Duration] = []
-        for trial in 0 ..< 20 {
-            if trial > 0 {
-                try? await Task.sleep(for: .milliseconds(50))
+        for query in ["wico", "a"] {
+            var durations: [Duration] = []
+            for trial in 0 ..< 20 {
+                if trial > 0 {
+                    try? await Task.sleep(for: .milliseconds(50))
+                }
+                let elapsed = await clock.measure {
+                    _ = await index.query(query)
+                }
+                durations.append(elapsed)
+                if elapsed < budget {
+                    break
+                }
             }
-            let elapsed = await clock.measure {
-                _ = await index.query("wico")
-            }
-            durations.append(elapsed)
-            if elapsed < budget {
-                break
-            }
-        }
-        let best = durations.min() ?? .zero
+            let best = durations.min() ?? .zero
 
-        #expect(
-            best < budget,
-            """
-            query(_:) took \(best) (best of \(durations.count): \(durations)) for 100k paths, \
-            over the 30 ms budget (issue #112)
-            """
-        )
+            #expect(
+                best < budget,
+                """
+                query(\(query)) took \(best) (best of \(durations.count): \(durations)) for 100k paths, \
+                over the configured \(budget) budget (issue #112)
+                """
+            )
+        }
     }
 
     /// "100k-path index build: off-main, visible progress/ready state —

@@ -206,17 +206,25 @@ public actor WorkspaceFileIndex {
     /// `recentFileBonus`'s own doc comment) bonus applied to any candidate
     /// whose `relativePath` is in the set, so it wins ties against an
     /// otherwise-equal-tier match rather than reordering across tiers.
-    /// `TextSearch` has no knowledge of "recent files" as its own concept —
-    /// per `FuzzyPathScore`'s own doc comment, the caller (`QuickOpenModel`)
-    /// computes this plain set of strings and passes it in fresh each call,
-    /// the same way `rebuild(root:)` takes an external `URL` without
-    /// depending on `FileTreeModel` itself.
+    /// The caller supplies the current recent paths on each query, so
+    /// `TextSearch` needs no dependency on the app's tab or history state.
     public func query(_ query: String, limit: Int = 100, recentRelativePaths: Set<String> = []) -> [IndexedPath] {
+        guard limit > 0 else { return [] }
         guard !query.isEmpty else { return Array(paths.lazy.filter { !$0.isHidden }.prefix(limit)) }
         let foldedQuery = FuzzyPathScore.FoldedText(query)
         let candidates = candidateIndices(for: foldedQuery)
-        var scored: [(path: IndexedPath, score: Double)] = []
-        scored.reserveCapacity(candidates.count)
+        typealias Match = (path: IndexedPath, score: Double)
+        let ranksBefore: (Match, Match) -> Bool = {
+            $0.score != $1.score ? $0.score > $1.score : $0.path.relativePath < $1.path.relativePath
+        }
+        // A common single letter can match most of the workspace. Retain
+        // the top rows as each batch fills, then skip later matches that
+        // cannot improve them. Stable sorting keeps earlier exact ties.
+        let retainedCount = min(limit, candidates.count)
+        let batchSize = retainedCount + min(retainedCount, candidates.count - retainedCount)
+        var scored: [Match] = []
+        scored.reserveCapacity(batchSize)
+        var cutoff: Match?
         for index in candidates {
             let path = paths[index]
             // Quick Open never surfaces hidden files (issue #112's
@@ -226,20 +234,28 @@ public actor WorkspaceFileIndex {
             // search can opt into them via `allPaths(includeHidden:)`), so
             // this filter is what keeps Quick Open's own behavior unchanged.
             guard !path.isHidden else { continue }
+            let bonus = recentRelativePaths.contains(path.relativePath) ? Self.recentFileBonus : 0
             guard let score = FuzzyPathScore.score(
                 foldedQuery: foldedQuery,
                 foldedPath: path.foldedRelativePath,
-                foldedBasename: path.foldedBasename
+                foldedBasename: path.foldedBasename,
+                minimumUsefulScore: (cutoff?.score ?? 0) - bonus
             ) else {
                 continue
             }
-            let bonus = recentRelativePaths.contains(path.relativePath) ? Self.recentFileBonus : 0
-            scored.append((path, score + bonus))
+            let match = (path, score + bonus)
+            if let cutoff, !ranksBefore(match, cutoff) {
+                continue
+            }
+            scored.append(match)
+            if batchSize > limit, scored.count == batchSize {
+                scored.sort(by: ranksBefore)
+                scored.removeLast(scored.count - limit)
+                cutoff = scored.last
+            }
         }
-        return scored
-            .sorted { $0.score != $1.score ? $0.score > $1.score : $0.path.relativePath < $1.path.relativePath }
-            .prefix(limit)
-            .map(\.path)
+        scored.sort(by: ranksBefore)
+        return scored.prefix(limit).map(\.path)
     }
 
     /// Quick Open's ranked rows and status from one actor turn, including

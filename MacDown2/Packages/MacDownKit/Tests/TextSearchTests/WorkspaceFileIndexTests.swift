@@ -187,6 +187,35 @@ struct WorkspaceFileIndexTests {
         #expect(results.first?.relativePath == "axc")
     }
 
+    @Test func boundedRankingMatchesFullSortAcrossBatches() async {
+        let index = WorkspaceFileIndex()
+        let names = ["Alpha", "Beta", "Àlpha", "Élan", "Gamma"]
+        let firstExactTie = IndexedPath(relativePath: "000-tie.txt", basename: "Alpha.txt")
+        let laterExactTie = IndexedPath(relativePath: "000-tie.txt", basename: "Alps.txt")
+        let paths = [
+            firstExactTie, IndexedPath(relativePath: "999-lower.txt", basename: "After.txt"),
+        ] + (0 ..< 240).reversed().map { number in
+            let basename = "\(names[number % names.count])-\(number).txt"
+            return IndexedPath(relativePath: "folder/\(basename)", basename: basename, isHidden: number % 7 == 0)
+        } + [laterExactTie]
+        let recent: Set = ["folder/Alpha-5.txt", "folder/Àlpha-232.txt", "folder/Élan-13.txt"]
+        await index.seedForTesting(paths)
+
+        #expect(await index.query("a", limit: 1) == [firstExactTie])
+        #expect(await index.query("a", limit: -1).isEmpty)
+        for query in ["a", "al", "folder", "é", "z"] {
+            let ranked = paths.filter { !$0.isHidden }.compactMap { path -> (IndexedPath, Double)? in
+                guard let score = FuzzyPathScore.score(query: query, path: path.relativePath, basename: path.basename)
+                else { return nil }
+                return (path, score + (recent.contains(path.relativePath) ? 10 : 0))
+            }.sorted { $0.1 == $1.1 ? $0.0.relativePath < $1.0.relativePath : $0.1 > $1.1 }
+            for limit in [0, 1, 5, 100, 200, 1000] {
+                let expected = ranked.prefix(limit).map(\.0)
+                #expect(await index.query(query, limit: limit, recentRelativePaths: recent) == expected)
+            }
+        }
+    }
+
     @Test func queryLimitCapsResults() async throws {
         let tree = try TempTree { _ in }
         for index in 0 ..< 20 {
