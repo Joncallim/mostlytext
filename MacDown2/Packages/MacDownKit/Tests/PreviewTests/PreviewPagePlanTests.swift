@@ -64,6 +64,24 @@ struct PreviewPagePlanTests {
         #expect(window.trailingExtent == 0)
     }
 
+    @Test func productionBlockSpacingBoundsMountedPagesInATallViewport() {
+        var window = PreviewPageWindow(blockCount: 24962)
+        // Even a block with no painted content keeps its inter-block gap.
+        let gap = PreviewTypography.gapAbove(.paragraph)
+        for index in window.pages.indices {
+            let page = window.pages[index]
+            let gaps = page.range.count - (index == 0 ? 1 : 0)
+            window.record(height: CGFloat(gaps) * gap, for: index)
+        }
+        let height: CGFloat = 2160
+        let extent = window.leadingExtent + window.trailingExtent
+            + window.mounted.reduce(0) { $0 + window.extent(of: $1) }
+        let peak = stride(from: CGFloat.zero, through: extent, by: gap).reduce(0) {
+            max($0, window.covering(offset: $1, viewportHeight: height).count)
+        }
+        #expect(peak <= 7)
+    }
+
     @MainActor
     @Test func mismatchedLargeParseUsesItsSingleLiteralFallbackBlock() async throws {
         let parsedSource = String(repeating: "# Heading\n\nparagraph\n\n", count: 300)

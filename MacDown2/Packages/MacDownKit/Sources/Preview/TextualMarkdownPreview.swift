@@ -196,7 +196,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                         }
                     }
                     if usesPages, geometryAuthority.ownsFrame(frameKey) {
-                        visibleBlockTracker.scrollOffset = newOffset
+                        visibleBlockTracker.recordViewportOffset(newOffset, frameKey: frameKey)
                         updateMountedPages()
                     }
                     // Source replacement, first layout and scrollTo all emit
