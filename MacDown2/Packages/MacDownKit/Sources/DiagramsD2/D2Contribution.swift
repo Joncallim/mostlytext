@@ -31,7 +31,7 @@ public struct D2Contribution: Contributing {
                     content: ContributionContent(
                         sourceRange: fence.sourceRange,
                         placement: .block,
-                        representation: .html(diagram.svg)
+                        representation: .html(exportHTML(for: diagram))
                     ),
                     sourceGeneration: sourceGeneration
                 ))
@@ -55,6 +55,19 @@ public struct D2Contribution: Contributing {
             }
         }
         return results
+    }
+
+    private func exportHTML(for diagram: RenderedD2Diagram) -> String {
+        guard context.destination == .print, !diagram.svg.isEmpty,
+              diagram.naturalWidth.isFinite, diagram.naturalWidth > 0 else {
+            return diagram.svg
+        }
+        // D2's outer SVG has a viewBox without an intrinsic CSS width.
+        // Keep the validated natural width in print so a narrow diagram
+        // does not grow taller than a page merely to fill the text column.
+        return """
+        <div class="md-d2-print-viewport" style="width: \(diagram.naturalWidth)px">\(diagram.svg)</div>
+        """
     }
 
     private static func describe(_ error: Error) -> String {

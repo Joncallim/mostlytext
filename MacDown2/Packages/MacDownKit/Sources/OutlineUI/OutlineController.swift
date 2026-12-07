@@ -216,8 +216,13 @@ public final class OutlineController {
     /// something, and it's also what makes the very next arrow-key press
     /// move from somewhere sensible instead of nowhere.
     public func requestFocus() {
-        if selectedItemID == nil {
-            selectedItemID = currentItemID ?? OutlineTree.visibleRows(items, collapsed: collapsedItemIDs).first?.id
+        let rows = OutlineTree.visibleRows(items, collapsed: collapsedItemIDs)
+        if let preferredID = selectedItemID ?? currentItemID {
+            // Heading IDs are document ordinals. For a collapsed descendant,
+            // the preceding visible row is its nearest visible ancestor.
+            selectedItemID = rows.last(where: { $0.id <= preferredID })?.id ?? rows.first?.id
+        } else {
+            selectedItemID = rows.first?.id
         }
         focusRequestID += 1
     }

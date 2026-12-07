@@ -225,6 +225,22 @@ struct OutlineControllerTests {
         #expect(controller.selectedItemID == 1)
     }
 
+    @Test func requestFocusSelectsTheVisibleAncestorOfACollapsedSelection() async {
+        let session = MarkdownParseSession()
+        let document = await session.parseNow("# A\n# B\n## C\n### D\n# E\n")
+
+        let controller = OutlineController()
+        controller.update(document: document, isMarkdown: true, formatName: "Markdown")
+        controller.selectedItemID = 3
+        controller.collapsedItemIDs = [1, 2]
+
+        controller.requestFocus()
+
+        #expect(controller.selectedItemID == 1)
+        #expect(controller.collapsedItemIDs == [1, 2])
+        #expect(controller.pendingJumpLineRange == nil)
+    }
+
     // MARK: - Reference offset resolution (D5)
 
     @Test func referenceOffsetBeforeTheFirstHeadingYieldsNilCurrentItem() async {

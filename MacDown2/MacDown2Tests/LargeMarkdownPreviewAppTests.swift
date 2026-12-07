@@ -16,7 +16,7 @@ struct LargeMarkdownPreviewAppTests {
         let source = Self.source()
         let sha256 = Self.verifiedDigest(of: source)
 
-        let mounted = try await HeadingNativeHarness.mount(source: source, layout: .editorOnly)
+        let mounted = try await HeadingNativeHarness.mount(source: source, layout: .editorOnly, sidebarVisible: false)
         defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
         let identity = mounted.fixture.tabID.uuidString
         let parse = mounted.fixture.controller.parseStore.session(for: identity)
@@ -26,6 +26,8 @@ struct LargeMarkdownPreviewAppTests {
         let parsedBlocks = try #require(parse.document?.blocks.count)
         #expect(parsedBlocks == 24962)
         let parsed = try #require(parse.document)
+        #expect(parsed.headings.count == 12481)
+        Self.checkHiddenOutline(in: mounted)
         let sourceIdentity = "\(parsed.revision):\(parsed.sourceSHA256 ?? "unbound")"
         PreviewPagingProbe.shared.begin(sourceIdentity: sourceIdentity)
         defer { PreviewPagingProbe.shared.stop() }
@@ -39,10 +41,8 @@ struct LargeMarkdownPreviewAppTests {
         }
         let firstRecognizedViewportSeconds = ProcessInfo.processInfo.systemUptime - start
         print("large Preview first recognized viewport render after \(firstRecognizedViewportSeconds)s")
-        let preview = try #require(Self.previewScrollIfPresent(in: mounted, editor: system),
-                                   "The wide, overflowing Preview pane must remain mounted")
-        #expect(PreviewPagingProbe.shared.activeBlockCount > 0)
-        #expect(PreviewPagingProbe.shared.peakActiveBlocks <= 512)
+        #expect(PreviewPagingProbe.shared.activeBlockCount > 0 && PreviewPagingProbe.shared.peakActiveBlocks <= 512)
+        let preview = try await openSidebar(in: mounted, editor: system)
         let farOffset = try await navigateFarAndReturn(in: mounted, source: source, system: system, preview: preview)
         #expect(PreviewPagingProbe.shared.peakActiveBlocks <= 512)
         var edited = source
@@ -65,6 +65,36 @@ struct LargeMarkdownPreviewAppTests {
             "replacement recognized viewport render \(replacementRecognizedViewportSeconds)s; mounted blocks peak " +
             "\(PreviewPagingProbe.shared.peakActiveBlocks), distinct " +
             "\(PreviewPagingProbe.shared.realizedBlockCount)")
+    }
+
+    private static func checkHiddenOutline(in mounted: HeadingNativeHarness.Mounted) {
+        #expect(mounted.fixture.controller.model.isSectionExpanded(.outline))
+        #expect(tableRowCounts(in: mounted.content).allSatisfy { $0 < MarkdownOutlineRows.pageSize })
+    }
+
+    private func openSidebar(
+        in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem
+    ) async throws -> NSScrollView {
+        mounted.fixture.controller.model.sidebarVisible = true
+        try await wait(upTo: 10, in: mounted, stage: "expanded-outline") {
+            guard let preview = Self.previewScrollIfPresent(in: mounted, editor: editor) else { return false }
+            return Self.hasOutlinePage(in: mounted.content, headings: MarkdownOutlineRows.pageSize) &&
+                Self.hasRenderedViewportText("Section 00000", in: preview)
+        }
+        return try #require(Self.previewScrollIfPresent(in: mounted, editor: editor),
+                            "The wide, overflowing Preview pane must remain mounted")
+    }
+
+    private static func hasOutlinePage(in view: NSView, headings: Int) -> Bool {
+        let counts = tableRowCounts(in: view)
+        // The section headers and controls also occupy table rows.
+        return counts.contains { (headings ... headings + 16).contains($0) } &&
+            counts.allSatisfy { $0 <= MarkdownOutlineRows.pageSize + 16 }
+    }
+
+    private static func tableRowCounts(in view: NSView) -> [Int] {
+        let rows = (view as? NSTableView).map { [$0.numberOfRows] } ?? []
+        return rows + view.subviews.flatMap { tableRowCounts(in: $0) }
     }
 
     nonisolated static func source() -> String {
@@ -92,18 +122,21 @@ struct LargeMarkdownPreviewAppTests {
         system: EditorTextSystem, preview: NSScrollView
     ) async throws -> CGFloat {
         let firstOffset = preview.contentView.bounds.origin.y
-        mounted.fixture.controller.outlineController.pendingJumpLineRange = 49917 ... 49917
+        mounted.fixture.controller.outlineController.activate(12479)
         let farSelection = (source as NSString).range(of: "## Section 12479", options: .literal)
         try #require(farSelection.location != NSNotFound)
         try await wait(upTo: 10, in: mounted, stage: "far-heading") {
-            preview.contentView.bounds.origin.y > firstOffset + 10000 &&
+            let finalPageCount = 12481 % MarkdownOutlineRows.pageSize
+            return Self.hasOutlinePage(in: mounted.content, headings: finalPageCount) &&
+                preview.contentView.bounds.origin.y > firstOffset + 10000 &&
                 Self.hasRenderedViewportText("Section 12479", in: preview) &&
                 system.selectedRange.location == farSelection.location
         }
         let farOffset = preview.contentView.bounds.origin.y
-        mounted.fixture.controller.outlineController.pendingJumpLineRange = 1 ... 1
+        mounted.fixture.controller.outlineController.activate(0)
         try await wait(upTo: 10, in: mounted, stage: "return-heading") {
-            preview.contentView.bounds.origin.y < farOffset - 10000 &&
+            Self.hasOutlinePage(in: mounted.content, headings: MarkdownOutlineRows.pageSize) &&
+                preview.contentView.bounds.origin.y < farOffset - 10000 &&
                 Self.hasRenderedViewportText("Section 00000", in: preview)
         }
         return farOffset

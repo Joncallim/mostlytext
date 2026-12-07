@@ -21,16 +21,24 @@ struct SidebarView: View {
     var body: some View {
         List(selection: sidebarSelection) {
             ForEach(model.sectionOrder) { section in
-                Section {
-                    DisclosureGroup(
-                        isExpanded: Binding(
-                            get: { model.isSectionExpanded(section) },
-                            set: { model.setSectionExpanded(section, $0) }
-                        )
-                    ) {
-                        content(for: section)
-                    } label: {
+                if section == .outline {
+                    // A disclosure group nested in the List was registering
+                    // every heading as a child row even with the split column
+                    // hidden. Give the List direct rows to virtualize.
+                    Section(isExpanded: expansionBinding(for: section)) {
+                        if model.sidebarVisible {
+                            outlineContent
+                        }
+                    } header: {
                         sectionLabel(for: section)
+                    }
+                } else {
+                    Section {
+                        DisclosureGroup(isExpanded: expansionBinding(for: section)) {
+                            content(for: section)
+                        } label: {
+                            sectionLabel(for: section)
+                        }
                     }
                 }
             }
@@ -116,6 +124,11 @@ struct SidebarView: View {
     /// undiscoverable drag besides.
     private func sectionLabel(for section: SidebarSection) -> some View {
         let title = section.title(locale: locale)
+        let identifier = switch section {
+        case .folder: "folderSection"
+        case .outline: "outlineSection"
+        case .search: "searchSectionHeader"
+        }
         return HStack {
             Label { Text(verbatim: title) } icon: { Image(systemName: section.systemImage) }
             Spacer()
@@ -145,7 +158,7 @@ struct SidebarView: View {
                 .accessibilityIdentifier("moveSection-\(section.rawValue)")
             }
         }
-        .accessibilityIdentifier(section == .folder ? "folderSection" : "outlineSection")
+        .accessibilityIdentifier(identifier)
     }
 
     /// Mirrors the `ForEach.onMove` offset convention `Workspace.reorder`
@@ -164,13 +177,7 @@ struct SidebarView: View {
         case .folder:
             folderContent
         case .outline:
-            outlineContent
-                // `.contain`: without it, this identifier leaks down and
-                // overrides each row's own more-specific `outlineRow-*`
-                // identifier instead of just labeling this container —
-                // confirmed via the same pattern in `SidebarView+Folder.swift`.
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("outlineSection")
+            EmptyView() // The Outline is a direct section in the List.
         case .search:
             // Resolves against `folderSearchModel.root` -- the root the
             // search actually ran against -- not `fileTreeModel.rootAccessURL`
@@ -280,22 +287,8 @@ struct SidebarView: View {
             // Only the JSON channel produces this; unreachable for Markdown.
             EmptyView()
         case .ready:
-            // Collapse-aware flattening and depth both come from the module,
-            // so what renders here is exactly what `OutlineTreeTests` covers.
-            let rows = OutlineTree.visibleRows(
-                outlineController.items,
-                collapsed: outlineController.collapsedItemIDs
-            )
-            ForEach(rows) { row in
-                OutlineRowView(item: row.item, depth: row.depth, outlineController: outlineController)
-                    .tag(SidebarSelection.outline(row.item.id))
-                    .accessibilityIdentifier("outlineRow-\(row.item.id)")
-            }
+            MarkdownOutlineRows(controller: outlineController)
         }
-    }
-
-    private var isJSON: Bool {
-        model.activeDocument?.format.id == "json"
     }
 
     func activateFileTreeURL(_ url: URL) {
@@ -315,6 +308,17 @@ struct SidebarView: View {
 }
 
 private extension SidebarView {
+    var isJSON: Bool {
+        model.activeDocument?.format.id == "json"
+    }
+
+    func expansionBinding(for section: SidebarSection) -> Binding<Bool> {
+        Binding(
+            get: { model.isSectionExpanded(section) },
+            set: { model.setSectionExpanded(section, $0) }
+        )
+    }
+
     func handleSidebarReturn() -> KeyPress.Result {
         // A focused inline rename field owns Return. Do not open a file or
         // navigate the outline before the field can commit its new name.

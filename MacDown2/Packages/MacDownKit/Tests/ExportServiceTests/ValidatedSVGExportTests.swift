@@ -205,6 +205,8 @@ extension ValidatedSVGExportTests {
         #expect(htmlText.contains("<svg") && pdfText.contains("<svg"), "The audited diagram must not fall back")
         #expect(!htmlText.contains("scrollbar-width:"))
         #expect(pdfText.contains("html { scrollbar-width: none !important; }"))
+        #expect(!htmlText.contains(".md-d2-print-viewport"))
+        #expect(pdfText.contains(".md-d2-print-viewport"))
         #expect(pdf.matches(target: pdfTarget, sourceText: request.text, generation: 1))
         #expect(!html.isForPDF(at: directory.appendingPathComponent("report.pdf")))
     }

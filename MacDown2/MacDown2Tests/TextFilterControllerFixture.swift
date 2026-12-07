@@ -12,7 +12,10 @@ import Workspace
 
 /// Direct adapter fixtures keep a real controller/editor while omitting the separate workspace producer.
 extension TextFilterCoordinatorTests {
-    static func makeController(text: String = "one two", mountWorkspace: Bool = true) throws -> Fixture {
+    static func makeController(
+        text: String = "one two", mountWorkspace: Bool = true,
+        workspaceStateStore: (any WorkspaceStateStoring)? = nil
+    ) throws -> Fixture {
         let preferences = FileTreePreferences()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(),
@@ -20,7 +23,8 @@ extension TextFilterCoordinatorTests {
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: workspaceStateStore ?? WorkspaceStateStore()
         )
         let model = coordinator.makeWindowModel()
         let document = FileDocument(text: text)

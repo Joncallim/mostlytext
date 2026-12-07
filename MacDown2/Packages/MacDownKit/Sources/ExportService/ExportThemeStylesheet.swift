@@ -42,11 +42,11 @@ public enum ExportThemeStylesheet {
     /// Shared with the optional SVG head audit. A style change must be reviewed
     /// before it can certify that generated HTML has no unregistered asset URLs.
     static func hasClosedReferences(structuralCSS: String) -> Bool {
-        // The PDF variant adds only the fixed root scrollbar rule. Review its
-        // complete bytes separately; neither authored CSS nor changed sheets qualify.
+        // The fixed PDF canvas and diagram layout rules add no references. Review
+        // the complete PDF stylesheet separately before admitting changed bytes.
         let reviewed = [
             "668c19314146a74355da813dee3df584c964788e5a5b81f7233884c82ec5c5c3",
-            "63cb41eb285e77546cfc2ed7ca0914e86f1421941563be7dc4400ef7c1709ad5",
+            "5f6b752dfde0bef6fed9845a5e65c65dadc56e77af24cd9ddadb2937a1d998da",
         ]
         let digest = SHA256.hash(data: Data(structuralCSS.utf8))
             .map { String(format: "%02x", $0) }.joined()

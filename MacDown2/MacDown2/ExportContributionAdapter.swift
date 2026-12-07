@@ -7,6 +7,8 @@ import ExportService
 /// extension on `ExportCoordinator`, so it stays trivially unit-testable
 /// without constructing a real coordinator.
 enum ExportContributionAdapter {
+    private static let diagramIDs: Set<String> = ["mermaid", "d2", "graphviz"]
+
     /// The result of adapting one contribution run for Export: anchored
     /// contributions `DerivedContentComposer` can place, plus diagnostics
     /// from results that had nothing to anchor to at all (architecture
@@ -27,11 +29,12 @@ enum ExportContributionAdapter {
 
     /// Renders each placeable result's `.markdown` representation via
     /// `ExportService.renderMarkdownFragment`. `.html` is passed through
-    /// verbatim as `ExportDerivedContribution.html` — `MathContribution`
+    /// as `ExportDerivedContribution.html` — `MathContribution`
     /// (E19, `Math` target) is the first producer of this case, and its
     /// fragment is already a self-contained `<img src="data:...">` string,
     /// so there is nothing further to render (epic-19-implementation.md
-    /// §6.2). The switch below has no `default:` case, so a third
+    /// §6.2). Printed block diagrams get the existing nonbreaking export
+    /// container around their vector fragment. The switch below has no `default:` case, so a third
     /// `ContributionRepresentation` case fails to compile here until this
     /// adapter is updated to decide what it means.
     ///
@@ -72,7 +75,14 @@ enum ExportContributionAdapter {
             case let .markdown(markdown):
                 html = ExportService.renderMarkdownFragment(markdown)
             case let .html(fragment):
-                html = fragment
+                if destination == .pdfExport, content.placement == .block, !fragment.isEmpty,
+                   diagramIDs.contains(result.contributionID) {
+                    // A bare SVG is inline by default. The print stylesheet
+                    // keeps this whole block on one page when it fits.
+                    html = "<div class=\"md-derived-block\">\(fragment)</div>"
+                } else {
+                    html = fragment
+                }
             }
 
             contributions.append(ExportDerivedContribution(

@@ -3,6 +3,61 @@ import OutlineUI
 import SwiftUI
 import Workspace
 
+/// The outline tree retains every heading. Only the chosen range enters
+/// SwiftUI's native table, whose row updates stalled with 12,481 children.
+struct MarkdownOutlineRows: View {
+    let controller: OutlineController
+    @Environment(\.locale) private var locale
+    @State private var requestedPage: Int?
+
+    static let pageSize = 256
+
+    var body: some View {
+        let rows = OutlineTree.visibleRows(controller.items, collapsed: controller.collapsedItemIDs)
+        let pageCount = max(1, (rows.count + Self.pageSize - 1) / Self.pageSize)
+        let selectedPage = pageContaining(controller.selectedItemID, in: rows)
+        let page = min(
+            selectedPage ?? requestedPage ?? pageContaining(controller.currentItemID, in: rows) ?? 0,
+            pageCount - 1
+        )
+        if pageCount > 1 {
+            Picker("Heading range", selection: Binding(get: { page }, set: { choosePage($0, in: rows) })) {
+                ForEach(0 ..< pageCount, id: \.self) { page in
+                    let range = Self.bounds(page: page, count: rows.count)
+                    let first = (range.lowerBound + 1).formatted(.number.locale(locale))
+                    let last = range.upperBound.formatted(.number.locale(locale))
+                    Text(verbatim: "\(first)–\(last)").tag(page)
+                }
+            }
+            .pickerStyle(.menu)
+            .accessibilityIdentifier("outlineRange")
+        }
+        ForEach(rows[Self.bounds(page: page, count: rows.count)]) { row in
+            OutlineRowView(item: row.item, depth: row.depth, outlineController: controller)
+                .tag(SidebarSelection.outline(row.item.id))
+                .accessibilityIdentifier("outlineRow-\(row.item.id)")
+        }
+    }
+
+    private static func bounds(page: Int, count: Int) -> Range<Int> {
+        let first = page * pageSize
+        return first ..< min(first + pageSize, count)
+    }
+
+    private func pageContaining(_ headingID: Int?, in rows: [OutlineRow]) -> Int? {
+        guard let headingID, let index = rows.firstIndex(where: { $0.id == headingID }) else { return nil }
+        return index / Self.pageSize
+    }
+
+    private func choosePage(_ page: Int, in rows: [OutlineRow]) {
+        requestedPage = page
+        let visibleRows = rows[Self.bounds(page: page, count: rows.count)]
+        if let selected = controller.selectedItemID, !visibleRows.contains(where: { $0.id == selected }) {
+            controller.selectedItemID = nil
+        }
+    }
+}
+
 struct OutlineRowView: View {
     @Environment(\.locale) private var locale
     let item: OutlineItem
