@@ -66,6 +66,18 @@ struct D2ContributionTests {
         ))
     }
 
+    @Test func printPreservesAnEmptyFragmentForExportRejection() async throws {
+        let contribution = D2Contribution(context: .neutralLight, renderer: FakeRenderer { _ in
+            RenderedD2Diagram(svg: "", naturalWidth: 287, naturalHeight: 434)
+        })
+        let text = "```d2\nstart -> finish\n```\n"
+
+        let results = try await contribution.run(document: Self.document(text), sourceText: text, sourceGeneration: 0)
+
+        let content = try #require(results.first?.content)
+        #expect(content.representation == .html(""))
+    }
+
     @Test func runIsolatesAFailedFenceWithoutAffectingOthers() async throws {
         let contribution = D2Contribution(context: Self.context, renderer: FakeRenderer { fence in
             if fence.source.contains("bad") {

@@ -58,7 +58,8 @@ public struct D2Contribution: Contributing {
     }
 
     private func exportHTML(for diagram: RenderedD2Diagram) -> String {
-        guard context.destination == .print, diagram.naturalWidth.isFinite, diagram.naturalWidth > 0 else {
+        guard context.destination == .print, !diagram.svg.isEmpty,
+              diagram.naturalWidth.isFinite, diagram.naturalWidth > 0 else {
             return diagram.svg
         }
         // D2's outer SVG has a viewBox without an intrinsic CSS width.
