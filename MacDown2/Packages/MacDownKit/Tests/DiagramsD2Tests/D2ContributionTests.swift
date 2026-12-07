@@ -48,7 +48,22 @@ struct D2ContributionTests {
             Issue.record("expected .html representation")
             return
         }
-        #expect(svg.contains("a -> b"))
+        #expect(svg == "<svg>a -> b</svg>")
+    }
+
+    @Test func printUsesNaturalWidthWithoutRewritingTheVectorFragment() async throws {
+        let svg = #"<svg viewBox="0 0 287 434"><svg width="287" height="434"></svg></svg>"#
+        let contribution = D2Contribution(context: .neutralLight, renderer: FakeRenderer { _ in
+            RenderedD2Diagram(svg: svg, naturalWidth: 287, naturalHeight: 434)
+        })
+        let text = "```d2\nstart -> finish\n```\n"
+
+        let results = try await contribution.run(document: Self.document(text), sourceText: text, sourceGeneration: 0)
+
+        let content = try #require(results.first?.content)
+        #expect(content.representation == .html(
+            #"<div class="md-d2-print-viewport" style="width: 287.0px">"# + svg + "</div>"
+        ))
     }
 
     @Test func runIsolatesAFailedFenceWithoutAffectingOthers() async throws {

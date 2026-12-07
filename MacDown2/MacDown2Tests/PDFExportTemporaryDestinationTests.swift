@@ -110,8 +110,10 @@ struct PDFExportTemporaryDestinationTests {
             target: .pdf(url: destination)
         )
         try #require(prepared.bodyHTML.components(separatedBy: "class=\"md-derived-block\"").count == 4)
+        try #require(prepared.bodyHTML.contains(#"class="md-d2-print-viewport" style="width: 287.0px""#))
         try await PDFExportAdapter.export(prepared, to: destination, modalWindow: window)
         let pdf = try #require(PDFDocument(url: destination))
+        #expect((1 ... 2).contains(pdf.pageCount))
         let pageText = (0 ..< pdf.pageCount).map { pdf.page(at: $0)?.string ?? "" }
         // D2 and Graphviz use the same lowercase labels. Requiring equal
         // counts on each page detects splitting either diagram, even when

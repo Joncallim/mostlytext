@@ -13,5 +13,11 @@ enum PDFCanvasStylesheet {
       page-break-inside: avoid;
     }
     .md-derived-block > svg { display: block; }
+    .md-d2-print-viewport { max-width: 100%; }
+    .md-d2-print-viewport > svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
     """
 }
