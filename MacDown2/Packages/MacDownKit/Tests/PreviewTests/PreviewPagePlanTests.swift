@@ -20,13 +20,13 @@ struct PreviewPagePlanTests {
         var window = PreviewPageWindow(blockCount: 24962)
         #expect(window.mounted == 0 ..< 2)
         let destination = 20000 / PreviewPagePlan.pageSize
-        window.mount(around: destination)
+        window.mount(destination: destination, viewportHeight: 500)
         #expect(window.mounted == 311 ..< 314)
         #expect(window.page(at: window.leadingExtent) == 311)
         #expect(window.page(at: window.leadingExtent + window.extent(of: 311)) == destination)
 
-        window.mount(around: 390)
-        #expect(window.mounted == 389 ..< 391)
+        window.mount(destination: 390, viewportHeight: 500)
+        #expect(window.mounted == 388 ..< 391)
         #expect(window.trailingExtent == 0)
         #expect(window.extent(of: 390) == 60)
     }
@@ -39,16 +39,29 @@ struct PreviewPagePlanTests {
         #expect(window.page(at: 2399) == 0)
         #expect(window.page(at: 2400) == 1)
 
-        window.mount(around: 312)
+        window.mount(destination: 312, viewportHeight: 500)
         let farExtent = window.leadingExtent
         window.record(height: 4300, for: 312)
         #expect(window.leadingExtent == farExtent)
 
-        window.mount(around: 389)
+        window.mount(destination: 389, viewportHeight: 500)
         #expect(window.extent(of: 312) == 4300)
-        window.mount(around: 313)
+        window.mount(destination: 313, viewportHeight: 500)
         let measuredStep = window.leadingExtent - farExtent
         #expect(measuredStep == CGFloat(1920))
+    }
+
+    @Test func tallViewportCoversShortPagesAtTheBeginningAndEnd() {
+        var window = PreviewPageWindow(blockCount: 640)
+        for page in window.pages.indices {
+            window.record(height: 64, for: page)
+        }
+        #expect(window.covering(offset: 0, viewportHeight: 500) == 0 ..< 9)
+
+        window.mount(destination: 9, viewportHeight: 500)
+
+        #expect(window.mounted == 1 ..< 10)
+        #expect(window.trailingExtent == 0)
     }
 
     @MainActor

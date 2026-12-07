@@ -11,7 +11,8 @@ final class PreviewVisibleBlockTracker {
     }
 
     private var frameKey: PreviewBlockFrameKey?
-    private var viewportHeight: Double = 0
+    private(set) var viewportHeight: Double = 0
+    var scrollOffset: Double = 0
     private var validIDs: Set<UUID> = []
     private var frames: [UUID: Frame] = [:]
 

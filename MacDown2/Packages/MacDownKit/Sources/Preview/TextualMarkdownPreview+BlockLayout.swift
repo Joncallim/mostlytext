@@ -22,16 +22,18 @@ struct PreviewPagedReadySignal: Equatable {
 extension TextualMarkdownPreview {
     static let previewPadding: CGFloat = 16
 
-    func updateMountedPages(at offset: CGFloat) {
-        guard !awaitingPagedLanding,
-              pageWindow.blockCount == displayBlocks.count else { return }
-        let index = pageWindow.page(at: offset - Self.previewPadding)
-        if pageWindow.center != index {
-            if !pageWindow.mounted.contains(index) {
-                clearPagedNavigation()
-            }
-            pageWindow.mount(around: index)
+    func updateMountedPages() {
+        guard !awaitingPagedLanding, pageWindow.blockCount == displayBlocks.count else { return }
+        let range = pageWindow.covering(
+            offset: max(0, CGFloat(visibleBlockTracker.scrollOffset) - Self.previewPadding),
+            viewportHeight: CGFloat(visibleBlockTracker.viewportHeight)
+        )
+        guard range != pageWindow.mounted else { return }
+        if let pending = pendingPagedNavigation,
+           !range.contains(pending.target.blockIndex / PreviewPagePlan.pageSize) {
+            clearPagedNavigation()
         }
+        pageWindow.mount(range)
     }
 
     /// Scrolls to the position `fraction` names — not always the containing
@@ -161,6 +163,7 @@ extension TextualMarkdownPreview {
                     guard geometryAuthority.ownsFrame(frameKey),
                           pageWindow.blockCount == blocks.count, pageWindow.mounted.contains(index) else { return }
                     pageWindow.record(height: height, for: index)
+                    updateMountedPages()
                 }
             }
             Color.clear.frame(height: layout.trailingExtent).accessibilityHidden(true)
@@ -181,7 +184,9 @@ extension TextualMarkdownPreview {
         if pageWindow.blockCount != displayBlocks.count {
             pageWindow = PreviewPageWindow(blockCount: displayBlocks.count)
         }
-        pageWindow.mount(around: pageIndex)
+        pageWindow.mount(
+            destination: pageIndex, viewportHeight: CGFloat(visibleBlockTracker.viewportHeight)
+        )
         // The eager destination page exists on the next layout pass. A
         // newly mounted target repeats this request from its onAppear.
         pagedCoarseTarget = block.id

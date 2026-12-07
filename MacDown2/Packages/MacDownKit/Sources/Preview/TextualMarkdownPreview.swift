@@ -196,7 +196,8 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                         }
                     }
                     if usesPages, geometryAuthority.ownsFrame(frameKey) {
-                        updateMountedPages(at: CGFloat(newOffset))
+                        visibleBlockTracker.scrollOffset = newOffset
+                        updateMountedPages()
                     }
                     // Source replacement, first layout and scrollTo all emit
                     // geometry. Only an actual Preview interaction may drive
@@ -257,6 +258,9 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 }
                 .onChange(of: viewportGeometry.size.height) { _, height in
                     visibleBlockTracker.setViewportHeight(Double(height))
+                    if usesPages {
+                        updateMountedPages()
+                    }
                     if reanchorSchedule.viewportHeightDidChange(
                         height,
                         localOffset: controller.lastPreviewLocalOffset ?? 0

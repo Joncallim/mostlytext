@@ -8,17 +8,13 @@ struct PreviewPageWindow {
     let blockCount: Int
     let pages: [PreviewPagePlan.Page]
     private var ends: [CGFloat]
-    private(set) var center = 0
+    private(set) var mounted: Range<Int>
 
     init(blockCount: Int = 0) {
         self.blockCount = blockCount
         pages = PreviewPagePlan(blockCount: blockCount).pages
         ends = pages.map { CGFloat($0.range.upperBound) * Self.estimatedBlockHeight }
-    }
-
-    var mounted: Range<Int> {
-        guard !pages.isEmpty else { return 0 ..< 0 }
-        return max(0, center - 1) ..< min(pages.count, center + 2)
+        mounted = 0 ..< min(2, pages.count)
     }
 
     var leadingExtent: CGFloat {
@@ -47,8 +43,21 @@ struct PreviewPageWindow {
         return min(lower, max(0, ends.count - 1))
     }
 
-    mutating func mount(around page: Int) {
-        center = min(max(page, 0), max(0, ends.count - 1))
+    func covering(offset: CGFloat, viewportHeight: CGFloat) -> Range<Int> {
+        guard !pages.isEmpty else { return 0 ..< 0 }
+        let firstVisible = page(at: offset)
+        let lastVisible = page(at: (offset + max(0, viewportHeight)).nextDown)
+        return max(0, firstVisible - 1) ..< min(pages.count, max(firstVisible, lastVisible) + 2)
+    }
+
+    mutating func mount(_ pages: Range<Int>) {
+        mounted = pages
+    }
+
+    mutating func mount(destination page: Int, viewportHeight: CGFloat) {
+        guard ends.indices.contains(page) else { return }
+        let maxOffset = max(0, (ends.last ?? 0) - viewportHeight)
+        mounted = covering(offset: min(start(of: page), maxOffset), viewportHeight: viewportHeight)
     }
 
     mutating func record(height: CGFloat, for page: Int) {
