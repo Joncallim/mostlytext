@@ -1,0 +1,75 @@
+import Foundation
+
+/// Estimates describe unmounted space only. A jump mounts the requested
+/// page by source index before ScrollViewReader aligns its actual block.
+struct PreviewPageWindow {
+    private static let estimatedBlockHeight: CGFloat = 30
+
+    let blockCount: Int
+    let pages: [PreviewPagePlan.Page]
+    private var ends: [CGFloat]
+    private(set) var mounted: Range<Int>
+
+    init(blockCount: Int = 0) {
+        self.blockCount = blockCount
+        pages = PreviewPagePlan(blockCount: blockCount).pages
+        ends = pages.map { CGFloat($0.range.upperBound) * Self.estimatedBlockHeight }
+        mounted = 0 ..< min(2, pages.count)
+    }
+
+    var leadingExtent: CGFloat {
+        start(of: mounted.lowerBound)
+    }
+
+    var trailingExtent: CGFloat {
+        (ends.last ?? 0) - start(of: mounted.upperBound)
+    }
+
+    func extent(of page: Int) -> CGFloat {
+        ends[page] - start(of: page)
+    }
+
+    func page(at offset: CGFloat) -> Int {
+        var lower = 0
+        var upper = ends.count
+        while lower < upper {
+            let middle = lower + (upper - lower) / 2
+            if ends[middle] <= offset {
+                lower = middle + 1
+            } else {
+                upper = middle
+            }
+        }
+        return min(lower, max(0, ends.count - 1))
+    }
+
+    func covering(offset: CGFloat, viewportHeight: CGFloat) -> Range<Int> {
+        guard !pages.isEmpty else { return 0 ..< 0 }
+        let firstVisible = page(at: offset)
+        let lastVisible = page(at: (offset + max(0, viewportHeight)).nextDown)
+        return max(0, firstVisible - 1) ..< min(pages.count, max(firstVisible, lastVisible) + 2)
+    }
+
+    mutating func mount(_ pages: Range<Int>) {
+        mounted = pages
+    }
+
+    mutating func mount(destination page: Int, viewportHeight: CGFloat) {
+        guard ends.indices.contains(page) else { return }
+        let maxOffset = max(0, (ends.last ?? 0) - viewportHeight)
+        mounted = covering(offset: min(start(of: page), maxOffset), viewportHeight: viewportHeight)
+    }
+
+    mutating func record(height: CGFloat, for page: Int) {
+        guard ends.indices.contains(page), height.isFinite, height > 0 else { return }
+        let change = height - extent(of: page)
+        guard change != 0 else { return }
+        for index in page ..< ends.count {
+            ends[index] += change
+        }
+    }
+
+    private func start(of page: Int) -> CGFloat {
+        page == 0 ? 0 : ends[page - 1]
+    }
+}

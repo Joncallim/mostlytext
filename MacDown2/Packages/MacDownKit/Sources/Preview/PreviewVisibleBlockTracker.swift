@@ -11,14 +11,21 @@ final class PreviewVisibleBlockTracker {
     }
 
     private var frameKey: PreviewBlockFrameKey?
-    private var viewportHeight: Double = 0
+    private(set) var viewportHeight: Double = 0
+    private(set) var scrollOffset: Double = 0
     private var validIDs: Set<UUID> = []
     private var frames: [UUID: Frame] = [:]
 
     func beginFrame(_ key: PreviewBlockFrameKey, blocks: [PreviewBlock]) {
         frameKey = key
+        scrollOffset = 0
         validIDs = Set(blocks.map(\.id))
         frames.removeAll(keepingCapacity: true)
+    }
+
+    func recordViewportOffset(_ offset: Double, frameKey key: PreviewBlockFrameKey) {
+        guard frameKey == key else { return }
+        scrollOffset = offset
     }
 
     func setViewportHeight(_ height: Double) {
@@ -39,6 +46,11 @@ final class PreviewVisibleBlockTracker {
 
     func hasFrame(for id: UUID, frameKey key: PreviewBlockFrameKey) -> Bool {
         frameKey == key && frames[id] != nil
+    }
+
+    func intersectsViewport(for id: UUID, frameKey key: PreviewBlockFrameKey) -> Bool {
+        guard frameKey == key, let frame = frames[id] else { return false }
+        return frame.minY < viewportHeight && frame.minY + frame.height > 0
     }
 
     func pageDidDisappear(_ range: Range<Int>, frameKey key: PreviewBlockFrameKey) {

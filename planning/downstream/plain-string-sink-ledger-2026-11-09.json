@@ -19,7 +19,7 @@
     "MacDown2/MacDown2/ValidatedExportPanel.swift": "80a277a6cd22ba769f20ca731686dff72fc198150c49c522f0c115344853526a",
     "MacDown2/MacDown2/WindowController+Close.swift": "0af2d94c527de29dc79b6ef109fcd01fbd897322b7edd269dffa40e74dfbc825",
     "MacDown2/MacDown2/WindowController+Encoding.swift": "2ba41bc64d32efed071cfb053f578d94a9d0620cafb34277b985eaf13f609111",
-    "MacDown2/MacDown2/WindowController.swift": "928304cc1a3eb6a8ae2595532546f205b0ef144c6b1dbaa33116fb837585591c",
+    "MacDown2/MacDown2/WindowController.swift": "e6d3867de766a66abe21a686346fc8f360ff7b11850dc0b091c30f0d03236e19",
     "MacDown2/MacDown2/WindowCoordinator+FileTree.swift": "6b20a3ecbacf6095b6e82c6e7ef7d2b68126f734a46c0f49f13c52c42a8944c4",
     "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift": "f2879d6414dedd434589982055c423afd57a6ec3ffbc06bb4eafae2015a8e999",
     "MacDown2/MacDown2/WindowCoordinator+OpenWithEncoding.swift": "032de76f1322ca9c960d8376e063ed54ed20e3064d3015f4865af445ee3e1331",
@@ -277,7 +277,7 @@
     },
     {
       "path": "MacDown2/MacDown2/WindowController.swift",
-      "line": 225,
+      "line": 218,
       "kind": "filename_fallback",
       "literal": "\"Untitled\"",
       "route": "localized"

@@ -6,6 +6,7 @@ import FileTree
 import Foundation
 import Highlighting
 @testable import MacDown2
+import Preview
 import Testing
 import Themes
 import Workspace
@@ -99,6 +100,39 @@ struct GoToLinePanelTests {
             in: fixture.textSystem.text as NSString
         )
         #expect(fixture.textSystem.selectedRange == NSRange(location: expectedOffset, length: 0))
+    }
+
+    @Test(arguments: [true, false])
+    func synchronizesTheClampedSourceLineInTheCurrentMarkdownPreview(sourceMatches: Bool) async throws {
+        let source = "# First\n\n## Last"
+        let fixture = try makeFixture(text: source)
+        let tabID = try #require(fixture.controller.model.tabStore.activeTabID)
+        let parse = fixture.controller.parseStore.session(for: tabID.uuidString)
+        // The mounted view owns an initial parse. Let it publish before
+        // seeding the stale-source case so its task cannot revoke the test parse.
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while parse.publishedText != source || parse.isParsing {
+            try #require(ContinuousClock.now < deadline, "The window did not publish its initial Markdown source")
+            fixture.controller.window?.contentView?.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let published = sourceMatches ? source : "# Earlier source"
+        if !sourceMatches {
+            try #require(await parse.parseNow(published))
+        }
+        let document = try #require(parse.document)
+        let scroll = ScrollSyncController(map: ScrollSyncMap(blocks: PreviewBlock.blocks(
+            from: document,
+            text: published
+        )))
+        fixture.controller.markdownPreviewNavigation.mounted = (tabID, scroll)
+
+        let panel = GoToLinePanel(coordinator: fixture.coordinator, originController: fixture.controller)
+        defer { panel.close() }
+        panel.jump(to: "999")
+
+        #expect(fixture.textSystem.lineIndex.line(atUTF16Offset: fixture.textSystem.selectedRange.location) == 3)
+        #expect(scroll.targetPreviewBlock?.blockIndex == (sourceMatches ? 1 : nil))
     }
 
     @Test func malformedInputDefaultsToLineOne() throws {

@@ -18,8 +18,7 @@ import Workspace
 final class WindowController: NSWindowController, NSWindowDelegate {
     let model: WorkspaceModel
     let editorStore: EditorTextSystemStore
-    /// Current-document Find bar state, one per tab identity (EPIC-22
-    /// §6.14, Slice 5a) — mirrors `editorStore`'s own per-window lifecycle.
+    /// Per-tab Find state with the same lifetime as the editor store.
     let findStore: EditorFindModelStore
     let highlightStore: SyntaxHighlightStore
     let parseStore: MarkdownParseStore
@@ -32,8 +31,8 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     /// `fileTreeModel.root` exclusively through `setFolderRoot(_:accessURL:)`
     /// below, never mutated directly by any other call site.
     let workspaceFileIndex: WorkspaceFileIndex
-    /// Window-local preview authority. Every renderer load receives its own revocable token.
-    let previewResourceState = PreviewResourceWindowState()
+    let previewResourceState = PreviewResourceWindowState() // Window-local authority for renderer load tokens.
+    let markdownPreviewNavigation = MarkdownPreviewNavigation()
     /// Weak registrations for the disabled validated export path. The origin
     /// retains the lease; the window only needs to revoke it at identity loss.
     var validatedExportLeases: [WeakValidatedExportLease] = []
@@ -133,6 +132,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         .environment(\.windowCoordinator, coordinator)
         .environment(\.appSettings, coordinator.appSettings)
         .environment(\.previewResourceWindowState, previewResourceState)
+        .environment(\.markdownPreviewNavigation, markdownPreviewNavigation)
         let hostingController: NSViewController = initialContentController ?? NSHostingController(rootView: shell)
         let window = DocumentWindow(contentViewController: hostingController)
         window.coordinator = coordinator
@@ -149,13 +149,6 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         installSaveAsGuard()
         window.delegate = self
         startWindowObservations()
-    }
-
-    private func startWindowObservations() {
-        fileTreeModel.startObservingPreferences()
-        updateTitleAndEditedState()
-        startObservingActiveDocument()
-        externalFileController.start()
     }
 
     @available(*, unavailable)
@@ -345,6 +338,13 @@ final class WindowController: NSWindowController, NSWindowDelegate {
 }
 
 extension WindowController {
+    private func startWindowObservations() {
+        fileTreeModel.startObservingPreferences()
+        updateTitleAndEditedState()
+        startObservingActiveDocument()
+        externalFileController.start()
+    }
+
     func saveDocumentAs() async {
         await saveDocumentAsFromExplicitOrigin()
     }

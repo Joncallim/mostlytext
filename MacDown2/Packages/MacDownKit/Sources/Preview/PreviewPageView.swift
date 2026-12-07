@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// One lazy layout unit with eager children. Textual first publishes zero-height
+/// One bounded layout unit with eager children. Textual first publishes zero-height
 /// StructuredText, so the positive floor keeps the page in the lazy viewport
 /// until its own children have had a chance to produce real geometry.
 struct PreviewPageView<Content: View>: View {
     let page: PreviewPagePlan.Page
     let blocks: [PreviewBlock]
+    let provisionalHeight: CGFloat
     @ViewBuilder let render: (Int, PreviewBlock, @escaping (CGFloat) -> Void) -> Content
     let onDisappear: (Range<Int>) -> Void
     @State private var positiveIDs: Set<UUID> = []
@@ -29,14 +30,11 @@ struct PreviewPageView<Content: View>: View {
         }
         // The floor is provisional; retaining it after the page is measured
         // would insert a persistent gap and corrupt actual scroll geometry.
-        .frame(minHeight: pageIDs.allSatisfy(positiveIDs.contains) ? 0 : CGFloat(page.range.count) * 30,
+        .frame(minHeight: pageIDs.allSatisfy(positiveIDs.contains) ? 0 : provisionalHeight,
                alignment: .topLeading)
-        .id(page.id)
         .onChange(of: pageIDs) { _, newIDs in positiveIDs.formIntersection(newIDs) }
         .onDisappear {
-            // Lazy children can return with Textual's initial zero-height
-            // layout even when this page's state survives virtualization.
-            // Restore the provisional floor for that next realization.
+            // Restore the provisional floor when this page is mounted again.
             positiveIDs.removeAll()
             onDisappear(page.range)
         }

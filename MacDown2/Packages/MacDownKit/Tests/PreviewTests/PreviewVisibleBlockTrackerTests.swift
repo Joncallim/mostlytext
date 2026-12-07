@@ -22,6 +22,21 @@ struct PreviewVisibleBlockTrackerTests {
         #expect(tracker.topVisibleBlock(frameKey: replacement, viewportHeight: 100)?.offset == 15)
     }
 
+    @Test func retiredFrameCannotRemountItsFarViewportAfterReplacement() {
+        let tracker = PreviewVisibleBlockTracker()
+        let first = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        let next = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        tracker.beginFrame(first, blocks: [])
+        tracker.recordViewportOffset(40000, frameKey: first)
+        #expect(tracker.scrollOffset == 40000)
+
+        tracker.beginFrame(next, blocks: [])
+        tracker.recordViewportOffset(40000, frameKey: first)
+        #expect(tracker.scrollOffset == 0)
+        tracker.recordViewportOffset(800, frameKey: next)
+        #expect(tracker.scrollOffset == 800)
+    }
+
     @Test func actualFramesWinAndStalePageFramesAreDropped() {
         let first = PreviewBlock(kind: .paragraph, source: "first", lineRange: 1 ... 2)
         let second = PreviewBlock(kind: .paragraph, source: "second", lineRange: 3 ... 4)

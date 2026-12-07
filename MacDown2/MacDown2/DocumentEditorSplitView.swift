@@ -32,6 +32,7 @@ struct DocumentEditorSplitView: View {
     let outlineController: OutlineController
 
     @Environment(\.windowCoordinator) var coordinator
+    @Environment(\.markdownPreviewNavigation) var markdownPreviewNavigation
     /// Not `private`: read by DocumentEditorSplitView+EditorPane.swift.
     @Environment(\.appSettings) var appSettings
     @Environment(\.locale) var locale
