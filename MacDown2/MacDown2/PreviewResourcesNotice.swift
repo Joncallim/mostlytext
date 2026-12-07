@@ -12,22 +12,45 @@ struct PreviewResourcesNotice: View {
 
     var body: some View {
         if owner?.hasGrant(for: document) != true {
-            HStack(spacing: 8) {
-                explanation
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 0)
-                if document.fileURL != nil {
-                    Button("Allow preview resources…") {
-                        coordinator?.allowPreviewResources(in: model)
-                    }
-                    .disabled(coordinator?.canAllowPreviewResources(in: model) != true)
-                    .accessibilityIdentifier("allowPreviewResources")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    message
+                        .fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 0)
+                    grantButton
+                        .fixedSize(horizontal: true, vertical: false)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    message
+                    grantButton
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(8)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("previewResourcesNotice")
+        }
+    }
+
+    private var message: some View {
+        explanation
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var grantButton: some View {
+        if document.fileURL != nil {
+            Button {
+                coordinator?.allowPreviewResources(in: model)
+            } label: {
+                Text("Allow preview resources…")
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .disabled(coordinator?.canAllowPreviewResources(in: model) != true)
+            .accessibilityIdentifier("allowPreviewResources")
         }
     }
 

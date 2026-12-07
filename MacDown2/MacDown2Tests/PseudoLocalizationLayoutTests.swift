@@ -1,5 +1,6 @@
 import AppKit
 import EditorCore
+import FileCore
 import Highlighting
 import JSONSupport
 @testable import MacDown2
@@ -113,6 +114,26 @@ struct PseudoLocalizationLayoutTests {
     }
 
     // MARK: - Real, seeded non-English locales (16C acceptance criterion)
+
+    @Test func frenchFolderSearchAndPreviewGrantFitNarrowPanes() throws {
+        let path = try #require(Bundle.main.path(forResource: "fr", ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        let prompt = bundle.localizedString(forKey: "Search in Folder…", value: nil, table: nil)
+        let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        #expect((prompt as NSString).size(withAttributes: [.font: font]).width < 140)
+        #expect(prompt != "Search in Folder…")
+
+        let document = FileCore.FileDocument(fileURL: URL(fileURLWithPath: "/tmp/french-layout.md"))
+        let model = WorkspaceModel(tabStore: TabStore())
+        let notice = PreviewResourcesNotice(model: model, document: document)
+            .environment(\.locale, Locale(identifier: "fr"))
+        let narrow = ImageRenderer(content: notice.frame(width: 228))
+        let wide = ImageRenderer(content: notice.frame(width: 680))
+        let narrowImage = try #require(narrow.cgImage)
+        let wideImage = try #require(wide.cgImage)
+        #expect(narrowImage.width == 228)
+        #expect(narrowImage.height > wideImage.height, "The narrow notice has room to stack its action below the copy")
+    }
 
     @Test(arguments: ["fr", "pl", "ja"])
     func populatedEditorRendersInLocale(_ localeIdentifier: String) throws {

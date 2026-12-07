@@ -21,6 +21,12 @@ enum HeadingNativeHarness {
 
     private struct PresentationUnavailable: Error {}
 
+    private struct SidebarState: WorkspaceStateStoring {
+        var sidebarVisible: Bool
+        var sidebarSectionExpanded = ["outline": true]
+        var sidebarSectionOrder: [String] = []
+    }
+
     static func source(lastHeading: String) -> String {
         let paragraphs = (0 ..< 24).map { index in
             "Paragraph \(index). " + String(repeating: "Readable ordinary text. ", count: 30)
@@ -28,8 +34,10 @@ enum HeadingNativeHarness {
         return "[TOC]\n\n# First\n\n" + paragraphs + "\n\n## \(lastHeading)\n"
     }
 
-    static func mount(source: String, layout: PreviewLayoutMode) async throws -> Mounted {
-        let fixture = try TextFilterCoordinatorTests.makeController(text: source)
+    static func mount(source: String, layout: PreviewLayoutMode, sidebarVisible: Bool? = nil) async throws -> Mounted {
+        let fixture = try TextFilterCoordinatorTests.makeController(
+            text: source, workspaceStateStore: sidebarVisible.map { SidebarState(sidebarVisible: $0) }
+        )
         var transferred = false
         defer {
             if !transferred {
