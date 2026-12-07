@@ -8,14 +8,18 @@ import Workspace
 struct MarkdownOutlineRows: View {
     let controller: OutlineController
     @Environment(\.locale) private var locale
-    @State private var requestedPage = 0
+    @State private var requestedPage: Int?
 
     static let pageSize = 256
 
     var body: some View {
         let rows = OutlineTree.visibleRows(controller.items, collapsed: controller.collapsedItemIDs)
         let pageCount = max(1, (rows.count + Self.pageSize - 1) / Self.pageSize)
-        let page = min(requestedPage, pageCount - 1)
+        let selectedPage = pageContaining(controller.selectedItemID, in: rows)
+        let page = min(
+            selectedPage ?? requestedPage ?? pageContaining(controller.currentItemID, in: rows) ?? 0,
+            pageCount - 1
+        )
         if pageCount > 1 {
             Picker("Heading range", selection: Binding(get: { page }, set: { choosePage($0, in: rows) })) {
                 ForEach(0 ..< pageCount, id: \.self) { page in
@@ -27,13 +31,6 @@ struct MarkdownOutlineRows: View {
             }
             .pickerStyle(.menu)
             .accessibilityIdentifier("outlineRange")
-            .onAppear { revealSelection(in: rows) }
-            .onChange(of: pageCount) { _, count in
-                requestedPage = min(requestedPage, count - 1)
-                revealSelection(in: rows)
-            }
-            .onChange(of: controller.selectedItemID) { _, _ in revealSelection(in: rows) }
-            .onChange(of: controller.focusRequestID) { _, _ in revealSelection(in: rows) }
         }
         ForEach(rows[Self.bounds(page: page, count: rows.count)]) { row in
             OutlineRowView(item: row.item, depth: row.depth, outlineController: controller)
@@ -47,12 +44,9 @@ struct MarkdownOutlineRows: View {
         return first ..< min(first + pageSize, count)
     }
 
-    private func revealSelection(in rows: [OutlineRow]) {
-        guard let index = rows.firstIndex(where: { $0.id == controller.selectedItemID }) else { return }
-        let page = index / Self.pageSize
-        if requestedPage != page {
-            requestedPage = page
-        }
+    private func pageContaining(_ headingID: Int?, in rows: [OutlineRow]) -> Int? {
+        guard let headingID, let index = rows.firstIndex(where: { $0.id == headingID }) else { return nil }
+        return index / Self.pageSize
     }
 
     private func choosePage(_ page: Int, in rows: [OutlineRow]) {
