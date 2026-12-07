@@ -4721,6 +4721,14 @@
         }
       }
     },
+    "Heading range": {
+      "comment": "Picker for a range of visible headings in a long document outline.",
+      "localizations": {
+        "fr": { "stringUnit": { "state": "needs_review", "value": "Plage de titres" } },
+        "ja": { "stringUnit": { "state": "needs_review", "value": "見出しの範囲" } },
+        "pl": { "stringUnit": { "state": "needs_review", "value": "Zakres nagłówków" } }
+      }
+    },
     "High Contrast Dark": {
       "comment": "Built-in high-contrast theme picker label. Translation draft; native language review remains required. The theme JSON name is unchanged.",
       "localizations": {

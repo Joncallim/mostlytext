@@ -69,7 +69,7 @@ struct LargeMarkdownPreviewAppTests {
 
     private static func checkHiddenOutline(in mounted: HeadingNativeHarness.Mounted) {
         #expect(mounted.fixture.controller.model.isSectionExpanded(.outline))
-        #expect(!hasFullOutlineTable(mounted.content), "The closed sidebar must not populate the outline list")
+        #expect(tableRowCounts(in: mounted.content).allSatisfy { $0 < MarkdownOutlineRows.pageSize })
     }
 
     private func openSidebar(
@@ -78,18 +78,23 @@ struct LargeMarkdownPreviewAppTests {
         mounted.fixture.controller.model.sidebarVisible = true
         try await wait(upTo: 10, in: mounted, stage: "expanded-outline") {
             guard let preview = Self.previewScrollIfPresent(in: mounted, editor: editor) else { return false }
-            return Self.hasFullOutlineTable(mounted.content) &&
+            return Self.hasOutlinePage(in: mounted.content, headings: MarkdownOutlineRows.pageSize) &&
                 Self.hasRenderedViewportText("Section 00000", in: preview)
         }
         return try #require(Self.previewScrollIfPresent(in: mounted, editor: editor),
                             "The wide, overflowing Preview pane must remain mounted")
     }
 
-    private static func hasFullOutlineTable(_ view: NSView) -> Bool {
-        if let table = view as? NSTableView, table.numberOfRows >= 12481 {
-            return true
-        }
-        return view.subviews.contains { hasFullOutlineTable($0) }
+    private static func hasOutlinePage(in view: NSView, headings: Int) -> Bool {
+        let counts = tableRowCounts(in: view)
+        // The section headers and controls also occupy table rows.
+        return counts.contains { (headings ... headings + 16).contains($0) } &&
+            counts.allSatisfy { $0 <= MarkdownOutlineRows.pageSize + 16 }
+    }
+
+    private static func tableRowCounts(in view: NSView) -> [Int] {
+        let rows = (view as? NSTableView).map { [$0.numberOfRows] } ?? []
+        return rows + view.subviews.flatMap { tableRowCounts(in: $0) }
     }
 
     nonisolated static func source() -> String {
@@ -121,14 +126,17 @@ struct LargeMarkdownPreviewAppTests {
         let farSelection = (source as NSString).range(of: "## Section 12479", options: .literal)
         try #require(farSelection.location != NSNotFound)
         try await wait(upTo: 10, in: mounted, stage: "far-heading") {
-            preview.contentView.bounds.origin.y > firstOffset + 10000 &&
+            let finalPageCount = 12481 % MarkdownOutlineRows.pageSize
+            return Self.hasOutlinePage(in: mounted.content, headings: finalPageCount) &&
+                preview.contentView.bounds.origin.y > firstOffset + 10000 &&
                 Self.hasRenderedViewportText("Section 12479", in: preview) &&
                 system.selectedRange.location == farSelection.location
         }
         let farOffset = preview.contentView.bounds.origin.y
         mounted.fixture.controller.outlineController.activate(0)
         try await wait(upTo: 10, in: mounted, stage: "return-heading") {
-            preview.contentView.bounds.origin.y < farOffset - 10000 &&
+            Self.hasOutlinePage(in: mounted.content, headings: MarkdownOutlineRows.pageSize) &&
+                preview.contentView.bounds.origin.y < farOffset - 10000 &&
                 Self.hasRenderedViewportText("Section 00000", in: preview)
         }
         return farOffset

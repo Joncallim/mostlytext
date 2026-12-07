@@ -287,17 +287,7 @@ struct SidebarView: View {
             // Only the JSON channel produces this; unreachable for Markdown.
             EmptyView()
         case .ready:
-            // Collapse-aware flattening and depth both come from the module,
-            // so what renders here is exactly what `OutlineTreeTests` covers.
-            let rows = OutlineTree.visibleRows(
-                outlineController.items,
-                collapsed: outlineController.collapsedItemIDs
-            )
-            ForEach(rows) { row in
-                OutlineRowView(item: row.item, depth: row.depth, outlineController: outlineController)
-                    .tag(SidebarSelection.outline(row.item.id))
-                    .accessibilityIdentifier("outlineRow-\(row.item.id)")
-            }
+            MarkdownOutlineRows(controller: outlineController)
         }
     }
 
