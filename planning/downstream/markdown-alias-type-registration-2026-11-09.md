@@ -52,9 +52,10 @@ The extension now lists both Markdown types, following Apple's
 [Quick Look provider declaration](https://developer.apple.com/documentation/quicklookui/qlpreviewprovider).
 The existing provider, selected-file policy, rendering and fallback serve both
 types. The packaged-app test compares the compiled provider types with the
-app's declared Markdown types. The hosted Finder regression uses identical
-inputs with four extensions and checks their detected types, Open With and
-provider-owned formatted output while the app is closed.
+app's declared Markdown types. The hosted Finder regression uses the same
+Markdown body and a unique heading for each of four extensions. It checks
+their detected types, Open With and provider-owned formatted output while
+the app is closed.
 
 On a clean test desktop, install the final app and
 check `UTType(filenameExtension:)`, Finder Kind, Open With, Get Info, document
