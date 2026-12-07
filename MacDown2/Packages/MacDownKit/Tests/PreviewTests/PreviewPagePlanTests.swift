@@ -1,3 +1,4 @@
+import Foundation
 import MarkdownEngine
 @testable import Preview
 import Testing
@@ -13,6 +14,41 @@ struct PreviewPagePlanTests {
         #expect(plan.pages.last?.range == 24960 ..< 24962)
         #expect(PreviewPagePlan.pageID(forBlockIndex: 24961) == 24960)
         #expect(plan.pages.flatMap(\.range) == Array(0 ..< 24962))
+    }
+
+    @Test func farRequestMountsTheDestinationWithBothAdjacentPages() {
+        var window = PreviewPageWindow(blockCount: 24962)
+        #expect(window.mounted == 0 ..< 2)
+        let destination = 20000 / PreviewPagePlan.pageSize
+        window.mount(around: destination)
+        #expect(window.mounted == 311 ..< 314)
+        #expect(window.page(at: window.leadingExtent) == 311)
+        #expect(window.page(at: window.leadingExtent + window.extent(of: 311)) == destination)
+
+        window.mount(around: 390)
+        #expect(window.mounted == 389 ..< 391)
+        #expect(window.trailingExtent == 0)
+        #expect(window.extent(of: 390) == 60)
+    }
+
+    @Test func measuredPageExtentSurvivesUnmountAndRetainsOffsets() {
+        var window = PreviewPageWindow(blockCount: 24962)
+        let original = window.leadingExtent
+        window.record(height: 2400, for: 0)
+        #expect(window.leadingExtent == original)
+        #expect(window.page(at: 2399) == 0)
+        #expect(window.page(at: 2400) == 1)
+
+        window.mount(around: 312)
+        let farExtent = window.leadingExtent
+        window.record(height: 4300, for: 312)
+        #expect(window.leadingExtent == farExtent)
+
+        window.mount(around: 389)
+        #expect(window.extent(of: 312) == 4300)
+        window.mount(around: 313)
+        let measuredStep = window.leadingExtent - farExtent
+        #expect(measuredStep == CGFloat(1920))
     }
 
     @MainActor

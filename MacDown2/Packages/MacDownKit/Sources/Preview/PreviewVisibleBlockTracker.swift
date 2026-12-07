@@ -41,6 +41,11 @@ final class PreviewVisibleBlockTracker {
         frameKey == key && frames[id] != nil
     }
 
+    func intersectsViewport(for id: UUID, frameKey key: PreviewBlockFrameKey) -> Bool {
+        guard frameKey == key, let frame = frames[id] else { return false }
+        return frame.minY < viewportHeight && frame.minY + frame.height > 0
+    }
+
     func pageDidDisappear(_ range: Range<Int>, frameKey key: PreviewBlockFrameKey) {
         guard frameKey == key else { return }
         frames = frames.filter { !range.contains($0.value.index) }

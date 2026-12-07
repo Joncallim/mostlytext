@@ -108,8 +108,19 @@ struct GoToLinePanelTests {
         let fixture = try makeFixture(text: source)
         let tabID = try #require(fixture.controller.model.tabStore.activeTabID)
         let parse = fixture.controller.parseStore.session(for: tabID.uuidString)
+        // The mounted view owns an initial parse. Let it publish before
+        // seeding the stale-source case so its task cannot revoke the test parse.
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while parse.publishedText != source || parse.isParsing {
+            try #require(ContinuousClock.now < deadline, "The window did not publish its initial Markdown source")
+            fixture.controller.window?.contentView?.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(10))
+        }
         let published = sourceMatches ? source : "# Earlier source"
-        let document = try #require(await parse.parseNow(published))
+        if !sourceMatches {
+            try #require(await parse.parseNow(published))
+        }
+        let document = try #require(parse.document)
         let scroll = ScrollSyncController(map: ScrollSyncMap(blocks: PreviewBlock.blocks(
             from: document,
             text: published

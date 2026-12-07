@@ -20,8 +20,82 @@ struct PreviewPagedReadySignal: Equatable {
 }
 
 extension TextualMarkdownPreview {
+    static let previewPadding: CGFloat = 16
+
+    func updateMountedPages(at offset: CGFloat) {
+        guard !awaitingPagedLanding,
+              pageWindow.blockCount == displayBlocks.count else { return }
+        let index = pageWindow.page(at: offset - Self.previewPadding)
+        if pageWindow.center != index {
+            if !pageWindow.mounted.contains(index) {
+                clearPagedNavigation()
+            }
+            pageWindow.mount(around: index)
+        }
+    }
+
+    /// Scrolls to the position `fraction` names — not always the containing
+    /// block's *top* edge, but the point `fraction` falls at *within* that
+    /// block, via a proportional `anchor`. Always snapping to the block's top
+    /// (the first version of this) discarded that position entirely: for a
+    /// block shorter than the viewport the difference is invisible, but for
+    /// one taller than the viewport (a long paragraph, a big table), each
+    /// small onward scroll re-snapped to the very top of the *same* block, or
+    /// jumped to the top of the *next* block the moment the source line
+    /// crossed into it — so the block's lower portion could never be brought
+    /// into view at all.
+    ///
+    /// A precise pixel offset (via SwiftUI's `ScrollPosition`) was tried
+    /// next, and fixed that — but writing to `ScrollPosition` at the rate
+    /// live scroll-sync calls this (many times a second, continuously)
+    /// triggered spurious re-layout that Textual's `StructuredText` responds
+    /// to by reporting drastically smaller measured heights for blocks far
+    /// from the new position, corrupting `blockHeights` for every block
+    /// after them and producing wild, wrong jumps — confirmed by the same
+    /// corruption never occurring under genuine user-driven preview
+    /// scrolling, which never writes to `ScrollPosition` at all. Block-id
+    /// anchored `scrollTo` does not share this: it is the same mechanism
+    /// genuine user scrolling already proved stable under, just with a
+    /// proportional anchor instead of a fixed `.top`.
+    ///
+    /// `animated` is true only for the outline sidebar's jump-to-heading
+    /// (see `ScrollSyncController.jump(toLine:)`); ordinary live scroll-sync
+    /// leaves it false so the preview snaps instantly and keeps pace with
+    /// the user's own scroll gesture rather than trailing an animation.
+    ///
+    /// See `ScrollSyncController.previewScrollTarget(forFraction:viewportHeight:preciseBlock:)`
+    /// for why the anchor it returns is 0 (`.top`-equivalent) except when the
+    /// target block genuinely overflows the viewport, and why `preciseBlock`
+    /// — when the caller has one — is used instead of deriving the block
+    /// from `fraction`.
+    func scroll(
+        to fraction: Double,
+        preciseBlock: PreviewBlockTarget?,
+        animated: Bool,
+        using proxy: ScrollViewProxy,
+        viewportHeight: Double
+    ) {
+        guard let target = controller.previewScrollTarget(
+            forFraction: fraction,
+            viewportHeight: viewportHeight,
+            preciseBlock: preciseBlock
+        ), let blockID = displayBlocks[safe: target.blockIndex]?.id
+        else {
+            return
+        }
+        let anchor = UnitPoint(x: 0, y: target.anchorY)
+        if animated {
+            withAnimation(.easeInOut(duration: ScrollSyncController.jumpAnimationDuration)) {
+                proxy.scrollTo(blockID, anchor: anchor)
+            }
+        } else {
+            proxy.scrollTo(blockID, anchor: anchor)
+        }
+    }
+
     func clearPagedNavigation() {
         pendingPagedNavigation = nil
+        awaitingPagedLanding = false
         pagedCoarseTarget = nil
         pagedReadyTarget = nil
         pagedLastMeasuredTargetHeight = nil
@@ -52,15 +126,7 @@ extension TextualMarkdownPreview {
     var previewBlockStack: some View {
         Group {
             if usesPages {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(PreviewPagePlan(blockCount: displayBlocks.count).pages) { page in
-                        PreviewPageView(page: page, blocks: displayBlocks) { index, block, measured in
-                            renderedBlock(at: index, block: block, onMeasured: measured)
-                        } onDisappear: { range in
-                            visibleBlockTracker.pageDidDisappear(range, frameKey: frameKey)
-                        }
-                    }
-                }
+                pagedBlockStack
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(displayBlocks.enumerated()), id: \.element.id) { index, block in
@@ -76,19 +142,48 @@ extension TextualMarkdownPreview {
         .textual.headingStyle(PreviewTypography.HeadingStyle())
     }
 
-    func navigatePaged(to target: PreviewBlockTarget, animated: Bool, using proxy: ScrollViewProxy) {
+    private var pagedBlockStack: some View {
+        let blocks = displayBlocks
+        let layout = pageWindow.blockCount == blocks.count
+            ? pageWindow : PreviewPageWindow(blockCount: blocks.count)
+        return VStack(alignment: .leading, spacing: 0) {
+            Color.clear.frame(height: layout.leadingExtent).accessibilityHidden(true)
+            ForEach(layout.mounted, id: \.self) { index in
+                let page = layout.pages[index]
+                PreviewPageView(
+                    page: page, blocks: blocks, provisionalHeight: layout.extent(of: index)
+                ) { blockIndex, block, measured in
+                    renderedBlock(at: blockIndex, block: block, onMeasured: measured)
+                } onDisappear: { range in
+                    visibleBlockTracker.pageDidDisappear(range, frameKey: frameKey)
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                    guard geometryAuthority.ownsFrame(frameKey),
+                          pageWindow.blockCount == blocks.count, pageWindow.mounted.contains(index) else { return }
+                    pageWindow.record(height: height, for: index)
+                }
+            }
+            Color.clear.frame(height: layout.trailingExtent).accessibilityHidden(true)
+        }
+    }
+
+    func navigatePaged(to target: PreviewBlockTarget, animated: Bool) {
         guard let block = displayBlocks[safe: target.blockIndex] else { return }
         let pending = PreviewPagedNavigation(
             id: UUID(), blockID: block.id, target: target, frameKey: frameKey, animated: animated
         )
         pendingPagedNavigation = pending
+        awaitingPagedLanding = true
         pagedCoarseTarget = nil
         pagedReadyTarget = nil
         pagedLastMeasuredTargetHeight = nil
-        proxy.scrollTo(PreviewPagePlan.pageID(forBlockIndex: target.blockIndex), anchor: .top)
-        // The target may already be mounted in this page and emit no new
-        // onAppear. Try the block jump now; onAppear retries if it is not yet
-        // available after the page jump.
+        let pageIndex = target.blockIndex / PreviewPagePlan.pageSize
+        if pageWindow.blockCount != displayBlocks.count {
+            pageWindow = PreviewPageWindow(blockCount: displayBlocks.count)
+        }
+        pageWindow.mount(around: pageIndex)
+        // The eager destination page exists on the next layout pass. A
+        // newly mounted target repeats this request from its onAppear.
         pagedCoarseTarget = block.id
         if heightBatch.hasMeasuredPositiveHeight(for: block.id),
            visibleBlockTracker.hasFrame(for: block.id, frameKey: frameKey) {
@@ -158,13 +253,17 @@ extension TextualMarkdownPreview {
                 for: block.id, frameKey: frameKey
             )
             if let pending = pendingPagedNavigation,
-               pending.blockID == block.id, pending.frameKey == frameKey,
-               pagedLastMeasuredTargetHeight != contentHeight {
-                // The first positive Textual height may be provisional.
-                // Refine once per distinct height until this owner ends.
-                pagedLastMeasuredTargetHeight = contentHeight
-                heightBatch.flush(to: controller)
-                schedulePagedReady(pending)
+               pending.blockID == block.id, pending.frameKey == frameKey {
+                if visibleBlockTracker.intersectsViewport(for: block.id, frameKey: frameKey) {
+                    awaitingPagedLanding = false
+                }
+                if pagedLastMeasuredTargetHeight != contentHeight {
+                    // The first positive Textual height may be provisional.
+                    // Refine once per distinct height until this owner ends.
+                    pagedLastMeasuredTargetHeight = contentHeight
+                    heightBatch.flush(to: controller)
+                    schedulePagedReady(pending)
+                }
             }
         }
         if reanchorSchedule.measured(id: block.id, height: paged ? contentHeight : geometry.height) {

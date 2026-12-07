@@ -101,7 +101,9 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     @State var reanchorSchedule = PreviewReanchorSchedule()
     @State var visibleBlockTracker = PreviewVisibleBlockTracker()
     @State private var previousBlockIDs: Set<UUID> = []
+    @State var pageWindow = PreviewPageWindow()
     @State var pendingPagedNavigation: PreviewPagedNavigation?
+    @State var awaitingPagedLanding = false
     @State var pagedCoarseTarget: UUID?
     @State var pagedReadyTarget: PreviewPagedReadySignal?
     @State var pagedLastMeasuredTargetHeight: CGFloat?
@@ -133,9 +135,9 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
         return PreviewBlock.blocks(from: document, text: text)
     }
 
-    /// Small documents retain eager layout. Large documents use lazy pages,
-    /// each with a positive provisional extent and at most 64 eager Textual
-    /// children; their Preview-driven source position comes from actual
+    /// Small documents retain eager layout. Large documents mount the
+    /// current page and its neighbors, with spacers preserving unmounted
+    /// extent. Their Preview-driven source position comes from actual
     /// visible block frames rather than a sum of unloaded block heights.
     public var body: some View {
         // `GeometryReader` measures the viewport OUTSIDE the `ScrollView`,
@@ -165,7 +167,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                             )
 
                         previewBlockStack
-                            .padding(16)
+                            .padding(Self.previewPadding)
                             .frame(
                                 minWidth: 0,
                                 maxWidth: .infinity,
@@ -193,6 +195,9 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                             controller.reanchorPreviewAfterContentChange()
                         }
                     }
+                    if usesPages, geometryAuthority.ownsFrame(frameKey) {
+                        updateMountedPages(at: CGFloat(newOffset))
+                    }
                     // Source replacement, first layout and scrollTo all emit
                     // geometry. Only an actual Preview interaction may drive
                     // the editor; otherwise a transient zero offset sends
@@ -218,6 +223,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 .onAppear {
                     geometryAuthority.beginFrame(frameKey)
                     let currentBlocks = displayBlocks
+                    pageWindow = PreviewPageWindow(blockCount: currentBlocks.count)
                     previousBlockIDs = Set(currentBlocks.map(\.id))
                     visibleBlockTracker.beginFrame(frameKey, blocks: currentBlocks)
                     visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
@@ -227,6 +233,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 }
                 .onChange(of: frameKey) { _, _ in
                     let newBlocks = displayBlocks
+                    pageWindow = PreviewPageWindow(blockCount: newBlocks.count)
                     geometryAuthority.beginFrame(frameKey)
                     visibleBlockTracker.beginFrame(frameKey, blocks: newBlocks)
                     visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
@@ -275,7 +282,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 }
                 .onChange(of: controller.targetPreviewBlock) { _, target in
                     guard usesPages, let target else { return }
-                    navigatePaged(to: target, animated: controller.animatesNextPreviewScroll, using: proxy)
+                    navigatePaged(to: target, animated: controller.animatesNextPreviewScroll)
                     controller.animatesNextPreviewScroll = false
                     controller.targetPreviewFraction = nil
                     controller.targetPreviewBlock = nil
@@ -299,7 +306,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     // The precise source block is authoritative. Its fraction
                     // fallback is unused, including before heights are measured.
                     if usesPages {
-                        navigatePaged(to: target.block, animated: target.animated, using: proxy)
+                        navigatePaged(to: target.block, animated: target.animated)
                     } else {
                         scroll(
                             to: 0, preciseBlock: target.block, animated: target.animated,
@@ -312,65 +319,6 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     clearPagedNavigation()
                 }
             }
-        }
-    }
-
-    /// Scrolls to the position `fraction` names — not always the containing
-    /// block's *top* edge, but the point `fraction` falls at *within* that
-    /// block, via a proportional `anchor`. Always snapping to the block's top
-    /// (the first version of this) discarded that position entirely: for a
-    /// block shorter than the viewport the difference is invisible, but for
-    /// one taller than the viewport (a long paragraph, a big table), each
-    /// small onward scroll re-snapped to the very top of the *same* block, or
-    /// jumped to the top of the *next* block the moment the source line
-    /// crossed into it — so the block's lower portion could never be brought
-    /// into view at all.
-    ///
-    /// A precise pixel offset (via SwiftUI's `ScrollPosition`) was tried
-    /// next, and fixed that — but writing to `ScrollPosition` at the rate
-    /// live scroll-sync calls this (many times a second, continuously)
-    /// triggered spurious re-layout that Textual's `StructuredText` responds
-    /// to by reporting drastically smaller measured heights for blocks far
-    /// from the new position, corrupting `blockHeights` for every block
-    /// after them and producing wild, wrong jumps — confirmed by the same
-    /// corruption never occurring under genuine user-driven preview
-    /// scrolling, which never writes to `ScrollPosition` at all. Block-id
-    /// anchored `scrollTo` does not share this: it is the same mechanism
-    /// genuine user scrolling already proved stable under, just with a
-    /// proportional anchor instead of a fixed `.top`.
-    ///
-    /// `animated` is true only for the outline sidebar's jump-to-heading
-    /// (see `ScrollSyncController.jump(toLine:)`); ordinary live scroll-sync
-    /// leaves it false so the preview snaps instantly and keeps pace with
-    /// the user's own scroll gesture rather than trailing an animation.
-    ///
-    /// See `ScrollSyncController.previewScrollTarget(forFraction:viewportHeight:preciseBlock:)`
-    /// for why the anchor it returns is 0 (`.top`-equivalent) except when the
-    /// target block genuinely overflows the viewport, and why `preciseBlock`
-    /// — when the caller has one — is used instead of deriving the block
-    /// from `fraction`.
-    private func scroll(
-        to fraction: Double,
-        preciseBlock: PreviewBlockTarget?,
-        animated: Bool,
-        using proxy: ScrollViewProxy,
-        viewportHeight: Double
-    ) {
-        guard let target = controller.previewScrollTarget(
-            forFraction: fraction,
-            viewportHeight: viewportHeight,
-            preciseBlock: preciseBlock
-        ), let blockID = displayBlocks[safe: target.blockIndex]?.id
-        else {
-            return
-        }
-        let anchor = UnitPoint(x: 0, y: target.anchorY)
-        if animated {
-            withAnimation(.easeInOut(duration: ScrollSyncController.jumpAnimationDuration)) {
-                proxy.scrollTo(blockID, anchor: anchor)
-            }
-        } else {
-            proxy.scrollTo(blockID, anchor: anchor)
         }
     }
 }
