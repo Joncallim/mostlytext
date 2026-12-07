@@ -38,6 +38,49 @@ class ProductManifestTests(unittest.TestCase):
                     CHECKPOINT.tree_manifest(root)
 
 
+class StagePermissionsTests(unittest.TestCase):
+    def test_private_source_modes_do_not_block_the_test_account(self):
+        with tempfile.TemporaryDirectory(prefix='mostlytext-seal-') as directory:
+            root = Path(directory)
+            stage = root / 'stage'
+            build = stage / 'Products' / 'Release'
+            evidence = stage / 'evidence'
+            build.mkdir(parents=True)
+            evidence.mkdir()
+            for folder in (stage, build.parent, build, evidence):
+                folder.chmod(0o700)
+            entry_point = stage / 'checkpoint.py'
+            binding = stage / 'binding.json'
+            fixtures = stage / 'source-fixtures.json'
+            library = build / 'libd2.a'
+            executable = build / 'test-host'
+            log = evidence / 'build.log'
+            for path in (entry_point, binding, fixtures, library, executable, log):
+                path.write_text(path.name)
+                path.chmod(0o600)
+            executable.chmod(0o700)
+            link = build / 'active-test-host'
+            link.symlink_to(executable.name)
+            products_before = CHECKPOINT.tree_manifest(build.parent)
+            link_mode = link.lstat().st_mode
+
+            try:
+                CHECKPOINT.seal_stage(stage)
+
+                for path in (entry_point, binding, fixtures, library):
+                    self.assertEqual(path.stat().st_mode & 0o777, 0o444, path.name)
+                for folder in (stage, build.parent, build):
+                    self.assertEqual(folder.stat().st_mode & 0o777, 0o555, folder.name)
+                self.assertEqual(executable.stat().st_mode & 0o777, 0o555)
+                self.assertEqual(evidence.stat().st_mode & 0o777, 0o500)
+                self.assertEqual(log.stat().st_mode & 0o777, 0o400)
+                self.assertEqual(link.lstat().st_mode, link_mode)
+                self.assertEqual(CHECKPOINT.tree_manifest(build.parent), products_before)
+            finally:
+                for folder in (stage, build.parent, build, evidence):
+                    folder.chmod(0o700)
+
+
 class TestPlanTests(unittest.TestCase):
     def test_selected_hosts_must_be_the_verified_products(self):
         plan = {
