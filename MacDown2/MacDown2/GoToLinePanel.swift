@@ -1,5 +1,6 @@
 import AppKit
 import EditorCore
+import FileCore
 import SwiftUI
 
 /// The Ctrl-G "Go to Line/Column" panel (epic-22-implementation.md §6.7,
@@ -66,10 +67,18 @@ final class GoToLinePanel: NSPanel, NSWindowDelegate {
         // codebase avoids on every-keystroke paths (`EditorTextSystem+LineIndex.swift`)
         // — but Go to Line is a rare, one-shot user action, not a hot path,
         // so the §11 no-copy discipline does not apply here.
-        let text = textSystem.text as NSString
-        let offset = textSystem.lineIndex.utf16Offset(forLine: line, column: column ?? 1, in: text)
+        let text = textSystem.text
+        let offset = textSystem.lineIndex.utf16Offset(forLine: line, column: column ?? 1, in: text as NSString)
         coordinator?.folderSearchNavigationDidChange()
         textSystem.revealSelection(utf16Range: NSRange(location: offset, length: 0), flash: true, animated: true)
+        // TextKit reports provisional viewport positions during an animated jump.
+        // After synchronous editor layout, give Preview the same source destination and suppress scroll echoes.
+        if let preview = originController.markdownPreviewNavigation.mounted, preview.tabID == activeTab.id,
+           !preview.scroll.map.entries.isEmpty,
+           let parse = originController.parseStore.existingSession(for: activeTab.id.uuidString),
+           parse.publishedText?.isExactlyEqual(to: text) == true, let sourceMap = parse.document?.sourceMap {
+            preview.scroll.jump(toLine: sourceMap.line(atUTF16Offset: offset))
+        }
     }
 
     /// Parses `"line[:column]"`. A missing or non-numeric line defaults to

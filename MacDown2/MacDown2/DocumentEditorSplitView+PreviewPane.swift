@@ -25,6 +25,14 @@ extension DocumentEditorSplitView {
                 }
                 PreviewResourcesNotice(model: model, document: document)
             }
+            .onAppear {
+                markdownPreviewNavigation?.mounted = (tab.id, scrollController)
+            }
+            .onDisappear {
+                if let navigation = markdownPreviewNavigation, navigation.mounted?.scroll === scrollController {
+                    navigation.mounted = nil
+                }
+            }
         case .html:
             HTMLPreviewPane(model: model, tab: tab, document: document, text: text)
         case .jsonOutline:

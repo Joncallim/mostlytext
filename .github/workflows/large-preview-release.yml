@@ -12,6 +12,7 @@ on:
       - 'MacDown2/MacDown2Tests/HeadingNativeHarness.swift'
       - 'MacDown2/MacDown2/ContentAreaView.swift'
       - 'MacDown2/MacDown2/DocumentEditorSplitView*.swift'
+      - 'MacDown2/MacDown2/GoToLinePanel.swift'
       - 'MacDown2/MacDown2/*Preview*.swift'
       - 'MacDown2/Packages/MacDownKit/Sources/Preview/**'
       - 'MacDown2/Packages/MacDownKit/Package.resolved'

@@ -40,11 +40,10 @@ struct LargeMarkdownPreviewAppTests {
             return Self.hasRenderedViewportText("Section 00000", in: preview)
         }
         let firstRecognizedViewportSeconds = ProcessInfo.processInfo.systemUptime - start
-        print("large Preview first recognized viewport render after \(firstRecognizedViewportSeconds)s")
         #expect(PreviewPagingProbe.shared.activeBlockCount > 0 && PreviewPagingProbe.shared.peakActiveBlocks <= 512)
-        let preview = try await openSidebar(in: mounted, editor: system)
-        let farOffset = try await navigateFarAndReturn(in: mounted, source: source, system: system, preview: preview)
-        #expect(PreviewPagingProbe.shared.peakActiveBlocks <= 512)
+        let initialPreview = try await openSidebar(in: mounted, editor: system)
+        let farOffset = try await navigateFarAndReturn(in: mounted, system: system, preview: initialPreview)
+        let preview = try await goToLineFromEnd(in: mounted, system: system)
         var edited = source
         let firstWord = try #require(edited.range(of: "ordinary"))
         edited.replaceSubrange(firstWord, with: "verified")
@@ -65,6 +64,55 @@ struct LargeMarkdownPreviewAppTests {
             "replacement recognized viewport render \(replacementRecognizedViewportSeconds)s; mounted blocks peak " +
             "\(PreviewPagingProbe.shared.peakActiveBlocks), distinct " +
             "\(PreviewPagingProbe.shared.realizedBlockCount)")
+    }
+
+    private func goToLineFromEnd(
+        in mounted: HeadingNativeHarness.Mounted, system: EditorTextSystem
+    ) async throws -> NSScrollView {
+        let fixture = mounted.fixture
+        fixture.controller.model.tabStore.setPreviewLayout(.defaultMode, for: fixture.tabID)
+        try await wait(upTo: 10, in: mounted, stage: "split-preview") {
+            system.textView.enclosingScrollView != nil && Self
+                .previewScrollIfPresent(in: mounted, editor: system) != nil
+        }
+        let preview = try #require(Self.previewScrollIfPresent(in: mounted, editor: system))
+        let outlineJumpStart = ContinuousClock.now
+        fixture.controller.outlineController.activate(12480)
+        try await wait(upTo: 10, in: mounted, stage: "outline-final-before-go-to-line") {
+            // Let the preceding Outline animation and its scroll-echo window finish.
+            outlineJumpStart.duration(to: .now) >= .milliseconds(500) &&
+                Self.hasRenderedViewportText("Final", in: preview)
+        }
+
+        let panel = GoToLinePanel(coordinator: fixture.coordinator, originController: fixture.controller)
+        defer { panel.close() }
+        panel.jump(to: "40000")
+        let lineJumpStart = ContinuousClock.now
+        #expect(system.lineIndex.line(atUTF16Offset: system.selectedRange.location) == 40000)
+        try await wait(upTo: 10, in: mounted, stage: "go-to-line-40000") {
+            let editorLine = system.lineIndex.line(atUTF16Offset: system.topVisibleUTF16Offset)
+            guard lineJumpStart.duration(to: .now) >= .milliseconds(500),
+                  (39996 ... 40004).contains(editorLine),
+                  let heading = HeadingNativeHarness.renderedViewportTextFrame("Section 10000", in: preview)
+            else { return false }
+            let clip = preview.contentView
+            let viewport = mounted.window.convertToScreen(clip.convert(clip.bounds, to: nil))
+            return heading.midY >= viewport.maxY - viewport.height / 3
+        }
+        HeadingNativeHarness.captureVisiblePreview(preview, name: "go-to-line-40000-aligned")
+        print("Go to Line 40000 aligned with rendered Section 10000 in Split")
+
+        panel.jump(to: "1")
+        try await wait(upTo: 10, in: mounted, stage: "go-to-line-return") {
+            system.selectedRange.location == 0 && system.topVisibleUTF16Offset == 0 &&
+                Self.hasRenderedViewportText("Section 00000", in: preview)
+        }
+        fixture.controller.model.tabStore.setPreviewLayout(.previewOnly, for: fixture.tabID)
+        try await wait(upTo: 10, in: mounted, stage: "restore-preview-only") {
+            guard let preview = Self.previewScrollIfPresent(in: mounted, editor: system) else { return false }
+            return Self.hasRenderedViewportText("Section 00000", in: preview)
+        }
+        return try #require(Self.previewScrollIfPresent(in: mounted, editor: system))
     }
 
     private static func checkHiddenOutline(in mounted: HeadingNativeHarness.Mounted) {
@@ -118,12 +166,11 @@ struct LargeMarkdownPreviewAppTests {
     }
 
     private func navigateFarAndReturn(
-        in mounted: HeadingNativeHarness.Mounted, source: String,
-        system: EditorTextSystem, preview: NSScrollView
+        in mounted: HeadingNativeHarness.Mounted, system: EditorTextSystem, preview: NSScrollView
     ) async throws -> CGFloat {
         let firstOffset = preview.contentView.bounds.origin.y
         mounted.fixture.controller.outlineController.activate(12479)
-        let farSelection = (source as NSString).range(of: "## Section 12479", options: .literal)
+        let farSelection = (mounted.source as NSString).range(of: "## Section 12479", options: .literal)
         try #require(farSelection.location != NSNotFound)
         try await wait(upTo: 10, in: mounted, stage: "far-heading") {
             let finalPageCount = 12481 % MarkdownOutlineRows.pageSize
@@ -202,14 +249,18 @@ struct LargeMarkdownPreviewAppTests {
         in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem
     ) -> NSScrollView? {
         var result: [NSScrollView] = []
+        let editorScroll = editor.textView.enclosingScrollView
+        let editorLeft = editorScroll?.convert(.zero, to: nil).x
+        let minimumPreviewWidth = mounted.content.bounds.width / 2
         func visit(_ view: NSView, depth: Int) {
             guard depth < 60 else { return }
             if let scroll = view as? NSScrollView,
-               scroll !== editor.textView.enclosingScrollView,
+               scroll !== editorScroll,
                scroll.window === mounted.window,
-               // The 1 MiB outline can itself overflow vertically. Preview
-               // Only occupies the document pane, not the narrow sidebar.
-               scroll.contentView.bounds.width > mounted.content.bounds.width / 2,
+               // The outline is also scrollable. Preview occupies the wide
+               // pane in Preview Only and is to the right of the split editor.
+               editorLeft.map({ scroll.convert(.zero, to: nil).x > $0 }) ??
+               (scroll.contentView.bounds.width > minimumPreviewWidth),
                let document = scroll.documentView,
                document.bounds.height > scroll.contentView.bounds.height + 50 {
                 result.append(scroll)

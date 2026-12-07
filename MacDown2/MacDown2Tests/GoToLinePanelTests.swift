@@ -6,6 +6,7 @@ import FileTree
 import Foundation
 import Highlighting
 @testable import MacDown2
+import Preview
 import Testing
 import Themes
 import Workspace
@@ -99,6 +100,28 @@ struct GoToLinePanelTests {
             in: fixture.textSystem.text as NSString
         )
         #expect(fixture.textSystem.selectedRange == NSRange(location: expectedOffset, length: 0))
+    }
+
+    @Test(arguments: [true, false])
+    func synchronizesTheClampedSourceLineInTheCurrentMarkdownPreview(sourceMatches: Bool) async throws {
+        let source = "# First\n\n## Last"
+        let fixture = try makeFixture(text: source)
+        let tabID = try #require(fixture.controller.model.tabStore.activeTabID)
+        let parse = fixture.controller.parseStore.session(for: tabID.uuidString)
+        let published = sourceMatches ? source : "# Earlier source"
+        let document = try #require(await parse.parseNow(published))
+        let scroll = ScrollSyncController(map: ScrollSyncMap(blocks: PreviewBlock.blocks(
+            from: document,
+            text: published
+        )))
+        fixture.controller.markdownPreviewNavigation.mounted = (tabID, scroll)
+
+        let panel = GoToLinePanel(coordinator: fixture.coordinator, originController: fixture.controller)
+        defer { panel.close() }
+        panel.jump(to: "999")
+
+        #expect(fixture.textSystem.lineIndex.line(atUTF16Offset: fixture.textSystem.selectedRange.location) == 3)
+        #expect(scroll.targetPreviewBlock?.blockIndex == (sourceMatches ? 1 : nil))
     }
 
     @Test func malformedInputDefaultsToLineOne() throws {
