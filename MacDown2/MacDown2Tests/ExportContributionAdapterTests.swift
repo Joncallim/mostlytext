@@ -43,6 +43,31 @@ struct ExportContributionAdapterTests {
         #expect(adaptation.standaloneDiagnostics.isEmpty)
     }
 
+    @Test(arguments: ["d2", "mermaid", "graphviz", "other"])
+    func wrapsOnlyPrintedBlockDiagrams(_ renderer: String) {
+        let svg = ##"<svg><use href="#marker"/></svg>"##
+        for fragment in [svg, ""] {
+            for placement in [ContributionPlacement.inline, .block] {
+                let result = ContributionResult(
+                    contributionID: renderer,
+                    content: ContributionContent(
+                        sourceRange: 0 ..< 4, placement: placement, representation: .html(fragment)
+                    ),
+                    sourceGeneration: 7
+                )
+                let printed = ExportContributionAdapter.adapt([result], destination: .pdfExport)
+                let html = ExportContributionAdapter.adapt([result], destination: .htmlExport)
+                let expected = if !fragment.isEmpty, placement == .block, renderer != "other" {
+                    "<div class=\"md-derived-block\">\(svg)</div>"
+                } else {
+                    fragment
+                }
+                #expect(printed.contributions.first?.html == expected)
+                #expect(html.contributions.first?.html == fragment)
+            }
+        }
+    }
+
     /// `.html` is passed through verbatim (epic-19-implementation.md §6.2):
     /// `MathContribution` already renders a self-contained fragment, so
     /// there is nothing left for this adapter to do beyond forwarding it —
