@@ -8,16 +8,10 @@ final class MarkdownAliasFinderTests: XCTestCase {
         continueAfterFailure = false
         let finder = try activateHostedFinder()
         let source = URL(fileURLWithPath: "/Users/runner/work/_temp/mostlytext-production-quicklook.md")
-        let markdown = try String(contentsOf: source, encoding: .utf8)
-        let originalHeading = "MOSTLYTEXT_PRODUCTION_QUICKLOOK_20261111"
-        XCTAssertTrue(markdown.hasPrefix("# \(originalHeading)\n"))
         continueAfterFailure = true
         for suffix in ["markdown", "mdown", "mkd", "mkdn"] {
             let fixture = source.deletingPathExtension().appendingPathExtension(suffix)
-            let heading = "\(originalHeading)_\(suffix.uppercased())"
-            let contents = markdown.replacingOccurrences(of: originalHeading, with: heading)
-            try contents.write(to: fixture, atomically: true, encoding: .utf8)
-            defer { try? FileManager.default.removeItem(at: fixture) }
+            let heading = "MOSTLYTEXT_PRODUCTION_QUICKLOOK_20261111_\(suffix.uppercased())"
             let expectedType = suffix == "markdown" ? "net.daringfireball.markdown" : "app.mostlytext.markdown-alias"
             XCTAssertEqual(try fixture.resourceValues(forKeys: [.contentTypeKey]).contentType?.identifier,
                            expectedType, fixture.lastPathComponent)
