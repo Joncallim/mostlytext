@@ -4,6 +4,8 @@
 import importlib.util
 from pathlib import Path
 import plistlib
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -79,6 +81,33 @@ class StagePermissionsTests(unittest.TestCase):
             finally:
                 for folder in (stage, build.parent, build, evidence):
                     folder.chmod(0o700)
+
+
+class AcceptanceLockTests(unittest.TestCase):
+    def test_second_executor_refuses_and_lock_is_reusable_after_exit(self):
+        with tempfile.TemporaryDirectory(prefix='mostlytext-accept-lock-') as directory:
+            evidence = Path(directory)
+            with CHECKPOINT.acceptance_lock(evidence):
+                with self.assertRaisesRegex(RuntimeError, 'another protected editor checkpoint'):
+                    with CHECKPOINT.acceptance_lock(evidence):
+                        self.fail('a competing invocation acquired the lock')
+            with CHECKPOINT.acceptance_lock(evidence):
+                self.assertTrue((evidence / '.accept.lock').is_file())
+
+    def test_child_holds_lock_after_parent_closes_its_descriptor(self):
+        with tempfile.TemporaryDirectory(prefix='mostlytext-child-lock-') as directory:
+            evidence = Path(directory)
+            with CHECKPOINT.acceptance_lock(evidence) as descriptor:
+                child = subprocess.Popen(
+                    [sys.executable, '-c', 'import sys; sys.stdin.read()'],
+                    stdin=subprocess.PIPE, pass_fds=(descriptor,),
+                )
+            try:
+                with self.assertRaisesRegex(RuntimeError, 'another protected editor checkpoint'):
+                    with CHECKPOINT.acceptance_lock(evidence):
+                        self.fail('the lock was released while the native command was still active')
+            finally:
+                child.communicate(timeout=5)
 
 
 class TestPlanTests(unittest.TestCase):
