@@ -6,18 +6,10 @@ import XCTest
 final class ProductionFinderTests: XCTestCase {
     func testInstalledProductionProviderShowsSelectedMarkdownSource() throws {
         continueAfterFailure = false
-        XCTAssertEqual(getuid(), geteuid())
-        let account = try XCTUnwrap(getpwuid(getuid()))
-        XCTAssertEqual(String(cString: account.pointee.pw_name), "runner")
-        XCTAssertEqual(String(cString: account.pointee.pw_dir), "/Users/runner")
-        XCTAssertEqual(ProcessInfo.processInfo.operatingSystemVersion.majorVersion, 26)
-        XCTAssertTrue(NSRunningApplication.runningApplications(withBundleIdentifier: "app.mostlytext.MostlyText")
-            .isEmpty)
-
-        let finder = XCUIApplication(bundleIdentifier: "com.apple.finder")
-        finder.activate()
-        XCTAssertTrue(finder.windows.firstMatch.waitForExistence(timeout: 10))
-        let fileName = "mostlytext-production-quicklook.md"
+        let finder = try activateHostedFinder()
+        let source = URL(fileURLWithPath: "/Users/runner/work/_temp/mostlytext-production-quicklook.md")
+        NSWorkspace.shared.activateFileViewerSelecting([source])
+        let fileName = source.lastPathComponent
         let file = finder.descendants(matching: .any).matching(identifier: fileName).firstMatch
         let named = finder.staticTexts[fileName].firstMatch
         XCTAssertTrue(file.waitForExistence(timeout: 5) || named.exists)
@@ -46,26 +38,11 @@ final class ProductionFinderTests: XCTestCase {
         XCTAssertTrue(renderedGFM, "GFM table cells must be accessible as rendered structure")
         XCTAssertTrue(providerRendered, "Finder must show the provider-owned header, not a generic text preview")
         assertStaticMath(in: finder)
-        let staged = URL(fileURLWithPath: "/Users/runner/work/_temp/production-quicklook/installed/MostlyText.app")
-        let source = URL(fileURLWithPath: "/Users/runner/work/_temp/mostlytext-production-quicklook.md")
-        let handlers = NSWorkspace.shared.urlsForApplications(toOpen: source)
-        XCTAssertTrue(handlers.contains(staged.standardizedFileURL),
-                      "The staged public app must appear as a Markdown Open With handler")
+        assertOpenWith(source)
         XCTAssertTrue(NSRunningApplication.runningApplications(withBundleIdentifier: "app.mostlytext.MostlyText")
             .isEmpty)
         finder.typeKey(.escape, modifierFlags: [])
         assertRelatedDocuments(in: finder, beside: source)
-    }
-
-    private func previewHeading(_ text: String, in finder: XCUIApplication) -> XCUIElement {
-        // Finder's HTML accessibility bridge can expose headings as a title
-        // without a matching identifier or label. Require the full text
-        // inside the rendered Quick Look web view.
-        let heading = NSPredicate(
-            format: "title == %@ OR label == %@ OR value == %@ OR identifier == %@", text, text, text, text
-        )
-        return finder.windows["Quick Look"].webViews.descendants(matching: .staticText)
-            .matching(heading).firstMatch
     }
 
     private func assertRelatedDocuments(in finder: XCUIApplication, beside source: URL) {
@@ -358,4 +335,40 @@ private extension ProductionFinderTests {
             .isEmpty)
         finder.typeKey(.escape, modifierFlags: [])
     }
+}
+
+@MainActor
+func activateHostedFinder() throws -> XCUIApplication {
+    XCTAssertEqual(getuid(), geteuid())
+    let account = try XCTUnwrap(getpwuid(getuid()))
+    XCTAssertEqual(String(cString: account.pointee.pw_name), "runner")
+    XCTAssertEqual(String(cString: account.pointee.pw_dir), "/Users/runner")
+    XCTAssertEqual(ProcessInfo.processInfo.operatingSystemVersion.majorVersion, 26)
+    XCTAssertTrue(NSRunningApplication.runningApplications(withBundleIdentifier: "app.mostlytext.MostlyText")
+        .isEmpty)
+
+    let finder = XCUIApplication(bundleIdentifier: "com.apple.finder")
+    finder.activate()
+    XCTAssertTrue(finder.windows.firstMatch.waitForExistence(timeout: 10))
+    return finder
+}
+
+@MainActor
+func assertOpenWith(_ source: URL) {
+    let staged = URL(fileURLWithPath: "/Users/runner/work/_temp/production-quicklook/installed/MostlyText.app")
+    let handlers = NSWorkspace.shared.urlsForApplications(toOpen: source)
+    XCTAssertTrue(handlers.contains(staged.standardizedFileURL),
+                  "The staged app must appear in Open With for \(source.lastPathComponent)")
+}
+
+@MainActor
+func previewHeading(_ text: String, in finder: XCUIApplication) -> XCUIElement {
+    // Finder's HTML accessibility bridge can expose headings as a title
+    // without a matching identifier or label. Require the full text
+    // inside the rendered Quick Look web view.
+    let heading = NSPredicate(
+        format: "title == %@ OR label == %@ OR value == %@ OR identifier == %@", text, text, text, text
+    )
+    return finder.windows["Quick Look"].webViews.descendants(matching: .staticText)
+        .matching(heading).firstMatch
 }

@@ -1,0 +1,49 @@
+import AppKit
+import UniformTypeIdentifiers
+import XCTest
+
+@MainActor
+final class MarkdownAliasFinderTests: XCTestCase {
+    func testInstalledProductionProviderPreviewsMarkdownAliases() throws {
+        continueAfterFailure = false
+        let finder = try activateHostedFinder()
+        continueAfterFailure = true
+        let source = URL(fileURLWithPath: "/Users/runner/work/_temp/mostlytext-production-quicklook.md")
+        let bytes = try Data(contentsOf: source)
+        for suffix in ["markdown", "mdown", "mkd", "mkdn"] {
+            let fixture = source.deletingPathExtension().appendingPathExtension(suffix)
+            try bytes.write(to: fixture)
+            defer { try? FileManager.default.removeItem(at: fixture) }
+            let expectedType = suffix == "markdown" ? "net.daringfireball.markdown" : "app.mostlytext.markdown-alias"
+            XCTAssertEqual(try fixture.resourceValues(forKeys: [.contentTypeKey]).contentType?.identifier,
+                           expectedType, fixture.lastPathComponent)
+            assertOpenWith(fixture)
+            assertFormattedPreview(in: finder, for: fixture)
+        }
+    }
+
+    private func assertFormattedPreview(in finder: XCUIApplication, for fixture: URL) {
+        NSWorkspace.shared.activateFileViewerSelecting([fixture])
+        let item = finder.descendants(matching: .any).matching(identifier: fixture.lastPathComponent).firstMatch
+        guard item.waitForExistence(timeout: 5) else {
+            XCTFail("Finder must select \(fixture.lastPathComponent)")
+            return
+        }
+        item.click()
+        finder.typeKey(.space, modifierFlags: [])
+        defer { finder.typeKey(.escape, modifierFlags: []) }
+        let window = finder.windows["Quick Look"]
+        let brand = window.webViews.staticTexts["MostlyText"].firstMatch
+        let heading = previewHeading("MOSTLYTEXT_PRODUCTION_QUICKLOOK_20261111", in: finder)
+        let rendered = brand.waitForExistence(timeout: 5) && heading.waitForExistence(timeout: 5)
+        if !rendered {
+            let tree = XCTAttachment(string: String(finder.debugDescription.prefix(65536)))
+            tree.name = "Quick Look for \(fixture.lastPathComponent)"
+            tree.lifetime = .keepAlways
+            add(tree)
+        }
+        XCTAssertTrue(rendered, "Finder must show the MostlyText preview for \(fixture.lastPathComponent)")
+        XCTAssertTrue(NSRunningApplication.runningApplications(withBundleIdentifier: "app.mostlytext.MostlyText")
+            .isEmpty)
+    }
+}

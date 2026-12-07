@@ -48,5 +48,12 @@ struct DocumentTypeRegistrationTests {
         #expect(aliasExtensions == ["mdown", "mkd", "mkdn"])
         let declaredExtensions = Set((markdown["CFBundleTypeExtensions"] as? [String]) ?? [])
         #expect(declaredExtensions == aliasExtensions.union(["md", "markdown"]))
+
+        let plugIns = try #require(bundle.builtInPlugInsURL)
+        let preview = try #require(Bundle(url: plugIns.appendingPathComponent("MostlyTextQuickLook.appex")))
+        let configuration = try #require(preview.object(forInfoDictionaryKey: "NSExtension") as? [String: Any])
+        let attributes = try #require(configuration["NSExtensionAttributes"] as? [String: Any])
+        let previewTypes = try #require(attributes["QLSupportedContentTypes"] as? [String])
+        #expect(Set(previewTypes) == Set(contentTypes))
     }
 }
