@@ -31,6 +31,19 @@ struct PreviewPagePlanTests {
         #expect(window.extent(of: 390) == 60)
     }
 
+    @Test func staleOffsetCannotSettleAJumpBackToTheFirstPage() {
+        var window = PreviewPageWindow(blockCount: 24962)
+        let height: CGFloat = 568
+        window.mount(destination: 20000 / PreviewPagePlan.pageSize, viewportHeight: height)
+        window.mount(destination: 0, viewportHeight: height)
+        #expect(window.mounted == 0 ..< 2)
+
+        let staleOffset: CGFloat = 11044 - 16
+        #expect(!window.covering(offset: staleOffset, viewportHeight: height).contains(0))
+        #expect(window.landingRange(offset: staleOffset, viewportHeight: height, destination: 0) == nil)
+        #expect(window.landingRange(offset: 0, viewportHeight: height, destination: 0) == 0 ..< 2)
+    }
+
     @Test func measuredPageExtentSurvivesUnmountAndRetainsOffsets() {
         var window = PreviewPageWindow(blockCount: 24962)
         let original = window.leadingExtent
