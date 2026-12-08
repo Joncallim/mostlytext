@@ -94,6 +94,18 @@ jobs:
 
           MATH_INLINE_MARKER $x^2$ MATH_AFTER_MARKER
           MARKDOWN
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          source = Path(os.environ['RUNNER_TEMP']) / 'mostlytext-production-quicklook.md'
+          text = source.read_text(encoding='utf-8')
+          heading = '# MOSTLYTEXT_PRODUCTION_QUICKLOOK_20261111'
+          assert text.startswith(heading + '\n')
+          for suffix in ('markdown', 'mdown', 'mkd', 'mkdn'):
+              fixture = text.replace(heading, heading + '_' + suffix.upper(), 1)
+              source.with_suffix('.' + suffix).write_text(fixture, encoding='utf-8')
+          PY
           cat > "$RUNNER_TEMP/mostlytext-production-graphviz.md" <<'MARKDOWN'
           # MOSTLYTEXT_GRAPHVIZ_QUICKLOOK
 

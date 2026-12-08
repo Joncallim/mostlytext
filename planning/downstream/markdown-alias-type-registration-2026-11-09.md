@@ -38,7 +38,35 @@ label; no new translated copy is claimed.
 The app metadata test asserts the exact system/alias relationship, alias tags,
 handler role/rank and unchanged extension set. It also rejects accidental
 redeclaration of the system Markdown type. The package manifest mirrors the
-two declared content types. On a clean test desktop, install the final app and
+two declared content types.
+
+### Finder preview registration
+
+In private signed alpha `71c2c6f2`, macOS 26.5.1 identified the three alias files
+as `app.mostlytext.markdown-alias` and offered MostlyText in Open With. Finder
+Space showed generic literal text for all three. The same Markdown content in
+`.markdown` opened a MostlyText preview with a formatted table and static math.
+The signed extension listed only `net.daringfireball.markdown` as a preview type.
+
+The extension now lists both Markdown types, following Apple's
+[Quick Look provider declaration](https://developer.apple.com/documentation/quicklookui/qlpreviewprovider).
+The existing provider, selected-file policy, rendering and fallback serve both
+types. The packaged-app test compares the compiled provider types with the
+app's declared Markdown types. The hosted Finder regression uses the same
+Markdown body and a unique heading for each of four extensions. It checks
+their detected types, Open With and provider-owned formatted output while
+the app is closed.
+
+The [first integrated Finder run](https://github.com/Joncallim/mostlytext/actions/runs/48127817542)
+passed the three alias previews and production renderer test but failed the
+`.markdown` control. Its captured Quick Look WebView already contained the
+correct fixture heading, formatted table, math image, and `MostlyText` as a
+static text value. The alias test now uses exact accessibility matching for
+both the brand and the heading inside that WebView, with the existing bounds.
+An earlier capture showed a loading indicator with no WebView; these receipts
+do not establish a bound on Finder's cold presentation time.
+
+On a clean test desktop, install the final app and
 check `UTType(filenameExtension:)`, Finder Kind, Open With, Get Info, document
 icon and Quick Look for each of the five extensions in light and dark Finder.
 Test the installed, signed candidate again before closing MostlyText #7 or

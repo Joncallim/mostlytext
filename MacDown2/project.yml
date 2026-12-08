@@ -278,7 +278,9 @@ targets:
           NSExtensionPrincipalClass: '$(PRODUCT_MODULE_NAME).MarkdownQuickLookProvider'
           NSExtensionAttributes:
             QLIsDataBasedPreview: true
-            QLSupportedContentTypes: [net.daringfireball.markdown]
+            QLSupportedContentTypes:
+            - net.daringfireball.markdown
+            - app.mostlytext.markdown-alias
     entitlements:
       path: MacDown2QuickLook/QuickLook.entitlements
       properties:
