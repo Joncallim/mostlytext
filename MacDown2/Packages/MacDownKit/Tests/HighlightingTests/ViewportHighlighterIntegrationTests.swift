@@ -62,6 +62,71 @@ struct ViewportHighlighterIntegrationTests {
 
     @Test(.timeLimit(.minutes(2)))
     // swiftlint:disable:next function_body_length
+    func publicationNotifiesTextKitOfBoundedPresentationChanges() async throws {
+        let source = "###Marker\n\n" + String(repeating: "## Section\n\nplain words\n\n", count: 500)
+        let model = ViewportIntegrationSourceBox(source)
+        let identity = UUID().uuidString
+        let store = EditorTextSystemStore()
+        let host = NSHostingView(rootView: EditorView(
+            text: Binding(get: { model.text }, set: { model.text = $0 }),
+            identity: identity, configuration: .default, store: store
+        ))
+        let bounds = NSRect(x: 0, y: 0, width: 500, height: 250)
+        let window = NSWindow(contentRect: bounds, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        host.frame = bounds
+        window.contentView = host
+        window.makeKeyAndOrderFront(nil)
+        let syntaxStore = SyntaxHighlightStore()
+        defer { syntaxStore.evictAll(); window.orderOut(nil); window.close(); store.evictAll() }
+        host.layoutSubtreeIfNeeded()
+        let system = try #require(store.existingSystem(for: identity))
+        let view = system.textView
+        let scroll = try #require(view.enclosingScrollView)
+        scroll.frame = host.bounds
+        view.frame = NSRect(x: 0, y: 0, width: 500, height: 20000)
+        scroll.layoutSubtreeIfNeeded()
+        let insertion = NSRange(location: 3, length: 0)
+        system.scrollToVisible(utf16Range: insertion)
+        try #require(system.visibleUTF16Range?.location == 0)
+        let storage = try #require(view.textStorage)
+        let highlighter = try #require(syntaxStore.highlighter(
+            for: identity, textSystem: system, languageID: "markdown", theme: BundledThemes.light
+        ) as? NeonSyntaxHighlighter)
+        let session = try #require(highlighter.viewportSession)
+        await session.waitForPendingParse()
+        let edited = (source as NSString).replacingCharacters(in: insertion, with: " ")
+        let marker = (edited as NSString).range(of: "### Marker")
+        let readback = PresentationNotificationReadback()
+        let observer = NotificationCenter.default.addObserver(
+            forName: NSTextStorage.didProcessEditingNotification, object: storage, queue: nil
+        ) { notification in
+            // NSTextStorage delivers this synchronously on the editor's main thread.
+            nonisolated(unsafe) let editedStorage = notification.object as? NSTextStorage
+            MainActor.assumeIsolated {
+                guard let editedStorage, editedStorage.editedMask == .editedAttributes else { return }
+                readback.ranges.append(editedStorage.editedRange)
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        view.setSelectedRange(insertion)
+        view.insertText(" ", replacementRange: insertion)
+        await session.waitForPendingParse()
+        for _ in 0 ..< 100 where readback.ranges.isEmpty {
+            await Task.yield()
+        }
+
+        let visible = try #require(system.visibleUTF16Range)
+        #expect(readback.ranges.contains { NSIntersectionRange($0, marker) == marker })
+        #expect(readback.ranges.allSatisfy { $0.length <= visible.length && NSMaxRange($0) <= storage.length })
+        #expect(storage.string == edited)
+        #expect(model.text == edited)
+        #expect(view.selectedRange() == NSRange(location: 4, length: 0))
+    }
+
+    @Test(.timeLimit(.minutes(2)))
+    // swiftlint:disable:next function_body_length
     func compositionEndRebuildsCurrentViewportBeforePainting() async throws {
         let original = "# Heading\n\nalphatarget beta\n\n"
             + String(repeating: "## Section\n\nplain words\n\n", count: 500)
@@ -299,4 +364,9 @@ private final class ViewportIntegrationSourceBox {
     init(_ text: String) {
         self.text = text
     }
+}
+
+@MainActor
+private final class PresentationNotificationReadback {
+    var ranges: [NSRange] = []
 }
