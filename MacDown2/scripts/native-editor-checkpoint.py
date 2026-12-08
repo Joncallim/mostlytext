@@ -6,11 +6,14 @@ Accept refuses unless the disposable test desktop is the unlocked console.
 """
 
 import argparse
+from contextlib import contextmanager
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import plistlib
+import pwd
 import shutil
 import signal
 import stat
@@ -54,11 +57,12 @@ def digest(path):
     return result.hexdigest()
 
 
-def command(args, *, cwd=None, log=None, timeout=1800):
+def command(args, *, cwd=None, log=None, timeout=1800, pass_fds=()):
     if log is None:
         return subprocess.run(args, cwd=cwd, check=True, timeout=timeout, capture_output=True, text=True).stdout
     with log.open('w') as output:
-        process = subprocess.Popen(args, cwd=cwd, stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
+        process = subprocess.Popen(args, cwd=cwd, stdout=output, stderr=subprocess.STDOUT,
+                                   start_new_session=True, pass_fds=pass_fds)
         try:
             code = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -183,6 +187,21 @@ def verify_stage(stage, expected):
     return binding
 
 
+def seal_stage(stage):
+    # Xcode outputs and the copied entry point can inherit owner-only modes.
+    # The test account must read the whole Products tree during verification.
+    private_evidence = stage / 'evidence'
+    for path in [stage, *stage.rglob('*')]:
+        mode = path.lstat().st_mode
+        if stat.S_ISLNK(mode):
+            continue
+        if path.is_relative_to(private_evidence):
+            path.chmod(stat.S_IMODE(mode) & ~0o222)
+        else:
+            needs_execute = stat.S_ISDIR(mode) or bool(mode & 0o111)
+            path.chmod(0o555 if needs_execute else 0o444)
+
+
 def prepare(repo, sha):
     require(os.getuid() == os.geteuid() == 501, 'preparation requires owner UID 501')
     fixtures = source_identity(repo, sha)
@@ -236,12 +255,10 @@ def prepare(repo, sha):
                    'fixturesSHA256': digest(partial / 'source-fixtures.json'),
                    'checkpointSHA256': digest(partial / 'checkpoint.py'),
                    'signature': 'local ad hoc signed Release test build; not a formal V1 candidate'}
-        require(tree_manifest(partial / 'Products') == product_entries, 'copied products differ')
-        verify_local_test_signatures(partial / 'Products')
         (partial / 'binding.json').write_text(json.dumps(binding, indent=2, sort_keys=True) + '\n')
-        for path in [partial, *partial.rglob('*')]:
-            if not path.is_symlink():
-                path.chmod(path.stat().st_mode & ~0o222)
+        seal_stage(partial)
+        require(tree_manifest(partial / 'Products') == product_entries, 'sealed products differ')
+        verify_local_test_signatures(partial / 'Products')
         partial.rename(stage)
         staged = True
         print(json.dumps({'status': 'STAGED_NO_LAUNCH', 'sourceSHA': sha, 'stage': str(stage),
@@ -258,10 +275,29 @@ def prepare(repo, sha):
         shutil.rmtree(work)
 
 
-def accept(stage, sha):
-    console_is_test_account()
+@contextmanager
+def acceptance_lock(evidence_root):
+    # Separate terminals and chats can invoke the same protected executor.
+    # Keep one lock per test account, including across different stage SHAs.
+    evidence_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    descriptor = os.open(evidence_root / '.accept.lock',
+                         os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    try:
+        owner = os.fstat(descriptor)
+        require(stat.S_ISREG(owner.st_mode) and owner.st_uid == os.geteuid(),
+                'protected checkpoint lock must be a regular file owned by the test account')
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError('another protected editor checkpoint is running in this test account') from None
+        yield descriptor
+    finally:
+        os.close(descriptor)
+
+
+def run_acceptance(stage, sha, evidence_root, lock_descriptor):
     binding = verify_stage(stage, sha)
-    evidence = Path.home() / 'Library/Logs/MostlyTextEditorCheckpoint' / sha / uuid.uuid4().hex
+    evidence = evidence_root / sha / uuid.uuid4().hex
     evidence.mkdir(parents=True, exist_ok=False)
     plan = stage / 'Products' / binding['xctestrun']
     verify_test_plan(plan)
@@ -278,7 +314,9 @@ def accept(stage, sha):
         result['xcodeVersion'] = command(['/usr/bin/xcodebuild', '-version']).strip()
         require(result['developerDirectory'] == binding['developerDirectory']
                 and result['xcodeVersion'] == binding['xcodeVersion'], 'Xcode differs from the pinned build')
-        command(args, log=evidence / 'xcodebuild.log', timeout=3600)
+        # The child can outlive an interrupted executor. Keep the lock in
+        # both processes for as long as the test command remains active.
+        command(args, log=evidence / 'xcodebuild.log', timeout=3600, pass_fds=(lock_descriptor,))
         summary = command(['/usr/bin/xcrun', 'xcresulttool', 'get', 'test-results', 'summary',
                            '--path', str(evidence / 'native.xcresult')])
         (evidence / 'summary.json').write_text(summary)
@@ -296,6 +334,14 @@ def accept(stage, sha):
         result['finished'] = time.time()
         (evidence / 'receipt.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
         print(json.dumps({'status': result['status'], 'evidence': str(evidence)}))
+
+
+def accept(stage, sha):
+    console_is_test_account()
+    logs = Path('Library/Logs/MostlyTextEditorCheckpoint')
+    account_home = Path(pwd.getpwuid(os.geteuid()).pw_dir)
+    with acceptance_lock(account_home / logs) as descriptor:
+        run_acceptance(stage, sha, Path.home() / logs, descriptor)
 
 
 def main():
