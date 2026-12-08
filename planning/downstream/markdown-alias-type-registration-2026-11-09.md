@@ -57,6 +57,15 @@ Markdown body and a unique heading for each of four extensions. It checks
 their detected types, Open With and provider-owned formatted output while
 the app is closed.
 
+The [first integrated Finder run](https://github.com/Joncallim/mostlytext/actions/runs/48127817542)
+passed the three alias previews and production renderer test but failed the
+`.markdown` control. Its captured Quick Look WebView already contained the
+correct fixture heading, formatted table, math image, and `MostlyText` as a
+static text value. The alias test now uses exact accessibility matching for
+both the brand and the heading inside that WebView, with the existing bounds.
+An earlier capture showed a loading indicator with no WebView; these receipts
+do not establish a bound on Finder's cold presentation time.
+
 On a clean test desktop, install the final app and
 check `UTType(filenameExtension:)`, Finder Kind, Open With, Get Info, document
 icon and Quick Look for each of the five extensions in light and dark Finder.

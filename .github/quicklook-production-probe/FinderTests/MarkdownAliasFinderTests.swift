@@ -34,8 +34,8 @@ final class MarkdownAliasFinderTests: XCTestCase {
             finder.typeKey(.escape, modifierFlags: [])
             XCTAssertTrue(window.waitForNonExistence(timeout: 5), "Finder must dismiss the preview between files")
         }
-        let brand = window.webViews.staticTexts["MostlyText"].firstMatch
-        let selectedHeading = previewHeading(heading, in: finder)
+        let brand = previewStaticText("MostlyText", in: finder)
+        let selectedHeading = previewStaticText(heading, in: finder)
         let rendered = brand.waitForExistence(timeout: 5) && selectedHeading.waitForExistence(timeout: 5)
         if !rendered {
             let tree = XCTAttachment(string: String(finder.debugDescription.prefix(65536)))
