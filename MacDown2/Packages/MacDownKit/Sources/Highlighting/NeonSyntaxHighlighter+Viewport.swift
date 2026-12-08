@@ -53,7 +53,7 @@ extension NeonSyntaxHighlighter {
         }
         viewportSession = session
         viewportPainter = painter
-        session.onPublication = { [weak painter] in painter?.scheduleRefresh() }
+        session.onPublication = { [weak painter] in painter?.scheduleRefresh(redrawAfterPublication: true) }
         textSystem.preEditObserver = { [weak session] range, replacement, source in
             session?.prepare(range: range, replacement: replacement, oldSource: source)
         }
