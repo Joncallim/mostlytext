@@ -23,16 +23,28 @@ extension TextualMarkdownPreview {
     static let previewPadding: CGFloat = 16
 
     func updateMountedPages() {
-        guard !awaitingPagedLanding, pageWindow.blockCount == displayBlocks.count else { return }
-        let range = pageWindow.covering(
-            offset: max(0, CGFloat(visibleBlockTracker.scrollOffset) - Self.previewPadding),
-            viewportHeight: CGFloat(visibleBlockTracker.viewportHeight)
-        )
-        guard range != pageWindow.mounted else { return }
-        if let pending = pendingPagedNavigation,
-           !range.contains(pending.target.blockIndex / PreviewPagePlan.pageSize) {
-            clearPagedNavigation()
+        guard pageWindow.blockCount == displayBlocks.count else { return }
+        let offset = max(0, CGFloat(visibleBlockTracker.scrollOffset) - Self.previewPadding)
+        let viewportHeight = CGFloat(visibleBlockTracker.viewportHeight)
+        let range: Range<Int>
+        if let pending = pendingPagedNavigation, awaitingPagedLanding {
+            guard pending.frameKey == frameKey,
+                  visibleBlockTracker.intersectsViewport(for: pending.blockID, frameKey: frameKey),
+                  let landed = pageWindow.landingRange(
+                      offset: offset, viewportHeight: viewportHeight,
+                      destination: pending.target.blockIndex / PreviewPagePlan.pageSize
+                  )
+            else { return }
+            range = landed
+            awaitingPagedLanding = false
+        } else {
+            range = pageWindow.covering(offset: offset, viewportHeight: viewportHeight)
+            if let pending = pendingPagedNavigation,
+               !range.contains(pending.target.blockIndex / PreviewPagePlan.pageSize) {
+                clearPagedNavigation()
+            }
         }
+        guard range != pageWindow.mounted else { return }
         pageWindow.mount(range)
     }
 
@@ -259,9 +271,7 @@ extension TextualMarkdownPreview {
             )
             if let pending = pendingPagedNavigation,
                pending.blockID == block.id, pending.frameKey == frameKey {
-                if visibleBlockTracker.intersectsViewport(for: block.id, frameKey: frameKey) {
-                    awaitingPagedLanding = false
-                }
+                updateMountedPages()
                 if pagedLastMeasuredTargetHeight != contentHeight {
                     // The first positive Textual height may be provisional.
                     // Refine once per distinct height until this owner ends.
