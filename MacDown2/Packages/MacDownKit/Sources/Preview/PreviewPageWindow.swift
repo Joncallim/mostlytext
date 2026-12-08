@@ -50,6 +50,13 @@ struct PreviewPageWindow {
         return max(0, firstVisible - 1) ..< min(pages.count, max(firstVisible, lastVisible) + 2)
     }
 
+    /// During a page jump SwiftUI can report an offset from the previous
+    /// layout. It cannot settle the jump while it would unmount the target.
+    func landingRange(offset: CGFloat, viewportHeight: CGFloat, destination: Int) -> Range<Int>? {
+        let range = covering(offset: offset, viewportHeight: viewportHeight)
+        return range.contains(destination) ? range : nil
+    }
+
     mutating func mount(_ pages: Range<Int>) {
         mounted = pages
     }
