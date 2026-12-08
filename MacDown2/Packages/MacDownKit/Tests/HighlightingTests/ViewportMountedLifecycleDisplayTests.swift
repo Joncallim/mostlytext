@@ -166,7 +166,12 @@ struct ViewportMountedLifecycleDisplayTests {
         system.textView.breakUndoCoalescing()
         await session.waitForPendingParse()
         try #require(system.undoManager.canUndo)
+        try #require(system.scrollView === scroll)
         try await measure("undo", source: original, anchor: "## Tail `omega`", oracle: originalOracle) {
+            // Exercise the real history edit while viewport geometry is temporarily
+            // unavailable. The window stays mounted and the normal readback follows.
+            system.scrollView = nil
+            defer { system.scrollView = scroll }
             system.undoManager.undo()
         }
         try #require(system.undoManager.canRedo)
