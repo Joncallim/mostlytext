@@ -46,18 +46,22 @@ extension MarkdownSectionCache {
               NSMaxRange(newEdit) <= NSMaxRange(editedRange)
         else { return nil }
         let replacement = postSource.substring(with: newEdit)
-        let removed = old.substring(with: oldEdit)
-        guard Self.safeProseEdit(old: removed, replacement: replacement) else { return nil }
-        let localOldEdit = NSRange(location: entry.range.location + oldEdit.location,
-                                   length: oldEdit.length)
+        let isHeadingToggle = entry.node.nodeType == "section" && entry.range == entry.node.range
+            && Self.isIsolatedHeadingToggle(in: old, edit: oldEdit, replacement: replacement)
+        return isHeadingToggle || Self.admitsHistoryProseEdit(entry: entry, old: old, edit: oldEdit,
+                                                              replacement: replacement) ? window : nil
+    }
+
+    private static func admitsHistoryProseEdit(entry: Section, old: NSString, edit: NSRange,
+                                               replacement: String) -> Bool {
+        let removed = old.substring(with: edit)
+        guard safeProseEdit(old: removed, replacement: replacement) else { return false }
+        let localOldEdit = NSRange(location: entry.range.location + edit.location, length: edit.length)
         let withinBoundedBody = Self.admitsParagraphEdit(entry: entry, localEdit: localOldEdit)
             || (entry.node.nodeType == "section"
-                && Self.isBoundedHeadingEdit(section: old as String, edit: oldEdit))
-        guard oldEdit.length > 0 || Self.isInteriorWordInsertion(source: old, at: oldEdit.location)
-            || Self.isInteriorSpaceInsertion(source: old, at: oldEdit.location, replacement: replacement),
-            withinBoundedBody
-        else { return nil }
-        return window
+                && Self.isBoundedHeadingEdit(section: old as String, edit: edit))
+        return withinBoundedBody && (edit.length > 0 || isInteriorWordInsertion(source: old, at: edit.location)
+            || isInteriorSpaceInsertion(source: old, at: edit.location, replacement: replacement))
     }
 
     private static func changedRanges(old: NSString, postSource: NSString,
