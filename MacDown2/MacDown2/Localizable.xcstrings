@@ -2656,13 +2656,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Convert Line Endings"
+            "value": "改行コードを変換"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Convert Line Endings"
+            "value": "Konwertuj zakończenia wierszy"
           }
         }
       }
@@ -6492,13 +6492,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mixed Line Endings"
+            "value": "改行コード混在"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mixed Line Endings"
+            "value": "Różne końce wierszy"
           }
         }
       }
@@ -6997,13 +6997,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Line Endings"
+            "value": "改行なし"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Line Endings"
+            "value": "Brak końców wierszy"
           }
         }
       }
