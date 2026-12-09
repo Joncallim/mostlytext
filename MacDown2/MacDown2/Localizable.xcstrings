@@ -1362,13 +1362,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Add Example Scripts"
+            "value": "サンプルスクリプトを追加"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Add Example Scripts"
+            "value": "Dodaj przykładowe skrypty"
           }
         }
       }
@@ -2458,13 +2458,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Command Palette…"
+            "value": "コマンドパレット…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Command Palette…"
+            "value": "Paleta poleceń…"
           }
         }
       }
@@ -2656,13 +2656,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Convert Line Endings"
+            "value": "改行コードを変換"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Convert Line Endings"
+            "value": "Konwertuj zakończenia wierszy"
           }
         }
       }
@@ -3400,13 +3400,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Edit Snippets…"
+            "value": "スニペットを編集…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Edit Snippets…"
+            "value": "Edytuj fragmenty…"
           }
         }
       }
@@ -4665,13 +4665,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Go"
+            "value": "移動"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Go"
+            "value": "Przejdź"
           }
         }
       }
@@ -4694,13 +4694,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Go to Line"
+            "value": "指定した行へ移動"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Go to Line"
+            "value": "Przejdź do wiersza"
           }
         }
       }
@@ -4752,13 +4752,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Go to Line/Column…"
+            "value": "指定した行・列へ移動…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Go to Line/Column…"
+            "value": "Przejdź do wiersza lub kolumny…"
           }
         }
       }
@@ -5397,13 +5397,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Insert Snippet search"
+            "value": "挿入するスニペットを検索"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Insert Snippet search"
+            "value": "Szukaj fragmentu do wstawienia"
           }
         }
       }
@@ -5426,13 +5426,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Insert Snippet…"
+            "value": "スニペットを挿入…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Insert Snippet…"
+            "value": "Wstaw fragment…"
           }
         }
       }
@@ -6040,13 +6040,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Line, or Line:Column"
+            "value": "行、または 行:列"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Line, or Line:Column"
+            "value": "Wiersz lub wiersz:kolumna"
           }
         }
       }
@@ -6492,13 +6492,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mixed Line Endings"
+            "value": "改行コード混在"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mixed Line Endings"
+            "value": "Różne końce wierszy"
           }
         }
       }
@@ -6997,13 +6997,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Line Endings"
+            "value": "改行なし"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Line Endings"
+            "value": "Brak końców wierszy"
           }
         }
       }
@@ -7163,7 +7163,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie otwarto żadnego folderu"
+            "value": "Brak otwartego folderu"
           }
         }
       }
@@ -8740,13 +8740,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Rename"
+            "value": "名前を変更"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Rename"
+            "value": "Zmień nazwę"
           }
         }
       }
@@ -9145,13 +9145,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replace All"
+            "value": "すべて置換"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replace All"
+            "value": "Zamień wszystko"
           }
         }
       }
@@ -9287,13 +9287,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replace with…"
+            "value": "置換後の文字列…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replace with…"
+            "value": "Zamień na…"
           }
         }
       }
@@ -9525,13 +9525,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replacement text"
+            "value": "置換後の文字列"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replacement text"
+            "value": "Tekst zastępczy"
           }
         }
       }
@@ -9798,13 +9798,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reveal in Finder"
+            "value": "Finderに表示"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reveal in Finder"
+            "value": "Pokaż w Finderze"
           }
         }
       }
@@ -10376,13 +10376,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show Commands Folder"
+            "value": "コマンドフォルダを表示"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show Commands Folder"
+            "value": "Pokaż folder poleceń"
           }
         }
       }
