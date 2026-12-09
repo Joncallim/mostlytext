@@ -159,8 +159,9 @@ struct EditorStatusBarView: View {
         ViewThatFits(in: .horizontal) {
             singleRow(labels)
             stackedRows(labels)
+            stackedRows(labels, indentationOnSecondRow: true)
             ScrollView(.horizontal) {
-                stackedRows(labels)
+                stackedRows(labels, indentationOnSecondRow: true)
                     .fixedSize(horizontal: true, vertical: false)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -190,17 +191,23 @@ struct EditorStatusBarView: View {
         }
     }
 
-    private func stackedRows(_ labels: Labels) -> some View {
+    private func stackedRows(_ labels: Labels, indentationOnSecondRow: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 16) {
                 primaryItems(labels)
                 Spacer(minLength: 0)
-                indentationItem(labels)
+                if !indentationOnSecondRow {
+                    indentationItem(labels)
+                }
             }
-            if reducedHighlighting != nil || syntaxMode != nil || encoding != nil || lineEnding != nil {
+            if indentationOnSecondRow || reducedHighlighting != nil || syntaxMode != nil
+                || encoding != nil || lineEnding != nil {
                 HStack(spacing: 16) {
                     propertyItems
                     Spacer(minLength: 0)
+                    if indentationOnSecondRow {
+                        indentationItem(labels)
+                    }
                 }
             }
         }
