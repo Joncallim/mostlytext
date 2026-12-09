@@ -91,7 +91,11 @@ extension RecoveryBuffer {
     }
 
     private func isStaleGeneration(_ generation: UInt64?, for documentKey: String, epoch: String) -> Bool {
-        guard let generation else { return false }
+        guard let generation else {
+            // An unordered epoch cannot replace a managed lifetime for the
+            // same document, even if its first write only arrived now.
+            return fenceLedger.highestGenerationByDocument[documentKey] != nil
+        }
         return generation <= generationFloor(forEpoch: epoch, documentKey: documentKey)
     }
 

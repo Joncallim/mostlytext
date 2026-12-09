@@ -190,9 +190,16 @@ struct UseDiskVersionRaceTests {
                 return
             }
             #expect(fresh.revision == snapshot.revision)
-            let renewed = conflicted.withFreshRecoveryLifetime()
-            model.tabStore.updateActiveDocument { _ in renewed }
-            #expect(await renewed.persistRecovery())
+            do {
+                let renewed = try await conflicted.withFreshRecoveryLifetime(preparedBy: conflicted.recoveryBuffer)
+                model.tabStore.updateActiveDocument { _ in renewed }
+                #expect(await renewed.persistRecovery())
+                // Put the stale writer on the far side of the new durable
+                // draft even if the watcher happens to deliver in another order.
+                #expect(await conflicted.persistRecovery() == false)
+            } catch {
+                Issue.record("Could not establish the replacement recovery lifetime: \(error)")
+            }
         }
 
         await controller.resolveConflict(.useExternal)
