@@ -36,6 +36,30 @@ struct RecoveryBufferInterleavedLifetimesTests {
         #expect(try await !buffer.saveCurrentLifetime(content: "late", for: "doc-a", version: 1, epoch: older))
     }
 
+    @Test func aLateFirstWriteFromALegacyLifetimeCannotHideAManagedDraft() async throws {
+        let (buffer, directory) = makeBuffer()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let legacy = try #require(UUID(uuidString: "00000000-0000-4000-8000-000000000001"))
+        let managed = try await buffer.mintRecoveryEpoch()
+        try #require(try await buffer.saveCurrentLifetime(
+            content: "live draft", for: "conflict", version: 3, epoch: managed
+        ))
+
+        // A delayed first persist from a restored document can arrive after
+        // the live document's replacement lifetime claims durable ownership.
+        #expect(try await !buffer.saveCurrentLifetime(
+            content: "old draft", for: "conflict", version: 2, epoch: legacy
+        ))
+        #expect(try await buffer.load(for: "conflict", epoch: managed) == "live draft")
+        let reopened = RecoveryBuffer(recoveryDirectory: directory)
+        #expect(try await reopened.load(for: "conflict", epoch: managed) == "live draft")
+
+        // The fence is per document. A legacy session may still own another file.
+        #expect(try await reopened.saveCurrentLifetime(
+            content: "legacy draft", for: "other-document", version: 1, epoch: legacy
+        ))
+    }
+
     @Test func aRestoredLifetimeMustBeAdoptedToOutliveANewerDocumentsFirstPersist() async throws {
         let (buffer, directory) = makeBuffer()
         defer { try? FileManager.default.removeItem(at: directory) }

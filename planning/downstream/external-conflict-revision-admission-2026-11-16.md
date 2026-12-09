@@ -85,3 +85,22 @@ Foundation probe confirmed the exact domain and code. The repair now accepts
 either Cocoa missing-file code while still refusing a present newer recovery
 file. A focused locked-package run of both direct reload-cleanup controls
 passed on the repaired source. Full hosted validation remains the merge gate.
+
+## Delayed first recovery write after lifetime rotation
+
+Post-merge [CI on `5fc750a6`](https://github.com/Joncallim/mostlytext/actions/runs/48358207236/job/148497198639)
+rejected the draft readback after the snapshot-await lifetime rotation. The
+current editor still held the local text and the disk bytes were unchanged.
+The app regression used unordered UUIDs for both lifetimes. Production
+renewals mint an ordered epoch through the recovery actor, and restored
+sessions can still carry an unordered epoch.
+
+A disk-backed control on that baseline forced the delayed first write from
+an unordered epoch after a managed replacement had persisted. The old write
+claimed ownership and made the newer draft unreadable in both the live and a
+reopened buffer. The recovery actor now refuses an unordered epoch when it
+knows a managed generation for the same document. The recorded current owner
+can still write, and a legacy lifetime for a different document remains
+valid. There is no ledger format change. The existing app conflict test uses
+the production mint operation, offers the captured old draft after the new
+draft is saved, and still checks the conflict, durable text and disk bytes.
