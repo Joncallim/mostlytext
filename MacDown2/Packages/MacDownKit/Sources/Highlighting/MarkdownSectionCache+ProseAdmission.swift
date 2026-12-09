@@ -2,6 +2,46 @@ import Foundation
 import SwiftTreeSitter
 
 extension MarkdownSectionCache {
+    /// Keep a small parent and its single heading-only child in one entry.
+    /// A separator toggle can then change the child without changing entry count.
+    static func holdsIsolatedChildHeading(_ node: Node, source: NSString) -> Bool {
+        guard node.childCount == 2, node.child(at: 0)?.nodeType == "atx_heading",
+              let child = node.child(at: 1), child.nodeType == "section",
+              child.childCount == 1, child.child(at: 0)?.nodeType == "atx_heading"
+        else { return false }
+        let slice = source.substring(with: node.range)
+        return isolatedChildHeadingSeparator(in: slice)?.length == 1
+    }
+
+    static func isIsolatedHeadingToggle(in content: NSString, edit: NSRange, replacement: String) -> Bool {
+        guard (replacement == " " && edit.length == 0) || (replacement.isEmpty && edit.length == 1)
+        else { return false }
+        return isolatedChildHeadingSeparator(in: content as String) == edit
+    }
+
+    /// Two plain, blank-separated lines and a strictly deeper child keep the
+    /// parent's outer boundary unchanged in both forms. Inline syntax, block
+    /// continuations, additional content and peer headings stay on the full path.
+    private static func isolatedChildHeadingSeparator(in content: String) -> NSRange? {
+        let lines = content.split(separator: "\n", omittingEmptySubsequences: false)
+        guard lines.count >= 5, lines[1].isEmpty, lines[3...].allSatisfy(\.isEmpty)
+        else { return nil }
+        let parentDepth = lines[0].prefix(while: { $0 == "#" }).count
+        let childDepth = lines[2].prefix(while: { $0 == "#" }).count
+        let parentTitle = lines[0].dropFirst(parentDepth)
+        let childTail = lines[2].dropFirst(childDepth)
+        let separatorLength = childTail.first == " " ? 1 : 0
+        let childTitle = childTail.dropFirst(separatorLength)
+        let letters = CharacterSet.alphanumerics.union(.nonBaseCharacters)
+        guard (1 ... 5).contains(parentDepth), childDepth > parentDepth, childDepth <= 6,
+              parentTitle.first == " ", parentTitle.unicodeScalars.dropFirst().first.map(letters.contains) == true,
+              childTitle.unicodeScalars.first.map(letters.contains) == true,
+              parentTitle.unicodeScalars.allSatisfy({ $0 == " " || letters.contains($0) }),
+              childTitle.unicodeScalars.allSatisfy({ $0 == " " || letters.contains($0) })
+        else { return nil }
+        return NSRange(location: lines[0].utf16.count + 2 + childDepth, length: separatorLength)
+    }
+
     static func paragraph(in node: Node, overlapping edit: NSRange) -> Node? {
         guard !node.hasError else { return nil }
         if node.nodeType == "paragraph" {

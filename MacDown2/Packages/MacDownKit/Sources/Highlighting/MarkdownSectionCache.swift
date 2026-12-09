@@ -57,15 +57,16 @@ struct MarkdownSectionCache {
         guard let root = snapshot.rootSnapshot.tree.rootNode,
               root.childCount > 0
         else { throw CacheError.snapshotUnavailable }
+        let sourceText = source as NSString
         var entries: [Section] = []
         entries.reserveCapacity(root.childCount)
         for index in 0 ..< root.childCount {
             guard let node = root.child(at: index) else { throw CacheError.snapshotUnavailable }
-            Self.partition(node, snapshot: snapshot, source: source, into: &entries)
+            Self.partition(node, snapshot: snapshot, source: source, sourceText: sourceText, into: &entries)
         }
         sections = entries
         shifts = SectionShifts(sectionCount: entries.count)
-        sourceLength = (source as NSString).length
+        sourceLength = sourceText.length
     }
 
     /// Admit only a text edit inside one bounded paragraph or heading slice.
@@ -203,13 +204,14 @@ struct MarkdownSectionCache {
     /// thousands of ordinary paragraphs. Gaps and headings retain the parent
     /// snapshot while paragraphs can be reparsed as bounded local windows.
     private static func partition(_ node: Node, snapshot: LanguageLayerTreeSnapshot,
-                                  source: String, into entries: inout [Section]) {
+                                  source: String, sourceText: NSString, into entries: inout [Section]) {
         guard node.nodeType == "section" else {
             entries.append(Section(node: node, snapshot: snapshot, content: source, offset: 0))
             return
         }
         if node.range.length <= windowLimit,
-           !(0 ..< node.childCount).contains(where: { node.child(at: $0)?.nodeType == "section" }) {
+           !(0 ..< node.childCount).contains(where: { node.child(at: $0)?.nodeType == "section" })
+           || holdsIsolatedChildHeading(node, source: sourceText) {
             entries.append(Section(node: node, snapshot: snapshot, content: source, offset: 0))
             return
         }
@@ -223,7 +225,7 @@ struct MarkdownSectionCache {
                                        range: NSRange(location: cursor, length: child.range.location - cursor)))
             }
             if child.nodeType == "section" {
-                partition(child, snapshot: snapshot, source: source, into: &entries)
+                partition(child, snapshot: snapshot, source: source, sourceText: sourceText, into: &entries)
             } else {
                 entries.append(Section(node: child, snapshot: snapshot, content: source, offset: 0))
             }
@@ -288,12 +290,11 @@ struct MarkdownSectionCache {
 }
 
 extension MarkdownSectionCache {
-    // A heading's disjoint cache entry can be reparsed when a plain heading
-    // word is split by a newline, or its terminal CRLF is normalized to LF.
-    // The bounded entry starts at the heading marker and ends before the next
-    // independently cached paragraph/section. Other structural edits retain
-    // the full-document fallback because they may change heading hierarchy.
-    // swiftlint:disable:next function_body_length
+    /// A heading's disjoint cache entry can be reparsed when a plain heading
+    /// word is split by a newline, or its terminal CRLF is normalized to LF.
+    /// The bounded entry starts at the heading marker and ends before the next
+    /// independently cached paragraph/section. Other structural edits retain
+    /// the full-document fallback because they may change heading hierarchy.
     func selectStructuralHeading(source: NSString, edit: NSRange,
                                  replacement: String, visible: NSRange) -> Window? {
         guard source.length == sourceLength,
@@ -316,40 +317,10 @@ extension MarkdownSectionCache {
 
         let content = source.substring(with: oldWindow) as NSString
         let localEdit = NSRange(location: edit.location - oldWindow.location, length: edit.length)
-        let line = content.lineRange(for: NSRange(location: 0, length: 0))
-        let lineText = content.substring(with: line)
-        let newline = (lineText as NSString).range(of: "\n")
-        guard NSMaxRange(localEdit) <= NSMaxRange(line),
-              line.length > 3,
-              newline.location != NSNotFound
+        let isolatedHeadingToggle = section.range == section.node.range
+            && Self.isIsolatedHeadingToggle(in: content, edit: localEdit, replacement: replacement)
+        guard isolatedHeadingToggle || Self.admitsHeadingNewline(in: content, edit: localEdit, replacement: replacement)
         else { return nil }
-        let prefix = (lineText as NSString).substring(to: newline.location)
-            .trimmingCharacters(in: .newlines)
-        let heading = prefix.drop { $0 == "#" }
-        let markerCount = prefix.count - heading.count
-        let plain = CharacterSet.alphanumerics.union(.whitespaces)
-        guard (1 ... 6).contains(markerCount), heading.first == " "
-        else { return nil }
-
-        if replacement == "\n", edit.length == 0 {
-            // An interior word split cannot start another Markdown block.
-            // Require a blank line after the original heading: otherwise
-            // its new second line could combine with a following setext
-            // underline outside this cache entry.
-            let following = content.substring(from: NSMaxRange(line))
-            guard heading.unicodeScalars.allSatisfy(plain.contains),
-                  following.hasPrefix("\n") || following.hasPrefix("\r\n"),
-                  localEdit.location > markerCount + 1,
-                  localEdit.location < (prefix as NSString).length,
-                  Self.isInteriorWordInsertion(source: content, at: localEdit.location)
-            else { return nil }
-        } else if replacement == "\n", edit.length == 2 {
-            guard content.substring(with: localEdit) == "\r\n",
-                  NSMaxRange(localEdit) == (lineText as NSString).length
-            else { return nil }
-        } else {
-            return nil
-        }
 
         let delta = (replacement as NSString).length - edit.length
         let newLength = oldWindow.length + delta
@@ -359,6 +330,38 @@ extension MarkdownSectionCache {
         return Window(old: oldWindow,
                       new: NSRange(location: oldWindow.location, length: newLength),
                       firstSection: index, lastSection: index)
+    }
+
+    private static func admitsHeadingNewline(in content: NSString, edit: NSRange, replacement: String) -> Bool {
+        let line = content.lineRange(for: NSRange(location: 0, length: 0))
+        let lineText = content.substring(with: line)
+        let newline = (lineText as NSString).range(of: "\n")
+        guard NSMaxRange(edit) <= NSMaxRange(line),
+              line.length > 3,
+              newline.location != NSNotFound
+        else { return false }
+        let prefix = (lineText as NSString).substring(to: newline.location)
+            .trimmingCharacters(in: .newlines)
+        let heading = prefix.drop { $0 == "#" }
+        let markerCount = prefix.count - heading.count
+        let plain = CharacterSet.alphanumerics.union(.whitespaces)
+        guard (1 ... 6).contains(markerCount), heading.first == " "
+        else { return false }
+
+        if replacement == "\n", edit.length == 0 {
+            // An interior word split cannot start another Markdown block.
+            // Require a blank line after the original heading: otherwise
+            // its new second line could combine with a following setext
+            // underline outside this cache entry.
+            let following = content.substring(from: NSMaxRange(line))
+            return heading.unicodeScalars.allSatisfy(plain.contains)
+                && (following.hasPrefix("\n") || following.hasPrefix("\r\n"))
+                && edit.location > markerCount + 1
+                && edit.location < (prefix as NSString).length
+                && isInteriorWordInsertion(source: content, at: edit.location)
+        }
+        return replacement == "\n" && edit.length == 2 && content.substring(with: edit) == "\r\n"
+            && NSMaxRange(edit) == (lineText as NSString).length
     }
 }
 
