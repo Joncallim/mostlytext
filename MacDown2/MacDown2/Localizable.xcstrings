@@ -1843,13 +1843,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Capitalize"
+            "value": "各単語の先頭を大文字にする"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Capitalize"
+            "value": "Zacznij każde słowo wielką literą"
           }
         }
       }
@@ -2627,13 +2627,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Convert Case"
+            "value": "大文字・小文字を変換"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Convert Case"
+            "value": "Zmień wielkość liter"
           }
         }
       }
@@ -3018,13 +3018,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Decrease Indent"
+            "value": "インデントを減らす"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Decrease Indent"
+            "value": "Zmniejsz wcięcie"
           }
         }
       }
@@ -3163,13 +3163,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Delete Line"
+            "value": "行を削除"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Delete Line"
+            "value": "Usuń wiersz"
           }
         }
       }
@@ -3371,13 +3371,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Duplicate Line"
+            "value": "行を複製"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Duplicate Line"
+            "value": "Powiel wiersz"
           }
         }
       }
@@ -5310,13 +5310,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Increase Indent"
+            "value": "インデントを増やす"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Increase Indent"
+            "value": "Zwiększ wcięcie"
           }
         }
       }
@@ -5595,13 +5595,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Join Lines"
+            "value": "行を結合"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Join Lines"
+            "value": "Połącz wiersze"
           }
         }
       }
@@ -6305,13 +6305,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Lowercase"
+            "value": "小文字にする"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Lowercase"
+            "value": "Zamień na małe litery"
           }
         }
       }
@@ -6793,13 +6793,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move Line Down"
+            "value": "行を下へ移動"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move Line Down"
+            "value": "Przenieś wiersz w dół"
           }
         }
       }
@@ -6822,13 +6822,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move Line Up"
+            "value": "行を上へ移動"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move Line Up"
+            "value": "Przenieś wiersz w górę"
           }
         }
       }
@@ -8711,13 +8711,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Remove Duplicate Lines"
+            "value": "重複行を削除"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Remove Duplicate Lines"
+            "value": "Usuń powtarzające się wiersze"
           }
         }
       }
@@ -10824,13 +10824,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sort Lines"
+            "value": "行を並べ替え"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sort Lines"
+            "value": "Sortuj wiersze"
           }
         }
       }
@@ -12702,13 +12702,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Toggle Comment"
+            "value": "コメントを切り替え"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Toggle Comment"
+            "value": "Przełącz komentarz"
           }
         }
       }
@@ -12789,13 +12789,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Trim Trailing Whitespace"
+            "value": "行末の空白を削除"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Trim Trailing Whitespace"
+            "value": "Usuń białe znaki na końcach wierszy"
           }
         }
       }
@@ -13142,13 +13142,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Uppercase"
+            "value": "大文字にする"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Uppercase"
+            "value": "Zamień na wielkie litery"
           }
         }
       }
