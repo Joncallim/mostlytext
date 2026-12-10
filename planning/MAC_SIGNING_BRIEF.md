@@ -144,7 +144,7 @@ TEAM_ID=<TEAM_ID> NOTARY_PROFILE=mostlytext-notary release/macos/sign-notarize-d
 following:
 
 1. **Release build** of the app and the CLI with the hardened runtime, the
-   Developer ID identity and secure timestamps.
+   Developer ID identity and secure timestamps, and with testability off.
 2. **Signature check.** It verifies that every Mach-O binary is signed by
    this Team ID's Developer ID, with the hardened runtime and a timestamp.
 3. **Licence gate** against the built app, before anything goes to Apple.
@@ -181,12 +181,13 @@ The expected result is **hardened runtime with no entitlements**:
 
 Confirm this with the smoke test in step 3.
 
-- **If everything works:** make the setting permanent in a small PR. In
-  `MacDown2/project.yml`, set `ENABLE_HARDENED_RUNTIME: YES` in the **Release**
-  configuration of the `MacDown2` and `MostlyTextCommand` targets only. Debug builds
-  and CI's unsigned test runs stay unchanged, so tests are unaffected.
-  Regenerate the project with `xcodegen generate` and confirm the Release
-  build.
+- **If everything works:** nothing more to change in the project. Since
+  2026-12-10 `MacDown2/project.yml` sets `ENABLE_HARDENED_RUNTIME: YES` in the
+  **Release** configuration of the shipped targets (`MacDown2`,
+  `MostlyTextQuickLook`, `MostlyTextQuickLookWorker` and `MostlyTextCommand`),
+  matching what the signing script already passes. Debug builds and CI's
+  unsigned Debug test runs are unchanged. The smoke test is still what proves
+  the app works under the hardened runtime.
 - **If a feature fails only under the hardened runtime:** capture the console
   error, identify the single entitlement it needs, re-run with
   `ENTITLEMENTS=<file>`, and commit that `.entitlements` file with the

@@ -206,8 +206,8 @@ build() {  # $1 scheme, $2 "app" to apply ENTITLEMENTS
   [[ -n "$REQUESTED_VERSION" ]] && extra+=(MOSTLYTEXT_RELEASE_VERSION="$REQUESTED_VERSION")
   [[ -n "$REQUESTED_BUILD" ]] && extra+=(MOSTLYTEXT_BUILD_NUMBER="$REQUESTED_BUILD")
   # A custom distribution build must omit Xcode's injected debugging entitlement.
-  # The project keeps testability on in Release for the hosted Release test
-  # lanes; a distributed build must not export internal symbols for tests.
+  # A distributed build must not export internal symbols for @testable tests,
+  # whatever an Xcode default or a future project setting says.
   xcodebuild -project "$REPO/MacDown2/MacDown2.xcodeproj" -scheme "$1" \
     -configuration Release -destination 'platform=macOS' -derivedDataPath "$DERIVED" \
     -onlyUsePackageVersionsFromResolvedFile \
