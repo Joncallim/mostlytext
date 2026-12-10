@@ -61,7 +61,6 @@ struct MostlyTextCommand {
                 let request = try plan.request(stdin: input)
                 let app = try EmbeddedCommandApplication.current()
                 let endpoint = try await CommandLineConnection.connect(application: app,
-                                                                       until: .now.advanced(by: .seconds(10)),
                                                                        isCancelled: { cancellation.isCancelled })
                 return try CommandClientExchange.execute(request, stdin: input, endpoint: endpoint,
                                                          inputDeadline: .now.advanced(by: .seconds(30)),
