@@ -34,7 +34,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Select deployment-matching Xcode and OS
@@ -60,7 +60,7 @@ jobs:
           set -euo pipefail
           python3 .github/scripts/prepare-heading-anchor-probe.py "$RUNNER_TEMP/heading-anchor-probe" --verify --require-result
           git diff --exit-code -- MacDown2/Packages/MacDownKit/Package.resolved
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: heading-anchor-probe-${{ matrix.configuration }}
