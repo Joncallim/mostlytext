@@ -39,4 +39,17 @@ print('OLD_GUARD_ACCEPTED_UNTRUSTED_CONTEXT')
         assert result.returncode != 0
         assert ("Optimized Python cannot enforce" in result.stderr) if flags else ("AssertionError" in result.stderr)
     assert sorted(p.name for p in root.iterdir()) == ["event.json"]
+spec_module = __import__("importlib.util").util
+spec = spec_module.spec_from_file_location("focus_trigger", script)
+trigger = spec_module.module_from_spec(spec)
+spec.loader.exec_module(trigger)
+fork = {"pull_request": {"head": {"repo": {"full_name": "someone/mostlytext"}}}}
+same = {"pull_request": {"head": {"repo": {"full_name": "Joncallim/mostlytext"}}}}
+assert trigger.trusted_trigger(same, {"GITHUB_EVENT_NAME": "pull_request"})
+assert not trigger.trusted_trigger(fork, {"GITHUB_EVENT_NAME": "pull_request"})
+assert trigger.trusted_trigger({}, {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/topic"})
+assert trigger.trusted_trigger({"schedule": "41 19 * * 6"}, {"GITHUB_EVENT_NAME": "schedule", "GITHUB_REF": "refs/heads/main"})
+assert not trigger.trusted_trigger({"schedule": "41 19 * * 6"}, {"GITHUB_EVENT_NAME": "schedule", "GITHUB_REF": "refs/heads/topic"})
+assert not trigger.trusted_trigger({}, {"GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/main"})
+print("Trigger controls pass: same-repository PR, dispatch and main schedule accepted; fork PR, other-branch schedule and push refused.")
 print("Three guard-only controls pass: assertion-only -O counterexample; corrected normal/optimized refusals. No native execution or preference access.")
