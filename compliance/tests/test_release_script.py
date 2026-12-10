@@ -44,7 +44,8 @@ STUBS = {
           fi
           echo "$digest  $f"
         done"""),
-    "defaults": ('case "$3" in CFBundleShortVersionString) echo 0.1.0;; CFBundleVersion) echo 7;; '
+    "defaults": ('case "$3" in CFBundleShortVersionString) cat "$2.release-version";; '
+                 'CFBundleVersion) cat "$2.build-number";; '
                  'MostlyTextDistributionChannel) cat "$2.channel";; '
                  'SUFeedURL) cat "$2.feed";; '
                  'SUPublicEDKey) cat "$2.key";; '
@@ -83,6 +84,8 @@ STUBS = {
             MOSTLYTEXT_DISTRIBUTION_CHANNEL=*) channel="${1#*=}";;
             MOSTLYTEXT_UPDATE_FEED_URL=*) feed="${1#*=}";;
             MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY=*) key="${1#*=}";;
+            MOSTLYTEXT_RELEASE_VERSION=*) release_version="${1#*=}";;
+            MOSTLYTEXT_BUILD_NUMBER=*) build_number="${1#*=}";;
           esac
           shift
         done
@@ -102,6 +105,16 @@ STUBS = {
         if [ "$scheme" = MacDown2 ]; then
           contents="$out/MacDown2.app/Contents"
           mkdir -p "$contents/MacOS"
+          provider="$contents/PlugIns/MostlyTextQuickLook.appex/Contents"
+          worker="$provider/XPCServices/MostlyTextQuickLookWorker.xpc/Contents"
+          mkdir -p "$worker"
+          for bundle in "$contents" "$provider" "$worker"; do
+            printf '%s' "${release_version:-0.1.0}" > "$bundle/Info.release-version"
+            printf '%s' "${build_number:-7}" > "$bundle/Info.build-number"
+          done
+          if [ -n "${STAGED_PROVIDER_BUILD:-}" ]; then
+            printf '%s' "$STAGED_PROVIDER_BUILD" > "$provider/Info.build-number"
+          fi
           printf '%s' "${STAGED_CHANNEL-${channel:-production}}" > "$contents/Info.channel"
           if [ "${UNREADABLE_FEED:-0}" != 1 ]; then
             printf '%s' "${STAGED_FEED-${feed-https://mostlytext.app/appcast.xml}}" > "$contents/Info.feed"
@@ -213,6 +226,35 @@ class ReleaseScriptModeTests(unittest.TestCase):
         result = self.run_script()
         self.assertEqual(result.returncode, 2)
         self.assertIn("usage:", result.stderr)
+
+    def test_explicit_candidate_version_names_the_signed_package(self) -> None:
+        result = self.run_script("--closed-beta", MOSTLYTEXT_RELEASE_VERSION="1.2.3", MOSTLYTEXT_BUILD_NUMBER="43")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertTrue((self.out / "MostlyText-1.2.3-43-closed-beta.dmg").is_file())
+        self.assertIn("version: 1.2.3 (43)", self.summary())
+
+    def test_invalid_build_number_stops_before_building(self) -> None:
+        result = self.run_script("--closed-beta", MOSTLYTEXT_BUILD_NUMBER="0")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("positive integer build number", result.stdout)
+        self.assertFalse((self.out / "DerivedData").exists())
+
+    def test_overflowing_version_numbers_stop_before_building(self) -> None:
+        for settings in (
+            {"MOSTLYTEXT_RELEASE_VERSION": "9" * 64 + ".1.2"},
+            {"MOSTLYTEXT_BUILD_NUMBER": "9223372036854775808"},
+        ):
+            with self.subTest(settings=settings):
+                result = self.run_script("--closed-beta", **settings)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("18 digits", result.stdout)
+                self.assertFalse((self.out / "DerivedData").exists())
+
+    def test_mismatched_quick_look_version_stops_before_notarization(self) -> None:
+        result = self.run_script("--closed-beta", STAGED_PROVIDER_BUILD="6")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Quick Look extension version differs", result.stdout)
+        self.assertNotIn("notarytool submit", self.calls.read_text())
 
     def test_preflight_builds_signs_and_submits_nothing(self) -> None:
         result = self.run_script("--preflight-only")

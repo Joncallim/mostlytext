@@ -73,6 +73,16 @@ Use supported Developer-ID Sparkle integration/nested helpers, frozen HTTPS feed
 
 Private N -> N+1 rehearsal uses a controlled test feed without rewriting signed Info.plist. Verify the actual supported override mechanism or provision an isolated preproduction route for the same frozen configuration. Do not assume an override exists because a plan names it. No private rehearsal asset is added to a public stable feed. Dirty-document update termination uses existing safe close/session/recovery behavior; cancellation must not force-discard edits.
 
+The pinned Sparkle 2.10.1 code gives a `SUFeedURL` user default precedence over the bundle property, and MostlyText supplies no updater delegate with a higher-priority URL. Use that override only in the disposable rehearsal profile and remove it at cleanup. Verify that the installed candidate actually requests the private feed and enforces both signatures before using the rehearsal as evidence. [Pinned feed lookup](https://github.com/sparkle-project/Sparkle/blob/ab7d71291238df6e0492143b120c9b696a35f603/Sparkle/SPUUpdater.m#L1154) · [Pinned defaults lookup](https://github.com/sparkle-project/Sparkle/blob/ab7d71291238df6e0492143b120c9b696a35f603/Sparkle/SUHost.m#L395)
+
+### Version the app and its nested bundles together
+
+At baseline `31a3108b922012af2fa2af537498d71ee3e9d249`, every build used the same fixed internal version. Sparkle needs two distinct, ordered build numbers to recognize the second package as an update. The release operator selects and records those numbers from the intended release sequence. Ordinary repository builds keep the current default version.
+
+Use `MOSTLYTEXT_RELEASE_VERSION` for the displayed numeric `major.minor.patch` and `MOSTLYTEXT_BUILD_NUMBER` for the positive integer build number. The 18-digit limit per component keeps the version within the embedded CLI's identity limit and Sparkle's integer comparison range. The signing script passes any explicit values to Xcode. The app, its Quick Look extension and its worker share the project's values at compile time, so their signatures seal matching versions. The script reads back all three versions before notarization and stops if any is malformed or different. The distribution filename and evidence use the checked app version. Bundle IDs, build numbers of third-party frameworks, and the public update feed are independent of this change.
+
+Exercise the existing release-script tests with explicit and default versions, invalid inputs and a mismatched staged extension. Use a locked Release build to inspect the three actual compiled property lists. The versioned packages still need the signed, state-preserving update rehearsal before release.
+
 ## Archive, signing and promotion
 
 Build from a clean exact source/lockfile/toolchain and the final string-freeze digest. Generate projects from project.yml. Verify every advertised architecture; arm64 CI does not prove Intel/universal support. Audit app, CLI, Quick Look and Sparkle nested-helper signatures/entitlements separately. Keep the existing desktop app distribution model; do not add a main-app sandbox that breaks user-installed filters, or broad injection/library-validation exceptions to make unsigned tests convenient.
