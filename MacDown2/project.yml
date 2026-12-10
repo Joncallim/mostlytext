@@ -112,8 +112,9 @@ targets:
       configs:
         Release:
           # Shipped targets build Release with the hardened runtime, as the
-          # signing script does. Debug and CI's ad hoc test builds stay as they
-          # were. Release lanes that run @testable tests pass
+          # signing script does. Debug is unchanged; every Release build, CI's
+          # ad hoc Release lanes included, uses it. Release lanes that run
+          # @testable tests pass
           # ENABLE_TESTABILITY=YES themselves; release/macos/sign-notarize-dmg.sh
           # passes ENABLE_TESTABILITY=NO.
           ENABLE_HARDENED_RUNTIME: 'YES'

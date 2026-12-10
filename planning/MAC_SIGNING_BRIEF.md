@@ -182,7 +182,7 @@ The expected result is **hardened runtime with no entitlements**:
 Confirm this with the smoke test in step 3.
 
 - **If everything works:** nothing more to change in the project. Since
-  2026-12-10 `MacDown2/project.yml` sets `ENABLE_HARDENED_RUNTIME: YES` in the
+  PR #449, `MacDown2/project.yml` sets `ENABLE_HARDENED_RUNTIME: YES` in the
   **Release** configuration of the shipped targets (`MacDown2`,
   `MostlyTextQuickLook`, `MostlyTextQuickLookWorker` and `MostlyTextCommand`),
   matching what the signing script already passes. Debug builds and CI's
@@ -264,8 +264,8 @@ Open **one pull request** from `release/signing-dry-run` containing:
     as a pass.
   - The clean-install and smoke-test results, with screenshots of the
     Gatekeeper dialogs. Screenshots must show no keychain or account details.
-- If step 2 passed cleanly: the Release-only hardened-runtime change to
-  `project.yml`. If an entitlement was needed: its file and the reason.
+- If an entitlement was needed: its file and the reason. `project.yml`
+  already sets the hardened runtime for the shipped Release targets.
 
 **Do not commit** the DMG, the zips, the app, the `DerivedData` folder or
 `run.log` (the log is only for your own debugging). They stay in the
