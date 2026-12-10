@@ -9,8 +9,9 @@ Use GitHub's private vulnerability reporting: open the repository's
 **Security** tab and choose **Report a vulnerability**, or go straight to
 <https://github.com/Joncallim/mostlytext/security/advisories/new>.
 
-If that option is not available, open a public issue that asks for a private
-contact and leave out every detail of the problem.
+If the **Report a vulnerability** button is not there, open a public issue
+titled "Security contact request" with no details of the problem. The
+maintainer will reply on that issue with a private way to send the report.
 
 A useful report includes:
 
@@ -50,6 +51,7 @@ Out of scope:
 - problems that need an attacker to already control the user's account or Mac
 - vulnerabilities in third-party components that MostlyText does not ship or
   call; please report those upstream. If a bundled component (listed in
-  [`compliance/`](compliance/)) is affected through MostlyText, report it here.
+  [the third-party notices](compliance/generated/THIRD_PARTY_NOTICES.md)) is
+  affected through MostlyText, report it here.
 - the public website, which lives in
   [Joncallim/mostlytext-site](https://github.com/Joncallim/mostlytext-site)
