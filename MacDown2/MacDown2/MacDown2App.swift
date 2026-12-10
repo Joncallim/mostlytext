@@ -26,6 +26,9 @@ private struct ApplicationScenes: Scene {
         // automatic placeholder would persist frame state before migration.
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
+        // Finder opens belong to the application delegate and the AppKit
+        // document windows. None of these SwiftUI scenes is a document target.
+        .handlesExternalEvents(matching: [])
         .commands {
             if ready, let themeController = appDelegate.themeController {
                 WorkspaceCommands(themeController: themeController)
@@ -44,6 +47,7 @@ private struct ApplicationScenes: Scene {
         .windowResizability(.contentSize)
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
+        .handlesExternalEvents(matching: [])
 
         Window("Open Source Licenses", id: "licenses") {
             LicenseNoticesView()
@@ -51,6 +55,7 @@ private struct ApplicationScenes: Scene {
         .defaultSize(width: 760, height: 600)
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
+        .handlesExternalEvents(matching: [])
 
         Settings {
             Group {

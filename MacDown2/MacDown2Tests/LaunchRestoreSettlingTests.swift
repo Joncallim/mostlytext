@@ -1,3 +1,4 @@
+import AppKit
 import AppSettings
 import FileCore
 import FileTree
@@ -9,10 +10,31 @@ import Themes
 import Workspace
 
 /// A second caller of the unsaved-tabs restore found the launch session already consumed and returned at once, so
-/// `application(_:openFiles:)` went on to open its file while the first restore was still creating windows: two
+/// the delegate went on to open its file while the first restore was still creating windows: two
 /// windows for one document.
 @MainActor
 struct LaunchRestoreSettlingTests {
+    @Test func theFileOpenCallbackKeepsOnlyOrderedRegularDocumentURLs() throws {
+        #expect(AppDelegate.instancesRespond(to: #selector(NSApplicationDelegate.application(_:open:))))
+
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? files.removeItem(at: root) }
+
+        let markdown = root.appendingPathComponent("first #50%.md")
+        let alias = root.appendingPathComponent("next.mkdn")
+        let link = root.appendingPathComponent("linked.markdown")
+        let missing = root.appendingPathComponent("missing.mkd")
+        let remote = try #require(URL(string: "https://example.invalid/ignored.md"))
+        try Data().write(to: markdown)
+        try Data().write(to: alias)
+        try files.createSymbolicLink(at: link, withDestinationURL: markdown)
+
+        let accepted = AppDelegate.regularDocumentURLs([remote, link, root, missing, alias])
+        #expect(accepted.map(\.path) == [markdown.path, alias.path])
+    }
+
     private func makeCoordinatorWithADirtySession() async throws -> (WindowCoordinator, URL) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
