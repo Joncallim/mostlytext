@@ -43,6 +43,8 @@
 # Optional environment:
 #   ENTITLEMENTS  path to an .entitlements file (default: none)
 #   OUT           output directory (default: build/release-<UTC timestamp>)
+#   MOSTLYTEXT_RELEASE_VERSION  numeric major.minor.patch (default from project.yml)
+#   MOSTLYTEXT_BUILD_NUMBER     positive integer build number (default from project.yml)
 #   MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY  base64 Sparkle public key (required for a
 #                        release candidate; the private key is never passed here)
 
@@ -51,6 +53,8 @@ set -euo pipefail
 : "${TEAM_ID:?set TEAM_ID to the Apple Developer Team ID}"
 : "${NOTARY_PROFILE:?set NOTARY_PROFILE to the notarytool keychain profile name}"
 ENTITLEMENTS="${ENTITLEMENTS:-}"
+REQUESTED_VERSION="${MOSTLYTEXT_RELEASE_VERSION:-}"
+REQUESTED_BUILD="${MOSTLYTEXT_BUILD_NUMBER:-}"
 UPDATE_PUBLIC_ED_KEY="${MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY:-}"
 DISTRIBUTION_CHANNEL=production
 UPDATE_FEED_URL=https://mostlytext.app/appcast.xml
@@ -85,6 +89,16 @@ exec > >(tee -a "$EVIDENCE/run.log") 2>&1
 step() { printf '\n==> %s\n' "$*"; }
 fail() { printf '\nSTOP: %s\n' "$*"; exit 1; }
 record() { printf '%s\n' "$*" >> "$EVIDENCE/summary.txt"; }
+
+# Leave room within the CLI's 64-byte identity limit and Sparkle's signed
+# 64-bit integer comparison for each numeric version component.
+valid_release_version() { [[ "$1" =~ ^[0-9]{1,18}\.[0-9]{1,18}\.[0-9]{1,18}$ ]]; }
+valid_build_number() { [[ "$1" =~ ^[1-9][0-9]{0,17}$ ]]; }
+
+[[ -z "$REQUESTED_VERSION" ]] || valid_release_version "$REQUESTED_VERSION" \
+  || fail "MOSTLYTEXT_RELEASE_VERSION must be numeric major.minor.patch with up to 18 digits per component"
+[[ -z "$REQUESTED_BUILD" ]] || valid_build_number "$REQUESTED_BUILD" \
+  || fail "MOSTLYTEXT_BUILD_NUMBER must be a positive integer build number with up to 18 digits"
 
 record "commit: $(git -C "$REPO" rev-parse HEAD)"
 record "tree: $(git -C "$REPO" rev-parse HEAD^{tree})"
@@ -189,6 +203,8 @@ step "Generate the Xcode project"
 build() {  # $1 scheme, $2 "app" to apply ENTITLEMENTS
   local extra=()
   [[ -n "$ENTITLEMENTS" && "${2:-}" == "app" ]] && extra+=(CODE_SIGN_ENTITLEMENTS="$ENTITLEMENTS")
+  [[ -n "$REQUESTED_VERSION" ]] && extra+=(MOSTLYTEXT_RELEASE_VERSION="$REQUESTED_VERSION")
+  [[ -n "$REQUESTED_BUILD" ]] && extra+=(MOSTLYTEXT_BUILD_NUMBER="$REQUESTED_BUILD")
   # A custom distribution build must omit Xcode's injected debugging entitlement.
   xcodebuild -project "$REPO/MacDown2/MacDown2.xcodeproj" -scheme "$1" \
     -configuration Release -destination 'platform=macOS' -derivedDataPath "$DERIVED" \
@@ -221,6 +237,24 @@ EMBEDDED_CLI="$APP/Contents/MacOS/mostlytext-cli"
 [[ -d "$BUILT_APP" && ! -L "$BUILT_APP" ]] || fail "app not produced at $BUILT_APP"
 [[ ! -e "$APP" && ! -L "$APP" ]] || fail "public app already exists at $APP; use a fresh OUT"
 ditto "$BUILT_APP" "$APP" || fail "could not stage the signed public app at $APP"
+VERSION="$(defaults read "$APP/Contents/Info" CFBundleShortVersionString)" \
+  && valid_release_version "$VERSION" || fail "invalid staged app release version"
+BUILD="$(defaults read "$APP/Contents/Info" CFBundleVersion)" \
+  && valid_build_number "$BUILD" || fail "invalid staged app build number"
+[[ -z "$REQUESTED_VERSION" || "$VERSION" == "$REQUESTED_VERSION" ]] \
+  || fail "staged app release version differs from the requested version"
+[[ -z "$REQUESTED_BUILD" || "$BUILD" == "$REQUESTED_BUILD" ]] \
+  || fail "staged app build number differs from the requested build"
+
+verify_nested_version() {
+  local info="$1/Contents/Info"
+  [[ "$(defaults read "$info" CFBundleShortVersionString)" == "$VERSION" \
+    && "$(defaults read "$info" CFBundleVersion)" == "$BUILD" ]] \
+    || fail "$2 version differs from the staged app"
+}
+provider="$APP/Contents/PlugIns/MostlyTextQuickLook.appex"
+verify_nested_version "$provider" "Quick Look extension"
+verify_nested_version "$provider/Contents/XPCServices/MostlyTextQuickLookWorker.xpc" "Quick Look worker"
 for name_key in CFBundleName CFBundleDisplayName; do
   [[ "$(defaults read "$APP/Contents/Info" "$name_key")" == "$APP_NAME" ]] \
     || fail "staged public app $name_key is not $APP_NAME"
@@ -249,7 +283,7 @@ record "public app: $APP_NAME.app (staged from $APP_SCHEME.app)"
 record "public CLI: $CLI_NAME (scheme $CLI_SCHEME)"
 record "embedded CLI: Contents/MacOS/mostlytext-cli"
 record "CLI installation: embedded app helper or explicit user-created symlink"
-record "version: $(defaults read "$APP/Contents/Info" CFBundleShortVersionString) ($(defaults read "$APP/Contents/Info" CFBundleVersion))"
+record "version: $VERSION ($BUILD)"
 record "bundle id: $(defaults read "$APP/Contents/Info" CFBundleIdentifier)"
 
 # ---------------------------------------------------------------- 3. sign-check
@@ -431,8 +465,6 @@ xcrun stapler staple "$APP"
 # standalone binary cannot locate its containing app and is not distributed.
 
 # ---------------------------------------------------------------- 6. dmg
-VERSION="$(defaults read "$APP/Contents/Info" CFBundleShortVersionString)"
-BUILD="$(defaults read "$APP/Contents/Info" CFBundleVersion)"
 if [[ "$MODE" == "release-candidate" ]]; then
   DMG="$OUT/$APP_NAME-$VERSION-$BUILD.dmg"
 elif [[ "$MODE" == "closed-beta" ]]; then
