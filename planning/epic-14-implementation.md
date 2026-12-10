@@ -2334,33 +2334,52 @@ The source design, hosted held-parse old-root/new-root image test and residual
 limits are recorded in `downstream/live-export-document-protection.md` and the
 E12 amendment. No native acceptance or optional feature activation is inferred.
 
-## Native Commands menu refresh
+## Commands menu refresh
 
-The Commands menu reloads the list of scripts each time it opens. Adding
-examples, adding your own executable, or removing one takes effect without
-restarting MostlyText. Merely opening the menu never runs a script.
+Install example scripts and reopen Commands in the same process to see the
+new entries. Changes made from Finder or Terminal appear on return to the
+app. An executable added by a background process appears when the filesystem
+delivers the change. Opening another menu must preserve its click targets.
 
-The observed failure on the signed private alpha was a stale SwiftUI menu
-body. The old menu read the folder when SwiftUI built the scene commands,
-so reopening the AppKit menu did not run discovery. The palette already scans
-when it opens. The [signed failure](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7578467612)
-traces to the same menu implementation in baseline `31a3108b922012af2fa2af537498d71ee3e9d249`.
+Main `31a3108b922012af2fa2af537498d71ee3e9d249` leaves Commands under SwiftUI
+ownership. Its menu body used to read scripts only when SwiftUI recomputed
+the scene. The [signed alpha failure](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7578467612)
+showed installed scripts in the palette and stale rows in Commands.
 
-`TextFilterCommands` now owns one AppKit menu. The app delegate attaches it
-before the native Window menu after startup, and reattaches it if SwiftUI
-replaces the main menu. The menu does an initial scan when created. AppKit's
-`menuNeedsUpdate` runs discovery when it asks for item titles. Updates that
-only match keyboard shortcuts skip the filesystem, and native menu validation
-consults the same active editor eligibility check. Selecting a script dispatches through the existing
-`WindowCoordinator` and `TextFilterCoordinator`. There is no file watcher or
-persisted menu state, and no change to script permissions or execution.
+The first PR #447 repair attached an AppKit item next to the Window menu.
+In two hosted runs on macOS 26.7.2, the licence journey failed when opening
+Help. The [final-head recording](https://github.com/Joncallim/mostlytext/actions/runs/48534680035/attempts/1)
+shows the extra top-level item disappearing while Help is open, shifting
+Help's menu bar position. The pointer failure precedes opening the licence
+window. A stable menu bar is a requirement for the refresh repair.
 
-`TextFilterCommandsTests` covers menu rebinding and the update boundary with
-installed examples, execute-permission changes and removals. It also checks
-that a shortcut-only update skips discovery. In a disposable
-macOS profile, open a document, add examples from Commands, dismiss the alert,
-and reopen the menu in the same process. Add and remove a disposable executable
-in the Commands folder and reopen the menu again. Check keyboard access and
-invoke the uppercase example against a selection, then undo and compare the
-text. Full keyboard and VoiceOver qualification remains with the signed
-release candidate.
+### Ownership and lifecycle
+
+SwiftUI owns the entire Commands group. A main-actor catalog publishes a
+value snapshot from the existing TextFilters discovery function. The scene
+reads that snapshot while it builds its commands. Add Example Scripts
+refreshes it synchronously before showing the result, and activation
+refreshes it for Finder and Terminal edits. The catalog reuses the app's
+existing FSEvents stream owner to watch only the Commands directory once
+normal startup admits its location. It refreshes on file and permission
+events and re-arms after a root change. The event task is canceled on
+replacement and shutdown. A failed attachment leaves activation and the
+existing explicit operations able to refresh and retry. A removed or
+unreadable directory yields no script rows. Equal snapshots skip publication.
+The UI-test session supplies its own Commands directory.
+
+Discovery only lists filenames. Selecting a script first rechecks its
+current discovery record, then uses the existing editor eligibility check,
+explicit user action, runner and undo path.
+The Command Palette keeps its independent on-open discovery.
+
+### Verification
+
+Use the existing licence-window journey to assert the Commands item and Help
+position stay stable while Help opens, then read and search the exact bundled
+notices. At the catalog boundary, exercise installation, addition, chmod,
+deletion, root replacement and teardown with disposable files and controlled
+events. In the signed app, install and edit scripts from the same process,
+run an example on the active document, verify Undo and the palette shortcut,
+and open Help and Settings. Full keyboard and VoiceOver qualification stays
+with the signed release candidate.
