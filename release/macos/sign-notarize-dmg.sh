@@ -206,6 +206,8 @@ build() {  # $1 scheme, $2 "app" to apply ENTITLEMENTS
   [[ -n "$REQUESTED_VERSION" ]] && extra+=(MOSTLYTEXT_RELEASE_VERSION="$REQUESTED_VERSION")
   [[ -n "$REQUESTED_BUILD" ]] && extra+=(MOSTLYTEXT_BUILD_NUMBER="$REQUESTED_BUILD")
   # A custom distribution build must omit Xcode's injected debugging entitlement.
+  # The project keeps testability on in Release for the hosted Release test
+  # lanes; a distributed build must not export internal symbols for tests.
   xcodebuild -project "$REPO/MacDown2/MacDown2.xcodeproj" -scheme "$1" \
     -configuration Release -destination 'platform=macOS' -derivedDataPath "$DERIVED" \
     -onlyUsePackageVersionsFromResolvedFile \
@@ -213,7 +215,7 @@ build() {  # $1 scheme, $2 "app" to apply ENTITLEMENTS
     CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
     MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY="$UPDATE_PUBLIC_ED_KEY" \
     MOSTLYTEXT_DISTRIBUTION_CHANNEL="$DISTRIBUTION_CHANNEL" MOSTLYTEXT_UPDATE_FEED_URL="$UPDATE_FEED_URL" \
-    ENABLE_HARDENED_RUNTIME=YES OTHER_CODE_SIGN_FLAGS=--timestamp \
+    ENABLE_HARDENED_RUNTIME=YES ENABLE_TESTABILITY=NO OTHER_CODE_SIGN_FLAGS=--timestamp \
     ${extra[@]+"${extra[@]}"} build
 }
 step "Release build: $APP_SCHEME"
