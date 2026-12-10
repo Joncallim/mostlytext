@@ -39,7 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     let startup: ApplicationMigrationStartup
     private let settingsStore: UserDefaultsAppSettingsStore
     @Published private(set) var normalLaunchReady = false
-    private var startupOpenFiles: [String] = []
+    private var startupOpenURLs: [URL] = []
     private var startupWindow: LegacyImportWindowController?
     private static let hasCompletedFirstRunKey = "com.joncallim.macdown2.hasCompletedFirstRun"
 
@@ -189,7 +189,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             }
         }
 
-        let hasQueuedDocuments = !Self.regularDocumentURLs(startupOpenFiles).isEmpty
+        let hasQueuedDocuments = !Self.regularDocumentURLs(startupOpenURLs).isEmpty
         if shouldShowFirstRun, launchURLs.isEmpty, launchFolderURL == nil, !hasQueuedDocuments {
             coordinator.showFirstRunWindow { [weak self] openedDocument in
                 guard let self else { return }
@@ -200,10 +200,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             hasPendingDocumentOpen = hasQueuedDocuments
             proceedWithNormalLaunch()
         }
-        let queued = startupOpenFiles
-        startupOpenFiles = []
+        let queued = startupOpenURLs
+        startupOpenURLs = []
         if !queued.isEmpty {
-            application(NSApp, openFiles: queued)
+            openRequestedDocuments(queued)
         }
     }
 
@@ -260,7 +260,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         } else {
             // Scheduled synchronously so the tracked restore task exists before
             // any reopen event can be handled; the grace delay inside gives
-            // `application(_:openFiles:)` a few run-loop ticks to arrive first.
+            // `application(_:open:)` a few run-loop ticks to arrive first.
             // A document the welcome window already opened must not discard a real saved session (only the empty-
             // session fallback, which would add a second Untitled tab, is skipped).
             coordinator.scheduleSessionRestore(createsUntitledWhenEmpty: !documentAlreadyOpened) { [weak self] in
@@ -287,16 +287,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         return false
     }
 
-    func application(_: NSApplication, openFiles filenames: [String]) {
+    /// SwiftUI's application delegate forwards external opens using the URL callback.
+    func application(_: NSApplication, open urls: [URL]) {
+        openRequestedDocuments(urls)
+    }
+
+    private func openRequestedDocuments(_ urls: [URL]) {
         guard normalLaunchReady else {
-            startupOpenFiles.append(contentsOf: filenames)
+            startupOpenURLs.append(contentsOf: urls)
             return
         }
         // AppKit also routes bare launch-argument paths (such as the
         // `-sessionDir` value under UI testing) and folder drops through this
         // handler. Only regular files count as document opens; anything else
         // must not suppress the session restore.
-        let fileURLs = Self.regularDocumentURLs(filenames)
+        let fileURLs = Self.regularDocumentURLs(urls)
         guard !fileURLs.isEmpty else { return }
         hasPendingDocumentOpen = true
         Task { @MainActor in
@@ -306,6 +311,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             }
         }
     }
+
+    static func regularDocumentURLs(_ urls: [URL]) -> [URL] {
+        urls
+            .filter(\.isFileURL)
+            .map { $0.resolvingFinalSymlink() }
+            .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true }
+    }
 }
 
 extension NSAppearance {
@@ -314,13 +326,5 @@ extension NSAppearance {
             return .dark
         }
         return .light
-    }
-}
-
-private extension AppDelegate {
-    private static func regularDocumentURLs(_ filenames: [String]) -> [URL] {
-        filenames
-            .map { URL(fileURLWithPath: $0).resolvingFinalSymlink() }
-            .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true }
     }
 }

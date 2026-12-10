@@ -247,7 +247,7 @@ final class WindowCoordinator {
     }
 
     /// Begins the launch-time session restore. A short grace period lets a
-    /// pending `application(_:openFiles:)` arrive before the restore decision;
+    /// pending `application(_:open:)` arrive before the restore decision;
     /// `isDocumentOpenPending` is evaluated after that delay. The work is
     /// tracked in `restoreTask` so ``ensureWindowExistsForReopen()`` can await
     /// it instead of racing a new window into existence ahead of the restored
@@ -259,7 +259,7 @@ final class WindowCoordinator {
         guard !hasRestoredSession else { return }
         hasRestoredSession = true
         restoreTask = Task { @MainActor [weak self] in
-            // Give `application(_:openFiles:)` a few run-loop ticks to arrive
+            // Give `application(_:open:)` a few run-loop ticks to arrive
             // before we fall back to restoring the previous session.
             try? await Task.sleep(for: .milliseconds(200))
             guard let self, !Task.isCancelled else { return }
