@@ -13,7 +13,7 @@
     "MacDown2/MacDown2/FirstRunWindowController.swift": "b8737772a8974cab6944c2b6c63bd711d35b24d47d99f4179b14085b1ebf4dbf",
     "MacDown2/MacDown2/LegacyImportWindowController.swift": "d39f33bf027f93975ee61088ae362951ff651f32b35f7f99612a10c31763fc9f",
     "MacDown2/MacDown2/NSFilePanelProvider.swift": "4c271f2082313934cb2f9cf51a82407a04e203211dcf2698fa99bdce09184eb8",
-    "MacDown2/MacDown2/TextFilterCommands.swift": "cb5766a60b190f486d73581c454871a7c365cf9524d772e9d09da71bc15d0bca",
+    "MacDown2/MacDown2/TextFilterCommands.swift": "4823d29f3038e83cfd7e252015c4ee01ed800e44edd716fd7988f10ee77bc955",
     "MacDown2/MacDown2/TextFilterCoordinator.swift": "c5de2d59e224e101231a3d02ff0b42790fcabb4b12514c372b2a15a693d6edff",
     "MacDown2/MacDown2/ThemeExportDocument.swift": "6384ff057496e0c505f04c70bbb5ef77d4bdada0ede2ebd4e7ab9afecec553c4",
     "MacDown2/MacDown2/ValidatedExportPanel.swift": "80a277a6cd22ba769f20ca731686dff72fc198150c49c522f0c115344853526a",
@@ -95,28 +95,36 @@
     },
     {
       "path": "MacDown2/MacDown2/TextFilterCommands.swift",
-      "line": 78,
+      "line": 15,
+      "kind": "appkit_constructor",
+      "literal": "\"\"",
+      "route": "plain",
+      "reason": "The empty key equivalent sets no shortcut for the parent item. Its displayed title uses the localized Commands key."
+    },
+    {
+      "path": "MacDown2/MacDown2/TextFilterCommands.swift",
+      "line": 117,
       "kind": "appkit_property",
       "literal": "\"Check that MostlyText can write to the Commands folder, then try again.\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/TextFilterCommands.swift",
-      "line": 84,
+      "line": 123,
       "kind": "appkit_property",
       "literal": "\"They're now listed in the Commands menu.\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/TextFilterCommands.swift",
-      "line": 87,
+      "line": 126,
       "kind": "appkit_property",
       "literal": "\"Example Scripts Already Installed\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/TextFilterCommands.swift",
-      "line": 88,
+      "line": 127,
       "kind": "appkit_property",
       "literal": "\"Nothing new to add — see \\\"Show Commands Folder\\\" for what's there.\"",
       "route": "localized"

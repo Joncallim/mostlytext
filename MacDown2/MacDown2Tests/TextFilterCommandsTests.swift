@@ -21,7 +21,8 @@ struct TextFilterCommandsTests {
         commands.install(in: mainMenu, before: windowsMenu)
         let menu = try #require(mainMenu.item(at: 0)?.submenu)
         let delegate = try #require(menu.delegate)
-        #expect((delegate as AnyObject) === commands)
+        let ownsDelegate = (delegate as AnyObject) === commands
+        #expect(ownsDelegate)
 
         let scripts = directory.appendingPathComponent("Commands", isDirectory: true)
         try FileManager.default.removeItem(at: scripts)
