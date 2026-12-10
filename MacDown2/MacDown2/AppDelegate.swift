@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     @Published private(set) var normalLaunchReady = false
     private var startupOpenURLs: [URL] = []
     private var startupWindow: LegacyImportWindowController?
+    private(set) lazy var textFilterCommands = TextFilterCommands(coordinator: coordinator)
     private static let hasCompletedFirstRunKey = "com.joncallim.macdown2.hasCompletedFirstRun"
 
     override init() {

@@ -964,10 +964,10 @@ Commands menu / palette (App target)
                                  editor is untouched — nothing was applied (§4 rule 6)
 ```
 
-No persistent state: `TextFilterCommandDiscovery.discoverCommands()` is
-called fresh whenever the Commands menu or palette is opened (a directory
-listing is cheap; there is no cache to invalidate when the user adds or
-edits a script between two invocations).
+The Commands menu and palette use stateless discovery. The [native menu
+refresh follow-up](#native-commands-menu-refresh) makes the AppKit menu
+rescan at its documented update callback, so external edits and example
+installation show up on the next opening.
 
 ---
 
@@ -1194,9 +1194,9 @@ same reparse cadence Preview already has, at the cost above.
 
 ## 12. Accessibility and localisation impact
 
-- The Commands menu is an ordinary SwiftUI `CommandMenu`/`Menu`, inheriting
-  standard VoiceOver/keyboard behaviour the same way every other menu in
-  `WorkspaceCommands.swift` already does.
+- The Commands menu uses native AppKit menu items, with the same top-level
+  position, labels and keyboard shortcut as the original SwiftUI menu.
+  See [the native refresh follow-up](#native-commands-menu-refresh).
 - The command palette is a new custom UI surface (a searchable list, not a
   standard menu) and is the one place in this epic that needs deliberate
   accessibility work: an `.accessibilityLabel` on the search field, each
@@ -2333,3 +2333,34 @@ if that Save As or another open would make the selected output an open document.
 The source design, hosted held-parse old-root/new-root image test and residual
 limits are recorded in `downstream/live-export-document-protection.md` and the
 E12 amendment. No native acceptance or optional feature activation is inferred.
+
+## Native Commands menu refresh
+
+The Commands menu reloads the list of scripts each time it opens. Adding
+examples, adding your own executable, or removing one takes effect without
+restarting MostlyText. Merely opening the menu never runs a script.
+
+The observed failure on the signed private alpha was a stale SwiftUI menu
+body. The old menu read the folder when SwiftUI built the scene commands,
+so reopening the AppKit menu did not run discovery. The palette already scans
+when it opens. The [signed failure](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7578467612)
+traces to the same menu implementation in baseline `31a3108b922012af2fa2af537498d71ee3e9d249`.
+
+`TextFilterCommands` now owns one AppKit menu. The app delegate attaches it
+before the native Window menu after startup, and reattaches it if SwiftUI
+replaces the main menu. The menu does an initial scan when created. AppKit's
+`menuNeedsUpdate` runs discovery when it asks for item titles. Updates that
+only match keyboard shortcuts skip the filesystem, and native menu validation
+consults the same active editor eligibility check. Selecting a script dispatches through the existing
+`WindowCoordinator` and `TextFilterCoordinator`. There is no file watcher or
+persisted menu state, and no change to script permissions or execution.
+
+`TextFilterCommandsTests` covers menu rebinding and the update boundary with
+installed examples, execute-permission changes and removals. It also checks
+that a shortcut-only update skips discovery. In a disposable
+macOS profile, open a document, add examples from Commands, dismiss the alert,
+and reopen the menu in the same process. Add and remove a disposable executable
+in the Commands folder and reopen the menu again. Check keyboard access and
+invoke the uppercase example against a selection, then undo and compare the
+text. Full keyboard and VoiceOver qualification remains with the signed
+release candidate.

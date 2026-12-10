@@ -32,7 +32,6 @@ private struct ApplicationScenes: Scene {
         .commands {
             if ready, let themeController = appDelegate.themeController {
                 WorkspaceCommands(themeController: themeController)
-                TextFilterCommands()
                 AboutCommands()
                 UpdateCommands(updateChannel: appDelegate.updateChannel)
             }

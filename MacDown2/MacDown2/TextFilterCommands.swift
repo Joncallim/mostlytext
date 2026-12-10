@@ -1,73 +1,112 @@
 import AppKit
 import FileCore
-import SwiftUI
 import TextFilters
 
-/// The "Commands" menu: discovered user text filters, plus the two
-/// deliberately manual affordances issue #15/epic-14-implementation.md §1
-/// calls for instead of auto-installing anything — "Show Commands Folder"
-/// and "Add Example Scripts". A separate `Commands` conformance from
-/// `WorkspaceCommands`, composed alongside it in `MacDown2App`, so this
-/// menu's discovery logic stays independently readable and neither file
-/// grows toward SwiftLint's `type_body_length` budget.
-struct TextFilterCommands: Commands {
-    @Environment(\.windowCoordinator) private var coordinator
+/// The native Commands menu refreshes its user scripts before AppKit displays it.
+@MainActor
+final class TextFilterCommands: NSObject, NSMenuDelegate, NSMenuItemValidation {
+    private let coordinator: WindowCoordinator
+    private let menuBarItem: NSMenuItem
 
-    var body: some Commands {
-        CommandMenu("Commands") {
-            Button("Command Palette…") {
-                coordinator?.toggleCommandPalette()
-            }
-            .keyboardShortcut("p", modifiers: [.command, .shift])
+    init(coordinator: WindowCoordinator) {
+        self.coordinator = coordinator
+        let title = String(localized: "Commands")
+        let menu = NSMenu(title: title)
+        menuBarItem = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        super.init()
+        menuBarItem.submenu = menu
+        menu.delegate = self
+        populate(menu, commands: TextFilterCommandDiscovery.discoverCommands(in: coordinator.commandsDirectory))
+    }
 
-            Divider()
+    /// SwiftUI may replace the main menu as its active scene changes. Insert
+    /// only our own item and leave the framework's menu delegates untouched.
+    func install(in mainMenu: NSMenu, before windowsMenu: NSMenu) {
+        guard menuBarItem.menu !== mainMenu else { return }
+        let index = mainMenu.indexOfItem(withSubmenu: windowsMenu)
+        guard index >= 0 else { return }
+        menuBarItem.menu?.removeItem(menuBarItem)
+        mainMenu.insertItem(menuBarItem, at: index)
+    }
 
-            let commands = coordinator
-                .map { TextFilterCommandDiscovery.discoverCommands(in: $0.commandsDirectory) } ?? []
-            if commands.isEmpty {
-                Text("No Commands Installed")
-            } else {
-                ForEach(commands) { command in
-                    Button(command.name) {
-                        Task { await coordinator?.textFilterCoordinator.run(command) }
-                    }
-                    .accessibilityIdentifier("textFilterCommand.\(command.id)")
-                }
-                .disabled(coordinator?.textFilterCoordinator.canRunTextFilters != true)
-            }
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        updateFilterRows(in: menu, properties: menu.propertiesToUpdate)
+    }
 
-            Divider()
-
-            Button("Show Commands Folder") {
-                guard let directory = coordinator?.commandsDirectory else { return }
-                // Discovery creates the directory as a side effect (§9); the
-                // folder must exist before Finder can open it.
-                _ = TextFilterCommandDiscovery.discoverCommands(in: directory)
-                NSWorkspace.shared.open(directory)
-            }
-
-            Button("Add Example Scripts") {
-                guard let directory = coordinator?.commandsDirectory else { return }
-                let result = BundledExampleScripts.install(into: directory)
-                Self.presentAddExampleScriptsResult(result)
-            }
+    func updateFilterRows(in menu: NSMenu, properties: NSMenu.Properties) {
+        // Key-equivalent lookup can call this delegate without asking for titles.
+        guard properties.contains(.propertyItemTitle) else { return }
+        let commands = TextFilterCommandDiscovery.discoverCommands(in: coordinator.commandsDirectory)
+        let visible = menu.items.compactMap { $0.representedObject as? TextFilterCommand }
+        if commands != visible {
+            populate(menu, commands: commands)
         }
     }
 
-    /// `install(into:)` runs silently by design (it may run repeatedly as
-    /// the user reopens this menu) but its *result* was never surfaced at
-    /// all — a user clicking this had no way to tell whether it had done
-    /// anything, short of separately opening "Show Commands Folder" to
-    /// check (manual verification finding). A plain, undismissable-window
-    /// `NSAlert` is deliberately not sheeted on any particular document
-    /// window: unlike a text filter's failure, this action has no single
-    /// originating window to sheet against.
-    ///
-    /// `hadFailure` is reported as its own case — separate from "zero
-    /// installed" — because a permission, disk-full, or other filesystem
-    /// failure previously collapsed into the exact same "already
-    /// installed" message a genuinely no-op run produces, hiding a real
-    /// error behind a reassuring one (Codex review finding, PR #56).
+    private func populate(_ menu: NSMenu, commands: [TextFilterCommand]) {
+        menu.removeAllItems()
+        let palette = menu.addItem(
+            withTitle: String(localized: "Command Palette…"), action: #selector(togglePalette(_:)), keyEquivalent: "p"
+        )
+        palette.target = self
+        palette.keyEquivalentModifierMask = [.command, .shift]
+        menu.addItem(.separator())
+
+        if commands.isEmpty {
+            let placeholder = NSMenuItem(
+                title: String(localized: "No Commands Installed"),
+                action: nil,
+                keyEquivalent: ""
+            )
+            placeholder.isEnabled = false
+            menu.addItem(placeholder)
+        } else {
+            for command in commands {
+                let item = menu.addItem(withTitle: command.name, action: #selector(runFilter(_:)), keyEquivalent: "")
+                item.target = self
+                item.representedObject = command
+                item.setAccessibilityIdentifier("textFilterCommand.\(command.id)")
+            }
+        }
+
+        menu.addItem(.separator())
+        menu.addItem(
+            withTitle: String(localized: "Show Commands Folder"), action: #selector(showCommandsFolder(_:)),
+            keyEquivalent: ""
+        ).target = self
+        menu.addItem(
+            withTitle: String(localized: "Add Example Scripts"), action: #selector(addExampleScripts(_:)),
+            keyEquivalent: ""
+        ).target = self
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        menuItem.action != #selector(runFilter(_:)) || coordinator.textFilterCoordinator.canRunTextFilters
+    }
+
+    @objc private func togglePalette(_: NSMenuItem) {
+        coordinator.toggleCommandPalette()
+    }
+
+    @objc private func runFilter(_ sender: NSMenuItem) {
+        guard let command = sender.representedObject as? TextFilterCommand else { return }
+        Task { await coordinator.textFilterCoordinator.run(command) }
+    }
+
+    @objc private func showCommandsFolder(_: NSMenuItem) {
+        // Discovery also creates the directory if it doesn't exist yet.
+        let directory = coordinator.commandsDirectory
+        _ = TextFilterCommandDiscovery.discoverCommands(in: directory)
+        NSWorkspace.shared.open(directory)
+    }
+
+    @objc private func addExampleScripts(_: NSMenuItem) {
+        let result = BundledExampleScripts.install(into: coordinator.commandsDirectory)
+        Self.presentAddExampleScriptsResult(result)
+    }
+
+    /// Report partial or failed writes separately from an already installed set.
+    /// This command does not have an originating document window for a sheet.
     private static func presentAddExampleScriptsResult(_ result: BundledExampleScripts.InstallResult) {
         let alert = NSAlert()
         if result.hadFailure {
@@ -97,5 +136,15 @@ struct TextFilterCommands: Commands {
         return String(AttributedString(
             localized: "^[Added \(count) Example Script](inflect: true)", bundle: bundle, locale: locale
         ).characters)
+    }
+}
+
+extension AppDelegate {
+    func applicationDidUpdate(_ notification: Notification) {
+        guard normalLaunchReady,
+              let application = notification.object as? NSApplication,
+              let mainMenu = application.mainMenu,
+              let windowsMenu = application.windowsMenu else { return }
+        textFilterCommands.install(in: mainMenu, before: windowsMenu)
     }
 }
