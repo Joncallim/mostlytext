@@ -12,6 +12,8 @@ settings:
     SWIFT_VERSION: '6.0'
     SWIFT_STRICT_CONCURRENCY: complete
     MACOSX_DEPLOYMENT_TARGET: '26.0'
+    MOSTLYTEXT_RELEASE_VERSION: '0.1.0'
+    MOSTLYTEXT_BUILD_NUMBER: '1'
 packages:
   Textual:
     url: https://github.com/Joncallim/textual
@@ -120,8 +122,8 @@ targets:
         CFBundleDisplayName: MostlyText
         MostlyTextUITestOwnerUID: '$(MOSTLYTEXT_UI_TEST_OWNER_UID)'
         CFBundleIconName: AppIcon
-        CFBundleShortVersionString: 0.1.0
-        CFBundleVersion: '1'
+        CFBundleShortVersionString: '$(MOSTLYTEXT_RELEASE_VERSION)'
+        CFBundleVersion: '$(MOSTLYTEXT_BUILD_NUMBER)'
         MostlyTextDistributionChannel: '$(MOSTLYTEXT_DISTRIBUTION_CHANNEL)'
         SUFeedURL: '$(MOSTLYTEXT_UPDATE_FEED_URL)'
         SUPublicEDKey: '$(MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY)'
@@ -271,8 +273,8 @@ targets:
       path: MacDown2QuickLook/Info.plist
       properties:
         CFBundleDisplayName: MostlyText
-        CFBundleShortVersionString: 0.1.0
-        CFBundleVersion: '1'
+        CFBundleShortVersionString: '$(MOSTLYTEXT_RELEASE_VERSION)'
+        CFBundleVersion: '$(MOSTLYTEXT_BUILD_NUMBER)'
         NSExtension:
           NSExtensionPointIdentifier: com.apple.quicklook.preview
           NSExtensionPrincipalClass: '$(PRODUCT_MODULE_NAME).MarkdownQuickLookProvider'
@@ -326,8 +328,8 @@ targets:
     info:
       path: MacDown2QuickLookWorker/Info.plist
       properties:
-        CFBundleShortVersionString: 0.1.0
-        CFBundleVersion: '1'
+        CFBundleShortVersionString: '$(MOSTLYTEXT_RELEASE_VERSION)'
+        CFBundleVersion: '$(MOSTLYTEXT_BUILD_NUMBER)'
         XPCService:
           ServiceType: Application
     entitlements:
