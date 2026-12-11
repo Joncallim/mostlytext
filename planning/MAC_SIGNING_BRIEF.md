@@ -181,13 +181,18 @@ The expected result is **hardened runtime with no entitlements**:
 
 Confirm this with the smoke test in step 3.
 
-- **If everything works:** nothing more to change in the project. Since
-  PR #449, `MacDown2/project.yml` sets `ENABLE_HARDENED_RUNTIME: YES` in the
-  **Release** configuration of the shipped targets (`MacDown2`,
-  `MostlyTextQuickLook`, `MostlyTextQuickLookWorker` and `MostlyTextCommand`),
-  matching what the signing script already passes. Debug builds and CI's
-  unsigned Debug test runs are unchanged. The smoke test is still what proves
-  the app works under the hardened runtime.
+- **Known Quick Look risk:** in PR #449, CI's production Finder
+  qualification stopped showing Mermaid diagrams in Quick Look once the Quick
+  Look extension and its worker were built with the hardened runtime (ad hoc
+  signed). The same check passed on `main` without it. The signing script
+  turns the hardened runtime on for every target, so check Mermaid in Quick
+  Look early in the smoke test.
+- **If everything works:** since PR #449, `MacDown2/project.yml` sets
+  `ENABLE_HARDENED_RUNTIME: YES` in the **Release** configuration of
+  `MacDown2` and `MostlyTextCommand`, matching the signing script. Add it to
+  `MostlyTextQuickLook` and `MostlyTextQuickLookWorker` as well, and check
+  that the production Finder qualification passes. Debug builds are
+  unchanged.
 - **If a feature fails only under the hardened runtime:** capture the console
   error, identify the single entitlement it needs, re-run with
   `ENTITLEMENTS=<file>`, and commit that `.entitlements` file with the
@@ -265,7 +270,7 @@ Open **one pull request** from `release/signing-dry-run` containing:
   - The clean-install and smoke-test results, with screenshots of the
     Gatekeeper dialogs. Screenshots must show no keychain or account details.
 - If an entitlement was needed: its file and the reason. `project.yml`
-  already sets the hardened runtime for the shipped Release targets.
+  already sets the hardened runtime for the app and CLI Release builds.
 
 **Do not commit** the DMG, the zips, the app, the `DerivedData` folder or
 `run.log` (the log is only for your own debugging). They stay in the
