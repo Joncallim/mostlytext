@@ -30,6 +30,12 @@ INVENTORY = {"components": [
     {"id": "neon", "kind": "swiftpm", "version": "e0d2f7fb", "upstream": "https://github.com/Joncallim/Neon"},
     {"id": "expat", "kind": "embedded", "version": "2.8.4"},
     {"id": "font", "kind": "font", "version": "1.0"},
+    {"id": "d2-js-lodash", "kind": "attribution", "version": "4.17.15",
+     "upstream": "https://registry.npmjs.org/lodash/-/lodash-4.17.15.tgz"},
+    {"id": "d2-build-golang.org-x-net", "kind": "attribution", "version": "publisher source-build input v0.35.0",
+     "upstream": "https://golang.org/x/net"},
+    {"id": "d2-native-go-amd64-memmove", "kind": "attribution", "version": "Go 1.24.6, Darwin x86_64",
+     "upstream": "https://github.com/golang/go/blob/go1.24.6/src/runtime/memmove_amd64.s"},
 ]}
 
 
@@ -81,19 +87,32 @@ class OSVWatchTests(unittest.TestCase):
             ("Go", "stdlib", "1.24.6"),
             ("crates.io", "tree-sitter", "0.25.10"),
             ("SwiftURL", "github.com/sparkle-project/Sparkle", "2.10.1"),
+            ("npm", "lodash", "4.17.15"),
+            ("Go", "golang.org/x/net", "0.35.0"),
         })
-        self.assertEqual(uncovered, ["expat", "neon"])
+        self.assertEqual(uncovered, ["d2-native-go-amd64-memmove", "expat", "neon"])
 
     def test_no_advisories_passes_and_lists_what_is_not_covered(self) -> None:
         status, output = self.run_watch(FakeOSV({}))
         self.assertEqual(status, 0, output)
         self.assertIn("Unaccepted advisories: **0**", output)
-        self.assertIn("expat, neon", output)
+        self.assertIn("d2-native-go-amd64-memmove, expat, neon", output)
 
     def test_unaccepted_advisory_fails_and_names_component_and_cve(self) -> None:
         status, output = self.run_watch(FakeOSV({"stdlib": ["GO-2026-1"]}))
         self.assertEqual(status, 1)
-        self.assertIn("| stdlib 1.24.6 (Go) | GO-2026-1 | CVE-2026-0001 | Problem / in GO-2026-1 |", output)
+        self.assertIn("| stdlib 1.24.6 (Go) | GO-2026-1 | CVE-2026-0001 | Problem \\| in GO-2026-1 |", output)
+
+    def test_report_only_lists_advisories_but_passes_and_still_fails_on_errors(self) -> None:
+        args = ["--inventory", str(self.inventory), "--accepted", str(self.accepted), "--report-only"]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            self.assertEqual(osv_watch.main(args, fetch=FakeOSV({"stdlib": ["GO-2026-1"]}), today=TODAY), 0)
+            self.assertIn("GO-2026-1", out.getvalue())
+
+            def broken(url: str, body: dict | None) -> dict:
+                raise osv_watch.urllib.error.URLError("offline")
+            self.assertEqual(osv_watch.main(args, fetch=broken, today=TODAY), 2)
 
     def test_every_page_of_results_is_read(self) -> None:
         status, output = self.run_watch(FakeOSV({"mermaid": ["GHSA-1"]}, paged={"mermaid": ["GHSA-2"]}))
@@ -118,7 +137,30 @@ class OSVWatchTests(unittest.TestCase):
         self.accepted.write_text(json.dumps({"accepted": [entry]}))
         status, output = self.run_watch(FakeOSV({}))
         self.assertEqual(status, 0)
-        self.assertIn("GHSA-old: no longer reported", output)
+        self.assertIn("GHSA-old (mermaid): no longer reported", output)
+
+    def test_acceptance_covers_only_the_component_it_names(self) -> None:
+        entry = {"id": "GO-2026-1", "component": "mermaid", "reason": "wrong component", "review_by": "2027-01-01"}
+        self.accepted.write_text(json.dumps({"accepted": [entry]}))
+        status, output = self.run_watch(FakeOSV({"stdlib": ["GO-2026-1"]}))
+        self.assertEqual(status, 1)
+        self.assertIn("GO-2026-1 (mermaid): no longer reported", output)
+
+    def test_acceptance_must_be_reviewed_within_six_months(self) -> None:
+        entry = {"id": "GO-2026-1", "component": "d2-go-runtime", "reason": "r", "review_by": "2099-01-01"}
+        self.accepted.write_text(json.dumps({"accepted": [entry]}))
+        status, output = self.run_watch(FakeOSV({}))
+        self.assertEqual(status, 2)
+        self.assertIn("the latest allowed is 2027-06-09", output)
+
+    def test_nothing_to_look_up_is_an_error(self) -> None:
+        self.inventory.write_text(json.dumps({"components": [{"id": "font", "kind": "font", "version": "1"}]}))
+        status, output = self.run_watch(FakeOSV({}))
+        self.assertEqual(status, 2)
+        self.assertIn("nothing to look up", output)
+
+    def test_table_cells_cannot_break_the_table_or_inject_html(self) -> None:
+        self.assertEqual(osv_watch.one_line("a <b>|c\\\n d"), "a &lt;b&gt;\\|c\\\\ d")
 
     def test_incomplete_acceptance_or_failed_lookup_is_an_error_not_a_pass(self) -> None:
         self.accepted.write_text(json.dumps({"accepted": [{"id": "GO-2026-1"}]}))
@@ -127,11 +169,15 @@ class OSVWatchTests(unittest.TestCase):
         self.assertIn("lacks component, reason, review_by", output)
         self.accepted.unlink()
 
-        def broken(url: str, body: dict | None) -> dict:
-            raise osv_watch.urllib.error.URLError("offline")
-        status, output = self.run_watch(broken)
-        self.assertEqual(status, 2)
-        self.assertIn("could not run", output)
+        failures = [osv_watch.urllib.error.URLError("offline"),
+                    osv_watch.http.client.IncompleteRead(b""), AttributeError("not a dict")]
+        for failure in failures:
+            with self.subTest(failure=type(failure).__name__):
+                def broken(url: str, body: dict | None, failure: Exception = failure) -> dict:
+                    raise failure
+                status, output = self.run_watch(broken)
+                self.assertEqual(status, 2)
+                self.assertIn("could not run", output)
 
     def test_committed_inventory_and_accepted_list_load(self) -> None:
         inventory = json.loads((REPO / "compliance/inventory.json").read_text())

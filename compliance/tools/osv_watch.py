@@ -11,11 +11,12 @@ an advisory applies that hasn't been accepted in compliance/osv-accepted.json.
 It runs weekly on a Linux runner (.github/workflows/dependency-advisories.yml).
 It is deliberately not part of compliance.yml, which needs no network access.
 
-Components it can't map to an OSV package (forks pinned by revision, C
-libraries such as Expat and libyaml) are listed as "not covered" so they stay
-visible; check those by hand when their upstream publishes a fix.
+Every other component that carries code (forks pinned by revision, C libraries
+such as Expat and libyaml, single source files) is listed as "not covered" so
+it stays visible; check those by hand when their upstream publishes a fix.
 
 Exit status: 0 nothing unaccepted, 1 unaccepted advisories, 2 lookup failed.
+--report-only (used on pull requests) lists advisories but exits 0 for them.
 
 Run: python3 compliance/tools/osv_watch.py
 """
@@ -24,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import http.client
 import json
 import os
 import re
@@ -37,6 +39,7 @@ from typing import Callable
 REPO = Path(__file__).resolve().parents[2]
 API = "https://api.osv.dev/v1"
 BATCH_LIMIT = 1000
+MAX_ACCEPTANCE = dt.timedelta(days=180)  # an acceptance must be looked at again within this
 
 # Inventory components whose version isn't an npm spec or a plain SwiftPM
 # release, mapped to the OSV package that tracks the same code.
@@ -46,14 +49,24 @@ MAPPED = {
 }
 SEMVER = re.compile(r"^v?(\d+\.\d+\.\d+)$")
 ANY_SEMVER = re.compile(r"(\d+\.\d+\.\d+)")
+# An npm tarball URL: https://registry.npmjs.org/<name>/-/<file>-<version>.tgz
+NPM_TARBALL = re.compile(r"https://registry\.npmjs\.org/((?:@[^/]+/)?[^/]+)/-/[^/]+-(\d+\.\d+\.\d+[^/]*)\.tgz")
+# A Go module version inside free text, such as "publisher source-build input v0.35.0".
+GO_VERSION = re.compile(r"(?:^|\s)v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+incompatible)?(?:\s|$)")
+# Go module paths start with a host name; a /blob/ URL is a single source file, not a module.
+GO_MODULE = re.compile(r"https://((?:github\.com|golang\.org|oss\.terrastruct\.com|gopkg\.in)/[^#?]+?)/?")
+# Inventory ids of Go modules compiled into the D2 renderer.
+GO_MODULE_IDS = ("d2-build-", "d2-native-")
+# Kinds that carry no code (fonts, data files) aren't expected to have advisories.
+NO_CODE_KINDS = {"font", "data"}
 
 
 @dataclass(frozen=True)
 class Query:
-    component: str
     ecosystem: str
     name: str
     version: str
+    components: tuple[str, ...] = ()
 
     def label(self) -> str:
         return f"{self.name} {self.version} ({self.ecosystem})"
@@ -67,30 +80,39 @@ def github_name(url: str | None) -> str | None:
     return match.group(1) if match else None
 
 
+def package_for(component: dict) -> tuple[str, str, str] | None:
+    """The OSV (ecosystem, name, version) that tracks this component, if any."""
+    cid, version = component["id"], str(component.get("version", ""))
+    upstream = str(component.get("upstream") or "")
+    if component.get("npm"):
+        name, _, npm_version = component["npm"].rpartition("@")
+        return ("npm", name, npm_version) if name and npm_version else None
+    if cid in MAPPED:
+        match = ANY_SEMVER.search(version)
+        return (*MAPPED[cid], match.group(1)) if match else None
+    if match := NPM_TARBALL.fullmatch(upstream):
+        return ("npm", match.group(1), match.group(2))
+    if component.get("kind") == "swiftpm":
+        match, name = SEMVER.match(version), github_name(upstream)
+        return ("SwiftURL", name, match.group(1)) if match and name else None
+    module, go_version = GO_MODULE.fullmatch(upstream), GO_VERSION.search(version)
+    if cid.startswith(GO_MODULE_IDS) and module and go_version and "/blob/" not in upstream:
+        return ("Go", module.group(1), go_version.group(1))
+    return None
+
+
 def build_queries(inventory: dict) -> tuple[list[Query], list[str]]:
     """Return the OSV queries and the ids of components that can't be checked."""
-    queries: dict[tuple[str, str, str], Query] = {}
+    owners: dict[tuple[str, str, str], list[str]] = {}
     uncovered: list[str] = []
     for component in inventory["components"]:
-        cid, version = component["id"], str(component.get("version", ""))
-        query = None
-        if component.get("npm"):
-            name, _, npm_version = component["npm"].rpartition("@")
-            if name and npm_version:
-                query = Query(cid, "npm", name, npm_version)
-        elif cid in MAPPED:
-            match = ANY_SEMVER.search(version)
-            if match:
-                query = Query(cid, *MAPPED[cid], match.group(1))
-        elif component.get("kind") == "swiftpm":
-            match, name = SEMVER.match(version), github_name(component.get("upstream"))
-            if match and name:
-                query = Query(cid, "SwiftURL", name, match.group(1))
-        if query:
-            queries.setdefault((query.ecosystem, query.name, query.version), query)
-        elif component.get("kind") in {"swiftpm", "embedded", "vendored-source", "vendored-bundle"}:
-            uncovered.append(cid)
-    return list(queries.values()), sorted(uncovered)
+        package = package_for(component)
+        if package:
+            owners.setdefault(package, []).append(component["id"])
+        elif component.get("kind") not in NO_CODE_KINDS:
+            uncovered.append(component["id"])
+    queries = [Query(*package, tuple(ids)) for package, ids in owners.items()]
+    return queries, sorted(uncovered)
 
 
 Fetch = Callable[[str, dict | None], dict]
@@ -124,7 +146,7 @@ def advisory_ids(queries: list[Query], fetch: Fetch) -> dict[Query, set[str]]:
     return found
 
 
-def load_accepted(path: Path, today: dt.date) -> tuple[dict[str, dict], list[str]]:
+def load_accepted(path: Path, today: dt.date) -> tuple[dict[str, list[dict]], list[str]]:
     """Accepted advisories still within their review date, and notes on the rest."""
     if not path.exists():
         return {}, []
@@ -134,18 +156,31 @@ def load_accepted(path: Path, today: dt.date) -> tuple[dict[str, dict], list[str
         missing = [key for key in ("id", "component", "reason", "review_by") if not entry.get(key)]
         if missing:
             raise ValueError(f"accepted entry {entry.get('id', '?')} lacks {', '.join(missing)}")
-        if dt.date.fromisoformat(entry["review_by"]) < today:
+        review_by = dt.date.fromisoformat(entry["review_by"])
+        if review_by > today + MAX_ACCEPTANCE:
+            raise ValueError(f"accepted entry {entry['id']} is reviewed after {review_by}; "
+                             f"the latest allowed is {today + MAX_ACCEPTANCE}")
+        if review_by < today:
             notes.append(f"{entry['id']}: acceptance expired on {entry['review_by']}; review it again")
         else:
-            current[entry["id"]] = entry
+            current.setdefault(entry["id"], []).append(entry)
     return current, notes
 
 
 def one_line(text: str) -> str:
-    return " ".join(str(text).split()).replace("|", "/")[:160]
+    """One Markdown table cell: no line breaks, and nothing that ends the cell or reads as HTML."""
+    text = " ".join(str(text).split())[:160]
+    for char, escaped in (("\\", "\\\\"), ("|", "\\|"), ("<", "&lt;"), (">", "&gt;")):
+        text = text.replace(char, escaped)
+    return text
 
 
-def report(found: dict[Query, set[str]], details: dict[str, dict], accepted: dict[str, dict],
+def is_accepted(query: Query, vid: str, accepted: dict[str, list[dict]]) -> bool:
+    """An acceptance covers the advisory only for the component it names."""
+    return any(entry["component"] in query.components for entry in accepted.get(vid, []))
+
+
+def report(found: dict[Query, set[str]], details: dict[str, dict], accepted: dict[str, list[dict]],
            notes: list[str], uncovered: list[str], checked: int) -> tuple[str, int]:
     open_rows, accepted_rows = [], []
     for query in sorted(found, key=Query.label):
@@ -153,11 +188,13 @@ def report(found: dict[Query, set[str]], details: dict[str, dict], accepted: dic
             info = details.get(vid, {})
             aliases = ", ".join(a for a in info.get("aliases", []) if a.startswith("CVE-")) or "-"
             row = f"| {query.label()} | {vid} | {aliases} | {one_line(info.get('summary') or info.get('details', ''))} |"
-            (accepted_rows if vid in accepted else open_rows).append(row)
-    seen = {vid for ids in found.values() for vid in ids}
-    stale = sorted(set(accepted) - seen)
+            (accepted_rows if is_accepted(query, vid, accepted) else open_rows).append(row)
+    used = {(entry["id"], entry["component"]) for query, ids in found.items() for vid in ids
+            for entry in accepted.get(vid, []) if entry["component"] in query.components}
+    stale = sorted(f"{entry['id']} ({entry['component']})" for entries in accepted.values()
+                   for entry in entries if (entry["id"], entry["component"]) not in used)
     lines = [f"# OSV advisory check", "",
-             f"Checked {checked} components. Unaccepted advisories: **{len(open_rows)}**. "
+             f"Checked {checked} packages. Unaccepted advisories: **{len(open_rows)}**. "
              f"Accepted: {len(accepted_rows)}.", ""]
     header = ["| Component | Advisory | CVE | Summary |", "| --- | --- | --- | --- |"]
     if open_rows:
@@ -169,7 +206,9 @@ def report(found: dict[Query, set[str]], details: dict[str, dict], accepted: dic
         lines += [f"- {note}" for note in notes]
         lines += [f"- {vid}: no longer reported; remove it from osv-accepted.json" for vid in stale]
         lines.append("")
-    lines += ["## Not covered by OSV (check by hand)", "", ", ".join(uncovered) or "none", ""]
+    lines += [f"## Not covered by OSV ({len(uncovered)}, check by hand)", "",
+              "<details><summary>Components OSV can't look up</summary>", "",
+              ", ".join(uncovered) or "none", "", "</details>", ""]
     return "\n".join(lines), (1 if open_rows else 0)
 
 
@@ -177,15 +216,20 @@ def main(argv: list[str] | None = None, fetch: Fetch = http_fetch, today: dt.dat
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--inventory", type=Path, default=REPO / "compliance/inventory.json")
     parser.add_argument("--accepted", type=Path, default=REPO / "compliance/osv-accepted.json")
+    parser.add_argument("--report-only", action="store_true",
+                        help="list unaccepted advisories but exit 0; a failed lookup still exits 2")
     args = parser.parse_args(argv)
     today = today or dt.datetime.now(dt.timezone.utc).date()
     try:
         inventory = json.loads(args.inventory.read_text(encoding="utf-8"))
         accepted, notes = load_accepted(args.accepted, today)
         queries, uncovered = build_queries(inventory)
+        if not queries:
+            raise ValueError("the inventory gave nothing to look up")
         found = advisory_ids(queries, fetch)
         details = {vid: fetch(f"{API}/vulns/{vid}", None) for ids in found.values() for vid in sorted(ids)}
-    except (OSError, ValueError, KeyError, urllib.error.URLError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError,
+            http.client.HTTPException, urllib.error.URLError) as error:
         print(f"OSV check could not run: {error}", file=sys.stderr)
         return 2
     text, status = report(found, details, accepted, notes, uncovered, len(queries))
@@ -194,7 +238,7 @@ def main(argv: list[str] | None = None, fetch: Fetch = http_fetch, today: dt.dat
     if summary:
         with open(summary, "a", encoding="utf-8") as handle:
             handle.write(text + "\n")
-    return status
+    return 0 if args.report_only else status
 
 
 if __name__ == "__main__":

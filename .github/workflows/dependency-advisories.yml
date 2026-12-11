@@ -6,9 +6,11 @@ name: Dependency advisories
 # JavaScript bundles, the D2 Go runtime and the forked Swift packages are
 # vendored rather than resolved by a package manager it understands.
 #
-# Fails on any advisory that isn't listed, with a reason and a review date, in
-# compliance/osv-accepted.json. A failed lookup also fails, so a quiet run
-# always means the check really ran. Components OSV can't look up (C sources,
+# The weekly and manual runs fail on any advisory that isn't listed, with a
+# reason and a review date, in compliance/osv-accepted.json. On a pull request
+# the same report is written to the job summary but only a failed lookup fails
+# the job, so an unrelated inventory change isn't blocked by older advisories.
+# A failed lookup always fails, so a quiet run means the check really ran. Components OSV can't look up (C sources,
 # forks pinned to a revision) are listed in the job summary.
 
 on:
@@ -21,6 +23,7 @@ on:
       - compliance/inventory.json
       - compliance/osv-accepted.json
       - compliance/tools/osv_watch.py
+      - compliance/tests/test_osv_watch.py
       - .github/workflows/dependency-advisories.yml
 
 permissions:
@@ -42,4 +45,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check components against OSV
-        run: python3 compliance/tools/osv_watch.py
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            python3 compliance/tools/osv_watch.py --report-only
+          else
+            python3 compliance/tools/osv_watch.py
+          fi
