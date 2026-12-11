@@ -7,6 +7,8 @@
 #   2. build      Release build of the app and CLI with the hardened runtime
 #   3. sign-check seal Sparkle helpers and verify this Developer ID, the
 #                 hardened runtime and a secure timestamp on every binary
+#   3b. symbols   keep the Release dSYMs (not distributed) and check that their
+#                 UUIDs match the app, Quick Look and CLI binaries
 #   4. licences   compliance.py check --release --artifact against the built app
 #   5. notarise   submit the app (including its CLI), wait, save logs, staple the app
 #   6. dmg        build a DMG (app, MIT licence, /Applications link), sign, notarise, staple
@@ -216,6 +218,7 @@ build() {  # $1 scheme, $2 "app" to apply ENTITLEMENTS
     MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY="$UPDATE_PUBLIC_ED_KEY" \
     MOSTLYTEXT_DISTRIBUTION_CHANNEL="$DISTRIBUTION_CHANNEL" MOSTLYTEXT_UPDATE_FEED_URL="$UPDATE_FEED_URL" \
     ENABLE_HARDENED_RUNTIME=YES ENABLE_TESTABILITY=NO OTHER_CODE_SIGN_FLAGS=--timestamp \
+    DEBUG_INFORMATION_FORMAT=dwarf-with-dsym \
     ${extra[@]+"${extra[@]}"} build
 }
 step "Release build: $APP_SCHEME"
@@ -374,6 +377,62 @@ done < <(find "$APP" "$CLI" -type f -print0)
 record "mach-o binaries checked: $macho_count"
 record "mach-o architecture slices checked: $(wc -l < "$EVIDENCE/macho-signatures.txt" | tr -d ' ')"
 
+# ---------------------------------------------------------------- 3b. symbols
+# Keep the debug symbols so crash reports from this build can be read later.
+# They are not distributed: the DMG holds only the app and the licence. Each
+# shipped executable's UUIDs must match its dSYM, or the symbols are useless.
+step "Keep debug symbols"
+case "$MODE" in  # the DMG and the symbols archive share this, so they can't be mixed up
+  release-candidate) BUILD_SUFFIX="" ;;
+  closed-beta)       BUILD_SUFFIX="-closed-beta" ;;
+  *)                 BUILD_SUFFIX="-dryrun" ;;
+esac
+DSYMS="$OUT/dSYMs"
+DSYM_ARCHIVE="$OUT/$APP_NAME-$VERSION-$BUILD$BUILD_SUFFIX-dSYMs.zip"
+mkdir -p "$DSYMS"
+: > "$EVIDENCE/dsym-uuids.txt"
+symbols_ok=1
+uuids() { { dwarfdump --uuid "$1" 2>>"$EVIDENCE/dsym-dwarfdump.stderr" || true; } | awk '$1 == "UUID:" {print $2, $3}' | sort; }
+check_symbols() {  # $1 dSYM name in the build products, $2 shipped executable
+  local dsym="$PRODUCTS/$1" expected actual
+  if [[ ! -d "$dsym" || -L "$dsym" ]]; then
+    echo "missing  $1 for ${2#"$OUT"/}" >> "$EVIDENCE/dsym-uuids.txt"; symbols_ok=0; return
+  fi
+  [[ -e "$DSYMS/$1" ]] || ditto "$dsym" "$DSYMS/$1" || fail "could not copy $1"
+  expected="$(uuids "$2")"
+  actual="$(uuids "$DSYMS/$1")"  # the copy that gets archived
+  if [[ -n "$expected" && "$expected" == "$actual" ]]; then
+    echo "match    $1 ${2#"$OUT"/}: $(tr '\n' ' ' <<<"$expected")" >> "$EVIDENCE/dsym-uuids.txt"
+  else
+    echo "MISMATCH $1 ${2#"$OUT"/}" >> "$EVIDENCE/dsym-uuids.txt"; symbols_ok=0
+  fi
+}
+executable() {  # an unreadable name leaves a path with no UUIDs, so it is reported as a mismatch
+  local name
+  name="$(defaults read "$1/Contents/Info" CFBundleExecutable 2>/dev/null)" || name=""
+  echo "$1/Contents/MacOS/$name"
+}
+check_symbols "$APP_SCHEME.app.dSYM" "$(executable "$APP")"
+check_symbols "MostlyTextQuickLook.appex.dSYM" "$(executable "$provider")"
+check_symbols "MostlyTextQuickLookWorker.xpc.dSYM" \
+  "$(executable "$provider/Contents/XPCServices/MostlyTextQuickLookWorker.xpc")"
+check_symbols "$CLI_NAME.dSYM" "$CLI"
+check_symbols "$CLI_NAME.dSYM" "$EMBEDDED_CLI"
+# Keep any other symbols the build made (a dynamic framework, say) too, so a
+# crash in one can still be read; they have no shipped binary to check here.
+for extra in "$PRODUCTS"/*.dSYM; do
+  [[ -d "$extra" && ! -L "$extra" && ! -e "$DSYMS/${extra##*/}" ]] || continue
+  ditto "$extra" "$DSYMS/${extra##*/}" || fail "could not copy ${extra##*/}"
+  echo "kept     ${extra##*/} (not matched to a shipped binary)" >> "$EVIDENCE/dsym-uuids.txt"
+done
+ditto -c -k --keepParent "$DSYMS" "$DSYM_ARCHIVE" || fail "could not archive the debug symbols"
+if (( symbols_ok )); then
+  record "debug symbols: kept, UUIDs match (not distributed)"
+else
+  record "debug symbols: missing or mismatched, see dsym-uuids.txt"
+  gate "debug symbols are missing or don't match the shipped binaries; see dsym-uuids.txt"
+fi
+
 # ---------------------------------------------------------------- 4. licences
 # Before anything is sent to Apple: the built app must match the licence
 # inventory's artifact contract (runtime resources, notices, licence) and all
@@ -467,13 +526,7 @@ xcrun stapler staple "$APP"
 # standalone binary cannot locate its containing app and is not distributed.
 
 # ---------------------------------------------------------------- 6. dmg
-if [[ "$MODE" == "release-candidate" ]]; then
-  DMG="$OUT/$APP_NAME-$VERSION-$BUILD.dmg"
-elif [[ "$MODE" == "closed-beta" ]]; then
-  DMG="$OUT/$APP_NAME-$VERSION-$BUILD-closed-beta.dmg"
-else
-  DMG="$OUT/$APP_NAME-$VERSION-$BUILD-dryrun.dmg"
-fi
+DMG="$OUT/$APP_NAME-$VERSION-$BUILD$BUILD_SUFFIX.dmg"
 step "Build the DMG"
 STAGE="$OUT/dmg-stage"
 rm -rf "$STAGE" && mkdir -p "$STAGE"
@@ -504,8 +557,8 @@ step "Hashes"
 # build product and actual embedded helper hashes as non-distributed evidence.
 {
   shasum -a 256 "$DMG"
-  echo "# not distributed: notarisation vehicle, compiled CLI and embedded helper"
-  shasum -a 256 "$OUT/$APP_ARCHIVE_NAME" "$CLI" "$EMBEDDED_CLI"
+  echo "# not distributed: notarisation vehicle, compiled CLI, embedded helper and debug symbols"
+  shasum -a 256 "$OUT/$APP_ARCHIVE_NAME" "$CLI" "$EMBEDDED_CLI" "$DSYM_ARCHIVE"
 } | tee "$EVIDENCE/SHA256SUMS"
 
 echo
