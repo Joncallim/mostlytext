@@ -35,6 +35,18 @@ STUBS = {
     "syspolicy_check": 'echo "syspolicy_check $*" >> "$CALLS"; exit "${SYSPOLICY_STATUS:-0}"',
     "file": 'case "$2" in */mostlytext-cli|*/mostlytext) echo Mach-O;; *) echo data;; esac',
     "lipo": 'echo "arm64 x86_64"',
+    # One UUID per slice, named after the binary. STALE_DSYM=<name> gives that
+    # dSYM a different UUID, as if it came from another build.
+    "dwarfdump": textwrap.dedent("""\
+        shift
+        for f in "$@"; do
+          [ -e "$f" ] || exit 1
+          n="$(basename "$f")"; n="${n%%.*}"
+          [ "$n" = mostlytext-cli ] && n=mostlytext
+          case "$f" in *.dSYM) [ "${STALE_DSYM:-}" = "$n" ] && n="stale-$n";; esac
+          printf 'UUID: UUID-%s-A (arm64) %s\\n' "$n" "$f"
+          printf 'UUID: UUID-%s-X (x86_64) %s\\n' "$n" "$f"
+        done"""),
     "shasum": textwrap.dedent("""\
         shift 2
         for f in "$@"; do
@@ -50,6 +62,8 @@ STUBS = {
                  'SUFeedURL) cat "$2.feed";; '
                  'SUPublicEDKey) cat "$2.key";; '
                  'SUVerifyUpdateBeforeExtraction|SURequireSignedFeed) echo 1;; '
+                 'CFBundleExecutable) bundle="$(basename "$(dirname "$(dirname "$2")")")"; '
+                 'case "$bundle" in MostlyText.app|MacDown2.app) echo MacDown2;; *) echo "${bundle%.*}";; esac;; '
                  'CFBundleName|CFBundleDisplayName) if [ "${WRONG_APP_NAME:-0}" = 1 ]; then echo MacDown2; '
                  'else echo MostlyText; fi;; *) echo com.example.App;; esac'),
     "codesign": textwrap.dedent("""\
@@ -107,7 +121,12 @@ STUBS = {
           mkdir -p "$contents/MacOS"
           provider="$contents/PlugIns/MostlyTextQuickLook.appex/Contents"
           worker="$provider/XPCServices/MostlyTextQuickLookWorker.xpc/Contents"
-          mkdir -p "$worker"
+          mkdir -p "$contents/MacOS" "$provider/MacOS" "$worker/MacOS"
+          touch "$contents/MacOS/MacDown2" "$provider/MacOS/MostlyTextQuickLook" \\
+            "$worker/MacOS/MostlyTextQuickLookWorker"
+          for dsym in MacDown2.app.dSYM MostlyTextQuickLook.appex.dSYM MostlyTextQuickLookWorker.xpc.dSYM; do
+            [ "${MISSING_DSYM:-}" = "$dsym" ] || mkdir -p "$out/$dsym/Contents/Resources/DWARF"
+          done
           for bundle in "$contents" "$provider" "$worker"; do
             printf '%s' "${release_version:-0.1.0}" > "$bundle/Info.release-version"
             printf '%s' "${build_number:-7}" > "$bundle/Info.build-number"
@@ -135,7 +154,9 @@ STUBS = {
             touch "$out/MacDown2.app/Contents/MacOS/mostlytext-cli"
             if [ "${NONEXECUTABLE_EMBEDDED_CLI:-0}" != 1 ]; then chmod +x "$out/MacDown2.app/Contents/MacOS/mostlytext-cli"; fi
           fi
-        elif [ "$scheme" = MostlyTextCLI ]; then touch "$out/mostlytext"; chmod +x "$out/mostlytext"
+        elif [ "$scheme" = MostlyTextCLI ]; then
+          touch "$out/mostlytext"; chmod +x "$out/mostlytext"
+          [ "${MISSING_DSYM:-}" = mostlytext.dSYM ] || mkdir -p "$out/mostlytext.dSYM/Contents/Resources/DWARF"
         else echo "Unknown build scheme: $scheme" >&2; exit 65; fi"""),
     "xcrun": textwrap.dedent("""\
         echo "xcrun $*" >> "$CALLS"
@@ -367,6 +388,7 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertTrue(all("CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO" in build for build in builds))
         self.assertTrue(all("ENABLE_HARDENED_RUNTIME=YES" in build for build in builds))
         self.assertTrue(all("ENABLE_TESTABILITY=NO" in build for build in builds))
+        self.assertTrue(all("DEBUG_INFORMATION_FORMAT=dwarf-with-dsym" in build for build in builds))
         self.assertTrue((self.out / "MostlyText.app/Contents/MacOS/mostlytext-cli").is_file())
         self.assertTrue((self.out / "MostlyText-app.zip").is_file())
         self.assertFalse((self.out / "mostlytext.zip").exists())
@@ -563,6 +585,43 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertNotIn("mostlytext.zip", sums.split("# not distributed")[0])
         self.assertIn("MostlyText-0.1.0-7.dmg", sums.split("# not distributed")[0])
         self.assertIn("syspolicy_check distribution ", self.calls.read_text())
+
+    def test_matching_debug_symbols_are_kept_but_not_distributed(self) -> None:
+        result = self.run_script("--release-candidate")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("debug symbols: kept, UUIDs match (not distributed)", self.summary())
+        uuids = (self.out / "evidence/dsym-uuids.txt").read_text().splitlines()
+        self.assertEqual(len(uuids), 5)
+        self.assertTrue(all(line.startswith("match ") for line in uuids), uuids)
+        for name in ("MacDown2.app.dSYM", "MostlyTextQuickLook.appex.dSYM",
+                     "MostlyTextQuickLookWorker.xpc.dSYM", "mostlytext.dSYM"):
+            self.assertTrue((self.out / "dSYMs" / name).is_dir(), name)
+        archive = "MostlyText-0.1.0-7-dSYMs.zip"
+        self.assertTrue((self.out / archive).is_file())
+        sums = (self.out / "evidence/SHA256SUMS").read_text()
+        self.assertNotIn(archive, sums.split("# not distributed")[0])
+        self.assertIn(archive, sums.split("# not distributed")[1])
+        staged = [path.name for path in (self.out / "dmg-stage").iterdir()]
+        self.assertEqual(sorted(staged), ["Applications", "LICENSE.txt", "MostlyText.app"])
+
+    def test_missing_or_stale_debug_symbols_are_unverified_for_dry_run_and_fatal_for_candidates(self) -> None:
+        cases = {"MISSING_DSYM": "MostlyTextQuickLook.appex.dSYM", "STALE_DSYM": "mostlytext"}
+        for variable, value in cases.items():
+            with self.subTest(variable=variable):
+                shutil.rmtree(self.out, ignore_errors=True)
+                self.calls.write_text("")
+                dry_run = self.run_script("--dry-run", **{variable: value})
+                self.assertEqual(dry_run.returncode, 0, dry_run.stdout)
+                self.assertIn("UNVERIFIED (dry run): debug symbols are missing or don't match", self.summary())
+                self.assertIn("MISMATCH" if variable == "STALE_DSYM" else "missing",
+                              (self.out / "evidence/dsym-uuids.txt").read_text())
+                for mode in ("--release-candidate", "--closed-beta"):
+                    shutil.rmtree(self.out, ignore_errors=True)
+                    self.calls.write_text("")
+                    result = self.run_script(mode, **{variable: value})
+                    self.assertNotEqual(result.returncode, 0, result.stdout)
+                    self.assertIn("STOP: debug symbols are missing or don't match", result.stdout)
+                    self.assertNotIn("notarytool submit", self.calls.read_text())
 
     def test_closed_beta_dmg_stages_the_canonical_mit_licence(self) -> None:
         previous_umask = os.umask(0o077)

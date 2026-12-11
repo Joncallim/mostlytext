@@ -266,8 +266,12 @@ Open **one pull request** from `release/signing-dry-run` containing:
     (`planning/RELEASE_EVIDENCE.md`).
   - From the script's `evidence/` folder: `summary.txt`, `verify.txt`,
     `macho-signatures.txt`, `codesign-display-*.txt`, `notary-*-submit.json`,
-    `notary-*-log.json`, `SHA256SUMS`, `compliance-artifact.txt`. These
-    contain no secrets. Read them once before committing anyway.
+    `notary-*-log.json`, `SHA256SUMS`, `compliance-artifact.txt`,
+    `dsym-uuids.txt`. These contain no secrets. Read them once before
+    committing anyway.
+  - Don't commit the `MostlyText-<version>-<build>-dSYMs.zip` archive. Keep
+    it with the DMG outside the repository (for a release, with the release
+    files): it is the only way to read crash reports from that exact build.
   - Copy every `UNVERIFIED (dry run)` line from `summary.txt` into the README
     table. In particular, list each `compliance-artifact.txt` failure as a
     known release gate (for example "LC-08: notices file not bundled"), not
