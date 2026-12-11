@@ -185,14 +185,17 @@ Confirm this with the smoke test in step 3.
   qualification stopped showing Mermaid diagrams in Quick Look once the Quick
   Look extension and its worker were built with the hardened runtime (ad hoc
   signed). The same check passed on `main` without it. The signing script
-  turns the hardened runtime on for every target, so check Mermaid in Quick
-  Look early in the smoke test.
+  turns the hardened runtime on for every target, so the step 3 smoke test
+  checks Mermaid in Quick Look.
 - **If everything works:** since PR #449, `MacDown2/project.yml` sets
   `ENABLE_HARDENED_RUNTIME: YES` in the **Release** configuration of
   `MacDown2` and `MostlyTextCommand`, matching the signing script. Add it to
-  `MostlyTextQuickLook` and `MostlyTextQuickLookWorker` as well, and check
-  that the production Finder qualification passes. Debug builds are
-  unchanged.
+  `MostlyTextQuickLook` and `MostlyTextQuickLookWorker` as well. Then update
+  the `MacDown2/project.yml` hash in
+  `planning/downstream/plain-string-sink-ledger-2026-11-09.json`, re-run
+  `planning/downstream/tools/plain_string_sink_audit.py`, and run the
+  production Finder qualification by hand (`workflow_dispatch`), because its
+  path filter doesn't include `project.yml`. Debug builds are unchanged.
 - **If a feature fails only under the hardened runtime:** capture the console
   error, identify the single entitlement it needs, re-run with
   `ENTITLEMENTS=<file>`, and commit that `.entitlements` file with the
@@ -222,12 +225,14 @@ are recorded above.
 4. Smoke test, with the network off:
    - open a Markdown file;
    - preview a math block and Mermaid, Graphviz and D2 diagrams;
+   - in Finder, select a Markdown file with a Mermaid block and press Space:
+     the diagram must show in Quick Look;
    - export to HTML and to PDF;
    - run one text filter;
    - quit and relaunch to check session restore.
 
    Record any feature that fails and the console errors (Console.app, filtered
-   on the app).
+   on the app, the Quick Look extension and its worker).
 5. CLI, using the app installed from that same quarantined DMG:
    - inspect and record the app and embedded helper's quarantine/signature
      state; do not strip attributes or add a security exception;
@@ -270,7 +275,9 @@ Open **one pull request** from `release/signing-dry-run` containing:
   - The clean-install and smoke-test results, with screenshots of the
     Gatekeeper dialogs. Screenshots must show no keychain or account details.
 - If an entitlement was needed: its file and the reason. `project.yml`
-  already sets the hardened runtime for the app and CLI Release builds.
+  already sets the hardened runtime for the app and CLI Release builds. If
+  Quick Look works under it, also commit the setting for the two Quick Look
+  targets, as step 2 says.
 
 **Do not commit** the DMG, the zips, the app, the `DerivedData` folder or
 `run.log` (the log is only for your own debugging). They stay in the
