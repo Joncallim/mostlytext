@@ -1,0 +1,45 @@
+name: Dependency advisories
+
+# Weekly check of the vendored and forked components in
+# compliance/inventory.json against the OSV vulnerability database
+# (https://osv.dev). Dependabot only watches GitHub Actions here, because the
+# JavaScript bundles, the D2 Go runtime and the forked Swift packages are
+# vendored rather than resolved by a package manager it understands.
+#
+# Fails on any advisory that isn't listed, with a reason and a review date, in
+# compliance/osv-accepted.json. A failed lookup also fails, so a quiet run
+# always means the check really ran. Components OSV can't look up (C sources,
+# forks pinned to a revision) are listed in the job summary.
+
+on:
+  schedule:
+    - cron: '0 1 * * 1' # Monday 01:00 UTC, 09:00 Singapore
+  workflow_dispatch: {}
+  pull_request:
+    branches: [main, master]
+    paths:
+      - compliance/inventory.json
+      - compliance/osv-accepted.json
+      - compliance/tools/osv_watch.py
+      - .github/workflows/dependency-advisories.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-advisories-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  osv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Check components against OSV
+        run: python3 compliance/tools/osv_watch.py

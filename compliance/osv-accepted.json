@@ -1,0 +1,4 @@
+{
+  "_readme": "Advisories that compliance/tools/osv_watch.py reports but that don't affect MostlyText, or that are accepted until a fix ships. Each entry needs id, component, reason and review_by (YYYY-MM-DD); after review_by the advisory counts as open again. Only the owner adds entries.",
+  "accepted": []
+}
