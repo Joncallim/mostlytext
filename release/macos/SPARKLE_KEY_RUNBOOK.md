@@ -21,11 +21,12 @@ read on 11 December 2026. Recheck them when Sparkle is upgraded.
 - `SUVerifyUpdateBeforeExtraction: true`: the archive is checked before it is
   unpacked.
 
-Sparkle also checks that the update is code-signed with the same Developer ID
-as the installed app. So someone who stole the EdDSA key would also need the
-Developer ID certificate (or to change both at once, which Sparkle refuses) to
-push code to users. Treat the key as a release secret all the same: it is one
-of only two things standing between the update feed and every installed copy.
+With these settings the EdDSA key alone decides what installed copies
+accept. Sparkle lets an update change its Developer ID signature as long as
+the update is signed with this key, so the Developer ID certificate is not a
+second lock. Anyone with the private key and control of the feed (or of
+network traffic to it) can ship their own code to every user. Treat it like
+the Developer ID private key, or more carefully.
 
 ## 1. Make the key (once, on the release Mac)
 
@@ -44,16 +45,19 @@ of only two things standing between the update feed and every installed copy.
 Sparkle warns that the key is erased if the keychain or the Mac is erased.
 Keep two copies: the login keychain and the owner's password manager.
 
-1. `generate_keys -x mostlytext-sparkle-private-key` writes the private key
-   to a file.
+1. In Terminal, run `umask 077`, make a folder that is excluded from Time
+   Machine and outside iCloud Drive, `cd` into it, then run
+   `generate_keys -x mostlytext-sparkle-private-key`. This writes the private
+   key to a file only you can read.
 2. Attach that file to a password-manager item named
    "MostlyText Sparkle update key", with the public key and the date in the
    item's notes.
-3. Delete the exported file and empty the Bin. Don't leave it in Downloads,
-   iCloud Drive, Time Machine exclusions or anywhere synced.
+3. Delete the exported file and empty the Bin. If a Time Machine or other
+   backup ran while the file existed, delete it from that backup too.
 4. Check the backup once: on a second macOS user account or Mac, import it
-   (step 5) and confirm `generate_keys` prints the same public key. Then
-   delete it from that account.
+   (step 5) and confirm `generate_keys` prints the same public key. Then, in
+   Keychain Access on that account, delete Sparkle's private-key item (in
+   Sparkle 2 it is named "Private key for signing Sparkle updates").
 
 ## 3. Put the public key into a build
 
@@ -76,8 +80,12 @@ and takes no key.
 Use the tools from step 1 on the release Mac, after the DMG is notarised and
 stapled, so the signature covers the exact bytes users download.
 
-- Recommended: `generate_appcast <folder with the DMG>` signs the archive and
-  writes the appcast entries.
+- Recommended: `generate_appcast` signs the archive and writes the appcast
+  entries. Put the DMG, its release notes and the **current** `appcast.xml`
+  in one folder so earlier versions stay in the feed, and pass
+  `--download-url-prefix` with the GitHub release's download address, because
+  the DMG is served from GitHub Releases while the appcast is served from
+  mostlytext.app.
 - By hand: `sign_update MostlyText-<version>-<build>.dmg` prints the
   `sparkle:edSignature` and `length` attributes for the appcast's
   `<enclosure>`.
@@ -98,17 +106,27 @@ key matches the one in the release notes, then delete the file as in step 2.
 
 ## 6. If the private key leaks
 
+Anyone holding the old key can sign updates that installed copies accept, so
+move users to a new key quickly.
+
 1. Stop publishing. Treat the feed host's credentials as exposed too and
    change them.
 2. Make a new key pair and back it up (step 2). `generate_keys` keeps one
    key per keychain account, so use its `--account` option if the version
    has one (check `generate_keys --help`), or export the old key and remove
-   it from the keychain first. Keep the old key until step 4.
-3. Ship one update signed with the **old** key whose app carries the **new**
-   public key. Installed copies still trust the old key, so they accept it.
-4. Sign every later update with the new key, and remove the old key from the
-   keychain and the password manager once that update has gone out.
-5. Write a short security note in the release notes saying that the signing
+   it from the keychain first. Keep the old key for now.
+3. Build a bridge release whose app carries the **new** public key and a
+   **new** `SUFeedURL` (for example `https://mostlytext.app/appcast-2.xml`).
+4. Sign the bridge DMG and the **old** appcast with the **old** key, and
+   point the old appcast only at the bridge release. Copies that haven't
+   updated yet still check the old feed against the old key, so they would
+   reject anything signed with the new one.
+5. Sign every later update, and the new appcast, with the new key. Tell
+   `sign_update` and `generate_appcast` which key to use (`--account` or
+   `--ed-key-file`), or they keep using the default one.
+6. Leave the old feed in place, pointing at the bridge, for as long as old
+   copies may still be in use. Retire the old key once that feed is frozen.
+7. Write a short security note in the release notes saying that the signing
    key was replaced.
 
 Keep the Developer ID certificate the same during this: Sparkle lets an
