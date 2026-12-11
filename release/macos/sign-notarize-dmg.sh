@@ -382,20 +382,25 @@ record "mach-o architecture slices checked: $(wc -l < "$EVIDENCE/macho-signature
 # They are not distributed: the DMG holds only the app and the licence. Each
 # shipped executable's UUIDs must match its dSYM, or the symbols are useless.
 step "Keep debug symbols"
+case "$MODE" in  # the DMG and the symbols archive share this, so they can't be mixed up
+  release-candidate) BUILD_SUFFIX="" ;;
+  closed-beta)       BUILD_SUFFIX="-closed-beta" ;;
+  *)                 BUILD_SUFFIX="-dryrun" ;;
+esac
 DSYMS="$OUT/dSYMs"
-DSYM_ARCHIVE="$OUT/$APP_NAME-$VERSION-$BUILD-dSYMs.zip"
+DSYM_ARCHIVE="$OUT/$APP_NAME-$VERSION-$BUILD$BUILD_SUFFIX-dSYMs.zip"
 mkdir -p "$DSYMS"
 : > "$EVIDENCE/dsym-uuids.txt"
 symbols_ok=1
-uuids() { { dwarfdump --uuid "$1" 2>/dev/null || true; } | awk '$1 == "UUID:" {print $2, $3}' | sort; }
+uuids() { { dwarfdump --uuid "$1" 2>>"$EVIDENCE/dsym-dwarfdump.stderr" || true; } | awk '$1 == "UUID:" {print $2, $3}' | sort; }
 check_symbols() {  # $1 dSYM name in the build products, $2 shipped executable
   local dsym="$PRODUCTS/$1" expected actual
   if [[ ! -d "$dsym" || -L "$dsym" ]]; then
-    echo "missing  $1" >> "$EVIDENCE/dsym-uuids.txt"; symbols_ok=0; return
+    echo "missing  $1 for ${2#"$OUT"/}" >> "$EVIDENCE/dsym-uuids.txt"; symbols_ok=0; return
   fi
-  [[ -e "$DSYMS/$1" ]] || ditto "$dsym" "$DSYMS/$1"
+  [[ -e "$DSYMS/$1" ]] || ditto "$dsym" "$DSYMS/$1" || fail "could not copy $1"
   expected="$(uuids "$2")"
-  actual="$(uuids "$dsym")"
+  actual="$(uuids "$DSYMS/$1")"  # the copy that gets archived
   if [[ -n "$expected" && "$expected" == "$actual" ]]; then
     echo "match    $1 ${2#"$OUT"/}: $(tr '\n' ' ' <<<"$expected")" >> "$EVIDENCE/dsym-uuids.txt"
   else
@@ -413,6 +418,13 @@ check_symbols "MostlyTextQuickLookWorker.xpc.dSYM" \
   "$(executable "$provider/Contents/XPCServices/MostlyTextQuickLookWorker.xpc")"
 check_symbols "$CLI_NAME.dSYM" "$CLI"
 check_symbols "$CLI_NAME.dSYM" "$EMBEDDED_CLI"
+# Keep any other symbols the build made (a dynamic framework, say) too, so a
+# crash in one can still be read; they have no shipped binary to check here.
+for extra in "$PRODUCTS"/*.dSYM; do
+  [[ -d "$extra" && ! -L "$extra" && ! -e "$DSYMS/${extra##*/}" ]] || continue
+  ditto "$extra" "$DSYMS/${extra##*/}" || fail "could not copy ${extra##*/}"
+  echo "kept     ${extra##*/} (not matched to a shipped binary)" >> "$EVIDENCE/dsym-uuids.txt"
+done
 ditto -c -k --keepParent "$DSYMS" "$DSYM_ARCHIVE" || fail "could not archive the debug symbols"
 if (( symbols_ok )); then
   record "debug symbols: kept, UUIDs match (not distributed)"
@@ -514,13 +526,7 @@ xcrun stapler staple "$APP"
 # standalone binary cannot locate its containing app and is not distributed.
 
 # ---------------------------------------------------------------- 6. dmg
-if [[ "$MODE" == "release-candidate" ]]; then
-  DMG="$OUT/$APP_NAME-$VERSION-$BUILD.dmg"
-elif [[ "$MODE" == "closed-beta" ]]; then
-  DMG="$OUT/$APP_NAME-$VERSION-$BUILD-closed-beta.dmg"
-else
-  DMG="$OUT/$APP_NAME-$VERSION-$BUILD-dryrun.dmg"
-fi
+DMG="$OUT/$APP_NAME-$VERSION-$BUILD$BUILD_SUFFIX.dmg"
 step "Build the DMG"
 STAGE="$OUT/dmg-stage"
 rm -rf "$STAGE" && mkdir -p "$STAGE"
