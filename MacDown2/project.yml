@@ -111,7 +111,14 @@ targets:
         MOSTLYTEXT_UPDATE_FEED_URL: https://mostlytext.app/appcast.xml
       configs:
         Release:
-          ENABLE_TESTABILITY: 'YES'
+          # The app and CLI build Release with the hardened runtime, as the
+          # signing script does. The Quick Look targets are left out for now;
+          # see MostlyTextQuickLook. Debug is unchanged. Every Release build
+          # of these targets uses it, CI's ad hoc Release lanes included.
+          # Release lanes that run @testable tests pass ENABLE_TESTABILITY=YES
+          # themselves; release/macos/sign-notarize-dmg.sh passes
+          # ENABLE_TESTABILITY=NO.
+          ENABLE_HARDENED_RUNTIME: 'YES'
         UITestIsolated:
           PRODUCT_BUNDLE_IDENTIFIER: '$(MOSTLYTEXT_UI_TEST_BUNDLE_ID)'
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: '$(inherited) UITEST_ISOLATED'
@@ -269,6 +276,11 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.mostlytext.MostlyText.QuickLook
         APPLICATION_EXTENSION_API_ONLY: 'YES'
         CODE_SIGN_INJECT_BASE_ENTITLEMENTS: 'NO'
+      # No ENABLE_HARDENED_RUNTIME here or on MostlyTextQuickLookWorker yet:
+      # with it, the production Finder qualification (an ad hoc signed CI
+      # build) stopped showing Mermaid diagrams in Quick Look (PR #449). The
+      # signing script still turns it on for every target, so
+      # planning/MAC_SIGNING_BRIEF.md step 2 settles this.
     info:
       path: MacDown2QuickLook/Info.plist
       properties:
@@ -325,6 +337,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.mostlytext.MostlyText.QuickLook.Worker
         APPLICATION_EXTENSION_API_ONLY: 'YES'
         CODE_SIGN_INJECT_BASE_ENTITLEMENTS: 'NO'
+      # Hardened runtime deliberately absent; see MostlyTextQuickLook.
     info:
       path: MacDown2QuickLookWorker/Info.plist
       properties:
@@ -343,6 +356,9 @@ targets:
       base:
         PRODUCT_NAME: mostlytext
         PRODUCT_MODULE_NAME: MostlyTextCommand
+      configs:
+        Release:
+          ENABLE_HARDENED_RUNTIME: 'YES'
     platform: macOS
     sources:
     - MacDown2CLI

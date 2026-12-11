@@ -56,8 +56,8 @@ See `planning/downstream/mostlytext-brand-backlog-cutover-2026-11-03.md`.
 | Pin Xcode to locked dependency versions | `MacDown2/scripts/pin-xcode-package-versions.sh` after `xcodegen generate`, then add `-onlyUsePackageVersionsFromResolvedFile` to `xcodebuild`. CI does this for every Xcode build; the plain "Build app" command above does not, so Xcode resolves on its own |
 | Test affected package suite | `cd MacDown2/Packages/MacDownKit && swift test --force-resolved-versions --filter '<SuiteOrTest>'` |
 | Test full package | `cd MacDown2/Packages/MacDownKit && swift test --force-resolved-versions` |
-| Lint | `swiftlint lint --strict MacDown2` |
-| Format check | `swiftformat --lint MacDown2` |
+| Lint | `swiftlint lint --strict MacDown2` (CI pins SwiftLint 0.65.1) |
+| Format check | `swiftformat --lint MacDown2` (CI pins SwiftFormat 0.63.1) |
 
 ## Rules
 

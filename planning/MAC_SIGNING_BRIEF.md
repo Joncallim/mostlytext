@@ -144,7 +144,7 @@ TEAM_ID=<TEAM_ID> NOTARY_PROFILE=mostlytext-notary release/macos/sign-notarize-d
 following:
 
 1. **Release build** of the app and the CLI with the hardened runtime, the
-   Developer ID identity and secure timestamps.
+   Developer ID identity and secure timestamps, and with testability off.
 2. **Signature check.** It verifies that every Mach-O binary is signed by
    this Team ID's Developer ID, with the hardened runtime and a timestamp.
 3. **Licence gate** against the built app, before anything goes to Apple.
@@ -181,12 +181,21 @@ The expected result is **hardened runtime with no entitlements**:
 
 Confirm this with the smoke test in step 3.
 
-- **If everything works:** make the setting permanent in a small PR. In
-  `MacDown2/project.yml`, set `ENABLE_HARDENED_RUNTIME: YES` in the **Release**
-  configuration of the `MacDown2` and `MostlyTextCommand` targets only. Debug builds
-  and CI's unsigned test runs stay unchanged, so tests are unaffected.
-  Regenerate the project with `xcodegen generate` and confirm the Release
-  build.
+- **Known Quick Look risk:** in PR #449, CI's production Finder
+  qualification stopped showing Mermaid diagrams in Quick Look once the Quick
+  Look extension and its worker were built with the hardened runtime (ad hoc
+  signed). The same check passed on `main` without it. The signing script
+  turns the hardened runtime on for every target, so the step 3 smoke test
+  checks Mermaid in Quick Look.
+- **If everything works:** since PR #449, `MacDown2/project.yml` sets
+  `ENABLE_HARDENED_RUNTIME: YES` in the **Release** configuration of
+  `MacDown2` and `MostlyTextCommand`, matching the signing script. Add it to
+  `MostlyTextQuickLook` and `MostlyTextQuickLookWorker` as well. Then update
+  the `MacDown2/project.yml` hash in
+  `planning/downstream/plain-string-sink-ledger-2026-11-09.json`, re-run
+  `planning/downstream/tools/plain_string_sink_audit.py`, and run the
+  production Finder qualification by hand (`workflow_dispatch`), because its
+  path filter doesn't include `project.yml`. Debug builds are unchanged.
 - **If a feature fails only under the hardened runtime:** capture the console
   error, identify the single entitlement it needs, re-run with
   `ENTITLEMENTS=<file>`, and commit that `.entitlements` file with the
@@ -216,12 +225,14 @@ are recorded above.
 4. Smoke test, with the network off:
    - open a Markdown file;
    - preview a math block and Mermaid, Graphviz and D2 diagrams;
+   - in Finder, select a Markdown file with a Mermaid block and press Space:
+     the diagram must show in Quick Look;
    - export to HTML and to PDF;
    - run one text filter;
    - quit and relaunch to check session restore.
 
    Record any feature that fails and the console errors (Console.app, filtered
-   on the app).
+   on the app, the Quick Look extension and its worker).
 5. CLI, using the app installed from that same quarantined DMG:
    - inspect and record the app and embedded helper's quarantine/signature
      state; do not strip attributes or add a security exception;
@@ -263,8 +274,10 @@ Open **one pull request** from `release/signing-dry-run` containing:
     as a pass.
   - The clean-install and smoke-test results, with screenshots of the
     Gatekeeper dialogs. Screenshots must show no keychain or account details.
-- If step 2 passed cleanly: the Release-only hardened-runtime change to
-  `project.yml`. If an entitlement was needed: its file and the reason.
+- If an entitlement was needed: its file and the reason. `project.yml`
+  already sets the hardened runtime for the app and CLI Release builds. If
+  Quick Look works under it, also commit the setting for the two Quick Look
+  targets, as step 2 says.
 
 **Do not commit** the DMG, the zips, the app, the `DerivedData` folder or
 `run.log` (the log is only for your own debugging). They stay in the

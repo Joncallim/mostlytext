@@ -23,14 +23,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Reject unreviewed dependency owners and no-op candidates
         run: python3 .github/scripts/test-shared-subtree-pin-review.py
       - name: Prove actual runtime semantics, bounded work and sanitizer behavior
         run: python3 .github/scripts/run-shared-subtree-comparison-probe.py "$RUNNER_TEMP/shared-subtree-comparison"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: shared-subtree-c-comparison

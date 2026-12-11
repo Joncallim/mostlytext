@@ -365,6 +365,8 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertEqual(len({scheme.casefold() for scheme in schemes}), 2)
         self.assertTrue(all("-onlyUsePackageVersionsFromResolvedFile" in build for build in builds))
         self.assertTrue(all("CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO" in build for build in builds))
+        self.assertTrue(all("ENABLE_HARDENED_RUNTIME=YES" in build for build in builds))
+        self.assertTrue(all("ENABLE_TESTABILITY=NO" in build for build in builds))
         self.assertTrue((self.out / "MostlyText.app/Contents/MacOS/mostlytext-cli").is_file())
         self.assertTrue((self.out / "MostlyText-app.zip").is_file())
         self.assertFalse((self.out / "mostlytext.zip").exists())

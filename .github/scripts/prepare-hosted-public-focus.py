@@ -30,10 +30,15 @@ def check_host(root):
     assert str(root) == "/Users/runner/work/_temp/mostlytext-focus"
     assert not any(os.path.lexists(p) for p in ["/Users/jonathanlim", "/Users/mostlytexttest", "/Volumes/Fast SSD"])
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    assert trusted_trigger(event, os.environ)
+
+
+def trusted_trigger(event, environ):
+    """Same-repository PRs, manual dispatches and main's own scheduled runs only."""
     if "pull_request" in event:
-        assert event["pull_request"]["head"]["repo"]["full_name"] == "Joncallim/mostlytext"
-    else:
-        assert os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
+        return event["pull_request"]["head"]["repo"]["full_name"] == "Joncallim/mostlytext"
+    name = environ.get("GITHUB_EVENT_NAME")
+    return name == "workflow_dispatch" or (name == "schedule" and environ.get("GITHUB_REF") == "refs/heads/main")
 
 
 def output(command):

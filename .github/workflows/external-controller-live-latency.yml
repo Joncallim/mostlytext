@@ -35,7 +35,7 @@ jobs:
       matrix:
         configuration: [Debug, Release]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Select macOS and deployment Xcode
@@ -115,7 +115,7 @@ jobs:
               assert occupancy[key] >= 0, (key, occupancy[key])
           print(json.dumps(occupancy, sort_keys=True))
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: external-controller-latency-${{ matrix.configuration }}

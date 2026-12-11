@@ -30,7 +30,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Select deployment-matching Xcode and OS
@@ -48,7 +48,7 @@ jobs:
           python3 .github/scripts/test-highlight-replay-result.py
       - name: Verify strict native replay and classify the unchanged original assertion
         run: python3 .github/scripts/run-highlight-read-diagnostics.py "$RUNNER_TEMP/highlight-read-diagnostic" --configuration ${{ matrix.configuration }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: controlled-highlight-read-${{ matrix.configuration }}
