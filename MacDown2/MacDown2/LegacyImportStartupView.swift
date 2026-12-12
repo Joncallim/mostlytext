@@ -44,7 +44,7 @@ struct LegacyImportStartupView: View {
                             Toggle(isOn: $includeFont) {
                                 VStack(alignment: .leading) {
                                     Text("Editor font")
-                                    Text(verbatim: "\(font.postScriptName), \(font.descriptor.size) pt")
+                                    Text("\(font.postScriptName), \(font.descriptor.size, specifier: "%g") pt")
                                         .font(.caption)
                                     Text(review.replacesSavedEditor ?
                                         LocalizedStringKey("Replace the saved MostlyText value.") :
