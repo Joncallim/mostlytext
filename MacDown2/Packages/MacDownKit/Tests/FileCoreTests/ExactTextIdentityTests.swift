@@ -41,6 +41,22 @@ struct ExactTextIdentityTests {
         #expect(!source.isExactlyEqual(to: prefix + "END\0"))
     }
 
+    @Test func aSharedValueIsEqualWithoutChangingTheAnswerForSeparateCopies() {
+        // #18: the same value (one storage object, or the same small-string
+        // bytes) answers through the representation fast path; separate
+        // copies still go through the literal UTF-16 comparison.
+        let large = (String(repeating: "a\0\u{212B}👩🏽‍💻", count: 40000) + "END") as NSString as String
+        let shared = large
+        let separate = (large + "") as NSString as String
+        let different = (String(repeating: "a\0\u{00C5}👩🏽‍💻", count: 40000) + "END") as NSString as String
+        #expect(large.isExactlyEqual(to: shared))
+        #expect(large.isExactlyEqual(to: separate))
+        #expect(!large.isExactlyEqual(to: different))
+        let small = angstrom
+        #expect(small.isExactlyEqual(to: small))
+        #expect(!small.isExactlyEqual(to: aRing))
+    }
+
     @Test func updatingTextAdoptsAScalarDistinctReplacement() {
         let document = FileDocument(text: angstrom)
 

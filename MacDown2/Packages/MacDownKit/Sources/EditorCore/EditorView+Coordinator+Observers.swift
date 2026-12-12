@@ -50,10 +50,11 @@ extension EditorView.Coordinator {
         if adoptReplacedModelIfNeeded(into: system) {
             return
         }
+        let text = system.text
         isApplyingModelText = true
-        textBinding?.wrappedValue = system.text
+        textBinding?.wrappedValue = text
         isApplyingModelText = false
-        noteSynced(system.text)
+        noteSynced(text)
         system.noteTextEdit()
         system.scheduleFrameHeightSync()
     }
