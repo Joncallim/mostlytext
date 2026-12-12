@@ -67,6 +67,39 @@ class HardCodedStringGuardTests(unittest.TestCase):
                          ["localized_error_literal"])
         self.assertEqual(self.rules('var errorDescription: String? {\n    String(localized: "Failed")\n}\n'), [])
 
+    def test_wrapped_raw_multiline_and_ternary_forms_are_found(self):
+        self.assertEqual(self.rules('Text(\n    verbatim: "Untitled"\n)\n'), ["verbatim_literal"])
+        self.assertEqual(self.rules('Text(verbatim:\n    "Untitled")\n'), ["verbatim_literal"])
+        self.assertEqual(self.rules('button.title = #"Open "Folder""#\n'), ["appkit_literal"])
+        self.assertEqual(self.rules('alert.informativeText = """\n    Two lines\n    """\n'), ["appkit_literal"])
+        self.assertEqual(self.rules('toggle.title = isOn ? "On" : "Off"\n'), ["appkit_literal", "appkit_literal"])
+        self.assertEqual(self.rules('toggle.title = isOn ? String(localized: "On") : String(localized: "Off")\n'),
+                         [])
+        self.assertEqual(self.rules('label.stringValue += "more"\n'), ["appkit_literal"])
+        self.assertEqual(self.rules('let box = NSButton(checkboxWithTitle: "Wrap", target: nil, action: nil)\n'),
+                         ["appkit_literal"])
+        self.assertEqual(self.rules('let info = [\n    NSLocalizedDescriptionKey:\n        "Failed"\n]\n'),
+                         ["error_userinfo_literal"])
+
+    def test_comments_and_strings_never_match(self):
+        self.assertEqual(self.rules('run() // button.title = "Commented"\n'), [])
+        self.assertEqual(self.rules('/*\n button.title = "Commented"\n */\n'), [])
+        self.assertEqual(self.rules('let s = "button.title = \\"Quoted\\""\n'), [])
+        self.assertEqual(self.rules('button.title = "\\(name("Inner")) pt"\n'), ["appkit_literal"])
+
+    def test_package_bundle_argument_is_read_from_the_call_itself(self):
+        self.assertEqual(self.rules('Text("Preview failed",\n     bundle: .module)\n', PACKAGE), [])
+        self.assertEqual(self.rules('Button("Copy") { copy(bundle: x) }\n', PACKAGE), ["package_main_bundle_key"])
+
+    def test_switch_and_branch_error_copy_is_found(self):
+        source = ('var errorDescription: String? {\n    switch self {\n    case .a: "Failed"\n'
+                  '    case .b(let x): String(localized: "Done \\(x)")\n    default: return "Other"\n    }\n}\n')
+        self.assertEqual(self.rules(source), ["localized_error_literal", "localized_error_literal"])
+        self.assertEqual(self.rules('var failureReason: String? {\n    if flag { "Busy" } else { nil }\n}\n'),
+                         ["localized_error_literal"])
+        self.assertEqual(self.rules('var errorDescription: String? {\n    String(\n        localized:\n'
+                                    '            "Failed")\n}\n'), [])
+
     def test_check_requires_reviewed_exceptions_and_rejects_stale_ones(self):
         row = {"path": APP, "rule": "verbatim_literal", "literal": '"`code`"', "reason": "Sample syntax."}
         repo, allow = self.make_repo({APP: 'Text(verbatim: "`code`")\n'}, [row])

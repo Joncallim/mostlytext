@@ -7,8 +7,10 @@ final UI and the string freeze remain open.
 
 ## What the guard checks
 
-`tools/hard_coded_string_guard.py` scans all 812 first-party production Swift
-inputs (app, CLI and package sources, excluding resources). It fails on any
+`tools/hard_coded_string_guard.py` scans 823 production Swift inputs: the app,
+CLI, Quick Look extension and worker, and the MacDownKit and MathSyntax
+package sources, excluding resources. The tree-sitter grammar wrappers hold no
+interface copy and are not scanned. It fails on any
 match that is not listed with a reason in `tools/hard-coded-string-exceptions.json`:
 
 1. A literal with words assigned to an AppKit-style UI property on **any**
@@ -23,7 +25,12 @@ match that is not listed with a reason in `tools/hard-coded-string-exceptions.js
 4. `NSLocalizedDescriptionKey` and the failure-reason and recovery-suggestion
    keys given a bare literal.
 5. A `LocalizedError` description, failure reason, recovery suggestion or help
-   anchor that returns a bare literal.
+   anchor whose body returns a bare literal, directly, after `return`, or from
+   a `switch` case or `if` branch.
+
+Comments and text inside strings never match. Literals may be raw, multi-line
+or wrapped onto the line after their call, and an AppKit assignment is also
+checked for a ternary of literals. It is a pattern check, not a Swift parser.
 
 The guard has no source hashes, so ordinary edits don't need a re-audit. A
 symbol, number or interpolation-only literal is not copy. CI runs the guard and

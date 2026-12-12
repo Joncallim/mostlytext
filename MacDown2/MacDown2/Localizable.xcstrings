@@ -364,7 +364,7 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@、%g pt"
+            "value": "%@, %g pt"
           }
         },
         "pl": {
