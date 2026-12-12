@@ -12,6 +12,8 @@ import TextFilters
 /// grows toward SwiftLint's `type_body_length` budget.
 struct TextFilterCommands: Commands {
     @Environment(\.windowCoordinator) private var coordinator
+    let commands: [TextFilterCommand]
+    let catalog: TextFilterMenuCatalog
 
     var body: some Commands {
         CommandMenu("Commands") {
@@ -22,13 +24,12 @@ struct TextFilterCommands: Commands {
 
             Divider()
 
-            let commands = coordinator
-                .map { TextFilterCommandDiscovery.discoverCommands(in: $0.commandsDirectory) } ?? []
             if commands.isEmpty {
                 Text("No Commands Installed")
             } else {
                 ForEach(commands) { command in
                     Button(command.name) {
+                        guard catalog.isStillAvailable(command) else { return }
                         Task { await coordinator?.textFilterCoordinator.run(command) }
                     }
                     .accessibilityIdentifier("textFilterCommand.\(command.id)")
@@ -42,13 +43,14 @@ struct TextFilterCommands: Commands {
                 guard let directory = coordinator?.commandsDirectory else { return }
                 // Discovery creates the directory as a side effect (§9); the
                 // folder must exist before Finder can open it.
-                _ = TextFilterCommandDiscovery.discoverCommands(in: directory)
+                catalog.refresh()
                 NSWorkspace.shared.open(directory)
             }
 
             Button("Add Example Scripts") {
                 guard let directory = coordinator?.commandsDirectory else { return }
                 let result = BundledExampleScripts.install(into: directory)
+                catalog.refresh()
                 Self.presentAddExampleScriptsResult(result)
             }
         }

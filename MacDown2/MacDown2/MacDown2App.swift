@@ -7,7 +7,7 @@ struct MacDown2App: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        ApplicationScenes(appDelegate: appDelegate)
+        ApplicationScenes(appDelegate: appDelegate, textFilterMenu: appDelegate.textFilterMenu)
     }
 }
 
@@ -15,9 +15,11 @@ struct MacDown2App: App {
 /// The delegate adaptor owns lifetime; it does not observe this App's captured values.
 private struct ApplicationScenes: Scene {
     @ObservedObject var appDelegate: AppDelegate
+    @ObservedObject var textFilterMenu: TextFilterMenuCatalog
 
     var body: some Scene {
         let ready = appDelegate.normalLaunchReady
+        let filters = textFilterMenu.commands
         WindowGroup {
             StartupPlaceholderView()
                 .frame(width: 0, height: 0)
@@ -32,7 +34,7 @@ private struct ApplicationScenes: Scene {
         .commands {
             if ready, let themeController = appDelegate.themeController {
                 WorkspaceCommands(themeController: themeController)
-                TextFilterCommands()
+                TextFilterCommands(commands: filters, catalog: textFilterMenu)
                 AboutCommands()
                 UpdateCommands(updateChannel: appDelegate.updateChannel)
             }

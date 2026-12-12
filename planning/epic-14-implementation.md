@@ -964,10 +964,10 @@ Commands menu / palette (App target)
                                  editor is untouched — nothing was applied (§4 rule 6)
 ```
 
-No persistent state: `TextFilterCommandDiscovery.discoverCommands()` is
-called fresh whenever the Commands menu or palette is opened (a directory
-listing is cheap; there is no cache to invalidate when the user adds or
-edits a script between two invocations).
+The Commands menu and palette use stateless discovery. The [native menu
+refresh follow-up](#native-commands-menu-refresh) makes the AppKit menu
+rescan at its documented update callback, so external edits and example
+installation show up on the next opening.
 
 ---
 
@@ -1194,9 +1194,9 @@ same reparse cadence Preview already has, at the cost above.
 
 ## 12. Accessibility and localisation impact
 
-- The Commands menu is an ordinary SwiftUI `CommandMenu`/`Menu`, inheriting
-  standard VoiceOver/keyboard behaviour the same way every other menu in
-  `WorkspaceCommands.swift` already does.
+- The Commands menu uses native AppKit menu items, with the same top-level
+  position, labels and keyboard shortcut as the original SwiftUI menu.
+  See [the native refresh follow-up](#native-commands-menu-refresh).
 - The command palette is a new custom UI surface (a searchable list, not a
   standard menu) and is the one place in this epic that needs deliberate
   accessibility work: an `.accessibilityLabel` on the search field, each
@@ -2333,3 +2333,53 @@ if that Save As or another open would make the selected output an open document.
 The source design, hosted held-parse old-root/new-root image test and residual
 limits are recorded in `downstream/live-export-document-protection.md` and the
 E12 amendment. No native acceptance or optional feature activation is inferred.
+
+## Commands menu refresh
+
+Install example scripts and reopen Commands in the same process to see the
+new entries. Changes made from Finder or Terminal appear on return to the
+app. An executable added by a background process appears when the filesystem
+delivers the change. Opening another menu must preserve its click targets.
+
+Main `31a3108b922012af2fa2af537498d71ee3e9d249` leaves Commands under SwiftUI
+ownership. Its menu body used to read scripts only when SwiftUI recomputed
+the scene. The [signed alpha failure](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7578467612)
+showed installed scripts in the palette and stale rows in Commands.
+
+The first PR #447 repair attached an AppKit item next to the Window menu.
+In two hosted runs on macOS 26.7.2, the licence journey failed when opening
+Help. The [final-head recording](https://github.com/Joncallim/mostlytext/actions/runs/48534680035/attempts/1)
+shows the extra top-level item disappearing while Help is open, shifting
+Help's menu bar position. The pointer failure precedes opening the licence
+window. A stable menu bar is a requirement for the refresh repair.
+
+### Ownership and lifecycle
+
+SwiftUI owns the entire Commands group. A main-actor catalog publishes a
+value snapshot from the existing TextFilters discovery function. The scene
+reads that snapshot while it builds its commands. Add Example Scripts
+refreshes it synchronously before showing the result, and activation
+refreshes it for Finder and Terminal edits. The catalog reuses the app's
+existing FSEvents stream owner to watch only the Commands directory once
+normal startup admits its location. It refreshes on file and permission
+events and re-arms after a root change. The event task is canceled on
+replacement and shutdown. A failed attachment leaves activation and the
+existing explicit operations able to refresh and retry. A removed or
+unreadable directory yields no script rows. Equal snapshots skip publication.
+The UI-test session supplies its own Commands directory.
+
+Discovery only lists filenames. Selecting a script first rechecks its
+current discovery record, then uses the existing editor eligibility check,
+explicit user action, runner and undo path.
+The Command Palette keeps its independent on-open discovery.
+
+### Verification
+
+Use the existing licence-window journey to assert the Commands item and Help
+position stay stable while Help opens, then read and search the exact bundled
+notices. At the catalog boundary, exercise installation, addition, chmod,
+deletion, root replacement and teardown with disposable files and controlled
+events. In the signed app, install and edit scripts from the same process,
+run an example on the active document, verify Undo and the palette shortcut,
+and open Help and Settings. Full keyboard and VoiceOver qualification stays
+with the signed release candidate.

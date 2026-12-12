@@ -1,3 +1,4 @@
+import FileCore
 import Foundation
 
 extension AppDelegate {
@@ -30,6 +31,13 @@ extension AppDelegate {
         }
         return FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
+    }
+
+    static func regularDocumentURLs(_ urls: [URL]) -> [URL] {
+        urls
+            .filter(\.isFileURL)
+            .map { $0.resolvingFinalSymlink() }
+            .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true }
     }
 
     static func openFilesPaths(from args: [String]) -> [String] {
