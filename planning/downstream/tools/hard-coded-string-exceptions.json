@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "exceptions": [
+    {
+      "path": "MacDown2/MacDown2/AppearanceSettingsPane.swift",
+      "rule": "verbatim_literal",
+      "literal": "\"`code`\"",
+      "reason": "Theme preview sample of Markdown inline-code syntax, shown in the code colour. It is example document text, not interface copy."
+    }
+  ]
+}
