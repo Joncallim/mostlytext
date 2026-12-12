@@ -8,7 +8,7 @@ on:
       - '.github/workflows/viewport-budget-measurement.yml'
       - 'MacDown2/Packages/MacDownKit/Package.swift'
       - 'MacDown2/Packages/MacDownKit/Package.resolved'
-      - 'MacDown2/Packages/MacDownKit/Sources/FileCore/String+ExactEquality.swift'
+      - 'MacDown2/Packages/MacDownKit/Sources/FileCore/String\+ExactEquality.swift'
       - 'MacDown2/Packages/MacDownKit/Sources/Highlighting/**'
       - 'MacDown2/Packages/MacDownKit/Tests/HighlightingTests/MarkdownViewportBudgetBenchmarkTests.swift'
       - 'MacDown2/Packages/MacDownKit/Tests/HighlightingTests/ViewportHighlighterBudgetBenchmarkTests.swift'

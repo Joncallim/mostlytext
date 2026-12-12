@@ -140,8 +140,10 @@ public struct EditorView: NSViewRepresentable {
         // While an IME / dead-key composition is in progress the binding still holds the pre-composition
         // text (marked-text updates post no `didChange`); pushing it would clear the marked range
         // mid-composition. The binding catches up when the composition commits.
-        if !context.coordinator.isApplyingModelText, !system.textView.hasMarkedText(),
-           !system.text.isExactlyEqual(to: text) {
+        // One comparison serves both branches: each is a full-document compare on a large file (#18).
+        let hasMarkedText = system.textView.hasMarkedText()
+        let viewMatchesModel = !hasMarkedText && system.text.isExactlyEqual(to: text)
+        if !context.coordinator.isApplyingModelText, !hasMarkedText, !viewMatchesModel {
             context.coordinator.isApplyingModelText = true
             system.setText(text)
             context.coordinator.isApplyingModelText = false
@@ -152,7 +154,7 @@ public struct EditorView: NSViewRepresentable {
             // text was pushed from the model; user keystrokes already update
             // layout through the NSTextView directly.
             system.textView.sizeToFit()
-        } else if !system.textView.hasMarkedText(), system.text.isExactlyEqual(to: text) {
+        } else if viewMatchesModel {
             // Model and view agree (undo/redo, external replace and typing all end here): remember it, so a later
             // composition is not mistaken for a model replacement.
             context.coordinator.noteSynced(text)
@@ -227,10 +229,13 @@ public struct EditorView: NSViewRepresentable {
             if adoptReplacedModelIfNeeded(into: system) {
                 return
             }
+            // Read the view's text once: the model and the last-synced copy then share one value, so the next
+            // keystroke's "has the model changed?" check is O(1) rather than a full-document comparison (#18).
+            let text = system.text
             isApplyingModelText = true
-            textBinding?.wrappedValue = system.text
+            textBinding?.wrappedValue = text
             isApplyingModelText = false
-            noteSynced(system.text)
+            noteSynced(text)
             system.noteTextEdit()
             // Typing changes the content height; keep the document view's
             // frame in step so the caret always has somewhere to scroll to.
