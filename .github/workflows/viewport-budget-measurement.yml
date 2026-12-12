@@ -240,11 +240,18 @@ jobs:
             > "$out/display-sampled.log" 2>&1 &
           test_pid=$!
           target=""
-          for _ in $(seq 1 1200); do
-            target="$(pgrep -f 'MacDownKitPackageTests\.xctest' | head -n 1 || true)"
+          # Skip swiftpm-xctest-helper, which only lists the tests and exits.
+          for _ in $(seq 1 2400); do
+            for pid in $(pgrep -f 'MacDownKitPackageTests\.xctest' || true); do
+              if ! ps -o command= -p "$pid" | grep -q 'xctest-helper'; then
+                target="$pid"
+                break
+              fi
+            done
             if test -n "$target"; then break; fi
             sleep 0.05
           done
+          ps -o pid=,command= -p "$target"
           test -n "$target"
           sudo /usr/bin/sample "$target" 120 1 -mayDie -file "$out/display-main-thread-sample.txt" || true
           wait "$test_pid" || echo "Sampled benchmark run exited with $?"
