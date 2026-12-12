@@ -1,4 +1,47 @@
 {
   "_readme": "Advisories that compliance/tools/osv_watch.py reports but that don't affect MostlyText, or that are accepted until a fix ships. Each entry needs id, component, reason and review_by (YYYY-MM-DD); after review_by the advisory counts as open again. Only the owner adds entries.",
-  "accepted": []
+  "accepted": [
+    {
+      "id": "GHSA-55q2-fjhq-7xh7",
+      "component": "mermaid-package-dompurify-3.4.12",
+      "reason": "Needs IN_PLACE with a node-removing hook; Mermaid never uses IN_PLACE. Bundled inside Mermaid 11.17.2 (mermaid.min.js). Mermaid passes DOMPurify a string and takes a string back, with its default or fixed config, or dompurifyConfig if set; render.js sets no dompurifyConfig and Mermaid's directive sanitiser drops that key, and Mermaid's hooks never remove nodes. The diagram harness CSP (script-src 'self') and the preview CSP (script-src 'none') block script as a second layer. No Mermaid release ships DOMPurify 3.5.0 yet (12.4.1 has 3.4.17); revisit for a Mermaid 12 migration.",
+      "review_by": "2027-03-12"
+    },
+    {
+      "id": "GHSA-6688-9rhm-gjv2",
+      "component": "mermaid-package-dompurify-3.4.12",
+      "reason": "Needs IN_PLACE with a Node input; Mermaid never uses IN_PLACE. Bundled inside Mermaid 11.17.2 (mermaid.min.js). Mermaid passes DOMPurify a string and takes a string back, with its default or fixed config, or dompurifyConfig if set; render.js sets no dompurifyConfig and Mermaid's directive sanitiser drops that key, and Mermaid's hooks never remove nodes. The diagram harness CSP (script-src 'self') and the preview CSP (script-src 'none') block script as a second layer. No Mermaid release ships DOMPurify 3.5.0 yet (12.4.1 has 3.4.17); revisit for a Mermaid 12 migration.",
+      "review_by": "2027-03-12"
+    },
+    {
+      "id": "GHSA-mrv2-3pqr-j5jr",
+      "component": "mermaid-package-dompurify-3.4.12",
+      "reason": "Needs IN_PLACE with a hook that detaches a parent or sibling; Mermaid never uses IN_PLACE. Bundled inside Mermaid 11.17.2 (mermaid.min.js). Mermaid passes DOMPurify a string and takes a string back, with its default or fixed config, or dompurifyConfig if set; render.js sets no dompurifyConfig and Mermaid's directive sanitiser drops that key, and Mermaid's hooks never remove nodes. The diagram harness CSP (script-src 'self') and the preview CSP (script-src 'none') block script as a second layer. No Mermaid release ships DOMPurify 3.5.0 yet (12.4.1 has 3.4.17); revisit for a Mermaid 12 migration.",
+      "review_by": "2027-03-12"
+    },
+    {
+      "id": "GHSA-cg2g-xh64-v4q7",
+      "component": "mermaid-package-dompurify-3.4.12",
+      "reason": "Needs SAFE_FOR_TEMPLATES plus a DOM-returning mode; Mermaid uses neither, and no template engine runs over its output. Bundled inside Mermaid 11.17.2 (mermaid.min.js). Mermaid passes DOMPurify a string and takes a string back, with its default or fixed config, or dompurifyConfig if set; render.js sets no dompurifyConfig and Mermaid's directive sanitiser drops that key, and Mermaid's hooks never remove nodes. The diagram harness CSP (script-src 'self') and the preview CSP (script-src 'none') block script as a second layer. No Mermaid release ships DOMPurify 3.5.0 yet (12.4.1 has 3.4.17); revisit for a Mermaid 12 migration.",
+      "review_by": "2027-03-12"
+    },
+    {
+      "id": "GHSA-hrxw-jjj6-2g2j",
+      "component": "mermaid-package-dompurify-3.4.12",
+      "reason": "Needs SAFE_FOR_TEMPLATES; Mermaid never sets it, and no template engine runs over its output. Bundled inside Mermaid 11.17.2 (mermaid.min.js). Mermaid passes DOMPurify a string and takes a string back, with its default or fixed config, or dompurifyConfig if set; render.js sets no dompurifyConfig and Mermaid's directive sanitiser drops that key, and Mermaid's hooks never remove nodes. The diagram harness CSP (script-src 'self') and the preview CSP (script-src 'none') block script as a second layer. No Mermaid release ships DOMPurify 3.5.0 yet (12.4.1 has 3.4.17); revisit for a Mermaid 12 migration.",
+      "review_by": "2027-03-12"
+    },
+    {
+      "id": "GHSA-qm7q-q8h9-jg8q",
+      "component": "mermaid-package-dompurify-3.4.12",
+      "reason": "Needs SAFE_FOR_TEMPLATES and a template engine compiling the output; neither applies. Bundled inside Mermaid 11.17.2 (mermaid.min.js). Mermaid passes DOMPurify a string and takes a string back, with its default or fixed config, or dompurifyConfig if set; render.js sets no dompurifyConfig and Mermaid's directive sanitiser drops that key, and Mermaid's hooks never remove nodes. The diagram harness CSP (script-src 'self') and the preview CSP (script-src 'none') block script as a second layer. No Mermaid release ships DOMPurify 3.5.0 yet (12.4.1 has 3.4.17); revisit for a Mermaid 12 migration.",
+      "review_by": "2027-03-12"
+    },
+    {
+      "id": "GHSA-c6gr-qvv4-5v3f",
+      "component": "mermaid-package-dompurify-3.4.12",
+      "reason": "Needs PARSER_MEDIA_TYPE application/xhtml+xml with animate and attributeName allowed; Mermaid parses as HTML. Bundled inside Mermaid 11.17.2 (mermaid.min.js). Mermaid passes DOMPurify a string and takes a string back, with its default or fixed config, or dompurifyConfig if set; render.js sets no dompurifyConfig and Mermaid's directive sanitiser drops that key, and Mermaid's hooks never remove nodes. The diagram harness CSP (script-src 'self') and the preview CSP (script-src 'none') block script as a second layer. No Mermaid release ships DOMPurify 3.5.0 yet (12.4.1 has 3.4.17); revisit for a Mermaid 12 migration.",
+      "review_by": "2027-03-12"
+    }
+  ]
 }
