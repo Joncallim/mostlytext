@@ -26,8 +26,8 @@ public extension String {
 
 private extension String {
     static func shareRepresentation(_ lhs: String, _ rhs: String) -> Bool {
-        withUnsafeBytes(of: lhs) { left in
-            withUnsafeBytes(of: rhs) { right in left.elementsEqual(right) }
+        Swift.withUnsafeBytes(of: lhs) { left in
+            Swift.withUnsafeBytes(of: rhs) { right in left.elementsEqual(right) }
         }
     }
 }
