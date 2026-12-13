@@ -25,6 +25,14 @@ MAP_SHA = '6183e8177380457abbe5522f173ac844da1a4ae6609408c7d5de727a306609cb'
 SHIPPED = 'MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js'
 CANDIDATES = {'vscode-uri', 'path-browserify'}
 PREFIX = 'mermaid-package-'
+REFRESH_PATH = 'compliance/evidence/mermaid-js-yaml-lodash-refresh/refresh.json'
+REFRESH_SHA = 'e6d5cbfe6b4ab05c800423f7941b1ea1c7f025153f4816cc1f4e17d76767d610'
+# Historical map rows whose shipped code was refreshed after the reviewed map.
+# The map stays the record of the npm artifact; these rows record the bundle.
+REFRESHED = {('js-yaml', '4.3.0'): 'mermaid-package-js-yaml-4.3.3',
+             ('lodash-es', '4.17.23'): 'mermaid-package-lodash-es-4.18.1-parser-chunk'}
+REFRESHED_TEXTS = {'mermaid-package-js-yaml-4.3.3': 'compliance/licenses/mermaid-package-js-yaml-4.3.3--1.txt',
+                   'mermaid-package-lodash-es-4.18.1-parser-chunk': 'compliance/licenses/mermaid-package-lodash-es-4.18.1--1.txt'}
 
 
 def sha(body: bytes) -> str:
@@ -107,6 +115,63 @@ def reproduced_component(row: dict, texts: list[dict], proof: dict) -> dict:
     return result
 
 
+def checked_refresh(root: Path, report: dict) -> dict:
+    """Bind the refresh record to the reviewed map and the exact shipped splices."""
+    from patch_mermaid_remedies import EVIDENCE, read_manifest
+    body = (root / REFRESH_PATH).read_bytes()
+    if sha(body) != REFRESH_SHA:
+        raise ValueError('Mermaid package refresh record changed')
+    refresh = json.loads(body)
+    if refresh['schema'] != 1 or refresh['bundle']['historical_sha256'] != report['bundle']['sha256']:
+        raise ValueError('Mermaid package refresh baseline changed')
+    splices = {row['id']: row for row in read_manifest(root)['splices']}
+    result = {}
+    for package in refresh['packages']:
+        key = (package['name'], package['historical_version'])
+        rows = [row for row in report['packages'] if (row['name'], row['version']) == key]
+        if key not in REFRESHED or len(rows) != 1 or rows[0]['tarball_sha256'] != package['historical_tarball_sha256']:
+            raise ValueError('Mermaid package refresh does not match the reviewed map: ' + package['name'])
+        mapped = [(item['exact_source_link']['archive_path'], item['sha256']) for item in rows[0]['mapped_sources']]
+        if mapped != [(item['archive_path'], item['historical_sha256']) for item in package['modules']]:
+            raise ValueError('Mermaid package refresh module set differs: ' + package['name'])
+        for item in package['modules']:
+            status = item['status']
+            if status == 'byte-identical':
+                if item['refreshed_sha256'] != item['historical_sha256']:
+                    raise ValueError('Refreshed module is not byte-identical: ' + item['archive_path'])
+            elif status == 'changed functions replaced from upstream':
+                splice = splices.get(item['splice'])
+                recipe = root / item['recipe']
+                if (splice is None or splice['original_sha256'] != item['historical_span_sha256']
+                        or recipe.parent != root / EVIDENCE or sha(recipe.read_bytes()) != item['recipe_sha256']):
+                    raise ValueError('Refreshed module splice differs: ' + item['archive_path'])
+            elif status != 'comment-only change; identical minified code' or 'minified_sha256' not in item:
+                raise ValueError('Unreviewed refreshed module status: ' + item['archive_path'])
+        result[key] = package
+    if set(result) != set(REFRESHED):
+        raise ValueError('Mermaid package refresh is incomplete')
+    return result
+
+
+def refreshed_component(record: dict, row: dict, refresh: dict) -> dict:
+    package = refresh.get((row['name'], row['version']))
+    if package is None:
+        return record
+    text = package['licence_text']
+    if [(t['upstream_path'], t['sha256']) for t in record['licence_texts']] != [(text['archive_path'], text['sha256'])]:
+        raise ValueError('Refreshed package notice differs: ' + row['name'])
+    ident = REFRESHED[(row['name'], row['version'])]
+    version = package['shipped_version']
+    record = dict(record, id=ident, version=version, upstream=package['registry_url'],
+                  npm=row['name'] + '@' + version, resolution='refreshed-exact-input',
+                  evidence=REFRESH_PATH,
+                  licence_texts=[{'path': REFRESHED_TEXTS[ident], 'sha256': text['sha256'],
+                                  'upstream': package['tarball_url'], 'upstream_path': text['archive_path'],
+                                  'upstream_archive_sha256': package['tarball_sha256']}],
+                  notes=package['basis'] + ' The published Mermaid map still names ' + row['version'] + '.')
+    return record
+
+
 def verify_installed(root: Path) -> None:
     """Enforce reviewed attribution projection in ordinary offline CI, without raw archives."""
     report = checked_map(root)
@@ -115,13 +180,14 @@ def verify_installed(root: Path) -> None:
         verify_link(root, (root / SHIPPED).read_bytes(), report['bundle']['sha256'])
     except (OSError, ValueError) as error:
         raise ValueError('Shipped Mermaid changed') from error
+    refresh = checked_refresh(root, report)
     records = []
     for row in report['packages']:
         if row['name'] == 'cytoscape':
             continue
-        texts = projected_texts(row)
-        records.append(reproduced_component(row, texts, proof))
-        for spec, text in zip(row['package_license_texts'], texts):
+        record = refreshed_component(reproduced_component(row, projected_texts(row), proof), row, refresh)
+        records.append(record)
+        for spec, text in zip(row['package_license_texts'], record['licence_texts']):
             body = (root / text['path']).read_bytes()
             if len(body) != spec['bytes'] or sha(body) != spec['sha256']:
                 raise ValueError('Distributed package notice differs: ' + text['path'])
@@ -137,6 +203,7 @@ def expected(root: Path, evidence: Path, replay: bool = False) -> tuple[list[dic
         raise ValueError('Shipped Mermaid changed') from error
     if replay and audit(evidence, root / SHIPPED) != report:
         raise ValueError('Full source-map replay differs from reviewed mapping')
+    refresh = checked_refresh(root, report)
     records, outputs = [], {}
     for row in report['packages']:
         if row['name'] == 'cytoscape':
@@ -150,10 +217,10 @@ def expected(root: Path, evidence: Path, replay: bool = False) -> tuple[list[dic
         if (metadata['name'], metadata['version']) != (row['name'], row['version']):
             raise ValueError('Package identity changed')
         files = verified_package_files(archive, metadata)
-        texts = projected_texts(row)
-        for spec, text in zip(row['package_license_texts'], texts):
+        record = refreshed_component(reproduced_component(row, projected_texts(row), proof), row, refresh)
+        for spec, text in zip(row['package_license_texts'], record['licence_texts']):
             outputs[text['path']] = extract_text(files, spec)
-        records.append(reproduced_component(row, texts, proof))
+        records.append(record)
     if len(records) != 73 or len({r['id'] for r in records}) != 73:
         raise ValueError('Expected 73 distinct additional package notices')
     return records, outputs

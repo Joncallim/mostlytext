@@ -178,7 +178,7 @@ This file is generated from `compliance/inventory.json` by
 | Jison generated parser runtime | 0.4.18 (emitted runtime only) | MIT |
 | jison-lex generated lexer runtime | 0.3.4 (emitted runtime only) | MIT |
 | jQuery-derived event object (via Cytoscape/Mermaid) | Cytoscape 3.34.0; licensed reference jQuery 1.11.0 | MIT |
-| js-yaml (via Mermaid) | 4.3.0 | MIT |
+| js-yaml (via Mermaid) | 4.3.3 | MIT |
 | Julienne Walker in the D2 ELK Java emulation runtime | Red Black Trees, 2007-09-27 capture | LicenseRef-Walker-Public-Domain |
 | katex (via Mermaid) | 0.16.47 | MIT |
 | Keccak reference C and x86 assembly adapted by Go | 3.2 and 543b3c53ba402efd8c7e5382cbf58eeb269e6a3c | CC0-1.0 |
@@ -198,7 +198,7 @@ This file is generated from `compliance/inventory.json` by
 | Lodash CommonJS 4.18.1 in Cytoscape | 4.18.1 | MIT |
 | Lodash modules in D2 Dagre (embedded in the D2 browser WebAssembly) | 4.18.1 | MIT |
 | Lodash modules in D2 Dagre (native Quick Look archive) | 4.17.15 | MIT |
-| lodash-es (via Mermaid) | 4.17.23 | MIT |
+| lodash-es (via Mermaid) | 4.18.1 | MIT |
 | lodash-es (via Mermaid) | 4.18.1 | MIT |
 | Luc Maisonobe-derived ellipse routine (via Graphviz/Viz.js) | Graphviz 16.0.0 source snapshot | BSD-3-Clause AND EPL-2.0 |
 | Marc Bevand MD5 assembly attribution for Go in D2 Quick Look | public-domain MD5 assembly, Go 1.24.6 | LicenseRef-Marc-Bevand-MD5-Public-Domain |
@@ -15987,12 +15987,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## js-yaml (via Mermaid)
 
-- Version: 4.3.0
-- Upstream: https://registry.npmjs.org/js-yaml/4.3.0
+- Version: 4.3.3
+- Upstream: https://registry.npmjs.org/js-yaml/4.3.3
 - Licence: MIT
 - Copyright holders and original notices are reproduced verbatim in the complete licence text below.
 
-### mermaid-package-js-yaml-4.3.0--1.txt
+### mermaid-package-js-yaml-4.3.3--1.txt
 
 ```text
 (The MIT License)
@@ -18381,12 +18381,12 @@ terms above.
 
 ## lodash-es (via Mermaid)
 
-- Version: 4.17.23
-- Upstream: https://registry.npmjs.org/lodash-es/4.17.23
+- Version: 4.18.1
+- Upstream: https://registry.npmjs.org/lodash-es/4.18.1
 - Licence: MIT
 - Copyright holders and original notices are reproduced verbatim in the complete licence text below.
 
-### mermaid-package-lodash-es-4.17.23--1.txt
+### mermaid-package-lodash-es-4.18.1--1.txt
 
 ```text
 Copyright OpenJS Foundation and other contributors <https://openjsf.org/>
@@ -19619,7 +19619,7 @@ Direct support questions concerning this distribution to MostlyText.
 - Upstream: https://github.com/mermaid-js/mermaid
 - Licence: MIT
 - Copyright (c) 2014 - 2022 Knut Sveidqvist
-- Local modifications: Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points.
+- Local modifications: Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The bundled js-yaml merge-key budget, key normalisation, mapping-pair storage and ordered-map duplicate check are the js-yaml 4.3.3 functions. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points.
 - Bundles: @braintree/sanitize-url, @iconify/utils, @mermaid-js/parser, @upsetjs/venn.js, cytoscape, cytoscape-cose-bilkent, cytoscape-fcose, d3, d3-sankey, dagre-d3-es, dayjs, dompurify, es-toolkit, fastdom, katex, khroma, marked, roughjs, stylis, ts-dedent, uuid
 
 ### MERMAID-LICENSE.txt

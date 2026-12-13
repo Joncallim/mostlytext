@@ -297,4 +297,49 @@ assert.equal(decodeEntities('&percnt;41\u0000</textarea>\r\n&percnt;'), '%41\u00
 assert.deepEqual(entityWrites, ['&percnt;41', '&lt;/textarea>&#13;\n&percnt;']);
 assert.equal(decoderCreations, 1);
 
-console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, rectangle intersections, natural splines, Venn labels, Gantt, color channels, YAML errors, and entity decoding.');
+// js-yaml 4.3.3 merge budget, bounded keys and omap duplicate checks.
+class LoaderFailure extends Error {}
+const loaderHelpers = {
+  throwError(state, message) { throw new LoaderFailure(message); },
+  common: { isObject: value => value !== null && typeof value === 'object' },
+  _hasOwnProperty: Object.prototype.hasOwnProperty,
+  _class: value => Object.prototype.toString.call(value),
+  setProperty(object, key, value) { object[key] = value; },
+};
+const yamlLoader = load('yaml-merge-keys.js', '({ normalizeKey, storeMappingPair, mergeMappings })', loaderHelpers);
+const yamlState = (budget = -1) => ({ json: false, maxTotalMergeKeys: budget, totalMergeKeys: 0, line: 0, lineStart: 0, position: 0 });
+const yamlFails = (run, message) => assert.throws(run, error => error instanceof LoaderFailure && error.message.startsWith(message));
+assert.equal(yamlLoader.normalizeKey(['a', null, { b: 1 }, 2]), 'a,,[object Object],2');
+assert.equal(yamlLoader.normalizeKey(Array.from({ length: 40 }, (_, i) => 'k' + i)),
+  Array.from({ length: 20 }, (_, i) => 'k' + i).join(',') + '...');
+assert.equal(yamlLoader.normalizeKey(['z'.repeat(400)]), 'z'.repeat(256) + '...');
+assert.equal(yamlLoader.normalizeKey([[1]]), null);
+assert.equal(yamlLoader.normalizeKey(new Uint8Array([1])), null);
+assert.equal(yamlLoader.normalizeKey({ toString() { throw new Error('called'); } }), '[object Object]');
+yamlFails(() => yamlLoader.storeMappingPair(yamlState(), null, {}, null, [[1]], 'v'), 'nested arrays are not supported inside keys');
+yamlFails(() => yamlLoader.storeMappingPair(yamlState(), null, {}, null, new Uint8Array([1]), 'v'), 'binary keys are not supported');
+const merged = yamlLoader.storeMappingPair(yamlState(), { y: 3 }, {}, 'tag:yaml.org,2002:merge', null, [{ x: 1, y: 2 }]);
+assert.deepEqual(merged, { y: 3, x: 1 });
+yamlFails(() => yamlLoader.storeMappingPair(yamlState(), null, {}, 'tag:yaml.org,2002:merge', null,
+  Array.from({ length: 101 }, () => ({}))), 'abnormal merge sequence size');
+const emptyBudget = yamlState(5);
+yamlFails(() => { for (let i = 0; i < 6; i++) yamlLoader.mergeMappings(emptyBudget, {}, {}, {}); },
+  'merge keys exceeded maxTotalMergeKeys (5)');
+yamlFails(() => yamlLoader.storeMappingPair(yamlState(), { a: 1 }, {}, null, 'a', 2), 'duplicated mapping key');
+
+const resolveYamlOmap = load('yaml-omap.js', 'resolveYamlOmap', {
+  _hasOwnProperty: Object.prototype.hasOwnProperty,
+  _toString: Object.prototype.toString,
+});
+assert.equal(resolveYamlOmap(null), true);
+assert.equal(resolveYamlOmap([{ a: 1 }, { b: 2 }]), true);
+assert.equal(resolveYamlOmap([{ a: 1 }, { a: 2 }]), false);
+assert.equal(resolveYamlOmap([{ __proto__: null, toString: 1 }, { __proto__: null, hasOwnProperty: 2 }]), true);
+assert.equal(resolveYamlOmap([{ a: 1, b: 2 }]), false);
+assert.equal(resolveYamlOmap([{}]), false);
+const largeOmap = Array.from({ length: 50000 }, (_, i) => ({ ['k' + i]: i }));
+const omapStart = process.hrtime.bigint();
+assert.equal(resolveYamlOmap(largeOmap), true);
+assert(process.hrtime.bigint() - omapStart < 500000000n, 'omap duplicate check should stay linear');
+
+console.log('Mermaid replacement controls passed for RNG, curve bounds, tangent corners, rectangle intersections, natural splines, Venn labels, Gantt, color channels, YAML errors, YAML merge and key limits, YAML ordered maps, and entity decoding.');
