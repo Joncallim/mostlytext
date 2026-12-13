@@ -43,6 +43,11 @@ struct WorkspaceIndexFreshnessTests {
             fileTreePreferences: preferences,
             workspaceFileIndex: index
         )
+        // These tests count index walks exactly. A real file-system watcher
+        // would add its own debounced walk after a file is created, so the
+        // count depended on FSEvents timing. Real events are covered by
+        // WorkspaceIndexExternalEventsTests.
+        controller.makeWorkspaceEventSource = { _ in ManualWorkspaceEvents() }
         coordinator.controllers = [controller]
         return ControllerFixture(
             controller: controller,

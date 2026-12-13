@@ -137,6 +137,34 @@ extension TextualMarkdownPreview {
         }
     }
 
+    /// The final, possibly animated, alignment of a paged jump. It runs only
+    /// once the target block is actually drawn in the viewport.
+    ///
+    /// A block measured on an earlier visit keeps its cached height, so the
+    /// ready signal can arrive before the coarse `scrollTo` above has been
+    /// applied by layout. An animated `scrollTo` issued then starts from the
+    /// old position and crosses hundreds of thousands of points of unmounted
+    /// spacer. Recording the destination page's real height while that
+    /// animation runs changes the content size, which stops the animation
+    /// part-way; the jump is still waiting to land, so nothing ever moves the
+    /// Preview again and it is left showing blank spacer. Repeating the
+    /// instant coarse scroll instead keeps every long move unanimated. The
+    /// target's next geometry report, once it is on screen, asks again
+    /// (`recordBlockGeometry`), so only a short in-viewport correction can
+    /// animate.
+    func refinePagedNavigation(
+        _ pending: PreviewPagedNavigation, using proxy: ScrollViewProxy, viewportHeight: Double
+    ) {
+        guard visibleBlockTracker.intersectsViewport(for: pending.blockID, frameKey: frameKey) else {
+            proxy.scrollTo(pending.blockID, anchor: .top)
+            return
+        }
+        scroll(
+            to: 0, preciseBlock: pending.target, animated: pending.animated,
+            using: proxy, viewportHeight: viewportHeight
+        )
+    }
+
     var previewBlockStack: some View {
         Group {
             if usesPages {
@@ -272,7 +300,15 @@ extension TextualMarkdownPreview {
             if let pending = pendingPagedNavigation,
                pending.blockID == block.id, pending.frameKey == frameKey {
                 updateMountedPages()
-                if pagedLastMeasuredTargetHeight != contentHeight {
+                if !visibleBlockTracker.intersectsViewport(for: block.id, frameKey: frameKey) {
+                    // Measured while still off screen, usually because the
+                    // destination page mounted before the coarse scroll was
+                    // applied. Ask again without consuming this height, so
+                    // the report that brings the target on screen still
+                    // triggers the final alignment.
+                    heightBatch.flush(to: controller)
+                    schedulePagedReady(pending)
+                } else if pagedLastMeasuredTargetHeight != contentHeight {
                     // The first positive Textual height may be provisional.
                     // Refine once per distinct height until this owner ends.
                     pagedLastMeasuredTargetHeight = contentHeight

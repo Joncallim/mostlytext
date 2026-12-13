@@ -296,11 +296,10 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                           pending.id == signal.requestID, pending.blockID == signal.blockID,
                           pending.frameKey == frameKey
                     else { return }
-                    scroll(
-                        to: 0, preciseBlock: pending.target, animated: pending.animated,
-                        using: proxy, viewportHeight: Double(viewportGeometry.size.height)
-                    )
                     pagedReadyTarget = nil
+                    refinePagedNavigation(
+                        pending, using: proxy, viewportHeight: Double(viewportGeometry.size.height)
+                    )
                 }
                 .onChange(of: pagedCoarseTarget) { _, blockID in
                     coarsePagedNavigation(to: blockID, using: proxy)
