@@ -1,8 +1,8 @@
 {
  "app_source": {
-  "local_commit": "e00c87f10162627f33377fc3657d1955c5f3cdcf",
+  "local_commit": "d650cb6435cb46475e76757748dcb0978bebcc07",
   "repository": "https://github.com/Joncallim/mostlytext",
-  "tree": "bd42a9764d5db3ff9135b29719bdd2fb19d8a287"
+  "tree": "606a8c897b12c6ed731fe85a5300883ef28ce389"
  },
  "d2_archive": {
   "browser_wasm_sha256": "bdcdf8ceb9026ca0530fcc958848723e001710f42fbbce846bd4716c8a01974e",
@@ -70,15 +70,15 @@
    {
     "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r10/SHA256SUMS",
     "name": "SHA256SUMS",
-    "sha256": "d59c88cc5b6ade69d97da4decca7fbdfcdccff04bbf058796036bdba805479b6",
+    "sha256": "e8a9da4c9fa048315b24524ee098e17723f57db1882d95f63a22c72bbd15257b",
     "size": 273,
     "website_url": "https://mostlytext.app/opensource/1.0.0/r10/SHA256SUMS"
    },
    {
     "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r10/THIRD_PARTY_NOTICES.md",
     "name": "THIRD_PARTY_NOTICES.md",
-    "sha256": "5a662733857f7c752371d94090bd890deb6b283f991325ba4f10c62df21588eb",
-    "size": 1274611,
+    "sha256": "8c4a8ec26b9a31c00dfdd135198aa3f797bfca04bd5ec53fb83e43340c824141",
+    "size": 1274750,
     "website_url": "https://mostlytext.app/opensource/1.0.0/r10/THIRD_PARTY_NOTICES.md"
    },
    {
@@ -91,8 +91,8 @@
    {
     "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r10/sbom.cdx.json",
     "name": "sbom.cdx.json",
-    "sha256": "9b1c7eee33d4fc56cf7b5b895b4096242f72dfa0ec2d402af39ff4c81eea4c0b",
-    "size": 237445,
+    "sha256": "ff296c032b5441c4adc639824aeda78fda39d55d9d60294549cad30cad1ece29",
+    "size": 237615,
     "website_url": "https://mostlytext.app/opensource/1.0.0/r10/sbom.cdx.json"
    }
   ],
@@ -101,5 +101,5 @@
   "tag": "mostlytext-source-1.0.0-r10",
   "target_commit": "d7691ed54eea916f96eb0e09bf995afda18e1a57"
  },
- "status": "proposed source-only publication; owner chose Publish on 2026-12-13, conditional on PRs #465 and #466 merging"
+ "status": "proposed source-only publication; owner chose Publish and Merge now on 2026-12-13"
 }
