@@ -41,6 +41,10 @@ jobs:
         run: |
           set -euo pipefail
           git checkout origin/main -- MacDown2/Packages/MacDownKit/Sources/Preview
+          # The jump hold's callers and the editor's completion go with it.
+          git checkout origin/main -- MacDown2/MacDown2/GoToLinePanel.swift \
+            MacDown2/MacDown2/DocumentEditorSplitView.swift \
+            MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextSystem+Scroll.swift
           # The test prints the probe's event log, so keep the probe itself.
           git checkout HEAD -- MacDown2/Packages/MacDownKit/Sources/Preview/PreviewPagingProbe.swift
           git status --short
