@@ -10,6 +10,10 @@ public final class PreviewPagingProbe {
     private var activeIDs: Set<UUID> = []
     private var seenIDs: Set<UUID> = []
     public private(set) var peakActiveBlocks = 0
+    /// The most recent paged-navigation steps, for a test's timeout message.
+    public private(set) var events: [String] = []
+    private var lastNotedOffset: Double?
+    private let eventLimit = 80
 
     private init() {}
 
@@ -18,6 +22,8 @@ public final class PreviewPagingProbe {
         activeIDs.removeAll()
         seenIDs.removeAll()
         peakActiveBlocks = 0
+        events.removeAll()
+        lastNotedOffset = nil
     }
 
     public func stop() {
@@ -38,6 +44,22 @@ public final class PreviewPagingProbe {
         activeIDs.insert(id)
         seenIDs.insert(id)
         peakActiveBlocks = max(peakActiveBlocks, activeIDs.count)
+    }
+
+    func note(_ event: @autoclosure () -> String, sourceIdentity identity: String) {
+        guard sourceIdentity == identity else { return }
+        events.append(event())
+        if events.count > eventLimit {
+            events.removeFirst(events.count - eventLimit)
+        }
+    }
+
+    /// Records a viewport offset only when it moved far from the last one noted.
+    func noteOffset(_ offset: Double, sourceIdentity identity: String) {
+        guard sourceIdentity == identity else { return }
+        if let last = lastNotedOffset, abs(last - offset) < 2_000 { return }
+        lastNotedOffset = offset
+        note("offset \(Int(offset))", sourceIdentity: identity)
     }
 
     func disappeared(_ id: UUID, sourceIdentity identity: String) {

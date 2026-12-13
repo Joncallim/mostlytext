@@ -22,6 +22,10 @@ struct PreviewPagedReadySignal: Equatable {
 extension TextualMarkdownPreview {
     static let previewPadding: CGFloat = 16
 
+    func notePaging(_ event: @autoclosure () -> String) {
+        PreviewPagingProbe.shared.note(event(), sourceIdentity: sourceIdentity)
+    }
+
     func updateMountedPages() {
         guard pageWindow.blockCount == displayBlocks.count else { return }
         let offset = max(0, CGFloat(visibleBlockTracker.scrollOffset) - Self.previewPadding)
@@ -37,14 +41,17 @@ extension TextualMarkdownPreview {
             else { return }
             range = landed
             awaitingPagedLanding = false
+            notePaging("landed \(landed) offset=\(Int(offset))")
         } else {
             range = pageWindow.covering(offset: offset, viewportHeight: viewportHeight)
             if let pending = pendingPagedNavigation,
                !range.contains(pending.target.blockIndex / PreviewPagePlan.pageSize) {
+                notePaging("cleared: viewport left target page, offset=\(Int(offset)) range=\(range)")
                 clearPagedNavigation()
             }
         }
         guard range != pageWindow.mounted else { return }
+        notePaging("mount \(range)")
         pageWindow.mount(range)
     }
 
@@ -130,6 +137,7 @@ extension TextualMarkdownPreview {
         else { return }
         // A target near the bottom of an eager page can have no Textual height
         // during its first layout. Make it visible, then refine the offset.
+        notePaging("coarse block=\(pending.target.blockIndex) offset=\(Int(visibleBlockTracker.scrollOffset))")
         proxy.scrollTo(blockID, anchor: .top)
         pagedCoarseTarget = nil
         if heightBatch.hasMeasuredPositiveHeight(for: blockID) {
@@ -163,6 +171,10 @@ extension TextualMarkdownPreview {
         let animated = pending.animated
             && visibleBlockTracker.intersectsViewport(for: pending.blockID, frameKey: frameKey)
             && viewportIsNearPage(of: pending.target, viewportHeight: viewportHeight)
+        notePaging(
+            "refine block=\(pending.target.blockIndex) animated=\(animated) " +
+                "offset=\(Int(visibleBlockTracker.scrollOffset))"
+        )
         scroll(
             to: 0, preciseBlock: pending.target, animated: animated,
             using: proxy, viewportHeight: viewportHeight
@@ -225,6 +237,10 @@ extension TextualMarkdownPreview {
         guard let block = displayBlocks[safe: target.blockIndex] else { return }
         let pending = PreviewPagedNavigation(
             id: UUID(), blockID: block.id, target: target, frameKey: frameKey, animated: animated
+        )
+        notePaging(
+            "navigate block=\(target.blockIndex) animated=\(animated) " +
+                "offset=\(Int(visibleBlockTracker.scrollOffset)) mounted=\(pageWindow.mounted)"
         )
         pendingPagedNavigation = pending
         awaitingPagedLanding = true
@@ -351,6 +367,7 @@ extension TextualMarkdownPreview {
         let identity = sourceIdentity
         Task { @MainActor in
             guard reanchorSchedule.isCurrent(token), identity == sourceIdentity else { return }
+            notePaging("reanchor after measured height")
             controller.reanchorPreviewAfterContentChange()
         }
     }
@@ -358,6 +375,7 @@ extension TextualMarkdownPreview {
     func previewPhaseDidChange(_ phase: ScrollPhase) {
         geometryAuthority.phaseDidChange(to: phase, frameKey: frameKey)
         if geometryAuthority.allowsGeometry(for: frameKey) {
+            notePaging("cleared: scroll phase \(phase)")
             reanchorSchedule.cancel()
             clearPagedNavigation()
         }
