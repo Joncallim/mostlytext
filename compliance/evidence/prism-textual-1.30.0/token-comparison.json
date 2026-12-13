@@ -1,0 +1,13 @@
+{
+  "listed_languages": 57,
+  "grammar_keys_equal": true,
+  "grammar_keys": 84,
+  "checks": 704,
+  "differences": 0,
+  "differing": [],
+  "old_bundle_sha256": "22b70192dc9d73377b5b8fe2c85655c7e3218afd37b65db638b4e168c4bacbf5",
+  "new_bundle_sha256": "6be2235436fc57f5b0da80c9b81b5a14cdba5e07b3874bd4e428958c9caa0e4c",
+  "runner": "Node.js v22 vm, empty context per bundle, 5 s timeout",
+  "both_bundles_stop_at": "prism-sparql (extends the unbundled turtle grammar); diff, git, http, regex, docker and nginx never register in either bundle",
+  "note": "Compares tokenizeCode output for every registered grammar key and 8 fixed samples. Not a native JavaScriptCore run; Textual CI runs CodeTokenizerTests on macOS."
+}

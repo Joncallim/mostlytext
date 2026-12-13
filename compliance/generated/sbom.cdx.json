@@ -7392,7 +7392,7 @@
       ],
       "name": "Prism.js bundled by Textual",
       "pedigree": {
-        "notes": "Textual concatenates the cdnjs Prism 1.29.0 default distribution, 57 npm language-component files, newline separators and its MIT-licensed generated header/token-flattening helpers. The default includes file-highlight; four default grammars are also present among the appended files. No MostlyText modification."
+        "notes": "Textual concatenates the Prism 1.30.0 default build, reassembled from the npm package's own minified core, markup, CSS, C-like, JavaScript and file-highlight files, then 57 npm language-component files, newline separators and its MIT-licensed generated header/token-flattening helpers. Four default grammars are also present among the appended files. No MostlyText modification."
       },
       "properties": [
         {
@@ -7408,9 +7408,9 @@
           "value": "exact"
         }
       ],
-      "purl": "pkg:npm/prismjs@1.29.0",
+      "purl": "pkg:npm/prismjs@1.30.0",
       "type": "library",
-      "version": "1.29.0"
+      "version": "1.30.0"
     },
     {
       "bom-ref": "rearrange",
@@ -7949,9 +7949,9 @@
           "value": "exact"
         }
       ],
-      "purl": "pkg:github/joncallim/textual@4814b3ee58311968742c830478b276231a119190",
+      "purl": "pkg:github/joncallim/textual@d50e97cdba4024f881ae7d33268ba2d16253c1ad",
       "type": "library",
-      "version": "4814b3ee"
+      "version": "d50e97cd"
     },
     {
       "bom-ref": "theme-daybreak",
@@ -9244,7 +9244,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:db2c5733-8cdf-5ab6-8e33-ac9025e3c7ce",
+  "serialNumber": "urn:uuid:be2a2527-0a47-5167-a626-1bd1187827e6",
   "specVersion": "1.5",
   "version": 1
 }

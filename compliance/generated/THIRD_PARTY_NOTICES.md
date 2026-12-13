@@ -224,7 +224,7 @@ This file is generated from `compliance/inventory.json` by
 | Plain TeX macro references in KaTeX (via Mermaid) | Plain TeX 3.141592653, KaTeX 0.16.47 | LicenseRef-Knuth-Plain-TeX |
 | points-on-curve (Rough.js publisher-build attribution) | publisher source-build input 0.2.0 | MIT |
 | points-on-path (Rough.js publisher-build attribution) | publisher source-build input 0.2.1 | MIT |
-| Prism.js bundled by Textual | 1.29.0 | MIT |
+| Prism.js bundled by Textual | 1.30.0 | MIT |
 | Pygments material retained in D2 through Chroma | Pygments 2.2.0 comparison for Chroma v2.14.0 | BSD-2-Clause |
 | Ralf S. Engelschall Thenable (via Cytoscape/Mermaid) | Thenable/1.0.7 credited adaptation | MIT |
 | Random kit routines (via Graphviz/Viz.js) | Random kit 1.3 in Graphviz 16.0.0 | BSD-3-Clause AND MIT |
@@ -250,7 +250,7 @@ This file is generated from `compliance/inventory.json` by
 | SwiftTreeSitter | 7cf83c59 | BSD-3-Clause |
 | SwiftUIMath | a54c917b | MIT |
 | TCMalloc size-class generation adapted by Go | 49b02736109f9fe3383971e62bda2192ae86a36d | BSD-3-Clause |
-| Textual | 4814b3ee | MIT |
+| Textual | d50e97cd | MIT |
 | Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines | 82325b965f0c4043815e513954a426ba50de903b | MIT |
 | tree-sitter (runtime) | 0.25.10+mostlytext.1884982a | MIT |
 | tree-sitter-bash | 0.25.1 | MIT |
@@ -20745,13 +20745,13 @@ SOFTWARE.
 
 ## Prism.js bundled by Textual
 
-- Version: 1.29.0
+- Version: 1.30.0
 - Upstream: https://github.com/PrismJS/prism
-- Revision: `59e5a3471377057de1f401ba38337aca27b80e03`
+- Revision: `76dde18a575831c91491895193f56081ac08b0c5`
 - Licence: MIT
 - Copyright (c) 2012 Lea Verou
 - Copyright (c) 2024 Guille Gonzalez (Textual header and helpers)
-- Local modifications: Textual concatenates the cdnjs Prism 1.29.0 default distribution, 57 npm language-component files, newline separators and its MIT-licensed generated header/token-flattening helpers. The default includes file-highlight; four default grammars are also present among the appended files. No MostlyText modification.
+- Local modifications: Textual concatenates the Prism 1.30.0 default build, reassembled from the npm package's own minified core, markup, CSS, C-like, JavaScript and file-highlight files, then 57 npm language-component files, newline separators and its MIT-licensed generated header/token-flattening helpers. Four default grammars are also present among the appended files. No MostlyText modification.
 
 ### prismjs--LICENSE.txt
 
@@ -23868,9 +23868,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Textual
 
-- Version: 4814b3ee
+- Version: d50e97cd
 - Upstream: https://github.com/Joncallim/textual
-- Revision: `4814b3ee58311968742c830478b276231a119190`
+- Revision: `d50e97cdba4024f881ae7d33268ba2d16253c1ad`
 - Licence: MIT
 - Copyright (c) 2024 Guille Gonzalez
 
