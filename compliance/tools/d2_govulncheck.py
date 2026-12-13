@@ -405,7 +405,9 @@ def markdown(config: str, runs: dict[str, dict], merged: dict[str, dict], rows: 
         lines += ["", "A called finding means govulncheck found a path from the entry point to the vulnerable "
                   "function. Paths through interface methods or function values can be wider than what runs; "
                   "the full traces are in the JSON report.", ""]
-    if rows is not None:
+    if rows == []:
+        lines += ["## Open OSV advisories on this build's Go rows", "", "None.", ""]
+    elif rows is not None:
         lines += ["## Open OSV advisories on this build's Go rows", "",
                   "| OSV advisory | Go advisory | Inventory package | govulncheck |", "| --- | --- | --- | --- |"]
         rows = sorted(rows, key=lambda r: (-LEVELS.index(r["level"]), r["id"]))

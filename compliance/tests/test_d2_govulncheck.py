@@ -144,6 +144,12 @@ class D2GovulncheckTests(unittest.TestCase):
         self.assertIn("not reported (accepted in osv-accepted.json)", text)
         self.assertLess(text.index("| GO-2026-1 |"), text.index("| GHSA-net |"))
 
+    def test_markdown_says_none_when_no_advisories_are_open(self) -> None:
+        run = vc.summarise(vc.parse_stream(STREAM))
+        text = vc.markdown("browser", {"js/wasm": run}, vc.merge_targets({"js/wasm": run}), [])
+        self.assertIn("Go rows\n\nNone.", text)
+        self.assertNotIn("Totals", text)
+
     def test_native_replaces_point_at_the_build_recipe_layout(self) -> None:
         bridge_mod = (REPO / "compliance/evidence/d2-native-quicklook/bridge/go.mod").read_text()
         self.assertNotIn("replace oss.terrastruct.com/d2", bridge_mod)
