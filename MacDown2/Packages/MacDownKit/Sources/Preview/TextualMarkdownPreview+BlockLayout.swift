@@ -137,32 +137,43 @@ extension TextualMarkdownPreview {
         }
     }
 
-    /// The final, possibly animated, alignment of a paged jump. It runs only
-    /// once the target block is actually drawn in the viewport.
+    /// The final alignment of a paged jump. It animates only when the
+    /// Preview is already showing the target's page and the target block is
+    /// drawn in the viewport, so an animation only ever covers a short
+    /// distance.
     ///
-    /// A block measured on an earlier visit keeps its cached height, so the
-    /// ready signal can arrive before the coarse `scrollTo` above has been
-    /// applied by layout. An animated `scrollTo` issued then starts from the
-    /// old position and crosses hundreds of thousands of points of unmounted
-    /// spacer. Recording the destination page's real height while that
-    /// animation runs changes the content size, which stops the animation
-    /// part-way; the jump is still waiting to land, so nothing ever moves the
-    /// Preview again and it is left showing blank spacer. Repeating the
-    /// instant coarse scroll instead keeps every long move unanimated. The
-    /// target's next geometry report, once it is on screen, asks again
-    /// (`recordBlockGeometry`), so only a short in-viewport correction can
-    /// animate.
+    /// A long animated `scrollTo` across unmounted spacer is what stranded
+    /// the Preview: the ready signal could arrive while the viewport was
+    /// still far away (a block measured on an earlier visit keeps its cached
+    /// height, and a newly mounted block's first geometry report can place
+    /// it on screen before its page is laid out). The animation then set off
+    /// across hundreds of thousands of points; recording the destination
+    /// page's real height changed the content size and stopped it part-way,
+    /// and because the jump was still waiting to land, nothing moved the
+    /// Preview again, leaving it showing blank spacer.
+    ///
+    /// The distance check uses the Preview's reported scroll offset and the
+    /// page's position in the page window, not only block geometry, so one
+    /// stale or provisional frame cannot start a long animation. Every other
+    /// case scrolls instantly; if the target is still off screen afterwards,
+    /// its next geometry report asks again (`recordBlockGeometry`).
     func refinePagedNavigation(
         _ pending: PreviewPagedNavigation, using proxy: ScrollViewProxy, viewportHeight: Double
     ) {
-        guard visibleBlockTracker.intersectsViewport(for: pending.blockID, frameKey: frameKey) else {
-            proxy.scrollTo(pending.blockID, anchor: .top)
-            return
-        }
+        let animated = pending.animated
+            && visibleBlockTracker.intersectsViewport(for: pending.blockID, frameKey: frameKey)
+            && viewportIsNearPage(of: pending.target, viewportHeight: viewportHeight)
         scroll(
-            to: 0, preciseBlock: pending.target, animated: pending.animated,
+            to: 0, preciseBlock: pending.target, animated: animated,
             using: proxy, viewportHeight: viewportHeight
         )
+    }
+
+    private func viewportIsNearPage(of target: PreviewBlockTarget, viewportHeight: Double) -> Bool {
+        guard let span = pageWindow.span(of: target.blockIndex / PreviewPagePlan.pageSize) else { return false }
+        let offset = CGFloat(visibleBlockTracker.scrollOffset) - Self.previewPadding
+        let reach = CGFloat(max(viewportHeight, 0)) * 2
+        return offset >= span.lowerBound - reach && offset <= span.upperBound + reach
     }
 
     var previewBlockStack: some View {
