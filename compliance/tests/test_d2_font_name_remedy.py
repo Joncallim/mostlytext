@@ -20,6 +20,7 @@ class D2FontNameRemedyTests(unittest.TestCase):
         current = ROOT / EVIDENCE.parent / 'd2-geometry-and-subsets'
         receipt = json.loads((current.parent / 'd2-script-correspondence/dagre-successor.json').read_text())
         browser = json.loads((current.parent / 'd2-browser-go-1.27/successor.json').read_text())
+        lodash = json.loads((current.parent / 'd2-dagre-lodash-4.18.1/successor.json').read_text())
         with zipfile.ZipFile(current / 'fonts.zip') as archive:
             files.update({name: archive.read(name) for name in archive.namelist()})
         kit = ROOT / 'MacDown2/Packages/MacDownKit'
@@ -27,7 +28,8 @@ class D2FontNameRemedyTests(unittest.TestCase):
         native = kit / 'Binaries/D2NativeQuickLook.xcframework/macos-arm64_x86_64/libd2.a'
         wasm_bytes, native_bytes = wasm.read_bytes(), native.read_bytes()
         self.assertEqual(browser['previous_browser_wasm']['sha256'], receipt['browser_wasm']['sha256'])
-        self.assertEqual(hashlib.sha256(wasm_bytes).hexdigest(), browser['browser_wasm']['sha256'])
+        self.assertEqual(lodash['browser_wasm']['before']['sha256'], browser['browser_wasm']['sha256'])
+        self.assertEqual(hashlib.sha256(wasm_bytes).hexdigest(), lodash['browser_wasm']['after']['sha256'])
         self.assertEqual(hashlib.sha256(native_bytes).hexdigest(), receipt['native_archive']['sha256'])
         verify_retained_fonts(files, wasm_bytes, native_bytes, None)
 

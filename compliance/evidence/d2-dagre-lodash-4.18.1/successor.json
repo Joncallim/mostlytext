@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "scope": "Browser d2.wasm only. The native Quick Look archive (libd2.a) embeds the same Dagre script and still carries Lodash 4.17.15 until it is rebuilt on a Mac.",
+  "source": {
+    "offer": "mostlytext-1.0.0-r9-d2-source.tar.gz",
+    "offer_sha256": "ac045a3ec64df0ef3614987857552e05d056bbaa03b004c7b46a6e67289df6a2",
+    "go_mod_patch": "compliance/evidence/d2-browser-go-1.27/go-mod.patch",
+    "dagre_patch": "dagre-lodash.patch",
+    "dagre_patch_sha256": "b25bb63d1df25e91f5d9dfcc38a77c31f9085eae86e497aaab3148097a87cb38",
+    "dagre_js": {
+      "before": {
+        "bytes": 277242,
+        "sha256": "4508e073151b9626ef813a4d4c94fe009ee19567cb00c3259a493e01f632bb3e"
+      },
+      "after": {
+        "bytes": 278910,
+        "sha256": "60519ef875b718e65b401033d0ec998a8ab8e69e45d2aee72cf433558f849b97"
+      }
+    },
+    "dagre_js_br": {
+      "before": {
+        "bytes": 52577,
+        "sha256": "edd88807a636858e5cc8dcd4b6fb53e51170275713695bfa7667979ee28a3e72"
+      },
+      "after": {
+        "bytes": 52939,
+        "sha256": "da054eab931fcc82dadcff68d417fce5a1ececd4943bc2f061cec6323c6fcac3"
+      }
+    },
+    "generator": "compliance/tools/refresh_d2_dagre_lodash.py",
+    "receipt": "refresh.json"
+  },
+  "build": {
+    "recipe": "compliance/evidence/d2-browser-go-1.27/build-wasm-linux.sh",
+    "recipe_sha256": "8dcdbc2b0658eb3cf80de68240f9650a9b8cb2c38c26b107abd3f5ae37ed9b59",
+    "toolchain": "go1.27.5 linux/amd64 (golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64, zip sha256 4759eb3a2fe575e774414e1d470f4ba6306dabcd41721064d788ef09836a1476)",
+    "modules": "as compliance/evidence/d2-browser-go-1.27/successor.json wasm_modules",
+    "baseline_reproduced": {
+      "sha256": "35cfcf35b2aa0b2ef3fe16f8cddb1edf4b9a305c3921e54770f1e93c60d2464d",
+      "note": "The same inputs without the Dagre change reproduce the shipped module byte for byte."
+    },
+    "deterministic_rebuilds": 2
+  },
+  "browser_wasm": {
+    "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
+    "before": {
+      "bytes": 23318666,
+      "sha256": "35cfcf35b2aa0b2ef3fe16f8cddb1edf4b9a305c3921e54770f1e93c60d2464d"
+    },
+    "after": {
+      "bytes": 23319017,
+      "sha256": "5ecaa32d3ebc72014dcb593ac2b8f983dae6f03df640460f93d46d2b129accbf"
+    },
+    "go_version": "go1.27.5",
+    "structure": {
+      "imported_functions": 23,
+      "defined_functions": 8112,
+      "go_function_records": 8112,
+      "data_segments": 100000,
+      "initialized_memory_bytes": 12866528,
+      "runtime_functions": {
+        "runtime.main": {
+          "go_pc": 4857,
+          "table_index": 4857,
+          "wasm_function_index": 784,
+          "code_bytes": 3778,
+          "code_sha256": "4ca116cf3b288508bf95a7304fb55110b8a5d97099502f33249d0ca22df4b66b"
+        },
+        "runtime.mallocgc": {
+          "go_pc": 5472,
+          "table_index": 5472,
+          "wasm_function_index": 1399,
+          "code_bytes": 1956,
+          "code_sha256": "cc55fa2c923ad1217be7bfb19a22d3b4e677a04336f2912009595ae817b65b45"
+        },
+        "syscall/js.valueCall": {
+          "go_pc": 5769,
+          "table_index": 5769,
+          "wasm_function_index": 1696,
+          "code_bytes": 29,
+          "code_sha256": "9df68e2a46461d043117e027a2ce93ed57c5c86a4a9e44b3788ce4e8394fb575"
+        }
+      }
+    },
+    "structure_note": "Same function count, indices and code sizes as the Go 1.27.5 predecessor. The larger embedded Dagre script moves later data by 352 bytes, so the three runtime functions whose code holds data addresses have new code hashes."
+  },
+  "layouts": {
+    "runner": "verify-layouts.cjs",
+    "result": {
+      "layouts_compared": 960,
+      "differences": 0
+    }
+  },
+  "fixtures": {
+    "file": "compliance/evidence/d2-script-correspondence/fixtures.json",
+    "runner": "compliance/evidence/d2-browser-go-1.27/compare-browser.cjs, Node v22.23.5",
+    "modes": {
+      "elk": {
+        "fixtures": 31,
+        "compiled_json_identical": 31,
+        "svg_byte_identical": 31,
+        "errors": 0
+      },
+      "dagre": {
+        "fixtures": 31,
+        "compiled_json_identical": 31,
+        "svg_byte_identical": 31,
+        "errors": 0
+      },
+      "sketch_dagre": {
+        "fixtures": 31,
+        "compiled_json_identical": 31,
+        "svg_byte_identical": 31,
+        "errors": 0
+      },
+      "sketch_elk": {
+        "fixtures": 31,
+        "compiled_json_identical": 31,
+        "svg_byte_identical": 31,
+        "errors": 0
+      }
+    },
+    "note": "Every SVG is byte-identical to the shipped Go 1.27.5 module, so compliance/evidence/d2-browser-go-1.27/browser-render.json still describes the output."
+  }
+}

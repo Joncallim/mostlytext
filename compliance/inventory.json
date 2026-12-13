@@ -129,7 +129,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
-          "sha256": "35cfcf35b2aa0b2ef3fe16f8cddb1edf4b9a305c3921e54770f1e93c60d2464d"
+          "sha256": "5ecaa32d3ebc72014dcb593ac2b8f983dae6f03df640460f93d46d2b129accbf"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/Info.plist",
@@ -149,9 +149,9 @@
         }
       ],
       "npm_file_sha256": "9898965444a940cdbedda3b039f717e96a86ffe9b3170bf30f8fea94ffb66e8a",
-      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. The browser WebAssembly is now built from the same D2 source with Go 1.27.5 and newer Brotli, Goldmark, x/image, x/net and x/text modules; the native Quick Look archive is unchanged and still uses Go 1.24.6.",
+      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. The browser WebAssembly is now built from the same D2 source with Go 1.27.5 and newer Brotli, Goldmark, x/image, x/net and x/text modules; the native Quick Look archive is unchanged and still uses Go 1.24.6. The browser build also refreshes the Lodash modules inside Dagre to 4.18.1: nine module bodies are replaced and two newly required modules are appended, minified with the publisher's pinned uglify-js 3.6.0; the native Quick Look archive still embeds Lodash 4.17.15.",
       "provenance": "verified",
-      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending. The current D2 geometry/font-subset overlays and runtime receipt are in compliance/evidence/d2-geometry-and-subsets/. The exact browser and native Dagre successor outputs and source projection are in compliance/evidence/d2-script-correspondence/dagre-successor.json. The Rhino-derived Goja formatter source is bound in compliance/evidence/d2-script-correspondence/goja-rhino-dtoa-origin.json. The Go 1.27.5 browser rebuild, its module changes, fixture comparison and Go source selection are in compliance/evidence/d2-browser-go-1.27/successor.json.",
+      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending. The current D2 geometry/font-subset overlays and runtime receipt are in compliance/evidence/d2-geometry-and-subsets/. The exact browser and native Dagre successor outputs and source projection are in compliance/evidence/d2-script-correspondence/dagre-successor.json. The Rhino-derived Goja formatter source is bound in compliance/evidence/d2-script-correspondence/goja-rhino-dtoa-origin.json. The Go 1.27.5 browser rebuild, its module changes, fixture comparison and Go source selection are in compliance/evidence/d2-browser-go-1.27/successor.json. The Lodash 4.18.1 Dagre refresh, its browser rebuild and fixture comparison are in compliance/evidence/d2-dagre-lodash-4.18.1/successor.json.",
       "lc": [
         "LC-01",
         "LC-03",
@@ -220,7 +220,7 @@
         }
       },
       "open_items": [
-        "The published revision 9 source offer matches the Go 1.24.6 browser build. Publish a source-offer revision that adds the Go 1.27.5 go.mod/go.sum change, the new module versions and the redone x/text country-code projection before release."
+        "The published revision 9 source offer matches the Go 1.24.6 browser build. Publish a source-offer revision that adds the Go 1.27.5 go.mod/go.sum change, the new module versions, the redone x/text country-code projection and the Lodash 4.18.1 Dagre script (compliance/evidence/d2-dagre-lodash-4.18.1/dagre-lodash.patch) before release."
       ],
       "runtime_resources": [
         {
@@ -233,7 +233,7 @@
         },
         {
           "name": "d2.wasm",
-          "sha256": "35cfcf35b2aa0b2ef3fe16f8cddb1edf4b9a305c3921e54770f1e93c60d2464d",
+          "sha256": "5ecaa32d3ebc72014dcb593ac2b8f983dae6f03df640460f93d46d2b129accbf",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/d2.wasm"
@@ -6969,7 +6969,7 @@
     },
     {
       "id": "d2-js-lodash",
-      "name": "Lodash modules in D2 Dagre",
+      "name": "Lodash modules in D2 Dagre (native Quick Look archive)",
       "kind": "attribution",
       "version": "4.17.15",
       "upstream": "https://registry.npmjs.org/lodash/-/lodash-4.17.15.tgz",
@@ -6994,7 +6994,36 @@
         "LC-07"
       ],
       "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
-      "notes": "All 238 Lodash module ranges in the readable Dagre publisher bundle match 4.17.15 source bodies after trimming newline boundaries; one has the standard global shim. Module identities and candidate paths are recorded. The full Lodash licence includes its stated derivative credits."
+      "notes": "All 238 Lodash module ranges in the readable Dagre publisher bundle match 4.17.15 source bodies after trimming newline boundaries; one has the standard global shim. Module identities and candidate paths are recorded. The full Lodash licence includes its stated derivative credits. Since the Lodash 4.18.1 browser refresh this 4.17.15 entry covers the Dagre script in the native Quick Look archive; the browser module is covered by d2-browser-js-lodash."
+    },
+    {
+      "id": "d2-browser-js-lodash",
+      "name": "Lodash modules in D2 Dagre (embedded in the D2 browser WebAssembly)",
+      "kind": "attribution",
+      "version": "4.18.1",
+      "upstream": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright JS Foundation and other contributors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--LODASH.txt",
+          "sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
+          "upstream": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz",
+          "upstream_revision": "4.18.1",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-dagre-lodash-4.18.1/README.md",
+      "notes": "The browser d2.wasm embeds the Dagre script with 229 Lodash 4.17.15 module bodies identical in 4.18.1, nine bodies replaced by their 4.18.1 sources and two appended 4.18.1 modules (_baseTrim, _trimmedEndIndex), minified with the publisher's uglify-js 3.6.0 recipe. Module paths, sources and dependencies are recorded in refresh.json. The Lodash licence text is byte-identical in 4.17.15 and 4.18.1. The native Quick Look archive still embeds 4.17.15 (d2-js-lodash)."
     },
     {
       "id": "d2-js-browser-pack",
