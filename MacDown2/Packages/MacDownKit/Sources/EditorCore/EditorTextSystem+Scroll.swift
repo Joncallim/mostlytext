@@ -227,7 +227,7 @@ public extension EditorTextSystem {
             var stillPolls = 0
             while let origin = scrollView?.contentView.bounds.origin {
                 stillPolls = origin == lastOrigin ? stillPolls + 1 : 0
-                if abs(origin.y - target.y) <= 0.5 || stillPolls >= 3 { break }
+                guard abs(origin.y - target.y) > 0.5, stillPolls < 3 else { break }
                 lastOrigin = origin
                 try? await Task.sleep(for: .milliseconds(50))
             }
