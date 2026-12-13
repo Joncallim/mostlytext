@@ -17,7 +17,7 @@ settings:
 packages:
   Textual:
     url: https://github.com/Joncallim/textual
-    revision: 4814b3ee58311968742c830478b276231a119190
+    revision: d50e97cdba4024f881ae7d33268ba2d16253c1ad
   SwiftUIMath:
     url: https://github.com/Joncallim/swiftui-math
     revision: a54c917bf4592e665110559c984ddaae2a8a3eb8

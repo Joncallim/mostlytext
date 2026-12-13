@@ -1,5 +1,5 @@
 {
-  "originHash" : "5e0b1afee4b08200041b923e021ba51cb70a55ff00d4a37811d1c2790a962326",
+  "originHash" : "200d0d0300384812a04ab29dda0f8aaacf6d638c99b53d32ef82dd07c6b18cb3",
   "pins" : [
     {
       "identity" : "neon",
@@ -90,7 +90,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Joncallim/textual",
       "state" : {
-        "revision" : "4814b3ee58311968742c830478b276231a119190"
+        "revision" : "d50e97cdba4024f881ae7d33268ba2d16253c1ad"
       }
     },
     {
