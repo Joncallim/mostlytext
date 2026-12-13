@@ -57,7 +57,7 @@ public final class PreviewPagingProbe {
     /// Records a viewport offset only when it moved far from the last one noted.
     func noteOffset(_ offset: Double, sourceIdentity identity: String) {
         guard sourceIdentity == identity else { return }
-        if let last = lastNotedOffset, abs(last - offset) < 2_000 { return }
+        guard lastNotedOffset.map({ abs($0 - offset) >= 2000 }) ?? true else { return }
         lastNotedOffset = offset
         note("offset \(Int(offset))", sourceIdentity: identity)
     }
