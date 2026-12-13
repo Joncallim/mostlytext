@@ -129,7 +129,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
-          "sha256": "5ecaa32d3ebc72014dcb593ac2b8f983dae6f03df640460f93d46d2b129accbf"
+          "sha256": "bdcdf8ceb9026ca0530fcc958848723e001710f42fbbce846bd4716c8a01974e"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/Info.plist",
@@ -149,9 +149,9 @@
         }
       ],
       "npm_file_sha256": "9898965444a940cdbedda3b039f717e96a86ffe9b3170bf30f8fea94ffb66e8a",
-      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. The browser WebAssembly is now built from the same D2 source with Go 1.27.5 and newer Brotli, Goldmark, x/image, x/net and x/text modules; the native Quick Look archive is unchanged and still uses Go 1.24.6. The browser build also refreshes the Lodash modules inside Dagre to 4.18.1: nine module bodies are replaced and two newly required modules are appended, minified with the publisher's pinned uglify-js 3.6.0; the native Quick Look archive still embeds Lodash 4.17.15.",
+      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. The browser WebAssembly is now built from the same D2 source with Go 1.27.5 and newer Brotli, Goldmark, x/image, x/net and x/text modules; the native Quick Look archive is unchanged and still uses Go 1.24.6. The browser build also refreshes the Lodash modules inside Dagre to 4.18.1: nine module bodies are replaced and two newly required modules are appended, minified with the publisher's pinned uglify-js 3.6.0; the native Quick Look archive still embeds Lodash 4.17.15. The browser build compiles Go 1.27.5 from an SDK copy whose compress/flate token.go replaces a log2 approximation cited to Stack Overflow with math.Log2; diagram output is unchanged.",
       "provenance": "verified",
-      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending. The current D2 geometry/font-subset overlays and runtime receipt are in compliance/evidence/d2-geometry-and-subsets/. The exact browser and native Dagre successor outputs and source projection are in compliance/evidence/d2-script-correspondence/dagre-successor.json. The Rhino-derived Goja formatter source is bound in compliance/evidence/d2-script-correspondence/goja-rhino-dtoa-origin.json. The Go 1.27.5 browser rebuild, its module changes, fixture comparison and Go source selection are in compliance/evidence/d2-browser-go-1.27/successor.json. The Lodash 4.18.1 Dagre refresh, its browser rebuild and fixture comparison are in compliance/evidence/d2-dagre-lodash-4.18.1/successor.json.",
+      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending. The current D2 geometry/font-subset overlays and runtime receipt are in compliance/evidence/d2-geometry-and-subsets/. The exact browser and native Dagre successor outputs and source projection are in compliance/evidence/d2-script-correspondence/dagre-successor.json. The Rhino-derived Goja formatter source is bound in compliance/evidence/d2-script-correspondence/goja-rhino-dtoa-origin.json. The Go 1.27.5 browser rebuild, its module changes, fixture comparison and Go source selection are in compliance/evidence/d2-browser-go-1.27/successor.json. The Lodash 4.18.1 Dagre refresh, its browser rebuild and fixture comparison are in compliance/evidence/d2-dagre-lodash-4.18.1/successor.json. The Go 1.27.5 outside-origin review, the Go SDK file replacement and its browser rebuild are in compliance/evidence/d2-browser-go-1.27-origins/successor.json.",
       "lc": [
         "LC-01",
         "LC-03",
@@ -220,7 +220,7 @@
         }
       },
       "open_items": [
-        "The published revision 9 source offer matches the Go 1.24.6 browser build. Publish a source-offer revision that adds the Go 1.27.5 go.mod/go.sum change, the new module versions, the redone x/text country-code projection and the Lodash 4.18.1 Dagre script (compliance/evidence/d2-dagre-lodash-4.18.1/dagre-lodash.patch) before release."
+        "The published revision 9 source offer matches the Go 1.24.6 browser build. Publish a source-offer revision that adds the Go 1.27.5 go.mod/go.sum change, the new module versions, the redone x/text country-code projection, the Lodash 4.18.1 Dagre script (compliance/evidence/d2-dagre-lodash-4.18.1/dagre-lodash.patch) and the Go SDK copy's compress/flate change (compliance/evidence/d2-browser-go-1.27-origins/go-flate-log2.patch) before release."
       ],
       "runtime_resources": [
         {
@@ -233,7 +233,7 @@
         },
         {
           "name": "d2.wasm",
-          "sha256": "5ecaa32d3ebc72014dcb593ac2b8f983dae6f03df640460f93d46d2b129accbf",
+          "sha256": "bdcdf8ceb9026ca0530fcc958848723e001710f42fbbce846bd4716c8a01974e",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/d2.wasm"
@@ -7234,9 +7234,9 @@
       "id": "d2-go-unicode-data",
       "name": "Unicode character and locale tables selected by D2 Go builds",
       "kind": "attribution",
-      "version": "UCD 15.0.0 and CLDR 32",
+      "version": "UCD 15.0.0, UCD 17.0.0 (browser build) and CLDR 32",
       "upstream": "https://www.unicode.org/Public/15.0.0/ucd/",
-      "licence": "Unicode-DFS-2016",
+      "licence": "Unicode-DFS-2016 AND Unicode-3.0",
       "copyright": [
         "Unicode, Inc. (see the applicable original notices)"
       ],
@@ -7255,6 +7255,14 @@
           "upstream": "https://github.com/unicode-org/cldr/blob/5dfac9269ed58eeaeddd6ca887bdc7eb43a481fd/unicode-license.txt",
           "upstream_revision": "5dfac9269ed58eeaeddd6ca887bdc7eb43a481fd",
           "upstream_path": "unicode-license.txt"
+        },
+        {
+          "path": "compliance/licenses/d2-go-unicode-bidi-java--Unicode-3.0.txt",
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+          "upstream": "https://www.unicode.org/license.txt",
+          "upstream_revision": "Unicode License v3, retrieved 3 December 2026 SGT",
+          "upstream_path": "license.txt",
+          "assembly": "The same Unicode License v3 text as the bidi reference notice; it covers the Unicode 17.0.0 data."
         }
       ],
       "embedded_in": "d2",
@@ -7265,7 +7273,7 @@
         "LC-07"
       ],
       "evidence": "compliance/evidence/d2-runtime-origins/README.md",
-      "notes": "Conservative licensed-data attribution for source tables named by Go 1.24.6, x/text v0.22.0 and uniseg v0.4.7. Covers the data notices alongside each Go component’s own notice. The earlier CLDR locale notice is also applicable to CLDR 32.0."
+      "notes": "Conservative licensed-data attribution for source tables named by Go 1.24.6, x/text v0.22.0 and uniseg v0.4.7. Covers the data notices alongside each Go component’s own notice. The earlier CLDR locale notice is also applicable to CLDR 32.0. The browser build's Go 1.27.5, x/net and x/text v0.45.0 tables are Unicode 17.0.0, covered by the Unicode License v3; the x/text v0.45.0 CLDR language table is byte-identical to v0.22.0."
     },
     {
       "id": "d2-native-go-amd64-memmove",
@@ -8364,6 +8372,37 @@
       ],
       "evidence": "compliance/evidence/d2-browser-go-1.27/go-stdlib-notices.json",
       "notes": "Conservative attribution for the 1,150 Go 1.27.5 standard-library files selected for the browser build. Twenty-two files carry supplemental Sun, Cephes or fiat-crypto comments, including the generated P-256 order code that the Go 1.24.6 browser selection did not use. This preserves original texts; it does not prove every file was emitted or approve publication."
+    },
+    {
+      "id": "d2-browser-go-klauspost-flate",
+      "name": "klauspost/compress Deflate encoder in Go 1.27.5 (D2 browser build)",
+      "kind": "attribution",
+      "version": "Go commit 388145c51b0781594327b2646894dfaaaaaac0c6 (go1.27.5)",
+      "upstream": "https://github.com/klauspost/compress",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright (c) 2012 The Go Authors. All rights reserved.",
+        "Copyright (c) 2019 Klaus Post. All rights reserved."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-browser-go-klauspost-flate--BSD-3-Clause.txt",
+          "sha256": "16f848582e4b276a7392cd34496b7a33d6f65c0e190c163ff3a056a7c61219ce",
+          "upstream": "https://github.com/klauspost/compress",
+          "upstream_revision": "25ef2419b213082aab10f81dc5a41d4f152c2532",
+          "upstream_path": "LICENSE (first section, before the gzhttp Apache-2.0 section)",
+          "assembly": "Verbatim first section of the v1.20.5 LICENSE; trailing blank line removed."
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-browser-go-1.27-origins/origins.json",
+      "notes": "Go 1.27 replaced its Deflate encoder with a cleaned version of github.com/klauspost/compress/flate, contributed by Klaus Post. The Go files carry only the Go Authors header; this precautionary notice adds the klauspost/compress copyright for the 14 compiled compress/flate files the port wrote or changed. The browser build replaces the port's Stack Overflow log2 routine (go-flate-log2.patch). The native Quick Look archive uses Go 1.24.6 and does not contain this code."
     },
     {
       "id": "d2-browser-build-github.com-andybalholm-brotli",
@@ -9642,7 +9681,7 @@
         "LC-03",
         "LC-07"
       ],
-      "notes": "Go 1.24.6 retains the scoped fast Deflate adaptation. The Go program-counter and element tables bind its WebAssembly body. Both architecture slices of the native Quick Look archive contain the encoder text symbol. The separate C++ Snappy terms cover the earlier skip mechanism.",
+      "notes": "Go 1.24.6 retains the scoped fast Deflate adaptation. The Go program-counter and element tables bind its WebAssembly body. Both architecture slices of the native Quick Look archive contain the encoder text symbol. The separate C++ Snappy terms cover the earlier skip mechanism. The Go 1.27.5 browser build no longer contains this encoder; Go 1.27 replaced it with the klauspost/compress port (d2-browser-go-klauspost-flate).",
       "evidence": "compliance/evidence/d2-script-correspondence/go-snappy-encoder-origin.json"
     },
     {
@@ -9726,7 +9765,7 @@
         "LC-03",
         "LC-07"
       ],
-      "notes": "Go adapts the reference fallback hash and wyrand state update. The public-domain dedication and permissive grant accompany the scoped source. No independent C library is linked.",
+      "notes": "Go adapts the reference fallback hash and wyrand state update. The public-domain dedication and permissive grant accompany the scoped source. No independent C library is linked. In the Go 1.27.5 browser build the hash fallback is in internal/runtime/maps/runtime_hash64.go and runtime_hash32.go; runtime/rand.go keeps wyrand.",
       "evidence": "compliance/evidence/d2-script-correspondence/go-numeric-runtime-origins.json"
     },
     {

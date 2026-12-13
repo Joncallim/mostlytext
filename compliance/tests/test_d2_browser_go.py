@@ -18,6 +18,7 @@ from test_d2_go_runtime import section, uint
 
 EVIDENCE = ROOT / 'compliance/evidence/d2-browser-go-1.27'
 LODASH_EVIDENCE = ROOT / 'compliance/evidence/d2-dagre-lodash-4.18.1'
+ORIGINS_EVIDENCE = ROOT / 'compliance/evidence/d2-browser-go-1.27-origins'
 WASM = ROOT / 'MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm'
 
 
@@ -56,10 +57,13 @@ class D2BrowserGoTests(unittest.TestCase):
     def test_receipt_binds_the_shipped_module_and_render_hashes(self):
         receipt = json.loads((EVIDENCE / 'successor.json').read_bytes())
         wasm = WASM.read_bytes()
-        # The shipped module is the Go 1.27.5 build with the Lodash 4.18.1 Dagre refresh.
-        current = json.loads((LODASH_EVIDENCE / 'successor.json').read_bytes())
-        self.assertEqual(current['browser_wasm']['before'],
+        # The shipped module is the Go 1.27.5 build with the Lodash 4.18.1 Dagre refresh,
+        # compiled with the Go SDK copy that replaces the Stack Overflow log2 routine.
+        lodash = json.loads((LODASH_EVIDENCE / 'successor.json').read_bytes())
+        current = json.loads((ORIGINS_EVIDENCE / 'successor.json').read_bytes())
+        self.assertEqual(lodash['browser_wasm']['before'],
                          {key: receipt['browser_wasm'][key] for key in ('bytes', 'sha256')})
+        self.assertEqual(current['browser_wasm']['before'], lodash['browser_wasm']['after'])
         self.assertEqual(current['browser_wasm']['after'], {'bytes': len(wasm), 'sha256': sha(wasm)})
         self.assertEqual(receipt['toolchain']['version'], 'go1.27.5')
         self.assertEqual(current['browser_wasm']['structure'], audit.inspect_wasm(wasm, go_version='go1.27.5'))

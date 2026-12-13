@@ -72,3 +72,5 @@ change. After decoding the fonts, all 93 SVGs are identical.
   Go 1.27.5 adds to the selection. The notice capture found one new
   third-party notice (generated fiat-crypto code in
   `crypto/internal/fips140/nistec/p256_ordinv.go`), now reproduced.
+  The outside-origin review of the added and changed files followed in
+  `../d2-browser-go-1.27-origins/`.
