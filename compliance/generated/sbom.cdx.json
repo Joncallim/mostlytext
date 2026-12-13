@@ -4350,7 +4350,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "6683e94ded1a1c8ba4c1f7a522981e2c0493b73132982b8a237220f85afe9a6b"
+          "content": "31b720fd9c78849aa61fb58595521240fa8726d171681739017bede3cdabddee"
         }
       ],
       "licenses": [
@@ -4360,7 +4360,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The bundled js-yaml merge-key budget, key normalisation, mapping-pair storage and ordered-map duplicate check are the js-yaml 4.3.3 functions. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points."
       },
       "properties": [
         {
@@ -6613,11 +6613,11 @@
       "version": "2.0.3"
     },
     {
-      "bom-ref": "mermaid-package-js-yaml-4.3.0",
+      "bom-ref": "mermaid-package-js-yaml-4.3.3",
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://registry.npmjs.org/js-yaml/4.3.0"
+          "url": "https://registry.npmjs.org/js-yaml/4.3.3"
         }
       ],
       "licenses": [
@@ -6637,12 +6637,12 @@
         },
         {
           "name": "mostlytext:resolution",
-          "value": "exact-mapped-input"
+          "value": "refreshed-exact-input"
         }
       ],
-      "purl": "pkg:npm/js-yaml@4.3.0",
+      "purl": "pkg:npm/js-yaml@4.3.3",
       "type": "library",
-      "version": "4.3.0"
+      "version": "4.3.3"
     },
     {
       "bom-ref": "mermaid-package-katex-0.16.47",
@@ -6805,38 +6805,6 @@
       "version": "2.0.1"
     },
     {
-      "bom-ref": "mermaid-package-lodash-es-4.17.23",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://registry.npmjs.org/lodash-es/4.17.23"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ],
-      "name": "lodash-es (via Mermaid)",
-      "properties": [
-        {
-          "name": "mostlytext:kind",
-          "value": "attribution"
-        },
-        {
-          "name": "mostlytext:provenance",
-          "value": "verified"
-        },
-        {
-          "name": "mostlytext:resolution",
-          "value": "exact-mapped-input"
-        }
-      ],
-      "purl": "pkg:npm/lodash-es@4.17.23",
-      "type": "library",
-      "version": "4.17.23"
-    },
-    {
       "bom-ref": "mermaid-package-lodash-es-4.18.1",
       "externalReferences": [
         {
@@ -6862,6 +6830,38 @@
         {
           "name": "mostlytext:resolution",
           "value": "exact-mapped-input"
+        }
+      ],
+      "purl": "pkg:npm/lodash-es@4.18.1",
+      "type": "library",
+      "version": "4.18.1"
+    },
+    {
+      "bom-ref": "mermaid-package-lodash-es-4.18.1-parser-chunk",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/lodash-es/4.18.1"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "lodash-es (via Mermaid)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "refreshed-exact-input"
         }
       ],
       "purl": "pkg:npm/lodash-es@4.18.1",
@@ -9156,14 +9156,14 @@
         "mermaid-package-fastdom-1.0.12",
         "mermaid-package-iconify-utils-3.0.2",
         "mermaid-package-internmap-2.0.3",
-        "mermaid-package-js-yaml-4.3.0",
+        "mermaid-package-js-yaml-4.3.3",
         "mermaid-package-katex-0.16.47",
         "mermaid-package-khroma-2.1.0",
         "mermaid-package-langium-4.2.1",
         "mermaid-package-layout-base-1.0.2",
         "mermaid-package-layout-base-2.0.1",
-        "mermaid-package-lodash-es-4.17.23",
         "mermaid-package-lodash-es-4.18.1",
+        "mermaid-package-lodash-es-4.18.1-parser-chunk",
         "mermaid-package-marked-16.3.0",
         "mermaid-package-mermaid-js-parser-1.2.1",
         "mermaid-package-path-browserify-1.0.1",
@@ -9244,7 +9244,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:be2a2527-0a47-5167-a626-1bd1187827e6",
+  "serialNumber": "urn:uuid:0bdc2608-a0f5-5e58-aaa1-576c1d7a9900",
   "specVersion": "1.5",
   "version": 1
 }

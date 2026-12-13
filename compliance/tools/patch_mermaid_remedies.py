@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
-PLAN_SHA = '507ace8225066fb6ab3df856af6dc514452fce4187d573a0128e2bcae99ffe3f'
+PLAN_SHA = 'b2ebe275b0b3f545f081796504eada07b610b24ed38f9841853565f5102ca35b'
 DISTRIBUTION_NOTICE_SHA = '7a727a4017b3dbbfde4305807ac87463169148292acd061bbd58277c71334cbd'
 EXPECTED = {
     'khroma_color_channels': 'khroma-channel',
@@ -19,6 +19,8 @@ EXPECTED = {
     'mermaid_rectangle': 'mermaid-rectangle',
     'rough_flatness': 'flatness',
     'yaml_exception': 'yaml-error',
+    'yaml_omap_keys': 'yaml-omap',
+    'yaml_merge_keys': 'yaml-merge-keys',
     'dagre_feedback_queue': 'dagre-feedback-queue',
     'dagre_rectangle': 'dagre-rectangle',
     'rounded_wrappers': 'round',
@@ -100,6 +102,21 @@ def recipe(root, name):
     if name == 'yaml-error':
         return body.replace(b'class YAMLException ', b'class t ').replace(
             b'formatError(', b'e(') + b'\ns(t,"YAMLException2");return '
+    if name == 'yaml-omap':
+        # Verbatim js-yaml 4.3.3 lib/type/omap.js resolver, bound to the
+        # bundle's module-local hasOwnProperty and toString helpers.
+        return body.replace(b'function resolveYamlOmap (', b'function n(').replace(
+            b'_hasOwnProperty.call(', b't.call(').replace(b'_toString.call(', b'r.call(') + (
+            b'\ns(n,"resolveYamlOmap");')
+    if name == 'yaml-merge-keys':
+        # Verbatim js-yaml 4.3.3 lib/loader.js merge budget, key normalisation
+        # and mapping-pair storage, bound to the bundle's module-local helpers.
+        for old, new in ((b'function mergeMappings (', b'function ne('), (b'mergeMappings(state', b'ne(state'),
+                         (b'function storeMappingPair (', b'function Z('), (b'throwError(', b'L('),
+                         (b'common.isObject(', b'e.isObject('), (b'_hasOwnProperty.call(', b'i.call('),
+                         (b'setProperty(', b'N('), (b'_class(', b'x(')):
+            body = body.replace(old, new)
+        return body + b'\ns(ne,"mergeMappings");s(Z,"storeMappingPair");'
     if name == 'seed':
         return b'n.nextDouble=' + body.replace(b'function nextDouble(', b'function(').replace(b'seedState.', b'n.')
     if name == 'gantt':

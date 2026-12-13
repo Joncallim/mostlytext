@@ -982,11 +982,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "96b4e6037d2d425ac687b98f668d91502bb4a664497919016e4cd2531b8d95f6"
+          "sha256": "c5a6f27ce82ed4e5f31dd9f053c55664332eff0499f4d067ba7cff168625b585"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points.",
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The bundled js-yaml merge-key budget, key normalisation, mapping-pair storage and ordered-map duplicate check are the js-yaml 4.3.3 functions. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points.",
       "provenance": "verified",
       "evidence": "compliance/evidence/mermaid-remedies/spans.json See compliance/evidence/source-offers/revision-9-renderer-review.md for the preserved mapped origins and removed Cytoscape paths.",
       "lc": [
@@ -1083,7 +1083,7 @@
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "96b4e6037d2d425ac687b98f668d91502bb4a664497919016e4cd2531b8d95f6",
+          "sha256": "c5a6f27ce82ed4e5f31dd9f053c55664332eff0499f4d067ba7cff168625b585",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js",
@@ -5596,33 +5596,33 @@
       "npm": "internmap@2.0.3"
     },
     {
-      "id": "mermaid-package-js-yaml-4.3.0",
+      "id": "mermaid-package-js-yaml-4.3.3",
       "name": "js-yaml (via Mermaid)",
       "kind": "attribution",
-      "version": "4.3.0",
-      "upstream": "https://registry.npmjs.org/js-yaml/4.3.0",
+      "version": "4.3.3",
+      "upstream": "https://registry.npmjs.org/js-yaml/4.3.3",
       "licence": "MIT",
       "copyright": [
         "Copyright holders and original notices are reproduced verbatim in the complete licence text below."
       ],
       "licence_texts": [
         {
-          "path": "compliance/licenses/mermaid-package-js-yaml-4.3.0--1.txt",
+          "path": "compliance/licenses/mermaid-package-js-yaml-4.3.3--1.txt",
           "sha256": "a07bc24468b9654ce76a547d47a2db282d07733b715db4c73a98bd63961f9550",
-          "upstream": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.0.tgz",
+          "upstream": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.3.tgz",
           "upstream_path": "LICENSE",
-          "upstream_archive_sha256": "8594ee34496dd2e41ec934fd202843dc993be9ab2d7d5d47579146962fbdfae6"
+          "upstream_archive_sha256": "a8204ded396592e771777d42bf8772892b99cb5c785bff889e7a430cf761fb3c"
         }
       ],
       "provenance": "verified",
-      "resolution": "exact-mapped-input",
+      "resolution": "refreshed-exact-input",
       "lc": [
         "LC-01",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/mermaid-11.17.2/module-notice-map.json",
-      "notes": "Mapped generated source, not full package inclusion or complete embedded-code attribution. versioned map input path or byte-identical published parser chunks",
-      "npm": "js-yaml@4.3.0"
+      "evidence": "compliance/evidence/mermaid-js-yaml-lodash-refresh/refresh.json",
+      "notes": "Every mapped js-yaml module is byte-identical in 4.3.3 except lib/loader.js and lib/type/omap.js. The functions that changed there are spliced in from the 4.3.3 sources. The published Mermaid map still names 4.3.0.",
+      "npm": "js-yaml@4.3.3"
     },
     {
       "id": "mermaid-package-katex-0.16.47",
@@ -5880,33 +5880,33 @@
       "notes": "layout-base 2.0.1 explicitly credits its SVD/hypot code to JamaJS and states changes: 2D-array input, dimension handling, return object, removed hypot parameter types and let declarations. Its bundled source is reached by 1,989 outer Mermaid source-map positions in the SVD body. The complete upstream Apache-2.0 text is distributed; no unique original copy revision, independent rights opinion or other nested-code clearance is asserted."
     },
     {
-      "id": "mermaid-package-lodash-es-4.17.23",
+      "id": "mermaid-package-lodash-es-4.18.1-parser-chunk",
       "name": "lodash-es (via Mermaid)",
       "kind": "attribution",
-      "version": "4.17.23",
-      "upstream": "https://registry.npmjs.org/lodash-es/4.17.23",
+      "version": "4.18.1",
+      "upstream": "https://registry.npmjs.org/lodash-es/4.18.1",
       "licence": "MIT",
       "copyright": [
         "Copyright holders and original notices are reproduced verbatim in the complete licence text below."
       ],
       "licence_texts": [
         {
-          "path": "compliance/licenses/mermaid-package-lodash-es-4.17.23--1.txt",
+          "path": "compliance/licenses/mermaid-package-lodash-es-4.18.1--1.txt",
           "sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
-          "upstream": "https://registry.npmjs.org/lodash-es/-/lodash-es-4.17.23.tgz",
+          "upstream": "https://registry.npmjs.org/lodash-es/-/lodash-es-4.18.1.tgz",
           "upstream_path": "LICENSE",
-          "upstream_archive_sha256": "2dbc40d4f256e6c2eccc6c355e5e068acf78b3117a8b0c458be004319a3108ff"
+          "upstream_archive_sha256": "b0c810e5cd4cd580ed7b18fc71384b9a80c151dc5c85b1729bd656a49e3f16f8"
         }
       ],
       "provenance": "verified",
-      "resolution": "exact-mapped-input",
+      "resolution": "refreshed-exact-input",
       "lc": [
         "LC-01",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/mermaid-11.17.2/module-notice-map.json",
-      "notes": "Mapped generated source, not full package inclusion or complete embedded-code attribution. versioned map input path or byte-identical published parser chunks",
-      "npm": "lodash-es@4.17.23"
+      "evidence": "compliance/evidence/mermaid-js-yaml-lodash-refresh/refresh.json",
+      "notes": "The parser chunk was published against lodash-es 4.17.23. All 227 of its mapped modules are byte-identical in 4.18.1 except compact.js and _setCacheHas.js, which change only in comments and minify to identical code with esbuild 0.25.12, the parser build compiler. The shipped bytes are unchanged and equal what 4.18.1 produces. The published Mermaid map still names 4.17.23.",
+      "npm": "lodash-es@4.18.1"
     },
     {
       "id": "mermaid-package-lodash-es-4.18.1",

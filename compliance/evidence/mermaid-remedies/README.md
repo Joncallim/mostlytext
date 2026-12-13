@@ -5,7 +5,8 @@ bundle and harness from their existing resource locations. The base is the
 pinned Mermaid 11.17.2 npm bundle. Replace only the confirmed borrowed
 RandomSeed copies, the Rough.js control-point flatness helper, the Cytoscape
 corner and HSL channel conversions, the Gantt section helper, js-yaml's
-error subclass, Khroma's HSL/RGB channel conversions, and Mermaid's DOM entity decoder.
+error subclass, js-yaml's merge, key and ordered-map functions (from js-yaml 4.3.3; see
+[the refresh record](../mermaid-js-yaml-lodash-refresh/README.md)), Khroma's HSL/RGB channel conversions, and Mermaid's DOM entity decoder.
 The app bundle excludes the unused Cytoscape affinity method and replaces its optional WebGL shape distance functions. The original maps
 describe the historical npm artifact. Separate exact span records bind
 unchanged historical code to the resulting distribution.
