@@ -1,0 +1,234 @@
+{
+  "browser_js": {
+    "sha256": "d2dcda2735c3e30c340b54b069c9f7c0be13f24d9a61d455763c34e9e659f84b",
+    "unchanged": true
+  },
+  "browser_wasm": {
+    "bytes": 23318666,
+    "imports": 23,
+    "imports_same_as_previous": true,
+    "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
+    "sha256": "35cfcf35b2aa0b2ef3fe16f8cddb1edf4b9a305c3921e54770f1e93c60d2464d",
+    "structure": {
+      "data_segments": 100000,
+      "defined_functions": 8112,
+      "go_function_records": 8112,
+      "imported_functions": 23,
+      "initialized_memory_bytes": 12866176,
+      "runtime_functions": {
+        "runtime.main": {
+          "code_bytes": 3778,
+          "code_sha256": "61a002d7984cf1a1fd36222196407a50a20e025f4aece08bf42094e835848d51",
+          "go_pc": 4857,
+          "table_index": 4857,
+          "wasm_function_index": 784
+        },
+        "runtime.mallocgc": {
+          "code_bytes": 1956,
+          "code_sha256": "2bda43e249b6366f62b49baf105beff80dd02fd306571a738c1cf8c155ad3057",
+          "go_pc": 5472,
+          "table_index": 5472,
+          "wasm_function_index": 1399
+        },
+        "syscall/js.valueCall": {
+          "code_bytes": 29,
+          "code_sha256": "9df68e2a46461d043117e027a2ce93ed57c5c86a4a9e44b3788ce4e8394fb575",
+          "go_pc": 5769,
+          "table_index": 5769,
+          "wasm_function_index": 1696
+        }
+      }
+    }
+  },
+  "build": {
+    "baseline_reproduced": {
+      "sha256": "b863e8f615f75a31151f9be0f4d6480ecb5b33e7dd5c2b49c7ca0610a1dc207b",
+      "toolchain": "go1.24.6 linux/amd64 (golang.org/toolchain)"
+    },
+    "deterministic_rebuilds": 2,
+    "flags": "-trimpath -mod=readonly -buildvcs=false -ldflags=-s -w -X oss.terrastruct.com/d2/d2js/d2wasm.jsVersion=0.1.33 -X oss.terrastruct.com/d2/lib/version.Version=v0.6.10-0.20250817190149-581c91096b62+dirty",
+    "host": "linux/amd64",
+    "recipe": "build-wasm-linux.sh",
+    "recipe_sha256": "8dcdbc2b0658eb3cf80de68240f9650a9b8cb2c38c26b107abd3f5ae37ed9b59"
+  },
+  "errno": "errno.json",
+  "fixtures": {
+    "baseline_matches_recorded_render_result": "93/93",
+    "count": 31,
+    "difference": "Only the zlib-compressed tables inside embedded WOFF fonts differ: Go 1.27 rewrote compress/flate. Decoded font tables, layout and all other SVG bytes are identical.",
+    "file": "compliance/evidence/d2-script-correspondence/fixtures.json",
+    "modes": {
+      "dagre": {
+        "compiled_json_identical": 31,
+        "errors": 0,
+        "svg_byte_identical": 1,
+        "svg_identical_after_woff_decoding": 31
+      },
+      "elk": {
+        "compiled_json_identical": 31,
+        "errors": 0,
+        "svg_byte_identical": 1,
+        "svg_identical_after_woff_decoding": 31
+      },
+      "sketch": {
+        "compiled_json_identical": 31,
+        "errors": 0,
+        "svg_byte_identical": 1,
+        "svg_identical_after_woff_decoding": 31
+      }
+    },
+    "render_hashes": "browser-render.json",
+    "render_hashes_sha256": "d183d382f2832a031b060fc581f86eb400b9d934aef5aebcbf50935f99d4fd52",
+    "runner": "compare-browser.cjs (verify-browser.cjs with hashes from the environment), Node v22.23.5",
+    "sha256": "fb7b8e7fa87d6c4ba485414c8d2af0085ecb292ec7b3601f9dc2e0f778f89151"
+  },
+  "go_stdlib": {
+    "files": 1150,
+    "ledger": "go-stdlib-wasm.tsv",
+    "ledger_sha256": "89286b35fb052a87c7eaf01eb3dd508838ef441b4b5a77357649db6b72aab29d",
+    "method": "stdlib-ledger.py; the same method reproduces the 1,018 recorded Go 1.24.6 wasm rows exactly",
+    "notices": "go-stdlib-notices.json",
+    "versus_go1.24.6": {
+      "added": 192,
+      "changed": 478,
+      "removed": 60,
+      "unchanged": 480
+    }
+  },
+  "limits": "Linux build of the browser module only. Not a native rebuild, signed-app requalification, source-offer publication or exhaustive per-file rights review.",
+  "native_archive": {
+    "note": "Still Go 1.24.6 with the previous module versions; its rebuild needs Apple clang on macOS.",
+    "sha256": "123f89b74261bdf7b30c8e9068f206417212a7aaa2bafd7482ff62bea214998f",
+    "unchanged": true
+  },
+  "parent_commit": "64aca309",
+  "previous_browser_wasm": {
+    "bytes": 23631648,
+    "receipt": "compliance/evidence/d2-script-correspondence/dagre-successor.json",
+    "sha256": "b863e8f615f75a31151f9be0f4d6480ecb5b33e7dd5c2b49c7ca0610a1dc207b"
+  },
+  "schema": 1,
+  "scope": "Browser d2.wasm only. d2-browser.js and the native Quick Look archive are unchanged.",
+  "source": {
+    "go_mod_patch": "go-mod.patch",
+    "go_mod_patch_sha256": "3cd266e7a2e961030eb316722ffa3ddb1ad9aae7bfdf9becc7ce59ae3e84362b",
+    "new_module_source": "https://proxy.golang.org (zip_sha256 and h1 per module below)",
+    "offer": "mostlytext-1.0.0-r9-d2-source.tar.gz",
+    "offer_sha256": "ac045a3ec64df0ef3614987857552e05d056bbaa03b004c7b46a6e67289df6a2",
+    "preparation": "r9 README.txt browser steps: seeded module proxy, d2-source, chroma-v2.14.0 sibling with patch, country-code table projection"
+  },
+  "status": "browser_candidate",
+  "toolchain": {
+    "h1": "h1:sPYjVmg/vHAi/rEghTfQ5CSKqd8QbAv6L5gH4KGPkms=",
+    "module": "golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64",
+    "sdk_file_replacements": "none; the r9 Go SDK replacements were not needed to reproduce the Go 1.24.6 wasm bytes either",
+    "url": "https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.27.5.linux-amd64.zip",
+    "version": "go1.27.5",
+    "wasm_exec_js_same_as_go1.24.6": true,
+    "wasm_exec_js_sha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
+    "zip_sha256": "4759eb3a2fe575e774414e1d470f4ba6306dabcd41721064d788ef09836a1476"
+  },
+  "wasm_modules": [
+    {
+      "h1": "h1:6fiXdLuUvYs2OJSvNRqlNPoBm6YABE226xrbavY5Wv4=",
+      "module": "github.com/PuerkitoBio/goquery",
+      "version": "v1.10.0",
+      "zip_sha256": "0bd7e0e8b5d3c82484b2e144502399f8387a9eaf00acb0c92f6d195c7f4cb4cc"
+    },
+    {
+      "build_from": "patched source directory chroma-v2.14.0 (original module ZIP plus r9 patches/chroma-liberation-mono.patch)",
+      "h1": "h1:R3+wzpnUArGcQz7fCETQBzO5n9IMNi13iIs46aU4V9E=",
+      "module": "github.com/alecthomas/chroma/v2",
+      "version": "v2.14.0",
+      "zip_sha256": "1fc346b3317079b8c8ab6927cd3f3da494561116f0e9613a08a714bd9cfbd76a"
+    },
+    {
+      "h1": "h1:IdkhjSe/+34U+fP7FSR2Q6Poj1hnHUa2GoWmzXJd6qY=",
+      "module": "github.com/andybalholm/brotli",
+      "previous_version": "v1.2.0",
+      "version": "v1.3.0",
+      "zip_sha256": "2bf3f7fc5a7e898cca45b947908c909f8d46ff27eb92df008cdb14fe870a9993"
+    },
+    {
+      "h1": "h1:3Xi6Dw5lHF15JtdcmAHD3i1+T8plmv7BQ/nsViSLyss=",
+      "module": "github.com/andybalholm/cascadia",
+      "version": "v1.3.2",
+      "zip_sha256": "dec535cccf58418de6a38909010cfcea9e46475f79aab9f53cd80d133abcdd3a"
+    },
+    {
+      "h1": "h1:rPYF9/LECdNymJufQKmri9gV604RvvABwgOA8un7yAo=",
+      "module": "github.com/dlclark/regexp2",
+      "version": "v1.11.4",
+      "zip_sha256": "29613e60dfc18d0f94c6382522b2496716e01dce8bd660fe68c83d3e9acd7386"
+    },
+    {
+      "h1": "h1:DACJavvAHhabrF08vX0COfcOBJRhZ8lUbR+ZWIs0Y5g=",
+      "module": "github.com/golang/freetype",
+      "version": "v0.0.0-20170609003504-e2365dfdc4a0",
+      "zip_sha256": "cdcb9e6a14933dcbf167b44dcd5083fc6a2e52c4fae8fb79747c691efeb7d84e"
+    },
+    {
+      "build_from": "r9 d2-source module-overrides/go-colorful",
+      "module": "github.com/lucasb-eyer/go-colorful",
+      "version": "v1.2.0"
+    },
+    {
+      "build_from": "r9 d2-source module-overrides/csscolorparser",
+      "module": "github.com/mazznoer/csscolorparser",
+      "version": "v0.1.5"
+    },
+    {
+      "h1": "h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=",
+      "module": "github.com/rivo/uniseg",
+      "version": "v0.4.7",
+      "zip_sha256": "b995e4aa0cc1e5779cc61138ac925cb8c1e963e40c80e4b93ee8553812ebb792"
+    },
+    {
+      "h1": "h1:XT/tNqCIbabh0ln675w4x3dv04kQBKi8NwYqi9IJaxI=",
+      "module": "github.com/yuin/goldmark",
+      "previous_version": "v1.7.4",
+      "version": "v1.8.7",
+      "zip_sha256": "6f535e479535715264fa2032f70667aeae07420ab835956925b2ec59e0fc7b3f"
+    },
+    {
+      "h1": "h1:e66Fs6Z+fZTbFBAxKfP3PALWBtpfqks2bwGcexMxgtk=",
+      "module": "golang.org/x/exp",
+      "version": "v0.0.0-20240909161429-701f63a606c0",
+      "zip_sha256": "447a436882177a2a9fc281116f1858d6e0533c790a90f55cf3a64f1cafb752c6"
+    },
+    {
+      "h1": "h1:Qtqdy1fMtVp/Lg1555q6Xv/m6KmImY62ehi5b+qsbxI=",
+      "module": "golang.org/x/image",
+      "previous_version": "v0.20.0",
+      "version": "v0.49.0",
+      "zip_sha256": "dcbbaf0e882973a4619a6222b5389a2c46ff8443880f01273f1b4f501fe84cc0"
+    },
+    {
+      "h1": "h1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=",
+      "module": "golang.org/x/net",
+      "previous_version": "v0.35.0",
+      "version": "v0.65.0",
+      "zip_sha256": "b3aebf558583782a18b000993e0c0c0322fd011db5170718cc4650a4c4dab36b"
+    },
+    {
+      "h1": "h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=",
+      "module": "golang.org/x/text",
+      "note": "Original module bytes; the r9 country-code table projection covers v0.22.0 only and needs redoing for this version before a source-offer revision.",
+      "previous_version": "v0.22.0",
+      "version": "v0.45.0",
+      "zip_sha256": "548fc71c2caac7220b40ec9df5dd11f66f75879f9e27e674804825fb008521a0"
+    },
+    {
+      "h1": "h1:noIWHXmPHxILtqtCOPIhSt0ABwskkZKjD3bXGnZGpNY=",
+      "module": "golang.org/x/xerrors",
+      "version": "v0.0.0-20240903120638-7835f813f4da",
+      "zip_sha256": "07ee9f680118861ee732ce0df4553b834383b87e0519fb9a0990c51d7abd6885"
+    },
+    {
+      "h1": "h1:UXF/Z9i9tOx/wqGUOn/T12wZeez1Gg0sAVKKl7YUDwM=",
+      "module": "oss.terrastruct.com/util-go",
+      "version": "v0.0.0-20250213174338-243d8661088a",
+      "zip_sha256": "850c470a3055d03061536e1341fc8d87237613612743637bdaeebff3cdfab239"
+    }
+  ]
+}

@@ -254,7 +254,8 @@ def verify_go_sources(source, generated, evidence, softfloat):
 
 def verify_browser_errno_function(wasm, expected):
     if (sha(wasm) != expected['sha256']
-            or inspect_wasm(wasm, symbols=('syscall.Errno.Error',))['runtime_functions'] != expected['functions']):
+            or inspect_wasm(wasm, symbols=('syscall.Errno.Error',),
+                            go_version=expected.get('go_version', 'go1.24.6'))['runtime_functions'] != expected['functions']):
         raise ValueError('Native Client error-table evidence differs from the WebAssembly module')
 
 

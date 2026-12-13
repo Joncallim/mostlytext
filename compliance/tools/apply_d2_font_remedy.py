@@ -68,17 +68,20 @@ def wasm_memory(wasm):
         if section != 11:
             continue
         segments = Reader(payload)
-        memory = bytearray()
+        parts = []
         for _ in range(segments.uint()):
             if segments.uint() != 0:
                 raise ValueError('Unexpected D2 WASM data segment')
             address = segments.offset_expression()
-            part = segments.take(segments.uint())
+            parts.append((address, segments.take(segments.uint())))
+        segments.done()
+        # Go 1.24 emits active segments in address order; Go 1.27 does not.
+        memory = bytearray()
+        for address, part in sorted(parts, key=lambda item: item[0]):
             if address < len(memory) or address + len(part) > 64 * 1024 * 1024:
                 raise ValueError('Invalid D2 WASM data layout')
             memory.extend(b"\0" * (address - len(memory)))
             memory.extend(part)
-        segments.done()
         return memory
     raise ValueError('Missing D2 WASM data section')
 

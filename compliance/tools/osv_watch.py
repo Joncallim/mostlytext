@@ -44,7 +44,8 @@ MAX_ACCEPTANCE = dt.timedelta(days=180)  # an acceptance must be looked at again
 # Inventory components whose version isn't an npm spec or a plain SwiftPM
 # release, mapped to the OSV package that tracks the same code.
 MAPPED = {
-    "d2-go-runtime": ("Go", "stdlib"),          # runtime compiled into d2.wasm
+    "d2-go-runtime": ("Go", "stdlib"),          # Go 1.24.6 runtime in the native Quick Look archive
+    "d2-browser-go-runtime": ("Go", "stdlib"),  # Go runtime compiled into d2.wasm
     "tree-sitter": ("crates.io", "tree-sitter"),  # fork of the C core; crate shares it
 }
 SEMVER = re.compile(r"^v?(\d+\.\d+\.\d+)$")
@@ -56,7 +57,7 @@ GO_VERSION = re.compile(r"(?:^|\s)v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+incom
 # Go module paths start with a host name; a /blob/ URL is a single source file, not a module.
 GO_MODULE = re.compile(r"https://((?:github\.com|golang\.org|oss\.terrastruct\.com|gopkg\.in)/[^#?]+?)/?")
 # Inventory ids of Go modules compiled into the D2 renderer.
-GO_MODULE_IDS = ("d2-build-", "d2-native-")
+GO_MODULE_IDS = ("d2-build-", "d2-browser-build-", "d2-native-")
 # Kinds that carry no code (fonts, data files) aren't expected to have advisories.
 NO_CODE_KINDS = {"font", "data"}
 
