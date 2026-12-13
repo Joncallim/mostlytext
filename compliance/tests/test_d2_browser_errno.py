@@ -15,11 +15,15 @@ class D2BrowserErrnoTests(unittest.TestCase):
         review = json.loads((evidence / 'go-browser-errno-origin.json').read_bytes())
         successor = json.loads((evidence / 'dagre-successor-errno.json').read_bytes())
         # The Go 1.27 browser rebuild keeps the reviewed Go table source unchanged.
-        current = json.loads((ROOT / 'compliance/evidence/d2-browser-go-1.27/errno.json').read_bytes())
+        go127 = json.loads((ROOT / 'compliance/evidence/d2-browser-go-1.27/errno.json').read_bytes())
+        # The Lodash 4.18.1 Dagre refresh changes only the embedded script, not the table source.
+        current = json.loads((ROOT / 'compliance/evidence/d2-dagre-lodash-4.18.1/errno.json').read_bytes())
         wasm = (ROOT / RESOURCE_PATH / 'd2.wasm').read_bytes()
         self.assertEqual(successor['previous_sha256'], review['wasm']['sha256'])
-        self.assertEqual(current['previous_sha256'], successor['wasm']['sha256'])
-        self.assertEqual(current['go_source']['sha256'], review['recipient']['sha256'])
+        self.assertEqual(go127['previous_sha256'], successor['wasm']['sha256'])
+        self.assertEqual(current['previous_sha256'], go127['wasm']['sha256'])
+        self.assertEqual(go127['go_source']['sha256'], review['recipient']['sha256'])
+        self.assertEqual(current['go_source'], go127['go_source'])
         verify_browser_errno_function(wasm, current['wasm'])
         with self.assertRaisesRegex(ValueError, 'differs from the WebAssembly module'):
             verify_browser_errno_function(wasm, {**current['wasm'], 'functions': {}})

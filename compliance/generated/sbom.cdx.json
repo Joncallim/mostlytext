@@ -261,7 +261,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f60ffd1ec2e69eead0e4181899b96a4d6da8d4d9ad842024d29bd6f2e3bc52e6"
+          "content": "8c416a237b763c1468d4ee30c74126d7a679f914284ee46222c63d1d63828a32"
         }
       ],
       "licenses": [
@@ -271,7 +271,7 @@
       ],
       "name": "D2 (@terrastruct/d2)",
       "pedigree": {
-        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. The browser WebAssembly is now built from the same D2 source with Go 1.27.5 and newer Brotli, Goldmark, x/image, x/net and x/text modules; the native Quick Look archive is unchanged and still uses Go 1.24.6."
+        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. The browser WebAssembly is now built from the same D2 source with Go 1.27.5 and newer Brotli, Goldmark, x/image, x/net and x/text modules; the native Quick Look archive is unchanged and still uses Go 1.24.6. The browser build also refreshes the Lodash modules inside Dagre to 4.18.1: nine module bodies are replaced and two newly required modules are appended, minified with the publisher's pinned uglify-js 3.6.0; the native Quick Look archive still embeds Lodash 4.17.15."
       },
       "properties": [
         {
@@ -511,6 +511,37 @@
       ],
       "type": "library",
       "version": "go1.27.5 selected js/wasm source inputs"
+    },
+    {
+      "bom-ref": "d2-browser-js-lodash",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Lodash modules in D2 Dagre (embedded in the D2 browser WebAssembly)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "4.18.1"
     },
     {
       "bom-ref": "d2-build-github.com-alecthomas-chroma-v2",
@@ -2326,7 +2357,7 @@
           "expression": "MIT"
         }
       ],
-      "name": "Lodash modules in D2 Dagre",
+      "name": "Lodash modules in D2 Dagre (native Quick Look archive)",
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -8931,6 +8962,7 @@
         "d2-browser-build-golang.org-x-text",
         "d2-browser-go-runtime",
         "d2-browser-go-stdlib-source-notices",
+        "d2-browser-js-lodash",
         "d2-build-github.com-alecthomas-chroma-v2",
         "d2-build-github.com-andybalholm-brotli",
         "d2-build-github.com-andybalholm-cascadia",
@@ -9212,7 +9244,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:7c2f3b95-7032-5acf-9e5d-aaf31b03ccef",
+  "serialNumber": "urn:uuid:be2a2527-0a47-5167-a626-1bd1187827e6",
   "specVersion": "1.5",
   "version": 1
 }

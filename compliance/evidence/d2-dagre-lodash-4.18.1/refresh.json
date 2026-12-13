@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "lodash": {
+    "from": "4.17.15",
+    "to": "4.18.1",
+    "integrity": "sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q=="
+  },
+  "predecessor": {
+    "bytes": 277242,
+    "sha256": "4508e073151b9626ef813a4d4c94fe009ee19567cb00c3259a493e01f632bb3e",
+    "brotli_sha256": "edd88807a636858e5cc8dcd4b6fb53e51170275713695bfa7667979ee28a3e72"
+  },
+  "publisher": {
+    "dagre.js": "4ba4ce2b70f129af8afb5937db5766f62247c74d7e958dad4e075520cfe3d06d",
+    "dagre.min.js": "62eb9787ccfdbdf4148d4d99d31dbf9ee4770eafee81e637d759b52aac22cd51",
+    "uglify-js": "3.6.0",
+    "uglify_integrity": "sha512-W+jrUHJr3DXKhrsS7NUVxn3zqMOFn0hL/Ei6v0anCIMoKC93TjcflTagwIHLW7SfMFfiQuktQyFVCFHGUE0+yg==",
+    "recipe": "uglifyjs dist/dagre.js --comments '@license' reproduces dagre.min.js"
+  },
+  "changed_modules": {
+    "80": {
+      "path": "_baseClone.js",
+      "from": {
+        "bytes": 5575,
+        "sha256": "2dff6f77edcd761fceb2fb45c0032fabb9b300afa1db03647590efed2e643f9b"
+      },
+      "to": {
+        "bytes": 5609,
+        "sha256": "3ca40d0ae6c428eb8509a98017d9330c27616075c9d257198ae5e0d0b36ed79b"
+      },
+      "deps": {
+        "./_Stack": 59,
+        "./_arrayEach": 64,
+        "./_assignValue": 75,
+        "./_baseAssign": 77,
+        "./_baseAssignIn": 78,
+        "./_cloneBuffer": 135,
+        "./_copyArray": 142,
+        "./_copySymbols": 144,
+        "./_copySymbolsIn": 145,
+        "./_getAllKeys": 159,
+        "./_getAllKeysIn": 160,
+        "./_getTag": 168,
+        "./_initCloneArray": 177,
+        "./_initCloneByTag": 178,
+        "./_initCloneObject": 179,
+        "./isArray": 243,
+        "./isBuffer": 246,
+        "./isMap": 250,
+        "./isObject": 251,
+        "./isSet": 254,
+        "./keys": 259,
+        "./keysIn": 260
+      }
+    },
+    "114": {
+      "path": "_baseOrderBy.js",
+      "from": {
+        "bytes": 1196,
+        "sha256": "dc88b0b6a85d5c9bfc1cd3b055ed73da1bb281f0ad2635f521dcf9f5b25289dc"
+      },
+      "to": {
+        "bytes": 1559,
+        "sha256": "4b1b2025fb81e0eb46c0af49464f294436586eaf48e015dbd4db02a1f0cc326f"
+      },
+      "deps": {
+        "./_arrayMap": 69,
+        "./_baseGet": 89,
+        "./_baseIteratee": 105,
+        "./_baseMap": 109,
+        "./_baseSortBy": 124,
+        "./_baseUnary": 127,
+        "./_compareMultiple": 141,
+        "./identity": 241,
+        "./isArray": 243
+      }
+    },
+    "122": {
+      "path": "_baseSet.js",
+      "from": {
+        "bytes": 1278,
+        "sha256": "84b4c3171c888a7589c6f70cfeb5bf67da5d0735f5d5db2c2a1fb3cc1787d584"
+      },
+      "to": {
+        "bytes": 1385,
+        "sha256": "a07beb6817764c5f7e3e7a345c8218238e93c895ce80f2b822663441d832e4ef"
+      },
+      "deps": {
+        "./_assignValue": 75,
+        "./_castPath": 133,
+        "./_isIndex": 181,
+        "./_toKey": 223,
+        "./isObject": 251
+      }
+    },
+    "154": {
+      "path": "_equalArrays.js",
+      "from": {
+        "bytes": 2595,
+        "sha256": "14b9d3ecfbdd0c3a1b53fa74b72f2e3669371b98d076d6c2fe44acbe8204c011"
+      },
+      "to": {
+        "bytes": 2662,
+        "sha256": "a576f374229485f9235ad45f9d731166aa5f909481267d6c127f529d6e572c82"
+      },
+      "deps": {
+        "./_SetCache": 58,
+        "./_arraySome": 72,
+        "./_cacheHas": 131
+      }
+    },
+    "156": {
+      "path": "_equalObjects.js",
+      "from": {
+        "bytes": 2903,
+        "sha256": "45cf4d614f11d6cfdb5949d4397389067e9b3d5440dbf43b5cd063ced3dc9d51"
+      },
+      "to": {
+        "bytes": 2971,
+        "sha256": "ba4f279d6263aa41101bda461def6c10bf188feead52461af199011d48294343"
+      },
+      "deps": {
+        "./_getAllKeys": 159
+      }
+    },
+    "211": {
+      "path": "_setCacheHas.js",
+      "from": {
+        "bytes": 316,
+        "sha256": "6928afa62c51aba995e2b617915ced865627a6399dfd18c864191accfead3233"
+      },
+      "to": {
+        "bytes": 317,
+        "sha256": "76b1502d7b6edc7d0c4a590042eb0bcca23d47109f3178310a6b74cb78985f5d"
+      },
+      "deps": {}
+    },
+    "232": {
+      "path": "filter.js",
+      "from": {
+        "bytes": 1506,
+        "sha256": "c4790938ed34bf9130ded2446ecd87c277b4b8dcbe8312eabf3ac4c5fe0ccb8b"
+      },
+      "to": {
+        "bytes": 1683,
+        "sha256": "de07d8b962757208ca41d71e64c90200851cede9c134c70a30323fe077466d2f"
+      },
+      "deps": {
+        "./_arrayFilter": 65,
+        "./_baseFilter": 84,
+        "./_baseIteratee": 105,
+        "./isArray": 243
+      }
+    },
+    "276": {
+      "path": "sortBy.js",
+      "from": {
+        "bytes": 1668,
+        "sha256": "4ad3fbd952698524a8fb87a5349eb7f1fa5ec795beb818fd619514f07a6a444e"
+      },
+      "to": {
+        "bytes": 1668,
+        "sha256": "5a8cbdda6b42431dfdb9c3601937826452a74aad5525a952ff0e04ac420ec26f"
+      },
+      "deps": {
+        "./_baseFlatten": 86,
+        "./_baseOrderBy": 114,
+        "./_baseRest": 121,
+        "./_isIterateeCall": 182
+      }
+    },
+    "281": {
+      "path": "toNumber.js",
+      "from": {
+        "bytes": 1572,
+        "sha256": "2ac7c5cc755a9777a1408353130fdb43ef54a1c4510055b7cf491b7edbd8fb48"
+      },
+      "to": {
+        "bytes": 1519,
+        "sha256": "1dceb1da4f87066299be510852a9106b73240df14258385b2ae13255d23c665a"
+      },
+      "deps": {
+        "./_baseTrim": 289,
+        "./isObject": 251,
+        "./isSymbol": 256
+      }
+    }
+  },
+  "added_modules": {
+    "289": {
+      "path": "_baseTrim.js",
+      "source": {
+        "bytes": 444,
+        "sha256": "8aa33808ed188e825125d8fb0abaf638b5eacc4e312ea068e2d05cc37321b52b"
+      },
+      "deps": {
+        "./_trimmedEndIndex": 290
+      }
+    },
+    "290": {
+      "path": "_trimmedEndIndex.js",
+      "source": {
+        "bytes": 515,
+        "sha256": "edd88c7e95d5a3d2aaaa1656fc7e231583108ea358685eb113239d95a4e47433"
+      },
+      "deps": {}
+    }
+  },
+  "successor": {
+    "bytes": 278910,
+    "sha256": "60519ef875b718e65b401033d0ec998a8ab8e69e45d2aee72cf433558f849b97",
+    "brotli": {
+      "bytes": 52939,
+      "sha256": "da054eab931fcc82dadcff68d417fce5a1ececd4943bc2f061cec6323c6fcac3"
+    }
+  }
+}
