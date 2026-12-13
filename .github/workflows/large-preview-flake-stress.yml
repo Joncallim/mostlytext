@@ -65,7 +65,7 @@ jobs:
           # runner's own background work, which is when the timeouts appeared.
           for _ in 1 2 3; do (while :; do :; done) & done
           passes=0; failures=0
-          for run in $(seq 1 12); do
+          for run in $(seq 1 16); do
             log="$RUNNER_TEMP/run-$run.log"
             if xcodebuild -project MacDown2/MacDown2.xcodeproj -scheme MacDown2 \
                  -destination 'platform=macOS' -onlyUsePackageVersionsFromResolvedFile \
@@ -75,7 +75,13 @@ jobs:
               passes=$((passes + 1)); echo "run $run: passed"
             else
               failures=$((failures + 1)); echo "run $run: FAILED"
-              grep -E "Large Preview timeout|error:|failed after" "$log" | head -20
+              # Drop the runner's repeated linkd noise, then show what failed.
+              grep -vE "linkd|\[Connection\]" "$log" > "$log.clean" || true
+              echo "::group::run $run failure detail"
+              grep -E "Large Preview|✘|recorded an issue|Expectation failed|failed after|Testing failed|crash" "$log.clean" | head -60 || true
+              echo "--- last lines ---"
+              tail -40 "$log.clean" || true
+              echo "::endgroup::"
             fi
           done
           kill $(jobs -p) 2>/dev/null || true
