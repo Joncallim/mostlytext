@@ -29,13 +29,6 @@ struct PreviewPageWindow {
         ends[page] - start(of: page)
     }
 
-    /// Where `page` currently sits in the paged content, from the same
-    /// estimates and measured heights that size the spacers around it.
-    func span(of page: Int) -> ClosedRange<CGFloat>? {
-        guard ends.indices.contains(page) else { return nil }
-        return start(of: page) ... ends[page]
-    }
-
     func page(at offset: CGFloat) -> Int {
         var lower = 0
         var upper = ends.count

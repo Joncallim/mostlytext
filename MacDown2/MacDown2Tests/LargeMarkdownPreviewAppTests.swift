@@ -242,7 +242,6 @@ struct LargeMarkdownPreviewAppTests {
             "peak=\(PreviewPagingProbe.shared.peakActiveBlocks) scrolls=\(scrolls) labels=\(labels) " +
             "previewOffset=\(preview?.contentView.bounds.origin.y ?? -1) " +
             "previewNodes=\(previewNodes.count) previewLabels=\(previewLabels) nativeScrolls=\(nativeScrolls)")
-        print("Large Preview paging events \(stage):\n" + PreviewPagingProbe.shared.events.joined(separator: "\n"))
         try #require(condition(), "No authored text was recognized in the rendered viewport by the deadline")
     }
 

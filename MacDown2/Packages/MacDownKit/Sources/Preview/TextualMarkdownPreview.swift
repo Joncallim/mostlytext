@@ -192,12 +192,10 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                         Task { @MainActor in
                             guard reanchorSchedule.isCurrent(token), geometryAuthority.ownsFrame(frameKey)
                             else { return }
-                            notePaging("reanchor after geometry reset")
                             controller.reanchorPreviewAfterContentChange()
                         }
                     }
                     if usesPages, geometryAuthority.ownsFrame(frameKey) {
-                        PreviewPagingProbe.shared.noteOffset(newOffset, sourceIdentity: sourceIdentity)
                         visibleBlockTracker.recordViewportOffset(newOffset, frameKey: frameKey)
                         updateMountedPages()
                     }
@@ -240,7 +238,6 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     geometryAuthority.beginFrame(frameKey)
                     visibleBlockTracker.beginFrame(frameKey, blocks: newBlocks)
                     visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
-                    notePaging("cleared: frame changed")
                     clearPagedNavigation()
                     // Drop only the stale *tail* — entries past the new block
                     // count would otherwise inflate the scroll map's totals
@@ -299,10 +296,11 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                           pending.id == signal.requestID, pending.blockID == signal.blockID,
                           pending.frameKey == frameKey
                     else { return }
-                    pagedReadyTarget = nil
-                    refinePagedNavigation(
-                        pending, using: proxy, viewportHeight: Double(viewportGeometry.size.height)
+                    scroll(
+                        to: 0, preciseBlock: pending.target, animated: pending.animated,
+                        using: proxy, viewportHeight: Double(viewportGeometry.size.height)
                     )
+                    pagedReadyTarget = nil
                 }
                 .onChange(of: pagedCoarseTarget) { _, blockID in
                     coarsePagedNavigation(to: blockID, using: proxy)

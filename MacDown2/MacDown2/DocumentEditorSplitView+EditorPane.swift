@@ -1,7 +1,6 @@
 import EditorCore
 import FileCore
 import Highlighting
-import Preview
 import SwiftUI
 import Themes
 
@@ -158,9 +157,7 @@ extension DocumentEditorSplitView {
     /// heading bolded after a jump landed correctly.
     func handleEditorScroll(utf16Offset: Int) {
         guard let sourceMap = parseSession.document?.sourceMap else { return }
-        let line = sourceMap.line(atUTF16Offset: utf16Offset)
-        PreviewPagingProbe.shared.noteSync("editor line=\(line) jumping=\(scrollController.isJumping)")
-        scrollController.editorDidScroll(toLine: line)
+        scrollController.editorDidScroll(toLine: sourceMap.line(atUTF16Offset: utf16Offset))
         guard !scrollController.isJumping else { return }
         outlineController.referenceOffsetDidChange(utf16Offset)
     }

@@ -79,7 +79,6 @@ public extension ScrollSyncController {
     /// positions and, without `isJumping`, each would look like a fresh
     /// scroll to chase instead of the jump's actual target.
     func jump(toLine line: Int) {
-        PreviewPagingProbe.shared.noteSync("jump line=\(line)")
         jumpSettleDeadline = now() + Self.jumpSettleWindow
         guard let blockIndex = blockIndex(forLine: line) else { return }
         lastVisibleSourceLine = line
@@ -121,7 +120,6 @@ public extension ScrollSyncController {
     /// Ends the hold that `id` names. A newer hold is left as it is.
     func releaseJumpHold(_ id: UUID) {
         guard jumpHold?.id == id else { return }
-        PreviewPagingProbe.shared.noteSync("jump hold released")
         jumpHold = nil
     }
 
@@ -132,7 +130,6 @@ public extension ScrollSyncController {
         guard let line = lastVisibleSourceLine,
               let blockIndex = blockIndex(forLine: line)
         else { return }
-        PreviewPagingProbe.shared.noteSync("reanchor line=\(line) block=\(blockIndex)")
         lastPreviewDrivenBlockIndex = nil
         lastEditorDrivenBlockIndex = blockIndex
         recordRequest(blockIndex, into: &recentEditorRequestedBlocks)
