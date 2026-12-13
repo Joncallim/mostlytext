@@ -55,7 +55,7 @@ public final class PreviewPagingProbe {
     }
 
     /// Records a scroll-sync step while any test has the probe running.
-    func noteSync(_ event: @autoclosure () -> String) {
+    public func noteSync(_ event: @autoclosure () -> String) {
         guard let sourceIdentity else { return }
         note("sync " + event(), sourceIdentity: sourceIdentity)
     }

@@ -118,6 +118,7 @@ public extension ScrollSyncController {
     /// Ends the hold that `id` names. A newer hold is left as it is.
     func releaseJumpHold(_ id: UUID) {
         guard jumpHold?.id == id else { return }
+        PreviewPagingProbe.shared.noteSync("jump hold released")
         jumpHold = nil
     }
 
