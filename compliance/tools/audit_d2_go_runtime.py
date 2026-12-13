@@ -63,7 +63,7 @@ class Reader:
             raise ValueError('unconsumed section bytes')
 
 
-def inspect_wasm(data, symbols=SYMBOLS, forbidden=()):
+def inspect_wasm(data, symbols=SYMBOLS, forbidden=(), go_version='go1.24.6'):
     module = Reader(data)
     if module.take(8) != b'\0asm\x01\0\0\0':
         raise ValueError('unexpected WASM header')
@@ -116,17 +116,19 @@ def inspect_wasm(data, symbols=SYMBOLS, forbidden=()):
         if segments.uint() != 0:
             raise ValueError('unexpected passive/nonzero memory segment')
         address = segments.offset_expression()
-        payload = segments.take(segments.uint())
+        parts.append((address, segments.take(segments.uint())))
+    segments.done()
+    # Go 1.24 emits active segments in address order; Go 1.27 does not. The
+    # module is valid either way, so check overlap in address order.
+    for address, payload in sorted(parts, key=lambda part: part[0]):
         if address < end or address + len(payload) > 64 * 1024 * 1024:
             raise ValueError('overlapping/oversized data memory')
         end = address + len(payload)
-        parts.append((address, payload))
-    segments.done()
     memory = bytearray(end)
     for address, payload in parts:
         memory[address:address + len(payload)] = payload
     magic = b'\xf1\xff\xff\xff\0\0\x01\x08'
-    if memory.count(magic) != 1 or b'go1.24.6\0' not in memory:
+    if memory.count(magic) != 1 or go_version.encode() + b'\0' not in memory:
         raise ValueError('missing unique Go PC table/version')
     header = memory.index(magic)
     def unpack(fmt, address):
@@ -136,6 +138,11 @@ def inspect_wasm(data, symbols=SYMBOLS, forbidden=()):
     count, _, text_start, names, _, _, _, records = unpack('<8Q', header + 8)
     if not 0 < count <= defined:
         raise ValueError('invalid Go function count')
+    # Go 1.24 encodes a WebAssembly PC as (table index << 16); Go 1.27
+    # encodes it as the table index itself. Every Go 1.24 entry has zero low
+    # bits, so read the whole record table once to tell the two forms apart.
+    entries = [unpack('<I', header + records + index * 8)[0] + text_start for index in range(count)]
+    pc_shift = 16 if all(entry and not entry & 0xffff for entry in entries) else 0
     found = {}
     for index in range(count):
         entry, offset = unpack('<II', header + records + index * 8)
@@ -153,7 +160,7 @@ def inspect_wasm(data, symbols=SYMBOLS, forbidden=()):
             raise ValueError('Unexpected retained Go function: ' + symbol)
         if symbol not in symbols:
             continue
-        slot = ((entry + text_start) >> 16) - table_start
+        slot = ((entry + text_start) >> pc_shift) - table_start
         if symbol in found or not 0 <= slot < len(table):
             raise ValueError('duplicate/unmapped runtime function')
         function_index = table[slot]
