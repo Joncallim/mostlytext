@@ -1,0 +1,543 @@
+{
+  "schema": 1,
+  "upstream": {
+    "repository": "https://github.com/golang/go",
+    "tag": "go1.27.5",
+    "commit": "f5502b774a978526436e7e00b1ddcdd37467d183",
+    "tree": "7a033dbb44ce2db730b1f2c75706bd1faa8ccdeb",
+    "files": 15667
+  },
+  "build_toolchain": {
+    "module": "golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64",
+    "url": "https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.27.5.linux-amd64.zip",
+    "zip_sha256": "4759eb3a2fe575e774414e1d470f4ba6306dabcd41721064d788ef09836a1476",
+    "h1": "h1:sPYjVmg/vHAi/rEghTfQ5CSKqd8QbAv6L5gH4KGPkms=",
+    "source_files_identical_to_tag": 12062,
+    "go_mod_files_renamed_to__go.mod": 22,
+    "generated_by_make_bash": [
+      "src/cmd/cgo/zdefaultcc.go",
+      "src/cmd/go/internal/cfg/zdefaultcc.go",
+      "src/cmd/internal/objabi/zbootstrap.go",
+      "src/internal/buildcfg/zbootstrap.go",
+      "src/internal/runtime/sys/zversion.go",
+      "src/time/tzdata/zzipdata.go"
+    ],
+    "note": "The toolchain ZIP leaves out the test/ tree and some testdata; it adds no source of its own."
+  },
+  "replacements": [
+    {
+      "path": "go/src/runtime/mgcscavenge.go",
+      "method": "revision 9 mgcscavenge prose replacement",
+      "upstream_sha256": "8d462284b9cc551410de1d19b910e4d263d29869596314c0a8dc4af8f8afa25b",
+      "segment": {
+        "byte_offset": 31763,
+        "old_bytes": 579,
+        "old_sha256": "da7ef1a02ceef53aa827e01986338415e0a3458d6e011083b30a1c3932ea4b22"
+      },
+      "replacement_sha256": "c13024f9a69bdffe2639c54155b559cf3bc139c6076e78fbaa99e9dbdfea5151"
+    },
+    {
+      "path": "go/src/runtime/_mkmalloc/mksizeclasses.go",
+      "method": "revision 9 size-class generator paraphrase",
+      "note": "Moved from src/runtime/mksizeclasses.go in Go 1.25; the quoted excerpt is unchanged.",
+      "upstream_sha256": "230b5aedd775beac28db70251d78f64cc97b7d933e32c56152c751d1104756c7",
+      "segment": {
+        "start": 4207,
+        "end": 5050,
+        "original_sha256": "a3e6edcf6e4f3cc47320d148dee2a0493c48754dd63eab2ee46cb30225707a4f"
+      },
+      "replacement_sha256": "e6d66b35269f14c580a40163c4bcc90d189e306d9b927f1a2d93894014997cbb"
+    },
+    {
+      "path": "go/src/hash/crc32/crc32_amd64.go",
+      "method": "revision 9 amd64 IEEE CRC32 fallback",
+      "note": "Go 1.27 adds an AVX-512 path to the same IEEE routine; it goes with it.",
+      "upstream_sha256": "548dc603730f2b153b1568bacb155ac57568e8b474d5be371971e4f785ab2865",
+      "replacement_sha256": "337453f86790f342576b045176c01e84ffa6e30bf25c47536e86572f626f74dc"
+    },
+    {
+      "path": "go/src/hash/crc32/crc32_amd64.s",
+      "method": "revision 9 amd64 IEEE CRC32 fallback",
+      "note": "Go 1.27 adds an AVX-512 path to the same IEEE routine; it goes with it.",
+      "upstream_sha256": "a72c2ee64b5035a506864ce6ecba6823ee7260862353970c05a96cadda053861",
+      "replacement_sha256": "b8c157f5577c16fb606a671ba98f15e79e5e093d50ef5503d0792c89310fe7b5"
+    },
+    {
+      "path": "go/src/compress/flate/token.go",
+      "method": "go-flate-log2.patch",
+      "upstream_sha256": "19c2dabd2e911839dc74c9f63131eb092cdc053c4bddf6654310d6b5da70e3be",
+      "replacement_sha256": "43a18957738468a3cd8663afa61a399ba3f08a0b751136a7f0b3a12ddf0b0979"
+    }
+  ],
+  "omitted_files": {
+    "go/src/cmd/objdump/testdata/go116.o": {
+      "size": 478,
+      "sha256": "d2d178e9b22833a982336433d007f90896a0ed64be69246748f0f10c021d024e",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/crypto/internal/boring/syso/goboringcrypto_linux_amd64.syso": {
+      "size": 2429120,
+      "sha256": "2ace5a99ae43b388845592472026b0225cf1f07c9b28124c23f0f3fef77f0210",
+      "reason": "platform binary or kernel excerpt",
+      "in_revision_9": true
+    },
+    "go/src/crypto/internal/boring/syso/goboringcrypto_linux_arm64.syso": {
+      "size": 2107832,
+      "sha256": "396762b4e072e0d9dd1668a9c6fbb2fae3226d5e4c26a8b09cf871ee53b9ca72",
+      "reason": "platform binary or kernel excerpt",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/bitfields.elf4": {
+      "size": 2464,
+      "sha256": "0dfc1e6ae98fd24bfe0a515325abb1f4e9ce740d9fe13efd017a7236b4180105",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/cppunsuptypes.elf": {
+      "size": 3920,
+      "sha256": "8ef75d72e0a8b040e631bbfda5f952853f6d4f0a2c5bbc185c1cb6c4f18fb149",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/cycle.elf": {
+      "size": 2624,
+      "sha256": "835eeac175aa25a4ab12bc9f2c441094e2eefe76be1f963773662f1bfcf559c6",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/issue57046-clang.elf5": {
+      "size": 19360,
+      "sha256": "5acd4bc650e5a5ce92085b6255676778b91aa834980a426a782d981653ad642b",
+      "reason": "opaque testdata executable or object",
+      "format": "ELF",
+      "in_revision_9": false
+    },
+    "go/src/debug/dwarf/testdata/line-clang-dwarf5.elf": {
+      "size": 18384,
+      "sha256": "4b7f1b24dd43f75ac4f1017073f5057c31be554955accb960a27efc14a516463",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/line-clang.elf": {
+      "size": 10271,
+      "sha256": "b439f35f4af6d8ad8be5817730520698b793d8e1f1aca9f27d933c9d4c50a7bc",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/line-gcc-dwarf5.elf": {
+      "size": 18040,
+      "sha256": "bd904e37837a42df7b6088ba0ac29c0508e61e4a8e70fe1c8482065b065b8829",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/line-gcc-win.bin": {
+      "size": 133202,
+      "sha256": "ae0722bf37aa01867c3647b75f357c23ec24617bbe56d7f5991da0fd811daf94",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/line-gcc-zstd.elf": {
+      "size": 17168,
+      "sha256": "0615a94dd91dbbbe29cc00f6cff760a10fd3531d4cd287390e69ca8b9addf649",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/line-gcc.elf": {
+      "size": 10113,
+      "sha256": "0acbeed10f2093e2fbef95ae84e4879f6a7f153318671ab752e52dfa8a1b6b9f",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/ranges.elf": {
+      "size": 10348,
+      "sha256": "3e005c381caf308f5a6b07bc9ba67bad8e9d2676348e17d77c546301b86f4607",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/rnglistx.elf": {
+      "size": 11024,
+      "sha256": "32e7f6a0adf60cad797aebfa205816c20842a8c6381efb5e65efab56b1b5b40e",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/split.elf": {
+      "size": 9509,
+      "sha256": "b36ed392ce3bdf74b8b98e230fa01198b8e64bd5eb26fe26326c648c89c77a84",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/typedef.elf": {
+      "size": 12448,
+      "sha256": "6026b9a3427d4b5a35807ab01f065d7e3d4bb9ae41e0c79c780fdb0da0bd6e79",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/typedef.elf4": {
+      "size": 9496,
+      "sha256": "e20529e44379b9ebd0703940b8ff1d7da8f5c75f4f2974067bbc342e361cccc7",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/typedef.elf5": {
+      "size": 6016,
+      "sha256": "8e03197d897a7b93f3642a4e001ec44e1019c24cafe89d21e4656fce6221e4d8",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/typedef.macho": {
+      "size": 5024,
+      "sha256": "8122ac4e2559fd1b82858bb7940346df13407a74d5409cb4227e19f1aadd27a1",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/dwarf/testdata/typedef.macho4": {
+      "size": 6220,
+      "sha256": "3b8ab42bf8a0ea1d8dcb8f7df95a10882668fcc3d41fd168de010957688acc46",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/compressed-32.obj": {
+      "size": 2208,
+      "sha256": "5f4f73b9e4b78881dbc133b777ef6504023a2e7ffd367690692b238e9e9b1f34",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/compressed-64.obj": {
+      "size": 3280,
+      "sha256": "97bf8d066a512d98f7c315396accd6e7d7b15ba43d70b97caf0b17c00a303a7d",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/gcc-386-freebsd-exec": {
+      "size": 5742,
+      "sha256": "e8a147f428f86cecb08283ae37ab76c70710f015a51589780ce64a5a727b2a27",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/gcc-amd64-linux-exec": {
+      "size": 8844,
+      "sha256": "1a6020203e76740ca714e07e661fa8e602aea6344d006ac21e962241531f7a77",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/gcc-amd64-openbsd-debug-with-rela.obj": {
+      "size": 6544,
+      "sha256": "c2217e3a1fa08ce099b83c0b0cdca2fa4393a49fd1056714e8ec3b2f4801a65c",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/gcc-riscv64-linux-exec": {
+      "size": 6184,
+      "sha256": "07e79fa754dd18dfbaf450eef7c3ebaa19bc5ad2f4893fcc77250d0863fc34ca",
+      "reason": "opaque testdata executable or object",
+      "format": "ELF",
+      "in_revision_9": false
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-clang-arm.obj": {
+      "size": 3092,
+      "sha256": "c430bcd7c5156012f69519cebdb41c628402a38e9e7a4d762201240030939dd1",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-clang-x86.obj": {
+      "size": 1900,
+      "sha256": "48477464bbd2c753c27833505f90065084aead6cb3901ed12cdee683a44642b1",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc133-ppc.obj": {
+      "size": 2452,
+      "sha256": "0f676e46dbc299f2cda76e5327d7f7b93cde70c0af4dc8843fbe41ee1eb9f8c9",
+      "reason": "opaque testdata executable or object",
+      "format": "ELF",
+      "in_revision_9": false
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc424-x86-64.obj": {
+      "size": 3088,
+      "sha256": "8837b2d6e3f8ca14580cdf9762baa75ac67778a95ffb63497f966b32b1cd613a",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc441-x86-64.obj": {
+      "size": 2936,
+      "sha256": "7395869e6ff719fa89f9cb285958695b073c77a22925923282dd40d214147e00",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc441-x86.obj": {
+      "size": 1884,
+      "sha256": "e047a8828383904449b752aa5074031e2af90a3bd92df5deb4fc2f0afbbb8a1d",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc482-aarch64.obj": {
+      "size": 3392,
+      "sha256": "b77a9d858ab8132a3742bc6e9bd84cb644b59567aacaf78b127726485adc9d7a",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc482-ppc64le.obj": {
+      "size": 3016,
+      "sha256": "f1b3d89638fd31e3a503fff01ea9b04749541d4f81a2cf48c0409f1bff08d024",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc492-arm.obj": {
+      "size": 2648,
+      "sha256": "bac6fcea8bd34e1062af9d35d9f91fb5a01b54d9d52dc256bad90aed39dcbe49",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc492-mips64.obj": {
+      "size": 4120,
+      "sha256": "e455f54fe754687ec9b193068167f858322dc05b25f696921f23075dfe5475df",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc492-mipsle.obj": {
+      "size": 2864,
+      "sha256": "352badf2e25625d8a7e12f8ea0f19ed8907de13b8a2fe24f263807a7d1c09c8f",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc493-mips64le.obj": {
+      "size": 4160,
+      "sha256": "3f8b7732623e05bf23f8d766d294d544733ad127f0fae02fefe27891e6f75da4",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc5-ppc.obj": {
+      "size": 2356,
+      "sha256": "b18fffe1e6c6c6f26b3f59fee95002838a230db0448d6705afa219e47943f8c6",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc531-s390x.obj": {
+      "size": 3864,
+      "sha256": "01603594d04e2e7fc3f9bfe1014505fb85c3044a0091c6cc0171ff1200f88de7",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc540-mips.obj": {
+      "size": 3064,
+      "sha256": "0f1aaa29f60679bab240fe856fccca2eb48e6bd39b2f284199f2f1325d8aa433",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc620-sparc64.obj": {
+      "size": 5952,
+      "sha256": "4be5099dd1dc09bb2faca87e311d5c0002ec88a4336b8e3ea64715e610c1c537",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc720-riscv64.obj": {
+      "size": 9576,
+      "sha256": "6ec38b3539409145695cec679e5f0685466fcbe45d9b6d05ecae20d0163d9151",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc930-ranges-no-rela-x86-64": {
+      "size": 5696,
+      "sha256": "aec01ab27aaa0c2523a1bb228d6959ef486de83e6a6610d702a158948497975e",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/go-relocation-test-gcc930-ranges-with-rela-x86-64": {
+      "size": 7680,
+      "sha256": "42147aabfd6a11f2cf1dafe490f1d4ffedc8b4b0ed632f37c0957b7c6e2d257e",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/hello-world-core.gz": {
+      "size": 12678,
+      "sha256": "6cbaef86ba040903e15c351f17988579dc20cc69557dff723938bed5f71d29f1",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/libtiffxx.so_": {
+      "size": 9064,
+      "sha256": "b404bb0dea8873c604573510c590f6766d167a4532756b5b67d9e9ecc995043c",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/elf/testdata/zdebug-test-gcc484-x86-64.obj": {
+      "size": 3216,
+      "sha256": "b9a453ff4b32cabd46013a39bea78d883288214f5c79c503ed06bf8ebbbf3bd8",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/pe/testdata/gcc-386-mingw-exec": {
+      "size": 29941,
+      "sha256": "41735cf200a619638541bfa8372df9a8bf736c77bb790863a58ff5c5c1160a36",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/pe/testdata/gcc-386-mingw-no-symbols-exec": {
+      "size": 8704,
+      "sha256": "a939363feed3acf6732f95cd718a5237f31e955b6e97e903e0f097f1acf9675c",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/pe/testdata/gcc-amd64-mingw-exec": {
+      "size": 273083,
+      "sha256": "fc2c31e826718712cb56787f7ea30dae8d2feb2c29c9f1b75f8fa019d0bbd08e",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/debug/pe/testdata/vmlinuz-4.15.0-47-generic": {
+      "size": 474,
+      "sha256": "8dc489079133c761f3a8b070180cf370ca4b21fdb6645f22e36aa0a1bf0dedca",
+      "reason": "platform binary or kernel excerpt",
+      "in_revision_9": true
+    },
+    "go/src/go/internal/gccgoimporter/testdata/libimportsar.a": {
+      "size": 9302,
+      "sha256": "6c174e63a8992d4de9de2d5aabf4f9179622f1c694cf8d07303fbd45f6984d49",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.11_0i.a": {
+      "size": 2420,
+      "sha256": "15196eddb3775990645b55c41d34faba729723b246e4d91f82719ef1bd7bbc63",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.11_6b.a": {
+      "size": 2426,
+      "sha256": "587ab31d2e7bb0a42219cfcc6184ff8e651521849b7790da9c8513953fa7cb2b",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.11_999b.a": {
+      "size": 2600,
+      "sha256": "003030a28fdbfe3884475e2b987771723833f0ccc8e3a0c7a314ba9be3a51568",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.11_999i.a": {
+      "size": 2420,
+      "sha256": "3110566e71edfb6a050811f21c03afa4d6a32da72c5d1439634fa7fd3101dbc0",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.7_0.a": {
+      "size": 1862,
+      "sha256": "ac8f6a00a71ce3ecd672f571cd51e6084c4dba5b86d1e326bb5f08921e8dcd10",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/go/internal/gcimporter/testdata/versions/test_go1.7_1.a": {
+      "size": 2316,
+      "sha256": "70c97fbf0aab0b864848a810fcead061d7c9ec118f045b25737a7213e101b31f",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/pprof/testdata/test32": {
+      "size": 528,
+      "sha256": "827cd4089331a50008a2ff66efe1bff36aaf38164b9c37bd6dce29e7521c0c4c",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/pprof/testdata/test32be": {
+      "size": 520,
+      "sha256": "e5eaa96312de0a2073c6f52934906cc2817440faeaca44a73dc8d9221abb0c50",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/pprof/testdata/test64": {
+      "size": 760,
+      "sha256": "8d75f60224e34d6bdcb2b2d23daaf9fa2d771f4b60adbe6361a31faf91df2e45",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/pprof/testdata/test64be": {
+      "size": 856,
+      "sha256": "d37dc2d5ec8d1d216efc5977af03497a2531df90f54c3225d7098ced92c5af46",
+      "reason": "opaque testdata executable or object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/race/internal/amd64v1/race_darwin.syso": {
+      "size": 615616,
+      "sha256": "89afe2c56c147f45774cf7859bbab40354c99dd2dbd33ec3cab907e009f895a6",
+      "reason": "race detector object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/race/internal/amd64v1/race_freebsd.syso": {
+      "size": 718232,
+      "sha256": "545e9dc6427fa0295d3f7ad3b421c542cddd4443fc8235c50d4710cf63c0b2b3",
+      "reason": "race detector object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/race/internal/amd64v1/race_linux.syso": {
+      "size": 571888,
+      "sha256": "5bdd6b292a1d7bb4a21c3134bafec7545f23133e2e640fed265a7f8c5b67a638",
+      "reason": "race detector object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/race/internal/amd64v1/race_netbsd.syso": {
+      "size": 736752,
+      "sha256": "f7b30fb6913470157270d7d19ea58daebbf0a85833a353f23867c34f9e9ae9b3",
+      "reason": "race detector object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/race/internal/amd64v1/race_openbsd.syso": {
+      "size": 688784,
+      "sha256": "04eb0993515802de71d914fb17b01e46ec9f13a21e3d482c8e10565bd265cdb7",
+      "reason": "race detector object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/race/internal/amd64v1/race_windows.syso": {
+      "size": 562902,
+      "sha256": "4d88150f609dfdea4e55271917730199d9e22d10fa14ea044f96827d2317159e",
+      "reason": "race detector object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/race/internal/amd64v3/race_linux.syso": {
+      "size": 571728,
+      "sha256": "083103cc65c7fe5e3acdbcb5a51a1edef19fcfbc120551630ccba4ca8a5cc900",
+      "reason": "race detector object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/race/race_darwin_arm64.syso": {
+      "size": 502032,
+      "sha256": "6ca6a32e8b650ac03b6a11b40c7a0cdd938d00046bd1c942f7c530e0fdaf23b2",
+      "reason": "race detector object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/race/race_linux_arm64.syso": {
+      "size": 567296,
+      "sha256": "d41557a3276a80727aadad0bdd3063428415ca2b4c3302c07820389fbf1f31dc",
+      "reason": "race detector object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/race/race_linux_loong64.syso": {
+      "size": 662040,
+      "sha256": "6fccff280429d7a555907bb85575256bcdb97876571c8083968ff9a890439a60",
+      "reason": "race detector object",
+      "in_revision_9": false
+    },
+    "go/src/runtime/race/race_linux_ppc64le.syso": {
+      "size": 727720,
+      "sha256": "349e6cb9975244fe4115ea7c253f672ef607cbfb92362088b81f1d6881a4cd3f",
+      "reason": "race detector object",
+      "in_revision_9": true
+    },
+    "go/src/runtime/race/race_linux_riscv64.syso": {
+      "size": 1423920,
+      "sha256": "40cb98fe480eefd9eeaf676515aa86bb43591f6011a198788ba3c983e8ccef8e",
+      "reason": "race detector object",
+      "in_revision_9": false
+    },
+    "go/src/runtime/race/race_linux_s390x.syso": {
+      "size": 582872,
+      "sha256": "398498444b87715b87047c22e18779676a93ab29b6bcfea7694fdf3edf5266f3",
+      "reason": "race detector object",
+      "in_revision_9": true
+    }
+  },
+  "target_wasm_sha256": "bdcdf8ceb9026ca0530fcc958848723e001710f42fbbce846bd4716c8a01974e",
+  "target_wasm_bytes": 23318462,
+  "projection_sha256": "450ec0035da9d21de6157b541fd02116f43895eb33a48185df257808cd732c85",
+  "projection_files": 15590
+}
