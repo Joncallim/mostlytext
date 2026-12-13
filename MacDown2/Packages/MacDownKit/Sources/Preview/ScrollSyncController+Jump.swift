@@ -93,6 +93,34 @@ public extension ScrollSyncController {
         targetPreviewBlock = blockTarget(forLine: line)
     }
 
+    /// Longest that ``holdJumpUntilEditorSettles()`` keeps ``isJumping``
+    /// true, in case the editor's animation never reports that it ended.
+    internal static let jumpHoldLimit: Duration = .seconds(3)
+
+    /// Keeps ``isJumping`` true until ``releaseJumpHold(_:)`` is called with
+    /// the returned id, or ``jumpHoldLimit`` passes.
+    ///
+    /// `jumpSettleWindow` assumes the editor's animated scroll finishes in
+    /// about `jumpAnimationDuration`. On a busy machine its frames can arrive
+    /// much later. A frame that arrived after the window closed read as a
+    /// fresh editor scroll, sent the Preview to that mid-animation line and
+    /// left it there, about 70% down a long document, after a Go to Line 1
+    /// (seen in `LargeMarkdownPreviewAppTests` under load). Holding the
+    /// window open until the editor's animation completes ignores those
+    /// frames. The Preview is already headed to the jump's own target.
+    @discardableResult
+    func holdJumpUntilEditorSettles() -> UUID {
+        let id = UUID()
+        jumpHold = (id, now() + Self.jumpHoldLimit)
+        return id
+    }
+
+    /// Ends the hold that `id` names. A newer hold is left as it is.
+    func releaseJumpHold(_ id: UUID) {
+        guard jumpHold?.id == id else { return }
+        jumpHold = nil
+    }
+
     /// Restore Preview after its rendered blocks change. A new block ID can
     /// change SwiftUI's scroll geometry even when the source line count is
     /// unchanged; the editor's retained source line is the stable anchor.

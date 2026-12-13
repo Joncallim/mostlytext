@@ -106,9 +106,10 @@ public final class ScrollSyncController {
     private static let echoSuppressionWindow: Duration = .milliseconds(300)
 
     /// Set by ``jump(toLine:)``; cleared implicitly once `now()` passes it.
-    /// See ``isJumping``. Not `private`: written from another file of this
-    /// same module.
+    /// See ``isJumping``. Written from another file of this module.
     var jumpSettleDeadline: ContinuousClock.Instant?
+    /// See ``holdJumpUntilEditorSettles()``.
+    var jumpHold: (id: UUID, deadline: ContinuousClock.Instant)?
 
     /// Injected clock, overridable in tests so the suppression window can be
     /// exercised deterministically without real sleeps. Not `private`: also
@@ -130,7 +131,6 @@ public final class ScrollSyncController {
     /// `targetPreviewFraction` for the preview to adopt, unless this report
     /// merely confirms a preview-driven scroll already in flight.
     public func editorDidScroll(toLine line: Int) {
-        PreviewPagingProbe.shared.noteSync("editor line=\(line) jumping=\(isJumping)")
         guard !isJumping, let blockIndex = blockIndex(forLine: line) else { return }
         lastVisibleSourceLine = line
 
@@ -273,8 +273,8 @@ public final class ScrollSyncController {
     /// needs to skip updating the outline's "current heading" highlight from
     /// an animated jump's mid-flight frames, for the same reason.
     public var isJumping: Bool {
-        guard let jumpSettleDeadline else { return false }
-        return now() < jumpSettleDeadline
+        let current = now()
+        return jumpSettleDeadline.map { current < $0 } == true || jumpHold.map { current < $0.deadline } == true
     }
 
     /// Whether an incoming report of `blockIndex` from one side should be
