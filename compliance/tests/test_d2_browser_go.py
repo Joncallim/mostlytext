@@ -17,6 +17,7 @@ import prepare_d2_browser_go_notices as notices
 from test_d2_go_runtime import section, uint
 
 EVIDENCE = ROOT / 'compliance/evidence/d2-browser-go-1.27'
+LODASH_EVIDENCE = ROOT / 'compliance/evidence/d2-dagre-lodash-4.18.1'
 WASM = ROOT / 'MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm'
 
 
@@ -55,10 +56,13 @@ class D2BrowserGoTests(unittest.TestCase):
     def test_receipt_binds_the_shipped_module_and_render_hashes(self):
         receipt = json.loads((EVIDENCE / 'successor.json').read_bytes())
         wasm = WASM.read_bytes()
-        self.assertEqual(receipt['browser_wasm']['sha256'], sha(wasm))
-        self.assertEqual(receipt['browser_wasm']['bytes'], len(wasm))
+        # The shipped module is the Go 1.27.5 build with the Lodash 4.18.1 Dagre refresh.
+        current = json.loads((LODASH_EVIDENCE / 'successor.json').read_bytes())
+        self.assertEqual(current['browser_wasm']['before'],
+                         {key: receipt['browser_wasm'][key] for key in ('bytes', 'sha256')})
+        self.assertEqual(current['browser_wasm']['after'], {'bytes': len(wasm), 'sha256': sha(wasm)})
         self.assertEqual(receipt['toolchain']['version'], 'go1.27.5')
-        self.assertEqual(receipt['browser_wasm']['structure'], audit.inspect_wasm(wasm, go_version='go1.27.5'))
+        self.assertEqual(current['browser_wasm']['structure'], audit.inspect_wasm(wasm, go_version='go1.27.5'))
         for key in ('go_mod_patch',):
             self.assertEqual(sha((EVIDENCE / receipt['source'][key]).read_bytes()), receipt['source'][key + '_sha256'])
         self.assertEqual(sha((EVIDENCE / receipt['build']['recipe']).read_bytes()), receipt['build']['recipe_sha256'])
