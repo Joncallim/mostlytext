@@ -130,6 +130,7 @@ public final class ScrollSyncController {
     /// `targetPreviewFraction` for the preview to adopt, unless this report
     /// merely confirms a preview-driven scroll already in flight.
     public func editorDidScroll(toLine line: Int) {
+        PreviewPagingProbe.shared.noteSync("editor line=\(line) jumping=\(isJumping)")
         guard !isJumping else { return }
         guard let blockIndex = blockIndex(forLine: line) else { return }
         lastVisibleSourceLine = line

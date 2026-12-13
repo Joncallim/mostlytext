@@ -13,7 +13,7 @@ public final class PreviewPagingProbe {
     /// The most recent paged-navigation steps, for a test's timeout message.
     public private(set) var events: [String] = []
     private var lastNotedOffset: Double?
-    private let eventLimit = 80
+    private let eventLimit = 200
 
     private init() {}
 
@@ -52,6 +52,12 @@ public final class PreviewPagingProbe {
         if events.count > eventLimit {
             events.removeFirst(events.count - eventLimit)
         }
+    }
+
+    /// Records a scroll-sync step while any test has the probe running.
+    func noteSync(_ event: @autoclosure () -> String) {
+        guard let sourceIdentity else { return }
+        note("sync " + event(), sourceIdentity: sourceIdentity)
     }
 
     /// Records a viewport offset only when it moved far from the last one noted.

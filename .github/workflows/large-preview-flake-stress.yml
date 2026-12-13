@@ -82,7 +82,7 @@ jobs:
               echo "::group::run $run failure detail"
               grep -E "Large Preview timeout|✘|recorded an issue|Expectation failed|failed after|Testing failed|crash" "$log.clean" | head -30 || true
               echo "--- paging events ---"
-              grep -A80 "Large Preview paging events" "$log.clean" | head -90 || true
+              grep -A200 "Large Preview paging events" "$log.clean" | head -205 || true
               echo "--- last lines ---"
               tail -40 "$log.clean" || true
               echo "::endgroup::"
