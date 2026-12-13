@@ -1,0 +1,225 @@
+{
+ "schema": 1,
+ "scope": "Go 1.27.5 standard-library sources selected for the browser d2.wasm (GOOS=js GOARCH=wasm ./d2js). The native Quick Look archive still uses Go 1.24.6 and is not covered.",
+ "go_release": {
+  "version": "go1.27.5",
+  "module": "golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64",
+  "zip_sha256": "4759eb3a2fe575e774414e1d470f4ba6306dabcd41721064d788ef09836a1476"
+ },
+ "compress_flate_port": {
+  "summary": "Go 1.27 replaced its Deflate encoder with a cleaned version of github.com/klauspost/compress/flate, contributed to Go by Klaus Post himself. The Go files carry only the Go Authors header. The klauspost/compress licence credits Klaus Post beside the Go Authors under the same BSD-3-Clause terms, so that credit is added as a scoped notice. This is precautionary: the author contributed the code to Go under Go's contributor terms.",
+  "go_commit": {
+   "id": "388145c51b0781594327b2646894dfaaaaaac0c6",
+   "author": "Klaus Post",
+   "authored": "2026-04-15",
+   "subject": "compress/flate: improve compression speed",
+   "message_origin_line": "This is a cleaned version of github.com/klauspost/compress/flate",
+   "review": "https://go-review.googlesource.com/c/go/+/707355",
+   "mirror": "https://github.com/golang/go/commit/388145c51b0781594327b2646894dfaaaaaac0c6"
+  },
+  "later_go_commits_on_these_files": [
+   "d16d95ce (2026-07-23, release-branch.go1.27) compress/flate: do not emit the preset dictionary into the output",
+   "2747d887 (2026-05-05) compress/flate: clarify compatibility promise",
+   "4e078336 (2026-04-20) all: fix a lot of spelling mistakes"
+  ],
+  "comparison_reference": {
+   "repository": "https://github.com/klauspost/compress",
+   "tag": "v1.20.5",
+   "commit": "25ef2419b213082aab10f81dc5a41d4f152c2532",
+   "licence_section": "LICENSE, first section (before the Apache-2.0 gzhttp section)",
+   "licence_sha256": "16f848582e4b276a7392cd34496b7a33d6f65c0e190c163ff3a056a7c61219ce"
+  },
+  "method": "difflib SequenceMatcher ratio over non-blank, non-comment lines (whitespace trimmed), against the Go 1.24.6 file of the same name and the klauspost/compress counterpart at the reference tag. The port predates that tag, so ratios are indicative only; the commit message is the origin evidence.",
+  "files": [
+   {
+    "path": "go/src/compress/flate/deflate.go",
+    "sha256": "5bb21769263facc2a6a2e654bb7f62e359ad4c247cc3ab52310510119e5d8814",
+    "code_lines": 654,
+    "similarity_to_go1.24.6": 0.41,
+    "klauspost_path": "flate/deflate.go",
+    "similarity_to_klauspost": 0.62
+   },
+   {
+    "path": "go/src/compress/flate/deflatefast.go",
+    "sha256": "ca01c6426266a5e2b5154cf1123a357be37f016247f14409c97a8d744bdc6518",
+    "code_lines": 128,
+    "similarity_to_go1.24.6": 0.13,
+    "klauspost_path": "flate/fast_encoder.go",
+    "similarity_to_klauspost": 0.42
+   },
+   {
+    "path": "go/src/compress/flate/dict_decoder.go",
+    "sha256": "a0862076d1c99a910b8b46f81f0d55c4bc6f09ade8307a2cedfd3f69ee28310d",
+    "code_lines": 84,
+    "similarity_to_go1.24.6": 0.97,
+    "klauspost_path": "flate/dict_decoder.go",
+    "similarity_to_klauspost": 0.2
+   },
+   {
+    "path": "go/src/compress/flate/huffman_bit_writer.go",
+    "sha256": "ce22b308bb43d26661d79dd68b15dff0526212b3f2ff4ecaffb12f7bbed45fcc",
+    "code_lines": 811,
+    "similarity_to_go1.24.6": 0.51,
+    "klauspost_path": "flate/huffman_bit_writer.go",
+    "similarity_to_klauspost": 0.73
+   },
+   {
+    "path": "go/src/compress/flate/huffman_code.go",
+    "sha256": "1098a9d935c86863d49b8fc9e81481a6ac3bca41686c4350be120ef10c68fb85",
+    "code_lines": 268,
+    "similarity_to_go1.24.6": 0.64,
+    "klauspost_path": "flate/huffman_code.go",
+    "similarity_to_klauspost": 0.66
+   },
+   {
+    "path": "go/src/compress/flate/level1.go",
+    "sha256": "aeb270b53a189c2f1a971cb891d7c98b3e03d8f9edd981169c36e1a1b49eb290",
+    "code_lines": 143,
+    "similarity_to_go1.24.6": null,
+    "klauspost_path": "flate/level1.go",
+    "similarity_to_klauspost": 0.79
+   },
+   {
+    "path": "go/src/compress/flate/level2.go",
+    "sha256": "3a89117710b3832a80e89ff1ae098d65425cebefd09702f4dd530ec7957f2d99",
+    "code_lines": 139,
+    "similarity_to_go1.24.6": null,
+    "klauspost_path": "flate/level2.go",
+    "similarity_to_klauspost": 0.77
+   },
+   {
+    "path": "go/src/compress/flate/level3.go",
+    "sha256": "e10dec76189c92563eb8cac21659187ff3fdebc58c1eca8f4b79890eea87c935",
+    "code_lines": 169,
+    "similarity_to_go1.24.6": null,
+    "klauspost_path": "flate/level3.go",
+    "similarity_to_klauspost": 0.69
+   },
+   {
+    "path": "go/src/compress/flate/level4.go",
+    "sha256": "4994a4be40a0912cdd374ec3b301fa551d5d6768b0e26c7baf53d42eee78dbb4",
+    "code_lines": 148,
+    "similarity_to_go1.24.6": null,
+    "klauspost_path": "flate/level4.go",
+    "similarity_to_klauspost": 0.76
+   },
+   {
+    "path": "go/src/compress/flate/level5.go",
+    "sha256": "745661dad9d18ef228de51d0aa92f89c08884be053acb7fca6fce06231a6eb09",
+    "code_lines": 219,
+    "similarity_to_go1.24.6": null,
+    "klauspost_path": "flate/level5.go",
+    "similarity_to_klauspost": 0.43
+   },
+   {
+    "path": "go/src/compress/flate/level6.go",
+    "sha256": "0bbd86f2ec1b856d293c5e2cf2f09bd7e82cbb4d99f5aa7a2959b719b330b26c",
+    "code_lines": 226,
+    "similarity_to_go1.24.6": null,
+    "klauspost_path": "flate/level6.go",
+    "similarity_to_klauspost": 0.71
+   },
+   {
+    "path": "go/src/compress/flate/load_store.go",
+    "sha256": "5ecf768f2ee78d075a5161e7bf3ab946e0ae4c7dc8142e99ac66a1c0254007e9",
+    "code_lines": 27,
+    "similarity_to_go1.24.6": null,
+    "klauspost_path": "flate/matchlen_generic.go",
+    "similarity_to_klauspost": 0.24
+   },
+   {
+    "path": "go/src/compress/flate/regmask_other.go",
+    "sha256": "7196ac23e798b05acb411b5c611e873894e91757bcac56ed00cf14b1a97fadc0",
+    "code_lines": 2,
+    "similarity_to_go1.24.6": null,
+    "klauspost_path": null,
+    "similarity_to_klauspost": null
+   },
+   {
+    "path": "go/src/compress/flate/token.go",
+    "sha256": "19c2dabd2e911839dc74c9f63131eb092cdc053c4bddf6654310d6b5da70e3be",
+    "code_lines": 240,
+    "similarity_to_go1.24.6": 0.33,
+    "klauspost_path": "flate/token.go",
+    "similarity_to_klauspost": 0.82
+   }
+  ],
+  "notice": {
+   "component": "d2-browser-go-klauspost-flate",
+   "licence": "BSD-3-Clause",
+   "path": "compliance/licenses/d2-browser-go-klauspost-flate--BSD-3-Clause.txt",
+   "copyright": [
+    "Copyright (c) 2012 The Go Authors. All rights reserved.",
+    "Copyright (c) 2019 Klaus Post. All rights reserved."
+   ]
+  }
+ },
+ "stack_overflow_log2": {
+  "path": "go/src/compress/flate/token.go",
+  "function": "mFastLog2",
+  "official_sha256": "19c2dabd2e911839dc74c9f63131eb092cdc053c4bddf6654310d6b5da70e3be",
+  "citation": "// From https://stackoverflow.com/a/28730362.",
+  "finding": "A seven-line float32 log2 approximation (exponent extraction plus a fitted quadratic) cited to a Stack Overflow answer. Stack Overflow contributions are licensed CC BY-SA; the answer revision and author could not be read from this environment. The same routine and citation are in klauspost/compress flate/token.go, so the klauspost licence does not cover it.",
+  "disposition": "Replaced, following the D2 precedent for a structurally matching Stack Overflow routine (compliance/evidence/d2-script-correspondence/README.md). The browser build uses a disposable Go SDK copy whose token.go returns float32(math.Log2(float64(val))).",
+  "patch": "go-flate-log2.patch",
+  "replacement_sha256": "43a18957738468a3cd8663afa61a399ba3f08a0b751136a7f0b3a12ddf0b0979",
+  "effect": "Only compress/flate.(*tokens).EstimatedBits changes code (1,819 to 1,640 bytes); it chooses between Deflate block types. Every fixture SVG is byte-identical, including the zlib-compressed WOFF tables."
+ },
+ "unicode_17_data": {
+  "finding": "Go 1.27.5 and x/text v0.45.0 select Unicode 17.0.0 tables; the existing data notice names UCD 15.0.0 terms. Unicode 17 data is published under the Unicode License v3.",
+  "tables": [
+   "go/src/unicode/tables.go (Version = \"17.0.0\")",
+   "go/src/vendor/golang.org/x/net/idna/tables17.0.0.go",
+   "go/src/vendor/golang.org/x/text/unicode/bidi/tables17.0.0.go",
+   "go/src/vendor/golang.org/x/text/unicode/norm/tables17.0.0.go",
+   "golang.org/x/text@v0.45.0 unicode/norm/tables17.0.0.go",
+   "golang.org/x/text@v0.45.0 cases/tables17.0.0.go"
+  ],
+  "cldr": "golang.org/x/text@v0.45.0 internal/language/tables.go is byte-identical to v0.22.0 (sha256 876a73fb8b8fffd239efa592ffdf903c25757b4d17b715fc80d7aee8db2b985e), so the CLDR 32 notice carries forward.",
+  "notice": "d2-go-unicode-data now also carries compliance/licenses/d2-go-unicode-bidi-java--Unicode-3.0.txt (Unicode License v3 from unicode.org/license.txt)."
+ },
+ "carried_forward": {
+  "wyhash": "The wyhash fallback moved from runtime/hash64.go to internal/runtime/maps/runtime_hash64.go and runtime_hash32.go; runtime/rand.go keeps wyrand. The d2-go-wyhash Unlicense notice covers the new paths.",
+  "p256_ordinv": "The fiat-crypto notice for crypto/internal/fips140/nistec/p256_ordinv.go is already captured by d2-browser-go-stdlib-source-notices.",
+  "mgcscavenge": "The quoted Stanford bit-hacks comment is unchanged at the same byte offset (31763) in go/src/runtime/mgcscavenge.go, so the revision 9 prose replacement applies unchanged in the preferred source."
+ },
+ "screened": {
+  "method": "Every compiled Go 1.27.5 file added or changed since Go 1.24.6 (192 added, 478 changed) was searched for origin wording (from, based on, derived, copied, ported, credit, inspired, adapted, outside links). 93 files matched.",
+  "no_notice": [
+   {
+    "path": "go/src/mime/type.go",
+    "reason": "Extension to media-type facts where Chrome and Firefox lists agree, deconflicted with the IANA registry. Factual mapping in Go syntax; no table text is copied from either browser."
+   },
+   {
+    "path": "go/src/crypto/internal/fips140/mldsa/field.go",
+    "reason": "highBits32 is a two-line division-by-multiplication formula from the FIPS 204 reference implementation (CC0 or Apache-2.0) and BoringSSL; the expression is dictated by the arithmetic."
+   },
+   {
+    "path": "go/src/crypto/x509/constraints.go",
+    "reason": "Credits a name-constraint checking technique to a BoringSSL developer; an idea, written fresh in Go."
+   },
+   {
+    "path": "go/src/internal/strconv/uscale.go",
+    "reason": "Cites a Go author's floating-point article (research.swtch.com/fp); Go Authors code."
+   },
+   {
+    "path": "go/src/encoding/json/v2, jsontext, internal/jsonopts",
+    "reason": "Go Authors code kept in sync with github.com/go-json-experiment/json, also by the Go Authors."
+   },
+   {
+    "path": "go/src/math/big/arith.go, go/src/runtime/map*.go, linkname_shim.go, net/textproto/reader.go",
+    "reason": "Lists of outside packages that use linkname; no code from them."
+   },
+   {
+    "path": "specification, RFC, IANA, WHATWG, NIST and blog links",
+    "reason": "References for behaviour, not copied code."
+   }
+  ],
+  "open": [
+   {
+    "path": "go/src/crypto/internal/fips140/aes/gcm/ghash.go",
+    "note": "The new constant-time GHASH multiply cites BearSSL's write-up of the bit-hole technique. Go expresses the masked multiply as loops over i+j = k mod 4. BearSSL's source (MIT) was not compared here; a comparison is still to do for revision 10."
+   }
+  ]
+ }
+}

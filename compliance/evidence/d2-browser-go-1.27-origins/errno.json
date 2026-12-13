@@ -1,0 +1,23 @@
+{
+ "go_source": {
+  "path": "go/src/syscall/tables_js.go",
+  "same_as_go1.24.6": true,
+  "sha256": "f5b2f6043f1787ae39a48bbc81d4f84e5bcf3948aa27fe6ae221394567fa42ee"
+ },
+ "note": "Only the Go SDK copy changed (compress/flate/token.go), so the Native Client table source and its review carry forward from d2-browser-go-1.27/errno.json. The function keeps its index, size and code hash.",
+ "previous_sha256": "5ecaa32d3ebc72014dcb593ac2b8f983dae6f03df640460f93d46d2b129accbf",
+ "schema": 1,
+ "wasm": {
+  "functions": {
+   "syscall.Errno.Error": {
+    "code_bytes": 453,
+    "code_sha256": "1b0cf688ecd539faf88ff4250fd9cd7932435ab2e5246bdfbb1c6d2e837bdc35",
+    "go_pc": 6125,
+    "table_index": 6125,
+    "wasm_function_index": 2052
+   }
+  },
+  "go_version": "go1.27.5",
+  "sha256": "bdcdf8ceb9026ca0530fcc958848723e001710f42fbbce846bd4716c8a01974e"
+ }
+}
