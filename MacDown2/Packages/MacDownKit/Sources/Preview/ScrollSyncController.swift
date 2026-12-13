@@ -131,8 +131,7 @@ public final class ScrollSyncController {
     /// merely confirms a preview-driven scroll already in flight.
     public func editorDidScroll(toLine line: Int) {
         PreviewPagingProbe.shared.noteSync("editor line=\(line) jumping=\(isJumping)")
-        guard !isJumping else { return }
-        guard let blockIndex = blockIndex(forLine: line) else { return }
+        guard !isJumping, let blockIndex = blockIndex(forLine: line) else { return }
         lastVisibleSourceLine = line
 
         // Sticky-plus-recent-history: see `isSuppressedEcho` for why an exact
