@@ -95,7 +95,10 @@ public extension ScrollSyncController {
 
     /// Longest that ``holdJumpUntilEditorSettles()`` keeps ``isJumping``
     /// true, in case the editor's animation never reports that it ended.
-    internal static let jumpHoldLimit: Duration = .seconds(3)
+    /// Generous on purpose: under heavy load the editor's 0.2 s animation
+    /// has been seen to take more than 3 s, and the release normally comes
+    /// as soon as the editor's scroll arrives or stops.
+    internal static let jumpHoldLimit: Duration = .seconds(10)
 
     /// Keeps ``isJumping`` true until ``releaseJumpHold(_:)`` is called with
     /// the returned id, or ``jumpHoldLimit`` passes.
