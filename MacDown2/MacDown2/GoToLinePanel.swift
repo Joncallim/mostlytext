@@ -1,6 +1,7 @@
 import AppKit
 import EditorCore
 import FileCore
+import Preview
 import SwiftUI
 
 /// The Ctrl-G "Go to Line/Column" panel (epic-22-implementation.md §6.7,
@@ -70,14 +71,27 @@ final class GoToLinePanel: NSPanel, NSWindowDelegate {
         let text = textSystem.text
         let offset = textSystem.lineIndex.utf16Offset(forLine: line, column: column ?? 1, in: text as NSString)
         coordinator?.folderSearchNavigationDidChange()
-        textSystem.revealSelection(utf16Range: NSRange(location: offset, length: 0), flash: true, animated: true)
-        // TextKit reports provisional viewport positions during an animated jump.
-        // After synchronous editor layout, give Preview the same source destination and suppress scroll echoes.
+        var previewJump: (scroll: ScrollSyncController, line: Int)?
         if let preview = originController.markdownPreviewNavigation.mounted, preview.tabID == activeTab.id,
            !preview.scroll.map.entries.isEmpty,
            let parse = originController.parseStore.existingSession(for: activeTab.id.uuidString),
            parse.publishedText?.isExactlyEqual(to: text) == true, let sourceMap = parse.document?.sourceMap {
-            preview.scroll.jump(toLine: sourceMap.line(atUTF16Offset: offset))
+            previewJump = (preview.scroll, sourceMap.line(atUTF16Offset: offset))
+        }
+        // The editor's animation frames can arrive late on a busy machine, so
+        // keep them from driving Preview until the animation has ended.
+        let hold = previewJump?.scroll.holdJumpUntilEditorSettles()
+        let scroll = previewJump?.scroll
+        textSystem.revealSelection(
+            utf16Range: NSRange(location: offset, length: 0), flash: true, animated: true
+        ) { [weak scroll] in
+            guard let hold else { return }
+            scroll?.releaseJumpHold(hold)
+        }
+        // TextKit reports provisional viewport positions during an animated jump.
+        // After synchronous editor layout, give Preview the same source destination and suppress scroll echoes.
+        if let previewJump {
+            previewJump.scroll.jump(toLine: previewJump.line)
         }
     }
 

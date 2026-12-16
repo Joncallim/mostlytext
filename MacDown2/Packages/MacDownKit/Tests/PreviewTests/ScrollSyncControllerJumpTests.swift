@@ -197,4 +197,48 @@ struct ScrollSyncControllerJumpTests {
             "A genuine scroll after the settle window has elapsed must go through normally"
         )
     }
+
+    // Regression: under load the editor's animated scroll can still be sending
+    // frames well after the fixed settle window. One such frame used to send
+    // the Preview to a mid-animation line after Go to Line 1.
+    @Test func aHeldJumpIgnoresLateEditorFramesUntilReleased() {
+        let blocks = [
+            PreviewBlock(kind: .heading(level: 1), source: "# H", lineRange: 1 ... 1),
+            PreviewBlock(kind: .paragraph, source: "p1", lineRange: 3 ... 3),
+            PreviewBlock(kind: .paragraph, source: "p2", lineRange: 5 ... 5),
+        ]
+        var clockInstant = ContinuousClock.now
+        let controller = ScrollSyncController(
+            map: ScrollSyncMap(blocks: blocks),
+            blockHeights: [0: 10, 1: 20, 2: 30],
+            now: { clockInstant }
+        )
+
+        let hold = controller.holdJumpUntilEditorSettles()
+        controller.jump(toLine: 1)
+        controller.targetPreviewFraction = nil
+
+        clockInstant = clockInstant.advanced(by: .milliseconds(500))
+        controller.editorDidScroll(toLine: 5)
+        #expect(controller.targetPreviewFraction == nil, "A late animation frame must not move the Preview")
+
+        let newerHold = controller.holdJumpUntilEditorSettles()
+        controller.releaseJumpHold(hold)
+        #expect(controller.isJumping, "Releasing an older hold must leave a newer one in place")
+
+        controller.releaseJumpHold(newerHold)
+        controller.editorDidScroll(toLine: 5)
+        #expect(controller.targetPreviewFraction != nil, "Once released, editor scrolls go through again")
+    }
+
+    @Test func aJumpHoldThatIsNeverReleasedExpires() {
+        var clockInstant = ContinuousClock.now
+        let controller = ScrollSyncController(now: { clockInstant })
+
+        controller.holdJumpUntilEditorSettles()
+        #expect(controller.isJumping)
+
+        clockInstant = clockInstant.advanced(by: ScrollSyncController.jumpHoldLimit)
+        #expect(!controller.isJumping)
+    }
 }
