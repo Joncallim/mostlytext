@@ -1,8 +1,13 @@
 import AppKit
 
 extension AppDelegate {
+    func applicationDidBecomeActive(_: Notification) {
+        textFilterMenu.refresh()
+    }
+
     func applicationWillTerminate(_: Notification) {
         commandServer?.stop()
+        textFilterMenu.stop()
         themeCatalog?.cancel()
     }
 

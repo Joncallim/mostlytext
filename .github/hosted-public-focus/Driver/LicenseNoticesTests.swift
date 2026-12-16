@@ -10,8 +10,14 @@ extension PublicFocusTests {
         defer { captureLicenses(app) }
         let product = try licenseOracle("LICENSE")
         let notices = try licenseOracle("THIRD_PARTY_NOTICES.md")
-        app.menuBars.menuBarItems["Help"].click()
-        app.menuBars.menuBarItems["Help"].menuItems["Open Source Licenses…"].click()
+        let help = app.menuBars.menuBarItems["Help"]
+        let commands = app.menuBars.menuBarItems["Commands"]
+        let helpOrigin = help.frame.origin
+        XCTAssertTrue(commands.exists)
+        help.click()
+        XCTAssertTrue(commands.exists, "Showing Help must preserve the Commands menu bar item")
+        XCTAssertEqual(help.frame.origin, helpOrigin, "The active Help trigger shifted as the menu opened")
+        help.menuItems["Open Source Licenses…"].click()
         let window = app.windows["Open Source Licenses"]
         XCTAssertTrue(window.waitForExistence(timeout: 5))
         XCTAssertFalse(window.descendants(matching: .any).matching(identifier: "licenses.loadFailure").firstMatch
