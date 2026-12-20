@@ -136,7 +136,13 @@ public extension EditorTextSystem {
     /// for a jump that can span most of the document. It falls back to the
     /// instant `scrollRangeToVisible(_:)` if no scroll view is attached yet
     /// or the target's layout fragment cannot be resolved.
-    func revealSelection(utf16Range range: NSRange, flash: Bool, animated: Bool = false) {
+    ///
+    /// `completion` runs once the scroll has finished: once the animated
+    /// scroll has reached its target, or straight away when not animated.
+    func revealSelection(
+        utf16Range range: NSRange, flash: Bool, animated: Bool = false,
+        completion: (@MainActor @Sendable () -> Void)? = nil
+    ) {
         cancelPendingExternalViewport()
         syncFrameHeightToContent()
         let clamped = clampedToLiveText(range)
@@ -145,9 +151,10 @@ public extension EditorTextSystem {
         retainNavigationFrame(to: clamped.location)
 
         if animated, let scrollView, let targetFrame = layoutFragmentFrame(atUTF16Location: clamped.location) {
-            animateScroll(toY: targetFrame.minY, in: scrollView)
+            animateScroll(toY: targetFrame.minY, in: scrollView, completion: completion)
         } else {
             textView.scrollRangeToVisible(clamped)
+            completion?()
         }
 
         if flash {
@@ -197,7 +204,9 @@ public extension EditorTextSystem {
 
     /// Animates the scroll view's clip view to `targetY`, clamped to the
     /// document's actual scrollable range.
-    private func animateScroll(toY targetY: CGFloat, in scrollView: NSScrollView) {
+    private func animateScroll(
+        toY targetY: CGFloat, in scrollView: NSScrollView, completion: (@MainActor @Sendable () -> Void)?
+    ) {
         scrollView.contentView.wantsLayer = true
         let maxY = max(0, textView.frame.height - scrollView.contentView.bounds.height)
         let target = NSPoint(x: scrollView.contentView.bounds.origin.x, y: min(max(0, targetY), maxY))
@@ -206,6 +215,23 @@ public extension EditorTextSystem {
             context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             scrollView.contentView.animator().setBoundsOrigin(target)
             scrollView.reflectScrolledClipView(scrollView.contentView)
+        }
+        guard let completion else { return }
+        // On a busy machine the clip view can still be on its way well after
+        // the nominal duration. Wait until it reaches `target`, or stops
+        // moving short of it (the user scrolled, or the document's height
+        // changed), before `completion`.
+        Task { @MainActor [weak scrollView] in
+            try? await Task.sleep(for: .seconds(Self.jumpAnimationDuration))
+            var lastOrigin: NSPoint?
+            var stillPolls = 0
+            while let origin = scrollView?.contentView.bounds.origin {
+                stillPolls = origin == lastOrigin ? stillPolls + 1 : 0
+                guard abs(origin.y - target.y) > 0.5, stillPolls < 3 else { break }
+                lastOrigin = origin
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+            completion()
         }
     }
 

@@ -247,7 +247,14 @@ struct DocumentEditorSplitView: View {
             // for why that round trip is fragile for a jump this large.
             scrollController.jump(toLine: lineRange.lowerBound)
             coordinator?.folderSearchNavigationDidChange()
-            editorStore.existingSystem(for: identity)?.revealSelection(utf16Range: range, flash: true, animated: true)
+            // Late animation frames on a busy machine must not drive Preview.
+            if let system = editorStore.existingSystem(for: identity) {
+                let hold = scrollController.holdJumpUntilEditorSettles()
+                let scroll = scrollController
+                system.revealSelection(utf16Range: range, flash: true, animated: true) { [weak scroll] in
+                    scroll?.releaseJumpHold(hold)
+                }
+            }
             outlineController.pendingJumpLineRange = nil
         }
         .onChange(of: outlineController.pendingJSONJumpSourceRange) { _, sourceRange in

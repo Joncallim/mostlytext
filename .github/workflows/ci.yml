@@ -10,6 +10,10 @@ on:
   pull_request:
     branches: [main, master, integration-final]
     paths: ['MacDown2/**', '.github/workflows/ci.yml', '.github/scripts/*owned*package*.py', '.github/scripts/*select_ci_tests.py', '.github/scripts/select-ci-tests.py']
+  # Nightly complete run on main. PR and push runs only test the targets a
+  # change touches, so this catches anything that selection misses.
+  schedule:
+    - cron: '17 18 * * *'
   workflow_dispatch:
     inputs:
       runner:
@@ -22,7 +26,8 @@ on:
           - macos-26-intel
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # A main push must not cancel the nightly complete run, or the reverse.
+  group: ci-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,7 +37,7 @@ jobs:
     # Never use an older OS to execute macOS-26-deployment binaries.
     runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Install tools
@@ -40,7 +45,17 @@ jobs:
           # Runner images can ship an untrusted tap (e.g. aws/tap) that makes
           # Homebrew refuse to install; untap defensively.
           brew untap aws/tap 2>/dev/null || true
-          brew install swiftlint
+          # Pin SwiftLint like SwiftFormat below so a new Homebrew release can't
+          # change lint rules without a source change. 0.65.1 is the version
+          # Homebrew installed for the last green main run before this pin.
+          curl -fsSLo "$RUNNER_TEMP/swiftlint.zip" \
+            --retry 5 --retry-delay 5 --retry-max-time 150 \
+            --connect-timeout 10 --max-time 60 \
+            https://github.com/realm/SwiftLint/releases/download/0.65.1/portable_swiftlint.zip
+          echo 'c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0  '"$RUNNER_TEMP/swiftlint.zip" | shasum -a 256 -c -
+          unzip -p "$RUNNER_TEMP/swiftlint.zip" swiftlint > "$RUNNER_TEMP/swiftlint"
+          chmod +x "$RUNNER_TEMP/swiftlint"
+          test "$("$RUNNER_TEMP/swiftlint" version)" = 0.65.1
           # SwiftFormat's unpinned Homebrew formula can change formatting rules
           # without a source change. Use the version that formatted this tree.
           # GitHub's release-asset endpoint can return a transient 504 before
@@ -56,7 +71,7 @@ jobs:
       - name: SwiftFormat (lint)
         run: '"$RUNNER_TEMP/swiftformat" --lint MacDown2'
       - name: SwiftLint (strict)
-        run: swiftlint lint --strict MacDown2
+        run: '"$RUNNER_TEMP/swiftlint" lint --strict MacDown2'
 
   build-and-test:
     # Both dispatch choices match the deployment OS and run every check.
@@ -69,7 +84,7 @@ jobs:
     env:
       PR535_DIAGNOSTICS: ${{ github.repository == 'Joncallim/macdown_2' && github.event_name == 'pull_request' && github.event.number == 535 && github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -93,8 +108,9 @@ jobs:
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
-          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
-            # The explicit release/integration checkpoint always runs every suite.
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || [ "${{ github.event_name }}" = schedule ]; then
+            # The explicit release/integration checkpoint and the nightly run
+            # always run every suite.
             printf 'CI_TEST_MODE=full\nCI_PACKAGE_FILTER=\nCI_APP_TEST_MODE=full\nCI_APP_SUITES=\n' >> "$GITHUB_ENV"
           else
             # PRs compare with their base; main pushes compare with the prior
@@ -318,7 +334,7 @@ jobs:
           shasum -a 256 -c "$RUNNER_TEMP/package-test-host.sha256"
       - name: Upload owned package host identity and fresh crash diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: owned-package-test-result-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/owned-package-test-result
@@ -332,7 +348,7 @@ jobs:
           fi
       - name: Upload bounded package crash diagnostics
         if: ${{ always() && env.PR535_DIAGNOSTICS == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: pr535-package-crash-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pr535-package-diagnostics

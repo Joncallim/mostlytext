@@ -1,0 +1,21 @@
+--- a/go/src/compress/flate/token.go
++++ b/go/src/compress/flate/token.go
+@@ -184,16 +184,9 @@
+ 	t.n++
+ }
+ 
+-// mFastLog2 returns a fast approximation of log2(val).
+-// From https://stackoverflow.com/a/28730362.
++// mFastLog2 returns log2(val), as used by the bit estimates below.
+ func mFastLog2(val float32) float32 {
+-	ux := int32(math.Float32bits(val))
+-	log2 := (float32)(((ux >> 23) & 255) - 128)
+-	ux &= -0x7f800001
+-	ux += 127 << 23
+-	uval := math.Float32frombits(uint32(ux))
+-	log2 += ((-0.34484843)*uval+2.02466578)*uval - 0.67487759
+-	return log2
++	return float32(math.Log2(float64(val)))
+ }
+ 
+ // EstimatedBits returns an estimated minimum size for the

@@ -547,6 +547,48 @@
       "target": "MacDown2",
       "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
       "bundle": "Bundle.main (project target resource)",
+      "key": "%@, %g pt",
+      "source_default_value": "%@, %g pt",
+      "translator_comment": "Legacy MacDown import review: the original editor font as its PostScript name and point size. Keep the font name verbatim; localise the point unit and separator. Non-English values are review drafts; native language review remains required.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [
+          {
+            "position": 1,
+            "type": "@"
+          },
+          {
+            "position": 2,
+            "type": "g"
+          }
+        ],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
       "key": "%@, user command",
       "source_default_value": "%@, user command",
       "translator_comment": "App-owned accessibility or fallback label; authored titles and names remain verbatim. French entries are review drafts; other locale entries retain their review states.",

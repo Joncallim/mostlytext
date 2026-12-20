@@ -52,12 +52,28 @@
       "leading_sha256": "f7ee5afc5d006f5370080e68c78821e92747ae29fa65436267adc66c606660d8"
     },
     {
+      "id": "yaml_omap_keys",
+      "start": 954438,
+      "end": 954726,
+      "recipe": "yaml-omap",
+      "original_sha256": "9f49fc2d035177192b33daa3fa0b0e17cd3c5a6028cb4295e172f47705a4c53a",
+      "leading_sha256": "cbca3cc16af20c8c76904adba3bedc8caf5f6d2f2b794150f9d0f45233b89f58"
+    },
+    {
+      "id": "yaml_merge_keys",
+      "start": 961057,
+      "end": 962142,
+      "recipe": "yaml-merge-keys",
+      "original_sha256": "ed219424c7def7437d352f7871e9888d4ce771f8fbeddf92a8714d7b8cac2df1",
+      "leading_sha256": "b82881d00d9b9370161639d0dbab4ba2669b70d10b93dafd1c348c58dafc115a"
+    },
+    {
       "id": "dagre_feedback_queue",
       "start": 1106706,
       "end": 1107315,
       "recipe": "dagre-feedback-queue",
       "original_sha256": "ecace39e856440477524ebdbb8a0baf2ce9927bde60e6ec98f645ff7db39399f",
-      "leading_sha256": "b9ef8bd35166ae12720d24188f470887618da6432c4eae95b60cde8e7e49326b"
+      "leading_sha256": "3a9ee20955f81c324cdbbed47e5f84291fc55739fd401a808eda8a2d9e44d9c3"
     },
     {
       "id": "dagre_rectangle",

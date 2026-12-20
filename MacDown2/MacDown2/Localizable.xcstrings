@@ -346,6 +346,35 @@
         }
       }
     },
+    "%@, %g pt": {
+      "comment": "Legacy MacDown import review: the original editor font as its PostScript name and point size. Keep the font name verbatim; localise the point unit and separator. Non-English values are review drafts; native language review remains required.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %g pt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@, %g pt"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@, %g pt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@, %g pkt"
+          }
+        }
+      }
+    },
     "%@, user command": {
       "comment": "App-owned accessibility or fallback label; authored titles and names remain verbatim. French entries are review drafts; other locale entries retain their review states.",
       "localizations": {

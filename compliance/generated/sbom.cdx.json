@@ -261,7 +261,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "dd1fb398c5aab119919970915c667cedca8c927894412ed78c6f5ac12bd22835"
+          "content": "a0ba7cb5fd14c8e313907ca3261b08130f33059dd04917ea666dead2a9780b75"
         }
       ],
       "licenses": [
@@ -271,7 +271,7 @@
       ],
       "name": "D2 (@terrastruct/d2)",
       "pedigree": {
-        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations."
+        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. The browser WebAssembly is now built from the same D2 source with Go 1.27.5 and newer Brotli, Goldmark, x/image, x/net and x/text modules; the native Quick Look archive is unchanged and still uses Go 1.24.6. The browser build also refreshes the Lodash modules inside Dagre to 4.18.1: nine module bodies are replaced and two newly required modules are appended, minified with the publisher's pinned uglify-js 3.6.0; the native Quick Look archive still embeds Lodash 4.17.15. The browser build compiles Go 1.27.5 from an SDK copy whose compress/flate token.go replaces a log2 approximation cited to Stack Overflow with math.Log2; diagram output is unchanged."
       },
       "properties": [
         {
@@ -294,6 +294,285 @@
       "purl": "pkg:npm/%40terrastruct/d2@0.1.33",
       "type": "library",
       "version": "0.1.33"
+    },
+    {
+      "bom-ref": "d2-browser-build-github.com-andybalholm-brotli",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/andybalholm/brotli"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/andybalholm/brotli (D2 browser build)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "controlled browser source-build graph; exact binary retention not independently proved"
+        }
+      ],
+      "type": "library",
+      "version": "browser source-build input v1.3.0"
+    },
+    {
+      "bom-ref": "d2-browser-build-github.com-yuin-goldmark",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/yuin/goldmark"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/yuin/goldmark (D2 browser build)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "controlled browser source-build graph; exact binary retention not independently proved"
+        }
+      ],
+      "type": "library",
+      "version": "browser source-build input v1.8.7"
+    },
+    {
+      "bom-ref": "d2-browser-build-golang.org-x-image",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://golang.org/x/image"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "golang.org/x/image (D2 browser build)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "controlled browser source-build graph; exact binary retention not independently proved"
+        }
+      ],
+      "type": "library",
+      "version": "browser source-build input v0.49.0"
+    },
+    {
+      "bom-ref": "d2-browser-build-golang.org-x-net",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://golang.org/x/net"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "golang.org/x/net (D2 browser build)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "controlled browser source-build graph; exact binary retention not independently proved"
+        }
+      ],
+      "type": "library",
+      "version": "browser source-build input v0.65.0"
+    },
+    {
+      "bom-ref": "d2-browser-build-golang.org-x-text",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://golang.org/x/text"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "golang.org/x/text (D2 browser build)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "controlled browser source-build graph; exact binary retention not independently proved"
+        }
+      ],
+      "type": "library",
+      "version": "browser source-build input v0.45.0"
+    },
+    {
+      "bom-ref": "d2-browser-go-klauspost-flate",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/klauspost/compress"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "klauspost/compress Deflate encoder in Go 1.27.5 (D2 browser build)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "Go commit 388145c51b0781594327b2646894dfaaaaaac0c6 (go1.27.5)"
+    },
+    {
+      "bom-ref": "d2-browser-go-runtime",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://go.dev"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "Go runtime and standard library (embedded in the D2 browser WebAssembly)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "embedded"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "controlled rebuild from the published D2 source; embedded Go version and runtime PC/element/code linkage"
+        }
+      ],
+      "type": "library",
+      "version": "go1.27.5"
+    },
+    {
+      "bom-ref": "d2-browser-go-stdlib-source-notices",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://go.dev"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Go-Standard-Library-Source-Notices"
+        }
+      ],
+      "name": "Go 1.27.5 standard-library supplemental source notices (D2 browser build)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "compiler source selection for GOOS=js GOARCH=wasm; exact emission of every selected file not independently proved"
+        }
+      ],
+      "type": "library",
+      "version": "go1.27.5 selected js/wasm source inputs"
+    },
+    {
+      "bom-ref": "d2-browser-js-lodash",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "Lodash modules in D2 Dagre (embedded in the D2 browser WebAssembly)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "4.18.1"
     },
     {
       "bom-ref": "d2-build-github.com-alecthomas-chroma-v2",
@@ -1858,7 +2137,7 @@
       ],
       "licenses": [
         {
-          "expression": "Unicode-DFS-2016"
+          "expression": "Unicode-DFS-2016 AND Unicode-3.0"
         }
       ],
       "name": "Unicode character and locale tables selected by D2 Go builds",
@@ -1877,7 +2156,7 @@
         }
       ],
       "type": "library",
-      "version": "UCD 15.0.0 and CLDR 32"
+      "version": "UCD 15.0.0, UCD 17.0.0 (browser build) and CLDR 32"
     },
     {
       "bom-ref": "d2-go-wuffs-decimal",
@@ -2109,7 +2388,7 @@
           "expression": "MIT"
         }
       ],
-      "name": "Lodash modules in D2 Dagre",
+      "name": "Lodash modules in D2 Dagre (native Quick Look archive)",
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -4102,7 +4381,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "6683e94ded1a1c8ba4c1f7a522981e2c0493b73132982b8a237220f85afe9a6b"
+          "content": "31b720fd9c78849aa61fb58595521240fa8726d171681739017bede3cdabddee"
         }
       ],
       "licenses": [
@@ -4112,7 +4391,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The bundled js-yaml merge-key budget, key normalisation, mapping-pair storage and ordered-map duplicate check are the js-yaml 4.3.3 functions. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points."
       },
       "properties": [
         {
@@ -6365,11 +6644,11 @@
       "version": "2.0.3"
     },
     {
-      "bom-ref": "mermaid-package-js-yaml-4.3.0",
+      "bom-ref": "mermaid-package-js-yaml-4.3.3",
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://registry.npmjs.org/js-yaml/4.3.0"
+          "url": "https://registry.npmjs.org/js-yaml/4.3.3"
         }
       ],
       "licenses": [
@@ -6389,12 +6668,12 @@
         },
         {
           "name": "mostlytext:resolution",
-          "value": "exact-mapped-input"
+          "value": "refreshed-exact-input"
         }
       ],
-      "purl": "pkg:npm/js-yaml@4.3.0",
+      "purl": "pkg:npm/js-yaml@4.3.3",
       "type": "library",
-      "version": "4.3.0"
+      "version": "4.3.3"
     },
     {
       "bom-ref": "mermaid-package-katex-0.16.47",
@@ -6557,38 +6836,6 @@
       "version": "2.0.1"
     },
     {
-      "bom-ref": "mermaid-package-lodash-es-4.17.23",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://registry.npmjs.org/lodash-es/4.17.23"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ],
-      "name": "lodash-es (via Mermaid)",
-      "properties": [
-        {
-          "name": "mostlytext:kind",
-          "value": "attribution"
-        },
-        {
-          "name": "mostlytext:provenance",
-          "value": "verified"
-        },
-        {
-          "name": "mostlytext:resolution",
-          "value": "exact-mapped-input"
-        }
-      ],
-      "purl": "pkg:npm/lodash-es@4.17.23",
-      "type": "library",
-      "version": "4.17.23"
-    },
-    {
       "bom-ref": "mermaid-package-lodash-es-4.18.1",
       "externalReferences": [
         {
@@ -6614,6 +6861,38 @@
         {
           "name": "mostlytext:resolution",
           "value": "exact-mapped-input"
+        }
+      ],
+      "purl": "pkg:npm/lodash-es@4.18.1",
+      "type": "library",
+      "version": "4.18.1"
+    },
+    {
+      "bom-ref": "mermaid-package-lodash-es-4.18.1-parser-chunk",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://registry.npmjs.org/lodash-es/4.18.1"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "lodash-es (via Mermaid)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "refreshed-exact-input"
         }
       ],
       "purl": "pkg:npm/lodash-es@4.18.1",
@@ -7144,7 +7423,7 @@
       ],
       "name": "Prism.js bundled by Textual",
       "pedigree": {
-        "notes": "Textual concatenates the cdnjs Prism 1.29.0 default distribution, 57 npm language-component files, newline separators and its MIT-licensed generated header/token-flattening helpers. The default includes file-highlight; four default grammars are also present among the appended files. No MostlyText modification."
+        "notes": "Textual concatenates the Prism 1.30.0 default build, reassembled from the npm package's own minified core, markup, CSS, C-like, JavaScript and file-highlight files, then 57 npm language-component files, newline separators and its MIT-licensed generated header/token-flattening helpers. Four default grammars are also present among the appended files. No MostlyText modification."
       },
       "properties": [
         {
@@ -7160,9 +7439,9 @@
           "value": "exact"
         }
       ],
-      "purl": "pkg:npm/prismjs@1.29.0",
+      "purl": "pkg:npm/prismjs@1.30.0",
       "type": "library",
-      "version": "1.29.0"
+      "version": "1.30.0"
     },
     {
       "bom-ref": "rearrange",
@@ -7701,9 +7980,9 @@
           "value": "exact"
         }
       ],
-      "purl": "pkg:github/joncallim/textual@4814b3ee58311968742c830478b276231a119190",
+      "purl": "pkg:github/joncallim/textual@d50e97cdba4024f881ae7d33268ba2d16253c1ad",
       "type": "library",
-      "version": "4814b3ee"
+      "version": "d50e97cd"
     },
     {
       "bom-ref": "theme-daybreak",
@@ -8707,6 +8986,15 @@
         "cytoscape-via-mermaid",
         "cytoscape-wicg-passive",
         "d2",
+        "d2-browser-build-github.com-andybalholm-brotli",
+        "d2-browser-build-github.com-yuin-goldmark",
+        "d2-browser-build-golang.org-x-image",
+        "d2-browser-build-golang.org-x-net",
+        "d2-browser-build-golang.org-x-text",
+        "d2-browser-go-klauspost-flate",
+        "d2-browser-go-runtime",
+        "d2-browser-go-stdlib-source-notices",
+        "d2-browser-js-lodash",
         "d2-build-github.com-alecthomas-chroma-v2",
         "d2-build-github.com-andybalholm-brotli",
         "d2-build-github.com-andybalholm-cascadia",
@@ -8900,14 +9188,14 @@
         "mermaid-package-fastdom-1.0.12",
         "mermaid-package-iconify-utils-3.0.2",
         "mermaid-package-internmap-2.0.3",
-        "mermaid-package-js-yaml-4.3.0",
+        "mermaid-package-js-yaml-4.3.3",
         "mermaid-package-katex-0.16.47",
         "mermaid-package-khroma-2.1.0",
         "mermaid-package-langium-4.2.1",
         "mermaid-package-layout-base-1.0.2",
         "mermaid-package-layout-base-2.0.1",
-        "mermaid-package-lodash-es-4.17.23",
         "mermaid-package-lodash-es-4.18.1",
+        "mermaid-package-lodash-es-4.18.1-parser-chunk",
         "mermaid-package-marked-16.3.0",
         "mermaid-package-mermaid-js-parser-1.2.1",
         "mermaid-package-path-browserify-1.0.1",
@@ -8988,7 +9276,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:adfd0079-2016-5eb9-8a69-7dfb834db35a",
+  "serialNumber": "urn:uuid:765a539e-52b0-5767-a446-7003122b3cdd",
   "specVersion": "1.5",
   "version": 1
 }

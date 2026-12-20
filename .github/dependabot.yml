@@ -1,0 +1,18 @@
+# Keeps the GitHub Actions in .github/workflows current. The workflows pin
+# each Action to a commit SHA with a "# vX.Y.Z" comment; Dependabot updates
+# both the SHA and the comment. All Action updates arrive as one grouped PR
+# a week, which goes through the usual checks and review before merging.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Singapore
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 5

@@ -1,0 +1,23 @@
+{
+  "go_source": {
+    "path": "go/src/syscall/tables_js.go",
+    "same_as_go1.24.6": true,
+    "sha256": "f5b2f6043f1787ae39a48bbc81d4f84e5bcf3948aa27fe6ae221394567fa42ee"
+  },
+  "note": "Go 1.27.5 keeps syscall/tables_js.go byte-identical to Go 1.24.6, so the Native Client table review in d2-script-correspondence/go-browser-errno-origin.json carries forward. Go 1.27 encodes WebAssembly PCs as plain table indices rather than index<<16.",
+  "previous_sha256": "b863e8f615f75a31151f9be0f4d6480ecb5b33e7dd5c2b49c7ca0610a1dc207b",
+  "schema": 1,
+  "wasm": {
+    "functions": {
+      "syscall.Errno.Error": {
+        "code_bytes": 453,
+        "code_sha256": "6c482fa64ba967515896a44ff8120804e2dcd18b0d146894e39a274638420a7a",
+        "go_pc": 6125,
+        "table_index": 6125,
+        "wasm_function_index": 2052
+      }
+    },
+    "go_version": "go1.27.5",
+    "sha256": "35cfcf35b2aa0b2ef3fe16f8cddb1edf4b9a305c3921e54770f1e93c60d2464d"
+  }
+}

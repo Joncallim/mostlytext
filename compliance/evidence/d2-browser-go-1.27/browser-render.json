@@ -1,0 +1,380 @@
+{
+  "dagre": {
+    "compound-crossing": {
+      "svg_bytes": 16492,
+      "svg_sha256": "103c327716ef80f8b058958ccca0436e85c290300d7192ccdba4729780af5566"
+    },
+    "curves-and-nested-shapes": {
+      "svg_bytes": 15829,
+      "svg_sha256": "1e206835d6453ac76de9b8cdb3fa397b767cc71fb41a8475e345fbf94250e2a3"
+    },
+    "empty": {
+      "svg_bytes": 6356,
+      "svg_sha256": "a8a6b07519fd510754799003500c5bf1ae5f519bde128cd28982dfef81238d02"
+    },
+    "font-subset": {
+      "svg_bytes": 33997,
+      "svg_sha256": "f2cf4615b313cdf3bd720aa9283db7c2395ce427ca059d2878fe30ccdae236f9"
+    },
+    "grid-layout": {
+      "svg_bytes": 17430,
+      "svg_sha256": "5f6746a8e1f1496d476715e2cb0c34b65b08befc16aedce2ce80348ac6725cdb"
+    },
+    "layered-labelled": {
+      "svg_bytes": 17376,
+      "svg_sha256": "353c63ea838b44ac7e6179ee0ee2c17a7e5724f05ef0ba50a4ddc081c6eed907"
+    },
+    "many-crossing-edges": {
+      "svg_bytes": 15038,
+      "svg_sha256": "fe27266631b8839b523063adf7776ecfc80ad0da455c6255175afadb2878ccb3"
+    },
+    "math-01": {
+      "svg_bytes": 11250,
+      "svg_sha256": "303f90ab44b6e9f6938cc8fba645a785a7be3d6fc0a198e7146fb4b98d151d5a"
+    },
+    "math-02": {
+      "svg_bytes": 13098,
+      "svg_sha256": "18e1ede05c0f8e20edd91602ffa734e71e4f6bf23c49c084a82753517e06d9ff"
+    },
+    "math-03": {
+      "svg_bytes": 14409,
+      "svg_sha256": "0c762e4104566165e1e8ca42415f6e735082cbc68e25dd563cf54ed41ceab1e1"
+    },
+    "math-04": {
+      "svg_bytes": 15073,
+      "svg_sha256": "6de3eabb95717c25bf5940d18eff1428ddb9cf798624f594575b2989c4117cd8"
+    },
+    "math-05": {
+      "svg_bytes": 12127,
+      "svg_sha256": "53179257630b2ae7293f8b4238d2edf17314ba10797fc44445393bf5cf00a2cb"
+    },
+    "math-06": {
+      "svg_bytes": 14383,
+      "svg_sha256": "f33e6b8291ac751fab1eae3caa1512d4b2b967a847b8d78ced615d68c7dd1b8d"
+    },
+    "math-07": {
+      "svg_bytes": 15352,
+      "svg_sha256": "5879ead622cbde3f1f8f90815d4f06039a41d03fac548f40fa957699b9dcee2a"
+    },
+    "math-08": {
+      "svg_bytes": 13423,
+      "svg_sha256": "aa2852029f19e5463c876d65d186e78822e63ba8471f49f89e9008938b424a6a"
+    },
+    "math-09": {
+      "svg_bytes": 11956,
+      "svg_sha256": "908554a55194142a14f30c12fc9e8d247b4b5168872de8e1a30c4a4d54bc21a2"
+    },
+    "math-10": {
+      "svg_bytes": 11341,
+      "svg_sha256": "d08197232eff60b95086ece295953987e2db0c6fce8f90d180d9a45da489fe59"
+    },
+    "math-11": {
+      "svg_bytes": 12776,
+      "svg_sha256": "cb3564d9a145bdc3f6b443fe78dfe0501c3b78c27d61ea5e678bba67393cf48c"
+    },
+    "math-12": {
+      "svg_bytes": 11509,
+      "svg_sha256": "5569524e6e2740b9d09309ed6a3ab91d90a97d9c1e0ac993b066cb80a9aaface"
+    },
+    "math-13": {
+      "svg_bytes": 12909,
+      "svg_sha256": "42fb80e69489c17ca1b8394ebf36a61fc9f8ee3b4220be32b1cb32f3dd9979be"
+    },
+    "math-14": {
+      "svg_bytes": 21459,
+      "svg_sha256": "d89a1aa5868da4843e29f68a92bb6d593bc02751953bd0a57107f0c1068af604"
+    },
+    "math-15": {
+      "svg_bytes": 14924,
+      "svg_sha256": "2ef0c8edda6a1e8ec44851396786fa19a15f9a6afab38294dc2cce9c9bb8e47f"
+    },
+    "math-16": {
+      "svg_bytes": 14931,
+      "svg_sha256": "3e204f6a92c95232ea6daaaa4065f112de3ff2bdf2ba9de0b2bf351c0142967c"
+    },
+    "math-17": {
+      "svg_bytes": 15030,
+      "svg_sha256": "5ceb5463cd0dad7d979d8dcac7ef2e74e5d7d287fc243149f051ee800fb4340c"
+    },
+    "math-18": {
+      "svg_bytes": 11934,
+      "svg_sha256": "108d70eae19538138f787f27ce2b107e2ad4df04e9fb5d435355c2770f714194"
+    },
+    "math-19": {
+      "svg_bytes": 12367,
+      "svg_sha256": "94c5ebeef9eb82c55d615cb7054baab0815768f5bd16ef0262d5ad1e11b4f599"
+    },
+    "math-20": {
+      "svg_bytes": 11377,
+      "svg_sha256": "938da7ce2e07262ddada8a40d690d54ef1e2877d773c86b7b6d3ccfd3fd039c1"
+    },
+    "math-grid": {
+      "svg_bytes": 29167,
+      "svg_sha256": "cbefe9af50e7935721dbe1987966ea671e0b073dcb0d7a8dbd2e164034624364"
+    },
+    "rounded-shape-trimming": {
+      "svg_bytes": 20823,
+      "svg_sha256": "0271d1f60e979c4b102141384f5c9a41fc30feab674bbd875735e3333abb11d7"
+    },
+    "sql-ports": {
+      "svg_bytes": 13197,
+      "svg_sha256": "5342eb56d0555c518bec2cba3f4af33a21798906427de82f55f621a795a537df"
+    },
+    "unicode-and-self-loop": {
+      "svg_bytes": 15908,
+      "svg_sha256": "ef4bb5abe49644209410d1392bd596cea2d565855bec103036c01b2d66e7506b"
+    }
+  },
+  "elk": {
+    "compound-crossing": {
+      "svg_bytes": 16738,
+      "svg_sha256": "ca0836c67e0de19d1cc403d4ef99e3928b478de190f4e3d63b7625802cd9adf4"
+    },
+    "curves-and-nested-shapes": {
+      "svg_bytes": 15968,
+      "svg_sha256": "f0e25a717075adfdbf713516db7f353f3be94963fc771743db23199668c34bed"
+    },
+    "empty": {
+      "svg_bytes": 6356,
+      "svg_sha256": "a8a6b07519fd510754799003500c5bf1ae5f519bde128cd28982dfef81238d02"
+    },
+    "font-subset": {
+      "svg_bytes": 33860,
+      "svg_sha256": "b9c134aed2f8516e14341e51cc1294af330ffa18fd2c838305726fcedae684d9"
+    },
+    "grid-layout": {
+      "svg_bytes": 17426,
+      "svg_sha256": "c5f4460bb76616149f3cc043283c9f8f7d566d16cb68c883a7de3812593d0b23"
+    },
+    "layered-labelled": {
+      "svg_bytes": 17455,
+      "svg_sha256": "d2f6184bf915a79cc47c4d55739b4efc38ecc60dd7d300e43763cbaeb376f288"
+    },
+    "many-crossing-edges": {
+      "svg_bytes": 15403,
+      "svg_sha256": "e18936779797f3daa92d0d058631a84cd9f7fa437ae09d70a7b22369b7129684"
+    },
+    "math-01": {
+      "svg_bytes": 11202,
+      "svg_sha256": "7f8c286053b2e5517f891ac96939d31d564d451b0cb1e82fb56f92d9159cf41d"
+    },
+    "math-02": {
+      "svg_bytes": 13051,
+      "svg_sha256": "c7db483d4664526e29b342bf66b35fbde1383189781cd46e7f75a9836b94fbe2"
+    },
+    "math-03": {
+      "svg_bytes": 14362,
+      "svg_sha256": "295115c944b414275b78aed3f0241672b92b49f17f70eb20168fc625cf7f348a"
+    },
+    "math-04": {
+      "svg_bytes": 15026,
+      "svg_sha256": "4e278b1550f07e52ce74313fa209d2f885bd0ca86201b33850b508b9f24b91c1"
+    },
+    "math-05": {
+      "svg_bytes": 12079,
+      "svg_sha256": "9c2a11ca431ea7bf9b97732a19db700ef08ff572a4abc7577c358f2aa9b3eb50"
+    },
+    "math-06": {
+      "svg_bytes": 14238,
+      "svg_sha256": "e67326b069b70ed9cfaff16567347604450e6015ba9fb15cff775a0169ab5aad"
+    },
+    "math-07": {
+      "svg_bytes": 15403,
+      "svg_sha256": "9ee195b2f2bee6708ad2788dd35e912652bf0f677719be9e7baaafab2e6a3658"
+    },
+    "math-08": {
+      "svg_bytes": 13376,
+      "svg_sha256": "01f26c04009c0be1897b8bbb11929ec63cdf4b493628b11f00993b2523057f67"
+    },
+    "math-09": {
+      "svg_bytes": 11909,
+      "svg_sha256": "0c2a43d5c80acb7c3bd116ae3856d5383ed021d5b680d40a479935d2b1428404"
+    },
+    "math-10": {
+      "svg_bytes": 11294,
+      "svg_sha256": "be5f5f5606d7d24470f0eb77ade185251f7126f8032b247ba19002fa6b33d9d1"
+    },
+    "math-11": {
+      "svg_bytes": 12729,
+      "svg_sha256": "e74c1183ac4aa902e2e60f69bc0597c1f4a2f30b39b9d482702fee04d16af2a3"
+    },
+    "math-12": {
+      "svg_bytes": 11363,
+      "svg_sha256": "bf1d8702c899f42904f0d75fad569c5e598b0d4225aa84321fac6ab7f1fbbfa9"
+    },
+    "math-13": {
+      "svg_bytes": 12862,
+      "svg_sha256": "e32f98132678e9e496768a24004e5e284309abcd28a0da28250009c31e4b2edf"
+    },
+    "math-14": {
+      "svg_bytes": 21509,
+      "svg_sha256": "9badff53f54eb09ea2054856232796cdd083086d3651653960babbf95b4b83af"
+    },
+    "math-15": {
+      "svg_bytes": 14878,
+      "svg_sha256": "9a3058971eac627645ed6106958a5e66f43d4909904653537c2ab2574a412ea0"
+    },
+    "math-16": {
+      "svg_bytes": 14983,
+      "svg_sha256": "cc5ad98da95e6d09f848b9830de2f2596ecda80a8de4cd5bbf3f6d87d52051fa"
+    },
+    "math-17": {
+      "svg_bytes": 14983,
+      "svg_sha256": "dab79446110eecb404cdd61421b3dc2400a8f4a36cee6f5da23f88b56eca02d5"
+    },
+    "math-18": {
+      "svg_bytes": 11885,
+      "svg_sha256": "853400bc70d7fda5d171d45bdeaab25c090c83bd875e1cb37d5f15ea23064e7a"
+    },
+    "math-19": {
+      "svg_bytes": 12319,
+      "svg_sha256": "92de5c1f6176e11ec147fdc9a05e2e8ab4b6fc23c9ed0f7dd002989d730367a0"
+    },
+    "math-20": {
+      "svg_bytes": 11329,
+      "svg_sha256": "ac43b813efb84d3421ea3a5127edf749c5184970a529df154602cc91c5b49db1"
+    },
+    "math-grid": {
+      "svg_bytes": 29163,
+      "svg_sha256": "d26cc49fb4e1d35ce03cd5247b9ff687db5d05eec81a8e25513fd2a6e3ea70e2"
+    },
+    "rounded-shape-trimming": {
+      "svg_bytes": 20828,
+      "svg_sha256": "a62da5c105381542b528aba245c5099357a3a400ba92d577e8a7b95d2ebcc061"
+    },
+    "sql-ports": {
+      "svg_bytes": 13195,
+      "svg_sha256": "cbb17fef3817fbc81747511958c2b4d072516684e07bfa3e03b88b1009bf6aa8"
+    },
+    "unicode-and-self-loop": {
+      "svg_bytes": 15857,
+      "svg_sha256": "0024ad67d1a98404e4295844a5c0fc9083dac6ce95715fe781980e946c803ab9"
+    }
+  },
+  "sketch": {
+    "compound-crossing": {
+      "svg_bytes": 70783,
+      "svg_sha256": "b1df0410377e275253d8b46969ea1643a19f684e428e2e8bcb9285b655182dd1"
+    },
+    "curves-and-nested-shapes": {
+      "svg_bytes": 77283,
+      "svg_sha256": "78980857f1964f90c209c8aeb2962918deae254f57a1e62810277565e99d03a1"
+    },
+    "empty": {
+      "svg_bytes": 44096,
+      "svg_sha256": "ad4551260cd07023e1b14a54ce5df25a3dc1b1cefdf796d9f0232503b13a5edd"
+    },
+    "font-subset": {
+      "svg_bytes": 85209,
+      "svg_sha256": "64c59996c89ba6fa7cc8c8712d71ea2d83b449bcec4dd549e6be0c9b05ce7ebe"
+    },
+    "grid-layout": {
+      "svg_bytes": 73974,
+      "svg_sha256": "69f7dad4ffb84a10db81a29134cdc01c2ee24fbfe40a72e36b1acd0add6c6901"
+    },
+    "layered-labelled": {
+      "svg_bytes": 74822,
+      "svg_sha256": "df7793cc2a7cd72632a3295522aac68240931b50efd760e102083d75923a6d9d"
+    },
+    "many-crossing-edges": {
+      "svg_bytes": 71742,
+      "svg_sha256": "16de12446a7e51fd85dfe8cf559256929b4f991aa830e0c4120e316ab3d9f071"
+    },
+    "math-01": {
+      "svg_bytes": 54218,
+      "svg_sha256": "1ba70973334000142c6ac4cd0a90d19d9ff859e6585e71e3a7bed32775bb9bac"
+    },
+    "math-02": {
+      "svg_bytes": 56397,
+      "svg_sha256": "87174a2a3ce23f64ebe05a140ce534cbfe2513bde5c91e0af4fcbc9db9cba5c7"
+    },
+    "math-03": {
+      "svg_bytes": 58814,
+      "svg_sha256": "2ded0822ec86246d57da9d6c2207e4a20ba2912989411a1b5c11bc9da6072506"
+    },
+    "math-04": {
+      "svg_bytes": 59246,
+      "svg_sha256": "8c42c728cf40edec68bf3cf97ade40677750a9c62261efa4c73156cce465384c"
+    },
+    "math-05": {
+      "svg_bytes": 56014,
+      "svg_sha256": "aa6201525a99ae225b67147c56e183fa2f38da625d8ceb53fd5140e1eb8a0a66"
+    },
+    "math-06": {
+      "svg_bytes": 58572,
+      "svg_sha256": "5afa431eccd6b5aaa490891c797e25eb1f7b7b859bb564f407038ba284c313b6"
+    },
+    "math-07": {
+      "svg_bytes": 60028,
+      "svg_sha256": "ba1cdafba53498753e18b4802a9801f10c8f7fff675e11ab665c18113714e212"
+    },
+    "math-08": {
+      "svg_bytes": 57360,
+      "svg_sha256": "947b796ffffe1622547e8d81ef7708c305762bf43216b97c4263b5ba5c886699"
+    },
+    "math-09": {
+      "svg_bytes": 55685,
+      "svg_sha256": "e41325525c78947cad9079eba0c85466dbc5b5992d6048ba3427ba85dff57be9"
+    },
+    "math-10": {
+      "svg_bytes": 54848,
+      "svg_sha256": "0b470bc42ceeecc9ae62662473c93782150fde8c735a3d9cd8d3f56d3a380c63"
+    },
+    "math-11": {
+      "svg_bytes": 56736,
+      "svg_sha256": "ee0d09a67a64ada1598e527afc6152457e8e022e12fa385559b10c12e09bdaaa"
+    },
+    "math-12": {
+      "svg_bytes": 55126,
+      "svg_sha256": "e88a979010eb54aa9f35af0baed5a955fa4136a0fed92b8b6c95d44d79e0e4e0"
+    },
+    "math-13": {
+      "svg_bytes": 57146,
+      "svg_sha256": "4206019c95583daf9222d20de93b02a21b633cc01a0fb9e58c62a5db6039686f"
+    },
+    "math-14": {
+      "svg_bytes": 67245,
+      "svg_sha256": "bf73efdfbf6475324eb9260dcdd2bf35efd223a5513750abbee19d9ffa73b8c4"
+    },
+    "math-15": {
+      "svg_bytes": 59479,
+      "svg_sha256": "f107df959e716a317cd13caccd994331733a8b82d4a4a567a4135a28aa4c4727"
+    },
+    "math-16": {
+      "svg_bytes": 59546,
+      "svg_sha256": "168545aaa0828ea156f4e8f80bf60a6e93d4dda43667c0a805f849c8aca08719"
+    },
+    "math-17": {
+      "svg_bytes": 61527,
+      "svg_sha256": "28bb28c22182dd8ebcf76cc147f7e71faae1c077482fcfb3a4ad7002906cc061"
+    },
+    "math-18": {
+      "svg_bytes": 56522,
+      "svg_sha256": "c947ac65bc99783df5432fd66ff3dd9f023b055fca681d2c7471438722cf194d"
+    },
+    "math-19": {
+      "svg_bytes": 54863,
+      "svg_sha256": "4867eebbb59a7dd85ff46cec139abeb8f6fd59a1df23355d6f502480b98accf5"
+    },
+    "math-20": {
+      "svg_bytes": 55055,
+      "svg_sha256": "96de8f48d4ad2350203d1379b53fe839028a133604e35379e5753c5ed49ef569"
+    },
+    "math-grid": {
+      "svg_bytes": 86082,
+      "svg_sha256": "7a02918006a80e055d5d8f1f4871e504ad7a5eb4f79f167a22c8a51132c21792"
+    },
+    "rounded-shape-trimming": {
+      "svg_bytes": 100380,
+      "svg_sha256": "979efd1aba0cb17209b0a8666baf112856065cfb80684b78a22f6daaa223b362"
+    },
+    "sql-ports": {
+      "svg_bytes": 61033,
+      "svg_sha256": "054838176120b7f487976e789ce98fb047e7a687c3d9db803d78ed0bd5383811"
+    },
+    "unicode-and-self-loop": {
+      "svg_bytes": 65681,
+      "svg_sha256": "5bb9cc31e857551856a155454c039529425bcff74cd8bfc3b6c5568494063734"
+    }
+  }
+}

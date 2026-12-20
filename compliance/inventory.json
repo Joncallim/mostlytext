@@ -129,7 +129,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
-          "sha256": "b863e8f615f75a31151f9be0f4d6480ecb5b33e7dd5c2b49c7ca0610a1dc207b"
+          "sha256": "bdcdf8ceb9026ca0530fcc958848723e001710f42fbbce846bd4716c8a01974e"
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/Info.plist",
@@ -149,9 +149,9 @@
         }
       ],
       "npm_file_sha256": "9898965444a940cdbedda3b039f717e96a86ffe9b3170bf30f8fea94ffb66e8a",
-      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations.",
+      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. The browser WebAssembly is now built from the same D2 source with Go 1.27.5 and newer Brotli, Goldmark, x/image, x/net and x/text modules; the native Quick Look archive is unchanged and still uses Go 1.24.6. The browser build also refreshes the Lodash modules inside Dagre to 4.18.1: nine module bodies are replaced and two newly required modules are appended, minified with the publisher's pinned uglify-js 3.6.0; the native Quick Look archive still embeds Lodash 4.17.15. The browser build compiles Go 1.27.5 from an SDK copy whose compress/flate token.go replaces a log2 approximation cited to Stack Overflow with math.Log2; diagram output is unchanged.",
       "provenance": "verified",
-      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending. The current D2 geometry/font-subset overlays and runtime receipt are in compliance/evidence/d2-geometry-and-subsets/. The exact browser and native Dagre successor outputs and source projection are in compliance/evidence/d2-script-correspondence/dagre-successor.json. The Rhino-derived Goja formatter source is bound in compliance/evidence/d2-script-correspondence/goja-rhino-dtoa-origin.json.",
+      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending. The current D2 geometry/font-subset overlays and runtime receipt are in compliance/evidence/d2-geometry-and-subsets/. The exact browser and native Dagre successor outputs and source projection are in compliance/evidence/d2-script-correspondence/dagre-successor.json. The Rhino-derived Goja formatter source is bound in compliance/evidence/d2-script-correspondence/goja-rhino-dtoa-origin.json. The Go 1.27.5 browser rebuild, its module changes, fixture comparison and Go source selection are in compliance/evidence/d2-browser-go-1.27/successor.json. The Lodash 4.18.1 Dagre refresh, its browser rebuild and fixture comparison are in compliance/evidence/d2-dagre-lodash-4.18.1/successor.json. The Go 1.27.5 outside-origin review, the Go SDK file replacement and its browser rebuild are in compliance/evidence/d2-browser-go-1.27-origins/successor.json.",
       "lc": [
         "LC-01",
         "LC-03",
@@ -219,7 +219,9 @@
           "sha256": "9a50c467e5ca325fe9e7eb5400ea306c379f03237664fb02bdf4c2e36dfbf207"
         }
       },
-      "open_items": [],
+      "open_items": [
+        "The published revision 9 source offer matches the Go 1.24.6 browser build. Publish a source-offer revision that adds the Go 1.27.5 go.mod/go.sum change, the new module versions, the redone x/text country-code projection, the Lodash 4.18.1 Dagre script (compliance/evidence/d2-dagre-lodash-4.18.1/dagre-lodash.patch) and the Go SDK copy's compress/flate change (compliance/evidence/d2-browser-go-1.27-origins/go-flate-log2.patch) before release."
+      ],
       "runtime_resources": [
         {
           "name": "d2-browser.js",
@@ -231,7 +233,7 @@
         },
         {
           "name": "d2.wasm",
-          "sha256": "b863e8f615f75a31151f9be0f4d6480ecb5b33e7dd5c2b49c7ca0610a1dc207b",
+          "sha256": "bdcdf8ceb9026ca0530fcc958848723e001710f42fbbce846bd4716c8a01974e",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/d2.wasm",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/d2.wasm"
@@ -980,11 +982,11 @@
       "files": [
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
-          "sha256": "96b4e6037d2d425ac687b98f668d91502bb4a664497919016e4cd2531b8d95f6"
+          "sha256": "c5a6f27ce82ed4e5f31dd9f053c55664332eff0499f4d067ba7cff168625b585"
         }
       ],
       "npm_file_sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
-      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points.",
+      "modifications": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The bundled js-yaml merge-key budget, key normalisation, mapping-pair storage and ordered-map duplicate check are the js-yaml 4.3.3 functions. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points.",
       "provenance": "verified",
       "evidence": "compliance/evidence/mermaid-remedies/spans.json See compliance/evidence/source-offers/revision-9-renderer-review.md for the preserved mapped origins and removed Cytoscape paths.",
       "lc": [
@@ -1081,7 +1083,7 @@
       "runtime_resources": [
         {
           "name": "mermaid.min.js",
-          "sha256": "96b4e6037d2d425ac687b98f668d91502bb4a664497919016e4cd2531b8d95f6",
+          "sha256": "c5a6f27ce82ed4e5f31dd9f053c55664332eff0499f4d067ba7cff168625b585",
           "path": "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_DiagramRendering.bundle/Contents/Resources/mermaid.min.js",
@@ -2017,10 +2019,10 @@
       "id": "prismjs-textual",
       "name": "Prism.js bundled by Textual",
       "kind": "swiftpm-resource",
-      "version": "1.29.0",
+      "version": "1.30.0",
       "upstream": "https://github.com/PrismJS/prism",
-      "npm": "prismjs@1.29.0",
-      "revision": "59e5a3471377057de1f401ba38337aca27b80e03",
+      "npm": "prismjs@1.30.0",
+      "revision": "76dde18a575831c91491895193f56081ac08b0c5",
       "resolution": "exact",
       "licence": "MIT",
       "copyright": [
@@ -2032,7 +2034,7 @@
           "path": "compliance/licenses/prismjs--LICENSE.txt",
           "sha256": "2b947f0901a7ffcf08a89957da9783c0e9c6e72cb6ce8e959f501ab5409e4d2b",
           "upstream": "https://github.com/PrismJS/prism",
-          "upstream_revision": "59e5a3471377057de1f401ba38337aca27b80e03",
+          "upstream_revision": "76dde18a575831c91491895193f56081ac08b0c5",
           "upstream_path": "LICENSE"
         },
         {
@@ -2048,18 +2050,19 @@
         "LC-01",
         "LC-07"
       ],
-      "modifications": "Textual concatenates the cdnjs Prism 1.29.0 default distribution, 57 npm language-component files, newline separators and its MIT-licensed generated header/token-flattening helpers. The default includes file-highlight; four default grammars are also present among the appended files. No MostlyText modification.",
+      "modifications": "Textual concatenates the Prism 1.30.0 default build, reassembled from the npm package's own minified core, markup, CSS, C-like, JavaScript and file-highlight files, then 57 npm language-component files, newline separators and its MIT-licensed generated header/token-flattening helpers. Four default grammars are also present among the appended files. No MostlyText modification.",
       "runtime_resources": [
         {
           "name": "prism-bundle.js",
-          "sha256": "22b70192dc9d73377b5b8fe2c85655c7e3218afd37b65db638b4e168c4bacbf5",
-          "source": "textual fork at d3ddabb1da37681083cdc3da706f96cf2fb6a3c6, Sources/Textual/Internal/Highlighter/Prism/prism-bundle.js",
+          "sha256": "6be2235436fc57f5b0da80c9b81b5a14cdba5e07b3874bd4e428958c9caa0e4c",
+          "source": "textual fork at d50e97cdba4024f881ae7d33268ba2d16253c1ad, Sources/Textual/Internal/Highlighter/Prism/prism-bundle.js",
           "artifact_paths": [
             "Contents/Resources/textual_Textual.bundle/Contents/Resources/prism-bundle.js"
           ]
         }
       ],
-      "notes": "All 138163 bytes are accounted for in compliance/evidence/prism-textual-1.29.0/bundle-audit.json. Actual app bytes equal the locked Textual resource. CDN default bytes and all appended npm component bytes match; Textual helper equals its source heredoc. This is exact distribution provenance, not reproduced minification or native runtime/network proof. No build-only npm dependencies or merely referenced plugins are treated as shipped."
+      "notes": "All 138222 bytes are accounted for in compliance/evidence/prism-textual-1.30.0/bundle-audit.json. Every Prism range is a file from the npm 1.30.0 package (sha512 integrity verified) and equals the v1.30.0 tag tree; the tag commit differs from npm's gitHead only in package.json and package-lock.json. Textual's helper equals its source heredoc. The 1.29.0 audit in compliance/evidence/prism-textual-1.29.0/ is retained as history. This is resource provenance, not native runtime proof. No build-only npm dependencies or merely referenced plugins are treated as shipped.",
+      "evidence": "compliance/evidence/prism-textual-1.30.0/README.md"
     },
     {
       "id": "swiftui-math",
@@ -2295,9 +2298,9 @@
       "id": "textual",
       "name": "Textual",
       "kind": "swiftpm",
-      "version": "4814b3ee",
+      "version": "d50e97cd",
       "upstream": "https://github.com/Joncallim/textual",
-      "revision": "4814b3ee58311968742c830478b276231a119190",
+      "revision": "d50e97cdba4024f881ae7d33268ba2d16253c1ad",
       "resolution": "exact",
       "licence": "MIT",
       "copyright": [
@@ -2318,9 +2321,9 @@
         "LC-07"
       ],
       "manifest_requirement": {
-        "revision": "4814b3ee58311968742c830478b276231a119190"
+        "revision": "d50e97cdba4024f881ae7d33268ba2d16253c1ad"
       },
-      "evidence": "Narrow descendant of gonzalezreal/textual 0.5.0 at 01b51875a5406eefc95f52a058cb059e7bc94dc4. Inherits the bounded HTML-copy correction and typed source-occurrence factory; original MIT, credits and bundled Prism bytes are unchanged. Validated-body child b940433c7a55b82a8bbbe6fb0837df7162307dbb changes only Package.swift and the two math factory/attachment files relative to inspection metadata child 2337a7751605ed819ed6ce71a450fe29608deb40. Both metrics and drawing consume the admitted raw body; legacy String factories remain source compatible. All other parser/runtime/test/resource files are unchanged. This adds no accessibility claim for Canvas symbols and does not activate production transport; actual hosted native/full CI remains required. See planning/downstream/validated-math-body.md. Child ebf6590ab480181cc05d37f520ad6e0f474c2c72 changes only Attachment.swift, AttachmentView.swift and the new AttachmentAccessibility.swift relative to b940433c7a55b82a8bbbe6fb0837df7162307dbb: opt-in caller-owned labels/opaque actions at actual layout-run geometry, with default-nil compatibility and forwarded drawing/metrics/PNG. All other sources, tests, resources and license bytes are unchanged. Native qualification is recorded in planning/downstream/evidence/native-math-qualified-merges-2026-11-05. Child c52cb5834c4695109aad2cb66294eafbc8f264c8 changes only AttachmentAccessibility.swift and Internal/Helpers/AttributedString.swift: display paragraph classification sees through the private semantic wrapper, and replacing metadata avoids accumulating wrappers. Hosted baseline 42063896137 proves the wrapped-display failure with the original display positive control; font-only metrics pass and remain unchanged. No other source/resource/font/license bytes change. Corrected native/full CI qualification remains required; see planning/downstream/native-math-policy-probes.md. Paired production math activation explicitly declares this same immutable product for the app and app-test targets in MacDown2/project.yml, in addition to Preview's existing dependency. There is no component, revision, source/resource/font/license byte change. Qualified transport evidence: mostlytext PR92, native run 42093505120 (46 tests), complete run 42093505156; production app activation requires its own exact-head CI. Child dd123d4f7052d84032cafb22c62cd467916518dd changes only Internal/Attachment/WithAttachments.swift relative to c52cb5834c4695109aad2cb66294eafbc8f264c8: private non-cancelled request ownership clears obsolete resolved content and rejects cancelled or superseded publication. No public API, loader, authority, parser, math, resource, font or original MIT byte changes. Hosted original-model run 42208657007 executes four specific failing controls in BOTH Debug and Release, with immutable source/license/pin readback. Candidate before/after native and complete app/package qualification remain required; this does not establish the cause of mounted native PNG-copy failures. See planning/downstream/attachment-publication-ownership-2026-11-06.md. Child ff74cf54c278b451b2c59387dd00315830266a36 changes only Internal/InlineText/WithInlineStyle.swift relative to dd123d4f7052d84032cafb22c62cd467916518dd: body derives inline styling directly from current input/style/environment; the existing run-style merge returns its value instead of publishing optional State later. No TextFragment/builder/loader/public API/parser/resource/font/test/original MIT bytes change; all other 295 tracked files are byte-identical. Three complete instrumented native variants at mostlytext source bf67f10c/run42448090646 reproduce eight normal issues in original, eight in fragment-only and zero in inline-only across twenty normal journeys. Intentional faults remain failures and no sole OS cause is claimed. Shipping source removes both trace expressions and requires fresh uninstrumented canonical qualification. See planning/downstream/inline-current-input-production-2026-11-08.md. Child 4bc5a45e384b596e0c1448888c8534a6df436c57 adds a clean main-actor latest-selection-layout handoff and four pure tests relative to ff74cf54. The same-checkout instrumented A/B run 42637265480 passed 10/10 new-arm fresh Copy runs while the old arm failed 2/10; this supports the handoff change but is diagnostic, not qualification of this clean child. The original MIT bytes and other dependency sources remain unchanged. Fitted-rendering child 2cedcfad21156462f33ed96e071b52a09c7d0816 carries the resolved math width, font and descent from the text run to attachment paint. Its licence, credits and bundled Prism bytes are unchanged. See planning/downstream/validated-math-body.md for the real attachment pixel comparison, selection and native acceptance scope. Display layout child 4814b3ee58311968742c830478b276231a119190 binds both display-block forms to the available pane width. Its shipped licence, attribution and bundled Prism bytes are identical to its predecessor. The locked persistent-view wide/narrow/wide controls fail on the predecessor and pass after the repair. See planning/downstream/validated-math-body.md."
+      "evidence": "Narrow descendant of gonzalezreal/textual 0.5.0 at 01b51875a5406eefc95f52a058cb059e7bc94dc4. Inherits the bounded HTML-copy correction and typed source-occurrence factory; original MIT, credits and bundled Prism bytes are unchanged. Validated-body child b940433c7a55b82a8bbbe6fb0837df7162307dbb changes only Package.swift and the two math factory/attachment files relative to inspection metadata child 2337a7751605ed819ed6ce71a450fe29608deb40. Both metrics and drawing consume the admitted raw body; legacy String factories remain source compatible. All other parser/runtime/test/resource files are unchanged. This adds no accessibility claim for Canvas symbols and does not activate production transport; actual hosted native/full CI remains required. See planning/downstream/validated-math-body.md. Child ebf6590ab480181cc05d37f520ad6e0f474c2c72 changes only Attachment.swift, AttachmentView.swift and the new AttachmentAccessibility.swift relative to b940433c7a55b82a8bbbe6fb0837df7162307dbb: opt-in caller-owned labels/opaque actions at actual layout-run geometry, with default-nil compatibility and forwarded drawing/metrics/PNG. All other sources, tests, resources and license bytes are unchanged. Native qualification is recorded in planning/downstream/evidence/native-math-qualified-merges-2026-11-05. Child c52cb5834c4695109aad2cb66294eafbc8f264c8 changes only AttachmentAccessibility.swift and Internal/Helpers/AttributedString.swift: display paragraph classification sees through the private semantic wrapper, and replacing metadata avoids accumulating wrappers. Hosted baseline 42063896137 proves the wrapped-display failure with the original display positive control; font-only metrics pass and remain unchanged. No other source/resource/font/license bytes change. Corrected native/full CI qualification remains required; see planning/downstream/native-math-policy-probes.md. Paired production math activation explicitly declares this same immutable product for the app and app-test targets in MacDown2/project.yml, in addition to Preview's existing dependency. There is no component, revision, source/resource/font/license byte change. Qualified transport evidence: mostlytext PR92, native run 42093505120 (46 tests), complete run 42093505156; production app activation requires its own exact-head CI. Child dd123d4f7052d84032cafb22c62cd467916518dd changes only Internal/Attachment/WithAttachments.swift relative to c52cb5834c4695109aad2cb66294eafbc8f264c8: private non-cancelled request ownership clears obsolete resolved content and rejects cancelled or superseded publication. No public API, loader, authority, parser, math, resource, font or original MIT byte changes. Hosted original-model run 42208657007 executes four specific failing controls in BOTH Debug and Release, with immutable source/license/pin readback. Candidate before/after native and complete app/package qualification remain required; this does not establish the cause of mounted native PNG-copy failures. See planning/downstream/attachment-publication-ownership-2026-11-06.md. Child ff74cf54c278b451b2c59387dd00315830266a36 changes only Internal/InlineText/WithInlineStyle.swift relative to dd123d4f7052d84032cafb22c62cd467916518dd: body derives inline styling directly from current input/style/environment; the existing run-style merge returns its value instead of publishing optional State later. No TextFragment/builder/loader/public API/parser/resource/font/test/original MIT bytes change; all other 295 tracked files are byte-identical. Three complete instrumented native variants at mostlytext source bf67f10c/run42448090646 reproduce eight normal issues in original, eight in fragment-only and zero in inline-only across twenty normal journeys. Intentional faults remain failures and no sole OS cause is claimed. Shipping source removes both trace expressions and requires fresh uninstrumented canonical qualification. See planning/downstream/inline-current-input-production-2026-11-08.md. Child 4bc5a45e384b596e0c1448888c8534a6df436c57 adds a clean main-actor latest-selection-layout handoff and four pure tests relative to ff74cf54. The same-checkout instrumented A/B run 42637265480 passed 10/10 new-arm fresh Copy runs while the old arm failed 2/10; this supports the handoff change but is diagnostic, not qualification of this clean child. The original MIT bytes and other dependency sources remain unchanged. Fitted-rendering child 2cedcfad21156462f33ed96e071b52a09c7d0816 carries the resolved math width, font and descent from the text run to attachment paint. Its licence, credits and bundled Prism bytes are unchanged. See planning/downstream/validated-math-body.md for the real attachment pixel comparison, selection and native acceptance scope. Display layout child 4814b3ee58311968742c830478b276231a119190 binds both display-block forms to the available pane width. Its shipped licence, attribution and bundled Prism bytes are identical to its predecessor. The locked persistent-view wide/narrow/wide controls fail on the predecessor and pass after the repair. See planning/downstream/validated-math-body.md. Prism child d50e97cdba4024f881ae7d33268ba2d16253c1ad changes only Scripts/bundle-prism.sh, its contributor note and the regenerated prism-bundle.js relative to 4814b3ee58311968742c830478b276231a119190: Prism 1.29.0 to 1.30.0 (GHSA-x7hr-w5r2-h6wg), built from the integrity-checked npm package. Textual's MIT text and every Swift source, test, font and other resource are unchanged. See compliance/evidence/prism-textual-1.30.0/README.md."
     },
     {
       "id": "theme-tomorrow-dark",
@@ -5593,33 +5596,33 @@
       "npm": "internmap@2.0.3"
     },
     {
-      "id": "mermaid-package-js-yaml-4.3.0",
+      "id": "mermaid-package-js-yaml-4.3.3",
       "name": "js-yaml (via Mermaid)",
       "kind": "attribution",
-      "version": "4.3.0",
-      "upstream": "https://registry.npmjs.org/js-yaml/4.3.0",
+      "version": "4.3.3",
+      "upstream": "https://registry.npmjs.org/js-yaml/4.3.3",
       "licence": "MIT",
       "copyright": [
         "Copyright holders and original notices are reproduced verbatim in the complete licence text below."
       ],
       "licence_texts": [
         {
-          "path": "compliance/licenses/mermaid-package-js-yaml-4.3.0--1.txt",
+          "path": "compliance/licenses/mermaid-package-js-yaml-4.3.3--1.txt",
           "sha256": "a07bc24468b9654ce76a547d47a2db282d07733b715db4c73a98bd63961f9550",
-          "upstream": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.0.tgz",
+          "upstream": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.3.tgz",
           "upstream_path": "LICENSE",
-          "upstream_archive_sha256": "8594ee34496dd2e41ec934fd202843dc993be9ab2d7d5d47579146962fbdfae6"
+          "upstream_archive_sha256": "a8204ded396592e771777d42bf8772892b99cb5c785bff889e7a430cf761fb3c"
         }
       ],
       "provenance": "verified",
-      "resolution": "exact-mapped-input",
+      "resolution": "refreshed-exact-input",
       "lc": [
         "LC-01",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/mermaid-11.17.2/module-notice-map.json",
-      "notes": "Mapped generated source, not full package inclusion or complete embedded-code attribution. versioned map input path or byte-identical published parser chunks",
-      "npm": "js-yaml@4.3.0"
+      "evidence": "compliance/evidence/mermaid-js-yaml-lodash-refresh/refresh.json",
+      "notes": "Every mapped js-yaml module is byte-identical in 4.3.3 except lib/loader.js and lib/type/omap.js. The functions that changed there are spliced in from the 4.3.3 sources. The published Mermaid map still names 4.3.0.",
+      "npm": "js-yaml@4.3.3"
     },
     {
       "id": "mermaid-package-katex-0.16.47",
@@ -5877,33 +5880,33 @@
       "notes": "layout-base 2.0.1 explicitly credits its SVD/hypot code to JamaJS and states changes: 2D-array input, dimension handling, return object, removed hypot parameter types and let declarations. Its bundled source is reached by 1,989 outer Mermaid source-map positions in the SVD body. The complete upstream Apache-2.0 text is distributed; no unique original copy revision, independent rights opinion or other nested-code clearance is asserted."
     },
     {
-      "id": "mermaid-package-lodash-es-4.17.23",
+      "id": "mermaid-package-lodash-es-4.18.1-parser-chunk",
       "name": "lodash-es (via Mermaid)",
       "kind": "attribution",
-      "version": "4.17.23",
-      "upstream": "https://registry.npmjs.org/lodash-es/4.17.23",
+      "version": "4.18.1",
+      "upstream": "https://registry.npmjs.org/lodash-es/4.18.1",
       "licence": "MIT",
       "copyright": [
         "Copyright holders and original notices are reproduced verbatim in the complete licence text below."
       ],
       "licence_texts": [
         {
-          "path": "compliance/licenses/mermaid-package-lodash-es-4.17.23--1.txt",
+          "path": "compliance/licenses/mermaid-package-lodash-es-4.18.1--1.txt",
           "sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
-          "upstream": "https://registry.npmjs.org/lodash-es/-/lodash-es-4.17.23.tgz",
+          "upstream": "https://registry.npmjs.org/lodash-es/-/lodash-es-4.18.1.tgz",
           "upstream_path": "LICENSE",
-          "upstream_archive_sha256": "2dbc40d4f256e6c2eccc6c355e5e068acf78b3117a8b0c458be004319a3108ff"
+          "upstream_archive_sha256": "b0c810e5cd4cd580ed7b18fc71384b9a80c151dc5c85b1729bd656a49e3f16f8"
         }
       ],
       "provenance": "verified",
-      "resolution": "exact-mapped-input",
+      "resolution": "refreshed-exact-input",
       "lc": [
         "LC-01",
         "LC-07"
       ],
-      "evidence": "compliance/evidence/mermaid-11.17.2/module-notice-map.json",
-      "notes": "Mapped generated source, not full package inclusion or complete embedded-code attribution. versioned map input path or byte-identical published parser chunks",
-      "npm": "lodash-es@4.17.23"
+      "evidence": "compliance/evidence/mermaid-js-yaml-lodash-refresh/refresh.json",
+      "notes": "The parser chunk was published against lodash-es 4.17.23. All 227 of its mapped modules are byte-identical in 4.18.1 except compact.js and _setCacheHas.js, which change only in comments and minify to identical code with esbuild 0.25.12, the parser build compiler. The shipped bytes are unchanged and equal what 4.18.1 produces. The published Mermaid map still names 4.17.23.",
+      "npm": "lodash-es@4.18.1"
     },
     {
       "id": "mermaid-package-lodash-es-4.18.1",
@@ -6967,7 +6970,7 @@
     },
     {
       "id": "d2-js-lodash",
-      "name": "Lodash modules in D2 Dagre",
+      "name": "Lodash modules in D2 Dagre (native Quick Look archive)",
       "kind": "attribution",
       "version": "4.17.15",
       "upstream": "https://registry.npmjs.org/lodash/-/lodash-4.17.15.tgz",
@@ -6992,7 +6995,36 @@
         "LC-07"
       ],
       "evidence": "compliance/evidence/d2-embedded-javascript/README.md",
-      "notes": "All 238 Lodash module ranges in the readable Dagre publisher bundle match 4.17.15 source bodies after trimming newline boundaries; one has the standard global shim. Module identities and candidate paths are recorded. The full Lodash licence includes its stated derivative credits."
+      "notes": "All 238 Lodash module ranges in the readable Dagre publisher bundle match 4.17.15 source bodies after trimming newline boundaries; one has the standard global shim. Module identities and candidate paths are recorded. The full Lodash licence includes its stated derivative credits. Since the Lodash 4.18.1 browser refresh this 4.17.15 entry covers the Dagre script in the native Quick Look archive; the browser module is covered by d2-browser-js-lodash."
+    },
+    {
+      "id": "d2-browser-js-lodash",
+      "name": "Lodash modules in D2 Dagre (embedded in the D2 browser WebAssembly)",
+      "kind": "attribution",
+      "version": "4.18.1",
+      "upstream": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright JS Foundation and other contributors"
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2--LODASH.txt",
+          "sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
+          "upstream": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz",
+          "upstream_revision": "4.18.1",
+          "upstream_path": "LICENSE"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-dagre-lodash-4.18.1/README.md",
+      "notes": "The browser d2.wasm embeds the Dagre script with 229 Lodash 4.17.15 module bodies identical in 4.18.1, nine bodies replaced by their 4.18.1 sources and two appended 4.18.1 modules (_baseTrim, _trimmedEndIndex), minified with the publisher's uglify-js 3.6.0 recipe. Module paths, sources and dependencies are recorded in refresh.json. The Lodash licence text is byte-identical in 4.17.15 and 4.18.1. The native Quick Look archive still embeds 4.17.15 (d2-js-lodash)."
     },
     {
       "id": "d2-js-browser-pack",
@@ -7202,9 +7234,9 @@
       "id": "d2-go-unicode-data",
       "name": "Unicode character and locale tables selected by D2 Go builds",
       "kind": "attribution",
-      "version": "UCD 15.0.0 and CLDR 32",
+      "version": "UCD 15.0.0, UCD 17.0.0 (browser build) and CLDR 32",
       "upstream": "https://www.unicode.org/Public/15.0.0/ucd/",
-      "licence": "Unicode-DFS-2016",
+      "licence": "Unicode-DFS-2016 AND Unicode-3.0",
       "copyright": [
         "Unicode, Inc. (see the applicable original notices)"
       ],
@@ -7223,6 +7255,14 @@
           "upstream": "https://github.com/unicode-org/cldr/blob/5dfac9269ed58eeaeddd6ca887bdc7eb43a481fd/unicode-license.txt",
           "upstream_revision": "5dfac9269ed58eeaeddd6ca887bdc7eb43a481fd",
           "upstream_path": "unicode-license.txt"
+        },
+        {
+          "path": "compliance/licenses/d2-go-unicode-bidi-java--Unicode-3.0.txt",
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+          "upstream": "https://www.unicode.org/license.txt",
+          "upstream_revision": "Unicode License v3, retrieved 3 December 2026 SGT",
+          "upstream_path": "license.txt",
+          "assembly": "The same Unicode License v3 text as the bidi reference notice; it covers the Unicode 17.0.0 data."
         }
       ],
       "embedded_in": "d2",
@@ -7233,7 +7273,7 @@
         "LC-07"
       ],
       "evidence": "compliance/evidence/d2-runtime-origins/README.md",
-      "notes": "Conservative licensed-data attribution for source tables named by Go 1.24.6, x/text v0.22.0 and uniseg v0.4.7. Covers the data notices alongside each Go component’s own notice. The earlier CLDR locale notice is also applicable to CLDR 32.0."
+      "notes": "Conservative licensed-data attribution for source tables named by Go 1.24.6, x/text v0.22.0 and uniseg v0.4.7. Covers the data notices alongside each Go component’s own notice. The earlier CLDR locale notice is also applicable to CLDR 32.0. The browser build's Go 1.27.5, x/net and x/text v0.45.0 tables are Unicode 17.0.0, covered by the Unicode License v3; the x/text v0.45.0 CLDR language table is byte-identical to v0.22.0."
     },
     {
       "id": "d2-native-go-amd64-memmove",
@@ -8268,7 +8308,241 @@
         "LC-07"
       ],
       "evidence": "compliance/evidence/d2-go-runtime/binary-audit.json",
-      "notes": "Complete Go 1.24.6 root text is preserved as conservative runtime/standard-library attribution. Runtime PC records resolve through the optimized WASM element table to defined nonempty code bodies. This does not independently rebuild D2 or resolve every nested/per-file compiler/runtime obligation, font/RFN question or source-offer approval."
+      "notes": "Complete Go 1.24.6 root text is preserved as conservative runtime/standard-library attribution. Runtime PC records resolve through the optimized WASM element table to defined nonempty code bodies. This does not independently rebuild D2 or resolve every nested/per-file compiler/runtime obligation, font/RFN question or source-offer approval. Since the Go 1.27.5 browser rebuild this Go 1.24.6 entry covers the native Quick Look archive; the browser module is covered by d2-browser-go-runtime."
+    },
+    {
+      "id": "d2-browser-go-runtime",
+      "name": "Go runtime and standard library (embedded in the D2 browser WebAssembly)",
+      "kind": "embedded",
+      "version": "go1.27.5",
+      "upstream": "https://go.dev",
+      "resolution": "controlled rebuild from the published D2 source; embedded Go version and runtime PC/element/code linkage",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright 2009 The Go Authors."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-browser--GO-RUNTIME-LICENSE.txt",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "upstream": "https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.27.5.linux-amd64.zip",
+          "upstream_revision": "go1.27.5",
+          "upstream_path": "golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64/LICENSE",
+          "upstream_archive_sha256": "4759eb3a2fe575e774414e1d470f4ba6306dabcd41721064d788ef09836a1476"
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-browser-go-1.27/successor.json",
+      "notes": "The browser d2.wasm embeds Go 1.27.5; its version string and three runtime functions resolve through the WebAssembly element table to defined code. The native Quick Look archive still embeds Go 1.24.6 (d2-go-runtime). This is not an exhaustive per-file rights audit or source-offer approval."
+    },
+    {
+      "id": "d2-browser-go-stdlib-source-notices",
+      "name": "Go 1.27.5 standard-library supplemental source notices (D2 browser build)",
+      "kind": "attribution",
+      "version": "go1.27.5 selected js/wasm source inputs",
+      "upstream": "https://go.dev",
+      "resolution": "compiler source selection for GOOS=js GOARCH=wasm; exact emission of every selected file not independently proved",
+      "licence": "LicenseRef-Go-Standard-Library-Source-Notices",
+      "copyright": [
+        "Original Go, Sun Microsystems, Stephen L. Moshier and fiat-crypto copyright statements are reproduced verbatim below."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-browser--GO-STDLIB-SUPPLEMENTAL.txt",
+          "sha256": "12592770e6f1e070388589d52d5f5c14c89ad77b7c653b0d03ce68f000cc145d",
+          "upstream": "https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.27.5.linux-amd64.zip",
+          "upstream_revision": "go1.27.5",
+          "upstream_path": "go/LICENSE; go/PATENTS; selected source comment fragments (exact paths/byte ranges in the evidence manifest)",
+          "upstream_archive_sha256": "4759eb3a2fe575e774414e1d470f4ba6306dabcd41721064d788ef09836a1476",
+          "assembly": "Verbatim complete root texts, distinct selected Go copyright lines and complete supplemental notice/readme comment fragments; no new or substituted grant."
+        }
+      ],
+      "provenance": "verified",
+      "embedded_in": "d2",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-browser-go-1.27/go-stdlib-notices.json",
+      "notes": "Conservative attribution for the 1,150 Go 1.27.5 standard-library files selected for the browser build. Twenty-two files carry supplemental Sun, Cephes or fiat-crypto comments, including the generated P-256 order code that the Go 1.24.6 browser selection did not use. This preserves original texts; it does not prove every file was emitted or approve publication."
+    },
+    {
+      "id": "d2-browser-go-klauspost-flate",
+      "name": "klauspost/compress Deflate encoder in Go 1.27.5 (D2 browser build)",
+      "kind": "attribution",
+      "version": "Go commit 388145c51b0781594327b2646894dfaaaaaac0c6 (go1.27.5)",
+      "upstream": "https://github.com/klauspost/compress",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright (c) 2012 The Go Authors. All rights reserved.",
+        "Copyright (c) 2019 Klaus Post. All rights reserved."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-browser-go-klauspost-flate--BSD-3-Clause.txt",
+          "sha256": "16f848582e4b276a7392cd34496b7a33d6f65c0e190c163ff3a056a7c61219ce",
+          "upstream": "https://github.com/klauspost/compress",
+          "upstream_revision": "25ef2419b213082aab10f81dc5a41d4f152c2532",
+          "upstream_path": "LICENSE (first section, before the gzhttp Apache-2.0 section)",
+          "assembly": "Verbatim first section of the v1.20.5 LICENSE; trailing blank line removed."
+        }
+      ],
+      "embedded_in": "d2",
+      "provenance": "verified",
+      "lc": [
+        "LC-01",
+        "LC-03",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-browser-go-1.27-origins/origins.json",
+      "notes": "Go 1.27 replaced its Deflate encoder with a cleaned version of github.com/klauspost/compress/flate, contributed by Klaus Post. The Go files carry only the Go Authors header; this precautionary notice adds the klauspost/compress copyright for the 14 compiled compress/flate files the port wrote or changed. The browser build replaces the port's Stack Overflow log2 routine (go-flate-log2.patch). The native Quick Look archive uses Go 1.24.6 and does not contain this code."
+    },
+    {
+      "id": "d2-browser-build-github.com-andybalholm-brotli",
+      "name": "github.com/andybalholm/brotli (D2 browser build)",
+      "kind": "attribution",
+      "version": "browser source-build input v1.3.0",
+      "upstream": "https://github.com/andybalholm/brotli",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright holders and original notices are reproduced verbatim in the complete licence text below."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-browser-build-github.com-andybalholm-brotli--LICENSE.txt",
+          "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+          "upstream": "https://proxy.golang.org/github.com/andybalholm/brotli/@v/v1.3.0.zip",
+          "upstream_path": "LICENSE",
+          "upstream_archive_sha256": "2bf3f7fc5a7e898cca45b947908c909f8d46ff27eb92df008cdb14fe870a9993"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "controlled browser source-build graph; exact binary retention not independently proved",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-browser-go-1.27/successor.json",
+      "notes": "Module version used by the Go 1.27.5 browser d2.wasm. The native Quick Look archive still contains the earlier version recorded as d2-build-github.com-andybalholm-brotli."
+    },
+    {
+      "id": "d2-browser-build-github.com-yuin-goldmark",
+      "name": "github.com/yuin/goldmark (D2 browser build)",
+      "kind": "attribution",
+      "version": "browser source-build input v1.8.7",
+      "upstream": "https://github.com/yuin/goldmark",
+      "licence": "MIT",
+      "copyright": [
+        "Copyright holders and original notices are reproduced verbatim in the complete licence text below."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-browser-build-github.com-yuin-goldmark--LICENSE.txt",
+          "sha256": "c1d6f653c38c80294dc7994647ba0dcc508ce64a86996303c804efa2f7982bff",
+          "upstream": "https://proxy.golang.org/github.com/yuin/goldmark/@v/v1.8.7.zip",
+          "upstream_path": "LICENSE",
+          "upstream_archive_sha256": "6f535e479535715264fa2032f70667aeae07420ab835956925b2ec59e0fc7b3f"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "controlled browser source-build graph; exact binary retention not independently proved",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-browser-go-1.27/successor.json",
+      "notes": "Module version used by the Go 1.27.5 browser d2.wasm. The native Quick Look archive still contains the earlier version recorded as d2-build-github.com-yuin-goldmark."
+    },
+    {
+      "id": "d2-browser-build-golang.org-x-image",
+      "name": "golang.org/x/image (D2 browser build)",
+      "kind": "attribution",
+      "version": "browser source-build input v0.49.0",
+      "upstream": "https://golang.org/x/image",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright holders and original notices are reproduced verbatim in the complete licence text below."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-browser-build-golang.org-x-image--LICENSE.txt",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "upstream": "https://proxy.golang.org/golang.org/x/image/@v/v0.49.0.zip",
+          "upstream_path": "LICENSE",
+          "upstream_archive_sha256": "dcbbaf0e882973a4619a6222b5389a2c46ff8443880f01273f1b4f501fe84cc0"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "controlled browser source-build graph; exact binary retention not independently proved",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-browser-go-1.27/successor.json",
+      "notes": "Module version used by the Go 1.27.5 browser d2.wasm. The native Quick Look archive still contains the earlier version recorded as d2-build-golang.org-x-image."
+    },
+    {
+      "id": "d2-browser-build-golang.org-x-net",
+      "name": "golang.org/x/net (D2 browser build)",
+      "kind": "attribution",
+      "version": "browser source-build input v0.65.0",
+      "upstream": "https://golang.org/x/net",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright holders and original notices are reproduced verbatim in the complete licence text below."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-browser-build-golang.org-x-net--LICENSE.txt",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "upstream": "https://proxy.golang.org/golang.org/x/net/@v/v0.65.0.zip",
+          "upstream_path": "LICENSE",
+          "upstream_archive_sha256": "b3aebf558583782a18b000993e0c0c0322fd011db5170718cc4650a4c4dab36b"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "controlled browser source-build graph; exact binary retention not independently proved",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-browser-go-1.27/successor.json",
+      "notes": "Module version used by the Go 1.27.5 browser d2.wasm. The native Quick Look archive still contains the earlier version recorded as d2-build-golang.org-x-net."
+    },
+    {
+      "id": "d2-browser-build-golang.org-x-text",
+      "name": "golang.org/x/text (D2 browser build)",
+      "kind": "attribution",
+      "version": "browser source-build input v0.45.0",
+      "upstream": "https://golang.org/x/text",
+      "licence": "BSD-3-Clause",
+      "copyright": [
+        "Copyright holders and original notices are reproduced verbatim in the complete licence text below."
+      ],
+      "licence_texts": [
+        {
+          "path": "compliance/licenses/d2-browser-build-golang.org-x-text--LICENSE.txt",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "upstream": "https://proxy.golang.org/golang.org/x/text/@v/v0.45.0.zip",
+          "upstream_path": "LICENSE",
+          "upstream_archive_sha256": "548fc71c2caac7220b40ec9df5dd11f66f75879f9e27e674804825fb008521a0"
+        }
+      ],
+      "provenance": "verified",
+      "resolution": "controlled browser source-build graph; exact binary retention not independently proved",
+      "lc": [
+        "LC-01",
+        "LC-07"
+      ],
+      "evidence": "compliance/evidence/d2-browser-go-1.27/successor.json",
+      "notes": "Module version used by the Go 1.27.5 browser d2.wasm. The native Quick Look archive still contains the earlier version recorded as d2-build-golang.org-x-text."
     },
     {
       "id": "d2-go-native-client-browser-errno",
@@ -9407,7 +9681,7 @@
         "LC-03",
         "LC-07"
       ],
-      "notes": "Go 1.24.6 retains the scoped fast Deflate adaptation. The Go program-counter and element tables bind its WebAssembly body. Both architecture slices of the native Quick Look archive contain the encoder text symbol. The separate C++ Snappy terms cover the earlier skip mechanism.",
+      "notes": "Go 1.24.6 retains the scoped fast Deflate adaptation. The Go program-counter and element tables bind its WebAssembly body. Both architecture slices of the native Quick Look archive contain the encoder text symbol. The separate C++ Snappy terms cover the earlier skip mechanism. The Go 1.27.5 browser build no longer contains this encoder; Go 1.27 replaced it with the klauspost/compress port (d2-browser-go-klauspost-flate).",
       "evidence": "compliance/evidence/d2-script-correspondence/go-snappy-encoder-origin.json"
     },
     {
@@ -9491,7 +9765,7 @@
         "LC-03",
         "LC-07"
       ],
-      "notes": "Go adapts the reference fallback hash and wyrand state update. The public-domain dedication and permissive grant accompany the scoped source. No independent C library is linked.",
+      "notes": "Go adapts the reference fallback hash and wyrand state update. The public-domain dedication and permissive grant accompany the scoped source. No independent C library is linked. In the Go 1.27.5 browser build the hash fallback is in internal/runtime/maps/runtime_hash64.go and runtime_hash32.go; runtime/rand.go keeps wyrand.",
       "evidence": "compliance/evidence/d2-script-correspondence/go-numeric-runtime-origins.json"
     },
     {

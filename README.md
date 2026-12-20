@@ -17,6 +17,7 @@ release files also remain to be verified.
 - [Installation, CLI and migration guide](docs/INSTALLATION_AND_MIGRATION.md)
 - [Current acceptance status](planning/ACCEPTANCE_STATUS.md) and [identity handoff](planning/IDENTITY.md)
 - [Historical release evidence](planning/RELEASE_EVIDENCE.md)
+- [Security policy](SECURITY.md): report vulnerabilities privately, not in a public issue
 
 ## Build the application and CLI
 
