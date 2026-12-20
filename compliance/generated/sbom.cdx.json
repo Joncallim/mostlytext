@@ -261,7 +261,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a0ba7cb5fd14c8e313907ca3261b08130f33059dd04917ea666dead2a9780b75"
+          "content": "8e44228d6bdd144c7aa2c044abf0ba7ab1b8965ebf79822d49d5629d63e3eedd"
         }
       ],
       "licenses": [
@@ -271,7 +271,7 @@
       ],
       "name": "D2 (@terrastruct/d2)",
       "pedigree": {
-        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. The browser WebAssembly is now built from the same D2 source with Go 1.27.5 and newer Brotli, Goldmark, x/image, x/net and x/text modules; the native Quick Look archive is unchanged and still uses Go 1.24.6. The browser build also refreshes the Lodash modules inside Dagre to 4.18.1: nine module bodies are replaced and two newly required modules are appended, minified with the publisher's pinned uglify-js 3.6.0; the native Quick Look archive still embeds Lodash 4.17.15. The browser build compiles Go 1.27.5 from an SDK copy whose compress/flate token.go replaces a log2 approximation cited to Stack Overflow with math.Log2; diagram output is unchanged."
+        "notes": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. Both targets now use the reviewed Go 1.27.5 SDK overlays, Goldmark 1.8.7, x/image 0.49.0, x/net 0.65.0, x/text 0.45.0 and the Dagre Lodash 4.18.1 update. The browser uses Go Brotli 1.3.0. The Intel build retains the IEEE fallback and both builds use math.Log2 in the Deflate encoder. The Quick Look bridge and both native outputs are recorded in compliance/evidence/d2-native-go-1.27/. Go 1.24.6 references in retained attribution entries identify the sources of those credits. The current compiler for both targets is Go 1.27.5."
       },
       "properties": [
         {
@@ -339,7 +339,7 @@
           "expression": "MIT"
         }
       ],
-      "name": "github.com/yuin/goldmark (D2 browser build)",
+      "name": "github.com/yuin/goldmark (D2 browser and native builds)",
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -351,11 +351,11 @@
         },
         {
           "name": "mostlytext:resolution",
-          "value": "controlled browser source-build graph; exact binary retention not independently proved"
+          "value": "controlled browser and native source-build graph; exact binary retention not independently proved"
         }
       ],
       "type": "library",
-      "version": "browser source-build input v1.8.7"
+      "version": "browser and native source-build input v1.8.7"
     },
     {
       "bom-ref": "d2-browser-build-golang.org-x-image",
@@ -370,7 +370,7 @@
           "expression": "BSD-3-Clause"
         }
       ],
-      "name": "golang.org/x/image (D2 browser build)",
+      "name": "golang.org/x/image (D2 browser and native builds)",
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -382,11 +382,11 @@
         },
         {
           "name": "mostlytext:resolution",
-          "value": "controlled browser source-build graph; exact binary retention not independently proved"
+          "value": "controlled browser and native source-build graph; exact binary retention not independently proved"
         }
       ],
       "type": "library",
-      "version": "browser source-build input v0.49.0"
+      "version": "browser and native source-build input v0.49.0"
     },
     {
       "bom-ref": "d2-browser-build-golang.org-x-net",
@@ -401,7 +401,7 @@
           "expression": "BSD-3-Clause"
         }
       ],
-      "name": "golang.org/x/net (D2 browser build)",
+      "name": "golang.org/x/net (D2 browser and native builds)",
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -413,11 +413,11 @@
         },
         {
           "name": "mostlytext:resolution",
-          "value": "controlled browser source-build graph; exact binary retention not independently proved"
+          "value": "controlled browser and native source-build graph; exact binary retention not independently proved"
         }
       ],
       "type": "library",
-      "version": "browser source-build input v0.65.0"
+      "version": "browser and native source-build input v0.65.0"
     },
     {
       "bom-ref": "d2-browser-build-golang.org-x-text",
@@ -432,7 +432,7 @@
           "expression": "BSD-3-Clause"
         }
       ],
-      "name": "golang.org/x/text (D2 browser build)",
+      "name": "golang.org/x/text (D2 browser and native builds)",
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -444,11 +444,11 @@
         },
         {
           "name": "mostlytext:resolution",
-          "value": "controlled browser source-build graph; exact binary retention not independently proved"
+          "value": "controlled browser and native source-build graph; exact binary retention not independently proved"
         }
       ],
       "type": "library",
-      "version": "browser source-build input v0.45.0"
+      "version": "browser and native source-build input v0.45.0"
     },
     {
       "bom-ref": "d2-browser-go-klauspost-flate",
@@ -463,7 +463,7 @@
           "expression": "BSD-3-Clause"
         }
       ],
-      "name": "klauspost/compress Deflate encoder in Go 1.27.5 (D2 browser build)",
+      "name": "klauspost/compress Deflate encoder in Go 1.27.5 (D2 browser and native builds)",
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -604,37 +604,6 @@
       ],
       "type": "library",
       "version": "publisher source-build input v2.14.0"
-    },
-    {
-      "bom-ref": "d2-build-github.com-andybalholm-brotli",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/andybalholm/brotli"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ],
-      "name": "github.com/andybalholm/brotli (D2 publisher-build attribution)",
-      "properties": [
-        {
-          "name": "mostlytext:kind",
-          "value": "attribution"
-        },
-        {
-          "name": "mostlytext:provenance",
-          "value": "verified"
-        },
-        {
-          "name": "mostlytext:resolution",
-          "value": "publisher-source-build-graph; exact binary retention not independently proved"
-        }
-      ],
-      "type": "library",
-      "version": "publisher source-build input v1.2.0"
     },
     {
       "bom-ref": "d2-build-github.com-andybalholm-cascadia",
@@ -854,37 +823,6 @@
       "version": "publisher source-build input v0.4.7"
     },
     {
-      "bom-ref": "d2-build-github.com-yuin-goldmark",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/yuin/goldmark"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ],
-      "name": "github.com/yuin/goldmark (D2 publisher-build attribution)",
-      "properties": [
-        {
-          "name": "mostlytext:kind",
-          "value": "attribution"
-        },
-        {
-          "name": "mostlytext:provenance",
-          "value": "verified"
-        },
-        {
-          "name": "mostlytext:resolution",
-          "value": "publisher-source-build-graph; exact binary retention not independently proved"
-        }
-      ],
-      "type": "library",
-      "version": "publisher source-build input v1.7.4"
-    },
-    {
       "bom-ref": "d2-build-golang.org-x-exp",
       "externalReferences": [
         {
@@ -914,99 +852,6 @@
       ],
       "type": "library",
       "version": "publisher source-build input v0.0.0-20240909161429-701f63a606c0"
-    },
-    {
-      "bom-ref": "d2-build-golang.org-x-image",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://golang.org/x/image"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ],
-      "name": "golang.org/x/image (D2 publisher-build attribution)",
-      "properties": [
-        {
-          "name": "mostlytext:kind",
-          "value": "attribution"
-        },
-        {
-          "name": "mostlytext:provenance",
-          "value": "verified"
-        },
-        {
-          "name": "mostlytext:resolution",
-          "value": "publisher-source-build-graph; exact binary retention not independently proved"
-        }
-      ],
-      "type": "library",
-      "version": "publisher source-build input v0.20.0"
-    },
-    {
-      "bom-ref": "d2-build-golang.org-x-net",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://golang.org/x/net"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ],
-      "name": "golang.org/x/net (D2 publisher-build attribution)",
-      "properties": [
-        {
-          "name": "mostlytext:kind",
-          "value": "attribution"
-        },
-        {
-          "name": "mostlytext:provenance",
-          "value": "verified"
-        },
-        {
-          "name": "mostlytext:resolution",
-          "value": "publisher-source-build-graph; exact binary retention not independently proved"
-        }
-      ],
-      "type": "library",
-      "version": "publisher source-build input v0.35.0"
-    },
-    {
-      "bom-ref": "d2-build-golang.org-x-text",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://golang.org/x/text"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ],
-      "name": "golang.org/x/text (D2 publisher-build attribution)",
-      "properties": [
-        {
-          "name": "mostlytext:kind",
-          "value": "attribution"
-        },
-        {
-          "name": "mostlytext:provenance",
-          "value": "verified"
-        },
-        {
-          "name": "mostlytext:resolution",
-          "value": "publisher-source-build-graph; exact binary retention not independently proved"
-        }
-      ],
-      "type": "library",
-      "version": "publisher source-build input v0.22.0"
     },
     {
       "bom-ref": "d2-build-golang.org-x-xerrors",
@@ -1508,6 +1353,37 @@
       "version": "1cfdbe6bb2cef1a0c168c209f664d5d1ce1322e2"
     },
     {
+      "bom-ref": "d2-go-bearssl-reference",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.bearssl.org/"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "BearSSL reference in Go source for D2",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": ""
+        }
+      ],
+      "type": "library",
+      "version": "0.6 reference"
+    },
+    {
       "bom-ref": "d2-go-boringssl-binary-gcd",
       "externalReferences": [
         {
@@ -1861,7 +1737,7 @@
           "expression": "BSD-3-Clause"
         }
       ],
-      "name": "Go runtime and standard library (embedded in D2 WebAssembly)",
+      "name": "Go runtime and standard library (native D2 Quick Look)",
       "properties": [
         {
           "name": "mostlytext:kind",
@@ -1873,11 +1749,11 @@
         },
         {
           "name": "mostlytext:resolution",
-          "value": "exact publisher WASM; embedded Go version and runtime PC/element/code linkage"
+          "value": "controlled native c-archive builds for Darwin arm64 and x86_64"
         }
       ],
       "type": "library",
-      "version": "go1.24.6"
+      "version": "go1.27.5"
     },
     {
       "bom-ref": "d2-go-slog-level-handler",
@@ -2156,7 +2032,7 @@
         }
       ],
       "type": "library",
-      "version": "UCD 15.0.0, UCD 17.0.0 (browser build) and CLDR 32"
+      "version": "UCD 15.0.0, UCD 17.0.0 (browser and native builds) and CLDR 32"
     },
     {
       "bom-ref": "d2-go-wuffs-decimal",
@@ -2380,7 +2256,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://registry.npmjs.org/lodash/-/lodash-4.17.15.tgz"
+          "url": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz"
         }
       ],
       "licenses": [
@@ -2404,7 +2280,7 @@
         }
       ],
       "type": "library",
-      "version": "4.17.15"
+      "version": "4.18.1"
     },
     {
       "bom-ref": "d2-js-mathjax-full",
@@ -2870,6 +2746,37 @@
       ],
       "type": "library",
       "version": "early public-domain SLEEF adaptation, Go 1.24.6"
+    },
+    {
+      "bom-ref": "d2-native-go-stdlib-source-notices",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://go.dev"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Go-Standard-Library-Source-Notices"
+        }
+      ],
+      "name": "Go standard-library supplemental source notices (D2 native Quick Look)",
+      "properties": [
+        {
+          "name": "mostlytext:kind",
+          "value": "attribution"
+        },
+        {
+          "name": "mostlytext:provenance",
+          "value": "verified"
+        },
+        {
+          "name": "mostlytext:resolution",
+          "value": "selected native standard-library sources for both architectures"
+        }
+      ],
+      "type": "library",
+      "version": "go1.27.5 Darwin arm64 and x86_64"
     },
     {
       "bom-ref": "d2-native-goja-rhino-dtoa",
@@ -4381,7 +4288,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "31b720fd9c78849aa61fb58595521240fa8726d171681739017bede3cdabddee"
+          "content": "922aff4ecbc63ac008889d156c3ee0de0c061dd37db7acda2a7bffc11e089435"
         }
       ],
       "licenses": [
@@ -4391,7 +4298,7 @@
       ],
       "name": "Mermaid",
       "pedigree": {
-        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The bundled js-yaml merge-key budget, key normalisation, mapping-pair storage and ordered-map duplicate check are the js-yaml 4.3.3 functions. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points."
+        "notes": "Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The bundled KaTeX 0.16.47 backports the settings and macro namespace own-property checks from KaTeX commit 0adf7e77db6915d991803b29699f82b1ccf8d4f4 (GHSA-238p-pmpm-9mq7). The bundled js-yaml merge-key budget, key normalisation, mapping-pair storage and ordered-map duplicate check are the js-yaml 4.3.3 functions. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points."
       },
       "properties": [
         {
@@ -8996,7 +8903,6 @@
         "d2-browser-go-stdlib-source-notices",
         "d2-browser-js-lodash",
         "d2-build-github.com-alecthomas-chroma-v2",
-        "d2-build-github.com-andybalholm-brotli",
         "d2-build-github.com-andybalholm-cascadia",
         "d2-build-github.com-dlclark-regexp2",
         "d2-build-github.com-golang-freetype",
@@ -9004,11 +8910,7 @@
         "d2-build-github.com-mazznoer-csscolorparser",
         "d2-build-github.com-puerkitobio-goquery",
         "d2-build-github.com-rivo-uniseg",
-        "d2-build-github.com-yuin-goldmark",
         "d2-build-golang.org-x-exp",
-        "d2-build-golang.org-x-image",
-        "d2-build-golang.org-x-net",
-        "d2-build-golang.org-x-text",
         "d2-build-golang.org-x-xerrors",
         "d2-build-oss.terrastruct.com-util-go",
         "d2-chroma-pygments",
@@ -9025,6 +8927,7 @@
         "d2-font-source-code",
         "d2-font-source-sans",
         "d2-fontello-ttf2woff",
+        "d2-go-bearssl-reference",
         "d2-go-boringssl-binary-gcd",
         "d2-go-curve25519-dalek-naf",
         "d2-go-ecgfp5-reference",
@@ -9069,6 +8972,7 @@
         "d2-native-go-sha1-avx2-intel",
         "d2-native-go-sha512-avx2-intel",
         "d2-native-go-sleef-exp",
+        "d2-native-go-stdlib-source-notices",
         "d2-native-goja-rhino-dtoa",
         "d2-regexp2-source-attribution",
         "d2-xnet-whatwg-tables",
@@ -9276,7 +9180,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:765a539e-52b0-5767-a446-7003122b3cdd",
+  "serialNumber": "urn:uuid:ef6f3ad3-14d9-5674-85cc-154f12c0dd12",
   "specVersion": "1.5",
   "version": 1
 }

@@ -118,7 +118,10 @@ class D2GovulncheckTests(unittest.TestCase):
         native = vc.open_go_advisories(INVENTORY, vc.CONFIGS["native"]["inventory"], fake)
         browser = vc.open_go_advisories(INVENTORY, vc.CONFIGS["browser"]["inventory"], fake)
         self.assertEqual(sorted(native), ["GHSA-net", "GO-2026-1"])
-        self.assertEqual(sorted(browser), ["GO-2026-9"])
+        self.assertEqual(sorted(browser), ["GHSA-net", "GO-2026-9"])
+        for cfg in ("native", "browser"):
+            self.assertTrue(vc.CONFIGS[cfg]["inventory"]("d2-browser-build-golang.org-x-net"))
+        self.assertFalse(vc.CONFIGS["native"]["inventory"]("d2-browser-build-github.com-andybalholm-brotli"))
         self.assertEqual(native["GHSA-net"]["packages"], {"golang.org/x/net 0.35.0"})
 
     def test_classify_matches_through_aliases_and_flags_local_replacements(self) -> None:
@@ -151,7 +154,7 @@ class D2GovulncheckTests(unittest.TestCase):
         self.assertNotIn("Totals", text)
 
     def test_native_replaces_point_at_the_build_recipe_layout(self) -> None:
-        bridge_mod = (REPO / "compliance/evidence/d2-native-quicklook/bridge/go.mod").read_text()
+        bridge_mod = (REPO / "compliance/evidence/d2-native-go-1.27/bridge/go.mod").read_text()
         self.assertNotIn("replace oss.terrastruct.com/d2", bridge_mod)
         for module in vc.LOCAL_MODULES:
             self.assertIn(f"replace {module} => ../", vc.NATIVE_REPLACES)

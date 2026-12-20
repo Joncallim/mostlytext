@@ -6,7 +6,8 @@ what MostlyText bundles is invisible to it: Mermaid and its npm tree, KaTeX,
 D2 (and the Go runtime inside its WebAssembly), Viz.js and others. They are
 recorded in compliance/inventory.json with exact versions, so this script
 reads the inventory, asks https://api.osv.dev about each one, and fails when
-an advisory applies that hasn't been accepted in compliance/osv-accepted.json.
+an applicable advisory has neither a byte-verified backport nor an unexpired
+owner acceptance in compliance/osv-accepted.json. Both remain in the report.
 
 It runs weekly on a Linux runner (.github/workflows/dependency-advisories.yml).
 It is deliberately not part of compliance.yml, which needs no network access.
@@ -25,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import http.client
 import json
 import os
@@ -44,7 +46,7 @@ MAX_ACCEPTANCE = dt.timedelta(days=180)  # an acceptance must be looked at again
 # Inventory components whose version isn't an npm spec or a plain SwiftPM
 # release, mapped to the OSV package that tracks the same code.
 MAPPED = {
-    "d2-go-runtime": ("Go", "stdlib"),          # Go 1.24.6 runtime in the native Quick Look archive
+    "d2-go-runtime": ("Go", "stdlib"),          # Go runtime in the native Quick Look archive
     "d2-browser-go-runtime": ("Go", "stdlib"),  # Go runtime compiled into d2.wasm
     "tree-sitter": ("crates.io", "tree-sitter"),  # fork of the C core; crate shares it
 }
@@ -181,25 +183,56 @@ def is_accepted(query: Query, vid: str, accepted: dict[str, list[dict]]) -> bool
     return any(entry["component"] in query.components for entry in accepted.get(vid, []))
 
 
+def verified_katex_backport(query: Query, vid: str, inventory: dict, root: Path) -> bool:
+    """Match only the reviewed Mermaid artifact and the one upstream KaTeX fix.
+
+    Keep querying 0.16.47. Any additional copy, changed bytes, or new advisory
+    needs review. The splices are documented in mermaid-remedies/katex.md.
+    """
+    if (vid != "GHSA-238p-pmpm-9mq7" or
+            query != Query("npm", "katex", "0.16.47", ("mermaid-package-katex-0.16.47",))):
+        return False
+    owners = [c for c in inventory["components"] if c["id"] == "mermaid"]
+    if len(owners) != 1 or owners[0].get("npm") != "mermaid@11.17.2":
+        return False
+    path = "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js"
+    fixed = "a0ac2c6e4db4a1a3e4ef6b37a4ba99b0e50ac0381320fbad962fa26d219d30b6"
+    for key in ("files", "runtime_resources"):
+        records = [f for f in owners[0].get(key, []) if f.get("path") == path]
+        if len(records) != 1 or records[0].get("sha256") != fixed:
+            return False
+    resource = root / path
+    return (resource.is_file() and not resource.is_symlink() and
+            hashlib.sha256(resource.read_bytes()).hexdigest() == fixed)
+
+
 def report(found: dict[Query, set[str]], details: dict[str, dict], accepted: dict[str, list[dict]],
-           notes: list[str], uncovered: list[str], checked: int) -> tuple[str, int]:
-    open_rows, accepted_rows = [], []
+           notes: list[str], uncovered: list[str], checked: int, inventory: dict, root: Path) -> tuple[str, int]:
+    open_rows, accepted_rows, fixed_rows = [], [], []
     for query in sorted(found, key=Query.label):
         for vid in sorted(found[query]):
             info = details.get(vid, {})
             aliases = ", ".join(a for a in info.get("aliases", []) if a.startswith("CVE-")) or "-"
             row = f"| {query.label()} | {vid} | {aliases} | {one_line(info.get('summary') or info.get('details', ''))} |"
-            (accepted_rows if is_accepted(query, vid, accepted) else open_rows).append(row)
+            if verified_katex_backport(query, vid, inventory, root):
+                fixed_rows.append(row)
+            elif is_accepted(query, vid, accepted):
+                accepted_rows.append(row)
+            else:
+                open_rows.append(row)
     used = {(entry["id"], entry["component"]) for query, ids in found.items() for vid in ids
             for entry in accepted.get(vid, []) if entry["component"] in query.components}
     stale = sorted(f"{entry['id']} ({entry['component']})" for entries in accepted.values()
                    for entry in entries if (entry["id"], entry["component"]) not in used)
     lines = [f"# OSV advisory check", "",
              f"Checked {checked} packages. Unaccepted advisories: **{len(open_rows)}**. "
-             f"Accepted: {len(accepted_rows)}.", ""]
+             f"Accepted: {len(accepted_rows)}. Verified backports: {len(fixed_rows)}.", ""]
     header = ["| Component | Advisory | CVE | Summary |", "| --- | --- | --- | --- |"]
     if open_rows:
         lines += ["## Needs a decision", "", *header, *open_rows, ""]
+    if fixed_rows:
+        lines += ["## Verified backports", "", *header, *fixed_rows, "",
+                  "See compliance/evidence/mermaid-remedies/katex.md for the exact shipped patch.", ""]
     if accepted_rows:
         lines += ["## Accepted", "", *header, *accepted_rows, ""]
     if notes or stale:
@@ -229,11 +262,12 @@ def main(argv: list[str] | None = None, fetch: Fetch = http_fetch, today: dt.dat
             raise ValueError("the inventory gave nothing to look up")
         found = advisory_ids(queries, fetch)
         details = {vid: fetch(f"{API}/vulns/{vid}", None) for ids in found.values() for vid in sorted(ids)}
+        text, status = report(found, details, accepted, notes, uncovered, len(queries),
+                              inventory, args.inventory.resolve().parent.parent)
     except (OSError, ValueError, KeyError, TypeError, AttributeError,
             http.client.HTTPException, urllib.error.URLError) as error:
         print(f"OSV check could not run: {error}", file=sys.stderr)
         return 2
-    text, status = report(found, details, accepted, notes, uncovered, len(queries))
     print(text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:

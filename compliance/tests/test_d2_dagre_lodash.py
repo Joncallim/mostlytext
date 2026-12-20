@@ -33,10 +33,14 @@ class D2DagreLodashTests(unittest.TestCase):
         for mode in successor['fixtures']['modes'].values():
             self.assertEqual((mode['compiled_json_identical'], mode['svg_byte_identical'], mode['errors']), (31, 31, 0))
 
-    def test_inventory_splits_browser_and_native_lodash(self):
+    def test_both_targets_use_the_reviewed_dagre_script(self):
         rows = {row['id']: row for row in json.loads((ROOT / 'compliance/inventory.json').read_bytes())['components']}
         self.assertEqual(rows['d2-browser-js-lodash']['version'], '4.18.1')
-        self.assertEqual(rows['d2-js-lodash']['version'], '4.17.15')
+        self.assertEqual(rows['d2-js-lodash']['version'], '4.18.1')
+        native = json.loads((EVIDENCE.parent / 'd2-native-go-1.27/native-replay.json').read_bytes())
+        script = json.loads((EVIDENCE / 'refresh.json').read_bytes())['successor']
+        self.assertEqual(native['dagre_js_sha256'], script['sha256'])
+        self.assertEqual(native['dagre_br_sha256'], script['brotli']['sha256'])
 
     def test_refuses_unpinned_predecessor(self):
         with tempfile.TemporaryDirectory() as temporary:

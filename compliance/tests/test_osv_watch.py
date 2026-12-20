@@ -92,6 +92,42 @@ class OSVWatchTests(unittest.TestCase):
         })
         self.assertEqual(uncovered, ["d2-native-go-amd64-memmove", "expat", "neon"])
 
+    def test_katex_backport_is_bound_to_reviewed_bytes_and_one_advisory(self) -> None:
+        inventory = json.loads((REPO / "compliance/inventory.json").read_bytes())
+        inventory["components"] = [c for c in inventory["components"]
+                                   if c["id"] in ("mermaid", "mermaid-package-katex-0.16.47")]
+        owner = next(c for c in inventory["components"] if c["id"] == "mermaid")
+        resource = next(f for f in owner["runtime_resources"] if f["name"] == "mermaid.min.js")
+        target = self.dir / resource["path"]
+        target.parent.mkdir(parents=True)
+        shipped = (REPO / resource["path"]).read_bytes()
+        target.write_bytes(shipped)
+        self.inventory = self.dir / "compliance/inventory.json"
+        self.inventory.parent.mkdir()
+        self.inventory.write_text(json.dumps(inventory))
+        advisory = "GHSA-238p-pmpm-9mq7"
+        osv = FakeOSV({"katex": [advisory]})
+        status, output = self.run_watch(osv)
+        self.assertEqual(status, 0, output)
+        self.assertIn("Verified backports: 1", output)
+        self.assertIn("Accepted: 0", output)
+        self.assertIn(f"| katex 0.16.47 (npm) | {advisory} |", output)
+        self.assertEqual(self.run_watch(FakeOSV({"katex": [advisory, "GHSA-other"]}))[0], 1)
+
+        target.unlink()
+        self.assertEqual(self.run_watch(osv)[0], 1)
+        target.write_bytes(shipped + b" ")
+        self.assertEqual(self.run_watch(osv)[0], 1)
+        target.write_bytes(shipped)
+        original = resource["sha256"]
+        resource["sha256"] = "0" * 64
+        self.inventory.write_text(json.dumps(inventory))
+        self.assertEqual(self.run_watch(osv)[0], 1)
+        resource["sha256"] = original
+        inventory["components"].append({"id": "second-copy", "npm": "katex@0.16.47"})
+        self.inventory.write_text(json.dumps(inventory))
+        self.assertEqual(self.run_watch(osv)[0], 1)
+
     def test_no_advisories_passes_and_lists_what_is_not_covered(self) -> None:
         status, output = self.run_watch(FakeOSV({}))
         self.assertEqual(status, 0, output)

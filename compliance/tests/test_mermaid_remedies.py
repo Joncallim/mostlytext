@@ -74,6 +74,26 @@ class MermaidRemedyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'successor hash is not reviewed'):
                 evidence.verify(root, notices)
 
+    def test_katex_backport_preserves_every_tex_source_offer_range(self):
+        # The published source records use the original npm offsets. Account
+        # for the new recipe lengths without editing the historical receipts.
+        asset = (ROOT / patch.RESOURCE).read_bytes()
+        spans = [(row['start'], row['end'], len(patch.recipe(ROOT, row['recipe'])))
+                 for row in patch.read_manifest(ROOT)['splices']]
+        for folder, groups, parts, offsets, digest in (
+            ('katex-amsmath', 'conservatively_carried_ranges', 'segments', 'range_in_original', 'range_sha256'),
+            ('katex-latex-mathtools', 'outer_map_source_ranges', 'exact_byte_spans', 'published_bytes', 'sha256'),
+        ):
+            with self.subTest(folder=folder):
+                scope = json.loads((ROOT / 'compliance/evidence' / folder / 'scope.json').read_bytes())
+                pieces = [piece for group in scope[groups].values() for piece in group[parts]]
+                self.assertEqual(len(pieces), 10)
+                for piece in pieces:
+                    start, end = piece[offsets]
+                    self.assertTrue(all(b <= start or a >= end for a, b, _ in spans))
+                    delta = sum(length - (b - a) for a, b, length in spans if b <= start)
+                    self.assertEqual(patch.sha(asset[start + delta:end + delta]), piece[digest])
+
     def test_katex_distribution_notice_cannot_be_omitted_or_rewritten(self):
         shipped = (ROOT / patch.RESOURCE).read_bytes()
         body = patch.mermaid_body(ROOT, shipped)

@@ -10,10 +10,12 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = Path('compliance/evidence/mermaid-remedies')
 RESOURCE = Path('MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js')
 BASE_SHA = '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8'
-PLAN_SHA = 'b2ebe275b0b3f545f081796504eada07b610b24ed38f9841853565f5102ca35b'
+PLAN_SHA = 'bd26b0ab8e8b1488e5979e14f404e6bde4c3d4830fee2e3d9d0f126f1f26dfd0'
 DISTRIBUTION_NOTICE_SHA = '7a727a4017b3dbbfde4305807ac87463169148292acd061bbd58277c71334cbd'
 EXPECTED = {
     'khroma_color_channels': 'khroma-channel',
+    'katex_settings': 'katex-settings',
+    'katex_namespace': 'katex-namespace',
     'natural_spline': 'natural-spline',
     'entity_decode': 'entity-decode',
     'mermaid_rectangle': 'mermaid-rectangle',
@@ -90,6 +92,13 @@ def recipe(root, name):
     body = (root / EVIDENCE / (name + '.js')).read_bytes().strip()
     if name in ('khroma-channel', 'dagre-feedback-queue'):
         return body
+    # KaTeX 0adf7e77 own-property checks, adapted to the 0.16.47 bundle.
+    if name == 'katex-settings':
+        return body.replace(b'getDefaultValue(', b'Uze(').replace(
+            b'getImplicitDefault(', b'Hze(').replace(b'applySetting(', b'Yze(')
+    if name == 'katex-namespace':
+        return body.removeprefix(b'class Namespace {').removesuffix(b'}').replace(
+            b'new ParseError(', b'new Nt(')
     if name == 'natural-spline':
         return body.replace(b'function naturalControlPoints(', b'function kie(')
     if name == 'venn-wrap':

@@ -5,6 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+require('./test-katex.cjs');
+
 function load(file, exports, context = {}) {
   const source = fs.readFileSync(path.join(__dirname, file), 'utf8');
   return vm.runInNewContext(source + '\n' + exports, context, { filename: file, timeout: 1000 });

@@ -34,7 +34,9 @@ class D2NativeClosureTests(unittest.TestCase):
         self.assertEqual(remedy["native_sha256"], candidate["tested_baseline_sha256"]["libd2.a"])
         successor = json.loads((EVIDENCE.parent / "d2-script-correspondence/dagre-successor.json").read_text())
         self.assertEqual(runtime["universal_archive_sha256"], successor["previous_native_sha256"])
-        self.assertEqual(successor["native_archive"]["sha256"], hashlib.sha256(
+        native = json.loads((EVIDENCE.parent / "d2-native-go-1.27/native-replay.json").read_bytes())
+        self.assertEqual(successor["native_archive"]["sha256"], native["previous_native_sha256"])
+        self.assertEqual(native["universal_archive_sha256"], hashlib.sha256(
             (ROOT / "MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework"
                     "/macos-arm64_x86_64/libd2.a").read_bytes()).hexdigest())
 
@@ -72,6 +74,49 @@ class D2NativeClosureTests(unittest.TestCase):
                     if component["name"].startswith("github.com/dop251/goja ("))
         self.assertEqual({text["upstream_path"] for text in goja["licence_texts"]},
                          {"LICENSE", "ftoa/LICENSE_LUCENE", "ftoa/internal/fast/LICENSE_V8"})
+
+
+class D2MacRebuildTests(unittest.TestCase):
+    def test_both_targets_query_every_external_module_at_its_built_version(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "compliance/tools"))
+        import d2_govulncheck as scanner
+        import osv_watch
+
+        source = EVIDENCE.parent / "d2-native-go-1.27"
+        replay = json.loads((source / "native-replay.json").read_bytes())
+        for name, sha in replay["native_bridge"].items():
+            self.assertEqual(hashlib.sha256((source / "bridge" / name).read_bytes()).hexdigest(), sha)
+        native = replay["modules"].copy()
+        # The local D2 checkout replaces the nominal module in the bridge.
+        self.assertEqual(native.pop("oss.terrastruct.com/d2"), "v0.6.10")
+        browser = json.loads((EVIDENCE.parent / "d2-browser-go-1.27/successor.json").read_bytes())
+        wasm = {row["module"]: row["version"] for row in browser["wasm_modules"]}
+        self.assertEqual((len(native), len(wasm)), (18, 16))
+        inventory = json.loads((ROOT / "compliance/inventory.json").read_bytes())
+        queries, _ = osv_watch.build_queries(inventory)
+        for target, modules in (("browser", wasm), ("native", native)):
+            selector = scanner.CONFIGS[target]["inventory"]
+            actual = {(q.name, q.version) for q in queries
+                      if q.ecosystem == "Go" and any(selector(c) for c in q.components)}
+            expected = {(name, v.removeprefix("v").removesuffix("+incompatible"))
+                        for name, v in modules.items()}
+            self.assertEqual(actual, expected | {("stdlib", "1.27.5")}, target)
+
+    def test_render_comparison_covers_both_architectures_and_error_paths(self):
+        source = EVIDENCE.parent / "d2-native-go-1.27"
+        runs = json.loads((source / "render.json").read_bytes())["runs"]
+        reference = runs["arm64-before"]["cases"]
+        self.assertEqual(len(reference), 35)
+        self.assertEqual(sum(c["exit"] == 0 for c in reference.values()), 32)
+        for arch in ("arm64", "x86_64"):
+            for stage in ("before", "after"):
+                cases = runs[f"{arch}-{stage}"]["cases"]
+                self.assertEqual(set(cases), set(reference))
+                for name, case in cases.items():
+                    for key in ("exit", "decoded_sha256", "fonts"):
+                        self.assertEqual(case[key], reference[name][key], (arch, stage, name, key))
+                    self.assertEqual(case["bytes"] > 0, case["exit"] == 0)
 
 
 if __name__ == "__main__":

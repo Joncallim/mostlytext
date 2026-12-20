@@ -11,7 +11,7 @@ There are two D2 builds, and each is checked separately:
 - browser: d2.wasm, built from ./d2js with GOOS=js GOARCH=wasm, Go 1.27.5 and
   the module versions in compliance/evidence/d2-browser-go-1.27/go-mod.patch.
 - native: libd2.a for Quick Look, built from the bridge in
-  compliance/evidence/d2-native-quicklook/bridge with Go 1.24.6, cgo and
+  compliance/evidence/d2-native-go-1.27/bridge with Go 1.27.5, cgo and
   GOOS=darwin, for arm64 and amd64. cgo needs Apple clang, so this
   configuration runs only on macOS.
 
@@ -20,9 +20,10 @@ The D2 source is the preferred source in the published revision 9 source offer
 SHA-256), with the patched Chroma sibling and the module overrides that the
 build recipes use. Modules come from proxy.golang.org and are checked against
 the committed go.sum files. Go toolchains come from proxy.golang.org's
-golang.org/toolchain module, checked against the digests below. The native
-recipe's three Go SDK file replacements (prose, a CRC32 fallback and a
-generator comment) are not applied; none of them changes which functions exist.
+golang.org/toolchain module, checked against the digests below. Both scans apply the reviewed go.mod change from revision 10. These are
+Go call-graph checks using the official SDK, not binary reproduction. The
+Go SDK overlays and the embedded Dagre JavaScript are verified separately
+by the combined source replay and are not modelled by this scanner.
 
 govulncheck cannot match advisories against a module that a replace directive
 points at a local directory (Chroma, Goja, go-colorful, csscolorparser and D2
@@ -64,7 +65,7 @@ import osv_watch  # noqa: E402
 
 SUCCESSOR = REPO / "compliance/evidence/d2-browser-go-1.27/successor.json"
 GO_MOD_PATCH = REPO / "compliance/evidence/d2-browser-go-1.27/go-mod.patch"
-BRIDGE = REPO / "compliance/evidence/d2-native-quicklook/bridge"
+BRIDGE = REPO / "compliance/evidence/d2-native-go-1.27/bridge"
 CHROMA_PATCH = REPO / "compliance/evidence/d2-font-replacement/chroma-liberation-mono.patch"
 CHROMA_PATCHED_SHA256 = "955ccc3be32e9d7a1b017ad9cb3cb895bad868bf38e9e9ecdacee864e7ab5056"
 OFFER_URL = ("https://github.com/Joncallim/mostlytext-site/releases/download/"
@@ -96,10 +97,10 @@ CONFIGS = {
         "dir": "d2-source",
         "pattern": "./d2js",
         "targets": [{"GOOS": "js", "GOARCH": "wasm", "CGO_ENABLED": "0"}],
-        "inventory": lambda cid: cid.startswith("d2-browser-"),
+        "inventory": lambda cid: cid.startswith(("d2-browser-", "d2-build-")),
     },
     "native": {
-        "go": "1.24.6",
+        "go": BUILD_GO,
         "dir": "bridge",
         "pattern": ".",
         "targets": [
@@ -108,7 +109,8 @@ CONFIGS = {
             {"GOOS": "darwin", "GOARCH": "amd64", "CGO_ENABLED": "1", "CC": "clang -arch x86_64",
              "MACOSX_DEPLOYMENT_TARGET": "26.0"},
         ],
-        "inventory": lambda cid: cid.startswith(("d2-build-", "d2-native-")) or cid == "d2-go-runtime",
+        "inventory": lambda cid: cid.startswith(("d2-build-", "d2-native-")) or cid == "d2-go-runtime"
+        or (cid.startswith("d2-browser-build-") and cid != "d2-browser-build-github.com-andybalholm-brotli"),
     },
 }
 # Modules that both builds take from a local directory, so govulncheck can't match them.
@@ -242,12 +244,15 @@ def prepare_source(config: str, cache: Path, work: Path) -> Path:
     subprocess.run(["patch", "-s", "-p1", "-i", str(CHROMA_PATCH)], cwd=tree / "chroma-v2.14.0", check=True)
     if sha256(tree / "chroma-v2.14.0/formatters/svg/font_liberation_mono.go") != CHROMA_PATCHED_SHA256:
         raise ValueError("patched Chroma font source differs from the reviewed result")
+    subprocess.run(["patch", "-s", "-p1", "-i", str(GO_MOD_PATCH)], cwd=tree / "d2-source", check=True)
     if config == "browser":
-        subprocess.run(["patch", "-s", "-p1", "-i", str(GO_MOD_PATCH)], cwd=tree / "d2-source", check=True)
         return tree / "d2-source"
     bridge = tree / "bridge"
     bridge.mkdir()
+    receipt = json.loads((BRIDGE.parent / "native-replay.json").read_bytes())
     for name in ("main.go", "go.mod", "go.sum"):
+        if sha256(BRIDGE / name) != receipt["native_bridge"][name]:
+            raise ValueError(f"native bridge differs from the shipped input: {name}")
         shutil.copyfile(BRIDGE / name, bridge / name)
     with (bridge / "go.mod").open("a", encoding="utf-8") as handle:
         handle.write(NATIVE_REPLACES)

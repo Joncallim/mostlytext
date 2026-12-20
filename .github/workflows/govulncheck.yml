@@ -6,7 +6,7 @@ name: D2 govulncheck
 #
 # Each job scans one D2 build:
 # - browser: d2.wasm from ./d2js, GOOS=js GOARCH=wasm, Go 1.27.5.
-# - native: the Quick Look libd2.a bridge, GOOS=darwin with cgo, Go 1.24.6,
+# - native: the Quick Look libd2.a bridge, GOOS=darwin with cgo, Go 1.27.5,
 #   for arm64 and amd64. cgo needs Apple clang, so this job runs on macOS.
 # compliance/tools/d2_govulncheck.py fetches the published revision 9 D2
 # source offer and the pinned Go toolchains, checks their digests, and writes
@@ -25,7 +25,8 @@ on:
     branches: [main, master]
     paths:
       - compliance/evidence/d2-browser-go-1.27/**
-      - compliance/evidence/d2-native-quicklook/bridge/**
+      - compliance/evidence/d2-native-go-1.27/**
+      - MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/**
       - compliance/evidence/d2-font-replacement/chroma-liberation-mono.patch
       - compliance/tools/d2_govulncheck.py
       - compliance/tests/test_d2_govulncheck.py
