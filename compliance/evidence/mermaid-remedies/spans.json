@@ -12,12 +12,28 @@
       "leading_sha256": "d20abdbfb29a854891d94b1e38f824c723dd1a1a8dd5a38d47f7cccdfb3e2970"
     },
     {
+      "id": "katex_settings",
+      "start": 249724,
+      "end": 249923,
+      "recipe": "katex-settings",
+      "original_sha256": "30cc7707b973d79d399394d989aaabbb7e141813d0b4aa2d4340081a88c5e3c8",
+      "leading_sha256": "a4a78c277517531e8a5bb2127ce2723acb433feeb37f06608a660cfdb4d66a51"
+    },
+    {
+      "id": "katex_namespace",
+      "start": 480847,
+      "end": 481666,
+      "recipe": "katex-namespace",
+      "original_sha256": "02858c5c5df0585f673ed388a4f2de4f7e16599aa69feec11417ed170931e65f",
+      "leading_sha256": "fa369c86172e79051601560143340f9439b8ae708ace02fe30700dd6c1f0a9ed"
+    },
+    {
       "id": "natural_spline",
       "start": 693422,
       "end": 693818,
       "recipe": "natural-spline",
       "original_sha256": "23576cf038557e63b910f22787548cc410b7f306849b275fb09dd3b783d8948e",
-      "leading_sha256": "84c73897ee38d76660d2ad30e5fcdb17895ae19776c8ddd1e4ca253a3de3ea1c"
+      "leading_sha256": "a49ce8330decacf1247b6daad7492fdbac8e0cd434416af3107cb80b74543c13"
     },
     {
       "id": "entity_decode",

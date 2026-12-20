@@ -1,0 +1,77 @@
+{
+  "architectures": {
+    "arm64": "9d80fe6f5164da87d0429f62d0c3e868ec43041414450ac6a46a90c4f94427ee",
+    "x86_64": "b4228410b43ee60f3a621a1647f2a4c804ff24caf27f1a3f14375d0fad4683ae"
+  },
+  "archived_browser_wasm": "bdcdf8ceb9026ca0530fcc958848723e001710f42fbbce846bd4716c8a01974e",
+  "dagre_br_sha256": "da054eab931fcc82dadcff68d417fce5a1ececd4943bc2f061cec6323c6fcac3",
+  "dagre_js_sha256": "60519ef875b718e65b401033d0ec998a8ab8e69e45d2aee72cf433558f849b97",
+  "go_sdk_files": [
+    {
+      "path": "go/src/runtime/mgcscavenge.go",
+      "replacement_sha256": "c13024f9a69bdffe2639c54155b559cf3bc139c6076e78fbaa99e9dbdfea5151",
+      "upstream_sha256": "8d462284b9cc551410de1d19b910e4d263d29869596314c0a8dc4af8f8afa25b"
+    },
+    {
+      "path": "go/src/runtime/_mkmalloc/mksizeclasses.go",
+      "replacement_sha256": "e6d66b35269f14c580a40163c4bcc90d189e306d9b927f1a2d93894014997cbb",
+      "upstream_sha256": "230b5aedd775beac28db70251d78f64cc97b7d933e32c56152c751d1104756c7"
+    },
+    {
+      "path": "go/src/hash/crc32/crc32_amd64.go",
+      "replacement_sha256": "337453f86790f342576b045176c01e84ffa6e30bf25c47536e86572f626f74dc",
+      "upstream_sha256": "548dc603730f2b153b1568bacb155ac57568e8b474d5be371971e4f785ab2865"
+    },
+    {
+      "path": "go/src/hash/crc32/crc32_amd64.s",
+      "replacement_sha256": "b8c157f5577c16fb606a671ba98f15e79e5e093d50ef5503d0792c89310fe7b5",
+      "upstream_sha256": "a72c2ee64b5035a506864ce6ecba6823ee7260862353970c05a96cadda053861"
+    },
+    {
+      "path": "go/src/compress/flate/token.go",
+      "replacement_sha256": "43a18957738468a3cd8663afa61a399ba3f08a0b751136a7f0b3a12ddf0b0979",
+      "upstream_sha256": "19c2dabd2e911839dc74c9f63131eb092cdc053c4bddf6654310d6b5da70e3be"
+    }
+  ],
+  "header_sha256": "bcb9db95f6edf84b0fe27426610b2d4d0ac5448d4599611df3d354e7c78f69c1",
+  "macos_deployment_target": "26.0",
+  "modules": {
+    "github.com/PuerkitoBio/goquery": "v1.10.0",
+    "github.com/alecthomas/chroma/v2": "v2.14.0",
+    "github.com/andybalholm/cascadia": "v1.3.2",
+    "github.com/dlclark/regexp2": "v1.11.4",
+    "github.com/dop251/goja": "v0.0.0-20240927123429-241b342198c2",
+    "github.com/go-sourcemap/sourcemap": "v2.1.4+incompatible",
+    "github.com/golang/freetype": "v0.0.0-20170609003504-e2365dfdc4a0",
+    "github.com/google/pprof": "v0.0.0-20240927180334-d43a67379298",
+    "github.com/lucasb-eyer/go-colorful": "v1.2.0",
+    "github.com/mazznoer/csscolorparser": "v0.1.5",
+    "github.com/rivo/uniseg": "v0.4.7",
+    "github.com/yuin/goldmark": "v1.8.7",
+    "golang.org/x/exp": "v0.0.0-20240909161429-701f63a606c0",
+    "golang.org/x/image": "v0.49.0",
+    "golang.org/x/net": "v0.65.0",
+    "golang.org/x/text": "v0.45.0",
+    "golang.org/x/xerrors": "v0.0.0-20240903120638-7835f813f4da",
+    "oss.terrastruct.com/d2": "v0.6.10",
+    "oss.terrastruct.com/util-go": "v0.0.0-20250213174338-243d8661088a"
+  },
+  "native_bridge": {
+    "go.mod": "73987a24ce9d7dfe3d06cdc611902e923cab19825fea2cbe2111531646f3d334",
+    "go.sum": "b1baf13cdf4f97ed38d0463b9bec7abf41608072eaf588f919c840abb135b429",
+    "main.go": "e78352d6e06924a6d5decae3373df9a2dbad07b216202b7b46ac0bfe852b4869"
+  },
+  "previous_native_sha256": "123f89b74261bdf7b30c8e9068f206417212a7aaa2bafd7482ff62bea214998f",
+  "projected_country_table_sha256": "876a73fb8b8fffd239efa592ffdf903c25757b4d17b715fc80d7aee8db2b985e",
+  "schema": 1,
+  "source_archive_sha256": "9c27074e7669e7e85dbcbff6e37f139ee9e9836e7e103e234a86ad415c187c6a",
+  "stdlib_file_count": 1406,
+  "stdlib_ledger_sha256": "7f7f70db583735f6d3fa2b5aa0327f432ffb9803aeaf8788bfbd7a632fc04f23",
+  "supplemental_notice_sha256": "a9bf831f96f78b8a5c22f70a7c6fdacd5702e1d00ab1defcecac7172a37c328d",
+  "toolchain": "go1.27.5 darwin/arm64",
+  "toolchain_url": "https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.27.5.darwin-arm64.zip",
+  "toolchain_zip_sha256": "1d2284c0d7ad8581c9013f112bbcf7d5d920bb1eaaf81c504acc11f0b9d536a0",
+  "universal_archive_bytes": 60536128,
+  "universal_archive_sha256": "bacac41973a6a4d672577bdcf6e3b9bd8d477589470a61bce4ff0ddcac443b94",
+  "xcode": "26.6 (17F113)"
+}

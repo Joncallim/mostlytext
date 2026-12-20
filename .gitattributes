@@ -33,3 +33,6 @@ compliance/evidence/graphviz-link-inputs/project-inputs.tsv whitespace=-blank-at
 compliance/licenses/graphviz-ortho-seidel--PUBLIC-DOMAIN.txt -text whitespace=-blank-at-eol,-blank-at-eof
 # Preserve the pinned AT&T AST licence reference verbatim.
 compliance/evidence/graphviz-link-inputs/graphviz-ast--EPL-1.0.txt -text whitespace=-blank-at-eol,-blank-at-eof
+
+# Keep the exact upstream BearSSL licence bytes.
+compliance/licenses/d2-native-go-1.27--BEARSSL-MIT.txt -text whitespace=-blank-at-eol,-blank-at-eof

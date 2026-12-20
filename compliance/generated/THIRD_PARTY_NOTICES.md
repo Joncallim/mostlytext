@@ -31,6 +31,7 @@ This file is generated from `compliance/inventory.json` by
 | Austin Appleby MurmurHash64A in Graphviz | 07bb4de10a63e8cc2e1724865454eba635742383 | LicenseRef-MurmurHash2-Public-Domain |
 | Babel 6 generated JavaScript helpers in Mermaid | 6.24.1 (emitted runtime only) | MIT |
 | Babel 7 generated JavaScript helpers in Mermaid | 7.29.2 (emitted runtime only) | MIT |
+| BearSSL reference in Go source for D2 | 0.6 reference | MIT |
 | Bezier easing helper credited to Gaetan Renaudeau (via Cytoscape/Mermaid) | Cytoscape 3.34.0; licensed reference v2.0.3 | MIT |
 | Bison skeleton text in Graphviz source (build-reference attribution) | 3.8.2 in Graphviz 16.0.0 source | GPL-3.0-or-later WITH Bison-exception-2.2 |
 | BoringSSL binary GCD port in Go | 5813c2c10c73d800f1b0d890a7d74ff973abbffc | ISC |
@@ -125,7 +126,6 @@ This file is generated from `compliance/inventory.json` by
 | Generated KaTeX glyph metrics (via Mermaid) | KaTeX 0.16.47 | MIT AND OFL-1.1 AND LicenseRef-Knuth-CM-Metrics AND LicenseRef-RSFS-Grant |
 | github.com/alecthomas/chroma/v2 (D2 publisher-build attribution) | publisher source-build input v2.14.0 | MIT |
 | github.com/andybalholm/brotli (D2 browser build) | browser source-build input v1.3.0 | MIT |
-| github.com/andybalholm/brotli (D2 publisher-build attribution) | publisher source-build input v1.2.0 | MIT |
 | github.com/andybalholm/cascadia (D2 publisher-build attribution) | publisher source-build input v1.3.2 | BSD-3-Clause |
 | github.com/dlclark/regexp2 (D2 publisher-build attribution) | publisher source-build input v1.11.4 | MIT |
 | github.com/dop251/goja (D2 native Quick Look attribution) | v0.0.0-20240927123429-241b342198c2 | MIT AND BSD-3-Clause AND LicenseRef-Lucent-Permissive |
@@ -136,26 +136,23 @@ This file is generated from `compliance/inventory.json` by
 | github.com/mazznoer/csscolorparser (D2 publisher-build attribution) | publisher source-build input v0.1.5 | MIT |
 | github.com/PuerkitoBio/goquery (D2 publisher-build attribution) | publisher source-build input v1.10.0 | BSD-3-Clause |
 | github.com/rivo/uniseg (D2 publisher-build attribution) | publisher source-build input v0.4.7 | MIT |
-| github.com/yuin/goldmark (D2 browser build) | browser source-build input v1.8.7 | MIT |
-| github.com/yuin/goldmark (D2 publisher-build attribution) | publisher source-build input v1.7.4 | MIT |
+| github.com/yuin/goldmark (D2 browser and native builds) | browser and native source-build input v1.8.7 | MIT |
 | gl-matrix 3.4.3 in Cytoscape | 3.4.3 | MIT |
 | Go 1.27.5 standard-library supplemental source notices (D2 browser build) | go1.27.5 selected js/wasm source inputs | LicenseRef-Go-Standard-Library-Source-Notices |
 | Go JavaScript WASM runtime embedded in D2 browser loader | Go 1.24.6 BSD source reference and exact D2 vendored runtime at 581c9109 | BSD-3-Clause |
-| Go runtime and standard library (embedded in D2 WebAssembly) | go1.24.6 | BSD-3-Clause |
 | Go runtime and standard library (embedded in the D2 browser WebAssembly) | go1.27.5 | BSD-3-Clause |
+| Go runtime and standard library (native D2 Quick Look) | go1.27.5 | BSD-3-Clause |
 | Go slog LevelHandler example in D2 | go1.24.6 | BSD-3-Clause |
 | Go Snappy encoder adaptation in D2’s Go standard library | 17e435849f9b5cc7818817bb6e1d5c002f486fef | BSD-3-Clause |
+| Go standard-library supplemental source notices (D2 native Quick Look) | go1.27.5 Darwin arm64 and x86_64 | LicenseRef-Go-Standard-Library-Source-Notices |
 | Go standard-library supplemental source-build notices | go1.24.6 selected source inputs | LicenseRef-Go-Standard-Library-Source-Notices |
 | Go x86_64 memory move routine in D2 Quick Look | Go 1.24.6, Darwin x86_64 | MIT |
 | go-playground RGB brightness helper in D2 sources | 8186a8f54c7eb3904494d6bd7deeb96151463e95 | MIT |
 | gofpdf TrueType subsetting routines in D2 | a2a0e7f8a28b2eabe1a32097f0071a0f715a8102 | ISC |
 | golang.org/x/exp (D2 publisher-build attribution) | publisher source-build input v0.0.0-20240909161429-701f63a606c0 | BSD-3-Clause |
-| golang.org/x/image (D2 browser build) | browser source-build input v0.49.0 | BSD-3-Clause |
-| golang.org/x/image (D2 publisher-build attribution) | publisher source-build input v0.20.0 | BSD-3-Clause |
-| golang.org/x/net (D2 browser build) | browser source-build input v0.65.0 | BSD-3-Clause |
-| golang.org/x/net (D2 publisher-build attribution) | publisher source-build input v0.35.0 | BSD-3-Clause |
-| golang.org/x/text (D2 browser build) | browser source-build input v0.45.0 | BSD-3-Clause |
-| golang.org/x/text (D2 publisher-build attribution) | publisher source-build input v0.22.0 | BSD-3-Clause |
+| golang.org/x/image (D2 browser and native builds) | browser and native source-build input v0.49.0 | BSD-3-Clause |
+| golang.org/x/net (D2 browser and native builds) | browser and native source-build input v0.65.0 | BSD-3-Clause |
+| golang.org/x/text (D2 browser and native builds) | browser and native source-build input v0.45.0 | BSD-3-Clause |
 | golang.org/x/xerrors (D2 publisher-build attribution) | publisher source-build input v0.0.0-20240903120638-7835f813f4da | BSD-3-Clause |
 | Google Snappy match-skipping source in D2’s Go build inputs | dc05e026488865bc69313a68bcc03ef2e4ea8e83 | BSD-3-Clause |
 | Graphics Gems II line intersection via Dagre and Mermaid | Graphics Gems II | Graphics-Gems |
@@ -183,7 +180,7 @@ This file is generated from `compliance/inventory.json` by
 | katex (via Mermaid) | 0.16.47 | MIT |
 | Keccak reference C and x86 assembly adapted by Go | 3.2 and 543b3c53ba402efd8c7e5382cbf58eeb269e6a3c | CC0-1.0 |
 | khroma (via Mermaid) | 2.1.0 | MIT |
-| klauspost/compress Deflate encoder in Go 1.27.5 (D2 browser build) | Go commit 388145c51b0781594327b2646894dfaaaaaac0c6 (go1.27.5) | BSD-3-Clause |
+| klauspost/compress Deflate encoder in Go 1.27.5 (D2 browser and native builds) | Go commit 388145c51b0781594327b2646894dfaaaaaac0c6 (go1.27.5) | BSD-3-Clause |
 | Koen Bok Framer spring helper (via Cytoscape/Mermaid) | Matching Framer 3.0.0 MIT reference; original adaptation unspecified | MIT |
 | langium (via Mermaid) | 4.2.1 | MIT |
 | LaTeX2e kernel adaptations in KaTeX (via Mermaid) | 2014-05-01, KaTeX 0.16.47 | LPPL-1.3c |
@@ -197,7 +194,7 @@ This file is generated from `compliance/inventory.json` by
 | LLVM libunwind header used by the Graphviz SDK | 263db4cffa6f9fc2ec514a70abac81362ea41849 | Apache-2.0 WITH LLVM-exception |
 | Lodash CommonJS 4.18.1 in Cytoscape | 4.18.1 | MIT |
 | Lodash modules in D2 Dagre (embedded in the D2 browser WebAssembly) | 4.18.1 | MIT |
-| Lodash modules in D2 Dagre (native Quick Look archive) | 4.17.15 | MIT |
+| Lodash modules in D2 Dagre (native Quick Look archive) | 4.18.1 | MIT |
 | lodash-es (via Mermaid) | 4.18.1 | MIT |
 | lodash-es (via Mermaid) | 4.18.1 | MIT |
 | Luc Maisonobe-derived ellipse routine (via Graphviz/Viz.js) | Graphviz 16.0.0 source snapshot | BSD-3-Clause AND EPL-2.0 |
@@ -270,7 +267,7 @@ This file is generated from `compliance/inventory.json` by
 | tree-sitter-xml | 0.7.0 | MIT |
 | tree-sitter-yaml | 0.7.0 | MIT |
 | ts-dedent (via Mermaid) | 2.2.0 | MIT |
-| Unicode character and locale tables selected by D2 Go builds | UCD 15.0.0, UCD 17.0.0 (browser build) and CLDR 32 | Unicode-DFS-2016 AND Unicode-3.0 |
+| Unicode character and locale tables selected by D2 Go builds | UCD 15.0.0, UCD 17.0.0 (browser and native builds) and CLDR 32 | Unicode-DFS-2016 AND Unicode-3.0 |
 | Unicode data notices in Graphviz’s libc++ format headers | 263db4cffa6f9fc2ec514a70abac81362ea41849 | Unicode-DFS-2016 |
 | Unicode Java bidirectional reference code ported by Go | 2016-09-21 Java reference update, ported in golang.org/x/text v0.21.0 | Unicode-3.0 |
 | Unicode locale data generated into the GWT layout worker | CLDR 32.0.1 | Unicode-DFS-2016 |
@@ -1953,6 +1950,41 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+---
+
+## BearSSL reference in Go source for D2
+
+- Version: 0.6 reference
+- Upstream: https://www.bearssl.org/
+- Licence: MIT
+- Copyright (c) 2016 Thomas Pornin <pornin@bolet.org>
+
+### d2-native-go-1.27--BEARSSL-MIT.txt
+
+```text
+Copyright (c) 2016 Thomas Pornin <pornin@bolet.org>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 ---
@@ -5782,8 +5814,8 @@ SOFTWARE.
 - Upstream: https://github.com/terrastruct/d2
 - Licence: MPL-2.0
 - Copyright Terrastruct, Inc.
-- Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. The browser WebAssembly is now built from the same D2 source with Go 1.27.5 and newer Brotli, Goldmark, x/image, x/net and x/text modules; the native Quick Look archive is unchanged and still uses Go 1.24.6. The browser build also refreshes the Lodash modules inside Dagre to 4.18.1: nine module bodies are replaced and two newly required modules are appended, minified with the publisher's pinned uglify-js 3.6.0; the native Quick Look archive still embeds Lodash 4.17.15. The browser build compiles Go 1.27.5 from an SDK copy whose compress/flate token.go replaces a log2 approximation cited to Stack Overflow with math.Log2; diagram output is unchanged.
-- Source code: https://mostlytext.app/opensource/1.0.0/d2-r9/
+- Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. Both targets now use the reviewed Go 1.27.5 SDK overlays, Goldmark 1.8.7, x/image 0.49.0, x/net 0.65.0, x/text 0.45.0 and the Dagre Lodash 4.18.1 update. The browser uses Go Brotli 1.3.0. The Intel build retains the IEEE fallback and both builds use math.Log2 in the Deflate encoder. The Quick Look bridge and both native outputs are recorded in compliance/evidence/d2-native-go-1.27/. Go 1.24.6 references in retained attribution entries identify the sources of those credits. The current compiler for both targets is Go 1.27.5.
+- Source code: https://mostlytext.app/opensource/1.0.0/d2-r11/
 
 ### D2-LICENSE.txt
 
@@ -6211,14 +6243,20 @@ MostlyText makes these changes to the published browser resource:
    preferred JavaScript and its Go build inputs accompany both renderers
    in the matching source package.
 
+8. Build both renderers with Go 1.27.5, updated Goldmark and Go image,
+   network and text modules, and Lodash 4.18.1 modules in Dagre. The browser
+   also uses the newer Go Brotli module. Both use the reviewed math.Log2
+   substitution in the Go Deflate encoder. The bundled notices include
+   Klaus Post's BSD terms and Unicode 17 data credits.
+
 MostlyText also statically links a separate native D2 renderer into the
 deadline-bound Quick Look worker. It is built from the same pinned D2 source
-commit, ELK worker and patched D2 and Chroma font inputs, with Go 1.24.6 for macOS arm64 and
+commit, ELK worker and patched D2 and Chroma font inputs, with Go 1.27.5 for macOS arm64 and
 x86_64. Its narrow C entry point accepts only in-memory D2 fence text and
 returns an SVG buffer. This is a new controlled build, not an upstream binary
 or a byte reproduction of the browser WebAssembly. The exact bridge source,
 module sums, build recipe and binary hashes are in
-compliance/evidence/d2-native-quicklook/. The native dependency closure adds
+compliance/evidence/d2-native-go-1.27/. The native dependency closure adds
 goja, go-sourcemap/sourcemap and google/pprof to the earlier D2 source-build
 inventory. Their licences, including the retained Lucent and V8 notices within
 goja's floating-point formatter, are in the bundled third-party notices.
@@ -6244,7 +6282,7 @@ credits for D2's font, text and layout code. See the geometry and subset
 evidence in the matching source package.
 
 The Intel native renderer uses Go's existing IEEE CRC32 fallback.
-The source archive includes the two affected Go 1.24.6 files
+The source archive includes the two affected Go 1.27.5 files
 and the recorded fallback change.
 
 The browser build retains Go's Native Client-derived error table.
@@ -6252,7 +6290,7 @@ The bundled third-party notices include the original Google Inc.
 BSD-3-Clause licence for the cited header.
 
 Corresponding-source location for this version:
-https://mostlytext.app/opensource/1.0.0/d2-r9/
+https://mostlytext.app/opensource/1.0.0/d2-r11/
 The matching source package includes the modified D2 files under MPL-2.0 and the embedded
 ELK/elkjs source under EPL-2.0, including the scoped EPL-1.0 source used
 by that worker. The app notices preserve the separate terms and credits
@@ -12188,39 +12226,6 @@ THE SOFTWARE.
 
 ---
 
-## github.com/andybalholm/brotli (D2 publisher-build attribution)
-
-- Version: publisher source-build input v1.2.0
-- Upstream: https://github.com/andybalholm/brotli
-- Licence: MIT
-- Copyright holders and original notices are reproduced verbatim in the complete licence text below.
-
-### d2-build-github.com-andybalholm-brotli--LICENSE.txt
-
-```text
-Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-```
-
----
-
 ## github.com/andybalholm/cascadia (D2 publisher-build attribution)
 
 - Version: publisher source-build input v1.3.2
@@ -12954,49 +12959,14 @@ SOFTWARE.
 
 ---
 
-## github.com/yuin/goldmark (D2 browser build)
+## github.com/yuin/goldmark (D2 browser and native builds)
 
-- Version: browser source-build input v1.8.7
+- Version: browser and native source-build input v1.8.7
 - Upstream: https://github.com/yuin/goldmark
 - Licence: MIT
 - Copyright holders and original notices are reproduced verbatim in the complete licence text below.
 
 ### d2-browser-build-github.com-yuin-goldmark--LICENSE.txt
-
-```text
-MIT License
-
-Copyright (c) 2019 Yusuke Inuzuka
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
----
-
-## github.com/yuin/goldmark (D2 publisher-build attribution)
-
-- Version: publisher source-build input v1.7.4
-- Upstream: https://github.com/yuin/goldmark
-- Licence: MIT
-- Copyright holders and original notices are reproduced verbatim in the complete licence text below.
-
-### d2-build-github.com-yuin-goldmark--LICENSE.txt
 
 ```text
 MIT License
@@ -13349,14 +13319,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-## Go runtime and standard library (embedded in D2 WebAssembly)
+## Go runtime and standard library (embedded in the D2 browser WebAssembly)
 
-- Version: go1.24.6
+- Version: go1.27.5
 - Upstream: https://go.dev
 - Licence: BSD-3-Clause
 - Copyright 2009 The Go Authors.
 
-### d2--GO-RUNTIME-LICENSE.txt
+### d2-browser--GO-RUNTIME-LICENSE.txt
 
 ```text
 Copyright 2009 The Go Authors.
@@ -13390,14 +13360,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-## Go runtime and standard library (embedded in the D2 browser WebAssembly)
+## Go runtime and standard library (native D2 Quick Look)
 
 - Version: go1.27.5
 - Upstream: https://go.dev
 - Licence: BSD-3-Clause
 - Copyright 2009 The Go Authors.
 
-### d2-browser--GO-RUNTIME-LICENSE.txt
+### d2--GO-RUNTIME-LICENSE.txt
 
 ```text
 Copyright 2009 The Go Authors.
@@ -13513,6 +13483,335 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+---
+
+## Go standard-library supplemental source notices (D2 native Quick Look)
+
+- Version: go1.27.5 Darwin arm64 and x86_64
+- Upstream: https://go.dev
+- Licence: LicenseRef-Go-Standard-Library-Source-Notices
+- Original Go, Sun Microsystems, Stephen L. Moshier and fiat-crypto copyright statements are reproduced verbatim below.
+
+### d2-native-go-1.27--GO-STDLIB-SUPPLEMENTAL.txt
+
+```text
+Go 1.27.5 selected standard-library source notices (D2 native Quick Look)
+Conservative attribution for the Go macOS arm64 and x86_64 source selection of the D2
+Quick Look renderer. Selection does not prove every source file was emitted.
+These comments and original terms are preserved, not replaced by a new grant.
+
+Complete Go root license (also byte-identical in the four vendor roots):
+
+Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Complete Go additional IP rights grant:
+
+Additional IP Rights Grant (Patents)
+
+"This implementation" means the copyrightable works distributed by
+Google as part of the Go project.
+
+Google hereby grants to You a perpetual, worldwide, non-exclusive,
+no-charge, royalty-free, irrevocable (except as stated in this section)
+patent license to make, have made, use, offer to sell, sell, import,
+transfer and otherwise run, modify and propagate the contents of this
+implementation of Go, where such license applies only to those patent
+claims, both currently owned or controlled by Google and acquired in
+the future, licensable by Google that are necessarily infringed by this
+implementation of Go.  This grant does not include claims that would be
+infringed only as a consequence of further modification of this
+implementation.  If you or your agent or exclusive licensee institute or
+order or agree to the institution of patent litigation against any
+entity (including a cross-claim or counterclaim in a lawsuit) alleging
+that this implementation of Go or any code incorporated within this
+implementation of Go constitutes direct or contributory patent
+infringement, or inducement of patent infringement, then any patent
+rights granted to you under this License for this implementation of Go
+shall terminate as of the date such litigation is filed.
+
+
+Cephes source notice
+// Cephes Math Library Release 2.8:  June, 2000
+// Copyright 1984, 1987, 1989, 1992, 2000 by Stephen L. Moshier
+//
+// The readme file at http://netlib.sandia.gov/cephes/ says:
+//    Some software in this archive may be from the book _Methods and
+// Programs for Mathematical Functions_ (Prentice-Hall or Simon & Schuster
+// International, 1989) or from the Cephes Mathematical Library, a
+// commercial product. In either event, it is copyrighted by the author.
+// What you see here may be used freely but it comes with no support or
+// guarantee.
+//
+//   The two known misprints in the book are repaired here in the
+// source listings for the gamma function and the incomplete beta
+// integral.
+//
+//   Stephen L. Moshier
+//   moshier@na-net.ornl.gov
+
+Go copyright
+// Copyright 2011 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2010 The Go Authors. All rights reserved.
+
+Go copyright
+//         Portions Copyright 2009 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2021 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2026 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright (c) 2016 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2012 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright (c) 2017 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2013 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2009 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2016 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2025 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2009,2010 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2014 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright (c) 2021 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2015 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2024 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright (c) 2019 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2017 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2020 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2023 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2019 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2022 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2009-2010 The Go Authors. All rights reserved.
+
+Go copyright
+// Copyright 2018 The Go Authors. All rights reserved.
+
+Sun source notice
+// ====================================================
+// Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+//
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+
+Sun source notice
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunSoft, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+
+Sun source notice
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunPro, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+
+fiat-crypto generated source notice
+// The code below was generated by Fiat Cryptography v0.1.6-63-g92ee794c2, and
+// then manually formatted and optimized.
+//
+//	word-by-word-montgomery --lang Go --no-wide-int
+//	--relax-primitive-carry-to-bitwidth 32,64 --cmovznz-by-mul --static
+//	--package-case flatcase --private-function-case camelCase --private-type-case
+//	camelCase --no-prefix-fiat --package-name nistec p256Ord 64
+//	2^256-2^224+2^192-89188191075325690597107910205041859247
+//  mul square from_montgomery to_montgomery
+//
+// https://mit-plv.github.io/fiat-crypto/
+//
+//	 Copyright (c) 2015-2020 the fiat-crypto authors (see the AUTHORS file)
+//	 All rights reserved.
+//
+//	 Redistribution and use in source and binary forms, with or without
+//	 modification, are permitted provided that the following conditions are
+//	 met:
+//
+//	 	1. Redistributions of source code must retain the above copyright
+//	 	notice, this list of conditions and the following disclaimer.
+//
+//	 THIS SOFTWARE IS PROVIDED BY the fiat-crypto authors "AS IS"
+//	 AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+//	 THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+//	 PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL Berkeley Software Design,
+//	 Inc. BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+//	 EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+//	 PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+//	 PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+//	 LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+//	 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+//	 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+fiat-crypto source notice
+// fiat-crypto code comes under the following license.
+//
+//     Copyright (c) 2015-2020 The fiat-crypto Authors. All rights reserved.
+//
+//     Redistribution and use in source and binary forms, with or without
+//     modification, are permitted provided that the following conditions are
+//     met:
+//
+//         1. Redistributions of source code must retain the above copyright
+//         notice, this list of conditions and the following disclaimer.
+//
+//     THIS SOFTWARE IS PROVIDED BY the fiat-crypto authors "AS IS"
+//     AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+//     THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+//     PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL Berkeley Software Design,
+//     Inc. BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+//     EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+//     PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+//     PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+//     LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+//     NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+//     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+
+
+runtime/memmove_amd64.s
+// Derived from Inferno's libkern/memmove-386.s (adapted for amd64)
+// https://bitbucket.org/inferno-os/inferno-os/src/master/libkern/memmove-386.s
+//
+//         Copyright © 1994-1999 Lucent Technologies Inc. All rights reserved.
+//         Revisions Copyright © 2000-2007 Vita Nuova Holdings Limited (www.vitanuova.com).  All rights reserved.
+//         Portions Copyright 2009 The Go Authors. All rights reserved.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+// THE SOFTWARE.
+
+//go:build !plan9
+
+math/exp_amd64.s
+// The method is based on a paper by Naoki Shibata: "Efficient evaluation
+// methods of elementary functions suitable for SIMD computation", Proc.
+// of International Supercomputing Conference 2010 (ISC'10), pp. 25 -- 32
+// (May 2010). The paper is available at
+// https://link.springer.com/article/10.1007/s00450-010-0108-2
+//
+// The original code and the constants below are from the author's
+// implementation available at http://freshmeat.net/projects/sleef.
+// The README file says, "The software is in public domain.
+// You can use the software without any obligation."
+//
+// This code is a simplified version of the original.
+
+crypto/internal/fips140/aes/aes_generic.go
+// This Go implementation is derived in part from the reference
+// ANSI C implementation, which carries the following notice:
+//
+//	rijndael-alg-fst.c
+//
+//	@version 3.0 (December 2000)
+//
+//	Optimised ANSI C code for the Rijndael cipher (now AES)
+//
+//	@author Vincent Rijmen <vincent.rijmen@esat.kuleuven.ac.be>
+//	@author Antoon Bosselaers <antoon.bosselaers@esat.kuleuven.ac.be>
+//	@author Paulo Barreto <paulo.barreto@terra.com.br>
+//
+//	This code is hereby placed in the public domain.
+//
+//	THIS SOFTWARE IS PROVIDED BY THE AUTHORS ''AS IS'' AND ANY EXPRESS
+//	OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+//	WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+//	ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHORS OR CONTRIBUTORS BE
+//	LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+//	CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+//	SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+//	BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+//	WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+//	OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+//	EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
 ```
 
 ---
@@ -13873,9 +14172,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-## golang.org/x/image (D2 browser build)
+## golang.org/x/image (D2 browser and native builds)
 
-- Version: browser source-build input v0.49.0
+- Version: browser and native source-build input v0.49.0
 - Upstream: https://golang.org/x/image
 - Licence: BSD-3-Clause
 - Copyright holders and original notices are reproduced verbatim in the complete licence text below.
@@ -13914,50 +14213,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-## golang.org/x/image (D2 publisher-build attribution)
+## golang.org/x/net (D2 browser and native builds)
 
-- Version: publisher source-build input v0.20.0
-- Upstream: https://golang.org/x/image
-- Licence: BSD-3-Clause
-- Copyright holders and original notices are reproduced verbatim in the complete licence text below.
-
-### d2-build-golang.org-x-image--LICENSE.txt
-
-```text
-Copyright 2009 The Go Authors.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-   * Redistributions of source code must retain the above copyright
-notice, this list of conditions and the following disclaimer.
-   * Redistributions in binary form must reproduce the above
-copyright notice, this list of conditions and the following disclaimer
-in the documentation and/or other materials provided with the
-distribution.
-   * Neither the name of Google LLC nor the names of its
-contributors may be used to endorse or promote products derived from
-this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
-
----
-
-## golang.org/x/net (D2 browser build)
-
-- Version: browser source-build input v0.65.0
+- Version: browser and native source-build input v0.65.0
 - Upstream: https://golang.org/x/net
 - Licence: BSD-3-Clause
 - Copyright holders and original notices are reproduced verbatim in the complete licence text below.
@@ -13996,96 +14254,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-## golang.org/x/net (D2 publisher-build attribution)
+## golang.org/x/text (D2 browser and native builds)
 
-- Version: publisher source-build input v0.35.0
-- Upstream: https://golang.org/x/net
-- Licence: BSD-3-Clause
-- Copyright holders and original notices are reproduced verbatim in the complete licence text below.
-
-### d2-build-golang.org-x-net--LICENSE.txt
-
-```text
-Copyright 2009 The Go Authors.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-   * Redistributions of source code must retain the above copyright
-notice, this list of conditions and the following disclaimer.
-   * Redistributions in binary form must reproduce the above
-copyright notice, this list of conditions and the following disclaimer
-in the documentation and/or other materials provided with the
-distribution.
-   * Neither the name of Google LLC nor the names of its
-contributors may be used to endorse or promote products derived from
-this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
-
----
-
-## golang.org/x/text (D2 browser build)
-
-- Version: browser source-build input v0.45.0
+- Version: browser and native source-build input v0.45.0
 - Upstream: https://golang.org/x/text
 - Licence: BSD-3-Clause
 - Copyright holders and original notices are reproduced verbatim in the complete licence text below.
 
 ### d2-browser-build-golang.org-x-text--LICENSE.txt
-
-```text
-Copyright 2009 The Go Authors.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-   * Redistributions of source code must retain the above copyright
-notice, this list of conditions and the following disclaimer.
-   * Redistributions in binary form must reproduce the above
-copyright notice, this list of conditions and the following disclaimer
-in the documentation and/or other materials provided with the
-distribution.
-   * Neither the name of Google LLC nor the names of its
-contributors may be used to endorse or promote products derived from
-this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
-
----
-
-## golang.org/x/text (D2 publisher-build attribution)
-
-- Version: publisher source-build input v0.22.0
-- Upstream: https://golang.org/x/text
-- Licence: BSD-3-Clause
-- Copyright holders and original notices are reproduced verbatim in the complete licence text below.
-
-### d2-build-golang.org-x-text--LICENSE.txt
 
 ```text
 Copyright 2009 The Go Authors.
@@ -16286,7 +16462,7 @@ DEALINGS IN THE SOFTWARE.
 
 ---
 
-## klauspost/compress Deflate encoder in Go 1.27.5 (D2 browser build)
+## klauspost/compress Deflate encoder in Go 1.27.5 (D2 browser and native builds)
 
 - Version: Go commit 388145c51b0781594327b2646894dfaaaaaac0c6 (go1.27.5)
 - Upstream: https://github.com/klauspost/compress
@@ -18320,8 +18496,8 @@ terms above.
 
 ## Lodash modules in D2 Dagre (native Quick Look archive)
 
-- Version: 4.17.15
-- Upstream: https://registry.npmjs.org/lodash/-/lodash-4.17.15.tgz
+- Version: 4.18.1
+- Upstream: https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz
 - Licence: MIT
 - Copyright JS Foundation and other contributors
 
@@ -19619,7 +19795,7 @@ Direct support questions concerning this distribution to MostlyText.
 - Upstream: https://github.com/mermaid-js/mermaid
 - Licence: MIT
 - Copyright (c) 2014 - 2022 Knut Sveidqvist
-- Local modifications: Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The bundled js-yaml merge-key budget, key normalisation, mapping-pair storage and ordered-map duplicate check are the js-yaml 4.3.3 functions. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points.
+- Local modifications: Offline source splices replace both layout-base seed generators, the Rough.js flatness helper, and the Cytoscape rounded-corner implementation. Both cited rectangle intersections now use first-party ray boundary calculations. The Dagre feedback-arc queue uses an ordered set to replace the cited textbook pointer updates. Natural curves use reconstructed cubic spline control points. Venn label wrapping uses first-party measurement and line placement. The Gantt renderer now uses a first-party ordered section-name deduplicator. Cytoscape HSL conversion and the Khroma HSL/RGB channel conversions use first-party color-wheel geometry. YAML errors use the native Error constructor and the existing YAML-specific formatting. The bundled KaTeX 0.16.47 backports the settings and macro namespace own-property checks from KaTeX commit 0adf7e77db6915d991803b29699f82b1ccf8d4f4 (GHSA-238p-pmpm-9mq7). The bundled js-yaml merge-key budget, key normalisation, mapping-pair storage and ordered-map duplicate check are the js-yaml 4.3.3 functions. The entity decoder uses a text-only native HTML context and retains decoded percent characters. The bundled Cytoscape omits private affinity propagation code unused by Mermaid’s layout paths. Its optional WebGL shape distances use first-party projection, boundary geometry and a bracketed ellipse solver. A licence trailer links to the retained AMS-LaTeX terms and source package. The private Mermaid bundle omits the unused Cytoscape A*, Floyd–Warshall, Bellman–Ford, and dependent normalized-closeness entry points.
 - Bundles: @braintree/sanitize-url, @iconify/utils, @mermaid-js/parser, @upsetjs/venn.js, cytoscape, cytoscape-cose-bilkent, cytoscape-fcose, d3, d3-sankey, dagre-d3-es, dayjs, dompurify, es-toolkit, fastdom, katex, khroma, marked, roughjs, stylis, ts-dedent, uuid
 
 ### MERMAID-LICENSE.txt
@@ -21513,7 +21689,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ```text
 Rhino-derived floating-point conversion in Goja, linked into D2 native Quick Look
-Preferred source at https://mostlytext.app/opensource/1.0.0/d2-r9/
+Preferred source at https://mostlytext.app/opensource/1.0.0/d2-r11/
 
 In the preferred D2 source archive, this notice applies to
   module-overrides/goja/ftoa/common.go
@@ -24592,7 +24768,7 @@ SOFTWARE.
 
 ## Unicode character and locale tables selected by D2 Go builds
 
-- Version: UCD 15.0.0, UCD 17.0.0 (browser build) and CLDR 32
+- Version: UCD 15.0.0, UCD 17.0.0 (browser and native builds) and CLDR 32
 - Upstream: https://www.unicode.org/Public/15.0.0/ucd/
 - Licence: Unicode-DFS-2016 AND Unicode-3.0
 - Unicode, Inc. (see the applicable original notices)

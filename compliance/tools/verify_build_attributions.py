@@ -32,6 +32,23 @@ def verify_installed(root):
     inventory = json.loads((root / 'compliance/inventory.json').read_text())
     expected = report['records']
     actual = [c for c in inventory['components'] if c['id'].startswith(('rough-build-', 'd2-build-', 'renderer-build-'))]
+    # Preserve every original publisher record, even where the build now uses
+    # a newer module. Each replacement must still distribute identical terms.
+    historical = inventory["historical_d2_publisher_inputs"]
+    versions = {"github.com/andybalholm/brotli": "1.3.0", "github.com/yuin/goldmark": "1.8.7",
+                "golang.org/x/image": "0.49.0", "golang.org/x/net": "0.65.0", "golang.org/x/text": "0.45.0"}
+    require(len(historical) == len(versions) and
+            {row["upstream"] for row in historical} == {"https://" + name for name in versions},
+            "Historical publisher input set changed")
+    for row in historical:
+        current = [item for item in inventory["components"]
+                   if item["id"] == row["id"].replace("d2-build-", "d2-browser-build-")]
+        require(len(current) == 1 and current[0]["upstream"] == row["upstream"] and
+                current[0]["version"].endswith(" v" + versions[row["upstream"].removeprefix("https://")]) and
+                current[0]["licence"] == row["licence"] and current[0]["copyright"] == row["copyright"] and
+                [t["sha256"] for t in current[0]["licence_texts"]] == [t["sha256"] for t in row["licence_texts"]],
+                "Replacement module or its source credit differs from reviewed evidence")
+    actual.extend(historical)
     require(sorted(actual, key=lambda c: c['id']) == sorted(expected, key=lambda c: c['id']),
             'Installed build attribution differs from reviewed evidence')
     for row in expected:

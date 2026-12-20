@@ -9,6 +9,8 @@ on:
       - 'MacDown2/MacDown2QuickLook/**'
       - 'MacDown2/MacDown2QuickLookWorker/**'
       - 'MacDown2/Packages/MacDownKit/Sources/QuickLookSource/**'
+      - 'MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/**'
+      - 'MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js'
       - '.github/quicklook-production-probe/**'
       - '.github/workflows/quicklook-production-finder.yml'
   workflow_dispatch:
@@ -40,7 +42,7 @@ jobs:
           xcodebuild -project MacDown2/MacDown2.xcodeproj -scheme MacDown2 \
             -configuration Release -destination 'platform=macOS,arch=arm64' \
             -derivedDataPath "$RUNNER_TEMP/production-quicklook/app-build" \
-            -onlyUsePackageVersionsFromResolvedFile CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual \
+            -onlyUsePackageVersionsFromResolvedFile CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual ENABLE_HARDENED_RUNTIME=YES \
             build \
             2>&1 | tee "$RUNNER_TEMP/production-quicklook-app-build.log"
       - name: Verify exact installed bundle and prepare separate Finder automation
@@ -54,6 +56,12 @@ jobs:
           worker="$provider/Contents/XPCServices/MostlyTextQuickLookWorker.xpc"
           test -d "$app" && test -d "$provider" && test -d "$worker"
           /usr/bin/codesign --verify --deep --strict --verbose=2 "$app"
+          # Match the distribution build's runtime protection on both nested targets.
+          for target in "$provider" "$worker"; do
+            details=$(/usr/bin/codesign -dvv "$target" 2>&1)
+            echo "$details"
+            grep -E 'flags=.*[(,]runtime[,)]' <<< "$details"
+          done
           /usr/bin/codesign -d --entitlements :- "$provider" > "$RUNNER_TEMP/provider-entitlements.plist"
           /usr/bin/codesign -d --entitlements :- "$worker" > "$RUNNER_TEMP/worker-entitlements.plist"
           python3 - <<'PY'

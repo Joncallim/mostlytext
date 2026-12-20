@@ -94,10 +94,14 @@ class D2GoRuntimeTests(unittest.TestCase):
         text = component['licence_texts'][0]
         self.assertEqual(text['sha256'], subject.digest((root / text['path']).read_bytes()))
         self.assertEqual(text['sha256'], report['notice_sha256'])
-        self.assertEqual(text['upstream_archive_sha256'], subject.GO_SHA)
+        # The publisher's root text is also the exact Darwin 1.27.5 root licence.
+        native = json.loads((root / 'compliance/evidence/d2-native-go-1.27/native-replay.json').read_bytes())
+        self.assertEqual(text['upstream_archive_sha256'], native['toolchain_zip_sha256'])
+        self.assertEqual(component['version'], native['toolchain'].split()[0])
+        self.assertEqual(report['go_archive_sha256'], subject.GO_SHA)
         self.assertEqual(report['wasm_sha256'], subject.WASM_SHA)
         self.assertEqual(component['embedded_in'], 'd2')
-        self.assertIn('not independently rebuild', component['notes'])
+        self.assertIn('native c-archive', component['resolution'])
         self.assertEqual(set(report['binary_structure']['runtime_functions']), set(subject.SYMBOLS))
         for record in report['binary_structure']['runtime_functions'].values():
             self.assertGreater(record['code_bytes'], 2)

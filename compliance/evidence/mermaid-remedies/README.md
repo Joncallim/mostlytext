@@ -42,6 +42,12 @@ The bundled runtime and integrity record must be updated together. The
 patcher is strictly offline and refuses unknown starting bytes, unrelated
 regions or changed output.
 
+## KaTeX settings and macro scope
+
+The [KaTeX backport](katex.md) applies the upstream own-property checks for
+GHSA-238p-pmpm-9mq7 to the existing 0.16.47 module. Its two source ranges,
+attribution and negative and positive controls are recorded separately.
+
 ## Verification and retained spring code
 
 The patched production harness rendered flowchart, hand-drawn flowchart,

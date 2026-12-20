@@ -1,0 +1,1145 @@
+{
+  "fixture_sha256": "fb7b8e7fa87d6c4ba485414c8d2af0085ecb292ec7b3601f9dc2e0f778f89151",
+  "runs": {
+    "arm64-after": {
+      "cases": {
+        "basic": {
+          "bytes": 10065,
+          "decoded_sha256": "7c1c3c6ee8f5ade0e50e0a9c2d36684e8853db1b2b90b8a6ba8885635bb3090a",
+          "elapsed_ms": 36.49,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "79d42593f8e789a5d8be6d75bb4711083f83dbfb1651e3878f1b6c82f5e190af"
+        },
+        "code": {
+          "bytes": 16137,
+          "decoded_sha256": "5ac7c5e65feb20348511fd4a4762a4c784c941565afe17a8868a7b136e9d1bba",
+          "elapsed_ms": 33.15,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "2ce61a83bde51dc9dc95f69b753e5e4c79c9c81d96c6b6162fad7a4304deca00"
+        },
+        "compound-crossing": {
+          "bytes": 16460,
+          "decoded_sha256": "6dcec962fb70da6a8fca34ababf0420b7ad6676104c2400fafe1d13cf5bf39ef",
+          "elapsed_ms": 55.94,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "bda74c55c98888ead7cc2079ee481f053e56512cc9f520e1eaad5c8e480c3097"
+        },
+        "curves-and-nested-shapes": {
+          "bytes": 15797,
+          "decoded_sha256": "c6ecef3719d78ba7b4ba1e787709b0e8475d8dbe8bdc200b8be604d8862034a7",
+          "elapsed_ms": 55.11,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "0a83a357940240e917739a721505233f7e3b4685a3249d93a14b1b46dfb8d930"
+        },
+        "empty": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 12.2,
+          "exit": 2,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "font-subset": {
+          "bytes": 33965,
+          "decoded_sha256": "85f510b4f0c586cb54828f56d49f13028cb8f685e34c026049ecb2fd38e1ecfc",
+          "elapsed_ms": 44.68,
+          "exit": 0,
+          "fonts": 4,
+          "sha256": "305f26ef409c182d33ea42071525fa8f4b7a3c9d1e96c75dffc950fb228deb17"
+        },
+        "grid-layout": {
+          "bytes": 17398,
+          "decoded_sha256": "6edaa50c7bbf272e34c5739b34293040ebd41f71088e4b629af017e8a53fcdf8",
+          "elapsed_ms": 37.63,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "5b8504cccf83b9a56911c07c035125c8bd4cbd1f185ba6d367e3f235a943a090"
+        },
+        "invalid": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 12.64,
+          "exit": 5,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "layered-labelled": {
+          "bytes": 17344,
+          "decoded_sha256": "de562423e344ad341ce9d2db5e44ccb92b6c4084b0d5c21a8b6e8562aa25bf5a",
+          "elapsed_ms": 43.14,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "3deef1dafe517fdf04a68b1aa32f08780f3b0c658877b1a2fc76d5e390d76a8c"
+        },
+        "many-crossing-edges": {
+          "bytes": 15006,
+          "decoded_sha256": "c4fde00bd6a330d788aa0a5d7f8edd7c202c33de62e570c7123ed2585082a965",
+          "elapsed_ms": 60.28,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "b800440f5569609f140661101aa9f0b683113fc9dbae5a768662afe61fc22a6c"
+        },
+        "math-01": {
+          "bytes": 11218,
+          "decoded_sha256": "5ec5bf5344281c337411f6518c93afcd9b36e2b465779c3622205c4b318cde3a",
+          "elapsed_ms": 530.18,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "dd52837b5f177f169b69a741f2db5d27c25593a577631076252bfe35dfaf5645"
+        },
+        "math-02": {
+          "bytes": 13066,
+          "decoded_sha256": "e41e460262670701e4696250edf44aa8a62733a1b2ab02fcff59c0bb2d90bb9e",
+          "elapsed_ms": 185.75,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "970d58d3b0da0e2c1ecaabab302e983c72ed72777ddb540e80c0c168373b8690"
+        },
+        "math-03": {
+          "bytes": 14377,
+          "decoded_sha256": "9af3d91b7fc8bf3208911005f47afd19d83d4e2706f55ce94f77678d41f98f93",
+          "elapsed_ms": 184.37,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "1aa8b3a67c5dcc4b00a14dbddf91bd9c39f095d04fd2785e62e2d84217f1fd1d"
+        },
+        "math-04": {
+          "bytes": 15041,
+          "decoded_sha256": "b59b9d64341332ee972b3dc870f97d9bc2f5331c0e16202af596567efe5935c3",
+          "elapsed_ms": 188.84,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "c554d18fd66cbd5e5fdc985b810d6a122a4e76f972e821733a9618dc8a6ef14f"
+        },
+        "math-05": {
+          "bytes": 12095,
+          "decoded_sha256": "86ca447527a456a13b7ecf39ffed89c99129dc0810f833427ade0e9fd247d17d",
+          "elapsed_ms": 179.47,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "ab58fc4d13af543f338fb4fd75efcc039179cc929cb464f3447dfdcfadf56684"
+        },
+        "math-06": {
+          "bytes": 14351,
+          "decoded_sha256": "e0cc3127000589111498206997289c5c40f6541509b3a786af2a06a7e92ba673",
+          "elapsed_ms": 194.39,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "217805200f0d7cbde9bce57f48c05b898a31002da6ea2b32280b1530c0607f7e"
+        },
+        "math-07": {
+          "bytes": 15320,
+          "decoded_sha256": "c6d74e94b26191535053f75623bce063d9943d032d377fc2edd6106140577e5a",
+          "elapsed_ms": 188.31,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "2b361f9b72d780809730c85a5f76361aa8508454c43095b30f36751cd833690a"
+        },
+        "math-08": {
+          "bytes": 13391,
+          "decoded_sha256": "de4d029d06abf27c55fd3f4cbd7a3c836c6d2231d233256121f0256aa7fd57a7",
+          "elapsed_ms": 183.21,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "793f970b87105abc08c948d369a7824145a5f07091edb7971fac6d697f91e9e1"
+        },
+        "math-09": {
+          "bytes": 11924,
+          "decoded_sha256": "b53a5fda8cf34b646bd11cd4bc60b5acf1b29ec27541ca1c18f8e948d7f0815d",
+          "elapsed_ms": 180.5,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "126aa8092614cc8f269f156f4e7d72dba3b46411ff0bc9ead5262eb41b92de20"
+        },
+        "math-10": {
+          "bytes": 11309,
+          "decoded_sha256": "ece42efb4c58c20a763529051ce424a5a5b7ee4fdd66c73776384e809a62a8ac",
+          "elapsed_ms": 226.54,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "66391d991b454dab7051ab634c766605a1885223a2a963266df4d574f4b5498c"
+        },
+        "math-11": {
+          "bytes": 12744,
+          "decoded_sha256": "641318eab2742297403bac27302407f65763db39ce04ab73d05da2b68d055152",
+          "elapsed_ms": 184.77,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "bc9826e7c7c1e677c5cfa02d39682c4117982e2ebee7dc6cc1e708d48132ac52"
+        },
+        "math-12": {
+          "bytes": 11477,
+          "decoded_sha256": "88d6b42f96102486540d72bf0222fcdbe1e059a8576e54b21e2383e507a5711b",
+          "elapsed_ms": 184.65,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "cd85d397781696bdfec2f239da8165f9860ade9f59ef1428282712a72d8b5396"
+        },
+        "math-13": {
+          "bytes": 12877,
+          "decoded_sha256": "d5cd74d9464d84bcd637ef63ea45dcfb3167f39e38b47d1ee7264d9e353694c7",
+          "elapsed_ms": 180.01,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "555ecb9443585d80e5390705858ef91d2e3d31f69426a070a8a743d4c597bf82"
+        },
+        "math-14": {
+          "bytes": 21427,
+          "decoded_sha256": "a8077b8705c128316cd29e5749ba3c1f23ae8ac4dfc477de2673c6662baaf1c8",
+          "elapsed_ms": 210.33,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "7a16d715f8f1888aca39a103dd1f0001bfc1da7fe2ea8b08548c5e130ffe1f5d"
+        },
+        "math-15": {
+          "bytes": 14892,
+          "decoded_sha256": "ceec02731f3f7eccfbdcfbb1097af0fa0d478abf2c7f17957976a0f229d70b43",
+          "elapsed_ms": 186.36,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "ed1205777549e3c983139880abc12813190ecf3ef4100e8e25815e2ae3ad792e"
+        },
+        "math-16": {
+          "bytes": 14899,
+          "decoded_sha256": "97881380d4b77cec6a427bf4342889e1030000c3bfc69e02a2050a184e4db421",
+          "elapsed_ms": 191.24,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "abd5e6d18d5bbfc5a873d2d4ee03a02f216996d6ffc0b3e7aa5ff3501337e637"
+        },
+        "math-17": {
+          "bytes": 14998,
+          "decoded_sha256": "ca76db144ad0de10ba233a5899c4dbe6f8194506baa662626baa85790ffbd62f",
+          "elapsed_ms": 196.41,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "b19eab78ee73f1c6f51f8ec58a634020eada1325a8a027c2f513a690b5185318"
+        },
+        "math-18": {
+          "bytes": 11902,
+          "decoded_sha256": "b1a8fbeeaa222b5d438fdb598b3a1b46db1c3fb15e2438d122be4001df9daa9f",
+          "elapsed_ms": 184.2,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "b0604bf932e6471bbf7e82fba8730ee6001721a5d47a94804d0b265a7027cf4b"
+        },
+        "math-19": {
+          "bytes": 12335,
+          "decoded_sha256": "42d1c176dabe0eb0a6661b98b5c29b1200b4493bed39a02f6e0519e9a1a87582",
+          "elapsed_ms": 179.87,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "9973c163b7ddb5ed7d163159d0906be484d842f2b6c8d0b533f9f0a3bfdbff6c"
+        },
+        "math-20": {
+          "bytes": 11345,
+          "decoded_sha256": "c19ac45706b2c1d948039387f9ec7ec706f18cb8ccb39468ec6f6a898114ca25",
+          "elapsed_ms": 179.88,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "d247bf6dff4efdb970f66cd35f5fd7697ff48160eac07fcf3ffe6e2f9774b21e"
+        },
+        "math-grid": {
+          "bytes": 29135,
+          "decoded_sha256": "2a849409d28d682d586a5af2379fbd0184997de4caeb100d26211e10b84cd12e",
+          "elapsed_ms": 329.78,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "1eb9d30557f1b0de58f024eb411d1ccc83382fb6cb83592042485b14d3f091a2"
+        },
+        "oversized": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 12.85,
+          "exit": 2,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "rounded-shape-trimming": {
+          "bytes": 20791,
+          "decoded_sha256": "0afca6c551a2a1ef25c4ad46ce7115c49587558b463a3e3f4e5c6d4524a9c8a5",
+          "elapsed_ms": 50.68,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "55f993fba54e51de7a18bf8a864d193884e0b36c71ae366cc3ea548a33a2b0fe"
+        },
+        "sql-ports": {
+          "bytes": 13165,
+          "decoded_sha256": "1ff8b2bfec2f9d13598b2202abcc3671ccd0441221b687bd8b9e528edc89d5c8",
+          "elapsed_ms": 39.09,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "4411939897cf1fc340510614b32e5def280115b66e423f2aab146ff767dfadcc"
+        },
+        "unicode-and-self-loop": {
+          "bytes": 15876,
+          "decoded_sha256": "0fe998a3b02c1b48f35b762deacca6308a5676a7ddb2c4b54c94c5c7e4c98451",
+          "elapsed_ms": 45.53,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "c8dc4cf975c768b09d51798ac01269bfaccb4a70b79e6106d0eb1ab8424bf535"
+        }
+      },
+      "library_sha256": "bacac41973a6a4d672577bdcf6e3b9bd8d477589470a61bce4ff0ddcac443b94"
+    },
+    "arm64-before": {
+      "cases": {
+        "basic": {
+          "bytes": 10065,
+          "decoded_sha256": "7c1c3c6ee8f5ade0e50e0a9c2d36684e8853db1b2b90b8a6ba8885635bb3090a",
+          "elapsed_ms": 37.3,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "037ce5dc3717f288d3f2dd9418ba55988069472b2abf5c65b774b9a76cfb5f29"
+        },
+        "code": {
+          "bytes": 16109,
+          "decoded_sha256": "5ac7c5e65feb20348511fd4a4762a4c784c941565afe17a8868a7b136e9d1bba",
+          "elapsed_ms": 36.26,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "3aa9e7b673bb85d6d59ce83d1f1b0cdeaa5c48daa2ceea88eb6fdfb5a73cb074"
+        },
+        "compound-crossing": {
+          "bytes": 16468,
+          "decoded_sha256": "6dcec962fb70da6a8fca34ababf0420b7ad6676104c2400fafe1d13cf5bf39ef",
+          "elapsed_ms": 55.71,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "c44b12f1332326c23faa07d93cdf28bc3bac99351b1195afc4bf8b92b20bb91d"
+        },
+        "curves-and-nested-shapes": {
+          "bytes": 15817,
+          "decoded_sha256": "c6ecef3719d78ba7b4ba1e787709b0e8475d8dbe8bdc200b8be604d8862034a7",
+          "elapsed_ms": 54.58,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "641686e110eba2beb243896d7ffe9326cdc940fff208c97a770327ed85b9a7ee"
+        },
+        "empty": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 12.92,
+          "exit": 2,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "font-subset": {
+          "bytes": 33905,
+          "decoded_sha256": "85f510b4f0c586cb54828f56d49f13028cb8f685e34c026049ecb2fd38e1ecfc",
+          "elapsed_ms": 45.64,
+          "exit": 0,
+          "fonts": 4,
+          "sha256": "c83b37bb30964e9e1891a163cf7571ccb7c073e40b225ef0aea810e703193297"
+        },
+        "grid-layout": {
+          "bytes": 17342,
+          "decoded_sha256": "6edaa50c7bbf272e34c5739b34293040ebd41f71088e4b629af017e8a53fcdf8",
+          "elapsed_ms": 38.08,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "685e582a3f5d7f13cb4fdb4fd2222fb902a64737bd92eb88f4e8e8b4ffb6339f"
+        },
+        "invalid": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 12.57,
+          "exit": 5,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "layered-labelled": {
+          "bytes": 17328,
+          "decoded_sha256": "de562423e344ad341ce9d2db5e44ccb92b6c4084b0d5c21a8b6e8562aa25bf5a",
+          "elapsed_ms": 44.25,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "207e5a0c058f60703d85c9a8456794f03ab566b62ca78c8259650416b919bcfa"
+        },
+        "many-crossing-edges": {
+          "bytes": 15010,
+          "decoded_sha256": "c4fde00bd6a330d788aa0a5d7f8edd7c202c33de62e570c7123ed2585082a965",
+          "elapsed_ms": 63.77,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "0a1c50f952e4a3889dc44d6f21f83e223b9e9b28dbe1032e3a83041529e67ee7"
+        },
+        "math-01": {
+          "bytes": 11206,
+          "decoded_sha256": "5ec5bf5344281c337411f6518c93afcd9b36e2b465779c3622205c4b318cde3a",
+          "elapsed_ms": 586.27,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "f362eb03986eb3aaa73c306da6f14a4c14208ed058c72426c94f3ed6e2f8aad0"
+        },
+        "math-02": {
+          "bytes": 13070,
+          "decoded_sha256": "e41e460262670701e4696250edf44aa8a62733a1b2ab02fcff59c0bb2d90bb9e",
+          "elapsed_ms": 211.08,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "b8aa8f63b982ef95053870f81ce7c9e7b8e87b3bff6d2efa6bcf070e4d9790ed"
+        },
+        "math-03": {
+          "bytes": 14385,
+          "decoded_sha256": "9af3d91b7fc8bf3208911005f47afd19d83d4e2706f55ce94f77678d41f98f93",
+          "elapsed_ms": 218.79,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "cd0cd0022791041d97e284a89daf457fe8674096348a8787f9f8d6b2ed9a5a6c"
+        },
+        "math-04": {
+          "bytes": 15041,
+          "decoded_sha256": "b59b9d64341332ee972b3dc870f97d9bc2f5331c0e16202af596567efe5935c3",
+          "elapsed_ms": 204.03,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "da77f2f91673f90efc79d76510c642beba5c54a4cf879773c9db8e6641a203c1"
+        },
+        "math-05": {
+          "bytes": 12103,
+          "decoded_sha256": "86ca447527a456a13b7ecf39ffed89c99129dc0810f833427ade0e9fd247d17d",
+          "elapsed_ms": 192.84,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "190d22799e4b09a40fc09dc7e8d4d96e1f76780f077aa041c99f7543e1458fdc"
+        },
+        "math-06": {
+          "bytes": 14355,
+          "decoded_sha256": "e0cc3127000589111498206997289c5c40f6541509b3a786af2a06a7e92ba673",
+          "elapsed_ms": 205.51,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "2a552292d79271125e637bd755f31da0e6850ef9ee2f58dcd1d602a085d3320c"
+        },
+        "math-07": {
+          "bytes": 15308,
+          "decoded_sha256": "c6d74e94b26191535053f75623bce063d9943d032d377fc2edd6106140577e5a",
+          "elapsed_ms": 200.42,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "8bc0a80afee31b18dcb3f1caed0abc110b093806574c1ca0e186e437e4bfcf72"
+        },
+        "math-08": {
+          "bytes": 13395,
+          "decoded_sha256": "de4d029d06abf27c55fd3f4cbd7a3c836c6d2231d233256121f0256aa7fd57a7",
+          "elapsed_ms": 195.0,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "348d90066ff3093ec9e426a8eb8336efc8553c88c84179027e8b45786899e423"
+        },
+        "math-09": {
+          "bytes": 11928,
+          "decoded_sha256": "b53a5fda8cf34b646bd11cd4bc60b5acf1b29ec27541ca1c18f8e948d7f0815d",
+          "elapsed_ms": 192.0,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "19d515ac17975fa6c2840a7cb343fa18d55e5cd3ebfdef77e4d303c62a457a19"
+        },
+        "math-10": {
+          "bytes": 11313,
+          "decoded_sha256": "ece42efb4c58c20a763529051ce424a5a5b7ee4fdd66c73776384e809a62a8ac",
+          "elapsed_ms": 191.24,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "7f5f53ef9817255b0564f85b7d3d5c90e9e33691a349c5f8f576705983a8c5f9"
+        },
+        "math-11": {
+          "bytes": 12744,
+          "decoded_sha256": "641318eab2742297403bac27302407f65763db39ce04ab73d05da2b68d055152",
+          "elapsed_ms": 233.42,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "84603174eaf14d8bc7879aeee280046eb44d456e8c8954e94455aaeacb967f36"
+        },
+        "math-12": {
+          "bytes": 11477,
+          "decoded_sha256": "88d6b42f96102486540d72bf0222fcdbe1e059a8576e54b21e2383e507a5711b",
+          "elapsed_ms": 235.36,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "1a060b23e755c5a4f7b401dda6c6827ffd11e89bc4481deccf710501a0cfd65f"
+        },
+        "math-13": {
+          "bytes": 12873,
+          "decoded_sha256": "d5cd74d9464d84bcd637ef63ea45dcfb3167f39e38b47d1ee7264d9e353694c7",
+          "elapsed_ms": 204.74,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "41a68d156f9dc99947c49173b803572cb4b76a5db7564f592f61e7c18ff47681"
+        },
+        "math-14": {
+          "bytes": 21427,
+          "decoded_sha256": "a8077b8705c128316cd29e5749ba3c1f23ae8ac4dfc477de2673c6662baaf1c8",
+          "elapsed_ms": 285.08,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "53551ba57b45efbb4b49cbb1a23475d20ce16c2e79a4cd155b4c10c0fc0514ab"
+        },
+        "math-15": {
+          "bytes": 14900,
+          "decoded_sha256": "ceec02731f3f7eccfbdcfbb1097af0fa0d478abf2c7f17957976a0f229d70b43",
+          "elapsed_ms": 196.77,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "7afc2a415f5c9cec50f18b4f012c1bb6d97df18f66a903962b09aa49ca873dd5"
+        },
+        "math-16": {
+          "bytes": 14903,
+          "decoded_sha256": "97881380d4b77cec6a427bf4342889e1030000c3bfc69e02a2050a184e4db421",
+          "elapsed_ms": 200.91,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "c9bdc2ca81810ffbd353b331602273bf36e9a6f0d5745371478d186bbb150462"
+        },
+        "math-17": {
+          "bytes": 14986,
+          "decoded_sha256": "ca76db144ad0de10ba233a5899c4dbe6f8194506baa662626baa85790ffbd62f",
+          "elapsed_ms": 204.7,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "f9035548830c372aeffb881c4777c80d0f4ac4e9d01b65fe5e0a525a762cf74d"
+        },
+        "math-18": {
+          "bytes": 11898,
+          "decoded_sha256": "b1a8fbeeaa222b5d438fdb598b3a1b46db1c3fb15e2438d122be4001df9daa9f",
+          "elapsed_ms": 190.75,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "dad4b38e5ca8dba2e97fa5556924eb02177134feb826463309ed4e2166ba9da1"
+        },
+        "math-19": {
+          "bytes": 12327,
+          "decoded_sha256": "42d1c176dabe0eb0a6661b98b5c29b1200b4493bed39a02f6e0519e9a1a87582",
+          "elapsed_ms": 194.82,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "8ae1a9dcf1363b1954d9454cfb04f3aa1bb06ccf231a59c304259353509a751c"
+        },
+        "math-20": {
+          "bytes": 11349,
+          "decoded_sha256": "c19ac45706b2c1d948039387f9ec7ec706f18cb8ccb39468ec6f6a898114ca25",
+          "elapsed_ms": 185.6,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "feb81e7c10e9c335e408f43847674d1ce662fc9cb6fa68d141e67931bc89a364"
+        },
+        "math-grid": {
+          "bytes": 29127,
+          "decoded_sha256": "2a849409d28d682d586a5af2379fbd0184997de4caeb100d26211e10b84cd12e",
+          "elapsed_ms": 347.21,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "0183c4c6ae6ef0e8ddf2f24f8cabe19eb9baafba7c687f5c141b914a0f5647c8"
+        },
+        "oversized": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 12.33,
+          "exit": 2,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "rounded-shape-trimming": {
+          "bytes": 20783,
+          "decoded_sha256": "0afca6c551a2a1ef25c4ad46ce7115c49587558b463a3e3f4e5c6d4524a9c8a5",
+          "elapsed_ms": 52.92,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "9f769b2a4855941c8bfbcf8bb03fa38347049bdbc0b911fc69934aab6ccc7ae0"
+        },
+        "sql-ports": {
+          "bytes": 13165,
+          "decoded_sha256": "1ff8b2bfec2f9d13598b2202abcc3671ccd0441221b687bd8b9e528edc89d5c8",
+          "elapsed_ms": 39.25,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "a26c0144f93d88ec8f7aad68003c2e10fb3b938963760e874736bbbe38920452"
+        },
+        "unicode-and-self-loop": {
+          "bytes": 15868,
+          "decoded_sha256": "0fe998a3b02c1b48f35b762deacca6308a5676a7ddb2c4b54c94c5c7e4c98451",
+          "elapsed_ms": 46.17,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "b38903b2eb8da5334effb7cf23bac1d27bb9dff9ba8909e75a42f48ae01fe194"
+        }
+      },
+      "library_sha256": "123f89b74261bdf7b30c8e9068f206417212a7aaa2bafd7482ff62bea214998f"
+    },
+    "x86_64-after": {
+      "cases": {
+        "basic": {
+          "bytes": 10065,
+          "decoded_sha256": "7c1c3c6ee8f5ade0e50e0a9c2d36684e8853db1b2b90b8a6ba8885635bb3090a",
+          "elapsed_ms": 85.29,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "79d42593f8e789a5d8be6d75bb4711083f83dbfb1651e3878f1b6c82f5e190af"
+        },
+        "code": {
+          "bytes": 16137,
+          "decoded_sha256": "5ac7c5e65feb20348511fd4a4762a4c784c941565afe17a8868a7b136e9d1bba",
+          "elapsed_ms": 79.52,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "2ce61a83bde51dc9dc95f69b753e5e4c79c9c81d96c6b6162fad7a4304deca00"
+        },
+        "compound-crossing": {
+          "bytes": 16460,
+          "decoded_sha256": "6dcec962fb70da6a8fca34ababf0420b7ad6676104c2400fafe1d13cf5bf39ef",
+          "elapsed_ms": 105.57,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "bda74c55c98888ead7cc2079ee481f053e56512cc9f520e1eaad5c8e480c3097"
+        },
+        "curves-and-nested-shapes": {
+          "bytes": 15797,
+          "decoded_sha256": "c6ecef3719d78ba7b4ba1e787709b0e8475d8dbe8bdc200b8be604d8862034a7",
+          "elapsed_ms": 118.1,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "0a83a357940240e917739a721505233f7e3b4685a3249d93a14b1b46dfb8d930"
+        },
+        "empty": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 29.16,
+          "exit": 2,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "font-subset": {
+          "bytes": 33965,
+          "decoded_sha256": "85f510b4f0c586cb54828f56d49f13028cb8f685e34c026049ecb2fd38e1ecfc",
+          "elapsed_ms": 91.87,
+          "exit": 0,
+          "fonts": 4,
+          "sha256": "305f26ef409c182d33ea42071525fa8f4b7a3c9d1e96c75dffc950fb228deb17"
+        },
+        "grid-layout": {
+          "bytes": 17398,
+          "decoded_sha256": "6edaa50c7bbf272e34c5739b34293040ebd41f71088e4b629af017e8a53fcdf8",
+          "elapsed_ms": 80.98,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "5b8504cccf83b9a56911c07c035125c8bd4cbd1f185ba6d367e3f235a943a090"
+        },
+        "invalid": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 35.72,
+          "exit": 5,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "layered-labelled": {
+          "bytes": 17344,
+          "decoded_sha256": "de562423e344ad341ce9d2db5e44ccb92b6c4084b0d5c21a8b6e8562aa25bf5a",
+          "elapsed_ms": 91.22,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "3deef1dafe517fdf04a68b1aa32f08780f3b0c658877b1a2fc76d5e390d76a8c"
+        },
+        "many-crossing-edges": {
+          "bytes": 15006,
+          "decoded_sha256": "c4fde00bd6a330d788aa0a5d7f8edd7c202c33de62e570c7123ed2585082a965",
+          "elapsed_ms": 114.65,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "b800440f5569609f140661101aa9f0b683113fc9dbae5a768662afe61fc22a6c"
+        },
+        "math-01": {
+          "bytes": 11218,
+          "decoded_sha256": "5ec5bf5344281c337411f6518c93afcd9b36e2b465779c3622205c4b318cde3a",
+          "elapsed_ms": 1371.35,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "dd52837b5f177f169b69a741f2db5d27c25593a577631076252bfe35dfaf5645"
+        },
+        "math-02": {
+          "bytes": 13066,
+          "decoded_sha256": "e41e460262670701e4696250edf44aa8a62733a1b2ab02fcff59c0bb2d90bb9e",
+          "elapsed_ms": 336.57,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "970d58d3b0da0e2c1ecaabab302e983c72ed72777ddb540e80c0c168373b8690"
+        },
+        "math-03": {
+          "bytes": 14377,
+          "decoded_sha256": "9af3d91b7fc8bf3208911005f47afd19d83d4e2706f55ce94f77678d41f98f93",
+          "elapsed_ms": 288.97,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "1aa8b3a67c5dcc4b00a14dbddf91bd9c39f095d04fd2785e62e2d84217f1fd1d"
+        },
+        "math-04": {
+          "bytes": 15041,
+          "decoded_sha256": "b59b9d64341332ee972b3dc870f97d9bc2f5331c0e16202af596567efe5935c3",
+          "elapsed_ms": 318.32,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "c554d18fd66cbd5e5fdc985b810d6a122a4e76f972e821733a9618dc8a6ef14f"
+        },
+        "math-05": {
+          "bytes": 12095,
+          "decoded_sha256": "86ca447527a456a13b7ecf39ffed89c99129dc0810f833427ade0e9fd247d17d",
+          "elapsed_ms": 299.15,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "ab58fc4d13af543f338fb4fd75efcc039179cc929cb464f3447dfdcfadf56684"
+        },
+        "math-06": {
+          "bytes": 14351,
+          "decoded_sha256": "e0cc3127000589111498206997289c5c40f6541509b3a786af2a06a7e92ba673",
+          "elapsed_ms": 430.28,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "217805200f0d7cbde9bce57f48c05b898a31002da6ea2b32280b1530c0607f7e"
+        },
+        "math-07": {
+          "bytes": 15320,
+          "decoded_sha256": "c6d74e94b26191535053f75623bce063d9943d032d377fc2edd6106140577e5a",
+          "elapsed_ms": 301.45,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "2b361f9b72d780809730c85a5f76361aa8508454c43095b30f36751cd833690a"
+        },
+        "math-08": {
+          "bytes": 13391,
+          "decoded_sha256": "de4d029d06abf27c55fd3f4cbd7a3c836c6d2231d233256121f0256aa7fd57a7",
+          "elapsed_ms": 300.37,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "793f970b87105abc08c948d369a7824145a5f07091edb7971fac6d697f91e9e1"
+        },
+        "math-09": {
+          "bytes": 11924,
+          "decoded_sha256": "b53a5fda8cf34b646bd11cd4bc60b5acf1b29ec27541ca1c18f8e948d7f0815d",
+          "elapsed_ms": 297.64,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "126aa8092614cc8f269f156f4e7d72dba3b46411ff0bc9ead5262eb41b92de20"
+        },
+        "math-10": {
+          "bytes": 11309,
+          "decoded_sha256": "ece42efb4c58c20a763529051ce424a5a5b7ee4fdd66c73776384e809a62a8ac",
+          "elapsed_ms": 300.72,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "66391d991b454dab7051ab634c766605a1885223a2a963266df4d574f4b5498c"
+        },
+        "math-11": {
+          "bytes": 12744,
+          "decoded_sha256": "641318eab2742297403bac27302407f65763db39ce04ab73d05da2b68d055152",
+          "elapsed_ms": 293.95,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "bc9826e7c7c1e677c5cfa02d39682c4117982e2ebee7dc6cc1e708d48132ac52"
+        },
+        "math-12": {
+          "bytes": 11477,
+          "decoded_sha256": "88d6b42f96102486540d72bf0222fcdbe1e059a8576e54b21e2383e507a5711b",
+          "elapsed_ms": 298.57,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "cd85d397781696bdfec2f239da8165f9860ade9f59ef1428282712a72d8b5396"
+        },
+        "math-13": {
+          "bytes": 12877,
+          "decoded_sha256": "d5cd74d9464d84bcd637ef63ea45dcfb3167f39e38b47d1ee7264d9e353694c7",
+          "elapsed_ms": 297.2,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "555ecb9443585d80e5390705858ef91d2e3d31f69426a070a8a743d4c597bf82"
+        },
+        "math-14": {
+          "bytes": 21427,
+          "decoded_sha256": "a8077b8705c128316cd29e5749ba3c1f23ae8ac4dfc477de2673c6662baaf1c8",
+          "elapsed_ms": 344.07,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "7a16d715f8f1888aca39a103dd1f0001bfc1da7fe2ea8b08548c5e130ffe1f5d"
+        },
+        "math-15": {
+          "bytes": 14892,
+          "decoded_sha256": "ceec02731f3f7eccfbdcfbb1097af0fa0d478abf2c7f17957976a0f229d70b43",
+          "elapsed_ms": 290.58,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "ed1205777549e3c983139880abc12813190ecf3ef4100e8e25815e2ae3ad792e"
+        },
+        "math-16": {
+          "bytes": 14899,
+          "decoded_sha256": "97881380d4b77cec6a427bf4342889e1030000c3bfc69e02a2050a184e4db421",
+          "elapsed_ms": 289.33,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "abd5e6d18d5bbfc5a873d2d4ee03a02f216996d6ffc0b3e7aa5ff3501337e637"
+        },
+        "math-17": {
+          "bytes": 14998,
+          "decoded_sha256": "ca76db144ad0de10ba233a5899c4dbe6f8194506baa662626baa85790ffbd62f",
+          "elapsed_ms": 353.65,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "b19eab78ee73f1c6f51f8ec58a634020eada1325a8a027c2f513a690b5185318"
+        },
+        "math-18": {
+          "bytes": 11902,
+          "decoded_sha256": "b1a8fbeeaa222b5d438fdb598b3a1b46db1c3fb15e2438d122be4001df9daa9f",
+          "elapsed_ms": 291.86,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "b0604bf932e6471bbf7e82fba8730ee6001721a5d47a94804d0b265a7027cf4b"
+        },
+        "math-19": {
+          "bytes": 12335,
+          "decoded_sha256": "42d1c176dabe0eb0a6661b98b5c29b1200b4493bed39a02f6e0519e9a1a87582",
+          "elapsed_ms": 291.78,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "9973c163b7ddb5ed7d163159d0906be484d842f2b6c8d0b533f9f0a3bfdbff6c"
+        },
+        "math-20": {
+          "bytes": 11345,
+          "decoded_sha256": "c19ac45706b2c1d948039387f9ec7ec706f18cb8ccb39468ec6f6a898114ca25",
+          "elapsed_ms": 312.85,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "d247bf6dff4efdb970f66cd35f5fd7697ff48160eac07fcf3ffe6e2f9774b21e"
+        },
+        "math-grid": {
+          "bytes": 29135,
+          "decoded_sha256": "2a849409d28d682d586a5af2379fbd0184997de4caeb100d26211e10b84cd12e",
+          "elapsed_ms": 512.88,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "1eb9d30557f1b0de58f024eb411d1ccc83382fb6cb83592042485b14d3f091a2"
+        },
+        "oversized": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 29.3,
+          "exit": 2,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "rounded-shape-trimming": {
+          "bytes": 20791,
+          "decoded_sha256": "0afca6c551a2a1ef25c4ad46ce7115c49587558b463a3e3f4e5c6d4524a9c8a5",
+          "elapsed_ms": 104.29,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "55f993fba54e51de7a18bf8a864d193884e0b36c71ae366cc3ea548a33a2b0fe"
+        },
+        "sql-ports": {
+          "bytes": 13165,
+          "decoded_sha256": "1ff8b2bfec2f9d13598b2202abcc3671ccd0441221b687bd8b9e528edc89d5c8",
+          "elapsed_ms": 87.28,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "4411939897cf1fc340510614b32e5def280115b66e423f2aab146ff767dfadcc"
+        },
+        "unicode-and-self-loop": {
+          "bytes": 15876,
+          "decoded_sha256": "0fe998a3b02c1b48f35b762deacca6308a5676a7ddb2c4b54c94c5c7e4c98451",
+          "elapsed_ms": 90.03,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "c8dc4cf975c768b09d51798ac01269bfaccb4a70b79e6106d0eb1ab8424bf535"
+        }
+      },
+      "library_sha256": "bacac41973a6a4d672577bdcf6e3b9bd8d477589470a61bce4ff0ddcac443b94"
+    },
+    "x86_64-before": {
+      "cases": {
+        "basic": {
+          "bytes": 10065,
+          "decoded_sha256": "7c1c3c6ee8f5ade0e50e0a9c2d36684e8853db1b2b90b8a6ba8885635bb3090a",
+          "elapsed_ms": 82.28,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "037ce5dc3717f288d3f2dd9418ba55988069472b2abf5c65b774b9a76cfb5f29"
+        },
+        "code": {
+          "bytes": 16109,
+          "decoded_sha256": "5ac7c5e65feb20348511fd4a4762a4c784c941565afe17a8868a7b136e9d1bba",
+          "elapsed_ms": 77.15,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "3aa9e7b673bb85d6d59ce83d1f1b0cdeaa5c48daa2ceea88eb6fdfb5a73cb074"
+        },
+        "compound-crossing": {
+          "bytes": 16468,
+          "decoded_sha256": "6dcec962fb70da6a8fca34ababf0420b7ad6676104c2400fafe1d13cf5bf39ef",
+          "elapsed_ms": 108.88,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "c44b12f1332326c23faa07d93cdf28bc3bac99351b1195afc4bf8b92b20bb91d"
+        },
+        "curves-and-nested-shapes": {
+          "bytes": 15817,
+          "decoded_sha256": "c6ecef3719d78ba7b4ba1e787709b0e8475d8dbe8bdc200b8be604d8862034a7",
+          "elapsed_ms": 103.86,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "641686e110eba2beb243896d7ffe9326cdc940fff208c97a770327ed85b9a7ee"
+        },
+        "empty": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 30.0,
+          "exit": 2,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "font-subset": {
+          "bytes": 33905,
+          "decoded_sha256": "85f510b4f0c586cb54828f56d49f13028cb8f685e34c026049ecb2fd38e1ecfc",
+          "elapsed_ms": 99.02,
+          "exit": 0,
+          "fonts": 4,
+          "sha256": "c83b37bb30964e9e1891a163cf7571ccb7c073e40b225ef0aea810e703193297"
+        },
+        "grid-layout": {
+          "bytes": 17342,
+          "decoded_sha256": "6edaa50c7bbf272e34c5739b34293040ebd41f71088e4b629af017e8a53fcdf8",
+          "elapsed_ms": 83.91,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "685e582a3f5d7f13cb4fdb4fd2222fb902a64737bd92eb88f4e8e8b4ffb6339f"
+        },
+        "invalid": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 30.71,
+          "exit": 5,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "layered-labelled": {
+          "bytes": 17328,
+          "decoded_sha256": "de562423e344ad341ce9d2db5e44ccb92b6c4084b0d5c21a8b6e8562aa25bf5a",
+          "elapsed_ms": 93.16,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "207e5a0c058f60703d85c9a8456794f03ab566b62ca78c8259650416b919bcfa"
+        },
+        "many-crossing-edges": {
+          "bytes": 15010,
+          "decoded_sha256": "c4fde00bd6a330d788aa0a5d7f8edd7c202c33de62e570c7123ed2585082a965",
+          "elapsed_ms": 117.51,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "0a1c50f952e4a3889dc44d6f21f83e223b9e9b28dbe1032e3a83041529e67ee7"
+        },
+        "math-01": {
+          "bytes": 11206,
+          "decoded_sha256": "5ec5bf5344281c337411f6518c93afcd9b36e2b465779c3622205c4b318cde3a",
+          "elapsed_ms": 1549.24,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "f362eb03986eb3aaa73c306da6f14a4c14208ed058c72426c94f3ed6e2f8aad0"
+        },
+        "math-02": {
+          "bytes": 13070,
+          "decoded_sha256": "e41e460262670701e4696250edf44aa8a62733a1b2ab02fcff59c0bb2d90bb9e",
+          "elapsed_ms": 366.13,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "b8aa8f63b982ef95053870f81ce7c9e7b8e87b3bff6d2efa6bcf070e4d9790ed"
+        },
+        "math-03": {
+          "bytes": 14385,
+          "decoded_sha256": "9af3d91b7fc8bf3208911005f47afd19d83d4e2706f55ce94f77678d41f98f93",
+          "elapsed_ms": 281.27,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "cd0cd0022791041d97e284a89daf457fe8674096348a8787f9f8d6b2ed9a5a6c"
+        },
+        "math-04": {
+          "bytes": 15041,
+          "decoded_sha256": "b59b9d64341332ee972b3dc870f97d9bc2f5331c0e16202af596567efe5935c3",
+          "elapsed_ms": 293.7,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "da77f2f91673f90efc79d76510c642beba5c54a4cf879773c9db8e6641a203c1"
+        },
+        "math-05": {
+          "bytes": 12103,
+          "decoded_sha256": "86ca447527a456a13b7ecf39ffed89c99129dc0810f833427ade0e9fd247d17d",
+          "elapsed_ms": 285.78,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "190d22799e4b09a40fc09dc7e8d4d96e1f76780f077aa041c99f7543e1458fdc"
+        },
+        "math-06": {
+          "bytes": 14355,
+          "decoded_sha256": "e0cc3127000589111498206997289c5c40f6541509b3a786af2a06a7e92ba673",
+          "elapsed_ms": 315.32,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "2a552292d79271125e637bd755f31da0e6850ef9ee2f58dcd1d602a085d3320c"
+        },
+        "math-07": {
+          "bytes": 15308,
+          "decoded_sha256": "c6d74e94b26191535053f75623bce063d9943d032d377fc2edd6106140577e5a",
+          "elapsed_ms": 296.22,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "8bc0a80afee31b18dcb3f1caed0abc110b093806574c1ca0e186e437e4bfcf72"
+        },
+        "math-08": {
+          "bytes": 13395,
+          "decoded_sha256": "de4d029d06abf27c55fd3f4cbd7a3c836c6d2231d233256121f0256aa7fd57a7",
+          "elapsed_ms": 299.54,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "348d90066ff3093ec9e426a8eb8336efc8553c88c84179027e8b45786899e423"
+        },
+        "math-09": {
+          "bytes": 11928,
+          "decoded_sha256": "b53a5fda8cf34b646bd11cd4bc60b5acf1b29ec27541ca1c18f8e948d7f0815d",
+          "elapsed_ms": 285.24,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "19d515ac17975fa6c2840a7cb343fa18d55e5cd3ebfdef77e4d303c62a457a19"
+        },
+        "math-10": {
+          "bytes": 11313,
+          "decoded_sha256": "ece42efb4c58c20a763529051ce424a5a5b7ee4fdd66c73776384e809a62a8ac",
+          "elapsed_ms": 288.55,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "7f5f53ef9817255b0564f85b7d3d5c90e9e33691a349c5f8f576705983a8c5f9"
+        },
+        "math-11": {
+          "bytes": 12744,
+          "decoded_sha256": "641318eab2742297403bac27302407f65763db39ce04ab73d05da2b68d055152",
+          "elapsed_ms": 315.57,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "84603174eaf14d8bc7879aeee280046eb44d456e8c8954e94455aaeacb967f36"
+        },
+        "math-12": {
+          "bytes": 11477,
+          "decoded_sha256": "88d6b42f96102486540d72bf0222fcdbe1e059a8576e54b21e2383e507a5711b",
+          "elapsed_ms": 312.81,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "1a060b23e755c5a4f7b401dda6c6827ffd11e89bc4481deccf710501a0cfd65f"
+        },
+        "math-13": {
+          "bytes": 12873,
+          "decoded_sha256": "d5cd74d9464d84bcd637ef63ea45dcfb3167f39e38b47d1ee7264d9e353694c7",
+          "elapsed_ms": 295.87,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "41a68d156f9dc99947c49173b803572cb4b76a5db7564f592f61e7c18ff47681"
+        },
+        "math-14": {
+          "bytes": 21427,
+          "decoded_sha256": "a8077b8705c128316cd29e5749ba3c1f23ae8ac4dfc477de2673c6662baaf1c8",
+          "elapsed_ms": 333.57,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "53551ba57b45efbb4b49cbb1a23475d20ce16c2e79a4cd155b4c10c0fc0514ab"
+        },
+        "math-15": {
+          "bytes": 14900,
+          "decoded_sha256": "ceec02731f3f7eccfbdcfbb1097af0fa0d478abf2c7f17957976a0f229d70b43",
+          "elapsed_ms": 312.4,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "7afc2a415f5c9cec50f18b4f012c1bb6d97df18f66a903962b09aa49ca873dd5"
+        },
+        "math-16": {
+          "bytes": 14903,
+          "decoded_sha256": "97881380d4b77cec6a427bf4342889e1030000c3bfc69e02a2050a184e4db421",
+          "elapsed_ms": 311.74,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "c9bdc2ca81810ffbd353b331602273bf36e9a6f0d5745371478d186bbb150462"
+        },
+        "math-17": {
+          "bytes": 14986,
+          "decoded_sha256": "ca76db144ad0de10ba233a5899c4dbe6f8194506baa662626baa85790ffbd62f",
+          "elapsed_ms": 370.29,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "f9035548830c372aeffb881c4777c80d0f4ac4e9d01b65fe5e0a525a762cf74d"
+        },
+        "math-18": {
+          "bytes": 11898,
+          "decoded_sha256": "b1a8fbeeaa222b5d438fdb598b3a1b46db1c3fb15e2438d122be4001df9daa9f",
+          "elapsed_ms": 306.18,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "dad4b38e5ca8dba2e97fa5556924eb02177134feb826463309ed4e2166ba9da1"
+        },
+        "math-19": {
+          "bytes": 12327,
+          "decoded_sha256": "42d1c176dabe0eb0a6661b98b5c29b1200b4493bed39a02f6e0519e9a1a87582",
+          "elapsed_ms": 279.67,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "8ae1a9dcf1363b1954d9454cfb04f3aa1bb06ccf231a59c304259353509a751c"
+        },
+        "math-20": {
+          "bytes": 11349,
+          "decoded_sha256": "c19ac45706b2c1d948039387f9ec7ec706f18cb8ccb39468ec6f6a898114ca25",
+          "elapsed_ms": 297.44,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "feb81e7c10e9c335e408f43847674d1ce662fc9cb6fa68d141e67931bc89a364"
+        },
+        "math-grid": {
+          "bytes": 29127,
+          "decoded_sha256": "2a849409d28d682d586a5af2379fbd0184997de4caeb100d26211e10b84cd12e",
+          "elapsed_ms": 516.62,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "0183c4c6ae6ef0e8ddf2f24f8cabe19eb9baafba7c687f5c141b914a0f5647c8"
+        },
+        "oversized": {
+          "bytes": 0,
+          "decoded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "elapsed_ms": 28.48,
+          "exit": 2,
+          "fonts": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "rounded-shape-trimming": {
+          "bytes": 20783,
+          "decoded_sha256": "0afca6c551a2a1ef25c4ad46ce7115c49587558b463a3e3f4e5c6d4524a9c8a5",
+          "elapsed_ms": 99.78,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "9f769b2a4855941c8bfbcf8bb03fa38347049bdbc0b911fc69934aab6ccc7ae0"
+        },
+        "sql-ports": {
+          "bytes": 13165,
+          "decoded_sha256": "1ff8b2bfec2f9d13598b2202abcc3671ccd0441221b687bd8b9e528edc89d5c8",
+          "elapsed_ms": 86.59,
+          "exit": 0,
+          "fonts": 1,
+          "sha256": "a26c0144f93d88ec8f7aad68003c2e10fb3b938963760e874736bbbe38920452"
+        },
+        "unicode-and-self-loop": {
+          "bytes": 15868,
+          "decoded_sha256": "0fe998a3b02c1b48f35b762deacca6308a5676a7ddb2c4b54c94c5c7e4c98451",
+          "elapsed_ms": 94.95,
+          "exit": 0,
+          "fonts": 2,
+          "sha256": "b38903b2eb8da5334effb7cf23bac1d27bb9dff9ba8909e75a42f48ae01fe194"
+        }
+      },
+      "library_sha256": "123f89b74261bdf7b30c8e9068f206417212a7aaa2bafd7482ff62bea214998f"
+    }
+  }
+}

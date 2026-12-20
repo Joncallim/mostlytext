@@ -32,7 +32,9 @@ class D2FontNameRemedyTests(unittest.TestCase):
         self.assertEqual(lodash['browser_wasm']['before']['sha256'], browser['browser_wasm']['sha256'])
         self.assertEqual(origins['browser_wasm']['before'], lodash['browser_wasm']['after'])
         self.assertEqual(hashlib.sha256(wasm_bytes).hexdigest(), origins['browser_wasm']['after']['sha256'])
-        self.assertEqual(hashlib.sha256(native_bytes).hexdigest(), receipt['native_archive']['sha256'])
+        rebuild = json.loads((current.parent / 'd2-native-go-1.27/native-replay.json').read_bytes())
+        self.assertEqual(receipt['native_archive']['sha256'], rebuild['previous_native_sha256'])
+        self.assertEqual(hashlib.sha256(native_bytes).hexdigest(), rebuild['universal_archive_sha256'])
         verify_retained_fonts(files, wasm_bytes, native_bytes, None)
 
     def test_refuses_wrong_predecessor(self):

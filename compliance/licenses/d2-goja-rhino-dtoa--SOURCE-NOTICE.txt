@@ -1,5 +1,5 @@
 Rhino-derived floating-point conversion in Goja, linked into D2 native Quick Look
-Preferred source at https://mostlytext.app/opensource/1.0.0/d2-r9/
+Preferred source at https://mostlytext.app/opensource/1.0.0/d2-r11/
 
 In the preferred D2 source archive, this notice applies to
   module-overrides/goja/ftoa/common.go

@@ -30,6 +30,19 @@ class BuildAttributionTests(unittest.TestCase):
     def test_committed_source_build_notices_pass(self):
         self.assertEqual(len(verify.verify_installed(self.root)['records']), 22)
 
+    def test_historical_credit_does_not_excuse_incorrect_current_module(self):
+        path = self.root / 'compliance/inventory.json'
+        for field, value in [('version', 'v0.0.0'), ('licence_texts', []), ('copyright', '')]:
+            with self.subTest(changed=field):
+                inventory = json.loads((TOOLS.parents[1] / 'compliance/inventory.json').read_text())
+                previous = inventory['historical_d2_publisher_inputs'][0]
+                replacement = previous['id'].replace('d2-build-', 'd2-browser-build-')
+                current = next(c for c in inventory['components'] if c['id'] == replacement)
+                current[field] = value
+                path.write_text(json.dumps(inventory))
+                with self.assertRaisesRegex(ValueError, 'Replacement module'):
+                    verify.verify_installed(self.root)
+
     def test_corrupt_license_rejected(self):
         report = verify.verify_installed(self.root)
         text = report['records'][0]['licence_texts'][0]
