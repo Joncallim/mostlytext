@@ -23,10 +23,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private(set) var recentFileDocuments: RecentFileDocuments!
     private(set) var appSettings: AppSettingsModel!
     let updateChannel = UpdateChannelController()
+    let textFilterMenu = TextFilterMenuCatalog()
     private var sessionStore: WorkspaceSessionStoring!
     private var recoveryBuffer: RecoveryBuffer!
     private var workspaceStateStore: (any WorkspaceStateStoring)!
     private let launchURLs: [URL]
+    private let uiTestSessionDirectory: URL?
     private let launchFolderURL: URL?
     private var hasPendingDocumentOpen = false
     var commandServer: CommandApplicationServer?
@@ -57,8 +59,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             SingleTestInstanceGuard.enforceSingleInstance()
         }
 
-        let defaults = isUITesting
-            ? Self.prepareUITestState(sessionDirectory: Self.sessionDirectory(from: args)) : UserDefaults.standard
+        uiTestSessionDirectory = isUITesting ? Self.sessionDirectory(from: args) : nil
+        let defaults = uiTestSessionDirectory.map(Self.prepareUITestState) ?? .standard
         let bypassImport = isUITesting || SingleTestInstanceGuard.isRunningUnderXCTest
         let identity = Bundle.main.bundleIdentifier ?? "com.joncallim.MacDown2"
         if bypassImport {
@@ -89,8 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
     private func constructApplicationModels() {
         let args = Self.launchArguments
-        if args.contains("-UITesting") {
-            let sessionDir = Self.sessionDirectory(from: args)
+        if let sessionDir = uiTestSessionDirectory {
             sessionStore = WorkspaceSessionStore(fileURL: sessionDir.appendingPathComponent("session.json"))
             recoveryBuffer = RecoveryBuffer(recoveryDirectory: sessionDir.appendingPathComponent(
                 "recovery",
@@ -136,7 +137,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             appSettings: appSettings,
             workspaceStateStore: workspaceStateStore,
             snippetStore: startup.locations.map { SnippetStore(fileURL: $0.snippets) } ?? SnippetStore(),
-            commandsDirectory: startup.locations?.commands ?? TextFilterCommandDiscovery.commandsDirectory,
+            commandsDirectory: uiTestSessionDirectory?.appendingPathComponent("Commands", isDirectory: true)
+                ?? startup.locations?.commands ?? TextFilterCommandDiscovery.commandsDirectory,
             exportRecoveryLocation: startup.locations.map { ExportRecoveryLocation(directory: $0.exportRecovery) }
         )
     }
@@ -165,6 +167,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
     private func finishApplicationStartup() {
         guard !normalLaunchReady else { return }
+        if !SingleTestInstanceGuard.isRunningUnderXCTest || uiTestSessionDirectory != nil {
+            textFilterMenu.start(in: coordinator.commandsDirectory)
+        }
         normalLaunchReady = true
         // Commands become available after migration, including while Welcome is open.
         defer { scheduleCommandServerStart() }
@@ -310,13 +315,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
                 await coordinator.openDocument(at: url)
             }
         }
-    }
-
-    static func regularDocumentURLs(_ urls: [URL]) -> [URL] {
-        urls
-            .filter(\.isFileURL)
-            .map { $0.resolvingFinalSymlink() }
-            .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true }
     }
 }
 

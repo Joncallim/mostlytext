@@ -38,7 +38,8 @@ struct TextFilterCoordinator {
     /// text (§5) — no format restriction, unlike the Markdown- and
     /// JSON-specific formatting commands.
     var canRunTextFilters: Bool {
-        keyEditingTarget != nil
+        _ = coordinator.commandStateRevision
+        return keyEditingTarget != nil
     }
 
     /// Runs `command` against the key window's active editor — the entry
