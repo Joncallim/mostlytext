@@ -1,0 +1,139 @@
+{
+  "app_source": {
+    "commit": "aa076be331330926bbb0433cb5ec854c936cb868",
+    "mermaid_sha256": "a0ac2c6e4db4a1a3e4ef6b37a4ba99b0e50ac0381320fbad962fa26d219d30b6",
+    "pull_requests": [
+      447,
+      467
+    ],
+    "repository": "https://github.com/Joncallim/mostlytext",
+    "tree": "768877db2d359e57473cc196e1f6889ee5fa5111"
+  },
+  "d2_archive": {
+    "files": 484,
+    "manifest_entries": 483,
+    "manifest_sha256": "6fb0a5d9a225da045c1c613f122f238f3cba3a2a73bc060d3a30980bfde02f61",
+    "runtime_matches": {
+      "browser_sha256": "d2dcda2735c3e30c340b54b069c9f7c0be13f24d9a61d455763c34e9e659f84b",
+      "header_sha256": "bcb9db95f6edf84b0fe27426610b2d4d0ac5448d4599611df3d354e7c78f69c1",
+      "native_slices": [
+        {
+          "architecture": "x86_64",
+          "bytes": 29666632,
+          "offset": 48,
+          "slice_sha256": "b4228410b43ee60f3a621a1647f2a4c804ff24caf27f1a3f14375d0fad4683ae"
+        },
+        {
+          "architecture": "arm64",
+          "bytes": 30869448,
+          "offset": 29666680,
+          "slice_sha256": "9d80fe6f5164da87d0429f62d0c3e868ec43041414450ac6a46a90c4f94427ee"
+        }
+      ],
+      "universal_archive_sha256": "bacac41973a6a4d672577bdcf6e3b9bd8d477589470a61bce4ff0ddcac443b94",
+      "wasm_sha256": "bdcdf8ceb9026ca0530fcc958848723e001710f42fbbce846bd4716c8a01974e"
+    },
+    "sha256": "ec3708b36741036abba0091e96e71192856b2a4d90eafed5287eca27369181b0",
+    "size": 200259895
+  },
+  "reused_public_offers": [
+    {
+      "existing_archive": {
+        "http_status": 200,
+        "sha256": "dfbc827faa9c8153276f936216de45d7cf972428a3f0145efa92bd1e870b1e14",
+        "size": 61880938,
+        "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r9/mostlytext-1.0.0-r9-graphviz-source.tar.gz"
+      },
+      "source_page": "https://mostlytext.app/opensource/1.0.0/graphviz-r9/"
+    },
+    {
+      "existing_archive": {
+        "http_status": 200,
+        "sha256": "61a5ffce49b2ae81eb9a3c3ba672fbe802932340eb0cd14c85a138a3678d122b",
+        "size": 36512716,
+        "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r7/mostlytext-1.0.0-r7-mermaid-ams-source.tar.gz"
+      },
+      "source_page": "https://mostlytext.app/opensource/1.0.0/mermaid-ams-r7/"
+    }
+  ],
+  "schema": 1,
+  "scope": {
+    "excluded": [
+      "App, installer and binary release",
+      "Notarization or signing",
+      "Appcast, updater, site download links and promotion",
+      "Replacement of prior pages, releases or tags"
+    ],
+    "proposed": [
+      "Create the four specified public source assets on the website repository under the new tag.",
+      "Add the two source pages and eight fixed redirects to the live mostlytext Worker. Preserve every other route, setting and asset.",
+      "Verify all public downloads anonymously before recording retrieval receipts."
+    ],
+    "supersedes": "Unpublished revision 10. Existing revision 9 and all earlier public materials remain available."
+  },
+  "site_deployment": {
+    "download_redirects_http_308": {
+      "/opensource/1.0.0/r11/SHA256SUMS": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/SHA256SUMS",
+      "/opensource/1.0.0/r11/THIRD_PARTY_NOTICES.md": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/THIRD_PARTY_NOTICES.md",
+      "/opensource/1.0.0/r11/mostlytext-1.0.0-r11-d2-source.tar.gz": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/mostlytext-1.0.0-r11-d2-source.tar.gz",
+      "/opensource/1.0.0/r11/sbom.cdx.json": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/sbom.cdx.json"
+    },
+    "existing_assets_retained": true,
+    "new_pages": [
+      {
+        "sha256": "8db254295e83801940c24f0ec017dbbd874fe2a1687bd4ed7acd05adccd5f9ed",
+        "size": 780,
+        "url": "https://mostlytext.app/opensource/1.0.0/d2-r11/"
+      },
+      {
+        "sha256": "554d899f62fd111cb1f93e129be0ba66b8d3e4f853ab0aebb8dc7d4538d4a5a4",
+        "size": 903,
+        "url": "https://mostlytext.app/opensource/1.0.0/r11/"
+      }
+    ],
+    "page_aliases_http_308": {
+      "/opensource/1.0.0/d2-r11": "/opensource/1.0.0/d2-r11/",
+      "/opensource/1.0.0/d2-r11/index.html": "/opensource/1.0.0/d2-r11/",
+      "/opensource/1.0.0/r11": "/opensource/1.0.0/r11/",
+      "/opensource/1.0.0/r11/index.html": "/opensource/1.0.0/r11/"
+    },
+    "worker": "mostlytext"
+  },
+  "site_release": {
+    "assets": [
+      {
+        "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/SHA256SUMS",
+        "name": "SHA256SUMS",
+        "sha256": "90c59a026381a48517788b77e831c95e66c2375c7ced595f61da9caf8d213366",
+        "size": 273,
+        "website_url": "https://mostlytext.app/opensource/1.0.0/r11/SHA256SUMS"
+      },
+      {
+        "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/THIRD_PARTY_NOTICES.md",
+        "name": "THIRD_PARTY_NOTICES.md",
+        "sha256": "23054fa8d903b2ab89b5c3360970fe0010f44ad514371554c43e93557d2c9f9f",
+        "size": 1281935,
+        "website_url": "https://mostlytext.app/opensource/1.0.0/r11/THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/mostlytext-1.0.0-r11-d2-source.tar.gz",
+        "name": "mostlytext-1.0.0-r11-d2-source.tar.gz",
+        "sha256": "ec3708b36741036abba0091e96e71192856b2a4d90eafed5287eca27369181b0",
+        "size": 200259895,
+        "website_url": "https://mostlytext.app/opensource/1.0.0/r11/mostlytext-1.0.0-r11-d2-source.tar.gz"
+      },
+      {
+        "github_url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/sbom.cdx.json",
+        "name": "sbom.cdx.json",
+        "sha256": "503a4d359a25166e86df0387e0d4064d9d9277b8f26b1ac7a4d23c23276b8894",
+        "size": 235125,
+        "website_url": "https://mostlytext.app/opensource/1.0.0/r11/sbom.cdx.json"
+      }
+    ],
+    "repository": "https://github.com/Joncallim/mostlytext-site",
+    "set_as_latest": false,
+    "tag": "mostlytext-source-1.0.0-r11",
+    "target_commit": "d7691ed54eea916f96eb0e09bf995afda18e1a57"
+  },
+  "status": "proposed for owner approval"
+}

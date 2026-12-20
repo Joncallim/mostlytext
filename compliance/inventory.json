@@ -161,11 +161,65 @@
         "required": true,
         "reason": "MPL-2.0 modified file",
         "location": "https://mostlytext.app/opensource/1.0.0/d2-r11/",
-        "status": "planned"
+        "status": "verified",
+        "materials": [
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/SHA256SUMS",
+            "size": 273,
+            "sha256": "90c59a026381a48517788b77e831c95e66c2375c7ced595f61da9caf8d213366"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/THIRD_PARTY_NOTICES.md",
+            "size": 1281935,
+            "sha256": "23054fa8d903b2ab89b5c3360970fe0010f44ad514371554c43e93557d2c9f9f"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/mostlytext-1.0.0-r11-d2-source.tar.gz",
+            "size": 200259895,
+            "sha256": "ec3708b36741036abba0091e96e71192856b2a4d90eafed5287eca27369181b0"
+          },
+          {
+            "url": "https://github.com/Joncallim/mostlytext-site/releases/download/mostlytext-source-1.0.0-r11/sbom.cdx.json",
+            "size": 235125,
+            "sha256": "503a4d359a25166e86df0387e0d4064d9d9277b8f26b1ac7a4d23c23276b8894"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/d2-r11/",
+            "size": 780,
+            "sha256": "8db254295e83801940c24f0ec017dbbd874fe2a1687bd4ed7acd05adccd5f9ed"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r11/",
+            "size": 903,
+            "sha256": "554d899f62fd111cb1f93e129be0ba66b8d3e4f853ab0aebb8dc7d4538d4a5a4"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r11/SHA256SUMS",
+            "size": 273,
+            "sha256": "90c59a026381a48517788b77e831c95e66c2375c7ced595f61da9caf8d213366"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r11/THIRD_PARTY_NOTICES.md",
+            "size": 1281935,
+            "sha256": "23054fa8d903b2ab89b5c3360970fe0010f44ad514371554c43e93557d2c9f9f"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r11/mostlytext-1.0.0-r11-d2-source.tar.gz",
+            "size": 200259895,
+            "sha256": "ec3708b36741036abba0091e96e71192856b2a4d90eafed5287eca27369181b0"
+          },
+          {
+            "url": "https://mostlytext.app/opensource/1.0.0/r11/sbom.cdx.json",
+            "size": 235125,
+            "sha256": "503a4d359a25166e86df0387e0d4064d9d9277b8f26b1ac7a4d23c23276b8894"
+          }
+        ],
+        "verification": {
+          "receipt": "compliance/evidence/source-offers/d2-r11-anonymous-retrieval.json",
+          "sha256": "740285050324d97dabda93651666b56f8a583a38cedfa3dbb6c08996e08fb748"
+        }
       },
-      "open_items": [
-        "Publish the approved combined revision 11 browser and native D2 source materials and verify anonymous retrieval of every site and GitHub asset before release. The revision 9 receipt is historical."
-      ],
+      "open_items": [],
       "runtime_resources": [
         {
           "name": "d2-browser.js",
