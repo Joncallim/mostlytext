@@ -76,3 +76,65 @@ had SHA-256 `bb8efad4cfba4ac1595f202c08c48e8adc53a424a0322734f4298b5171ec2412`.
 These times cover only source escaping and its preformatted wrapper.
 Installed Finder reply timing, the cold Mermaid launch and final signed
 acceptance remain separate checks.
+
+## One reply deadline across a cold launch
+
+The [Intel Finder diagnostic](https://github.com/Joncallim/mostlytext/actions/runs/50834999683)
+used the revised source fallback and eight matched documents. Its combined
+UI test exceeded 120 seconds and delivered no final visibility attachment.
+The logs still show seven prepared replies taking 2.816–4.161 seconds. On
+the first 110,000-byte mixed file the child published 118,263 bytes at
+about 3.517 seconds. The provider refused the request at 4.061 seconds.
+The trace cannot identify which refusal path won. No Mermaid vector receipt
+was logged. These partial provider timings do not establish a UI verdict.
+
+| Matched pair | Mixed reply | Mermaid control reply |
+|---|---:|---:|
+| 01 / 05 | Refused | 3.009903 s |
+| 02 / 06 | 3.006891 s | 2.815726 s |
+| 03 / 07 | 2.819761 s | 2.822807 s |
+| 04 / 08 | 2.833912 s | 4.160642 s |
+
+All eight fixture hashes matched the earlier comparison. The [Intel
+archive](https://github.com/Joncallim/mostlytext/actions/runs/50834999683/artifacts/17452804768)
+was 64,879,440 bytes with SHA-256
+`131ab1ebc08869b71a4b64c13aaa502646295a56c1c51d8d099b420c51241f2d`.
+The [ARM baseline](https://github.com/Joncallim/mostlytext/actions/runs/50830464366)
+could not obtain a runner. The unpaired [activity
+control](https://github.com/Joncallim/mostlytext/actions/runs/50830861484)
+was cancelled while still queued. No activity change ships.
+
+The extension previously started a four-second timer after opening the
+selected file and sending its request. The service separately gave each
+child three seconds after spawning it. Three seconds of service launch
+delay could leave the service waiting until second six.
+The provider now sets an absolute system-uptime deadline before opening
+the selected file and sends it with the same read-only handle over private
+XPC. The service ends its wait at the earlier of its existing three-second
+cap and 250 ms before the provider deadline. This leaves time to collect
+a completed snapshot and deliver it over XPC. System scheduling delays
+can still exhaust that reserve. A launch within 750 ms still allows the
+full service budget.
+
+Only the service parent kills and reaps its exact child. The separate
+orphan watchdog, two-child admission, source-first publication, alternating
+completion markers, byte limits, one-shot replies and cancellation remain.
+The service rejects invalid or exhausted budgets before spawning a child.
+Cancellation discards the client reply. Work already admitted can continue
+until the service deadline. Install the updated extension and its embedded
+worker together because their private XPC method signature changed.
+
+A headless Swift Testing harness compiled the shipping process controller,
+transport protocol and app's process tests. With three seconds of simulated
+startup and a blocked fake renderer, the old controller returned the source
+and math snapshots 2.003 and 2.006 seconds past the provider deadline.
+Both cases now return their last complete bytes in about 750 ms and ignore
+the partial next snapshot. All ten process cases passed in Debug and
+Release. A separate anonymous XPC check with the client pointed at a test
+endpoint transferred the exact deadline and file bytes, accepted the
+6,295,552-byte limit and discarded an oversized reply, a late reply and
+a cancelled request's result. A locked arm64 Release build with signing
+disabled passed. The extension and worker embedded in that app contained
+the same revised method selector. This build was never launched. Installed
+Finder timing, the two-second target for mixed documents, visible diagrams
+and signed-candidate tests remain open.

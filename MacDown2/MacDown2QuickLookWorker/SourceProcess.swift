@@ -24,11 +24,23 @@ enum SourceProcess {
         let latest: UInt8?
     }
 
-    private static let seconds = 3.0
+    private static let maximumChildSeconds = 3.0
+    private static let deliveryReserve = 0.25
     private static let maximumOutputBytes = QuickLookSourceBudget.maximumHTMLBytes
     private static let childSlots = ChildSlots()
 
-    static func run(selectedDescriptor: Int32, executable: URL? = Bundle.main.executableURL) -> Result {
+    /// Charge cold startup to the provider's budget, leaving time to collect
+    /// an immutable snapshot and deliver it over XPC. Never extend the child cap.
+    static func childDeadline(replyByUptime: TimeInterval, now: TimeInterval) -> TimeInterval? {
+        guard replyByUptime.isFinite else { return nil }
+        let deadline = min(now + maximumChildSeconds, replyByUptime - deliveryReserve)
+        return deadline > now ? deadline : nil
+    }
+
+    static func run(selectedDescriptor: Int32, replyByUptime: TimeInterval,
+                    executable: URL? = Bundle.main.executableURL) -> Result {
+        guard let deadline = childDeadline(replyByUptime: replyByUptime, now: ProcessInfo.processInfo.systemUptime)
+        else { return Result(data: nil, status: .timedOut) }
         guard let executable,
               executable.path.hasSuffix("/MostlyTextQuickLookWorker")
         else { return Result(data: nil, status: .failed) }
@@ -41,12 +53,13 @@ enum SourceProcess {
         guard let fallbackReady = makeOutput() else { return Result(data: nil, status: .failed) }
         defer { close(fallbackReady) }
         let outputs = Outputs(fallback: fallback, derived: derived, combined: combined, marker: fallbackReady)
+        guard ProcessInfo.processInfo.systemUptime < deadline else { return Result(data: nil, status: .timedOut) }
         guard childSlots.claim() else { return Result(data: nil, status: .failed) }
         guard let child = spawn(executable: executable, source: selectedDescriptor, outputs: outputs) else {
             childSlots.release()
             return Result(data: nil, status: .failed)
         }
-        return awaitChild(child, outputs: outputs)
+        return awaitChild(child, outputs: outputs, deadline: deadline)
     }
 
     private static func makeOutput() -> Int32? {
@@ -106,8 +119,7 @@ enum SourceProcess {
         return launched == 0 && child > 0 ? child : nil
     }
 
-    private static func awaitChild(_ child: pid_t, outputs: Outputs) -> Result {
-        let deadline = ProcessInfo.processInfo.systemUptime + seconds
+    private static func awaitChild(_ child: pid_t, outputs: Outputs, deadline: TimeInterval) -> Result {
         while true {
             var status: Int32 = 0
             let waited = waitpid(child, &status, WNOHANG)

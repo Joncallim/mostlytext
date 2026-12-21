@@ -47,7 +47,7 @@ private final class DerivedReplyState {
 }
 
 private func sourceWorkerMain() -> Never {
-    // The service also kills/reaps this exact child at three seconds. This
+    // The service kills/reaps this child at or before three seconds. This
     // independent in-child guard prevents an orphaned blocked read if the
     // service itself disappears after spawning it.
     let watchdogReady = DispatchSemaphore(value: 0)
@@ -133,7 +133,7 @@ private final class SourceReply: @unchecked Sendable {
 }
 
 private final class SourceHandler: NSObject, QuickLookWorkerProtocol {
-    func renderSource(_ selectedFile: FileHandle,
+    func renderSource(_ selectedFile: FileHandle, replyByUptime: TimeInterval,
                       withReply reply: @escaping (NSData?, NSNumber) -> Void) {
         guard hasRequiredSandbox(), admission.claim() else {
             reply(nil, NSNumber(value: QuickLookWorkerStatus.refused.rawValue))
@@ -143,7 +143,7 @@ private final class SourceHandler: NSObject, QuickLookWorkerProtocol {
         let completion = SourceReply(reply)
         Thread.detachNewThread {
             defer { admission.release() }
-            let result = SourceProcess.run(selectedDescriptor: retained.fileDescriptor)
+            let result = SourceProcess.run(selectedDescriptor: retained.fileDescriptor, replyByUptime: replyByUptime)
             completion.finish(result.data, status: result.status)
         }
     }

@@ -10,8 +10,7 @@ struct QuickLookSourceProcessTests {
     @Test func inheritedSelectedDescriptorAndOutputDescriptorWork() throws {
         let fixture = try QuickLookSourceProcessFixture(mode: .echo)
         defer { fixture.remove() }
-        let result = SourceProcess.run(selectedDescriptor: fixture.selected.fileDescriptor,
-                                       executable: fixture.executable)
+        let result = fixture.run()
         #expect(result.status == .complete)
         #expect(try String(data: #require(result.data), encoding: .utf8)
             == "<html><body># selected</body></html>")
@@ -23,8 +22,7 @@ struct QuickLookSourceProcessTests {
         defer { fixture.remove() }
 
         let started = ProcessInfo.processInfo.systemUptime
-        let result = SourceProcess.run(selectedDescriptor: fixture.selected.fileDescriptor,
-                                       executable: fixture.executable)
+        let result = fixture.run()
         let elapsed = ProcessInfo.processInfo.systemUptime - started
         #expect(result.status == .timedOut)
         #expect(result.data == nil)
@@ -48,8 +46,7 @@ struct QuickLookSourceProcessTests {
         let fixture = try QuickLookSourceProcessFixture(mode: .fallbackThenPartialDerived)
         defer { fixture.remove() }
         let started = ProcessInfo.processInfo.systemUptime
-        let result = SourceProcess.run(selectedDescriptor: fixture.selected.fileDescriptor,
-                                       executable: fixture.executable)
+        let result = fixture.run()
         let elapsed = ProcessInfo.processInfo.systemUptime - started
         #expect(result.status == .complete)
         #expect(try String(data: #require(result.data), encoding: .utf8)
@@ -68,11 +65,49 @@ struct QuickLookSourceProcessTests {
         #expect(waited == -1 && errno == ECHILD, "The fallback child was not reaped")
     }
 
+    @Test func childWaitReservesDeliveryTimeWithoutExtendingEitherLimit() {
+        #expect(QuickLookSourceBudget.replyTimeout == 4)
+        #expect(SourceProcess.childDeadline(replyByUptime: 104, now: 100) == 103)
+        #expect(SourceProcess.childDeadline(replyByUptime: 104, now: 100.75) == 103.75)
+        #expect(SourceProcess.childDeadline(replyByUptime: 104, now: 103) == 103.75)
+        #expect(SourceProcess.childDeadline(replyByUptime: 104, now: 103.75) == nil)
+        #expect(SourceProcess.childDeadline(replyByUptime: 200, now: 100) == 103)
+    }
+
+    @Test func exhaustedAndInvalidBudgetsRefuseWorkBeforeSpawning() throws {
+        let fixture = try QuickLookSourceProcessFixture(mode: .sleep)
+        defer { fixture.remove() }
+        let now = ProcessInfo.processInfo.systemUptime
+        for deadline in [now - 1, now + 0.25, .infinity, -.infinity, .nan] {
+            let result = fixture.run(replyByUptime: deadline)
+            #expect(result.status == .timedOut)
+            #expect(result.data == nil)
+            #expect(!FileManager.default.fileExists(atPath: fixture.pidFile.path))
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func delayedServiceReturnsOnlyCompleteSnapshotsBeforeTheProviderExpires() throws {
+        for mode in [QuickLookSourceProcessFixture.Mode.fallbackThenPartialDerived, .mathThenBlockedDiagram] {
+            let fixture = try QuickLookSourceProcessFixture(mode: mode)
+            defer { fixture.remove() }
+            // Model a cold start without depending on the host to reproduce one.
+            let providerStarted = ProcessInfo.processInfo.systemUptime - 3
+            let replyBy = providerStarted + 4
+            let result = fixture.run(replyByUptime: replyBy)
+            let finished = ProcessInfo.processInfo.systemUptime
+            #expect(finished < replyBy)
+            #expect(result.status == .complete)
+            let completed = mode == .fallbackThenPartialDerived ? "# selected" : "completed math"
+            #expect(try String(data: #require(result.data), encoding: .utf8)
+                == "<html><body>\(completed)</body></html>")
+        }
+    }
+
     @Test func completedDerivedReplyIsPreferredOnlyAfterItsMarker() throws {
         let fixture = try QuickLookSourceProcessFixture(mode: .completedDerived)
         defer { fixture.remove() }
-        let result = SourceProcess.run(selectedDescriptor: fixture.selected.fileDescriptor,
-                                       executable: fixture.executable)
+        let result = fixture.run()
         #expect(result.status == .complete)
         #expect(try String(data: #require(result.data), encoding: .utf8)
             == "<html><body>derived</body></html>")
@@ -83,8 +118,7 @@ struct QuickLookSourceProcessTests {
         let fixture = try QuickLookSourceProcessFixture(mode: .mathThenBlockedDiagram)
         defer { fixture.remove() }
         let started = ProcessInfo.processInfo.systemUptime
-        let result = SourceProcess.run(selectedDescriptor: fixture.selected.fileDescriptor,
-                                       executable: fixture.executable)
+        let result = fixture.run()
         let elapsed = ProcessInfo.processInfo.systemUptime - started
         #expect(result.status == .complete)
         #expect(try String(data: #require(result.data), encoding: .utf8)
@@ -95,8 +129,7 @@ struct QuickLookSourceProcessTests {
     @Test func completedCombinedReplySupersedesStagedMath() throws {
         let fixture = try QuickLookSourceProcessFixture(mode: .completedCombined)
         defer { fixture.remove() }
-        let result = SourceProcess.run(selectedDescriptor: fixture.selected.fileDescriptor,
-                                       executable: fixture.executable)
+        let result = fixture.run()
         #expect(result.status == .complete)
         #expect(try String(data: #require(result.data), encoding: .utf8)
             == "<html><body>math and graph</body></html>")
@@ -106,8 +139,7 @@ struct QuickLookSourceProcessTests {
     func completedDiagramsSurviveBlockedLaterFence() throws {
         let fixture = try QuickLookSourceProcessFixture(mode: .diagramThenBlockedDiagram)
         defer { fixture.remove() }
-        let result = SourceProcess.run(selectedDescriptor: fixture.selected.fileDescriptor,
-                                       executable: fixture.executable)
+        let result = fixture.run()
         #expect(result.status == .complete)
         #expect(try String(data: #require(result.data), encoding: .utf8)
             == "<html><body>two diagrams</body></html>")
@@ -163,6 +195,12 @@ private struct QuickLookSourceProcessFixture {
         let input = directory.appendingPathComponent("selected.md")
         try Data("# selected\n".utf8).write(to: input)
         selected = try FileHandle(forReadingFrom: input)
+    }
+
+    func run(replyByUptime: TimeInterval = ProcessInfo.processInfo.systemUptime + QuickLookSourceBudget.replyTimeout)
+        -> SourceProcess.Result {
+        SourceProcess.run(selectedDescriptor: selected.fileDescriptor, replyByUptime: replyByUptime,
+                          executable: executable)
     }
 
     func remove() {
