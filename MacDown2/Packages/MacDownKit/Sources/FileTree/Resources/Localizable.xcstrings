@@ -41,13 +41,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "\"%@\" is not a valid name."
+            "value": "「%@」は無効な名前です。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "\"%@\" is not a valid name."
+            "value": "„%@” nie jest prawidłową nazwą."
           }
         }
       }
@@ -136,13 +136,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder operation failed (POSIX error %d)."
+            "value": "フォルダの操作に失敗しました（POSIXエラー%d）。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder operation failed (POSIX error %d)."
+            "value": "Operacja na folderze nie powiodła się (błąd POSIX %d)."
           }
         }
       }
@@ -297,13 +297,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Untrusted folder move."
+            "value": "フォルダの移動が安全かどうか確認できません。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Untrusted folder move."
+            "value": "Nie można potwierdzić, że przeniesienie folderu jest bezpieczne."
           }
         }
       }

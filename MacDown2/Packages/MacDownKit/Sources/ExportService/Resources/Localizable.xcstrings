@@ -13,13 +13,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@ is not an image file"
+            "value": "%@は画像ファイルではありません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@ is not an image file"
+            "value": "%@ nie jest plikiem obrazu"
           }
         }
       }
@@ -36,13 +36,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%lld math or diagram fragment(s) sit inside a link, reference definition or HTML construct and cannot be placed there; they are exported as their source text"
+            "value": "%lld個の数式または図の断片は、リンク、参照定義、またはHTML構造の中にあるため、その位置には配置できません。元のソーステキストとして書き出します"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%lld math or diagram fragment(s) sit inside a link, reference definition or HTML construct and cannot be placed there; they are exported as their source text"
+            "value": "Nie można umieścić fragmentów matematycznych lub diagramów wewnątrz odnośnika, definicji odwołania ani konstrukcji HTML. Liczba takich fragmentów: %lld. Zostaną wyeksportowane jako tekst źródłowy"
           }
         }
       }
@@ -87,13 +87,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Authored raw HTML is rendered best-effort by the print system; it cannot load scripts or remote resources."
+            "value": "直接記述されたHTMLは、プリントシステムで可能な範囲で描画します。スクリプトやリモートリソースは読み込めません。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Authored raw HTML is rendered best-effort by the print system; it cannot load scripts or remote resources."
+            "value": "System drukowania renderuje surowy kod HTML w miarę swoich możliwości. Nie może wczytywać skryptów ani zasobów zdalnych."
           }
         }
       }
@@ -132,13 +132,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Check the table-of-contents source and nearby HTML, or remove the table-of-contents marker before exporting."
+            "value": "目次のソースとその前後のHTMLを確認するか、目次マーカーを削除してから書き出してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Check the table-of-contents source and nearby HTML, or remove the table-of-contents marker before exporting."
+            "value": "Przed eksportem sprawdź kod źródłowy spisu treści i sąsiadujący z nim kod HTML lub usuń znacznik spisu treści."
           }
         }
       }
@@ -354,13 +354,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Export was stopped because the requested table of contents could not be linked to verified headings."
+            "value": "指定された目次を検証済みの見出しにリンクできなかったため、書き出しを停止しました。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Export was stopped because the requested table of contents could not be linked to verified headings."
+            "value": "Eksport zatrzymano, ponieważ nie można było połączyć pozycji spisu treści ze zweryfikowanymi nagłówkami."
           }
         }
       }
@@ -473,13 +473,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preparing private PDF output failed at %@ (POSIX %d)."
+            "value": "PDF出力用の専用領域を準備できませんでした（処理：%@、POSIX %d）。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preparing private PDF output failed at %@ (POSIX %d)."
+            "value": "Nie udało się przygotować prywatnego pliku PDF na etapie „%@” (błąd POSIX %d)."
           }
         }
       }
@@ -496,13 +496,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preparing private PDF output failed at %@ (directory identity changed)."
+            "value": "PDF出力用の専用領域を準備できませんでした（処理：%@、ディレクトリが別のものに置き換わりました）。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preparing private PDF output failed at %@ (directory identity changed)."
+            "value": "Nie udało się przygotować prywatnego pliku PDF na etapie „%@” (zmieniła się tożsamość folderu)."
           }
         }
       }
@@ -570,13 +570,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Removed the target of \"%@\": that URL scheme is not allowed in an exported document."
+            "value": "「%@」のリンク先を削除しました。このURLスキームは書き出す書類では許可されていません。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Removed the target of \"%@\": that URL scheme is not allowed in an exported document."
+            "value": "Usunięto adres docelowy odnośnika „%@”, ponieważ ten schemat URL jest niedozwolony w eksportowanym dokumencie."
           }
         }
       }
@@ -759,13 +759,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The front-matter \"title\" is not a single value, so it was not used as the document title."
+            "value": "フロントマターの「title」が単一の値ではないため、書類のタイトルとして使用しませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The front-matter \"title\" is not a single value, so it was not used as the document title."
+            "value": "Pole „title” w metadanych na początku dokumentu nie zawiera pojedynczej wartości, więc nie użyto go jako tytułu dokumentu."
           }
         }
       }
@@ -788,13 +788,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The generated diagram could not be safely included in this export."
+            "value": "生成された図を安全に書き出せませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The generated diagram could not be safely included in this export."
+            "value": "Nie można bezpiecznie dołączyć wygenerowanego diagramu do tego eksportu."
           }
         }
       }
@@ -911,13 +911,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Try exporting the diagram as its authored source."
+            "value": "図を元のソースのまま書き出してみてください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Try exporting the diagram as its authored source."
+            "value": "Spróbuj wyeksportować diagram w postaci oryginalnego kodu źródłowego."
           }
         }
       }
@@ -934,13 +934,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Unresolved resource \"%@\": %@."
+            "value": "リソース「%@」を解決できませんでした（%@）。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Unresolved resource \"%@\": %@."
+            "value": "Nie można rozpoznać zasobu „%@”. %@."
           }
         }
       }
@@ -979,13 +979,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "a diagram inside a list item or block quote is exported as its source text"
+            "value": "リスト項目やブロック引用の中の図は、元のソーステキストとして書き出します"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "a diagram inside a list item or block quote is exported as its source text"
+            "value": "diagram w elemencie listy lub cytacie blokowym jest eksportowany jako tekst źródłowy"
           }
         }
       }
@@ -1008,13 +1008,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "cmark could not create a parser"
+            "value": "cmarkでパーサを作成できませんでした"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "cmark could not create a parser"
+            "value": "biblioteka cmark nie mogła utworzyć parsera"
           }
         }
       }
@@ -1037,13 +1037,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "cmark could not render HTML"
+            "value": "cmarkでHTMLを描画できませんでした"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "cmark could not render HTML"
+            "value": "biblioteka cmark nie mogła wyrenderować kodu HTML"
           }
         }
       }
@@ -1066,13 +1066,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "cmark produced no document"
+            "value": "cmarkで書類が生成されませんでした"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "cmark produced no document"
+            "value": "biblioteka cmark nie utworzyła dokumentu"
           }
         }
       }
@@ -1089,13 +1089,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "create print directory"
+            "value": "プリント用ディレクトリの作成"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "create print directory"
+            "value": "tworzenie folderu wydruku"
           }
         }
       }
@@ -1112,13 +1112,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived SVG identifiers could not be safely isolated; authored source preserved"
+            "value": "生成されたSVGの識別子を安全に分離できなかったため、元のソースを保持しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived SVG identifiers could not be safely isolated; authored source preserved"
+            "value": "nie można bezpiecznie odizolować wygenerowanych identyfikatorów SVG. Zachowano oryginalny tekst źródłowy"
           }
         }
       }
@@ -1135,13 +1135,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution exceeds the %@ total derived HTML limit; authored source preserved"
+            "value": "生成されたコンテンツが、生成HTMLの合計サイズの上限（%@）を超えるため、元のソースを保持しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution exceeds the %@ total derived HTML limit; authored source preserved"
+            "value": "wygenerowany fragment powoduje przekroczenie łącznego limitu wygenerowanego kodu HTML (%@). Zachowano oryginalny tekst źródłowy"
           }
         }
       }
@@ -1158,13 +1158,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution exceeds the %lld-fragment export limit; authored source preserved"
+            "value": "生成されたコンテンツが書き出せる断片数の上限（%lld個）を超えるため、元のソースを保持しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution exceeds the %lld-fragment export limit; authored source preserved"
+            "value": "wygenerowany fragment powoduje przekroczenie limitu liczby eksportowanych fragmentów (%lld). Zachowano oryginalny tekst źródłowy"
           }
         }
       }
@@ -1181,13 +1181,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution failed in its renderer; authored source preserved"
+            "value": "コンテンツの描画に失敗したため、元のソースを保持しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution failed in its renderer; authored source preserved"
+            "value": "nie udało się wyrenderować wygenerowanego fragmentu. Zachowano oryginalny tekst źródłowy"
           }
         }
       }
@@ -1204,13 +1204,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution is stale (source generation %llu != %llu); authored source preserved"
+            "value": "生成されたコンテンツが古いため（ソースの世代：%llu != %llu）、元のソースを保持しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution is stale (source generation %llu != %llu); authored source preserved"
+            "value": "wygenerowany fragment jest nieaktualny (wersja źródła %llu != %llu). Zachowano oryginalny tekst źródłowy"
           }
         }
       }
@@ -1227,13 +1227,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution produced no HTML; authored source preserved"
+            "value": "コンテンツからHTMLが生成されなかったため、元のソースを保持しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution produced no HTML; authored source preserved"
+            "value": "dla wygenerowanego fragmentu nie powstał kod HTML. Zachowano oryginalny tekst źródłowy"
           }
         }
       }
@@ -1250,13 +1250,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution range %@ is outside the document body; authored source preserved"
+            "value": "生成されたコンテンツの範囲%@が書類の本文の外にあるため、元のソースを保持しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution range %@ is outside the document body; authored source preserved"
+            "value": "zakres wygenerowanego fragmentu %@ znajduje się poza treścią dokumentu. Zachowano oryginalny tekst źródłowy"
           }
         }
       }
@@ -1273,13 +1273,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution range exceeds the body; authored source preserved"
+            "value": "生成されたコンテンツの範囲が本文を超えているため、元のソースを保持しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution range exceeds the body; authored source preserved"
+            "value": "zakres wygenerowanego fragmentu wykracza poza treść dokumentu. Zachowano oryginalny tekst źródłowy"
           }
         }
       }
@@ -1296,13 +1296,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution range is empty; authored source preserved"
+            "value": "生成されたコンテンツの範囲が空のため、元のソースを保持しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution range is empty; authored source preserved"
+            "value": "zakres wygenerowanego fragmentu jest pusty. Zachowano oryginalny tekst źródłowy"
           }
         }
       }
@@ -1319,13 +1319,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution range overlaps another contribution; authored source preserved"
+            "value": "生成されたコンテンツの範囲がほかのコンテンツと重なるため、元のソースを保持しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "derived contribution range overlaps another contribution; authored source preserved"
+            "value": "zakres wygenerowanego fragmentu nakłada się na inny fragment. Zachowano oryginalny tekst źródłowy"
           }
         }
       }
@@ -1371,13 +1371,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "generated diagram could not be safely isolated; authored source preserved"
+            "value": "生成された図を安全に分離できなかったため、元のソースを保持しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "generated diagram could not be safely isolated; authored source preserved"
+            "value": "nie można bezpiecznie odizolować wygenerowanego diagramu. Zachowano oryginalny tekst źródłowy"
           }
         }
       }
@@ -1394,13 +1394,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "inspect print directory"
+            "value": "プリント用ディレクトリの調査"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "inspect print directory"
+            "value": "sprawdzanie folderu wydruku"
           }
         }
       }
@@ -1417,13 +1417,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "inspect temporary base"
+            "value": "一時ファイルの親ディレクトリの調査"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "inspect temporary base"
+            "value": "sprawdzanie głównego folderu tymczasowego"
           }
         }
       }
@@ -1469,13 +1469,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "open print directory"
+            "value": "プリント用ディレクトリを開く処理"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "open print directory"
+            "value": "otwieranie folderu wydruku"
           }
         }
       }
@@ -1492,13 +1492,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "open temporary base"
+            "value": "一時ファイルの親ディレクトリを開く処理"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "open temporary base"
+            "value": "otwieranie głównego folderu tymczasowego"
           }
         }
       }
@@ -1515,13 +1515,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "reference is not a usable file path"
+            "value": "参照先はファイルパスとして使用できません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "reference is not a usable file path"
+            "value": "odwołania nie można użyć jako ścieżki pliku"
           }
         }
       }
@@ -1538,13 +1538,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "remote resource is not fetched during offline export"
+            "value": "オフラインでの書き出し中はリモートリソースを取得しません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "remote resource is not fetched during offline export"
+            "value": "zasoby zdalne nie są pobierane podczas eksportu bez dostępu do sieci"
           }
         }
       }
@@ -1590,13 +1590,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "resource is larger than the %@ per-file export limit"
+            "value": "リソースがファイルごとの書き出しサイズの上限（%@）を超えています"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "resource is larger than the %@ per-file export limit"
+            "value": "rozmiar zasobu przekracza limit eksportu pojedynczego pliku (%@)"
           }
         }
       }
@@ -1613,13 +1613,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "resource is outside the document's folder"
+            "value": "リソースが書類のフォルダの外にあります"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "resource is outside the document's folder"
+            "value": "zasób znajduje się poza folderem dokumentu"
           }
         }
       }
@@ -1664,13 +1664,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "the composed document is %@, over the %@ export limit"
+            "value": "組み立て後の書類のサイズは%@で、書き出しの上限（%@）を超えています"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "the composed document is %@, over the %@ export limit"
+            "value": "rozmiar złożonego dokumentu (%@) przekracza limit eksportu (%@)"
           }
         }
       }
@@ -1687,13 +1687,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "the document contains too much text that expands during export (limit: %@)"
+            "value": "書き出し時にサイズが増えるテキストが書類に多すぎます（上限：%@）"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "the document contains too much text that expands during export (limit: %@)"
+            "value": "dokument zawiera zbyt dużo tekstu, którego rozmiar rośnie podczas eksportu (limit: %@)"
           }
         }
       }
@@ -1710,13 +1710,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "the document is %@, over the %@ export limit"
+            "value": "書類のサイズは%@で、書き出しの上限（%@）を超えています"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "the document is %@, over the %@ export limit"
+            "value": "rozmiar dokumentu (%@) przekracza limit eksportu (%@)"
           }
         }
       }
@@ -1733,13 +1733,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "the export already carries its %lld-resource limit"
+            "value": "書き出しに含められるリソース数の上限（%lld個）にすでに達しています"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "the export already carries its %lld-resource limit"
+            "value": "osiągnięto już limit liczby zasobów w eksporcie (%lld)"
           }
         }
       }
@@ -1756,13 +1756,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "the export exceeds its %@ total resource limit"
+            "value": "書き出すリソースの合計サイズが上限（%@）を超えています"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "the export exceeds its %@ total resource limit"
+            "value": "eksport przekracza limit łącznego rozmiaru zasobów (%@)"
           }
         }
       }
@@ -1835,13 +1835,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "validate print directory"
+            "value": "プリント用ディレクトリの検証"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "validate print directory"
+            "value": "weryfikacja folderu wydruku"
           }
         }
       }
@@ -1858,13 +1858,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "validate temporary base"
+            "value": "一時ファイルの親ディレクトリの検証"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "validate temporary base"
+            "value": "weryfikacja głównego folderu tymczasowego"
           }
         }
       }
@@ -1909,13 +1909,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "…and %lld more."
+            "value": "…ほか%lld件。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "…and %lld more."
+            "value": "…i jeszcze %lld."
           }
         }
       }

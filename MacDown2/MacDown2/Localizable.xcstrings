@@ -85,13 +85,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "\"%@\" Failed"
+            "value": "「%@」に失敗しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "\"%@\" Failed"
+            "value": "Nie udało się wykonać polecenia „%@”"
           }
         }
       }
@@ -318,7 +318,7 @@
       }
     },
     "%@, %@": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -393,19 +393,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@, user command"
+            "value": "%@、ユーザコマンド"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@, user command"
+            "value": "%@, polecenie użytkownika"
           }
         }
       }
     },
     "%lld": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -660,13 +660,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%lld entries in snippets.json were skipped."
+            "value": "snippets.jsonの%lld件の項目をスキップしました。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%lld entries in snippets.json were skipped."
+            "value": "Pominięte wpisy w pliku snippets.json: %lld."
           }
         }
       }
@@ -1166,13 +1166,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "A competing version was preserved separately."
+            "value": "競合するバージョンを別に保存しました。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "A competing version was preserved separately."
+            "value": "Zachowano oddzielnie konkurencyjną wersję."
           }
         }
       }
@@ -1333,13 +1333,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Add Cursor Above"
+            "value": "上にカーソルを追加"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Add Cursor Above"
+            "value": "Dodaj kursor powyżej"
           }
         }
       }
@@ -1362,13 +1362,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Add Cursor Below"
+            "value": "下にカーソルを追加"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Add Cursor Below"
+            "value": "Dodaj kursor poniżej"
           }
         }
       }
@@ -1536,13 +1536,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Auto-detect (%@)"
+            "value": "自動検出（%@）"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Auto-detect (%@)"
+            "value": "Wykryj automatycznie (%@)"
           }
         }
       }
@@ -1652,13 +1652,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bold"
+            "value": "太字"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bold"
+            "value": "Pogrubienie"
           }
         }
       }
@@ -1710,13 +1710,13 @@
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "CR (Classic Mac OS)"
+            "value": "CR (klasyczny Mac OS)"
           }
         }
       }
     },
     "CRLF (Windows)": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1762,13 +1762,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Can't Reopen with This Encoding"
+            "value": "このエンコーディングでは開き直せません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Can't Reopen with This Encoding"
+            "value": "Nie można ponownie otworzyć pliku przy użyciu tego kodowania"
           }
         }
       }
@@ -1814,13 +1814,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cancel Export"
+            "value": "書き出しをキャンセル"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cancel Export"
+            "value": "Anuluj eksport"
           }
         }
       }
@@ -1843,13 +1843,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cancelling export…"
+            "value": "書き出しをキャンセル中…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cancelling export…"
+            "value": "Anulowanie eksportu…"
           }
         }
       }
@@ -1901,13 +1901,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Case Sensitive"
+            "value": "大文字と小文字を区別"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Case Sensitive"
+            "value": "Rozróżniaj wielkość liter"
           }
         }
       }
@@ -1992,13 +1992,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Checking PDF…"
+            "value": "PDFを確認中…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Checking PDF…"
+            "value": "Sprawdzanie pliku PDF…"
           }
         }
       }
@@ -2021,13 +2021,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Choose Another Folder…"
+            "value": "別のフォルダを選択…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Choose Another Folder…"
+            "value": "Wybierz inny folder…"
           }
         }
       }
@@ -2098,13 +2098,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Choose how the file's bytes should be read. Nothing is replaced: if the file does not fit the encoding it will not open, and the file is never changed by opening it."
+            "value": "ファイルのバイト列を読み取る方法を選択してください。文字の置き換えは行いません。指定したエンコーディングで読み取れない場合、ファイルは開きません。開くだけでファイルが変更されることはありません。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Choose how the file's bytes should be read. Nothing is replaced: if the file does not fit the encoding it will not open, and the file is never changed by opening it."
+            "value": "Wybierz sposób odczytu bajtów pliku. Jeśli dane nie pasują do wybranego kodowania, plik się nie otworzy. Żadne znaki nie zostaną zastąpione. Otwarcie pliku nigdy nie zmienia jego zawartości."
           }
         }
       }
@@ -2134,7 +2134,7 @@
       }
     },
     "Choose where to export this document.": {
-      "comment": "Export save-panel guidance. English review drafts in other locales require translation and native layout review.",
+      "comment": "Export save-panel guidance. Review non-English drafts for meaning and layout.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2151,13 +2151,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Choose where to export this document."
+            "value": "この書類の書き出し先を選択してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Choose where to export this document."
+            "value": "Wybierz miejsce eksportu tego dokumentu."
           }
         }
       }
@@ -2209,13 +2209,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Choosing export destination…"
+            "value": "書き出し先を選択中…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Choosing export destination…"
+            "value": "Wybieranie miejsca eksportu…"
           }
         }
       }
@@ -2238,13 +2238,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Clear Filters"
+            "value": "フィルタをクリア"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Clear Filters"
+            "value": "Wyczyść filtry"
           }
         }
       }
@@ -2267,13 +2267,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Clear Menu"
+            "value": "メニューを消去"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Clear Menu"
+            "value": "Wyczyść menu"
           }
         }
       }
@@ -2296,13 +2296,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Clear Search History"
+            "value": "検索履歴を消去"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Clear Search History"
+            "value": "Wyczyść historię wyszukiwania"
           }
         }
       }
@@ -2325,13 +2325,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Close (Esc)"
+            "value": "閉じる（Esc）"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Close (Esc)"
+            "value": "Zamknij (Esc)"
           }
         }
       }
@@ -2354,13 +2354,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Close Tab"
+            "value": "タブを閉じる"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Close Tab"
+            "value": "Zamknij kartę"
           }
         }
       }
@@ -2383,13 +2383,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Close Without Saving"
+            "value": "保存せずに閉じる"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Close Without Saving"
+            "value": "Zamknij bez zapisywania"
           }
         }
       }
@@ -2436,13 +2436,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Collapse"
+            "value": "折りたたむ"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Collapse"
+            "value": "Zwiń"
           }
         }
       }
@@ -2516,13 +2516,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Command palette search"
+            "value": "コマンドパレットを検索"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Command palette search"
+            "value": "Szukaj w palecie poleceń"
           }
         }
       }
@@ -2766,13 +2766,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Copy as SVG"
+            "value": "SVGとしてコピー"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Copy as SVG"
+            "value": "Kopiuj jako SVG"
           }
         }
       }
@@ -2795,13 +2795,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Could not load folder: %@. Retry"
+            "value": "フォルダを読み込めませんでした（%@）。再試行"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Could not load folder: %@. Retry"
+            "value": "Nie można wczytać folderu. %@. Spróbuj ponownie"
           }
         }
       }
@@ -2824,13 +2824,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Couldn't Add Example Scripts"
+            "value": "サンプルスクリプトを追加できませんでした"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Couldn't Add Example Scripts"
+            "value": "Nie można dodać przykładowych skryptów"
           }
         }
       }
@@ -2853,13 +2853,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Couldn't Open \"%@\""
+            "value": "「%@」を開けませんでした"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Couldn't Open \"%@\""
+            "value": "Nie można otworzyć „%@”"
           }
         }
       }
@@ -3290,13 +3290,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Discard Changes"
+            "value": "変更を破棄"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Discard Changes"
+            "value": "Odrzuć zmiany"
           }
         }
       }
@@ -3319,13 +3319,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Discard Unsaved Changes?"
+            "value": "未保存の変更を破棄しますか？"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Discard Unsaved Changes?"
+            "value": "Odrzucić niezapisane zmiany?"
           }
         }
       }
@@ -3348,13 +3348,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dismiss"
+            "value": "閉じる"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dismiss"
+            "value": "Zamknij"
           }
         }
       }
@@ -3470,7 +3470,7 @@
       }
     },
     "Editor": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3589,13 +3589,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Embeds every image and prints through the macOS render system."
+            "value": "すべての画像を埋め込み、macOSの描画システムを使ってプリントします。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Embeds every image and prints through the macOS render system."
+            "value": "Osadza wszystkie obrazy i drukuje za pomocą systemu renderowania macOS."
           }
         }
       }
@@ -3618,13 +3618,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Embeds the stylesheet and every image into one file that opens anywhere."
+            "value": "スタイルシートとすべての画像を、どこでも開ける1つのファイルに埋め込みます。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Embeds the stylesheet and every image into one file that opens anywhere."
+            "value": "Osadza arkusz stylów i wszystkie obrazy w jednym pliku, który można otworzyć na dowolnym urządzeniu."
           }
         }
       }
@@ -3698,13 +3698,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Example Scripts Already Installed"
+            "value": "サンプルスクリプトはインストール済みです"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Example Scripts Already Installed"
+            "value": "Przykładowe skrypty są już zainstalowane"
           }
         }
       }
@@ -3727,13 +3727,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Expand"
+            "value": "展開"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Expand"
+            "value": "Rozwiń"
           }
         }
       }
@@ -3778,13 +3778,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Export Failed"
+            "value": "書き出しに失敗しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Export Failed"
+            "value": "Eksport nie powiódł się"
           }
         }
       }
@@ -3807,13 +3807,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Export format"
+            "value": "書き出し形式"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Export format"
+            "value": "Format eksportu"
           }
         }
       }
@@ -3959,13 +3959,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Exporting HTML…"
+            "value": "HTMLを書き出し中…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Exporting HTML…"
+            "value": "Eksportowanie HTML…"
           }
         }
       }
@@ -4011,13 +4011,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "External File Change"
+            "value": "ファイルが外部で変更されました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "External File Change"
+            "value": "Plik zmieniono poza aplikacją"
           }
         }
       }
@@ -4069,13 +4069,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "File Is Outside the Open Folder"
+            "value": "ファイルは現在開いているフォルダの外にあります"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "File Is Outside the Open Folder"
+            "value": "Plik znajduje się poza otwartym folderem"
           }
         }
       }
@@ -4098,13 +4098,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "File Moved to Trash"
+            "value": "ファイルをゴミ箱に移動しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "File Moved to Trash"
+            "value": "Plik przeniesiono do Kosza"
           }
         }
       }
@@ -4127,13 +4127,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Find"
+            "value": "検索"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Find"
+            "value": "Znajdź"
           }
         }
       }
@@ -4156,13 +4156,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Find Next"
+            "value": "次を検索"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Find Next"
+            "value": "Znajdź następne"
           }
         }
       }
@@ -4185,13 +4185,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Find Previous"
+            "value": "前を検索"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Find Previous"
+            "value": "Znajdź poprzednie"
           }
         }
       }
@@ -4237,19 +4237,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Focus Outline"
+            "value": "アウトラインにフォーカスを移動"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Focus Outline"
+            "value": "Przejdź do konspektu"
           }
         }
       }
     },
     "Folder": {
-      "comment": "App-owned accessibility or fallback label; authored titles and names remain verbatim. Non-English entries are English review drafts.",
+      "comment": "App-owned accessibility or fallback label; authored titles and names remain verbatim. Non-English entries are drafts awaiting review.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4278,7 +4278,7 @@
       }
     },
     "Folder Browser": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4324,13 +4324,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder Operation Failed"
+            "value": "フォルダの操作に失敗しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder Operation Failed"
+            "value": "Operacja na folderze nie powiodła się"
           }
         }
       }
@@ -4353,13 +4353,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder Options"
+            "value": "フォルダオプション"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder Options"
+            "value": "Opcje folderu"
           }
         }
       }
@@ -4382,13 +4382,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder Unavailable"
+            "value": "フォルダを利用できません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder Unavailable"
+            "value": "Folder niedostępny"
           }
         }
       }
@@ -4462,13 +4462,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folders First"
+            "value": "フォルダを先に表示"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folders First"
+            "value": "Najpierw foldery"
           }
         }
       }
@@ -4532,7 +4532,7 @@
       }
     },
     "Format": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4549,7 +4549,7 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Format"
+            "value": "形式"
           }
         },
         "pl": {
@@ -4578,13 +4578,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Format JSON"
+            "value": "JSONを整形"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Format JSON"
+            "value": "Formatuj JSON"
           }
         }
       }
@@ -4607,19 +4607,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Format JSON with Sorted Keys"
+            "value": "キーを並べ替えてJSONを整形"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Format JSON with Sorted Keys"
+            "value": "Formatuj JSON i posortuj klucze"
           }
         }
       }
     },
     "Formats": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4648,7 +4648,7 @@
       }
     },
     "General": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4810,13 +4810,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Go to file…"
+            "value": "ファイルへ移動…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Go to file…"
+            "value": "Przejdź do pliku…"
           }
         }
       }
@@ -4885,13 +4885,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "HTML preview unavailable for this document. Switch to Source to read it."
+            "value": "この書類はHTMLでプレビューできません。「ソース」に切り替えてお読みください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "HTML preview unavailable for this document. Switch to Source to read it."
+            "value": "Podgląd HTML tego dokumentu jest niedostępny. Wybierz „Kod źródłowy”, aby go przeczytać."
           }
         }
       }
@@ -4914,13 +4914,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Heading"
+            "value": "見出し"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Heading"
+            "value": "Nagłówek"
           }
         }
       }
@@ -4943,13 +4943,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Heading %lld"
+            "value": "見出し%lld"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Heading %lld"
+            "value": "Nagłówek %lld"
           }
         }
       }
@@ -5038,13 +5038,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Highlighting is limited to visible text in this large document. Colour may update after editing or scrolling. The text, editing and search are unaffected. Full highlighting returns automatically once the document is at or below %@ UTF-16 units."
+            "value": "この書類はサイズが大きいため、表示中のテキストだけをハイライトします。編集やスクロールの後に色が更新されることがあります。テキスト、編集、検索には影響しません。書類がUTF-16で%@コード単位以下になると、書類全体のハイライトが自動的に再開されます。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Highlighting is limited to visible text in this large document. Colour may update after editing or scrolling. The text, editing and search are unaffected. Full highlighting returns automatically once the document is at or below %@ UTF-16 units."
+            "value": "W tym dużym dokumencie kolorowanie składni obejmuje tylko widoczny tekst. Kolory mogą się zmienić po edycji lub przewinięciu. Nie wpływa to na tekst, edycję ani wyszukiwanie. Pełne kolorowanie zostanie automatycznie przywrócone, gdy długość dokumentu nie przekroczy %@ jednostek kodowych UTF-16."
           }
         }
       }
@@ -5067,13 +5067,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Highlighting reduced"
+            "value": "ハイライトを制限中"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Highlighting reduced"
+            "value": "Ograniczone kolorowanie składni"
           }
         }
       }
@@ -5281,13 +5281,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "In Selection"
+            "value": "選択範囲内"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "In Selection"
+            "value": "W zaznaczeniu"
           }
         }
       }
@@ -5310,13 +5310,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Include %@ in Replace"
+            "value": "%@を置換の対象に含める"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Include %@ in Replace"
+            "value": "Uwzględnij %@ przy zamianie"
           }
         }
       }
@@ -5397,13 +5397,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Inline Code"
+            "value": "インラインコード"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Inline Code"
+            "value": "Kod w tekście"
           }
         }
       }
@@ -5484,13 +5484,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Insert snippet…"
+            "value": "スニペットを挿入…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Insert snippet…"
+            "value": "Wstaw fragment…"
           }
         }
       }
@@ -5566,13 +5566,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid JSON"
+            "value": "JSONが無効です"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid JSON"
+            "value": "Nieprawidłowy JSON"
           }
         }
       }
@@ -5595,13 +5595,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Italic"
+            "value": "斜体"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Italic"
+            "value": "Kursywa"
           }
         }
       }
@@ -5653,13 +5653,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Keep My Changes"
+            "value": "自分の変更を保持"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Keep My Changes"
+            "value": "Zachowaj moje zmiany"
           }
         }
       }
@@ -5682,13 +5682,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Keep My Changes and Save"
+            "value": "自分の変更を保持して保存"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Keep My Changes and Save"
+            "value": "Zachowaj moje zmiany i zapisz"
           }
         }
       }
@@ -5711,19 +5711,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Keep Open"
+            "value": "開いたままにする"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Keep Open"
+            "value": "Nie zamykaj"
           }
         }
       }
     },
     "LF (Unix, macOS)": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5752,7 +5752,7 @@
       }
     },
     "Launch behavior": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5798,13 +5798,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Laying the document out for printing took too long."
+            "value": "プリント用のレイアウト処理に時間がかかりすぎました。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Laying the document out for printing took too long."
+            "value": "Przygotowanie układu dokumentu do druku trwało zbyt długo."
           }
         }
       }
@@ -5982,13 +5982,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Line %lld, column %lld: %@"
+            "value": "%lld行目、%lld列目：%@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Line %lld, column %lld: %@"
+            "value": "Wiersz %lld, kolumna %lld: %@"
           }
         }
       }
@@ -6011,13 +6011,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Line %lld: %@ becomes %@"
+            "value": "%lld行目：%@を%@に変更"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Line %lld: %@ becomes %@"
+            "value": "Wiersz %lld: %@ zmieni się na %@"
           }
         }
       }
@@ -6200,13 +6200,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Loading PDF content…"
+            "value": "PDFの内容を読み込み中…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Loading PDF content…"
+            "value": "Wczytywanie zawartości pliku PDF…"
           }
         }
       }
@@ -6229,13 +6229,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Loading folder…"
+            "value": "フォルダを読み込み中…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Loading folder…"
+            "value": "Wczytywanie folderu…"
           }
         }
       }
@@ -6258,13 +6258,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Loading preview…"
+            "value": "プレビューを読み込み中…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Loading preview…"
+            "value": "Wczytywanie podglądu…"
           }
         }
       }
@@ -6398,7 +6398,7 @@
       }
     },
     "Markdown": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6591,13 +6591,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "MostlyText cannot access the backing file. Save As to keep this copy."
+            "value": "MostlyTextは元のファイルにアクセスできません。このコピーを残すには「別名で保存」を選択してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "MostlyText cannot access the backing file. Save As to keep this copy."
+            "value": "MostlyText nie ma dostępu do pliku źródłowego. Użyj polecenia Zapisz jako, aby zachować tę kopię."
           }
         }
       }
@@ -6614,13 +6614,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "MostlyText cannot safely identify the moved file. Save As to keep this copy."
+            "value": "MostlyTextは移動したファイルを安全に特定できません。このコピーを残すには「別名で保存」を選択してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "MostlyText cannot safely identify the moved file. Save As to keep this copy."
+            "value": "MostlyText nie może jednoznacznie rozpoznać przeniesionego pliku. Użyj polecenia Zapisz jako, aby zachować tę kopię."
           }
         }
       }
@@ -6637,13 +6637,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "MostlyText does not have permission to read this file."
+            "value": "MostlyTextにはこのファイルを読み取る権限がありません。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "MostlyText does not have permission to read this file."
+            "value": "MostlyText nie ma uprawnień do odczytu tego pliku."
           }
         }
       }
@@ -6660,13 +6660,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "MostlyText does not have permission to write this file."
+            "value": "MostlyTextにはこのファイルに書き込む権限がありません。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "MostlyText does not have permission to write this file."
+            "value": "MostlyText nie ma uprawnień do zapisu tego pliku."
           }
         }
       }
@@ -6683,13 +6683,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "MostlyText kept this window open because unsaved recovery data could not be verified. Retry, or use Save As to preserve your changes."
+            "value": "未保存の変更を復元するためのデータを確認できなかったため、MostlyTextはこのウィンドウを開いたままにしました。もう一度試すか、「別名で保存」で変更を保存してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "MostlyText kept this window open because unsaved recovery data could not be verified. Retry, or use Save As to preserve your changes."
+            "value": "Okno pozostało otwarte, ponieważ MostlyText nie mógł zweryfikować danych potrzebnych do odzyskania niezapisanych zmian. Spróbuj ponownie lub użyj polecenia Zapisz jako, aby zachować zmiany."
           }
         }
       }
@@ -6747,7 +6747,7 @@
       }
     },
     "Move %@ Down": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6764,19 +6764,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move %@ Down"
+            "value": "%@を下へ移動"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move %@ Down"
+            "value": "Przenieś %@ w dół"
           }
         }
       }
     },
     "Move %@ Up": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6793,13 +6793,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move %@ Up"
+            "value": "%@を上へ移動"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Move %@ Up"
+            "value": "Przenieś %@ w górę"
           }
         }
       }
@@ -6880,13 +6880,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Name"
+            "value": "名前"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Name"
+            "value": "Nazwa"
           }
         }
       }
@@ -6953,13 +6953,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "New Tab"
+            "value": "新規タブ"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "New Tab"
+            "value": "Nowa karta"
           }
         }
       }
@@ -7077,13 +7077,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Matching Files"
+            "value": "一致するファイルがありません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Matching Files"
+            "value": "Brak pasujących plików"
           }
         }
       }
@@ -7106,13 +7106,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Matching Snippets"
+            "value": "一致するスニペットがありません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Matching Snippets"
+            "value": "Brak pasujących fragmentów"
           }
         }
       }
@@ -7135,13 +7135,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Results"
+            "value": "結果がありません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Results"
+            "value": "Brak wyników"
           }
         }
       }
@@ -7164,13 +7164,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Snippets Available"
+            "value": "利用可能なスニペットがありません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No Snippets Available"
+            "value": "Brak dostępnych fragmentów"
           }
         }
       }
@@ -7303,13 +7303,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Not Now"
+            "value": "今はしない"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Not Now"
+            "value": "Nie teraz"
           }
         }
       }
@@ -7332,13 +7332,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nothing new to add — see \"Show Commands Folder\" for what's there."
+            "value": "新たに追加できる項目はありません。「コマンドフォルダを表示」で内容を確認してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nothing new to add — see \"Show Commands Folder\" for what's there."
+            "value": "Nie ma nic nowego do dodania. Aby zobaczyć zawartość folderu, wybierz „Pokaż folder poleceń”."
           }
         }
       }
@@ -7366,7 +7366,7 @@
       }
     },
     "OK": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7395,7 +7395,7 @@
       }
     },
     "On launch:": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7441,13 +7441,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open"
+            "value": "開く"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open"
+            "value": "Otwórz"
           }
         }
       }
@@ -7470,13 +7470,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open \"%@\" With Encoding"
+            "value": "エンコーディングを指定して「%@」を開く"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open \"%@\" With Encoding"
+            "value": "Otwórz „%@” z wybranym kodowaniem"
           }
         }
       }
@@ -7543,13 +7543,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open Files on Single Click"
+            "value": "シングルクリックでファイルを開く"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open Files on Single Click"
+            "value": "Otwieraj pliki pojedynczym kliknięciem"
           }
         }
       }
@@ -7566,19 +7566,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open Folder"
+            "value": "フォルダを開く"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open Folder"
+            "value": "Otwórz folder"
           }
         }
       }
     },
     "Open Folder…": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7624,13 +7624,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open Parent Folder"
+            "value": "親フォルダを開く"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open Parent Folder"
+            "value": "Otwórz folder nadrzędny"
           }
         }
       }
@@ -7653,13 +7653,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open Recent File"
+            "value": "最近使ったファイルを開く"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open Recent File"
+            "value": "Otwórz ostatnio używane pliki"
           }
         }
       }
@@ -7682,13 +7682,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open Recent Folder"
+            "value": "最近使ったフォルダを開く"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open Recent Folder"
+            "value": "Otwórz ostatnio używane foldery"
           }
         }
       }
@@ -7780,19 +7780,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open With Encoding…"
+            "value": "エンコーディングを指定して開く…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open With Encoding…"
+            "value": "Otwórz z kodowaniem…"
           }
         }
       }
     },
     "Open a Sample Document": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7821,7 +7821,7 @@
       }
     },
     "Open items with a single click": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7867,13 +7867,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open its parent folder to reveal it in the sidebar?"
+            "value": "親フォルダを開いてサイドバーに表示しますか？"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open its parent folder to reveal it in the sidebar?"
+            "value": "Otworzyć folder nadrzędny, aby pokazać plik na pasku bocznym?"
           }
         }
       }
@@ -7896,13 +7896,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open with Encoding…"
+            "value": "エンコーディングを指定して開く…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open with Encoding…"
+            "value": "Otwórz z kodowaniem…"
           }
         }
       }
@@ -7925,13 +7925,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open…"
+            "value": "開く…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Open…"
+            "value": "Otwórz…"
           }
         }
       }
@@ -7954,13 +7954,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Other"
+            "value": "その他"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Other"
+            "value": "Inne"
           }
         }
       }
@@ -7990,7 +7990,7 @@
       }
     },
     "Outline": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -8058,13 +8058,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Paragraph"
+            "value": "段落"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Paragraph"
+            "value": "Akapit"
           }
         }
       }
@@ -8186,13 +8186,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preparing export…"
+            "value": "書き出しを準備中…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preparing export…"
+            "value": "Przygotowywanie eksportu…"
           }
         }
       }
@@ -8239,19 +8239,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preview"
+            "value": "プレビュー"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preview"
+            "value": "Podgląd"
           }
         }
       }
     },
     "Preview & Export": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -8297,13 +8297,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preview Mode"
+            "value": "プレビューモード"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preview Mode"
+            "value": "Tryb podglądu"
           }
         }
       }
@@ -8348,13 +8348,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preview replacements"
+            "value": "置換結果をプレビュー"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preview replacements"
+            "value": "Podgląd zamian"
           }
         }
       }
@@ -8377,13 +8377,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preview replacements in %@"
+            "value": "%@の置換結果をプレビュー"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preview replacements in %@"
+            "value": "Podgląd zamian w %@"
           }
         }
       }
@@ -8454,13 +8454,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Printing PDF (this step cannot be cancelled)…"
+            "value": "PDFをプリント中（この手順はキャンセルできません）…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Printing PDF (this step cannot be cancelled)…"
+            "value": "Drukowanie do PDF (tego kroku nie można anulować)…"
           }
         }
       }
@@ -8506,13 +8506,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quick Open search"
+            "value": "クイックオープンで検索"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quick Open search"
+            "value": "Wyszukiwanie w oknie szybkiego otwierania"
           }
         }
       }
@@ -8535,13 +8535,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quick Open…"
+            "value": "クイックオープン…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quick Open…"
+            "value": "Szybkie otwieranie…"
           }
         }
       }
@@ -8564,13 +8564,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quit"
+            "value": "終了"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quit"
+            "value": "Zakończ"
           }
         }
       }
@@ -8593,13 +8593,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Recent Searches"
+            "value": "最近の検索"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Recent Searches"
+            "value": "Ostatnie wyszukiwania"
           }
         }
       }
@@ -8616,13 +8616,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Recovery Could Not Be Secured"
+            "value": "復元用データを保護できませんでした"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Recovery Could Not Be Secured"
+            "value": "Nie udało się zabezpieczyć danych odzyskiwania"
           }
         }
       }
@@ -8689,13 +8689,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Regular Expression"
+            "value": "正規表現"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Regular Expression"
+            "value": "Wyrażenie regularne"
           }
         }
       }
@@ -8798,13 +8798,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Rendered"
+            "value": "レンダリング結果"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Rendered"
+            "value": "Widok wynikowy"
           }
         }
       }
@@ -8827,13 +8827,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reopen and Discard Changes"
+            "value": "変更を破棄して開き直す"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reopen and Discard Changes"
+            "value": "Otwórz ponownie i odrzuć zmiany"
           }
         }
       }
@@ -8878,13 +8878,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reopen with Encoding"
+            "value": "エンコーディングを指定して開き直す"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reopen with Encoding"
+            "value": "Otwórz ponownie z kodowaniem"
           }
         }
       }
@@ -8907,13 +8907,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reopening \"%@\" as %@ replaces the text in the editor with the file on disk. Your unsaved changes and undo history will be lost."
+            "value": "「%@」を%@で開き直すと、エディタのテキストがディスク上のファイルの内容で置き換えられます。未保存の変更と取り消し履歴は失われます。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reopening \"%@\" as %@ replaces the text in the editor with the file on disk. Your unsaved changes and undo history will be lost."
+            "value": "Ponowne otwarcie „%@” z kodowaniem %@ zastąpi tekst w edytorze zawartością pliku na dysku. Niezapisane zmiany i historia cofania zostaną utracone."
           }
         }
       }
@@ -8936,13 +8936,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replace"
+            "value": "置換"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replace"
+            "value": "Zamień"
           }
         }
       }
@@ -9226,13 +9226,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replace is unavailable while results are truncated."
+            "value": "結果の一部が省略されているため、置換できません。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Replace is unavailable while results are truncated."
+            "value": "Nie można zamieniać tekstu, gdy lista wyników jest skrócona."
           }
         }
       }
@@ -9242,8 +9242,8 @@
       "localizations": {
         "en": {"stringUnit": {"state": "translated", "value": "Replace is unavailable while search results are incomplete."}},
         "fr": {"stringUnit": {"state": "needs_review", "value": "Le remplacement est indisponible tant que les résultats de recherche sont incomplets."}},
-        "ja": {"stringUnit": {"state": "needs_review", "value": "Replace is unavailable while search results are incomplete."}},
-        "pl": {"stringUnit": {"state": "needs_review", "value": "Replace is unavailable while search results are incomplete."}}
+        "ja": {"stringUnit": {"state": "needs_review", "value": "検索結果が揃っていないため、置換できません。"}},
+        "pl": {"stringUnit": {"state": "needs_review", "value": "Nie można zamieniać tekstu, gdy wyniki wyszukiwania są niepełne."}}
       }
     },
     "Replace the existing theme?": {
@@ -9664,13 +9664,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Results truncated — refine your search"
+            "value": "結果の一部が省略されています。検索条件を絞り込んでください"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Results truncated — refine your search"
+            "value": "Lista wyników została skrócona. Zawęź wyszukiwanie"
           }
         }
       }
@@ -9687,13 +9687,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Retry"
+            "value": "再試行"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Retry"
+            "value": "Spróbuj ponownie"
           }
         }
       }
@@ -9740,13 +9740,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Retry loading %@"
+            "value": "%@の読み込みを再試行"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Retry loading %@"
+            "value": "Spróbuj ponownie wczytać %@"
           }
         }
       }
@@ -9769,13 +9769,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reveal"
+            "value": "表示"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reveal"
+            "value": "Pokaż"
           }
         }
       }
@@ -9798,13 +9798,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reveal Active File"
+            "value": "現在のファイルを表示"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Reveal Active File"
+            "value": "Pokaż aktywny plik"
           }
         }
       }
@@ -9856,13 +9856,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Save"
+            "value": "保存"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Save"
+            "value": "Zapisz"
           }
         }
       }
@@ -9879,13 +9879,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Save As…"
+            "value": "別名で保存…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Save As…"
+            "value": "Zapisz jako…"
           }
         }
       }
@@ -9978,13 +9978,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Save with Encoding"
+            "value": "エンコーディングを指定して保存"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Save with Encoding"
+            "value": "Zapisz z kodowaniem"
           }
         }
       }
@@ -10007,13 +10007,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Saving export…"
+            "value": "書き出したファイルを保存中…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Saving export…"
+            "value": "Zapisywanie wyników eksportu…"
           }
         }
       }
@@ -10041,7 +10041,7 @@
       }
     },
     "Search": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. New non-English values are drafts awaiting language review.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10087,19 +10087,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Search cancelled"
+            "value": "検索をキャンセルしました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Search cancelled"
+            "value": "Anulowano wyszukiwanie"
           }
         }
       }
     },
     "Search in Folder…": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10132,8 +10132,8 @@
       "localizations": {
         "en": {"stringUnit": {"state": "translated", "value": "Search took too long — refine your query"}},
         "fr": {"stringUnit": {"state": "needs_review", "value": "La recherche a pris trop de temps : affinez votre requête"}},
-        "ja": {"stringUnit": {"state": "needs_review", "value": "Search took too long — refine your query"}},
-        "pl": {"stringUnit": {"state": "needs_review", "value": "Search took too long — refine your query"}}
+        "ja": {"stringUnit": {"state": "needs_review", "value": "検索に時間がかかりすぎました。検索条件を絞り込んでください"}},
+        "pl": {"stringUnit": {"state": "needs_review", "value": "Wyszukiwanie trwało zbyt długo. Zawęź zapytanie"}}
       }
     },
     "Search took too long — results are incomplete": {
@@ -10141,8 +10141,8 @@
       "localizations": {
         "en": {"stringUnit": {"state": "translated", "value": "Search took too long — results are incomplete"}},
         "fr": {"stringUnit": {"state": "needs_review", "value": "La recherche a pris trop de temps : les résultats sont incomplets"}},
-        "ja": {"stringUnit": {"state": "needs_review", "value": "Search took too long — results are incomplete"}},
-        "pl": {"stringUnit": {"state": "needs_review", "value": "Search took too long — results are incomplete"}}
+        "ja": {"stringUnit": {"state": "needs_review", "value": "検索に時間がかかりすぎたため、結果の一部のみを表示しています"}},
+        "pl": {"stringUnit": {"state": "needs_review", "value": "Wyszukiwanie trwało zbyt długo. Wyniki są niepełne"}}
       }
     },
     "Searching…": {
@@ -10163,13 +10163,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Searching…"
+            "value": "検索中…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Searching…"
+            "value": "Wyszukiwanie…"
           }
         }
       }
@@ -10192,13 +10192,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sel"
+            "value": "選択"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sel"
+            "value": "Zazn."
           }
         }
       }
@@ -10221,13 +10221,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Select All Matches"
+            "value": "一致箇所をすべて選択"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Select All Matches"
+            "value": "Zaznacz wszystkie dopasowania"
           }
         }
       }
@@ -10250,13 +10250,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Select All Occurrences"
+            "value": "同じテキストをすべて選択"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Select All Occurrences"
+            "value": "Zaznacz wszystkie wystąpienia"
           }
         }
       }
@@ -10279,13 +10279,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Select Next Occurrence"
+            "value": "次の同じテキストを選択"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Select Next Occurrence"
+            "value": "Zaznacz następne wystąpienie"
           }
         }
       }
@@ -10308,13 +10308,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Select Tab %lld"
+            "value": "タブ%lldを選択"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Select Tab %lld"
+            "value": "Wybierz kartę %lld"
           }
         }
       }
@@ -10434,13 +10434,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show Hidden Files"
+            "value": "隠しファイルを表示"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show Hidden Files"
+            "value": "Pokazuj ukryte pliki"
           }
         }
       }
@@ -10463,13 +10463,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show Next Tab"
+            "value": "次のタブを表示"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show Next Tab"
+            "value": "Pokaż następną kartę"
           }
         }
       }
@@ -10516,19 +10516,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show Previous Tab"
+            "value": "前のタブを表示"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Show Previous Tab"
+            "value": "Pokaż poprzednią kartę"
           }
         }
       }
     },
     "Show hidden files": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10748,13 +10748,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Some Example Scripts Couldn't Be Added"
+            "value": "一部のサンプルスクリプトを追加できませんでした"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Some Example Scripts Couldn't Be Added"
+            "value": "Nie udało się dodać niektórych przykładowych skryptów"
           }
         }
       }
@@ -10865,7 +10865,7 @@
       }
     },
     "Source": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10882,13 +10882,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Source"
+            "value": "ソース"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Source"
+            "value": "Kod źródłowy"
           }
         }
       }
@@ -10945,7 +10945,7 @@
       }
     },
     "Start Writing": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11013,19 +11013,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Stop"
+            "value": "停止"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Stop"
+            "value": "Zatrzymaj"
           }
         }
       }
     },
     "Style": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11042,13 +11042,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Style"
+            "value": "スタイル"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Style"
+            "value": "Styl"
           }
         }
       }
@@ -11071,13 +11071,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Stylesheet delivery"
+            "value": "スタイルシートの適用方法"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Stylesheet delivery"
+            "value": "Sposób dołączania arkusza stylów"
           }
         }
       }
@@ -11100,13 +11100,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Supported Files Only"
+            "value": "対応ファイルのみ"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Supported Files Only"
+            "value": "Tylko obsługiwane pliki"
           }
         }
       }
@@ -11187,13 +11187,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Syntax highlighting is off for this large document to keep typing responsive. The text, editing and search are unaffected. Highlighting returns automatically once the document is at or below %@ UTF-16 units (roughly that many characters of ordinary text)."
+            "value": "この大きな書類で入力の遅延を防ぐため、構文ハイライトをオフにしています。テキスト、編集、検索には影響しません。書類がUTF-16で%@コード単位以下になると、構文ハイライトが自動的に再開されます。一般的なテキストでは、コード単位数はおおよその文字数に相当します。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Syntax highlighting is off for this large document to keep typing responsive. The text, editing and search are unaffected. Highlighting returns automatically once the document is at or below %@ UTF-16 units (roughly that many characters of ordinary text)."
+            "value": "Aby pisanie w tym dużym dokumencie przebiegało płynnie, wyłączono kolorowanie składni. Nie wpływa to na tekst, edycję ani wyszukiwanie. Kolorowanie zostanie automatycznie przywrócone, gdy długość dokumentu nie przekroczy %@ jednostek kodowych UTF-16 (w zwykłym tekście to mniej więcej tyle samo znaków)."
           }
         }
       }
@@ -11320,13 +11320,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The PDF could not be written to a temporary file."
+            "value": "PDFを一時ファイルに書き込めませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The PDF could not be written to a temporary file."
+            "value": "Nie można zapisać dokumentu PDF w pliku tymczasowym."
           }
         }
       }
@@ -11349,13 +11349,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The PDF exceeds the current export size limit."
+            "value": "PDFが現在の書き出しサイズの上限を超えています。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The PDF exceeds the current export size limit."
+            "value": "Plik PDF przekracza bieżący limit rozmiaru eksportu."
           }
         }
       }
@@ -11378,13 +11378,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The PDF would exceed the current export size limit."
+            "value": "PDFが現在の書き出しサイズの上限を超える見込みです。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The PDF would exceed the current export size limit."
+            "value": "Plik PDF przekroczyłby bieżący limit rozmiaru eksportu."
           }
         }
       }
@@ -11453,13 +11453,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The backing file could not be read safely. Save As to keep this copy."
+            "value": "元のファイルを安全に読み取れませんでした。このコピーを残すには「別名で保存」を選択してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The backing file could not be read safely. Save As to keep this copy."
+            "value": "Nie można bezpiecznie odczytać pliku źródłowego. Użyj polecenia Zapisz jako, aby zachować tę kopię."
           }
         }
       }
@@ -11482,13 +11482,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The backing file is unavailable. Save As to keep this copy."
+            "value": "元のファイルを利用できません。このコピーを残すには「別名で保存」を選択してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The backing file is unavailable. Save As to keep this copy."
+            "value": "Plik źródłowy jest niedostępny. Użyj polecenia Zapisz jako, aby zachować tę kopię."
           }
         }
       }
@@ -11511,13 +11511,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The backing path is no longer a regular file. Save As to keep this copy."
+            "value": "元のファイルのパスが通常のファイルを指していません。このコピーを残すには「別名で保存」を選択してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The backing path is no longer a regular file. Save As to keep this copy."
+            "value": "Ścieżka źródłowa nie wskazuje już na zwykły plik. Użyj polecenia Zapisz jako, aby zachować tę kopię."
           }
         }
       }
@@ -11540,13 +11540,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The document needs more PDF pages than this export can safely create."
+            "value": "この書類は、安全に書き出せるPDFのページ数の上限を超えています。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The document needs more PDF pages than this export can safely create."
+            "value": "Dokument wymaga więcej stron PDF, niż można bezpiecznie utworzyć podczas tego eksportu."
           }
         }
       }
@@ -11569,13 +11569,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file changed on disk while saving. Try again."
+            "value": "保存中にディスク上のファイルが変更されました。もう一度お試しください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file changed on disk while saving. Try again."
+            "value": "Podczas zapisywania plik na dysku uległ zmianie. Spróbuj ponownie."
           }
         }
       }
@@ -11598,13 +11598,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file changed on disk while this window has local edits. Choose which version to close."
+            "value": "このウィンドウに未保存の編集内容がある状態で、ディスク上のファイルが変更されました。どちらのバージョンを使って閉じるか選択してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file changed on disk while this window has local edits. Choose which version to close."
+            "value": "Plik na dysku uległ zmianie, a w tym oknie są niezapisane zmiany. Wybierz, którą wersję zachować po zamknięciu okna."
           }
         }
       }
@@ -11627,13 +11627,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file changed while it was being read. Try again."
+            "value": "読み取り中にファイルが変更されました。もう一度お試しください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file changed while it was being read. Try again."
+            "value": "Podczas odczytu plik uległ zmianie. Spróbuj ponownie."
           }
         }
       }
@@ -11656,13 +11656,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file could not be found."
+            "value": "ファイルが見つかりませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file could not be found."
+            "value": "Nie można znaleźć pliku."
           }
         }
       }
@@ -11685,13 +11685,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file could not be found. It may have been moved, renamed, or deleted."
+            "value": "ファイルが見つかりませんでした。移動、名前の変更、または削除が行われた可能性があります。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file could not be found. It may have been moved, renamed, or deleted."
+            "value": "Nie można znaleźć pliku. Być może plik został przeniesiony lub usunięty albo zmieniono jego nazwę."
           }
         }
       }
@@ -11714,13 +11714,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file could not be read."
+            "value": "ファイルを読み取れませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file could not be read."
+            "value": "Nie można odczytać pliku."
           }
         }
       }
@@ -11743,13 +11743,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file could not be verified after saving."
+            "value": "保存後にファイルを確認できませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file could not be verified after saving."
+            "value": "Nie można zweryfikować pliku po zapisaniu."
           }
         }
       }
@@ -11772,13 +11772,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file could not be written."
+            "value": "ファイルに書き込めませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file could not be written."
+            "value": "Nie można zapisać pliku."
           }
         }
       }
@@ -11801,13 +11801,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file is not valid %@ text. Nothing was changed; choose another encoding."
+            "value": "このファイルは有効な%@テキストではありません。変更は行われていません。別のエンコーディングを選択してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file is not valid %@ text. Nothing was changed; choose another encoding."
+            "value": "Plik nie zawiera poprawnego tekstu w kodowaniu %@. Niczego nie zmieniono. Wybierz inne kodowanie."
           }
         }
       }
@@ -11830,13 +11830,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file's contents could not be decoded."
+            "value": "ファイルの内容をデコードできませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file's contents could not be decoded."
+            "value": "Nie można zdekodować zawartości pliku."
           }
         }
       }
@@ -11859,13 +11859,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file's contents could not be verified after saving."
+            "value": "保存後にファイルの内容を確認できませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file's contents could not be verified after saving."
+            "value": "Nie można zweryfikować zawartości pliku po zapisaniu."
           }
         }
       }
@@ -11888,13 +11888,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file's text encoding could not be determined."
+            "value": "ファイルのテキストエンコーディングを判別できませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The file's text encoding could not be determined."
+            "value": "Nie można ustalić kodowania tekstu w pliku."
           }
         }
       }
@@ -11946,13 +11946,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The macOS print system could not produce the PDF."
+            "value": "macOSのプリントシステムでPDFを作成できませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The macOS print system could not produce the PDF."
+            "value": "System drukowania macOS nie mógł utworzyć pliku PDF."
           }
         }
       }
@@ -11975,13 +11975,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The macOS print system did not accept the PDF destination."
+            "value": "macOSのプリントシステムがPDFの保存先を受け付けませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The macOS print system did not accept the PDF destination."
+            "value": "System drukowania macOS nie zaakceptował miejsca zapisu pliku PDF."
           }
         }
       }
@@ -12004,13 +12004,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The macOS print system did not write a PDF."
+            "value": "macOSのプリントシステムがPDFを書き込みませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The macOS print system did not write a PDF."
+            "value": "System drukowania macOS nie zapisał pliku PDF."
           }
         }
       }
@@ -12110,13 +12110,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The printed document was not a readable PDF."
+            "value": "プリント結果をPDFとして読み取れませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The printed document was not a readable PDF."
+            "value": "Nie można odczytać wydrukowanego dokumentu jako pliku PDF."
           }
         }
       }
@@ -12139,13 +12139,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The prior output was left unchanged. Try a shorter document or export as HTML."
+            "value": "以前の出力は変更されていません。書類を短くするか、HTMLとして書き出してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The prior output was left unchanged. Try a shorter document or export as HTML."
+            "value": "Poprzedni wynik pozostał bez zmian. Spróbuj użyć krótszego dokumentu lub wyeksportować go jako HTML."
           }
         }
       }
@@ -12168,13 +12168,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The text could not be written in the file's text encoding."
+            "value": "このファイルのエンコーディングではテキストを書き込めませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The text could not be written in the file's text encoding."
+            "value": "Nie można zapisać tekstu w kodowaniu używanym w pliku."
           }
         }
       }
@@ -12357,13 +12357,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "They're now listed in the Commands menu."
+            "value": "「コマンド」メニューに追加されました。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "They're now listed in the Commands menu."
+            "value": "Skrypty są teraz dostępne w menu Polecenia."
           }
         }
       }
@@ -12431,13 +12431,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This document has unsaved changes."
+            "value": "この書類には未保存の変更があります。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This document has unsaved changes."
+            "value": "Ten dokument zawiera niezapisane zmiany."
           }
         }
       }
@@ -12482,13 +12482,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This file changed since the search; it will be skipped."
+            "value": "このファイルは検索後に変更されたため、スキップします。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This file changed since the search; it will be skipped."
+            "value": "Plik zmienił się od czasu wyszukiwania i zostanie pominięty."
           }
         }
       }
@@ -12511,13 +12511,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This file could not be read; it will be skipped."
+            "value": "このファイルは読み取れなかったため、スキップします。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This file could not be read; it will be skipped."
+            "value": "Nie można odczytać tego pliku. Zostanie on pominięty."
           }
         }
       }
@@ -12540,13 +12540,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This file is a symbolic link; it will be skipped."
+            "value": "このファイルはシンボリックリンクのため、スキップします。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This file is a symbolic link; it will be skipped."
+            "value": "Ten plik jest dowiązaniem symbolicznym i zostanie pominięty."
           }
         }
       }
@@ -12569,13 +12569,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This is not a regular file."
+            "value": "通常のファイルではありません。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This is not a regular file."
+            "value": "To nie jest zwykły plik."
           }
         }
       }
@@ -12598,13 +12598,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This is not a valid file location."
+            "value": "ファイルの場所が無効です。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This is not a valid file location."
+            "value": "Nieprawidłowe położenie pliku."
           }
         }
       }
@@ -12627,13 +12627,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This is not a valid save location."
+            "value": "保存先が無効です。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This is not a valid save location."
+            "value": "Nieprawidłowe miejsce zapisu."
           }
         }
       }
@@ -12656,13 +12656,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This rewrites the files on disk and cannot be undone. Files open with unsaved changes are skipped."
+            "value": "ディスク上のファイルを書き換えます。この操作は取り消せません。開いているファイルに未保存の変更がある場合、そのファイルはスキップされます。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This rewrites the files on disk and cannot be undone. Files open with unsaved changes are skipped."
+            "value": "Ta operacja nadpisze pliki na dysku i nie można jej cofnąć. Otwarte pliki z niezapisanymi zmianami zostaną pominięte."
           }
         }
       }
@@ -12772,7 +12772,7 @@
       }
     },
     "Toggle Sidebar": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are explicit English review drafts; native language/plural review remains required.",
+      "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -12847,13 +12847,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Try again, or split very large documents before exporting."
+            "value": "もう一度お試しください。書類が非常に大きい場合は、分割してから書き出してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Try again, or split very large documents before exporting."
+            "value": "Spróbuj ponownie lub podziel bardzo duże dokumenty przed eksportem."
           }
         }
       }
@@ -12876,13 +12876,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Try exporting as HTML, or print the document from the preview."
+            "value": "HTMLとして書き出すか、プレビューから書類をプリントしてみてください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Try exporting as HTML, or print the document from the preview."
+            "value": "Spróbuj wyeksportować dokument jako HTML lub wydrukować go z podglądu."
           }
         }
       }
@@ -12905,13 +12905,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Type a command…"
+            "value": "コマンドを入力…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Type a command…"
+            "value": "Wpisz polecenie…"
           }
         }
       }
@@ -13007,13 +13007,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Unknown error"
+            "value": "不明なエラー"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Unknown error"
+            "value": "Nieznany błąd"
           }
         }
       }
@@ -13036,13 +13036,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Unsaved Changes"
+            "value": "未保存の変更"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Unsaved Changes"
+            "value": "Niezapisane zmiany"
           }
         }
       }
@@ -13089,13 +13089,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Untitled"
+            "value": "名称未設定"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Untitled"
+            "value": "Bez tytułu"
           }
         }
       }
@@ -13118,13 +13118,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Untitled section"
+            "value": "無題のセクション"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Untitled section"
+            "value": "Sekcja bez tytułu"
           }
         }
       }
@@ -13200,13 +13200,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Use Disk Version"
+            "value": "ディスク上のバージョンを使用"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Use Disk Version"
+            "value": "Użyj wersji z dysku"
           }
         }
       }
@@ -13229,13 +13229,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Use Disk Version and Close"
+            "value": "ディスク上のバージョンを使用して閉じる"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Use Disk Version and Close"
+            "value": "Użyj wersji z dysku i zamknij"
           }
         }
       }
@@ -13281,19 +13281,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Visible highlighting only"
+            "value": "表示範囲のみハイライト"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Visible highlighting only"
+            "value": "Kolorowanie tylko widocznego tekstu"
           }
         }
       }
     },
     "W": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are explicit English review drafts, not accepted translations.",
+      "comment": "First-party command, undo-action or structural label. New non-English values are drafts awaiting language review.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -13310,13 +13310,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "W"
+            "value": "単語"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "W"
+            "value": "S"
           }
         }
       }
@@ -13339,13 +13339,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "WebKit did not produce a readable PDF snapshot."
+            "value": "WebKitで読み取り可能なPDFスナップショットを作成できませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "WebKit did not produce a readable PDF snapshot."
+            "value": "WebKit nie utworzył czytelnej migawki PDF."
           }
         }
       }
@@ -13368,13 +13368,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "WebKit produced a PDF with unsupported page dimensions."
+            "value": "WebKitが作成したPDFのページサイズには対応していません。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "WebKit produced a PDF with unsupported page dimensions."
+            "value": "WebKit utworzył plik PDF o nieobsługiwanych wymiarach stron."
           }
         }
       }
@@ -13397,13 +13397,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "WebKit took too long to prepare the PDF."
+            "value": "WebKitによるPDFの準備に時間がかかりすぎました。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "WebKit took too long to prepare the PDF."
+            "value": "Przygotowanie pliku PDF przez WebKit trwało zbyt długo."
           }
         }
       }
@@ -13448,13 +13448,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Whole Word"
+            "value": "単語単位で検索"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Whole Word"
+            "value": "Całe słowo"
           }
         }
       }
@@ -13624,13 +13624,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "^[Added %lld Example Script](inflect: true)"
+            "value": "^[サンプルスクリプトを%lld個追加しました](inflect: true)"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "^[Added %lld Example Script](inflect: true)"
+            "value": "^[Liczba dodanych przykładowych skryptów: %lld](inflect: true)"
           }
         }
       }
@@ -13788,13 +13788,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "cannot be rewritten safely; not modified"
+            "value": "安全に書き換えられないため、変更していません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "cannot be rewritten safely; not modified"
+            "value": "nie można bezpiecznie nadpisać pliku. Pozostawiono go bez zmian"
           }
         }
       }
@@ -13817,13 +13817,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "changed since the search; not modified"
+            "value": "検索後に内容が変わったため、書き換えていません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "changed since the search; not modified"
+            "value": "plik zmienił się od czasu wyszukiwania. Pozostawiono go bez zmian"
           }
         }
       }
@@ -13846,13 +13846,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "could not be read; not modified"
+            "value": "読み取れなかったため、変更していません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "could not be read; not modified"
+            "value": "nie można odczytać pliku. Pozostawiono go bez zmian"
           }
         }
       }
@@ -14021,13 +14021,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "is a symbolic link; not modified"
+            "value": "シンボリックリンクのため、変更していません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "is a symbolic link; not modified"
+            "value": "plik jest dowiązaniem symbolicznym. Pozostawiono go bez zmian"
           }
         }
       }
@@ -14050,13 +14050,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "no preview image was produced"
+            "value": "プレビュー画像が生成されませんでした"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "no preview image was produced"
+            "value": "nie utworzono obrazu podglądu"
           }
         }
       }
@@ -14079,13 +14079,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "open with unsaved changes; not modified"
+            "value": "未保存の変更がある状態で開いているため、変更していません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "open with unsaved changes; not modified"
+            "value": "plik jest otwarty i zawiera niezapisane zmiany. Pozostawiono go bez zmian"
           }
         }
       }
@@ -14275,13 +14275,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "renderer unavailable"
+            "value": "レンダラーを利用できません"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "renderer unavailable"
+            "value": "mechanizm renderowania jest niedostępny"
           }
         }
       }
@@ -14304,13 +14304,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "rendering timed out"
+            "value": "描画がタイムアウトしました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "rendering timed out"
+            "value": "przekroczono limit czasu renderowania"
           }
         }
       }
@@ -14333,13 +14333,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "snippets.json could not be read; showing built-in snippets only."
+            "value": "snippets.jsonを読み取れなかったため、内蔵スニペットのみを表示しています。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "snippets.json could not be read; showing built-in snippets only."
+            "value": "Nie można odczytać pliku snippets.json. Wyświetlane są tylko wbudowane fragmenty."
           }
         }
       }
@@ -14362,13 +14362,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "snippets.json is from a newer version; showing built-in snippets only."
+            "value": "snippets.jsonが新しいバージョンで作成されているため、内蔵スニペットのみを表示しています。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "snippets.json is from a newer version; showing built-in snippets only."
+            "value": "Plik snippets.json pochodzi z nowszej wersji. Wyświetlane są tylko wbudowane fragmenty."
           }
         }
       }
@@ -14391,13 +14391,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "stopped before this file"
+            "value": "このファイルの処理前に停止しました"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "stopped before this file"
+            "value": "zatrzymano przed przetworzeniem tego pliku"
           }
         }
       }

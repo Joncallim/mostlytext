@@ -127,13 +127,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Math analysis could not be safely completed. The authored source is shown."
+            "value": "数式の解析を安全に完了できなかったため、元のソースを表示しています。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Math analysis could not be safely completed. The authored source is shown."
+            "value": "Nie można bezpiecznie ukończyć analizy wyrażenia matematycznego. Wyświetlono oryginalny tekst źródłowy."
           }
         }
       }

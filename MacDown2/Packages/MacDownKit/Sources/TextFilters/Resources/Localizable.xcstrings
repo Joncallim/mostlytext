@@ -107,13 +107,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The command exited with status %d."
+            "value": "コマンドが終了しました（終了ステータス%d）。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The command exited with status %d."
+            "value": "Polecenie zakończyło się z kodem %d."
           }
         }
       }
@@ -136,13 +136,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The command exited with status %d: %@"
+            "value": "コマンドが終了しました（終了ステータス%d）：%@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The command exited with status %d: %@"
+            "value": "Polecenie zakończyło się z kodem %d: %@"
           }
         }
       }

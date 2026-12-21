@@ -142,6 +142,45 @@ class LocalizationInventoryTests(unittest.TestCase):
                     subject.validate(self.make_repo(self.fixture(fixture)))
 
 
+class ProductLabelTests(unittest.TestCase):
+    """Catch source-text fallbacks without prescribing a particular translation."""
+
+    repo = Path(__file__).resolve().parents[3]
+
+    def test_save_and_discard_choices_are_localized_and_distinct(self):
+        catalog = subject.load_catalog(self.repo / "MacDown2/MacDown2/Localizable.xcstrings")
+        actions = ("Save", "Save As…", "Discard Changes", "Keep My Changes and Save",
+                   "Use Disk Version and Close", "Reopen and Discard Changes")
+        for locale in ("fr", "ja", "pl"):
+            with self.subTest(locale=locale):
+                labels = [catalog["strings"][key]["localizations"][locale]["stringUnit"]["value"].strip()
+                          for key in actions]
+                self.assertNotIn("", labels)
+                self.assertEqual(len(set(labels)), len(actions))
+                self.assertFalse(set(actions).intersection(labels))
+
+    def test_finder_descriptions_and_builtin_snippets_use_translated_copy(self):
+        import verify_infoplist_type_labels as finder
+
+        editor = self.repo / "MacDown2/Packages/MacDownKit/Sources/EditorCore"
+        catalog = subject.load_catalog(editor / "Resources/Localizable.xcstrings")
+        for locale in ("ja", "pl"):
+            with self.subTest(locale=locale):
+                labels = finder.localized_labels(locale)
+                self.assertEqual(set(labels), finder.type_labels())
+                names = labels.copy()
+                # These descriptive labels need translated words. Product and
+                # format identifiers such as MostlyText and JSON remain intact.
+                snippets = ("Fenced Code Block", "Link from Clipboard", "Image", "Table", "Task")
+                # "Link" can also be a Polish noun.
+                if locale == "ja":
+                    snippets += ("Link",)
+                for key in snippets:
+                    names[key] = catalog["strings"][key]["localizations"][locale]["stringUnit"]["value"]
+                unchanged = [key for key, value in names.items() if not value.strip() or value.strip() == key]
+                self.assertEqual(unchanged, [])
+
+
 class ProductPluralInventoryTests(unittest.TestCase):
     """Guard the current plural keys and expose, without approving, draft locale coverage."""
 

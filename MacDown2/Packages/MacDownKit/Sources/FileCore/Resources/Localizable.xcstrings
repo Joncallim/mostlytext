@@ -13,13 +13,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@ with BOM"
+            "value": "%@（BOM付き）"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@ with BOM"
+            "value": "%@ z BOM"
           }
         }
       }
@@ -36,13 +36,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid %@ byte sequence."
+            "value": "%@のバイト列が無効です。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid %@ byte sequence."
+            "value": "Nieprawidłowa sekwencja bajtów w kodowaniu %@."
           }
         }
       }
@@ -59,13 +59,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid UTF-8 byte sequence."
+            "value": "UTF-8のバイト列が無効です。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid UTF-8 byte sequence."
+            "value": "Nieprawidłowa sekwencja bajtów UTF-8."
           }
         }
       }
@@ -82,13 +82,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid UTF-16 byte sequence."
+            "value": "UTF-16のバイト列が無効です。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid UTF-16 byte sequence."
+            "value": "Nieprawidłowa sekwencja bajtów UTF-16."
           }
         }
       }
