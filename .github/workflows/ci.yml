@@ -37,7 +37,7 @@ jobs:
     # Never use an older OS to execute macOS-26-deployment binaries.
     runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Install tools
@@ -84,7 +84,7 @@ jobs:
     env:
       PR535_DIAGNOSTICS: ${{ github.repository == 'Joncallim/macdown_2' && github.event_name == 'pull_request' && github.event.number == 535 && github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -334,7 +334,7 @@ jobs:
           shasum -a 256 -c "$RUNNER_TEMP/package-test-host.sha256"
       - name: Upload owned package host identity and fresh crash diagnostics
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: owned-package-test-result-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/owned-package-test-result
@@ -348,7 +348,7 @@ jobs:
           fi
       - name: Upload bounded package crash diagnostics
         if: ${{ always() && env.PR535_DIAGNOSTICS == 'true' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pr535-package-crash-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pr535-package-diagnostics
