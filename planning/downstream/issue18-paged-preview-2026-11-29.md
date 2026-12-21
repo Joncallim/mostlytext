@@ -257,3 +257,25 @@ and the limits at the beginning and measured end of the document. Use the
 existing single unanimated correction on a miss. Never use estimates from
 unmounted pages to verify alignment. Preserve ordinary scrolling, tall-block
 anchors, the pinned destination during a correction and all timing limits.
+
+### Read the visible paragraphs once for an immediate validation
+
+[The measured edit run](https://github.com/Joncallim/mostlytext/actions/runs/50870201588)
+missed the 50 ms limit on beginning, end and structural edits. The companion
+sample shows TextKit filling layout invalidations both when choosing the paint
+range and inside its synchronous provider. A scroll-view read counter confirms
+three geometry lookups for one unchanged viewport. This does not attribute
+all the time in any one edit to layout.
+
+Use the session's measured range once, only for the exact synchronous request
+made by the painter. The pinned validator does only range arithmetic before
+calling its synchronous provider. Never carry a measurement past validation,
+a different request, or cleanup that can reenter TextKit. Async and later
+providers must measure the current clip. Reject retired or replaced storage
+and marked text. A missing parse still clears only the current visible range.
+Keep the full-parse oracle, authored text, timing boundaries and thresholds.
+
+Check the storage, generation and visible rectangle again when validation
+returns. If a callback superseded this request, do not record a successful
+pass or send an attribute-edit notification for the previous viewport. This
+guard does not undo rendering attributes already applied inside Neon.

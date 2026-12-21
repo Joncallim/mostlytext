@@ -306,7 +306,7 @@ private final class ViewportSourceBox {
 }
 
 @MainActor
-private final class ViewportReadCounter: NSScrollView {
+final class ViewportReadCounter: NSScrollView {
     private(set) var reads = 0
 
     override var contentView: NSClipView {

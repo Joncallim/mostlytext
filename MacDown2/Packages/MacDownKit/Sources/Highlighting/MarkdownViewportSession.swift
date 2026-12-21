@@ -191,26 +191,9 @@ final class MarkdownViewportSession {
         onTimingEvent = nil
     }
 
-    /// A nil or oversized viewport cannot authorize a cache query. The
-    /// painter must treat an empty result as plain text for that range.
     func visibleTokens(in requested: NSRange? = nil) -> [Token] {
-        guard isActive, cacheMatchesStorage, let cache,
-              let storage = textSystem.textView.textStorage,
-              storage === boundStorage,
-              let visible = boundedViewport()
-        else { return [] }
-        let range: NSRange
-        if let requested {
-            guard requested.location != NSNotFound, requested.location >= 0,
-                  requested.length > 0, requested.location <= storage.length,
-                  requested.length <= storage.length - requested.location
-            else { return [] }
-            range = NSIntersectionRange(visible, requested)
-            guard range.length > 0 else { return [] }
-        } else {
-            range = visible
-        }
-        return (try? cache.tokens(in: range)) ?? []
+        guard cacheMatchesStorage, let viewport = paintViewport(), let range = viewport.range else { return [] }
+        return application(for: requested ?? range, measured: viewport).tokens
     }
 
     /// A deterministic test seam. The task may first schedule a replacement
@@ -346,5 +329,47 @@ private extension MarkdownViewportSession {
         guard ProcessInfo.processInfo.environment["MACDOWN_VIEWPORT_DISPLAY_BENCH"] == "1" else { return }
         let enteredAt = DispatchTime.now().uptimeNanoseconds
         print("VIEWPORT-PUBLICATION-PHASE actor_wait_ms=\(Double(enteredAt - resolvedAt) / 1_000_000)")
+    }
+}
+
+extension MarkdownViewportSession {
+    struct PaintViewport {
+        let range: NSRange?
+        fileprivate let ticket: MarkdownParseAuthority.Ticket
+        fileprivate let visibleRect: NSRect
+    }
+
+    /// A missing range can still authorize cleanup. A superseded owner cannot.
+    func paintViewport() -> PaintViewport? {
+        guard let ticket = authority.ticket(), let storage = textSystem.textView.textStorage,
+              storage === boundStorage, !textSystem.textView.hasMarkedText()
+        else { return nil }
+        let rect = textSystem.textView.visibleRect
+        let viewport = PaintViewport(range: boundedViewport(), ticket: ticket, visibleRect: rect)
+        return ownsPaint(viewport) ? viewport : nil
+    }
+
+    func ownsPaint(_ viewport: PaintViewport) -> Bool {
+        guard isActive, let storage = textSystem.textView.textStorage, storage === boundStorage,
+              !textSystem.textView.hasMarkedText(), viewport.visibleRect == textSystem.textView.visibleRect,
+              authority.admits(viewport.ticket)
+        else { return false }
+        guard let range = viewport.range else { return true }
+        return range.location >= 0 && range.location <= storage.length &&
+            range.length > 0 && range.length <= storage.length - range.location
+    }
+
+    /// Clip and query using the same measurement. A valid viewport with a
+    /// pending parse needs plain text, but a different owner must not be touched.
+    func application(for requested: NSRange, measured: PaintViewport? = nil) -> TokenApplication {
+        guard let viewport = measured ?? paintViewport(), ownsPaint(viewport), let range = viewport.range,
+              let storage = textSystem.textView.textStorage, requested.location != NSNotFound,
+              requested.location >= 0, requested.length > 0, requested.location <= storage.length,
+              requested.length <= storage.length - requested.location
+        else { return .noChange }
+        let clip = NSIntersectionRange(requested, range)
+        guard clip.length > 0 else { return .noChange }
+        let tokens = cacheMatchesStorage ? (try? cache?.tokens(in: clip)) : nil
+        return TokenApplication(tokens: tokens ?? [], range: clip, action: .replace)
     }
 }
