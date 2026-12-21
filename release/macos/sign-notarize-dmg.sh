@@ -557,7 +557,9 @@ step "Hashes"
 # build product and actual embedded helper hashes as non-distributed evidence.
 {
   shasum -a 256 "$DMG"
-  echo "# not distributed: notarisation vehicle, compiled CLI, embedded helper and debug symbols"
+  echo "# not distributed: release metadata, notarisation vehicle, compiled CLI, embedded helper and debug symbols"
+  # Keep the source and update identity in the same manifest as the stapled DMG.
+  shasum -a 256 "$EVIDENCE/summary.txt" "$APP/Contents/Info.plist"
   shasum -a 256 "$OUT/$APP_ARCHIVE_NAME" "$CLI" "$EMBEDDED_CLI" "$DSYM_ARCHIVE"
 } | tee "$EVIDENCE/SHA256SUMS"
 
