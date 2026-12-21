@@ -55,7 +55,7 @@ struct MarkdownViewportBudgetBenchmarkTests {
             gate.uninstall(from: storage)
             system.preEditObserver = nil
         }
-        session.onPublication = { [weak painter] in painter?.scheduleRefresh() }
+        session.onPublication = { [weak painter] _ in painter?.scheduleRefresh() }
         system.preEditObserver = { [weak session] range, replacement, oldSource in
             preEditCount += 1
             session?.prepare(range: range, replacement: replacement, oldSource: oldSource)

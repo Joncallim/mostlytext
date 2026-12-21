@@ -47,7 +47,7 @@ struct MarkdownViewportPainterTests {
             gate.uninstall(from: storage)
             system.preEditObserver = nil
         }
-        session.onPublication = { [weak painter] in painter?.scheduleRefresh() }
+        session.onPublication = { [weak painter] _ in painter?.scheduleRefresh() }
         system.preEditObserver = { [weak session] range, replacement, source in
             session?.prepare(range: range, replacement: replacement, oldSource: source)
         }
@@ -165,7 +165,7 @@ struct MarkdownViewportPainterTests {
             gate.uninstall(from: storage)
             system.preEditObserver = nil
         }
-        session.onPublication = { [weak painter] in painter?.scheduleRefresh() }
+        session.onPublication = { [weak painter] in painter?.refreshAfterPublication($0) }
         system.preEditObserver = { [weak session] range, replacement, source in
             session?.prepare(range: range, replacement: replacement, oldSource: source)
         }
@@ -206,12 +206,31 @@ struct MarkdownViewportPainterTests {
         let lastVisible = try #require(system.visibleUTF16Range)
         scroll.documentView = nil
         #expect(system.visibleUTF16Range == nil)
-        painter.paintVisible()
+        let count = painter.validationPassCount
+        painter.refreshAfterPublication(.parsed)
         #expect(!hasRedRenderingAttributes(system.textView, in: lastVisible))
-    }
+        scroll.documentView = system.textView
+        scroll.layoutSubtreeIfNeeded()
+        try #require(system.visibleUTF16Range != nil)
+        for _ in 0 ..< 100 where painter.validationPassCount == count {
+            await Task.yield()
+        }
+        #expect(painter.validationPassCount > count)
+        #expect(hasRedRenderingAttributes(system.textView, in: lastVisible))
 
-    private func expectPaintMatchesCurrentParse(system: EditorTextSystem, registry: GrammarRegistry,
-                                                painter: MarkdownViewportPainter) throws {
+        // A published parse also consumes any redundant deferred redraw.
+        let restored = painter.validationPassCount
+        painter.scheduleRefresh(redrawVisibleText: true)
+        painter.refreshAfterPublication(.parsed)
+        #expect(painter.validationPassCount == restored + 1)
+        await Task.yield()
+        #expect(painter.validationPassCount == restored + 1)
+    }
+}
+
+private extension MarkdownViewportPainterTests {
+    func expectPaintMatchesCurrentParse(system: EditorTextSystem, registry: GrammarRegistry,
+                                        painter: MarkdownViewportPainter) throws {
         let visible = try #require(system.visibleUTF16Range)
         let source = system.textView.string
         let snapshot = try MarkdownSectionParser.snapshot(source: source, registry: registry)
@@ -245,7 +264,7 @@ struct MarkdownViewportPainterTests {
         #expect(painted == expected, "Mounted viewport paint differs from a fresh full parse")
     }
 
-    private func hasRedRenderingAttributes(_ textView: NSTextView, in visible: NSRange) -> Bool {
+    func hasRedRenderingAttributes(_ textView: NSTextView, in visible: NSRange) -> Bool {
         guard let layout = textView.textLayoutManager,
               let content = layout.textContentManager
         else { return false }

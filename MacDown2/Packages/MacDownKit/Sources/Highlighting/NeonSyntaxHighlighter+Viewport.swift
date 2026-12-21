@@ -53,7 +53,7 @@ extension NeonSyntaxHighlighter {
         }
         viewportSession = session
         viewportPainter = painter
-        session.onPublication = { [weak painter] in painter?.scheduleRefresh(redrawVisibleText: true) }
+        session.onPublication = { [weak painter] in painter?.refreshAfterPublication($0) }
         // After returning to cached lines TextKit can retain plain glyphs even
         // with the correct rendering attributes. Redraw just the final viewport.
         textSystem.caretJumpSettledObserver = { [weak painter] in

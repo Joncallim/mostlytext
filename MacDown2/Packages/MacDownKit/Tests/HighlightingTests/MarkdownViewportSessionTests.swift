@@ -43,7 +43,7 @@ struct MarkdownViewportSessionTests {
         }
         defer { session.tearDown() }
         var publications = 0
-        session.onPublication = { publications += 1 }
+        session.onPublication = { _ in publications += 1 }
         session.begin()
         let stale = try #require(session.pendingParseForTesting)
         await hold.untilFirstPaused()

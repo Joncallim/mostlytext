@@ -292,8 +292,27 @@ struct ViewportHighlighterIntegrationTests {
         highlighter.viewportPainter?.paintVisible()
         #expect(hasRenderedColour(system.textView))
 
+        let painter = try #require(highlighter.viewportPainter)
+        let publication = try #require(session.onPublication)
+        let storage = try #require(system.textView.textStorage)
+        let readback = PresentationNotificationReadback()
+        let observer = readback.observe(storage)
+        defer { NotificationCenter.default.removeObserver(observer) }
+        var validationDeltas: [Int] = []
+        var notificationDeltas: [Int] = []
+        session.onPublication = { reason in
+            let pass = painter.validationPassCount
+            let count = readback.ranges.count
+            publication(reason)
+            guard case .parsed = reason else { return }
+            validationDeltas.append(painter.validationPassCount - pass)
+            notificationDeltas.append(readback.ranges.count - count)
+        }
         system.textView.insertText("X", replacementRange: NSRange(location: word.location + 5, length: 0))
         await session.waitForPendingParse()
+        session.onPublication = publication
+        #expect(validationDeltas == [1])
+        #expect(notificationDeltas == [1])
         #expect(session.localParseCount == 1)
         #expect(model.text.contains("alphaXtarget"))
         #expect(highlighter.state.isVisibleOnly)

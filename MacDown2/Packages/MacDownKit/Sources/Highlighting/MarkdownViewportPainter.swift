@@ -110,13 +110,34 @@ final class MarkdownViewportPainter {
         return NSRange(location: start, length: end - start)
     }
 
+    /// Resolved parses arrive on the main actor after the storage delegate
+    /// has returned. Validate there, before another layout pass can draw the
+    /// plain fallback. Invalidations during editing still need a deferred turn.
+    func refreshAfterPublication(_ publication: MarkdownViewportSession.Publication) {
+        guard isActive else { return }
+        switch publication {
+        case .invalidated:
+            scheduleRefresh(redrawVisibleText: true)
+        case .parsed:
+            refreshScheduled = false
+            needsViewportRedraw = true
+            attachScrollObserverIfNeeded()
+            paintVisible()
+            // Layout may briefly have no visible range. Preserve one deferred
+            // attempt without starting a retry loop or touching marked text.
+            if needsViewportRedraw, !textSystem.textView.hasMarkedText() {
+                scheduleRefresh()
+            }
+        }
+    }
+
     func scheduleRefresh(redrawVisibleText: Bool = false) {
         guard isActive else { return }
         needsViewportRedraw = needsViewportRedraw || redrawVisibleText
         guard !refreshScheduled else { return }
         refreshScheduled = true
         Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self, refreshScheduled else { return }
             refreshScheduled = false
             guard isActive else { return }
             attachScrollObserverIfNeeded()
@@ -127,6 +148,7 @@ final class MarkdownViewportPainter {
     func tearDown() {
         guard isActive else { return }
         isActive = false
+        styler.deactivate()
         if let scrollObserver {
             NotificationCenter.default.removeObserver(scrollObserver)
             self.scrollObserver = nil

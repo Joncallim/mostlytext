@@ -219,3 +219,24 @@ and leave ordinary scroll refreshes unchanged. Verify the exact destination
 and return ranges in the mounted test, then check the displayed glyphs on
 repeated round trips. Preserve selection, source bytes and parse count.
 This change is subsequent to build 4. The 50 ms gate remains separate.
+
+### 21 December 2026 · Paint a completed edit before yielding
+
+Large Markdown edits could leave a finished parse waiting for a second
+main-actor turn before TextKit received the new colours. On the build 5
+source, an in-word edit through the mounted editor performed zero viewport
+validations and zero presentation notifications during publication. The
+regression measures both changes around the production callback.
+
+Distinguish invalidation from delivery of a current parse. Keep invalidation
+deferred during storage edits. Once the session accepts a result, validate
+the bounded live viewport and notify TextKit in that same turn. Consume
+redundant queued work, allow one deferred attempt if layout has no visible
+range and leave marked text alone. A late plain-text refresh must not
+replace a current parse. Teardown disconnects the styler.
+
+The same edit now produces one validation and one notification before
+publication returns. Check lost and restored layout, composition, viewport
+admission, stale results and teardown separately. These counts measure
+dispatch only. Keep the original 50 ms input-to-visible-paint target,
+including display, and the prior failed timings.

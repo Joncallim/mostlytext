@@ -44,7 +44,13 @@ final class MarkdownViewportSession {
     private let cacheRetirement = BoundedMarkdownCacheRetirement.shared
     private var parseTask: Task<Void, Never>?
     private var isActive = true
-    var onPublication: (() -> Void)?
+
+    enum Publication {
+        case invalidated
+        case parsed
+    }
+
+    var onPublication: ((Publication) -> Void)?
     private(set) var selectedWindowCount = 0
     private(set) var matchedWindowCount = 0
     private(set) var unpairedWindowCount = 0
@@ -69,7 +75,7 @@ final class MarkdownViewportSession {
         parseTask?.cancel()
         retireCache()
         cacheMatchesStorage = false
-        onPublication?()
+        onPublication?(.invalidated)
         startFullParse(ticket: ticket)
     }
 
@@ -134,8 +140,8 @@ final class MarkdownViewportSession {
         }
         guard let ticket = authority.ticket() else { return }
         Task { @MainActor [weak self] in
-            guard let self, authority.admits(ticket) else { return }
-            onPublication?()
+            guard let self, authority.admits(ticket), !cacheMatchesStorage else { return }
+            onPublication?(.invalidated)
         }
         if let window = match?.candidate ?? unpairedWindow, cache != nil,
            window.new.location >= 0,
@@ -168,7 +174,7 @@ final class MarkdownViewportSession {
         if !cacheMatchesStorage, let ticket = authority.ticket() {
             startFullParse(ticket: ticket)
         }
-        onPublication?()
+        onPublication?(.invalidated)
     }
 
     func tearDown() {
@@ -307,7 +313,7 @@ private extension MarkdownViewportSession {
         cache = try? MarkdownSectionCache(source: source, snapshot: snapshot)
         cacheMatchesStorage = cache != nil
         emitTiming(.published)
-        onPublication?()
+        onPublication?(.parsed)
     }
 
     private func publishLocalParse(work: LocalParseWork, snapshot: LanguageLayerTreeSnapshot?, resolvedAt: UInt64) {
@@ -327,7 +333,7 @@ private extension MarkdownViewportSession {
             self.cache = cache
             cacheMatchesStorage = true
             emitTiming(.published)
-            onPublication?()
+            onPublication?(.parsed)
         } catch {
             retireCache()
             cacheMatchesStorage = false
