@@ -2,6 +2,8 @@ import SwiftUI
 import Textual
 
 struct PreviewBlockGeometry: Equatable {
+    let ownerID: UUID?
+    let blockID: UUID
     let height: CGFloat
     let minY: CGFloat
 }
@@ -17,6 +19,9 @@ struct PreviewPagedNavigation {
 struct PreviewPagedReadySignal: Equatable {
     let requestID: UUID
     let blockID: UUID
+    let height: CGFloat
+    let pageEnd: CGFloat
+    let viewportHeight: CGFloat
 }
 
 extension TextualMarkdownPreview {
@@ -112,15 +117,31 @@ extension TextualMarkdownPreview {
         awaitingPagedLanding = false
         pagedCoarseTarget = nil
         pagedReadyTarget = nil
-        pagedLastMeasuredTargetHeight = nil
     }
 
     func schedulePagedReady(_ pending: PreviewPagedNavigation) {
-        let requestID = pending.id
-        let blockID = pending.blockID
+        // Read the settled measurements outside the geometry callback. A
+        // neighboring page above the target can change its position without
+        // changing its own height. Scroll movement alone must not trigger this.
         Task { @MainActor in
-            guard pendingPagedNavigation?.id == requestID else { return }
-            pagedReadyTarget = PreviewPagedReadySignal(requestID: requestID, blockID: blockID)
+            guard pendingPagedNavigation?.id == pending.id,
+                  geometryAuthority.ownsFrame(pending.frameKey),
+                  let block = displayBlocks[safe: pending.target.blockIndex],
+                  block.id == pending.blockID else { return }
+            let index = pending.target.blockIndex
+            let page = index / PreviewPagePlan.pageSize
+            guard pageWindow.pages.indices.contains(page) else { return }
+            let gap = index == 0 ? 0 : PreviewTypography.gapAbove(block.kind)
+            let height = CGFloat(heightBatch.measuredHeight(for: block.id)) - gap
+            guard height > 0 else { return }
+            let signal = PreviewPagedReadySignal(
+                requestID: pending.id, blockID: pending.blockID, height: height,
+                pageEnd: pageWindow.end(of: page),
+                viewportHeight: CGFloat(visibleBlockTracker.viewportHeight)
+            )
+            guard signal != pagedReadyTarget else { return }
+            heightBatch.flush(to: controller)
+            pagedReadyTarget = signal
         }
     }
 
@@ -158,8 +179,7 @@ extension TextualMarkdownPreview {
 
     private var pagedBlockStack: some View {
         let blocks = displayBlocks
-        let layout = pageWindow.blockCount == blocks.count
-            ? pageWindow : PreviewPageWindow(blockCount: blocks.count)
+        let layout = pageWindow.resized(to: blocks.count)
         return VStack(alignment: .leading, spacing: 0) {
             Color.clear.frame(height: layout.leadingExtent).accessibilityHidden(true)
             ForEach(layout.mounted, id: \.self) { index in
@@ -174,8 +194,13 @@ extension TextualMarkdownPreview {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                     guard geometryAuthority.ownsFrame(frameKey),
                           pageWindow.blockCount == blocks.count, pageWindow.mounted.contains(index) else { return }
+                    guard height.isFinite, height > 0, pageWindow.extent(of: index) != height else { return }
                     pageWindow.record(height: height, for: index)
                     updateMountedPages()
+                    if let pending = pendingPagedNavigation,
+                       index <= pending.target.blockIndex / PreviewPagePlan.pageSize {
+                        schedulePagedReady(pending)
+                    }
                 }
             }
             Color.clear.frame(height: layout.trailingExtent).accessibilityHidden(true)
@@ -191,10 +216,9 @@ extension TextualMarkdownPreview {
         awaitingPagedLanding = true
         pagedCoarseTarget = nil
         pagedReadyTarget = nil
-        pagedLastMeasuredTargetHeight = nil
         let pageIndex = target.blockIndex / PreviewPagePlan.pageSize
         if pageWindow.blockCount != displayBlocks.count {
-            pageWindow = PreviewPageWindow(blockCount: displayBlocks.count)
+            pageWindow = pageWindow.resized(to: displayBlocks.count)
         }
         pageWindow.mount(
             destination: pageIndex, viewportHeight: CGFloat(visibleBlockTracker.viewportHeight)
@@ -230,6 +254,7 @@ extension TextualMarkdownPreview {
         .padding(.top, index == 0 ? 0 : PreviewTypography.gapAbove(block.kind))
         .onGeometryChange(for: PreviewBlockGeometry.self) { geometry in
             PreviewBlockGeometry(
+                ownerID: blocksFrameID, blockID: block.id,
                 height: geometry.size.height,
                 minY: paged ? geometry.frame(in: .named("previewScrollViewport")).minY : 0
             )
@@ -264,19 +289,25 @@ extension TextualMarkdownPreview {
         )
         onMeasured(contentHeight)
         guard geometryAuthority.ownsFrame(frameKey) else { return }
-        if paged, contentHeight > 0 {
+        if paged {
             visibleBlockTracker.record(
-                .init(index: index, minY: Double(geometry.minY), height: Double(geometry.height)),
+                .init(
+                    index: index,
+                    minY: Double(geometry.minY),
+                    height: contentHeight > 0 ? Double(geometry.height) : 0
+                ),
                 for: block.id, frameKey: frameKey
             )
             if let pending = pendingPagedNavigation,
                pending.blockID == block.id, pending.frameKey == frameKey {
+                // A replaced resource host may briefly report only padding.
+                // The next real measurement can equal the previous height.
+                guard contentHeight > 0 else {
+                    pagedReadyTarget = nil
+                    return
+                }
                 updateMountedPages()
-                if pagedLastMeasuredTargetHeight != contentHeight {
-                    // The first positive Textual height may be provisional.
-                    // Refine once per distinct height until this owner ends.
-                    pagedLastMeasuredTargetHeight = contentHeight
-                    heightBatch.flush(to: controller)
+                if pagedReadyTarget?.height != contentHeight {
                     schedulePagedReady(pending)
                 }
             }
@@ -288,6 +319,15 @@ extension TextualMarkdownPreview {
     }
 
     func reanchorAfterLayout(of changedBlockID: UUID?) {
+        if usesPages {
+            reanchorSchedule.cancel()
+            // The changed block can be offscreen and the scroll offset can
+            // stay identical. Neither callback is required for restoration.
+            if let target = controller.restoredPreviewTarget() {
+                navigatePaged(to: target, animated: false)
+            }
+            return
+        }
         guard !reanchorSchedule.begin(blockID: changedBlockID) else {
             controller.reanchorPreviewAfterContentChange()
             return

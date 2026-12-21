@@ -92,7 +92,7 @@ struct LargeMarkdownPreviewAppTests {
         try await wait(upTo: 10, in: mounted, stage: "go-to-line-40000") {
             let editorLine = system.lineIndex.line(atUTF16Offset: system.topVisibleUTF16Offset)
             guard lineJumpStart.duration(to: .now) >= .milliseconds(500),
-                  (39996 ... 40004).contains(editorLine),
+                  (39996 ... 40000).contains(editorLine), Self.caretIsVisible(in: system),
                   let heading = HeadingNativeHarness.renderedViewportTextFrame("Section 10000", in: preview)
             else { return false }
             let clip = preview.contentView
@@ -102,6 +102,7 @@ struct LargeMarkdownPreviewAppTests {
         HeadingNativeHarness.captureVisiblePreview(preview, name: "go-to-line-40000-aligned")
         print("Go to Line 40000 aligned with rendered Section 10000 in Split")
 
+        try await editAndUndoAtFarLine(in: mounted, system: system, preview: preview)
         panel.jump(to: "1")
         try await wait(upTo: 10, in: mounted, stage: "go-to-line-return") {
             system.selectedRange.location == 0 && system.topVisibleUTF16Offset == 0 &&
@@ -275,5 +276,51 @@ struct LargeMarkdownPreviewAppTests {
 
     private static func hasRenderedViewportText(_ text: String, in scroll: NSScrollView) -> Bool {
         HeadingNativeHarness.renderedViewportTextFrame(text, in: scroll) != nil
+    }
+}
+
+private extension LargeMarkdownPreviewAppTests {
+    func editAndUndoAtFarLine(
+        in mounted: HeadingNativeHarness.Mounted, system: EditorTextSystem, preview: NSScrollView
+    ) async throws {
+        let fixture = mounted.fixture
+        let parse = fixture.controller.parseStore.session(for: fixture.tabID.uuidString)
+        let insertion = system.selectedRange
+        try #require(insertion == NSRange(location: 839_999, length: 0))
+        let edited = (mounted.source as NSString).replacingCharacters(in: insertion, with: "Test")
+        system.textView.insertText("Test", replacementRange: insertion)
+        try #require(system.text.utf8.elementsEqual(edited.utf8))
+        try await wait(upTo: 15, in: mounted, stage: "far-edit") {
+            !parse.isParsing && parse.publishedText == edited && Self.caretIsVisible(in: system) &&
+                Self.hasRenderedViewportText("Test", in: preview) &&
+                Self.hasRenderedViewportText("Section 10000", in: preview)
+        }
+        HeadingNativeHarness.captureVisiblePreview(preview, name: "far-edit")
+        let undo = try #require(system.textView.undoManager)
+        try #require(undo.canUndo)
+        undo.undo()
+        try #require(system.text.utf8.elementsEqual(mounted.source.utf8))
+        try await wait(upTo: 15, in: mounted, stage: "far-undo") {
+            !parse.isParsing && parse.publishedText == mounted.source && Self.caretIsVisible(in: system) &&
+                Self.hasRenderedViewportText("Section 10000", in: preview) &&
+                !Self.hasRenderedViewportText("Test", in: preview)
+        }
+        HeadingNativeHarness.captureVisiblePreview(preview, name: "far-undo")
+        #expect(system.selectedRange == insertion)
+        print("Line 40000 edit and Undo preserved the visible caret and rendered Section 10000")
+    }
+
+    /// Check the actual screen-space insertion point independently of the
+    /// fragment estimate used to drive the jump. A nearby top line alone can
+    /// still leave the caret just above the editor.
+    static func caretIsVisible(in system: EditorTextSystem) -> Bool {
+        let view = system.textView
+        guard let window = view.window, let clip = view.enclosingScrollView?.contentView else { return false }
+        var actual = NSRange(location: NSNotFound, length: 0)
+        let caret = view.firstRect(forCharacterRange: system.selectedRange, actualRange: &actual)
+        let visible = window.convertToScreen(clip.convert(clip.bounds, to: nil))
+        return actual.location == system.selectedRange.location && caret.height > 0 &&
+            caret.minY >= visible.minY && caret.maxY <= visible.maxY &&
+            caret.minX >= visible.minX && caret.minX < visible.maxX
     }
 }

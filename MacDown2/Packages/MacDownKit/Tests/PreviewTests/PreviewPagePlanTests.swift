@@ -64,6 +64,70 @@ struct PreviewPagePlanTests {
         #expect(measuredStep == CGFloat(1920))
     }
 
+    @Test func stationaryFarEditAndUndoDoNotRequireAnotherScrollEvent() {
+        var window = PreviewPageWindow(blockCount: 24962)
+        window.record(height: 3750, for: 0)
+        window.mount(destination: 312, viewportHeight: 568)
+        let prefix = window.leadingExtent
+
+        // Replacing line 40000 can keep the block count, split a paragraph
+        // or merge it again. No offset or height callback is guaranteed.
+        for count in [24962, 24963, 24962, 24961, 24962] {
+            window = window.resized(to: count)
+            #expect(window.mounted == 311 ..< 314)
+            #expect(window.leadingExtent == prefix)
+            #expect(window.extent(of: 0) == 3750)
+            #expect(window.end(of: 312) == prefix + 3840)
+            #expect(window.landingRange(offset: 0, viewportHeight: 568, destination: 312) == nil)
+        }
+        let shortened = window.resized(to: 577)
+        #expect(shortened.mounted == 7 ..< 10)
+        #expect(shortened.trailingExtent == 0)
+        #expect(shortened.extent(of: 9) == 30)
+        #expect(shortened.resized(to: 0).mounted.isEmpty)
+        #expect(shortened.resized(to: 512).resized(to: 513).mounted == 0 ..< 2)
+    }
+
+    @MainActor
+    @Test func newPageUsesTheRetainedSourceLineWithoutWaitingForHeights() {
+        let controller = ScrollSyncController(map: ScrollSyncMap(entries: [
+            .init(lineRange: 1 ... 39999, blockIndex: 0), .init(lineRange: 40000 ... 40001, blockIndex: 1),
+        ]))
+        controller.editorDidScroll(toLine: 1)
+        controller.queueHeadingJump(toLine: 40000, animated: false) { true }
+        #expect(controller.consumeHeadingJump()?.block.blockIndex == 1)
+        controller.update(map: ScrollSyncMap(entries: [
+            .init(lineRange: 1 ... 39998, blockIndex: 0), .init(lineRange: 39999 ... 39999, blockIndex: 1),
+            .init(lineRange: 40000 ... 40000, blockIndex: 2),
+        ]))
+        #expect(controller.restoredPreviewTarget()?.blockIndex == 2)
+        controller.update(map: ScrollSyncMap(blocks: []))
+        #expect(controller.restoredPreviewTarget() == nil)
+    }
+
+    @MainActor
+    @Test func resizingTallBlockRefinesTheSameLocalReadingOffset() throws {
+        let controller = ScrollSyncController(
+            map: ScrollSyncMap(entries: [.init(lineRange: 1 ... 20, blockIndex: 0)]),
+            blockHeights: [0: 1600]
+        )
+        controller.previewVisibleBlockDidChange(index: 0, offsetWithinBlock: 400)
+        let target = try #require(controller.restoredPreviewTarget())
+        let request = UUID()
+        let block = UUID()
+        func ready(_ height: CGFloat) -> PreviewPagedReadySignal {
+            PreviewPagedReadySignal(
+                requestID: request, blockID: block, height: 1600, pageEnd: 1600, viewportHeight: height
+            )
+        }
+        #expect(ready(400) == ready(400))
+        #expect(ready(400) != ready(800))
+        let before = controller.previewScrollTarget(forFraction: 0, viewportHeight: 400, preciseBlock: target)
+        let after = controller.previewScrollTarget(forFraction: 0, viewportHeight: 800, preciseBlock: target)
+        #expect(before?.anchorY == 1.0 / 3)
+        #expect(after?.anchorY == 0.5)
+    }
+
     @Test func tallViewportCoversShortPagesAtTheBeginningAndEnd() {
         var window = PreviewPageWindow(blockCount: 640)
         for page in window.pages.indices {

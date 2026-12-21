@@ -17,12 +17,36 @@ struct PreviewPageWindow {
         mounted = 0 ..< min(2, pages.count)
     }
 
+    /// The view can lay out the new blocks before the parent's frame change
+    /// runs. Keep the existing neighborhood mounted in both passes. Lengths
+    /// carried forward here reserve space only, never source coordinates.
+    func resized(to count: Int) -> Self {
+        guard count != blockCount else { return self }
+        var result = Self(blockCount: count)
+        guard PreviewPagePlan.usesPages(blockCount: blockCount),
+              PreviewPagePlan.usesPages(blockCount: count) else { return result }
+
+        // Only complete pages have the same boundaries after a size change.
+        let common = min(count, blockCount) / PreviewPagePlan.pageSize
+        let adjustment = start(of: common) - result.start(of: common)
+        for index in result.pages.indices {
+            result.ends[index] = index < common ? ends[index] : result.ends[index] + adjustment
+        }
+        let upper = min(mounted.upperBound, result.pages.count)
+        result.mounted = max(0, upper - mounted.count) ..< upper
+        return result
+    }
+
     var leadingExtent: CGFloat {
         start(of: mounted.lowerBound)
     }
 
     var trailingExtent: CGFloat {
         (ends.last ?? 0) - start(of: mounted.upperBound)
+    }
+
+    func end(of page: Int) -> CGFloat {
+        ends[page]
     }
 
     func extent(of page: Int) -> CGFloat {

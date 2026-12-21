@@ -2,6 +2,20 @@ import Foundation
 
 /// The complete parse result. Immutable snapshot; a new value per parse.
 public struct MarkdownDocument: Sendable, Equatable {
+    // Synthesized equality visits stored properties in declaration order. Reject
+    // different parses before SwiftUI compares a long shared prefix for each
+    // visible block. Matching metadata still requires full value equality.
+
+    /// The revision passed to the parse that produced this document.
+    public let revision: Int
+
+    /// The options the parse ran with.
+    public let options: MarkdownParseOptions
+
+    /// Digest of the complete immutable input consumed by ParseEngine, including
+    /// front-matter delimiters and whitespace. Nil on unbound manual models.
+    public let sourceSHA256: String?
+
     /// The source WITHOUT the front-matter lines — what E07 hands to the renderer.
     public let body: String
 
@@ -19,18 +33,8 @@ public struct MarkdownDocument: Sendable, Equatable {
     /// Line table of the ORIGINAL source (front matter included).
     public let sourceMap: SourceMap
 
-    /// Digest of the complete immutable input consumed by ParseEngine, including
-    /// front-matter delimiters and whitespace. Nil on unbound manual models.
-    public let sourceSHA256: String?
-
     /// Exact parser-owned source projection. Nil for unbound/manual or unsupported coordinates.
     public let sourceFacts: MarkdownSourceFacts?
-
-    /// The revision passed to the parse that produced this document.
-    public let revision: Int
-
-    /// The options the parse ran with.
-    public let options: MarkdownParseOptions
 
     public init(
         body: String,

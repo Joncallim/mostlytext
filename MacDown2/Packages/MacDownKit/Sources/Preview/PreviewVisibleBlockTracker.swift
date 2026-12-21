@@ -16,9 +16,11 @@ final class PreviewVisibleBlockTracker {
     private var validIDs: Set<UUID> = []
     private var frames: [UUID: Frame] = [:]
 
-    func beginFrame(_ key: PreviewBlockFrameKey, blocks: [PreviewBlock]) {
+    func beginFrame(_ key: PreviewBlockFrameKey, blocks: [PreviewBlock], layoutOffset: Double = 0) {
         frameKey = key
-        scrollOffset = 0
+        // Only the spacer layout may reuse a stationary scroll offset. Reverse
+        // sync always needs fresh block frames and a new direct gesture.
+        scrollOffset = layoutOffset
         validIDs = Set(blocks.map(\.id))
         frames.removeAll(keepingCapacity: true)
     }
@@ -36,8 +38,8 @@ final class PreviewVisibleBlockTracker {
     }
 
     func record(_ frame: Frame, for id: UUID, frameKey key: PreviewBlockFrameKey) {
-        guard frameKey == key, validIDs.contains(id), frame.height > 0 else { return }
-        guard isNearViewport(frame) else {
+        guard frameKey == key, validIDs.contains(id) else { return }
+        guard frame.height > 0, isNearViewport(frame) else {
             frames.removeValue(forKey: id)
             return
         }

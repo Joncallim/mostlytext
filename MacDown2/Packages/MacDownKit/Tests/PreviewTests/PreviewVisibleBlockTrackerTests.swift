@@ -37,6 +37,27 @@ struct PreviewVisibleBlockTrackerTests {
         #expect(tracker.scrollOffset == 800)
     }
 
+    @Test func stationaryLayoutRetiresOldFramesAndZeroHeightTargets() {
+        let tracker = PreviewVisibleBlockTracker()
+        let block = PreviewBlock(kind: .paragraph, source: "body", lineRange: 40000 ... 40000)
+        let old = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        let new = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        let frame = PreviewVisibleBlockTracker.Frame(index: 0, minY: 10, height: 50)
+        tracker.setViewportHeight(600)
+        tracker.beginFrame(old, blocks: [block])
+        tracker.record(frame, for: block.id, frameKey: old)
+        tracker.beginFrame(new, blocks: [block], layoutOffset: 600_000)
+        tracker.recordViewportOffset(0, frameKey: old)
+        #expect(tracker.scrollOffset == 600_000)
+        #expect(!tracker.intersectsViewport(for: block.id, frameKey: new))
+        tracker.record(frame, for: block.id, frameKey: new)
+        #expect(tracker.intersectsViewport(for: block.id, frameKey: new))
+        tracker.record(.init(index: 0, minY: 10, height: 0), for: block.id, frameKey: new)
+        #expect(!tracker.intersectsViewport(for: block.id, frameKey: new))
+        tracker.record(frame, for: block.id, frameKey: new)
+        #expect(tracker.intersectsViewport(for: block.id, frameKey: new))
+    }
+
     @Test func actualFramesWinAndStalePageFramesAreDropped() {
         let first = PreviewBlock(kind: .paragraph, source: "first", lineRange: 1 ... 2)
         let second = PreviewBlock(kind: .paragraph, source: "second", lineRange: 3 ... 4)

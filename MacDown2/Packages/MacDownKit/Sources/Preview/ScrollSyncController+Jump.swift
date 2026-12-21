@@ -123,24 +123,25 @@ public extension ScrollSyncController {
         jumpHold = nil
     }
 
+    /// Resolve against the newly committed source map, even when no child
+    /// has reported a height yet. Paged layout can mount this block directly.
+    internal func restoredPreviewTarget() -> PreviewBlockTarget? {
+        guard let line = lastVisibleSourceLine, let target = blockTarget(forLine: line) else { return nil }
+        guard let offset = lastPreviewLocalOffset else { return target }
+        return PreviewBlockTarget(blockIndex: target.blockIndex, localProgress: 0, offsetWithinBlock: offset)
+    }
+
     /// Restore Preview after its rendered blocks change. A new block ID can
     /// change SwiftUI's scroll geometry even when the source line count is
     /// unchanged; the editor's retained source line is the stable anchor.
     func reanchorPreviewAfterContentChange() {
-        guard let line = lastVisibleSourceLine,
-              let blockIndex = blockIndex(forLine: line)
-        else { return }
+        guard let target = restoredPreviewTarget() else { return }
+        let blockIndex = target.blockIndex
         lastPreviewDrivenBlockIndex = nil
         lastEditorDrivenBlockIndex = blockIndex
         recordRequest(blockIndex, into: &recentEditorRequestedBlocks)
         animatesNextPreviewScroll = false
-        if let offset = lastPreviewLocalOffset {
-            targetPreviewBlock = PreviewBlockTarget(
-                blockIndex: blockIndex, localProgress: 0, offsetWithinBlock: offset
-            )
-        } else {
-            targetPreviewBlock = blockTarget(forLine: line)
-        }
+        targetPreviewBlock = target
         // A newly mounted Preview may not have measured any blocks yet. The
         // exact block target remains usable without a total-height fraction.
         let total = totalHeight

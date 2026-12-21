@@ -94,4 +94,40 @@ struct EditorAnimatedJumpTests {
             )
         }
     }
+
+    @Test("Reflow can move the same insertion point above the animated destination")
+    func destinationFollowsTheCaretAfterReflow() throws {
+        // The 1 MiB line 40000 control after 360 → 750 → 360 point reflow.
+        // Original and recomputed positions are in the same coordinate space.
+        var clip = CGRect(x: 0, y: 769_883.723, width: 360, height: 510)
+        let caret = CGRect(x: 13, y: 769_832.019 + 8, width: 0, height: 16)
+        #expect(caret.maxY < clip.minY)
+        clip.origin = try #require(EditorCaretJump.correction(for: caret, in: clip))
+        #expect(caret.minY >= clip.minY && caret.maxY <= clip.maxY)
+        #expect(EditorCaretJump.correction(for: caret, in: clip) == nil)
+        let far = caret.offsetBy(dx: 0, dy: 4200)
+        clip.origin = try #require(EditorCaretJump.correction(for: far, in: clip))
+        #expect(far.minY >= clip.minY && far.maxY <= clip.maxY)
+    }
+
+    @Test("Live scrolling or a newer command cancels pending caret correction")
+    func lateCaretJumpCannotOverrideUserNavigation() {
+        let system = makeSystem(text: "abc")
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
+        scroll.documentView = system.textView
+        system.scrollView = scroll
+        let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+        let jump = EditorCaretJump(range: system.selectedRange, revision: system.contentRevision)
+        system.pendingCaretJump = jump
+        coordinator.userDidScroll(Notification(name: NSScrollView.didLiveScrollNotification, object: NSScrollView()))
+        #expect(system.pendingCaretJump === jump)
+        coordinator.userDidScroll(Notification(name: NSScrollView.didLiveScrollNotification, object: scroll))
+        #expect(system.pendingCaretJump == nil)
+        system.pendingCaretJump = jump
+        system.scrollOffset = 0
+        #expect(system.pendingCaretJump == nil)
+        system.pendingCaretJump = jump
+        system.setText("new")
+        #expect(system.pendingCaretJump == nil)
+    }
 }

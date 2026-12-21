@@ -71,3 +71,40 @@ On the installed `b34b6464` alpha, Go to Line 40,000 reached the correct editor 
 The Preview package retains source-ordered pages and mounts all pages intersecting the viewport, plus the neighboring pages. Measurements and height changes recalculate coverage even when the viewport has not scrolled. Two spacers reserve space for pages outside the window. Newly mounted pages start with a positive estimate, then the window keeps their measured sizes when they unmount. Scroll geometry selects which pages to mount; it never turns an estimated height into a source position. A navigation request mounts the destination by source block index, then its native block anchor and actual height govern the final offset. Preview-driven position still comes from real block frames during an actual gesture. A new frame, explicit request, or user gesture retires old navigation authority.
 
 The independent page-window tests cover the middle and the short final page, the mounted boundary, short pages in a tall viewport and measured extents after unmount. The end-to-end gate still exercises real Preview paint on the exact 1 MiB source with an expanded Outline, the last heading, the line-40,000 split alignment and the return. Also check large thumb and keyboard scrolling, tall blocks, image-height updates and VoiceOver at page boundaries before claiming broad acceptance.
+
+## Editing at a distant page in private build 2
+
+An edit or Undo should leave the caret and the same part of Preview in sight.
+The [installed failure](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7892894812)
+and [same-process comparison](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7893037990)
+at `35cacfb5b8d3b145fbae33921b125137f696ba3d` expose three separate risks.
+The existing test returns to the start before editing. It cannot establish
+that editing far from the start works.
+
+1. A new frame currently discards the mounted pages. Restoring the view can
+   depend on either a measurement from an unmounted child or a scroll change
+   at a stationary offset. Neither is guaranteed. Keep the mounted neighborhood
+   through replacement, including the layout before the parent adopts the new
+   block count. Prior page sizes may reserve space provisionally. Only new
+   measurements can establish visible geometry. Reconcile the map, resolve the
+   retained source position and mount its new page immediately. A direct gesture
+   or newer request cancels this authority. The small-document path keeps its
+   measured retry. Restore the target after a transient zero height, without
+   issuing a fresh scroll on every vertical movement or clearing a signal in
+   its own observer. Resource grants and their invalidation remain unchanged.
+2. Each mounted row can carry a parsed document into SwiftUI comparison.
+   Reject unequal revisions, settings and source digests before walking large
+   strings. Preserve value equality across all fields, including manual models.
+3. An animated editor jump can land at an old estimate while TextKit finishes
+   layout. Recheck the selected fragment within the existing jump lifetime.
+   Never regain control after a user gesture, selection change or teardown.
+
+Test the stationary page with unchanged, growing and shrinking block counts,
+stale offsets, a remeasured target and the return to line 1. Exercise the
+mounted split editor with Outline, including insertion and Undo before leaving
+line 40000. On a clean private installation compare the saved bytes at the
+first check and again after settling, verify the caret and rendered heading
+after both operations, then return to the beginning. Preserve first failures.
+This changes no syntax policy, document persistence, dependency, exported
+content or localised controls. A responsive save and correct Preview do not
+measure the separate 50 ms input-to-visible-highlight target.

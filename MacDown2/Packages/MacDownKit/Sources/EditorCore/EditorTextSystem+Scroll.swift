@@ -151,6 +151,9 @@ public extension EditorTextSystem {
         retainNavigationFrame(to: clamped.location)
 
         if animated, let scrollView, let targetFrame = layoutFragmentFrame(atUTF16Location: clamped.location) {
+            if clamped.length == 0, lineIndex.utf16Length > ContentHeightMeter.estimationThreshold {
+                pendingCaretJump = EditorCaretJump(range: clamped, revision: editRevision)
+            }
             animateScroll(toY: targetFrame.minY, in: scrollView, completion: completion)
         } else {
             textView.scrollRangeToVisible(clamped)
@@ -182,13 +185,8 @@ public extension EditorTextSystem {
     /// and be misread as a fresh, genuine scroll.
     private static let jumpAnimationDuration: TimeInterval = 0.2
 
-    /// The layout fragment's frame at `utf16Location`, forcing layout for it
-    /// first. `nil` if the location cannot be resolved against the current
-    /// content storage. `internal`, not `private`, so tests can verify the
-    /// jump animation's target directly rather than through the animation
-    /// itself — headless tests have no real display driving `NSAnimationContext`,
-    /// so a completed-animation's end state is not something a test can wait
-    /// for reliably.
+    /// Forces one layout fragment for the requested location. A distant
+    /// fragment's absolute position can change as its neighbors are laid out.
     func layoutFragmentFrame(atUTF16Location utf16Location: Int) -> CGRect? {
         let documentStart = contentStorage.documentRange.location
         guard let location = contentStorage.location(documentStart, offsetBy: utf16Location) else {
@@ -207,6 +205,7 @@ public extension EditorTextSystem {
     private func animateScroll(
         toY targetY: CGFloat, in scrollView: NSScrollView, completion: (@MainActor @Sendable () -> Void)?
     ) {
+        let jump = pendingCaretJump
         scrollView.contentView.wantsLayer = true
         let maxY = max(0, textView.frame.height - scrollView.contentView.bounds.height)
         let target = NSPoint(x: scrollView.contentView.bounds.origin.x, y: min(max(0, targetY), maxY))
@@ -216,22 +215,36 @@ public extension EditorTextSystem {
             scrollView.contentView.animator().setBoundsOrigin(target)
             scrollView.reflectScrolledClipView(scrollView.contentView)
         }
-        guard let completion else { return }
-        // On a busy machine the clip view can still be on its way well after
-        // the nominal duration. Wait until it reaches `target`, or stops
-        // moving short of it (the user scrolled, or the document's height
-        // changed), before `completion`.
-        Task { @MainActor [weak scrollView] in
+        guard completion != nil || jump != nil else { return }
+        // Late frames on busy machines can outlast the nominal duration.
+        // Wait for the target or a stationary clip before releasing the hold.
+        Task { @MainActor [weak self, weak scrollView] in
             try? await Task.sleep(for: .seconds(Self.jumpAnimationDuration))
             var lastOrigin: NSPoint?
             var stillPolls = 0
             while let origin = scrollView?.contentView.bounds.origin {
+                if let jump, self?.pendingCaretJump !== jump {
+                    break
+                }
                 stillPolls = origin == lastOrigin ? stillPolls + 1 : 0
                 guard abs(origin.y - target.y) > 0.5, stillPolls < 3 else { break }
                 lastOrigin = origin
                 try? await Task.sleep(for: .milliseconds(50))
             }
-            completion()
+            if let jump, let scrollView {
+                // Recheck through the next two layout turns while this jump
+                // still owns the viewport. Never follow later user scrolling.
+                for pass in 0 ..< 3 {
+                    if pass > 0 {
+                        try? await Task.sleep(for: .milliseconds(50))
+                    }
+                    guard self?.settleCaretJump(jump, in: scrollView) == true else { break }
+                }
+                if self?.pendingCaretJump === jump {
+                    self?.pendingCaretJump = nil
+                }
+            }
+            completion?()
         }
     }
 
@@ -272,9 +285,10 @@ public extension EditorTextSystem {
         pendingScrollOffset = nil
     }
 
-    /// New navigation supersedes both delayed passes from a disk reload.
+    /// New input supersedes both late jump corrections and disk reload passes.
     /// Keep unrelated session offsets and frame-height synchronization intact.
     internal func cancelPendingExternalViewport() {
+        pendingCaretJump = nil
         guard pendingExternalViewport != nil else { return }
         pendingExternalViewport = nil
         pendingExternalViewportRevision = nil
@@ -282,6 +296,9 @@ public extension EditorTextSystem {
     }
 
     internal func cancelExternalViewportForChangedSelection() {
+        if let jump = pendingCaretJump, selectedRange != jump.range {
+            pendingCaretJump = nil
+        }
         guard !isPerformingProgrammaticTextUpdate,
               let snapshot = pendingExternalViewport,
               textView.selectedRanges.map(\.rangeValue) != [clampedToLiveText(snapshot.selectedRange)]
@@ -289,12 +306,9 @@ public extension EditorTextSystem {
         cancelPendingExternalViewport()
     }
 
-    /// Restores a disk-reload viewport only after the replacement has its
-    /// current TextKit layout. The captured source location takes precedence
-    /// over a raw offset because frame-height changes can otherwise clamp the
-    /// old offset and visibly pull the reader upward.
-    /// Restores the pending snapshot and returns whether it needs one final
-    /// post-selection pass. The second pass consumes the snapshot.
+    /// Restore by source location once replacement layout is available.
+    /// A raw offset alone can be clamped as the frame changes. Returns
+    /// whether a final post-selection pass is needed.
     @discardableResult
     internal func applyPendingExternalViewport() -> Bool {
         guard let snapshot = pendingExternalViewport else { return false }
