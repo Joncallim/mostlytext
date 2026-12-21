@@ -12,7 +12,7 @@ final class MarkdownViewportPainter {
     private let styler: TextSystemStyler<TextViewSystemInterface>
     private var scrollObserver: NSObjectProtocol?
     private var refreshScheduled = false
-    private var needsPublicationRedraw = false
+    private var needsViewportRedraw = false
     private var isActive = true
     private var lastPaintedRange: NSRange?
     /// Validation requests issued for mounted, unmarked viewports. The
@@ -110,9 +110,9 @@ final class MarkdownViewportPainter {
         return NSRange(location: start, length: end - start)
     }
 
-    func scheduleRefresh(redrawAfterPublication: Bool = false) {
+    func scheduleRefresh(redrawVisibleText: Bool = false) {
         guard isActive else { return }
-        needsPublicationRedraw = needsPublicationRedraw || redrawAfterPublication
+        needsViewportRedraw = needsViewportRedraw || redrawVisibleText
         guard !refreshScheduled else { return }
         refreshScheduled = true
         Task { @MainActor [weak self] in
@@ -146,8 +146,8 @@ final class MarkdownViewportPainter {
         styler.validate(.range(visible))
         lastPaintedRange = visible
         validationPassCount += 1
-        if needsPublicationRedraw, let storage = textSystem.textView.textStorage {
-            needsPublicationRedraw = false
+        if needsViewportRedraw, let storage = textSystem.textView.textStorage {
+            needsViewportRedraw = false
             // Notify TextKit about presentation only, using the same mechanism
             // as full-mode recovery but limiting it to the bounded viewport.
             storage.beginEditing()

@@ -203,3 +203,19 @@ Use the existing painter and release its weak callback with the viewport.
 Do not initiate a new parse or change text, selection or scroll authority.
 Test cold and warm jumps, the 24963 return, and the layout switch at 40000.
 The separate 50 ms performance target still requires measured evidence.
+
+### 21 December 2026 · Repaint cached lines after a long jump
+
+[Installed build 4](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7904911035)
+resolved both sustained freezes. A further trip from line 49839 to 1 could
+leave some or all headings plain until the next scroll. In an instrumented
+replay the second return had the same six tokens and rendering attributes
+as the first, at offsets 0, 84, 168, 252, 336 and 420. Only the first return
+displayed all six colours.
+
+Reuse the bounded presentation notification already used for a published
+parse when the existing owned caret jump settles. Coalesce the requests
+and leave ordinary scroll refreshes unchanged. Verify the exact destination
+and return ranges in the mounted test, then check the displayed glyphs on
+repeated round trips. Preserve selection, source bytes and parse count.
+This change is subsequent to build 4. The 50 ms gate remains separate.
