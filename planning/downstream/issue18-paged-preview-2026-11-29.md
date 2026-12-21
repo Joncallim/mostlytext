@@ -108,3 +108,21 @@ after both operations, then return to the beginning. Preserve first failures.
 This changes no syntax policy, document persistence, dependency, exported
 content or localised controls. A responsive save and correct Preview do not
 measure the separate 50 ms input-to-visible-highlight target.
+
+### When a page moves during the jump
+
+The [first hosted run](https://github.com/Joncallim/mostlytext/actions/runs/50704013380)
+on the branch at `6f507658` stopped at the earlier Outline jump. Its captured
+screen starts at Section 12462 instead of showing Section 12479. The 537-point
+viewport was at 750325 in 751983 points of content with 130 blocks mounted.
+All 130 geometry cycle warnings occurred within 21 ms. The test had not reached
+the edit. A mounted page or a previously visible block does not prove landing.
+
+Keep the current window of measured blocks in content coordinates. Compare the
+single scroll offset against those measurements, so every block does not have
+to publish a new frame at every step of an animated scroll. A target can move
+inside a page whose outer height stays constant. Include its actual position
+when refining a jump. After an animation, correct an offscreen destination
+without animating the correction. Only the current request and frame can do
+this. A direct gesture, replacement, new request or disappearance cancels it.
+Retain source-line semantics and the measured block and page coverage checks.

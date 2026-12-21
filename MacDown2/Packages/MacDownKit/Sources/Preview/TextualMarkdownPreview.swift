@@ -106,6 +106,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     @State var awaitingPagedLanding = false
     @State var pagedCoarseTarget: UUID?
     @State var pagedReadyTarget: PreviewPagedReadySignal?
+    @State var landingVerification: Task<Void, Never>?
 
     var sourceIdentity: String {
         "\(document?.revision ?? -1):\(document?.sourceSHA256 ?? "unbound")"
@@ -175,8 +176,8 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                             )
                             .background(theme.background.swiftUIColor)
                     }
+                    .coordinateSpace(name: "previewScrollContent")
                 }
-                .coordinateSpace(name: "previewScrollViewport")
                 .background(theme.background.swiftUIColor)
                 .onScrollPhaseChange { _, newPhase in previewPhaseDidChange(newPhase) }
                 .onScrollGeometryChange(for: Double.self) { geometry in
@@ -305,6 +306,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                         to: 0, preciseBlock: pending.target, animated: pending.animated,
                         using: proxy, viewportHeight: Double(viewportGeometry.size.height)
                     )
+                    verifyPagedLanding(signal, using: proxy)
                 }
                 .onChange(of: pagedCoarseTarget) { _, blockID in
                     coarsePagedNavigation(to: blockID, using: proxy)

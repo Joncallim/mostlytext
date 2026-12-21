@@ -117,7 +117,8 @@ struct PreviewPagePlanTests {
         let block = UUID()
         func ready(_ height: CGFloat) -> PreviewPagedReadySignal {
             PreviewPagedReadySignal(
-                requestID: request, blockID: block, height: 1600, pageEnd: 1600, viewportHeight: height
+                requestID: request, blockID: block, height: 1600, pageEnd: 1600, contentOrigin: 0,
+                viewportHeight: height
             )
         }
         #expect(ready(400) == ready(400))

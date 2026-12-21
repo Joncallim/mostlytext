@@ -42,7 +42,7 @@ struct PreviewVisibleBlockTrackerTests {
         let block = PreviewBlock(kind: .paragraph, source: "body", lineRange: 40000 ... 40000)
         let old = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
         let new = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
-        let frame = PreviewVisibleBlockTracker.Frame(index: 0, minY: 10, height: 50)
+        let frame = PreviewVisibleBlockTracker.Frame(index: 0, minY: 600_010, height: 50)
         tracker.setViewportHeight(600)
         tracker.beginFrame(old, blocks: [block])
         tracker.record(frame, for: block.id, frameKey: old)
@@ -52,10 +52,30 @@ struct PreviewVisibleBlockTrackerTests {
         #expect(!tracker.intersectsViewport(for: block.id, frameKey: new))
         tracker.record(frame, for: block.id, frameKey: new)
         #expect(tracker.intersectsViewport(for: block.id, frameKey: new))
-        tracker.record(.init(index: 0, minY: 10, height: 0), for: block.id, frameKey: new)
+        tracker.record(.init(index: 0, minY: 600_010, height: 0), for: block.id, frameKey: new)
         #expect(!tracker.intersectsViewport(for: block.id, frameKey: new))
         tracker.record(frame, for: block.id, frameKey: new)
         #expect(tracker.intersectsViewport(for: block.id, frameKey: new))
+    }
+
+    @Test func distantLandingTracksTheClipWithoutAnotherBlockCallback() {
+        let block = PreviewBlock(kind: .paragraph, source: "Section 12479", lineRange: 49917 ... 49917)
+        let tracker = PreviewVisibleBlockTracker()
+        let key = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        tracker.beginFrame(key, blocks: [block])
+        tracker.setViewportHeight(537)
+        tracker.recordViewportOffset(750_325, frameKey: key)
+        // The heading sits below the first hosted clip. Its content frame
+        // stays fixed while the clip advances to the bottom of the document.
+        tracker.record(.init(index: 0, minY: 751_740, height: 48), for: block.id, frameKey: key)
+        #expect(!tracker.intersectsViewport(for: block.id, frameKey: key))
+        tracker.recordViewportOffset(751_983 - 537, frameKey: key)
+        #expect(tracker.intersectsViewport(for: block.id, frameKey: key))
+        #expect(tracker.topVisibleBlock(frameKey: key, viewportHeight: 537)?.index == 0)
+        tracker.recordViewportOffset(751_755, frameKey: key)
+        #expect(tracker.topVisibleBlock(frameKey: key, viewportHeight: 537)?.offset == 15)
+        tracker.pageDidDisappear(0 ..< 1, frameKey: key)
+        #expect(!tracker.intersectsViewport(for: block.id, frameKey: key))
     }
 
     @Test func actualFramesWinAndStalePageFramesAreDropped() {

@@ -21,6 +21,7 @@ struct PreviewPagedReadySignal: Equatable {
     let blockID: UUID
     let height: CGFloat
     let pageEnd: CGFloat
+    let contentOrigin: Double?
     let viewportHeight: CGFloat
 }
 
@@ -113,6 +114,8 @@ extension TextualMarkdownPreview {
     }
 
     func clearPagedNavigation() {
+        landingVerification?.cancel()
+        landingVerification = nil
         pendingPagedNavigation = nil
         awaitingPagedLanding = false
         pagedCoarseTarget = nil
@@ -137,11 +140,31 @@ extension TextualMarkdownPreview {
             let signal = PreviewPagedReadySignal(
                 requestID: pending.id, blockID: pending.blockID, height: height,
                 pageEnd: pageWindow.end(of: page),
+                contentOrigin: visibleBlockTracker.contentOrigin(for: block.id, frameKey: pending.frameKey),
                 viewportHeight: CGFloat(visibleBlockTracker.viewportHeight)
             )
             guard signal != pagedReadyTarget else { return }
             heightBatch.flush(to: controller)
             pagedReadyTarget = signal
+        }
+    }
+
+    /// A provisional scroll can finish after the target has moved. Check the
+    /// result once after the animation, never restart it from a scroll callback.
+    func verifyPagedLanding(_ signal: PreviewPagedReadySignal, using proxy: ScrollViewProxy) {
+        landingVerification?.cancel()
+        landingVerification = Task { @MainActor in
+            if pendingPagedNavigation?.animated == true {
+                try? await Task.sleep(for: ScrollSyncController.jumpSettleWindow)
+            } else {
+                await Task.yield()
+            }
+            guard !Task.isCancelled, pagedReadyTarget == signal, let pending = pendingPagedNavigation,
+                  pending.id == signal.requestID, geometryAuthority.ownsFrame(pending.frameKey),
+                  !visibleBlockTracker.intersectsViewport(for: signal.blockID, frameKey: pending.frameKey)
+            else { return }
+            scroll(to: 0, preciseBlock: pending.target, animated: false, using: proxy,
+                   viewportHeight: visibleBlockTracker.viewportHeight)
         }
     }
 
@@ -212,6 +235,7 @@ extension TextualMarkdownPreview {
         let pending = PreviewPagedNavigation(
             id: UUID(), blockID: block.id, target: target, frameKey: frameKey, animated: animated
         )
+        landingVerification?.cancel()
         pendingPagedNavigation = pending
         awaitingPagedLanding = true
         pagedCoarseTarget = nil
@@ -237,6 +261,7 @@ extension TextualMarkdownPreview {
         at index: Int, block: PreviewBlock, onMeasured: @escaping (CGFloat) -> Void
     ) -> some View {
         let paged = usesPages
+        let adopted = paged && geometryAuthority.ownsFrame(frameKey)
         BlockView(
             block: block,
             theme: theme,
@@ -254,9 +279,9 @@ extension TextualMarkdownPreview {
         .padding(.top, index == 0 ? 0 : PreviewTypography.gapAbove(block.kind))
         .onGeometryChange(for: PreviewBlockGeometry.self) { geometry in
             PreviewBlockGeometry(
-                ownerID: blocksFrameID, blockID: block.id,
+                ownerID: adopted ? blocksFrameID : nil, blockID: block.id,
                 height: geometry.size.height,
-                minY: paged ? geometry.frame(in: .named("previewScrollViewport")).minY : 0
+                minY: paged ? geometry.frame(in: .named("previewScrollContent")).minY : 0
             )
         } action: { geometry in
             recordBlockGeometry(geometry, at: index, block: block, paged: paged, onMeasured: onMeasured)
@@ -290,11 +315,13 @@ extension TextualMarkdownPreview {
         onMeasured(contentHeight)
         guard geometryAuthority.ownsFrame(frameKey) else { return }
         if paged {
+            guard pageWindow.mounted.contains(index / PreviewPagePlan.pageSize) else { return }
             visibleBlockTracker.record(
                 .init(
                     index: index,
                     minY: Double(geometry.minY),
-                    height: contentHeight > 0 ? Double(geometry.height) : 0
+                    height: contentHeight > 0 ? Double(geometry.height) : 0,
+                    topGap: Double(gap)
                 ),
                 for: block.id, frameKey: frameKey
             )
@@ -307,7 +334,7 @@ extension TextualMarkdownPreview {
                     return
                 }
                 updateMountedPages()
-                if pagedReadyTarget?.height != contentHeight {
+                if pagedReadyTarget?.height != contentHeight || pagedReadyTarget?.contentOrigin != geometry.minY {
                     schedulePagedReady(pending)
                 }
             }
