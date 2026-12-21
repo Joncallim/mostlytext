@@ -85,7 +85,7 @@ struct SecuredMarkdownResourceHost<Content: View>: View {
                 // Compare once per immutable identity, never on caret-driven body evaluation. A stale parse
                 // must not borrow the current model generation merely because its folder is still allowed.
                 let context: PreviewResourceLoad?
-                if parsedFrame != nil, let publishedText, publishedText.utf8.elementsEqual(document.text.utf8) {
+                if parsedFrame != nil, let publishedText, publishedText.isExactlyEqual(to: document.text) {
                     context = owner?.beginPreviewLoad(
                         for: document, tabID: tabID,
                         sourceGeneration: sourceGeneration, grantRevision: currentIdentity.grantRevision,

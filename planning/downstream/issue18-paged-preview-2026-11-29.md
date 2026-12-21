@@ -126,3 +126,15 @@ when refining a jump. After an animation, correct an offscreen destination
 without animating the correction. Only the current request and frame can do
 this. A direct gesture, replacement, new request or disappearance cancels it.
 Retain source-line semantics and the measured block and page coverage checks.
+
+### Live source checks during a split edit
+
+A development VM sample of the split edit on `1aaf8fb4` found repeated
+UTF-8 element comparisons in PreviewSourceBinding.isCurrent. Preserve all
+three comparisons and the separate comparison before admitting a resource
+load. Route them through FileCore's exact comparison. Identical immutable
+storage should require no character reads. Distinct storage still needs
+literal comparison, including the last character and composed vs decomposed
+Unicode. Neither a digest nor an identical revision confers access alone.
+Test the read count with an instrumented immutable NSString and verify the
+probe can observe reads. Retain all lifetime, frame, grant and focus checks.

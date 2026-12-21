@@ -12,6 +12,21 @@ struct MathPreviewSourceBindingTests {
         .init(stamp: stamp, modelText: source, editorText: source, publishedText: source, isKeyWindow: true)
     }
 
+    @Test func unchangedEditorStorageDoesNotRequireReadingTheDocument() {
+        let observed = PreviewObservedText()
+        let text = observed as String
+        let stamp = stamp()
+        let binding = PreviewSourceBinding(stamp: stamp, source: text)
+        let current = live(stamp, source: text)
+        let before = observed.reads
+        #expect(binding.isCurrent(current))
+        #expect(observed.reads == before)
+
+        // Check that the bridged probe really observes a full traversal.
+        #expect(text.utf8.elementsEqual(PreviewObservedText.sample.utf8))
+        #expect(observed.reads > before)
+    }
+
     @Test func onlyTheCurrentOwnedWindowCanNavigateWhileBackgroundAnalysisMayPublish() {
         let stamp = stamp()
         let binding = MathPreviewSourceBinding(stamp: stamp, source: "$x$")
@@ -92,5 +107,30 @@ struct MathPreviewSourceBindingTests {
         #expect(binding.isCurrent(current))
         #expect(!binding.allowsNavigation(frameID: oldFrame, currentFrameID: currentFrame, live: current))
         #expect(binding.allowsNavigation(frameID: currentFrame, currentFrameID: currentFrame, live: current))
+    }
+}
+
+/// Track accesses to a bridged body without setting a machine-dependent time limit.
+private final class PreviewObservedText: NSString {
+    static let sample = String(repeating: "hello î", count: 64)
+    private let content = PreviewObservedText.sample as NSString
+    private(set) var reads = 0
+
+    override var length: Int {
+        content.length
+    }
+
+    override func character(at index: Int) -> unichar {
+        reads += 1
+        return content.character(at: index)
+    }
+
+    override func getCharacters(_ buffer: UnsafeMutablePointer<unichar>, range: NSRange) {
+        reads += range.length
+        content.getCharacters(buffer, range: range)
+    }
+
+    override func copy(with _: NSZone? = nil) -> Any {
+        self
     }
 }
