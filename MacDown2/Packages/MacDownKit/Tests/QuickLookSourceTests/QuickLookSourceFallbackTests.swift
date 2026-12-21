@@ -298,3 +298,21 @@ struct QuickLookReaderStyleTests {
         }
     }
 }
+
+extension QuickLookSourceFallbackTests {
+    @Test func sourceFallbackEscapesEveryDelimiterInsideCombiningSequences() {
+        let source = "\r\n&\u{301}<\u{301}>\u{301}\"\u{301}'\u{301}e\u{301} 日本語 🏳️‍🌈\r\n"
+        let escaped = "\r\n&amp;\u{301}&lt;\u{301}&gt;\u{301}&quot;\u{301}&#39;\u{301}e\u{301} 日本語 🏳️‍🌈\r\n"
+        let reply = QuickLookSourceFallback.sourceOnlyReplyHTML(forSource: source)
+        #expect(reply.range(of: Data(escaped.utf8)) != nil)
+        #expect(QuickLookSourceFallback.html(for: source, render: { _ in "" }) == reply)
+    }
+
+    @Test(arguments: ["\n", "\r", "\r\n"])
+    func sourceFallbackPreservesTheFirstBlankLine(lineBreak: String) {
+        let source = lineBreak + "First heading"
+        let reply = QuickLookSourceFallback.sourceOnlyReplyHTML(forSource: source)
+        // The HTML parser consumes one line feed immediately after a pre start tag.
+        #expect(reply.range(of: Data("<pre>\n\(source)</pre>".utf8)) != nil)
+    }
+}

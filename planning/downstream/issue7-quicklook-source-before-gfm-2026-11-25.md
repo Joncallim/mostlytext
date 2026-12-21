@@ -40,3 +40,39 @@ Graphviz, Mermaid and source fallback at this exact head. The change establishes
 an earlier fallback publication boundary; it does not prove a specific
 historical Finder blank, a physical display deadline, full renderer limits,
 D2 static output or the final signed candidate.
+
+## Preserving source and reducing the initial cost · 21 December 2026
+
+Every Finder preview prepares the passive source view first. At
+`1aa7a0860b90350d264427ce82499c16fe78e5dc`, the five successive Foundation
+replacements skipped an HTML delimiter followed by a combining accent.
+The HTML parser also consumed an initial blank line after the opening
+`pre` tag. The source view now escapes the five ASCII bytes in one pass
+over the original UTF-8. When the first byte is CR or LF it inserts one
+disposable LF after the tag. The original CR, LF or CRLF remains in the
+payload. This changes neither the source file nor the publication order,
+deadlines, per-file limits, rendering engines or resource policy.
+
+The two new regressions failed on the original code with four issues.
+All 24 tests in the locked QuickLookSourceTests and QuickLookD2NativeTests
+selection passed after the change. A separate HTML5 parser check
+(html5lib 1.1) preserved the expected text after HTML line-ending handling
+for six inputs, including a double blank line and composed emoji. Five had
+lost a leading line with the old function.
+
+An isolated Swift 6.3.3 optimized comparison on arm64 macOS 26.5.1 alternated
+old and new function order over 15 trials each, verifying identical output
+bytes on all four timing inputs. The 245,000-byte mixed technical fixture
+from the [matched Finder comparison](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-7365737568)
+had SHA-256 `bb8efad4cfba4ac1595f202c08c48e8adc53a424a0322734f4298b5171ec2412`.
+
+| Input | Prior median | Revised median |
+|---|---:|---:|
+| Mixed technical document | 5.61 ms | 0.67 ms |
+| 1 MiB repeated Markdown prose | 24.19 ms | 2.94 ms |
+| 1 MiB Unicode and HTML delimiters | 83.53 ms | 4.73 ms |
+| 1 MiB double quotes | 111.42 ms | 11.12 ms |
+
+These times cover only source escaping and its preformatted wrapper.
+Installed Finder reply timing, the cold Mermaid launch and final signed
+acceptance remain separate checks.

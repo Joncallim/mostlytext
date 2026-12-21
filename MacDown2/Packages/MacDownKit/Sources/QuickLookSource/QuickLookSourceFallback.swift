@@ -123,12 +123,28 @@ public enum QuickLookSourceFallback {
     }
 
     private static func sourceView(_ source: String) -> String {
-        let escaped = source.replacingOccurrences(of: "&", with: "&amp;")
-            .replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;")
-            .replacingOccurrences(of: "\"", with: "&quot;")
-            .replacingOccurrences(of: "'", with: "&#39;")
-        return "<pre>\(escaped)</pre>"
+        // HTML delimiters are ASCII bytes, even when followed by a combining mark.
+        // Match them directly and preserve all other UTF-8 bytes in the same pass.
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(source.utf8.count + "<pre>\n</pre>".utf8.count)
+        bytes.append(contentsOf: "<pre>".utf8)
+        // HTML drops the first line break after <pre>. Give it a disposable
+        // newline when the document itself starts with LF, CR or CRLF.
+        if let first = source.utf8.first, first == UInt8(ascii: "\n") || first == UInt8(ascii: "\r") {
+            bytes.append(UInt8(ascii: "\n"))
+        }
+        for byte in source.utf8 {
+            switch byte {
+            case UInt8(ascii: "&"): bytes.append(contentsOf: "&amp;".utf8)
+            case UInt8(ascii: "<"): bytes.append(contentsOf: "&lt;".utf8)
+            case UInt8(ascii: ">"): bytes.append(contentsOf: "&gt;".utf8)
+            case UInt8(ascii: "\""): bytes.append(contentsOf: "&quot;".utf8)
+            case UInt8(ascii: "'"): bytes.append(contentsOf: "&#39;".utf8)
+            default: bytes.append(byte)
+            }
+        }
+        bytes.append(contentsOf: "</pre>".utf8)
+        return String(decoding: bytes, as: Unicode.UTF8.self)
     }
 
     /// Paper and Slate supply the fixed foreground and background. Keeping
