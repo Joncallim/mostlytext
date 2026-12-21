@@ -3,14 +3,8 @@ import Foundation
 import Testing
 import TextSearch
 
-/// EPIC-22 §6.15, Slice 6b — `QuickOpenModel`'s own pure query/selection
-/// logic, mirroring `CommandPaletteModelTests`' own separation of model
-/// tests from panel/view presentation. Uses a real, small temp directory
-/// tree and `WorkspaceFileIndex`'s own public `rebuild(root:)` rather than
-/// its package-internal `seedForTesting` seam (that seam is reserved for
-/// `TextSearchTests`' own 100k-path performance test, in the same module as
-/// `WorkspaceFileIndex` itself; a real small tree is both simpler here and
-/// exercises the actual end-to-end `rebuild` → `query` path).
+/// Model tests use real temporary trees for index behavior and held
+/// reads for cancellation and out-of-order completions.
 @Suite("QuickOpenModel")
 @MainActor
 struct QuickOpenModelTests {
@@ -74,19 +68,6 @@ struct QuickOpenModelTests {
     }
 
     @Test func rapidTypingEndsOnTheLastTypedQuerysResults() async throws {
-        // A real end-to-end smoke test that typing two characters in a row
-        // settles on the LAST one's results -- but against the real
-        // `WorkspaceFileIndex` actor, whose calls are always processed (and
-        // therefore always COMPLETE) in the order they were submitted, this
-        // alone cannot distinguish "the generation guard correctly
-        // discarded a late, stale result" from "the two queries just
-        // happened to finish in submission order anyway", since a single
-        // actor never lets that order invert on its own. See
-        // `lateArrivingStaleQueryResultIsDiscarded` below for a test that
-        // actually forces and proves the inversion the guard exists to
-        // handle (an independent hostile review of this exact test found
-        // it passed unchanged even with the generation guard deleted
-        // entirely).
         let tree = try TempTree(["apple.txt", "banana.txt"])
         let index = WorkspaceFileIndex()
         await index.rebuild(root: tree.root)
@@ -99,44 +80,79 @@ struct QuickOpenModelTests {
         #expect(model.results.first?.relativePath == "banana.txt")
     }
 
-    @Test func lateArrivingStaleQueryResultIsDiscarded() async {
-        // Forces the exact completion-order inversion
-        // `QuickOpenModel.scheduleQuery()`'s generation counter exists to
-        // handle -- a NEWER query's result committing before an OLDER,
-        // now-superseded query's result arrives late -- via a controllable
-        // `performRead` seam instead of the real `WorkspaceFileIndex`
-        // actor (whose own call-ordering guarantees make this inversion
-        // impossible to observe naturally; see the sibling test above).
+    @Test func supersededQueuedReadNeverReachesTheIndex() async throws {
+        let model = QuickOpenModel { query in
+            #expect(query == "new")
+            return .init(paths: [], isUnavailable: false)
+        }
+        model.query = "old"
+        let queued = try #require(model.pendingQueryForTesting)
+        model.query = "new"
+        await queued.value
+        await model.pendingQueryForTesting?.value
+        #expect(!model.isSearching)
+    }
+
+    @Test func lateArrivingStaleQueryResultIsDiscarded() async throws {
         let gate = QueryGate()
         let staleResult = [IndexedPath(relativePath: "stale.txt", basename: "stale.txt")]
         let freshResult = [IndexedPath(relativePath: "fresh.txt", basename: "fresh.txt")]
         let model = QuickOpenModel(performRead: { query in await gate.hold(query) })
 
-        model.query = "app" // generation 1 -- will resolve to staleResult, held for now
-        model.query = "ban" // generation 2 -- will resolve to freshResult, held for now
-
-        // Both `Task`s spawned by the two `scheduleQuery()` calls above are
-        // merely CREATED at this point, not necessarily already running --
-        // releasing a query before its own `hold(_:)` call has actually
-        // registered would silently no-op (nothing pending to resume yet),
-        // then strand that query's real, later `hold(_:)` call waiting on a
-        // release that already "happened". Waiting for both to genuinely
-        // be pending first closes that race.
+        // Wait until the older read is in flight. A superseded read that
+        // has not started should be skipped entirely.
+        model.query = "app"
         await gate.waitUntilPending("app")
+        let stale = try #require(model.pendingQueryForTesting)
+        model.query = "ban"
+        #expect(stale.isCancelled)
         await gate.waitUntilPending("ban")
 
-        // Resolve the NEWER query first, exactly the inversion a real
-        // single-actor index could never produce on its own.
         await gate.release("ban", with: freshResult)
         await waitUntil { model.results == freshResult }
 
-        // Now let the OLDER, already-superseded query complete LATE. A
-        // broken (or deleted) generation guard would let this overwrite
-        // the newer, already-committed result.
+        // Cancellation alone does not prevent an uncooperative late reply.
         await gate.release("app", with: staleResult)
-        await Task.yield()
+        await stale.value
 
         #expect(model.results == freshResult, "a late-arriving stale query result must not overwrite the newer one")
+    }
+
+    @Test func outstandingReadDoesNotKeepTheModelAlive() async throws {
+        let gate = QueryGate()
+        var model: QuickOpenModel? = QuickOpenModel(performRead: { query in await gate.hold(query) })
+        let released = { [weak model] in model == nil }
+        model?.query = "held"
+        await gate.waitUntilPending("held")
+        let held = try #require(model?.pendingQueryForTesting)
+        model = nil
+        #expect(released())
+        #expect(held.isCancelled)
+        await gate.release("held", with: [])
+        await held.value
+    }
+
+    @Test func closingStopsSearchAndRejectsLateRefreshAfterReopening() async throws {
+        let gate = QueryGate()
+        let model = QuickOpenModel(performRead: { query in await gate.hold(query) })
+        let submission = QuickOpenSubmission(model: model, onOpen: { _ in false }, onDismiss: {})
+        model.query = "old"
+        await gate.waitUntilPending("old")
+        let pending = try #require(model.pendingQueryForTesting)
+        submission.panelWillClose()
+        #expect(pending.isCancelled)
+        #expect(!model.isSearching)
+
+        let fresh = [IndexedPath(relativePath: "new.md", basename: "new.md")]
+        let reopened = QuickOpenModel(performRead: { _ in .init(paths: fresh, isUnavailable: false) })
+        reopened.refresh()
+        await reopened.pendingQueryForTesting?.value
+        model.refresh() // A failed submission can request a refresh after dismissal.
+        #expect(model.pendingQueryForTesting == nil)
+        await gate.release("old", with: fresh)
+        await pending.value
+        #expect(model.selectedResult == nil)
+        #expect(reopened.selectedResult?.path == fresh.first)
     }
 
     @Test func rowsFromThePreviousQueryAreNotActionableWhileANewQueryIsPending() async {
@@ -178,19 +194,20 @@ struct QuickOpenModelTests {
         #expect(model.results.isEmpty)
     }
 
-    @Test func lateUnavailableReadCannotReplaceANewerReadyRead() async {
+    @Test func lateUnavailableReadCannotReplaceANewerReadyRead() async throws {
         let gate = QueryGate()
         let fresh = [IndexedPath(relativePath: "fresh.txt", basename: "fresh.txt")]
         let model = QuickOpenModel(performRead: { query in await gate.hold(query) })
 
         model.query = "old"
-        model.query = "new"
         await gate.waitUntilPending("old")
+        let stale = try #require(model.pendingQueryForTesting)
+        model.query = "new"
         await gate.waitUntilPending("new")
         await gate.release("new", with: fresh)
         await waitUntil { model.results == fresh && !model.isSearching }
         await gate.release("old", with: [], unavailable: true)
-        await Task.yield()
+        await stale.value
 
         #expect(model.results == fresh)
         #expect(!model.isIndexUnavailable)
@@ -341,13 +358,7 @@ private actor QueryGate {
         pending.removeValue(forKey: query)?.resume(returning: .init(paths: result, isUnavailable: unavailable))
     }
 
-    /// Waits until `query`'s own `hold(_:)` call has actually registered
-    /// its continuation — a real wall-clock deadline, not a fixed
-    /// iteration/yield-count budget, same shape as this file's own
-    /// `waitUntil`. Closes the "release before hold" race `release(_:with:)`
-    /// would otherwise silently no-op on: a `Task` spawned by
-    /// `QuickOpenModel.scheduleQuery()` is merely CREATED when that method
-    /// returns, not necessarily already running.
+    /// Don't release a read until its continuation is installed.
     func waitUntilPending(_ query: String, timeout: Duration = .seconds(5)) async {
         let clock = ContinuousClock()
         let deadline = clock.now + timeout
@@ -361,14 +372,7 @@ private actor QueryGate {
     }
 }
 
-/// A real wall-clock deadline, not a fixed iteration/yield-count budget —
-/// same shape as `DocumentFileMonitorTests.swift`'s own `waitUntil` helper,
-/// needed here because `QuickOpenModel.scheduleQuery()` resolves
-/// asynchronously against the `WorkspaceFileIndex` actor. The condition is
-/// `@MainActor`, not a plain `@Sendable` async closure, because
-/// `QuickOpenModel` is a `@MainActor` class (its properties need actor
-/// isolation to read, not an `await` on the class itself the way an actor's
-/// properties would).
+/// The model publishes on the main actor. Bound the wait by a real deadline.
 @MainActor
 private func waitUntil(
     _ condition: @escaping @MainActor @Sendable () -> Bool,

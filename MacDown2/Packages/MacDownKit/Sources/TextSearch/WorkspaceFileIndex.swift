@@ -187,30 +187,13 @@ public actor WorkspaceFileIndex {
         )
     }
 
-    /// Ranked matches for `query`, capped at `limit`. Never touches disk —
-    /// operates entirely on the last-built in-memory snapshot, so a
-    /// keystroke never triggers a new traversal (the epic's explicit
-    /// "Quick Open queries an in-memory snapshot" requirement).
-    ///
-    /// Scans only `candidateIndices(for:)`'s own postings-list result, not
-    /// every one of `paths` — see that method's own doc comment. Folds/
-    /// decomposes `query` exactly ONCE for the whole call, then reuses each
-    /// candidate's own precomputed `foldedRelativePath`/`foldedBasename` --
-    /// see `FuzzyPathScore.score(foldedQuery:foldedPath:foldedBasename:)`'s
-    /// own doc comment for why the naive per-path-redo-everything approach,
-    /// even after adding the postings filter, would still miss the 100k-path
-    /// budget (issue #112) by a wide margin.
-    ///
-    /// `recentRelativePaths` implements issue #112's "Recent-file history
-    /// feeds Quick Open ranking": a small, tier-safe (see
-    /// `recentFileBonus`'s own doc comment) bonus applied to any candidate
-    /// whose `relativePath` is in the set, so it wins ties against an
-    /// otherwise-equal-tier match rather than reordering across tiers.
-    /// The caller supplies the current recent paths on each query, so
-    /// `TextSearch` needs no dependency on the app's tab or history state.
+    /// Rank a capped set of rows from the in-memory snapshot. Fold the
+    /// query once and score only candidates from the postings intersection.
+    /// Recent paths win ties within a tier. Cancellation discards partial
+    /// rankings without changing the index or its publication generation.
     public func query(_ query: String, limit: Int = 100, recentRelativePaths: Set<String> = []) -> [IndexedPath] {
-        guard limit > 0 else { return [] }
-        guard !query.isEmpty else { return Array(paths.lazy.filter { !$0.isHidden }.prefix(limit)) }
+        guard limit > 0, !Task.isCancelled else { return [] }
+        guard !query.isEmpty else { return visiblePrefix(limit: limit) }
         let foldedQuery = FuzzyPathScore.FoldedText(query)
         let candidates = candidateIndices(for: foldedQuery)
         typealias Match = (path: IndexedPath, score: Double)
@@ -225,8 +208,9 @@ public actor WorkspaceFileIndex {
         var scored: [Match] = []
         scored.reserveCapacity(batchSize)
         var cutoff: Match?
-        for index in candidates {
-            let path = paths[index]
+        for position in candidates.indices {
+            guard !Self.queryCancelled(at: position) else { return [] }
+            let path = paths[candidates[position]]
             // Quick Open never surfaces hidden files (issue #112's
             // hidden-file toggle is a folder-search-only concern, per
             // `IndexedPath.isHidden`'s own doc comment) -- `paths` now
@@ -254,8 +238,28 @@ public actor WorkspaceFileIndex {
                 cutoff = scored.last
             }
         }
+        guard !Task.isCancelled else { return [] }
         scored.sort(by: ranksBefore)
         return scored.prefix(limit).map(\.path)
+    }
+
+    /// Some workspaces have long runs of hidden files even for an empty query.
+    private func visiblePrefix(limit: Int) -> [IndexedPath] {
+        var visible: [IndexedPath] = []
+        for position in paths.indices {
+            guard !Self.queryCancelled(at: position) else { return [] }
+            guard !paths[position].isHidden else { continue }
+            visible.append(paths[position])
+            if visible.count == limit {
+                break
+            }
+        }
+        return visible
+    }
+
+    /// Poll by scan position so sparse matches cannot skip checks.
+    private static func queryCancelled(at position: Int) -> Bool {
+        position.isMultiple(of: 256) && Task.isCancelled
     }
 
     /// Quick Open's ranked rows and status from one actor turn, including
@@ -285,25 +289,10 @@ public actor WorkspaceFileIndex {
     /// underlying match quality already earned.
     private static let recentFileBonus: Double = 10
 
-    /// Indices into `paths` that could possibly fuzzy-match `foldedQuery`,
-    /// using `postingsByASCIIByte` to avoid ever visiting the full `paths`
-    /// array at query time. Every genuine match must appear in EVERY one of
-    /// the query's own distinct ASCII characters' postings lists (a
-    /// necessary, not sufficient, condition — `FuzzyPathScore.score` itself
-    /// still runs against each returned index to confirm an actual match),
-    /// so this intersects all of them, not just the single rarest one:
-    /// picking only the rarest character alone was found, under adversarial
-    /// review, to still occasionally miss the 100k-path budget (issue #112)
-    /// when that "rarest" character wasn't rare enough on its own — the
-    /// full intersection is both correct (still a superset of every real
-    /// match, by the same reasoning) and meaningfully smaller in practice.
-    /// Sorts postings lists smallest-first before intersecting (the
-    /// standard multi-way set-intersection optimization) so the result
-    /// shrinks as early as possible and a query with any one truly rare
-    /// character short-circuits to empty immediately. A non-ASCII-only
-    /// query (no ASCII character to build a postings intersection from)
-    /// falls back to every index, matching `query`'s own pre-postings
-    /// behavior for that rare case.
+    /// Every match contains all distinct ASCII characters in the folded
+    /// query. Intersect their postings smallest first to cut down scoring
+    /// work. Using just the rarest list missed the 100k-path budget. With
+    /// no ASCII characters, every path remains a candidate.
     private func candidateIndices(for foldedQuery: FuzzyPathScore.FoldedText) -> [Int] {
         var buckets: [[Int]] = []
         var seenBytes: Set<UInt8> = []
@@ -316,6 +305,7 @@ public actor WorkspaceFileIndex {
         buckets.sort { $0.count < $1.count }
         var intersected = buckets[0]
         for bucket in buckets.dropFirst() where !intersected.isEmpty {
+            guard !Task.isCancelled else { return [] }
             intersected = Self.intersectSortedAscending(intersected, bucket)
         }
         return intersected
@@ -371,15 +361,8 @@ public actor WorkspaceFileIndex {
         postingsByASCIIByte = postings
     }
 
-    /// Test-only seam (package-internal, not part of the public API):
-    /// installs a synthetic path list directly and marks the index
-    /// `.ready`, bypassing `rebuild`'s real directory walk entirely. Lets
-    /// the 100k-path query-performance budget (EPIC-22 §11) be measured
-    /// without needing 100k real files on disk — `rebuild`'s own existing
-    /// tests, against real (much smaller) trees, already cover directory-walk
-    /// correctness; this seam isolates `query`'s own in-memory cost, the
-    /// thing the budget is actually about (a Quick Open keystroke never
-    /// touches disk — see `query`'s own doc comment).
+    /// Seed a ready in-memory snapshot for query tests and the 100k-path
+    /// benchmark without including directory traversal in the timing.
     func seedForTesting(_ paths: [IndexedPath]) {
         generation += 1
         currentWalkTask?.cancel()

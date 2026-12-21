@@ -137,6 +137,23 @@ struct WorkspaceFileIndexTests {
         #expect(withHidden == ["visible.txt", ".github/workflows/ci.yml"])
     }
 
+    @Test func cancelledQueriesReturnNoRowsAndLeaveTheIndexIntact() async {
+        let index = WorkspaceFileIndex()
+        let file = IndexedPath(relativePath: "alpha.md", basename: "alpha.md")
+        await index.seedForTesting([file])
+        let original = await index.querySnapshot("al")
+        for query in ["", "al"] {
+            let cancelled = await Task {
+                withUnsafeCurrentTask { $0?.cancel() }
+                return await index.querySnapshot(query)
+            }.value
+            #expect(cancelled.paths.isEmpty)
+            #expect(cancelled.state == original.state)
+            #expect(cancelled.publishedGeneration == original.publishedGeneration)
+        }
+        #expect(await index.query("al") == [file])
+    }
+
     @Test func queryRanksFuzzyMatches() async throws {
         let tree = try TempTree { _ in }
         try tree.write("WindowCoordinator.swift")
