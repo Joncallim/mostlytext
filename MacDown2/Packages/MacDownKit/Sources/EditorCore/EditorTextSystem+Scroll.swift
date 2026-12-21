@@ -232,13 +232,13 @@ public extension EditorTextSystem {
                 try? await Task.sleep(for: .milliseconds(50))
             }
             if let jump, let scrollView {
-                // Recheck through the next two layout turns while this jump
-                // still owns the viewport. Never follow later user scrolling.
-                for pass in 0 ..< 3 {
+                // Recheck through two more layout turns while this jump still owns the viewport.
+                let lastPass = 2
+                for pass in 0 ... lastPass {
                     if pass > 0 {
                         try? await Task.sleep(for: .milliseconds(50))
                     }
-                    guard self?.settleCaretJump(jump, in: scrollView) == true else { break }
+                    guard self?.settleCaretJump(jump, in: scrollView, final: pass == lastPass) == true else { break }
                 }
                 if self?.pendingCaretJump === jump {
                     self?.pendingCaretJump = nil

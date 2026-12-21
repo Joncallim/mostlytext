@@ -54,6 +54,7 @@ extension NeonSyntaxHighlighter {
         viewportSession = session
         viewportPainter = painter
         session.onPublication = { [weak painter] in painter?.scheduleRefresh(redrawAfterPublication: true) }
+        textSystem.caretJumpSettledObserver = { [weak painter] in painter?.scheduleRefresh() }
         textSystem.preEditObserver = { [weak session] range, replacement, source in
             session?.prepare(range: range, replacement: replacement, oldSource: source)
         }
@@ -76,6 +77,7 @@ extension NeonSyntaxHighlighter {
         gate.didProcessCharacterEditWithGeometry = nil
         textSystem.preEditObserver = nil
         textSystem.compositionEndedObserver = nil
+        textSystem.caretJumpSettledObserver = nil
         session.tearDown()
         painter.tearDown()
         viewportSession = nil

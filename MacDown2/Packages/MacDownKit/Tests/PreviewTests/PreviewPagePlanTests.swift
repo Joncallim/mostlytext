@@ -64,6 +64,30 @@ struct PreviewPagePlanTests {
         #expect(measuredStep == CGFloat(1920))
     }
 
+    @Test func distantPageIgnoresRoundingEchoesButAcceptsRealReflow() {
+        var window = PreviewPageWindow(blockCount: 24962)
+        window.mount(destination: 195, viewportHeight: 533)
+        window.record(height: 3536.733333333376, for: 194)
+        let previous = window.end(of: 194)
+        let last = window.end(of: 390)
+
+        // The installed app hung on line 24963. In the trace the measured
+        // height followed the previous provisional floor by about 3.9e-11 pt.
+        for sign: CGFloat in [1, -1] {
+            let echoed = window.extent(of: 194) + sign * 0.000000000039
+            #expect(!window.needsHeightUpdate(echoed, for: 194))
+            window.record(height: echoed, for: 194)
+            #expect(window.end(of: 194) == previous)
+            #expect(window.end(of: 390) == last)
+        }
+
+        let resized = window.extent(of: 194) + 0.125
+        #expect(window.needsHeightUpdate(resized, for: 194))
+        window.record(height: resized, for: 194)
+        #expect(window.end(of: 194) == previous + 0.125)
+        #expect(window.end(of: 390) == last + 0.125)
+    }
+
     @Test func stationaryFarEditAndUndoDoNotRequireAnotherScrollEvent() {
         var window = PreviewPageWindow(blockCount: 24962)
         window.record(height: 3750, for: 0)
@@ -170,8 +194,13 @@ struct PreviewPagePlanTests {
             document: parsed, text: mismatchedText,
             theme: PreviewTheme(theme: BundledThemes.light)
         )
+        let first = try #require(view.displayBlocks.first)
+        #expect(first.source == mismatchedText)
         #expect(view.displayBlocks.count == 1)
         #expect(!view.usesPages)
+        // A fallback has a generated ID. Reading another block's layout in
+        // the same view must not reconstruct the frame and change that ID.
+        #expect(view.displayBlocks.first?.id == first.id)
     }
 }
 

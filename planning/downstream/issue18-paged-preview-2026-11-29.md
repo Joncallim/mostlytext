@@ -177,3 +177,29 @@ the current request's measured scroll has been checked, and protect it
 again if its measurements change. Preserve cancellation on direct gestures,
 new requests, frame changes and teardown. Keep the existing animation.
 Exercise the first jump after a fresh launch before warming the final page.
+
+### 21 December 2026 · A stationary page must stop reporting changes
+
+Private build 3 restored the line 40000 edit and Undo. It also exposed a
+[separate freeze](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7902790706)
+when jumping from the beginning to line 24963 in split view. The destination
+paragraph is block 12481 on page 195. A trace kept the same three pages
+mounted, yet the leading page's measured height increased by about
+0.000000000039 points on successive layouts. The estimated minimum height
+came from subtracting large cumulative positions. Feeding rounding noise
+back into those positions kept the layout busy.
+
+Check for a material height change before writing SwiftUI state. Allow four
+floating-point steps at the page end for cumulative arithmetic. Keep actual
+subpoint reflow, target correction, viewport changes and user gestures.
+While the owner's initial frame is unavailable, derive one block array per
+immutable view value. The old fallback could rebuild all 24,962 blocks for
+every visible child during a cold layout.
+
+After the existing final caret check, refresh the current line, gutter and
+mounted Markdown styling once if the jump still owns the editor. A width
+change may reflow the visible paragraphs without a final bounds notification.
+Use the existing painter and release its weak callback with the viewport.
+Do not initiate a new parse or change text, selection or scroll authority.
+Test cold and warm jumps, the 24963 return, and the layout switch at 40000.
+The separate 50 ms performance target still requires measured evidence.

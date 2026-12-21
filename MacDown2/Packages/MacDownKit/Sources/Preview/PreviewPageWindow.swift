@@ -91,10 +91,18 @@ struct PreviewPageWindow {
         mounted = covering(offset: min(start(of: page), maxOffset), viewportHeight: viewportHeight)
     }
 
+    /// A page extent is the difference of two cumulative positions. Feeding
+    /// it back as a minimum height can shift the next measurement by a few
+    /// representable steps at that document position, even on a static page.
+    /// Reject those echoes before touching view state, preserving real reflow.
+    func needsHeightUpdate(_ height: CGFloat, for page: Int) -> Bool {
+        guard ends.indices.contains(page), height.isFinite, height > 0 else { return false }
+        return abs(height - extent(of: page)) > 4 * ends[page].ulp
+    }
+
     mutating func record(height: CGFloat, for page: Int) {
-        guard ends.indices.contains(page), height.isFinite, height > 0 else { return }
+        guard needsHeightUpdate(height, for: page) else { return }
         let change = height - extent(of: page)
-        guard change != 0 else { return }
         for index in page ..< ends.count {
             ends[index] += change
         }

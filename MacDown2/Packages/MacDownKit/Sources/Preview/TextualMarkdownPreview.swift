@@ -22,7 +22,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     public let resourceLoadID: UUID?
 
     /// Pre-computed preview blocks, if the caller caches them. When `nil`
-    /// (the default) blocks are sliced lazily from `document`/`text`.
+    /// (the default) this view slices a single frame from `document`/`text`.
     public let blocks: [PreviewBlock]?
     /// Supplied by a caller that retains an immutable block frame. It changes
     /// only when that frame changes, avoiding 25k-block equality work on each
@@ -83,6 +83,13 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
         self.resourceImageLoader = resourceImageLoader
         self.resourceLoadID = resourceLoadID
         self.blocks = blocks
+        if let blocks {
+            displayBlocks = blocks
+        } else if let document, let text {
+            displayBlocks = PreviewBlock.blocks(from: document, text: text)
+        } else {
+            displayBlocks = []
+        }
         self.blocksFrameID = blocksFrameID
         self.linkDefinitions = linkDefinitions
         self.mathContent = mathContent
@@ -114,9 +121,10 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
         "\(document?.revision ?? -1):\(document?.sourceSHA256 ?? "unbound")"
     }
 
-    var displayBlocks: [PreviewBlock] {
-        blocks ?? computedBlocks
-    }
+    /// Before the owner publishes its first frame, layout can read these
+    /// blocks once per rendered child. Keep the same snapshot and identities
+    /// for the lifetime of this view value, including literal fallbacks.
+    let displayBlocks: [PreviewBlock]
 
     var frameKey: PreviewBlockFrameKey {
         if let blocksFrameID {
@@ -130,11 +138,6 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
 
     var usesPages: Bool {
         PreviewPagePlan.usesPages(blockCount: displayBlocks.count)
-    }
-
-    private var computedBlocks: [PreviewBlock] {
-        guard let document, let text else { return [] }
-        return PreviewBlock.blocks(from: document, text: text)
     }
 
     /// Small documents retain eager layout. Large documents mount the

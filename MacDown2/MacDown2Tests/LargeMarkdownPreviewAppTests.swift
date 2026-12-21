@@ -108,6 +108,7 @@ struct LargeMarkdownPreviewAppTests {
             system.selectedRange.location == 0 && system.topVisibleUTF16Offset == 0 &&
                 Self.hasRenderedViewportText("Section 00000", in: preview)
         }
+        try await checkPageBoundary(in: mounted, system: system, panel: panel, preview: preview)
         fixture.controller.model.tabStore.setPreviewLayout(.previewOnly, for: fixture.tabID)
         try await wait(upTo: 10, in: mounted, stage: "restore-preview-only") {
             guard let preview = Self.previewScrollIfPresent(in: mounted, editor: system) else { return false }
@@ -280,6 +281,28 @@ struct LargeMarkdownPreviewAppTests {
 }
 
 private extension LargeMarkdownPreviewAppTests {
+    /// The second block of page 195 exposed a self-sustaining layout pass
+    /// when its preceding page fed a rounded height back into the stack.
+    func checkPageBoundary(
+        in mounted: HeadingNativeHarness.Mounted, system: EditorTextSystem,
+        panel: GoToLinePanel, preview: NSScrollView
+    ) async throws {
+        panel.jump(to: "24963")
+        let start = ContinuousClock.now
+        try await wait(upTo: 10, in: mounted, stage: "page-boundary-paragraph") {
+            start.duration(to: .now) >= .milliseconds(500) &&
+                system.lineIndex.line(atUTF16Offset: system.selectedRange.location) == 24963 &&
+                Self.caretIsVisible(in: system) && Self.hasRenderedViewportText("Section 06241", in: preview)
+        }
+        HeadingNativeHarness.captureVisiblePreview(preview, name: "page-boundary-paragraph")
+        panel.jump(to: "1")
+        try await wait(upTo: 10, in: mounted, stage: "page-boundary-return") {
+            system.selectedRange.location == 0 && system.topVisibleUTF16Offset == 0 &&
+                Self.hasRenderedViewportText("Section 00000", in: preview)
+        }
+        #expect(system.text.utf8.elementsEqual(mounted.source.utf8))
+    }
+
     func editAndUndoAtFarLine(
         in mounted: HeadingNativeHarness.Mounted, system: EditorTextSystem, preview: NSScrollView
     ) async throws {

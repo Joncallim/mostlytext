@@ -203,7 +203,7 @@ extension TextualMarkdownPreview {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                     guard geometryAuthority.ownsFrame(frameKey),
                           pageWindow.blockCount == blocks.count, pageWindow.mounted.contains(index) else { return }
-                    guard height.isFinite, height > 0, pageWindow.extent(of: index) != height else { return }
+                    guard pageWindow.needsHeightUpdate(height, for: index) else { return }
                     pageWindow.record(height: height, for: index)
                     updateMountedPages()
                     if let pending = pendingPagedNavigation,
