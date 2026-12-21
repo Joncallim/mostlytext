@@ -33,7 +33,7 @@ final class EditorCaretJump {
 extension EditorTextSystem {
     /// Runs within the explicit animation's existing Preview echo hold.
     /// No selection change, text edit or ordinary frame sync starts this work.
-    func settleCaretJump(_ jump: EditorCaretJump, in scroll: NSScrollView) -> Bool {
+    func settleCaretJump(_ jump: EditorCaretJump, in scroll: NSScrollView, final: Bool) -> Bool {
         guard pendingCaretJump === jump, scrollView === scroll, scroll.documentView === textView,
               !isDetachedFromEditorView, textView.window != nil,
               editRevision == jump.revision, selectedRange == jump.range, !textView.hasMarkedText(),
@@ -59,6 +59,11 @@ extension EditorTextSystem {
             let bounds = CGRect(origin: origin, size: clip.bounds.size)
             clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
             scroll.reflectScrolledClipView(clip)
+        }
+        if final, pendingCaretJump === jump {
+            // Reflow may have changed the visible paragraphs at the same scroll offset.
+            invalidateCurrentLinePresentation()
+            caretJumpSettledObserver?()
         }
         return true
     }

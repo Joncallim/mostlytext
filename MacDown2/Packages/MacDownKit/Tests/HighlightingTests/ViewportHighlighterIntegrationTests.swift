@@ -330,15 +330,18 @@ struct ViewportHighlighterIntegrationTests {
         #expect(highlighter.state.mode == .plain)
         #expect(highlighter.viewportSession == nil)
         #expect(system.preEditObserver == nil)
+        #expect(system.caretJumpSettledObserver == nil)
         #expect(session.visibleTokens().isEmpty)
         #expect(!hasRenderedColour(system.textView))
 
         highlighter.setLanguage("markdown")
         #expect(highlighter.state.isVisibleOnly)
         #expect(highlighter.viewportSession !== session)
+        #expect(system.caretJumpSettledObserver != nil)
         syntaxStore.evict(identity)
         #expect(highlighter.viewportSession == nil)
         #expect(system.preEditObserver == nil)
+        #expect(system.caretJumpSettledObserver == nil)
         #expect(syntaxStore.state(for: identity) == nil)
         #expect(system.textView.string == model.text)
     }
