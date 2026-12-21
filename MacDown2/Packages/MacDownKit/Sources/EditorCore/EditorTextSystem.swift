@@ -109,6 +109,7 @@ public final class EditorTextSystem {
     /// Set by `scrollOffset`'s setter before the scroll view exists yet
     /// (session restore); applied by `applyPendingScrollOffset()` once it does.
     var pendingScrollOffset: CGFloat?
+    var pendingCaretJump: EditorCaretJump?
     var pendingExternalViewport: EditorViewportSnapshot?
     var pendingExternalViewportRevision: UInt64?
     /// Kept current with every edit this text system observes, incrementally
@@ -381,6 +382,7 @@ public final class EditorTextSystem {
     func prepareForDeallocation() {
         frameSyncTask?.cancel()
         frameSyncTask = nil
+        pendingCaretJump = nil
         textView.delegate = nil
         stack.layoutManager.textContainer = nil
         undoRedoObservers.forEach(NotificationCenter.default.removeObserver)

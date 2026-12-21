@@ -20,6 +20,28 @@ struct PreviewBlockContentIdentityTests {
         #expect(legacy != ready)
     }
 
+    @Test func onlyGuardedUnchangedTextCanIgnoreTheResourceLifetime() throws {
+        let source = "**O'Brien**. Café, 漢字!\r\n"
+        let unchanged = try PreviewMathInput(source: source, replacements: [])
+        #expect(PreviewBlockContentIdentity.canKeepTextOnlyState(source: source, guarded: true, input: nil))
+        #expect(PreviewBlockContentIdentity.canKeepTextOnlyState(source: source, guarded: true, input: unchanged))
+        #expect(!PreviewBlockContentIdentity.canKeepTextOnlyState(source: source, guarded: false, input: nil))
+        #expect(!PreviewBlockContentIdentity.canKeepTextOnlyState(
+            source: source.decomposedStringWithCanonicalMapping, guarded: true, input: unchanged
+        ))
+        let prefixed = try PreviewMathInput(source: source, prefix: "[key]: /one\n\n", replacements: [])
+        #expect(!PreviewBlockContentIdentity.canKeepTextOnlyState(source: source, guarded: true, input: prefixed))
+    }
+
+    @Test func imageAndLinkReferencesNeedFreshResourceStateEvenWithUnmodifiedText() throws {
+        for kind in [PreviewMathInput.ReferenceKind.image, .link] {
+            let source = kind == .image ? "![alt](x)" : "[alt](x)"
+            let reference = PreviewMathInput.Reference(range: 0 ..< source.utf16.count, destination: "x", kind: kind)
+            let input = try PreviewMathInput(source: source, replacements: [], references: [reference])
+            #expect(!PreviewBlockContentIdentity.canKeepTextOnlyState(source: source, guarded: true, input: input))
+        }
+    }
+
     @Test func losingAnOriginalTargetInvalidatesIdenticalRewrittenMarkdown() throws {
         let source = "[one][key] and [two][key]"
         let prefix = "[key]: /same\n\n"
@@ -45,6 +67,7 @@ struct PreviewBlockContentIdentityTests {
         let input = try PreviewMathInput(source: "$x$", replacements: [
             .init(id: UUID(), range: 0 ..< 3, expectedSource: "$x$"),
         ])
+        #expect(!PreviewBlockContentIdentity.canKeepTextOnlyState(source: input.source, guarded: true, input: input))
         #expect(identity(input, frame: UUID()) != identity(input, frame: UUID()))
     }
 }

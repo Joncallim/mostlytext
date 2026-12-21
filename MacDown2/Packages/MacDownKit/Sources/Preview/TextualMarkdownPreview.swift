@@ -103,10 +103,12 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     @State private var previousBlockIDs: Set<UUID> = []
     @State var pageWindow = PreviewPageWindow()
     @State var pendingPagedNavigation: PreviewPagedNavigation?
-    @State var awaitingPagedLanding = false
     @State var pagedCoarseTarget: UUID?
-    @State var pagedReadyTarget: PreviewPagedReadySignal?
-    @State var pagedLastMeasuredTargetHeight: CGFloat?
+    var pagedReadyTarget: PreviewPagedReadySignal? {
+        pendingPagedNavigation?.ready
+    }
+
+    @State var landingVerification: Task<Void, Never>?
 
     var sourceIdentity: String {
         "\(document?.revision ?? -1):\(document?.sourceSHA256 ?? "unbound")"
@@ -176,8 +178,8 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                             )
                             .background(theme.background.swiftUIColor)
                     }
+                    .coordinateSpace(name: "previewScrollContent")
                 }
-                .coordinateSpace(name: "previewScrollViewport")
                 .background(theme.background.swiftUIColor)
                 .onScrollPhaseChange { _, newPhase in previewPhaseDidChange(newPhase) }
                 .onScrollGeometryChange(for: Double.self) { geometry in
@@ -234,9 +236,11 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 }
                 .onChange(of: frameKey) { _, _ in
                     let newBlocks = displayBlocks
-                    pageWindow = PreviewPageWindow(blockCount: newBlocks.count)
+                    let retainOffset = usesPages && PreviewPagePlan.usesPages(blockCount: pageWindow.blockCount)
+                    let layoutOffset = retainOffset ? visibleBlockTracker.scrollOffset : 0
+                    pageWindow = pageWindow.resized(to: newBlocks.count)
                     geometryAuthority.beginFrame(frameKey)
-                    visibleBlockTracker.beginFrame(frameKey, blocks: newBlocks)
+                    visibleBlockTracker.beginFrame(frameKey, blocks: newBlocks, layoutOffset: layoutOffset)
                     visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
                     clearPagedNavigation()
                     // Drop only the stale *tail* — entries past the new block
@@ -260,8 +264,12 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     visibleBlockTracker.setViewportHeight(Double(height))
                     if usesPages {
                         updateMountedPages()
-                    }
-                    if reanchorSchedule.viewportHeightDidChange(
+                        if let pending = pendingPagedNavigation, (pending.target.offsetWithinBlock ?? 0) > 0 {
+                            // A tall block's relative anchor depends on the
+                            // viewport even if its own height is unchanged.
+                            schedulePagedReady(pending)
+                        }
+                    } else if reanchorSchedule.viewportHeightDidChange(
                         height,
                         localOffset: controller.lastPreviewLocalOffset ?? 0
                     ) {
@@ -300,7 +308,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                         to: 0, preciseBlock: pending.target, animated: pending.animated,
                         using: proxy, viewportHeight: Double(viewportGeometry.size.height)
                     )
-                    pagedReadyTarget = nil
+                    verifyPagedLanding(signal, using: proxy)
                 }
                 .onChange(of: pagedCoarseTarget) { _, blockID in
                     coarsePagedNavigation(to: blockID, using: proxy)

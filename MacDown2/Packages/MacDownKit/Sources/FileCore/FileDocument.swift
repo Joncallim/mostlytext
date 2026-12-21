@@ -15,6 +15,13 @@ public struct FileDocument: Sendable {
     /// The URL of the file on disk, or `nil` for untitled documents.
     public var fileURL: URL?
 
+    /// Monotonically advances for every visible document-state transition.
+    /// Async callers use this to reject ABA-shaped stale completions where the
+    /// text and state happen to return to their original values.
+    /// Keep this before text so a changed generation can end a structural
+    /// view comparison before comparing a large bridged body.
+    public private(set) var mutationGeneration: UInt
+
     /// The current text content of the document.
     public var text: String
 
@@ -43,11 +50,6 @@ public struct FileDocument: Sendable {
     /// Process-local cached text from a clean document before backing failed.
     /// It is never treated as an authored edit or persisted as authority.
     var unavailableCleanText: String?
-
-    /// Monotonically advances for every visible document-state transition.
-    /// Async callers use this to reject ABA-shaped stale completions where the
-    /// text and state happen to return to their original values.
-    public private(set) var mutationGeneration: UInt
 
     public var lastKnownModificationDate: Date? {
         lastKnownRevision?.modificationDate

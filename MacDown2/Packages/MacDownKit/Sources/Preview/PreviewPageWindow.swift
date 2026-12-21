@@ -17,12 +17,36 @@ struct PreviewPageWindow {
         mounted = 0 ..< min(2, pages.count)
     }
 
+    /// The view can lay out the new blocks before the parent's frame change
+    /// runs. Keep the existing neighborhood mounted in both passes. Lengths
+    /// carried forward here reserve space only, never source coordinates.
+    func resized(to count: Int) -> Self {
+        guard count != blockCount else { return self }
+        var result = Self(blockCount: count)
+        guard PreviewPagePlan.usesPages(blockCount: blockCount),
+              PreviewPagePlan.usesPages(blockCount: count) else { return result }
+
+        // Only complete pages have the same boundaries after a size change.
+        let common = min(count, blockCount) / PreviewPagePlan.pageSize
+        let adjustment = start(of: common) - result.start(of: common)
+        for index in result.pages.indices {
+            result.ends[index] = index < common ? ends[index] : result.ends[index] + adjustment
+        }
+        let upper = min(mounted.upperBound, result.pages.count)
+        result.mounted = max(0, upper - mounted.count) ..< upper
+        return result
+    }
+
     var leadingExtent: CGFloat {
         start(of: mounted.lowerBound)
     }
 
     var trailingExtent: CGFloat {
         (ends.last ?? 0) - start(of: mounted.upperBound)
+    }
+
+    func end(of page: Int) -> CGFloat {
+        ends[page]
     }
 
     func extent(of page: Int) -> CGFloat {
@@ -79,4 +103,44 @@ struct PreviewPageWindow {
     private func start(of page: Int) -> CGFloat {
         page == 0 ? 0 : ends[page - 1]
     }
+}
+
+struct PreviewPagedNavigation {
+    let id: UUID
+    let blockID: UUID
+    let target: PreviewBlockTarget
+    let frameKey: PreviewBlockFrameKey
+    let animated: Bool
+
+    /// A provisional intersection is not a landing. SwiftUI can report
+    /// the old offset again before the measured scroll or its correction.
+    enum Landing {
+        case measuring, correcting, verified
+    }
+
+    var landing: Landing = .measuring
+
+    func rangeDuringLanding(in window: PreviewPageWindow, offset: CGFloat,
+                            viewportHeight: CGFloat, intersects: Bool) -> Range<Int>? {
+        guard intersects else { return nil }
+        return window.landingRange(offset: offset, viewportHeight: viewportHeight,
+                                   destination: target.blockIndex / PreviewPagePlan.pageSize)
+    }
+
+    var ready: PreviewPagedReadySignal? {
+        didSet {
+            if oldValue != ready {
+                landing = .measuring
+            }
+        }
+    }
+}
+
+struct PreviewPagedReadySignal: Equatable {
+    let requestID: UUID
+    let blockID: UUID
+    let height: CGFloat
+    let pageEnd: CGFloat
+    let contentOrigin: Double?
+    let viewportHeight: CGFloat
 }

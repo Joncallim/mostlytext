@@ -63,8 +63,12 @@ final class PreviewHeightBatch {
         schedulePublish(to: controller)
     }
 
+    func measuredHeight(for id: UUID) -> Double {
+        heightsByID[id] ?? 0
+    }
+
     func hasMeasuredPositiveHeight(for id: UUID) -> Bool {
-        (heightsByID[id] ?? 0) > 0
+        measuredHeight(for: id) > 0
     }
 
     func reconcile(

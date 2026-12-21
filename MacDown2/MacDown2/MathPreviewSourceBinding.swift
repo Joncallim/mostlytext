@@ -1,3 +1,4 @@
+import FileCore
 import Foundation
 
 /// Primitives only: the live provider must obtain these values again from the
@@ -29,9 +30,9 @@ struct PreviewSourceBinding: Sendable {
 
     func isCurrent(_ live: PreviewLiveSource?) -> Bool {
         guard let live, live.stamp == stamp else { return false }
-        return live.modelText.utf8.elementsEqual(source.utf8) &&
-            live.editorText.utf8.elementsEqual(source.utf8) &&
-            live.publishedText.utf8.elementsEqual(source.utf8)
+        return live.modelText.isExactlyEqual(to: source) &&
+            live.editorText.isExactlyEqual(to: source) &&
+            live.publishedText.isExactlyEqual(to: source)
     }
 
     /// A delayed native action must belong to the current prepared layout as

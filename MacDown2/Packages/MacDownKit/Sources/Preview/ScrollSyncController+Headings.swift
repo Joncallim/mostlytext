@@ -30,6 +30,8 @@ public extension ScrollSyncController {
         headingJumpID = nil
         guard let pending, pending.validate(), let block = blockTarget(forLine: pending.line) else { return nil }
         jumpSettleDeadline = now() + Self.jumpSettleWindow
+        lastVisibleSourceLine = pending.line
+        lastPreviewLocalOffset = nil
         lastPreviewDrivenBlockIndex = nil
         lastEditorDrivenBlockIndex = block.blockIndex
         recordRequest(block.blockIndex, into: &recentEditorRequestedBlocks)

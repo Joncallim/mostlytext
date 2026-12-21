@@ -71,3 +71,109 @@ On the installed `b34b6464` alpha, Go to Line 40,000 reached the correct editor 
 The Preview package retains source-ordered pages and mounts all pages intersecting the viewport, plus the neighboring pages. Measurements and height changes recalculate coverage even when the viewport has not scrolled. Two spacers reserve space for pages outside the window. Newly mounted pages start with a positive estimate, then the window keeps their measured sizes when they unmount. Scroll geometry selects which pages to mount; it never turns an estimated height into a source position. A navigation request mounts the destination by source block index, then its native block anchor and actual height govern the final offset. Preview-driven position still comes from real block frames during an actual gesture. A new frame, explicit request, or user gesture retires old navigation authority.
 
 The independent page-window tests cover the middle and the short final page, the mounted boundary, short pages in a tall viewport and measured extents after unmount. The end-to-end gate still exercises real Preview paint on the exact 1 MiB source with an expanded Outline, the last heading, the line-40,000 split alignment and the return. Also check large thumb and keyboard scrolling, tall blocks, image-height updates and VoiceOver at page boundaries before claiming broad acceptance.
+
+## Editing at a distant page in private build 2
+
+An edit or Undo should leave the caret and the same part of Preview in sight.
+The [installed failure](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7892894812)
+and [same-process comparison](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7893037990)
+at `35cacfb5b8d3b145fbae33921b125137f696ba3d` expose three separate risks.
+The existing test returns to the start before editing. It cannot establish
+that editing far from the start works.
+
+1. A new frame currently discards the mounted pages. Restoring the view can
+   depend on either a measurement from an unmounted child or a scroll change
+   at a stationary offset. Neither is guaranteed. Keep the mounted neighborhood
+   through replacement, including the layout before the parent adopts the new
+   block count. Prior page sizes may reserve space provisionally. Only new
+   measurements can establish visible geometry. Reconcile the map, resolve the
+   retained source position and mount its new page immediately. A direct gesture
+   or newer request cancels this authority. The small-document path keeps its
+   measured retry. Restore the target after a transient zero height, without
+   issuing a fresh scroll on every vertical movement or clearing a signal in
+   its own observer. Resource grants and their invalidation remain unchanged.
+2. Each mounted row can carry a parsed document into SwiftUI comparison.
+   Reject unequal revisions, settings and source digests before walking large
+   strings. Preserve value equality across all fields, including manual models.
+3. An animated editor jump can land at an old estimate while TextKit finishes
+   layout. Recheck the selected fragment within the existing jump lifetime.
+   Never regain control after a user gesture, selection change or teardown.
+
+Test the stationary page with unchanged, growing and shrinking block counts,
+stale offsets, a remeasured target and the return to line 1. Exercise the
+mounted split editor with Outline, including insertion and Undo before leaving
+line 40000. On a clean private installation compare the saved bytes at the
+first check and again after settling, verify the caret and rendered heading
+after both operations, then return to the beginning. Preserve first failures.
+This changes no syntax policy, document persistence, dependency, exported
+content or localised controls. A responsive save and correct Preview do not
+measure the separate 50 ms input-to-visible-highlight target.
+
+### When a page moves during the jump
+
+The [first hosted run](https://github.com/Joncallim/mostlytext/actions/runs/50704013380)
+on the branch at `6f507658` stopped at the earlier Outline jump. Its captured
+screen starts at Section 12462 instead of showing Section 12479. The 537-point
+viewport was at 750325 in 751983 points of content with 130 blocks mounted.
+All 130 geometry cycle warnings occurred within 21 ms. The test had not reached
+the edit. A mounted page or a previously visible block does not prove landing.
+
+Keep the current window of measured blocks in content coordinates. Compare the
+single scroll offset against those measurements, so every block does not have
+to publish a new frame at every step of an animated scroll. A target can move
+inside a page whose outer height stays constant. Include its actual position
+when refining a jump. After an animation, correct an offscreen destination
+without animating the correction. Only the current request and frame can do
+this. A direct gesture, replacement, new request or disappearance cancels it.
+Retain source-line semantics and the measured block and page coverage checks.
+
+### Live source checks during a split edit
+
+A development VM sample of the split edit on `1aaf8fb4` found repeated
+UTF-8 element comparisons in PreviewSourceBinding.isCurrent. Preserve all
+three comparisons and the separate comparison before admitting a resource
+load. Route them through FileCore's exact comparison. Identical immutable
+storage should require no character reads. Distinct storage still needs
+literal comparison, including the last character and composed vs decomposed
+Unicode. Neither a digest nor an identical revision confers access alone.
+Test the read count with an instrumented immutable NSString and verify the
+probe can observe reads. Retain all lifetime, frame, grant and focus checks.
+
+### Avoid replacing unaffected text during edits
+
+On the development VM the first check on `a373c67d` still found old bytes.
+During the edit and Undo, 118/327 and 77/354 main-thread sample observations
+included slow String comparison under AttributeGraph. Its stack does not
+identify a field. Move the existing mutation generation before the large
+body in FileDocument, without changing equality, serialization or mutations.
+The paired experiment reduced those counts to 5/327 and 6/355. Preview still
+briefly jumped to Section 10020 as ordinary Textual blocks remounted.
+
+Keep an isolated, denial-only subtree for source-owned blocks whose parser
+can supply neither references nor attachments. Pending analysis rejects
+links and images. Prepared input must have no markers or references and
+must preserve the exact source. Both loaders always deny in this subtree.
+Changing to a resource-bearing block must create fresh state. A reader,
+its cache and its lifetime must never cross this boundary. Keep exact source
+and base URL identity and the existing parser, including markup formatting.
+Changing a grant or source still retires all resource-capable state.
+
+History replay also rebuilds the line index synchronously. Read large text
+in bounded UTF-16 chunks, joining CRLF across buffers. Keep the incremental
+rescan unchanged. Verify offset parity and read counts independently of
+end-to-end latency. No change to timing limits or parser admission.
+
+### A jump into a page that has never been mounted
+
+On `19a017b5` the first click on Section 12479 from the beginning selected
+line 49917 in the editor, but the Preview remained blank after 20 seconds.
+Visiting Final and retrying brought the heading into view. Disabling
+animation alone still reproduced the blank. A temporary development trace
+showed the measured destination intersecting at offset 752057, followed
+2.65 ms later by an old offset of zero. The second event dropped the
+request and replaced pages 388..<391 with 0..<2 before any ready signal.
+A provisional intersection must not release the destination. Pin it until
+the current request's measured scroll has been checked, and protect it
+again if its measurements change. Preserve cancellation on direct gestures,
+new requests, frame changes and teardown. Keep the existing animation.
+Exercise the first jump after a fresh launch before warming the final page.

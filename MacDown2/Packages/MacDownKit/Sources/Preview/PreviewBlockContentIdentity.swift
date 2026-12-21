@@ -20,6 +20,17 @@ struct PreviewBlockContentIdentity: Hashable {
         references = input?.references ?? []
     }
 
+    /// Only a source-guarded parser can rule out untracked references.
+    /// A pending parse has no authority. Prepared text must be unchanged
+    /// and contain no URL references or attachment substitutions.
+    static func canKeepTextOnlyState(source: String, guarded: Bool, input: PreviewMathInput?) -> Bool {
+        guard guarded else { return false }
+        guard let input else { return true }
+        return input.markers.isEmpty && input.references.isEmpty &&
+            source.utf8.elementsEqual(input.source.utf8) &&
+            source.utf8.elementsEqual(input.rewritten.utf8)
+    }
+
     static func == (lhs: Self, rhs: Self) -> Bool {
         guard lhs.frameID == rhs.frameID, lhs.guarded == rhs.guarded,
               lhs.source.utf8.elementsEqual(rhs.source.utf8), lhs.markdown.utf8.elementsEqual(rhs.markdown.utf8),
