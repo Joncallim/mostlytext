@@ -13,20 +13,31 @@ struct DiagramFailurePresentationTests {
 
     @Test(arguments: ["en", "fr", "ja", "pl"])
     func actualCompiledCatalogContainsAllSharedFailureStates(_ language: String) throws {
-        let cases: [(DiagramFailurePresentation, String)] = [
-            (.noPreviewImage, "no preview image was produced"),
-            (.timedOut, "rendering timed out"),
-            (.rendererUnavailable, "renderer unavailable"),
-        ]
-        let french = [
-            "no preview image was produced": "aucune image d’aperçu n’a été produite",
-            "rendering timed out": "délai de rendu dépassé",
-            "renderer unavailable": "moteur de rendu indisponible",
+        let cases: [(DiagramFailurePresentation, [String: String])] = [
+            (.noPreviewImage, [
+                "en": "no preview image was produced",
+                "fr": "aucune image d’aperçu n’a été produite",
+                "ja": "プレビュー画像が生成されませんでした",
+                "pl": "nie utworzono obrazu podglądu",
+            ]),
+            (.timedOut, [
+                "en": "rendering timed out",
+                "fr": "délai de rendu dépassé",
+                "ja": "描画がタイムアウトしました",
+                "pl": "przekroczono limit czasu renderowania",
+            ]),
+            (.rendererUnavailable, [
+                "en": "renderer unavailable",
+                "fr": "moteur de rendu indisponible",
+                "ja": "レンダラーを利用できません",
+                "pl": "mechanizm renderowania jest niedostępny",
+            ]),
         ]
         let resources = try bundle(language)
-        for (failure, source) in cases {
-            #expect(resources.localizedString(forKey: source, value: "missing-entry", table: nil) != "missing-entry")
-            let expected = try #require(language == "fr" ? french[source] : source)
+        for (failure, messages) in cases {
+            let source = try #require(messages["en"])
+            let expected = try #require(messages[language])
+            #expect(resources.localizedString(forKey: source, value: "missing-entry", table: nil) == expected)
             #expect(failure.message(bundle: resources, locale: Locale(identifier: language)) == expected)
         }
     }
