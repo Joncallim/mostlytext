@@ -1,6 +1,39 @@
 # Editor and external-file native checkpoint — deferred 16 November 2026
 
-## Owner summary
+## Current procedure · 21 December 2026
+
+Use the same staged entry point and pinned source described below. One
+invocation now runs the 21 component cases first and the 12 UI cases next
+in separate Xcode sessions. Both use the identical sealed products, toolchain,
+account lock and shared one-hour test budget. The second host starts only
+after the first succeeds and the script rechecks that the test desktop is
+active, unlocked and denied access to the owner home. A macOS request to
+enable UI Automation still requires the test user. No credentials are stored
+and the script never retries a failed launch.
+
+Under the unique run directory, inspect `receipt.json` and the `components/`
+and `ui/` subdirectories for the sessions that ran. Each has its own
+`xcodebuild.log` and, when Xcode produces it, `native.xcresult`. The script
+attempts to preserve both structured reports even if the command fails.
+Success requires all 33 named methods exactly once, no failures, expected
+failures or skips, and consistent summary counts. The fixture manifest now
+includes the occupancy tests and their idle-measurement support.
+
+The [mixed-session stall](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-7490745639)
+and [separate UI result](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-7491139915)
+motivate this change. [Delayed macOS authentication](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-7220120192)
+remains a separate failure path. Recheck cold startup with a fresh protected
+stage and preserve the first result. This is an ad hoc signed test build.
+The final signed release candidate, full critical UI matrix and manual
+checks remain separate.
+
+Six mounted test fixtures also disable window ordering animations before
+showing the window. This applies the fix for [documented headless worker
+exhaustion](https://github.com/Joncallim/mostlytext/issues/15#issuecomment-6597383657).
+It leaves production animations and test timing thresholds unchanged. The
+extended-session WebKit comparison and retired process counts remain open.
+
+## Historical owner summary · 16 November 2026
 
 The owner has deferred this checkpoint until an explicit later resumption. No
 desktop switch, unlock or app launch is requested now. The single entry point

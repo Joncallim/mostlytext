@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Regression checks for protected checkpoint product manifests."""
+"""Regression checks for the protected editor checkpoint and test hosts."""
 
 import importlib.util
+import json
 from pathlib import Path
 import plistlib
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).with_name('native-editor-checkpoint.py')
@@ -138,6 +141,163 @@ class TestPlanTests(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, 'unverified test product path'):
                         CHECKPOINT.verify_test_plan(path)
                     plan[target][key] = original
+
+
+class NativeResultsTests(unittest.TestCase):
+    """Exercise the sealed command boundary without launching either Xcode host."""
+
+    def setUp(self):
+        self.root = SCRIPT.parents[2]
+        self.expected = {}
+        for suite in CHECKPOINT.TESTS:
+            target, name = suite.split('/')
+            file_name = ('ExternalFileControllerSourceFidelityTests'
+                         if name == 'ExternalSourceFidelityTests' else name)
+            source = (self.root / 'MacDown2' / target / (file_name + '.swift')).read_text()
+            # These seven suites have only non-parameterized methods. Any
+            # change in shape needs a corresponding inventory review.
+            if target == 'MacDown2Tests':
+                source = re.sub(r'//[^\n]*', '', source)
+                methods = re.findall(r'@Test\s+func (\w+)\(\)', source)
+            else:
+                methods = re.findall(r'\bfunc (test\w+)\(\)', source)
+            self.expected[suite] = methods
+            self.assertIn('MacDown2/' + target + '/' + file_name + '.swift', CHECKPOINT.FIXTURES)
+
+    def tree(self, suites):
+        cases = []
+        for suite in suites:
+            for method in self.expected[suite]:
+                suffix = '()' if suite.startswith('MacDown2Tests/') else ''
+                cases.append({'nodeType': 'Test Case', 'result': 'Passed',
+                              'nodeIdentifierURL': 'test://com.apple.xcode/MacDown2/' + suite + '/' + method + suffix})
+        return {'testNodes': [{'nodeType': 'Test Plan', 'children': cases}]}
+
+    def test_every_selected_method_is_required_exactly_once(self):
+        suites = list(self.expected)
+        self.assertEqual(list(map(len, self.expected.values())), [8, 11, 2, 1, 6, 2, 3])
+        counts = CHECKPOINT.passed_suites(self.tree(suites), suites)
+        self.assertEqual(counts, {suite: len(names) for suite, names in self.expected.items()})
+        for failure in ('missing', 'duplicate', 'unexpected', 'skipped'):
+            with self.subTest(failure=failure), self.assertRaises(RuntimeError):
+                tree = self.tree(suites)
+                cases = tree['testNodes'][0]['children']
+                if failure == 'missing':
+                    cases.pop()
+                elif failure == 'duplicate':
+                    cases[-1] = cases[-2]
+                elif failure == 'unexpected':
+                    cases[-1]['nodeIdentifierURL'] += 'Extra'
+                else:
+                    cases[-1]['result'] = 'Skipped'
+                CHECKPOINT.passed_suites(tree, suites)
+
+    def simulate(self, folder, failure=None):
+        binding = {'tests': list(CHECKPOINT.TESTS), 'fixtureHashes': {}, 'xctestrun': 'plan',
+                   'developerDirectory': '/dev', 'xcodeVersion': '26.6'}
+        self.launches = []
+
+        def command(args, **kwargs):
+            if args[1] in ('-p', '-version'):
+                return '/dev' if args[1] == '-p' else '26.6'
+            if args[1] == 'test-without-building':
+                suites = [item.split(':', 1)[1] for item in args if item.startswith('-only-testing:')]
+                path = Path(args[args.index('-resultBundlePath') + 1])
+                path.mkdir()
+                self.assertLessEqual(kwargs['timeout'], 3600)
+                self.assertEqual(args[args.index('-parallel-testing-enabled') + 1], 'NO')
+                self.launches.append((suites, path, kwargs['pass_fds']))
+                kwargs['log'].write_text('test log')
+                if failure == 'first' or (failure == 'second' and len(self.launches) == 2):
+                    raise RuntimeError('launch failed')
+                return ''
+            suites, path, _ = self.launches[-1]
+            self.assertEqual(Path(args[-1]), path)
+            if failure == 'second' and len(self.launches) == 2 and args[4] == 'tests':
+                raise RuntimeError('incomplete result bundle')
+            if args[4] == 'tests':
+                return json.dumps(self.tree(suites))
+            count = sum(len(self.expected[suite]) for suite in suites)
+            if failure == 'inconsistent':
+                count -= 1
+            return json.dumps({'passedTests': count, 'totalTestCount': count,
+                               'failedTests': 0, 'expectedFailures': 0, 'skippedTests': 0})
+
+        with patch('builtins.print'), patch.object(CHECKPOINT, 'verify_stage', return_value=binding), \
+                patch.object(CHECKPOINT, 'verify_test_plan'), \
+                patch.object(CHECKPOINT, 'console_is_test_account') as console, \
+                patch.object(CHECKPOINT, 'command', side_effect=command):
+            if failure:
+                error = 'launch failed'
+                if failure == 'locked':
+                    console.side_effect = [None, RuntimeError('test desktop locked')]
+                    error = 'test desktop locked'
+                elif failure == 'inconsistent':
+                    error = 'count mismatch'
+                with self.assertRaisesRegex(RuntimeError, error):
+                    CHECKPOINT.run_acceptance(folder, 'abcd', folder, 42)
+            else:
+                CHECKPOINT.run_acceptance(folder, 'abcd', folder, 42)
+            self.assertEqual(console.call_count, len(self.launches) + (failure == 'locked'))
+        return next((folder / 'abcd').iterdir())
+
+    def test_split_launches_use_the_same_lock_and_both_results(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = self.simulate(Path(directory))
+            self.assertEqual(len(self.launches), 2)
+            for (suites, path, lock), target in zip(self.launches, ('MacDown2Tests', 'MacDown2UITests')):
+                self.assertEqual(suites, [s for s in self.expected if s.startswith(target + '/')])
+                self.assertTrue((path.parent / 'tests.json').is_file())
+                self.assertEqual(lock, (42,))
+            self.assertNotEqual(self.launches[0][1].parent, self.launches[1][1].parent)
+            receipt = json.loads((evidence / 'receipt.json').read_text())
+            self.assertEqual(receipt['status'], 'AUTOMATED_NATIVE_PASSED_MANUAL_PENDING')
+            self.assertEqual(receipt['counts']['passedTests'], 33)
+            self.assertEqual(receipt['passedSuites'], {k: len(v) for k, v in self.expected.items()})
+
+    def test_block_ui_after_inconsistent_counts_or_changed_console(self):
+        for failure in ('inconsistent', 'locked'):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
+                evidence = self.simulate(Path(directory), failure)
+                self.assertEqual(len(self.launches), 1)
+                receipt = json.loads((evidence / 'receipt.json').read_text())
+                self.assertEqual(receipt['status'], 'FAIL')
+
+    def test_nonzero_exit_keeps_first_failure_and_available_results_without_retry(self):
+        for point, launches in [('first', 1), ('second', 2)]:
+            with self.subTest(point=point), tempfile.TemporaryDirectory() as directory:
+                evidence = self.simulate(Path(directory), point)
+                self.assertEqual(len(self.launches), launches)
+                receipt = json.loads((evidence / 'receipt.json').read_text())
+                self.assertEqual(receipt['status'], 'FAIL')
+                self.assertEqual(receipt['error'], 'launch failed')
+                for _, path, _ in self.launches:
+                    self.assertTrue((path.parent / 'summary.json').is_file())
+                if point == 'second':
+                    self.assertTrue((self.launches[0][1].parent / 'tests.json').is_file())
+                    self.assertIn('incomplete result bundle', str(receipt))
+
+
+class TestHostWindowTests(unittest.TestCase):
+    def test_regression_hosts_disable_animations_before_presentation_and_close(self):
+        # These mounted fixtures exercised the same order-front transition
+        # that stranded dispatch workers on a headless test host.
+        source = SCRIPT.parents[1]
+        for path in ('MacDown2Tests/HTMLResponseEncodingFixture.swift',
+                     'MacDown2Tests/SecuredPreviewNetworkTests.swift',
+                     'Packages/MacDownKit/Tests/EditorCoreTests/EditorLargeScrollGeometryTests.swift',
+                     'Packages/MacDownKit/Tests/HighlightingTests/MarkdownViewportPainterTests.swift',
+                     'Packages/MacDownKit/Tests/HighlightingTests/ViewportCacheRetirementBudgetTests.swift',
+                     'Packages/MacDownKit/Tests/HighlightingTests/MarkdownSectionCacheSequentialProbeTests.swift'):
+            with self.subTest(path=path):
+                text = (source / path).read_text()
+                start = text.index('window = NSWindow(')
+                shown = re.search(r'window\.(?:makeKeyAndOrderFront|orderFront)\(', text[start:])
+                self.assertIsNotNone(shown)
+                setup = text[start:start + shown.start()]
+                self.assertIn('window.animationBehavior = .none', setup)
+                self.assertIn('window.isReleasedWhenClosed = false', setup)
+                self.assertIn('window.close()', text[start + shown.end():])
 
 
 if __name__ == '__main__':

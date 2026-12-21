@@ -33,12 +33,15 @@ struct SecuredPreviewNetworkTests {
         let coordinator = SecuredHTMLPreviewView.Coordinator()
         let host = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 400))
         let window = NSWindow(contentRect: host.bounds, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
         window.contentView = host
         window.makeKeyAndOrderFront(nil)
         defer {
             coordinator.dispose(host: host)
             owner.close()
             window.orderOut(nil)
+            window.close()
         }
         coordinator.update(host: host, document: document, tabID: tabID, owner: owner)
         let webView = try await waitForPage(in: host)

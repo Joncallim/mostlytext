@@ -24,19 +24,63 @@ import time
 import uuid
 
 
-TESTS = (
-    'MacDown2Tests/ExternalSourceFidelityTests',
-    'MacDown2Tests/UseDiskVersionRaceTests',
-    'MacDown2Tests/ExternalFileWindowOccupancyTests',
-    'MacDown2UITests/EditorTypingUITests',
-    'MacDown2UITests/ExternalFileChangesUITests',
-    'MacDown2UITests/TabLifecycleUITests',
-    'MacDown2UITests/DeadKeyCompositionUITests',
-)
+# Explicit case names keep a missing or renamed method from reducing acceptance.
+CASES = {
+    'MacDown2Tests/ExternalSourceFidelityTests': (
+        'cleanInPlaceWriteReloadsExactBytesAndClampsSelection',
+        'cleanReadFailureThenChangedDiskReloadsWithoutAFalseConflict',
+        'keepMineThenSavePublishesLocalBytesWithoutAnOwnSaveConflict',
+        'sameParentRenameRetainsTheDocumentAndPublishesItsNewSessionURL',
+        'crossParentMoveKeepsDirtySourceOnItsUnavailableOriginalPath',
+        'deletionKeepsTheLastEditorBytesAndRecoveryCopy',
+        'realAtomicWriteStormConvergesOnTheLastDiskRevision',
+        'disposeDuringRealDeletionDebounceRejectsTheRetiredObservation',
+    ),
+    'MacDown2Tests/UseDiskVersionRaceTests': (
+        'recoveryVersionReassertionNeverLowersAnAlreadyNewerDraft',
+        'anEditDuringTheRecoveryCleanupIsNotOverwrittenByTheReload',
+        'aReloadThatIsNotSupersededStillLandsAndIsReportedAsReopened',
+        'aNewerExternalRevisionDuringCleanupSupersedesUseDiskVersion',
+        'newerRecoveryRecordBlocksAnOlderUseDiskCleanup',
+        'aNewRecoveryLifetimeDuringConflictSnapshotRejectsTheOldChoice',
+        'switchingTabsDuringConflictCleanupKeepsTheInactiveDraftRecoverable',
+        'failedInactiveDraftPersistenceOffersRetryAfterConflictCleanup',
+        'aTabSwitchDuringTheRecoveryCleanupLeavesBothDocumentsAlone',
+        'aRecoveryLifetimeChangeDuringTheCleanupSupersedesTheReload',
+        'disposalDuringTheRecoveryCleanupNeverInstallsTheSnapshot',
+    ),
+    'MacDown2Tests/ExternalFileWindowOccupancyTests': (
+        'aHiddenWindowUpdatesItsTitleFromChangesAndStopsAfterClose',
+        'threeRealWindowsHaveBoundedWatchDescriptorsAndAnExternalChangePositive',
+    ),
+    'MacDown2UITests/EditorTypingUITests': (
+        'testTypingRoundTripsThroughDocument',
+    ),
+    'MacDown2UITests/ExternalFileChangesUITests': (
+        'testCleanExternalReplacementReloadsWithoutAConflictSheet',
+        'testDirtyExternalReplacementKeepsLocalTextUntilDiskVersionIsChosen',
+        'testKeepMyChangesDismissesConflictAndPreservesEditorText',
+        'testCancelThenUseDiskRevalidatesAgainstTheLatestDiskVersion',
+        'testUseDiskResolutionShowsUnavailableStateWhenBackingFileVanishes',
+        'testConflictCloseUseDiskClosesWithoutDiscardingTheExternalVersion',
+    ),
+    'MacDown2UITests/TabLifecycleUITests': (
+        'testOpenFilesDirtyClosePromptAndRestore',
+        'testQuickOpenReactivatesAnAlreadyOpenBackgroundTab',
+    ),
+    'MacDown2UITests/DeadKeyCompositionUITests': (
+        'testDeadKeyCompositionCommitsAnAccentedCharacter',
+        'testDeadKeyCompositionStillCommitsAfterAnUndo',
+        'testAnExternalReloadDuringAnOpenCompositionIsNotReverted',
+    ),
+}
+TESTS = tuple(CASES)
 FIXTURES = (
     'MacDown2/Packages/MacDownKit/Tests/FileCoreTests/RecoveryBufferExternalReloadTests.swift',
     'MacDown2/MacDown2Tests/ExternalFileControllerSourceFidelityTests.swift',
     'MacDown2/MacDown2Tests/UseDiskVersionRaceTests.swift',
+    'MacDown2/MacDown2Tests/ExternalFileWindowOccupancyTests.swift',
+    'MacDown2/MacDown2Tests/ExternalFileWindowIdleSupport.swift',
     'MacDown2/MacDown2UITests/EditorTypingUITests.swift',
     'MacDown2/MacDown2UITests/ExternalFileChangesUITests.swift',
     'MacDown2/MacDown2UITests/TabLifecycleUITests.swift',
@@ -128,22 +172,23 @@ def verify_local_test_signatures(products):
 
 
 def passed_suites(test_tree, requested):
-    counts = {name: 0 for name in requested}
+    prefix = 'test://com.apple.xcode/MacDown2/'
+    remaining = {prefix + suite + '/' + method for suite in requested for method in CASES[suite]}
 
     def visit(node):
         if node.get('nodeType') == 'Test Case':
             require(node.get('result') == 'Passed', 'native test case did not pass')
-            url = node.get('nodeIdentifierURL', '')
-            for name in requested:
-                if url.startswith('test://com.apple.xcode/MacDown2/' + name + '/'):
-                    counts[name] += 1
+            # Swift Testing includes trailing parentheses. XCTest omits them.
+            url = node.get('nodeIdentifierURL', '').removesuffix('()')
+            require(url in remaining, 'unexpected or repeated native case: ' + url)
+            remaining.remove(url)
         for child in node.get('children', []):
             visit(child)
 
     for node in test_tree.get('testNodes', []):
         visit(node)
-    require(all(count > 0 for count in counts.values()), 'selected native suite did not execute: ' + str(counts))
-    return counts
+    require(not remaining, 'selected native cases did not execute: ' + str(sorted(remaining)))
+    return {suite: len(CASES[suite]) for suite in requested}
 
 
 def source_identity(repo, expected):
@@ -295,41 +340,77 @@ def acceptance_lock(evidence_root):
         os.close(descriptor)
 
 
-def run_acceptance(stage, sha, evidence_root, lock_descriptor):
-    binding = verify_stage(stage, sha)
-    evidence = evidence_root / sha / uuid.uuid4().hex
-    evidence.mkdir(parents=True, exist_ok=False)
-    plan = stage / 'Products' / binding['xctestrun']
-    verify_test_plan(plan)
+def run_host(plan, directory, suites, lock_descriptor, deadline, host):
+    directory.mkdir()
+    bundle = directory / 'native.xcresult'
     args = ['/usr/bin/xcodebuild', 'test-without-building', '-xctestrun', str(plan),
             '-destination', 'platform=macOS', '-parallel-testing-enabled', 'NO',
             '-test-timeouts-enabled', 'YES', '-default-test-execution-time-allowance', '120',
-            '-maximum-test-execution-time-allowance', '240', '-resultBundlePath', str(evidence / 'native.xcresult')]
-    args.extend('-only-testing:' + item for item in binding['tests'])
-    started = time.time()
+            '-maximum-test-execution-time-allowance', '240', '-resultBundlePath', str(bundle)]
+    args.extend('-only-testing:' + item for item in suites)
+    host.update({'tests': suites, 'command': args, 'started': time.time(), 'status': 'FAIL'})
+    try:
+        console_is_test_account()
+        remaining = deadline - time.monotonic()
+        require(remaining > 0, 'native checkpoint time budget exhausted')
+        try:
+            # A child outliving the executor must still hold the account lock.
+            command(args, log=directory / 'xcodebuild.log', timeout=remaining, pass_fds=(lock_descriptor,))
+        finally:
+            # XCTest can return useful partial results after a nonzero exit.
+            # Record both reads independently without hiding the launch error.
+            if bundle.is_dir():
+                for part in ('summary', 'tests'):
+                    try:
+                        raw = command(['/usr/bin/xcrun', 'xcresulttool', 'get', 'test-results', part,
+                                       '--path', str(bundle)], timeout=60)
+                        (directory / (part + '.json')).write_text(raw)
+                    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+                        host.setdefault('resultErrors', {})[part] = str(error)
+        require(bundle.is_dir() and not host.get('resultErrors'), 'native result bundle missing or unreadable')
+        counts = json.loads((directory / 'summary.json').read_text())
+        host['counts'] = counts
+        total = sum(len(CASES[suite]) for suite in suites)
+        expected = {'passedTests': total, 'totalTestCount': total, 'failedTests': 0,
+                    'skippedTests': 0, 'expectedFailures': 0}
+        require(all(type(counts.get(k)) is int and counts[k] == v for k, v in expected.items()),
+                'native test count mismatch in ' + directory.name)
+        host['passedSuites'] = passed_suites(json.loads((directory / 'tests.json').read_text()), suites)
+        host['status'] = 'PASS'
+    finally:
+        host['finished'] = time.time()
+
+
+def run_acceptance(stage, sha, evidence_root, lock_descriptor):
+    binding = verify_stage(stage, sha)
+    require(binding['tests'] == list(TESTS), 'staged test selection differs from the checkpoint')
+    plan = stage / 'Products' / binding['xctestrun']
+    verify_test_plan(plan)
+    evidence = evidence_root / sha / uuid.uuid4().hex
+    evidence.mkdir(parents=True, exist_ok=False)
     result = {'sourceSHA': sha, 'stage': str(stage), 'tests': binding['tests'],
-              'fixtureHashes': binding['fixtureHashes'], 'started': started, 'status': 'FAIL'}
+              'fixtureHashes': binding['fixtureHashes'], 'started': time.time(), 'status': 'FAIL', 'hosts': {}}
     try:
         result['developerDirectory'] = command(['/usr/bin/xcode-select', '-p']).strip()
         result['xcodeVersion'] = command(['/usr/bin/xcodebuild', '-version']).strip()
         require(result['developerDirectory'] == binding['developerDirectory']
                 and result['xcodeVersion'] == binding['xcodeVersion'], 'Xcode differs from the pinned build')
-        # The child can outlive an interrupted executor. Keep the lock in
-        # both processes for as long as the test command remains active.
-        command(args, log=evidence / 'xcodebuild.log', timeout=3600, pass_fds=(lock_descriptor,))
-        summary = command(['/usr/bin/xcrun', 'xcresulttool', 'get', 'test-results', 'summary',
-                           '--path', str(evidence / 'native.xcresult')])
-        (evidence / 'summary.json').write_text(summary)
-        tests = command(['/usr/bin/xcrun', 'xcresulttool', 'get', 'test-results', 'tests',
-                         '--path', str(evidence / 'native.xcresult')])
-        (evidence / 'tests.json').write_text(tests)
-        counts = json.loads(summary)
-        require(counts.get('failedTests') == 0 and counts.get('skippedTests') == 0
-                and counts.get('passedTests', 0) >= len(binding['tests']),
-                'native result has failures, skips or missing suite coverage')
-        result['passedSuites'] = passed_suites(json.loads(tests), binding['tests'])
+        # A mixed session stalled before XCTest opened the UI suite. Use two
+        # serial sessions from the same sealed plan under one shared timeout.
+        deadline = time.monotonic() + 3600
+        for name, target in [('components', 'MacDown2Tests'), ('ui', 'MacDown2UITests')]:
+            suites = [suite for suite in TESTS if suite.startswith(target + '/')]
+            host = result['hosts'][name] = {}
+            run_host(plan, evidence / name, suites, lock_descriptor, deadline, host)
+        hosts = result['hosts'].values()
+        result['passedSuites'] = {s: n for host in hosts for s, n in host['passedSuites'].items()}
+        require(set(result['passedSuites']) == set(TESTS), 'incomplete native test selection')
+        result['counts'] = {k: sum(host['counts'][k] for host in hosts)
+                            for k in ('totalTestCount', 'passedTests', 'failedTests', 'skippedTests', 'expectedFailures')}
         result['status'] = 'AUTOMATED_NATIVE_PASSED_MANUAL_PENDING'
-        result['counts'] = counts
+    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
+        result['error'] = str(error)
+        raise
     finally:
         result['finished'] = time.time()
         (evidence / 'receipt.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')

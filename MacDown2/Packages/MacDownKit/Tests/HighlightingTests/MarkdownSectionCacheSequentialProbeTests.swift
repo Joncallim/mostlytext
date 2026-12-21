@@ -286,6 +286,7 @@ extension MarkdownSectionCacheSequentialProbeTests {
         scroll.documentView = system.textView
         let window = NSWindow(contentRect: scroll.frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
         window.contentView = scroll
         window.orderFront(nil)
         defer {

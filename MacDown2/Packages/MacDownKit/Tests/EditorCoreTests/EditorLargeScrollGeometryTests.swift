@@ -23,6 +23,7 @@ struct EditorLargeScrollGeometryTests {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 320),
                               styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
         host.frame = NSRect(x: 0, y: 0, width: 800, height: 320)
         window.contentView = host
         window.makeKeyAndOrderFront(nil)
