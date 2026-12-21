@@ -33,22 +33,36 @@ extension ViewportHighlighterIntegrationTests {
         await session.waitForPendingParse()
         let originColour = try await waitForForeground(in: system, at: 3)
         let headingColour = try #require(originColour)
+        let storage = try #require(system.textView.textStorage)
+        let readback = PresentationNotificationReadback()
+        let observer = readback.observe(storage)
+        defer { NotificationCenter.default.removeObserver(observer) }
         let target = prefix.utf16.count + 3
         try #require(foreground(in: system, at: target) == nil)
         let caret = NSRange(location: prefix.utf16.count - 1, length: 0)
         // Model the last reflow finishing without another clip bounds change.
         // No edit, manual paint or user scroll may be needed for the heading.
         scroll.contentView.postsBoundsChangedNotifications = false
+        let visible = try await checkJump(in: system, to: caret, headingAt: target, colour: headingColour)
+        let top = NSRange(location: 0, length: 0)
+        let returned = try await checkJump(in: system, to: top, headingAt: 3, colour: headingColour)
+        // Correct attributes alone can leave TextKit drawing cached plain glyphs.
+        #expect(readback.ranges == [visible, returned])
+        #expect(system.textView.string == source)
+        #expect(session.fullParseCount == 1)
+    }
+
+    private func checkJump(in system: EditorTextSystem, to caret: NSRange,
+                           headingAt offset: Int, colour: NSColor) async throws -> NSRange {
         await withCheckedContinuation { continuation in
             system.revealSelection(utf16Range: caret, flash: false, animated: true) { continuation.resume() }
         }
         let visible = try #require(system.visibleUTF16Range)
-        try #require(NSLocationInRange(target, visible))
-        let destinationColour = try await waitForForeground(in: system, at: target)
-        #expect(destinationColour == headingColour)
+        try #require(NSLocationInRange(offset, visible))
+        let destinationColour = try await waitForForeground(in: system, at: offset)
+        #expect(destinationColour == colour)
         #expect(system.selectedRange == caret)
-        #expect(system.textView.string == source)
-        #expect(session.fullParseCount == 1)
+        return visible
     }
 
     private func waitForForeground(in system: EditorTextSystem, at offset: Int) async throws -> NSColor? {

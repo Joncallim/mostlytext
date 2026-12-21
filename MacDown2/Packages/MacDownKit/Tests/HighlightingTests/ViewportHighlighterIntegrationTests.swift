@@ -61,7 +61,6 @@ struct ViewportHighlighterIntegrationTests {
     }
 
     @Test(.timeLimit(.minutes(2)))
-    // swiftlint:disable:next function_body_length
     func publicationNotifiesTextKitOfBoundedPresentationChanges() async throws {
         let source = "###Marker\n\n" + String(repeating: "## Section\n\nplain words\n\n", count: 500)
         let model = ViewportIntegrationSourceBox(source)
@@ -99,16 +98,7 @@ struct ViewportHighlighterIntegrationTests {
         let edited = (source as NSString).replacingCharacters(in: insertion, with: " ")
         let marker = (edited as NSString).range(of: "### Marker")
         let readback = PresentationNotificationReadback()
-        let observer = NotificationCenter.default.addObserver(
-            forName: NSTextStorage.didProcessEditingNotification, object: storage, queue: nil
-        ) { notification in
-            // NSTextStorage delivers this synchronously on the editor's main thread.
-            nonisolated(unsafe) let editedStorage = notification.object as? NSTextStorage
-            MainActor.assumeIsolated {
-                guard let editedStorage, editedStorage.editedMask == .editedAttributes else { return }
-                readback.ranges.append(editedStorage.editedRange)
-            }
-        }
+        let observer = readback.observe(storage)
         defer { NotificationCenter.default.removeObserver(observer) }
         view.setSelectedRange(insertion)
         view.insertText(" ", replacementRange: insertion)
@@ -370,6 +360,19 @@ private final class ViewportIntegrationSourceBox {
 }
 
 @MainActor
-private final class PresentationNotificationReadback {
-    var ranges: [NSRange] = []
+final class PresentationNotificationReadback {
+    private(set) var ranges: [NSRange] = []
+
+    func observe(_ storage: NSTextStorage) -> NSObjectProtocol {
+        NotificationCenter.default.addObserver(
+            forName: NSTextStorage.didProcessEditingNotification, object: storage, queue: nil
+        ) { [weak self] notification in
+            // NSTextStorage delivers this synchronously on the editor's main thread.
+            nonisolated(unsafe) let editedStorage = notification.object as? NSTextStorage
+            MainActor.assumeIsolated {
+                guard let editedStorage, editedStorage.editedMask == .editedAttributes else { return }
+                self?.ranges.append(editedStorage.editedRange)
+            }
+        }
+    }
 }
