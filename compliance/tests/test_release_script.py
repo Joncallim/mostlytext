@@ -589,6 +589,9 @@ class ReleaseScriptModeTests(unittest.TestCase):
         sums = (self.out / "evidence/SHA256SUMS").read_text()
         self.assertNotIn("mostlytext.zip", sums.split("# not distributed")[0])
         self.assertIn("MostlyText-0.1.0-7.dmg", sums.split("# not distributed")[0])
+        private = sums.split("# not distributed")[1]
+        self.assertIn("MostlyText.app/Contents/Info.plist", private)
+        self.assertIn("evidence/summary.txt", private)
         self.assertIn("syspolicy_check distribution ", self.calls.read_text())
 
     def test_matching_debug_symbols_are_kept_but_not_distributed(self) -> None:

@@ -56,8 +56,11 @@ class SparkleUpdateTests(unittest.TestCase):
             'notarisation log app: captured\nnotarisation log dmg: captured\n')
         dmg = directory / f'MostlyText-{version}-{build}.dmg'
         dmg.write_bytes(b'synthetic update bytes ' + str(build).encode())
-        digest = hashlib.sha256(dmg.read_bytes()).hexdigest()
-        (evidence / 'SHA256SUMS').write_text(f'{digest}  {dmg}\n# not distributed\n')
+        def entry(path):
+            return f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path}\n'
+
+        (evidence / 'SHA256SUMS').write_text(
+            entry(dmg) + '# not distributed\n' + entry(plist) + entry(evidence / 'summary.txt'))
         return dmg
 
     def run_tool(self, verify=False, signature=SIGNATURE, url=URL):
@@ -94,6 +97,30 @@ class SparkleUpdateTests(unittest.TestCase):
             summary.write_text(summary.read_text().replace(old, new))
             with self.subTest(old=old), self.assertRaises(ValueError):
                 self.run_tool()
+
+    @patch.object(update, 'verify_signature')
+    def test_refuses_mixed_or_ambiguous_release_evidence(self, check):
+        evidence = self.current / 'evidence'
+        summary = evidence / 'summary.txt'
+        plist = self.current / 'MostlyText.app/Contents/Info.plist'
+        manifest = evidence / 'SHA256SUMS'
+        for mismatch in ('summary', 'plist', 'duplicate', 'second-image', 'missing'):
+            self.build(self.current, 7)
+            sums = manifest.read_text()
+            if mismatch == 'summary':
+                summary.write_text(summary.read_text().replace('a' * 40, 'c' * 40))
+            elif mismatch == 'plist':
+                plist.write_bytes(plistlib.dumps({**plistlib.loads(plist.read_bytes()), 'Other': 'changed'}))
+            elif mismatch == 'duplicate':
+                manifest.write_text(sums + sums.splitlines()[0] + '\n')
+            elif mismatch == 'second-image':
+                manifest.write_text(sums + sums.splitlines()[0].replace('-7.dmg', '-8.dmg') + '\n')
+            else:
+                manifest.write_text(sums.splitlines()[0] + '\n')
+            with self.subTest(mismatch=mismatch), self.assertRaises(ValueError):
+                self.run_tool()
+            self.assertFalse(self.feed.exists())
+        check.assert_not_called()
 
     def test_refuses_changed_image_and_unexpected_recipient(self):
         for url in [URL.replace('https', 'http'), URL.replace('.app', '.app.evil'), URL + '?token=x',

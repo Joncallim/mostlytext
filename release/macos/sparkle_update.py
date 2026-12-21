@@ -69,8 +69,31 @@ class Release(NamedTuple):
                     dmg_sha256=self.digest, commit=self.commit, tree=self.tree)
 
 
+def recorded_image(manifest, name, plist_bytes, summary_bytes):
+    # The sole public archive and both identity files must share one record.
+    # Use its original paths for comparison only, so the output folder can move.
+    entries = {}
+    for line in manifest.decode().splitlines():
+        if line.startswith('#'):
+            continue
+        digest, sep, filename = line.partition('  ')
+        file = Path(filename)
+        require(sep and re.fullmatch('[0-9a-f]{64}', digest) and file.name
+                and '..' not in file.parts and file not in entries, 'invalid or duplicate checksum entry')
+        entries[file] = digest
+    image = next(iter(entries), None)
+    require(image and image.name == name and sum(p.suffix.lower() == '.dmg' for p in entries) == 1,
+            'expected exactly one release DMG')
+    parent = image.parent
+    require(entries.get(parent / 'evidence/summary.txt') == sha(summary_bytes)
+            and entries.get(parent / 'MostlyText.app/Contents/Info.plist') == sha(plist_bytes),
+            'release metadata changed or missing from DMG manifest')
+    return entries[image]
+
+
 def release(path):
-    info = plistlib.loads(read_file(path / 'MostlyText.app/Contents/Info.plist'))
+    plist_bytes = read_file(path / 'MostlyText.app/Contents/Info.plist')
+    info = plistlib.loads(plist_bytes)
     require(isinstance(info, dict) and info.get('CFBundleIdentifier') == BUNDLE
             and info.get('MostlyTextDistributionChannel') == 'production'
             and info.get('SUFeedURL') == FEED and info.get('LSMinimumSystemVersion') == '26.0'
@@ -83,7 +106,8 @@ def release(path):
             and isinstance(build, str) and re.fullmatch(r'[1-9][0-9]{0,17}', build), 'invalid app version')
     evidence = path / 'evidence'
     summary = {}
-    for line in read_file(evidence / 'summary.txt').decode().splitlines():
+    summary_bytes = read_file(evidence / 'summary.txt')
+    for line in summary_bytes.decode().splitlines():
         field, sep, value = line.partition(': ')
         require(sep and field not in summary and not field.startswith('UNVERIFIED'),
                 'ambiguous or unverified release record')
@@ -104,11 +128,7 @@ def release(path):
             and all(re.fullmatch('[0-9a-f]{40}', summary.get(k, '')) for k in ('commit', 'tree')),
             'invalid team or source identity')
     name = f'MostlyText-{version}-{build}.dmg'
-    # The release script records the one distributable first. Never open a path from the manifest.
-    first = read_file(evidence / 'SHA256SUMS').decode().splitlines()[0]
-    digest, sep, filename = first.partition('  ')
-    require(sep and re.fullmatch('[0-9a-f]{64}', digest) and Path(filename).name == name,
-            'unexpected DMG receipt')
+    digest = recorded_image(read_file(evidence / 'SHA256SUMS'), name, plist_bytes, summary_bytes)
     return Release(version, int(build), summary['team'], key, name, digest, summary['commit'], summary['tree'])
 
 

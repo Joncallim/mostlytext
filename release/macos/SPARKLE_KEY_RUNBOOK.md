@@ -93,7 +93,10 @@ Both apps must use the same team and public key, the production channel,
 `https://mostlytext.app/appcast.xml`, macOS 26.0 and both required signature
 flags. Use consecutive build numbers and never move the marketing version
 backwards. The tool compares both app plists to the release summaries and
-both disk images to the recorded hashes. Its receipt covers the update
+both disk images to the recorded hashes. For each build, the same checksum
+file must bind the DMG, release summary and app Info.plist. Keep this
+manifest with the trusted build receipts. Older manifests without those
+entries cannot establish this link. Its receipt covers the update
 signatures and metadata only. Keep the separate Developer ID, notarisation,
 mounted-image, compliance and install checks.
 
