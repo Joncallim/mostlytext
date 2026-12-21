@@ -154,6 +154,8 @@ struct BlockView: View {
         }
     }
 
+    private static let denied = PreviewResourceImageLoader()
+
     @ViewBuilder
     private var secureOrLegacyText: some View {
         let frameID = mathContent?.id
@@ -166,7 +168,17 @@ struct BlockView: View {
                 guard let frameID else { return }
                 action?(frameID, occurrenceID)
             }
-        if let resourceImageLoader {
+        if resourceImageLoader != nil, block.sourceAnchor != nil,
+           PreviewBlockContentIdentity.canKeepTextOnlyState(
+               source: block.source, guarded: usesSourceGuard, input: preparedInput
+           ) {
+            // This subtree never has a reader. Keeping its measured text avoids
+            // collapsing a whole page on every edit. Switching branches destroys it.
+            content
+                .textual.imageAttachmentLoader(Self.denied)
+                .textual.emojiAttachmentLoader(Self.denied)
+                .textual.textSelection(.enabled)
+        } else if let resourceImageLoader {
             // Textual keys its attachment task only by attributed text and can publish after cancellation.
             // A new resource identity must therefore replace its complete state subtree.
             content.id(resourceLoadID)

@@ -138,3 +138,27 @@ literal comparison, including the last character and composed vs decomposed
 Unicode. Neither a digest nor an identical revision confers access alone.
 Test the read count with an instrumented immutable NSString and verify the
 probe can observe reads. Retain all lifetime, frame, grant and focus checks.
+
+### Avoid replacing unaffected text during edits
+
+On the development VM the first check on `a373c67d` still found old bytes.
+During the edit and Undo, 118/327 and 77/354 main-thread sample observations
+included slow String comparison under AttributeGraph. Its stack does not
+identify a field. Move the existing mutation generation before the large
+body in FileDocument, without changing equality, serialization or mutations.
+The paired experiment reduced those counts to 5/327 and 6/355. Preview still
+briefly jumped to Section 10020 as ordinary Textual blocks remounted.
+
+Keep an isolated, denial-only subtree for source-owned blocks whose parser
+can supply neither references nor attachments. Pending analysis rejects
+links and images. Prepared input must have no markers or references and
+must preserve the exact source. Both loaders always deny in this subtree.
+Changing to a resource-bearing block must create fresh state. A reader,
+its cache and its lifetime must never cross this boundary. Keep exact source
+and base URL identity and the existing parser, including markup formatting.
+Changing a grant or source still retires all resource-capable state.
+
+History replay also rebuilds the line index synchronously. Read large text
+in bounded UTF-16 chunks, joining CRLF across buffers. Keep the incremental
+rescan unchanged. Verify offset parity and read counts independently of
+end-to-end latency. No change to timing limits or parser admission.

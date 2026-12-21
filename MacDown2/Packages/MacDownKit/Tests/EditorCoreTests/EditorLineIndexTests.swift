@@ -316,3 +316,43 @@ struct EditorLineIndexTests {
         )
     }
 }
+
+extension EditorLineIndexTests {
+    @Test func largeRebuildReadsBoundedChunksAndJoinsSplitCRLF() {
+        let text = LineScanReadback()
+        var index = EditorLineIndex(text: "")
+        index.rebuild(text: text)
+        #expect(index.utf16Length == 32776)
+        #expect(index.lineStartOffsets == [0, 16385, 32768, 32772, 32774, 32776])
+        #expect(text.singleReads == 0)
+        #expect(text.bulkReads == [
+            NSRange(location: 0, length: 16384),
+            NSRange(location: 16384, length: 16384),
+            NSRange(location: 32768, length: 8),
+        ])
+    }
+}
+
+/// The first chunk ends with CR in CRLF, the second with a bare CR.
+/// A paragraph separator and surrogate pair are ordinary source units.
+private final class LineScanReadback: NSString {
+    private let content = (String(repeating: "x", count: 16383) + "\r\n" +
+        String(repeating: "y", count: 16382) + "\r\u{2029}😀\r\r\nz\r") as NSString
+
+    private(set) var singleReads = 0
+    private(set) var bulkReads: [NSRange] = []
+
+    override var length: Int {
+        content.length
+    }
+
+    override func character(at index: Int) -> unichar {
+        singleReads += 1
+        return content.character(at: index)
+    }
+
+    override func getCharacters(_ buffer: UnsafeMutablePointer<unichar>, range: NSRange) {
+        bulkReads.append(range)
+        content.getCharacters(buffer, range: range)
+    }
+}

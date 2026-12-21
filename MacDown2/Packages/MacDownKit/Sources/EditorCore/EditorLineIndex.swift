@@ -28,13 +28,20 @@ public struct EditorLineIndex: Sendable, Equatable {
         lineStartOffsets.count
     }
 
+    private static let chunkCapacity = 16384
+
     public init(text: NSString) {
-        (lineStartOffsets, utf16Length) = Self.scan(text, from: 0, to: text.length, firstLineStart: 0)
+        let length = text.length
+        if length >= Self.chunkCapacity {
+            lineStartOffsets = Self.fullScan(text, length: length)
+            utf16Length = length
+        } else {
+            (lineStartOffsets, utf16Length) = Self.scan(text, from: 0, to: length, firstLineStart: 0)
+        }
     }
 
-    /// Full rebuild — only for whole-document replacement/reload (mirrors
-    /// `applyDocumentReplacement`'s "whole document changed" case). Every
-    /// other edit must go through `applying(editedRange:replacementUTF16Length:newText:)`.
+    /// Full rebuild for whole-document replacement, reload and history replay.
+    /// Ordinary edits patch the affected span instead.
     public mutating func rebuild(text: NSString) {
         self = EditorLineIndex(text: text)
     }
@@ -244,9 +251,35 @@ public struct EditorLineIndex: Sendable, Equatable {
         return lineStart + utf16Advance
     }
 
+    /// Undo and Redo rebuild synchronously against TextKit's backing string.
+    /// Read it in chunks instead of calling through Foundation once per unit.
+    /// Append a start after CR immediately, then advance it if LF follows,
+    /// even when that LF is in the next chunk.
+    private static func fullScan(_ text: NSString, length: Int) -> [Int] {
+        var offsets = [0]
+        var buffer = [unichar](repeating: 0, count: chunkCapacity)
+        var followsCR = false
+        var start = 0
+        while start < length {
+            let count = min(chunkCapacity, length - start)
+            text.getCharacters(&buffer, range: NSRange(location: start, length: count))
+            for index in 0 ..< count {
+                let unit = buffer[index]
+                if unit == 0x0A, followsCR {
+                    offsets[offsets.count - 1] = start + index + 1
+                } else if unit == 0x0A || unit == 0x0D {
+                    offsets.append(start + index + 1)
+                }
+                followsCR = unit == 0x0D
+            }
+            start += count
+        }
+        return offsets
+    }
+
     /// Scans `[start, end)` of `text` for LF/CRLF/CR line starts, returning
     /// them (including `firstLineStart` itself) plus the scanned length.
-    /// Used by both the full-document `init` (`start == 0`) and the
+    /// Used by both the small-document `init` (`start == 0`) and the
     /// incremental rescan window.
     private static func scan(_ text: NSString, from start: Int, to end: Int, firstLineStart: Int) -> ([Int], Int) {
         var offsets = [firstLineStart]
