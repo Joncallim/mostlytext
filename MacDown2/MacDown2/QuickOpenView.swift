@@ -23,6 +23,10 @@ final class QuickOpenSubmission {
         self.onDismiss = onDismiss
     }
 
+    func panelWillClose() {
+        model.close()
+    }
+
     func submit() {
         guard !isOpening, let selected = model.selectedResult else { return }
         isOpening = true
