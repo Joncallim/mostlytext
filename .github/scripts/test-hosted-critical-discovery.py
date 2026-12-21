@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Check discovery admission with intercepted receipt reads, never native work."""
 import ast
+import json
+import runpy
 import os
 from pathlib import Path
 import subprocess
@@ -35,6 +37,27 @@ def read_order(source, anchor="0" * 40):
 
 
 class CriticalDiscoveryAdmissionTests(unittest.TestCase):
+    def test_current_discovery_separates_the_original_journeys_from_supplements(self):
+        contract = runpy.run_path(str(SCRIPT))["contract"]()
+        inventory = json.loads(Path("planning/downstream/native-ui-required-cases.json").read_text())
+        expected = sorted(row["id"] for row in inventory["cases"] + inventory["supplementalCases"])
+        self.assertEqual(len(expected), 39)
+        self.assertEqual(contract["expected_source_ids_not_execution_results"], expected)
+        self.assertEqual(contract["retained_original_behavior_ids"], inventory["originalRequiredIDs"])
+        self.assertEqual(contract["supplemental_source_ids"], [
+            "MacDown2UITests/MathExponentVisualUITests/testFullAppExponentImagesAreInspectable"])
+        self.assertNotIn("passed", contract)
+
+    def test_supplement_cannot_replace_a_required_journey_even_with_the_same_total(self):
+        contract = runpy.run_path(str(SCRIPT))["contract"]
+        path = Path("planning/downstream/native-ui-required-cases.json")
+        inventory = json.loads(path.read_text())
+        regular, extra = inventory["cases"], inventory["supplementalCases"]
+        regular[0], extra[0] = extra[0], regular[0]
+        with mock.patch.object(Path, "read_text", return_value=json.dumps(inventory)):
+            with self.assertRaisesRegex(RuntimeError, "Reconcile"):
+                contract()
+
     def test_actual_host_guard_precedes_receipt_read(self):
         source = SCRIPT.read_text()
         self.assertEqual(source.count("    guard.check_host(root)\n"), 1)

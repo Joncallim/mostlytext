@@ -28,14 +28,25 @@ def sha(path):
 
 
 def contract():
-    inventory = json.loads(Path("planning/downstream/native-ui-required-cases.json").read_text())
     validator = module("discovery_source_inventory", "check-native-ui-required-cases.py")
+    inventory = json.loads(Path("planning/downstream/native-ui-required-cases.json").read_text(),
+                           object_pairs_hook=validator.reject_duplicates)
     counts = validator.validate(Path.cwd(), inventory)
-    if counts["declared_source_cases"] != 38 or counts["retained_original_behavior_ids"] != 38:
+    # The reviewed replacement changes a method name, not the frozen journey.
+    # Later diagnostics are discoverable but cannot satisfy an original case.
+    replacements = {row["original"]: row["replacement"] for row in inventory["replacements"]}
+    retained = inventory["originalRequiredIDs"]
+    required = sorted(replacements.get(name, name) for name in retained)
+    declared = sorted(row["id"] for row in inventory["cases"])
+    extra = sorted(row["id"] for row in inventory["supplementalCases"])
+    if (counts["retained_original_behavior_ids"] != 38 or declared != required
+            or extra != ["MacDown2UITests/MathExponentVisualUITests/testFullAppExponentImagesAreInspectable"]
+            or counts["declared_source_cases"] != len(required) + len(extra)):
         raise RuntimeError("Reconcile the retained inventory before discovery")
     return {"kind": "raw-critical-test-discovery", "qualified_main": QUALIFIED_MAIN,
-            "expected_source_ids_not_execution_results": sorted(c["id"] for c in inventory["cases"]),
-            "scope": "One genuine known focus bootstrap, then SDK enumeration; not38-case execution or final acceptance"}
+            "expected_source_ids_not_execution_results": sorted(required + extra),
+            "retained_original_behavior_ids": retained, "supplemental_source_ids": extra,
+            "scope": "One focus bootstrap and SDK enumeration only. No full execution or final acceptance."}
 
 
 def main():
@@ -123,7 +134,7 @@ def main():
             raise RuntimeError("Actual Debug signature/resource verification failed after enumeration")
         record["raw_discovery_capture"].update(completed=True, path=str(raw), sha256=sha(raw),
                                                 root_json_type=type(value).__name__, unchanged_inputs_after=True,
-                                                scope="Raw SDK enumeration captured; exact schema and38IDs need independent review before batch implementation")
+                                                scope="Raw SDK enumeration captured. Independently review the schema and all expected IDs before execution.")
         record["passed"] = True
         record["overall_discovery_capture_passed"] = True
     except Exception as error:
