@@ -8,6 +8,42 @@ import Testing
 @MainActor
 @Suite("Mounted Markdown viewport session", .serialized)
 struct MarkdownViewportSessionTests {
+    @Test func storageOnlyReadsLayoutForEligibleUnpairedEdits() async throws {
+        let system = EditorTextSystem(identity: UUID().uuidString, initialText: "# Heading\n\nbody\n",
+                                      configuration: .default)
+        let scroll = ViewportReadCounter(frame: .zero)
+        system.scrollView = scroll
+        let session = MarkdownViewportSession(textSystem: system, registry: GrammarRegistry())
+        let storage = try #require(system.textView.textStorage)
+        let gate = HighlightingStorageGate()
+        gate.install(on: storage)
+        defer { session.tearDown(); gate.uninstall(from: storage) }
+        var reads: [Int] = []
+        gate.didProcessCharacterEditWithGeometry = { range, delta, _ in
+            let before = scroll.reads
+            session.didEdit(range: range, delta: delta, postSource: storage.mutableString)
+            reads.append(scroll.reads - before)
+        }
+        session.begin()
+        await session.waitForPendingParse()
+
+        // Even a rejected proposal must not be retried as an unpaired edit.
+        let insertion = NSRange(location: 12, length: 0)
+        session.prepare(range: insertion, replacement: "x", oldSource: storage.mutableString)
+        storage.replaceCharacters(in: insertion, with: "x")
+        // The pending parse cannot yet have published a current cache.
+        storage.replaceCharacters(in: insertion, with: "y")
+        #expect(reads == [0, 0])
+        await session.waitForPendingParse()
+
+        // A current, unpaired edit still needs to try the visible window.
+        storage.replaceCharacters(in: insertion, with: "z")
+        #expect(reads.count == 3)
+        #expect((reads.last ?? 0) > 0)
+        await session.waitForPendingParse()
+        #expect(storage.string == "# Heading\n\nbzyxody\n")
+    }
+
     @Test func parseBeginsWhileTheMainActorIsOccupied() async {
         let system = EditorTextSystem(identity: UUID().uuidString, initialText: "# Heading\n\nbody\n",
                                       configuration: .default)
@@ -266,5 +302,18 @@ private final class ViewportSourceBox {
 
     init(_ text: String) {
         self.text = text
+    }
+}
+
+@MainActor
+private final class ViewportReadCounter: NSScrollView {
+    private(set) var reads = 0
+
+    override var contentView: NSClipView {
+        get {
+            reads += 1
+            return super.contentView
+        }
+        set { super.contentView = newValue }
     }
 }

@@ -123,19 +123,20 @@ final class MarkdownViewportSession {
         if match != nil {
             matchedWindowCount &+= 1
         }
-        let viewport = boundedViewport()
-        let historyProbe = historyEditProbe(viewport: viewport, editedRange: range, postLength: postSource.length)
-        let unpairedWindow: MarkdownSectionCache.Window? = if !hadPreEdit, wasCurrent,
-                                                              let cache, let visible = viewport ?? historyProbe {
-            cache.selectUnpairedPostEdit(postSource: postSource, editedRange: range,
-                                         delta: delta, visible: visible)
-        } else {
-            nil
-        }
-        if unpairedWindow != nil {
-            unpairedWindowCount &+= 1
-            if historyProbe != nil {
-                historyEditAdmissionCount &+= 1
+        // Querying TextKit here can force layout while storage is editing.
+        // Only a current cache with no proposal can use post-edit geometry.
+        var unpairedWindow: MarkdownSectionCache.Window?
+        if !hadPreEdit, wasCurrent, let cache {
+            let viewport = boundedViewport()
+            let probe = historyEditProbe(viewport: viewport, editedRange: range, postLength: postSource.length)
+            if let visible = viewport ?? probe,
+               let window = cache.selectUnpairedPostEdit(postSource: postSource, editedRange: range,
+                                                         delta: delta, visible: visible) {
+                unpairedWindow = window
+                unpairedWindowCount &+= 1
+                if probe != nil {
+                    historyEditAdmissionCount &+= 1
+                }
             }
         }
         guard let ticket = authority.ticket() else { return }
