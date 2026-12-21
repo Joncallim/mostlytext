@@ -80,6 +80,86 @@ and takes no key.
 Use the tools from step 1 on the release Mac, after the DMG is notarised and
 stapled, so the signature covers the exact bytes users download.
 
+### First signed update rehearsal
+
+Before publishing anything, check that the installed copy will trust the next
+disk image and that the feed describes that exact image. The offline tool
+`sparkle_update.py` reads **two trusted release output directories** produced
+by `sign-notarize-dmg.sh --release-candidate`. Keep the staged apps, evidence
+and stapled DMGs together. Do not substitute a closed beta, a dry run or an
+untrusted download for either directory.
+
+Both apps must use the same team and public key, the production channel,
+`https://mostlytext.app/appcast.xml`, macOS 26.0 and both required signature
+flags. Use consecutive build numbers and never move the marketing version
+backwards. The tool compares both app plists to the release summaries and
+both disk images to the recorded hashes. Its receipt covers the update
+signatures and metadata only. Keep the separate Developer ID, notarisation,
+mounted-image, compliance and install checks.
+
+**Owner signing step.** On the release Mac, set `PREVIOUS` and `TARGET` to
+the two output directories, `SIGN_UPDATE` to the absolute path of
+`bin/sign_update` from the locked Sparkle release and `DMG` to the stapled
+DMG in `TARGET`. Use a fresh private output directory and the intended
+download URL. The two calls to `sign_update` use the owner's Keychain.
+The Python tool and its CryptoKit checks use public data only.
+
+```bash
+set -euo pipefail
+umask 077
+stage="$(mktemp -d)"
+tool=release/macos/sparkle_update.py
+url="https://mostlytext.app/rehearsal/$(basename "$DMG")"
+signature="$("$SIGN_UPDATE" -p "$DMG")"
+python3 "$tool" "$PREVIOUS" "$TARGET" --url "$url" \
+  --archive-signature "$signature" --prepare "$stage/appcast.xml"
+"$SIGN_UPDATE" -p "$stage/appcast.xml"
+python3 "$tool" "$PREVIOUS" "$TARGET" --url "$url" \
+  --verify "$stage/appcast.xml" > "$stage/verified.json"
+cat "$stage/verified.json"
+```
+
+Preparation refuses to replace an existing feed. It makes a single, unsigned
+item with no delta, remote notes or channel override. Only `verified-offline`
+means the signatures on both the feed and the enclosed DMG passed against the
+previous app's public key. The verifier expects the exact generated item and
+the [Sparkle 2.10.1 signing block](https://github.com/sparkle-project/Sparkle/blob/ab7d71291238df6e0492143b120c9b696a35f603/common_cli/Signing.swift#L85-L102).
+Keep the receipt and exact feed bytes. Never modify the signed file.
+
+1. Arrange restricted test access to the production feed URL and the example
+   `/rehearsal/` download path **before** using them. These commands do not
+   create a route, grant access or upload anything. Keep public clients off
+   the rehearsal response. Verify the returned feed and image hashes against
+   the receipt from the test client.
+2. On an isolated macOS 26 desktop, install the earlier app. Seed preferences,
+   themes, workspace roots and bookmarks, tabs, unsaved recovery text and
+   recent documents. Save a state inventory and source hashes. Use the app's
+   update command, verify the new build and signature, compare state and file
+   bytes, then quit and relaunch twice. Retain first failures. Rehearse the
+   legacy import and development namespace migration separately.
+3. Remove rehearsal routing and check public responses again. For the first
+   public feed, use the reviewed GitHub Releases asset URL
+   `https://github.com/Joncallim/mostlytext/releases/download/<tag>/<DMG name>`
+   and repeat the feed steps in a fresh directory against the unchanged DMG.
+   A URL change requires a new feed signature and a new check. Never promote
+   rehearsal URLs. These commands do not confer publication approval.
+
+The single-item tool is for the first update only. For an existing stable
+feed retain its history and follow the general release procedure below.
+
+**Credential-free regression.** Run from the repository root with the locked
+Sparkle binary. The native test creates a random key in memory and supplies
+it to the official signer through standard input. It checks a synthetic
+archive, a signed XML round trip and refusal of incorrect keys and metadata.
+It never calls the default Keychain signer.
+
+```bash
+SPARKLE_SIGN_UPDATE="$SIGN_UPDATE" python3 -m unittest discover \
+  -s compliance/tests -p test_sparkle_update.py -v
+```
+
+### General release procedure
+
 - Recommended: `generate_appcast` signs the archive and writes the appcast
   entries. Put the DMG, its release notes and the **current** `appcast.xml`
   in one folder so earlier versions stay in the feed, and pass
@@ -94,9 +174,10 @@ stapled, so the signature covers the exact bytes users download.
   signing the same way unless they are embedded in it.
 - Upload the appcast last, after the DMG and release notes are in place.
 
-Then do the N to N+1 update test from the clean-install plan before
-announcing the release. A signature mistake shows up there as an update the
-installed app refuses.
+Complete the signed N to N+1 stateful update rehearsal before public
+promotion. After separate approval, verify public asset downloads and
+signatures before publishing the stable appcast. Confirm the live update
+from a clean install of the preceding build before announcing the release.
 
 ## 5. Move to a new Mac
 
