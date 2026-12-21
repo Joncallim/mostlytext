@@ -58,6 +58,54 @@ struct PreviewVisibleBlockTrackerTests {
         #expect(tracker.intersectsViewport(for: block.id, frameKey: new))
     }
 
+    @Test func explicitShortJumpRequiresAlignmentUnlessTheDocumentEnds() {
+        let block = PreviewBlock(kind: .paragraph, source: "Body", lineRange: 39999 ... 39999)
+        let last = PreviewBlock(kind: .paragraph, source: "Final", lineRange: 49921 ... 49921)
+        let tracker = PreviewVisibleBlockTracker()
+        let key = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        tracker.beginFrame(key, blocks: [block, last])
+        tracker.setViewportHeight(537)
+        tracker.recordViewportOffset(605_589, frameKey: key)
+        func accepts(_ top: Double, height: Double = 20, animated: Bool = true) -> Bool {
+            let request = PreviewPagedNavigation(
+                id: UUID(), blockID: block.id, target: .init(blockIndex: 0, localProgress: 0),
+                frameKey: key, animated: animated
+            )
+            tracker.record(.init(index: 0, minY: tracker.scrollOffset + top - 8, height: height + 8, topGap: 8),
+                           for: block.id, frameKey: key)
+            let measured = tracker.acceptsLanding(request, lastBlockID: last.id, padding: 16)
+            var correcting = request
+            correcting.landing = .correcting
+            #expect(tracker.acceptsLanding(correcting, lastBlockID: last.id, padding: 16) == measured)
+            return measured
+        }
+        #expect(!accepts(536))
+        #expect(!accepts(350))
+        #expect(!accepts(-12))
+        #expect(accepts(0))
+        #expect(accepts(8))
+        #expect(accepts(350, animated: false))
+        #expect(accepts(-200, height: 900))
+        tracker.record(.init(index: 1, minY: 100, height: 20), for: last.id, frameKey: key)
+        #expect(!accepts(350))
+        tracker.record(.init(index: 1, minY: 606_050, height: 20), for: last.id, frameKey: key)
+        #expect(!accepts(350))
+        tracker.record(.init(index: 1, minY: 606_090, height: 20), for: last.id, frameKey: key)
+        #expect(accepts(350))
+        #expect(!accepts(-12))
+        #expect(!accepts(540))
+        tracker.pageDidDisappear(1 ..< 2, frameKey: key)
+        #expect(!accepts(350))
+        tracker.recordViewportOffset(0, frameKey: key)
+        #expect(accepts(24))
+        #expect(!accepts(40))
+        tracker.record(.init(index: 1, minY: 200, height: 20), for: last.id, frameKey: key)
+        #expect(accepts(50))
+        #expect(!accepts(350))
+        tracker.beginFrame(.init(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil), blocks: [block])
+        #expect(!accepts(0))
+    }
+
     @Test func distantLandingTracksTheClipWithoutAnotherBlockCallback() {
         let block = PreviewBlock(kind: .paragraph, source: "Section 12479", lineRange: 49917 ... 49917)
         let tracker = PreviewVisibleBlockTracker()

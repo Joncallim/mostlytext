@@ -240,3 +240,20 @@ publication returns. Check lost and restored layout, composition, viewport
 admission, stale results and teardown separately. These counts measure
 dispatch only. Keep the original 50 ms input-to-visible-paint target,
 including display, and the prior failed timings.
+
+### Verify the position of short destinations after explicit jumps
+
+Go to Line and Outline ask Preview to put a short block at the top. A single
+visible point at the bottom currently counts as success even when the next
+heading is still below the viewport. The hosted [line 40,000 timeout](https://github.com/Joncallim/mostlytext/actions/runs/50844348288/job/156924540854)
+does not identify which of its combined checks failed. Test this narrower
+geometry error independently and report the individual observations if the
+mounted test times out again.
+
+Keep the current request, frame identity, cancellation and settling delay.
+At the existing verification step, compare the rendered top with the clip
+for an explicit jump to a block that fits. Account for the inter-block gap
+and the limits at the beginning and measured end of the document. Use the
+existing single unanimated correction on a miss. Never use estimates from
+unmounted pages to verify alignment. Preserve ordinary scrolling, tall-block
+anchors, the pinned destination during a correction and all timing limits.

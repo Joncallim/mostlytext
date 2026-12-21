@@ -23,7 +23,9 @@ extension TextualMarkdownPreview {
                       intersects: visibleBlockTracker.intersectsViewport(for: pending.blockID, frameKey: frameKey)
                   )
             else { return }
-            if pending.landing == .correcting {
+            if pending.landing == .correcting,
+               visibleBlockTracker.acceptsLanding(pending, lastBlockID: displayBlocks.last?.id,
+                                                  padding: Self.previewPadding) {
                 pendingPagedNavigation?.landing = .verified
             }
             range = landed
@@ -144,7 +146,8 @@ extension TextualMarkdownPreview {
             guard !Task.isCancelled, pagedReadyTarget == signal, let pending = pendingPagedNavigation,
                   pending.id == signal.requestID, geometryAuthority.ownsFrame(pending.frameKey)
             else { return }
-            if visibleBlockTracker.intersectsViewport(for: signal.blockID, frameKey: pending.frameKey) {
+            if visibleBlockTracker.acceptsLanding(pending, lastBlockID: displayBlocks.last?.id,
+                                                  padding: Self.previewPadding) {
                 pendingPagedNavigation?.landing = .verified
             } else {
                 pendingPagedNavigation?.landing = .correcting

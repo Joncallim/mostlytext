@@ -206,6 +206,19 @@ struct LargeMarkdownPreviewAppTests {
             }
             try await Task.sleep(for: .milliseconds(10))
         }
+        let (editor, preview) = Self.describeTimeout(in: mounted, stage: stage)
+        let settled = condition()
+        if !settled, stage == "go-to-line-40000", let editor, let preview {
+            Self.describeLineJump(editor, preview: preview, window: mounted.window)
+        }
+        try #require(settled, "The rendered viewport did not satisfy the requested check by the deadline")
+    }
+}
+
+private extension LargeMarkdownPreviewAppTests {
+    static func describeTimeout(
+        in mounted: HeadingNativeHarness.Mounted, stage: String
+    ) -> (EditorTextSystem?, NSScrollView?) {
         let identity = mounted.fixture.tabID.uuidString
         let parse = mounted.fixture.controller.parseStore.existingSession(for: identity)
         let scrolls = HeadingNativeHarness.nodes(in: mounted.content).compactMap { $0 as? NSScrollView }
@@ -244,10 +257,20 @@ struct LargeMarkdownPreviewAppTests {
             "peak=\(PreviewPagingProbe.shared.peakActiveBlocks) scrolls=\(scrolls) labels=\(labels) " +
             "previewOffset=\(preview?.contentView.bounds.origin.y ?? -1) " +
             "previewNodes=\(previewNodes.count) previewLabels=\(previewLabels) nativeScrolls=\(nativeScrolls)")
-        try #require(condition(), "No authored text was recognized in the rendered viewport by the deadline")
+        return (editor, preview)
     }
 
-    private static func previewScrollIfPresent(
+    static func describeLineJump(_ editor: EditorTextSystem, preview: NSScrollView, window: NSWindow) {
+        let top = editor.lineIndex.line(atUTF16Offset: editor.topVisibleUTF16Offset)
+        let selected = editor.lineIndex.line(atUTF16Offset: editor.selectedRange.location)
+        let clip = preview.contentView
+        let viewport = window.convertToScreen(clip.convert(clip.bounds, to: nil))
+        let heading = HeadingNativeHarness.renderedViewportTextFrame("Section 10000", in: preview, diagnostic: true)
+        print("Line jump after timeout top=\(top) selected=\(selected) caretVisible=\(caretIsVisible(in: editor)) " +
+            "headingMidY=\(String(describing: heading?.midY)) minimumMidY=\(viewport.maxY - viewport.height / 3)")
+    }
+
+    static func previewScrollIfPresent(
         in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem
     ) -> NSScrollView? {
         var result: [NSScrollView] = []
@@ -275,7 +298,7 @@ struct LargeMarkdownPreviewAppTests {
         return result.count == 1 ? result[0] : nil
     }
 
-    private static func hasRenderedViewportText(_ text: String, in scroll: NSScrollView) -> Bool {
+    static func hasRenderedViewportText(_ text: String, in scroll: NSScrollView) -> Bool {
         HeadingNativeHarness.renderedViewportTextFrame(text, in: scroll) != nil
     }
 }
