@@ -174,3 +174,44 @@ struct PreviewPagePlanTests {
         #expect(!view.usesPages)
     }
 }
+
+extension PreviewPagePlanTests {
+    @Test func provisionalIntersectionThenStaleZeroCannotUnmountAnUnverifiedJump() {
+        var window = PreviewPageWindow(blockCount: 24962)
+        window.record(height: 5128.8, for: 0)
+        window.record(height: 2190, for: 388)
+        window.record(height: 2190, for: 389)
+        window.mount(destination: 389, viewportHeight: 533)
+        let block = UUID()
+        let frame = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        var jump = PreviewPagedNavigation(
+            id: UUID(), blockID: block, target: .init(blockIndex: 24958, localProgress: 0),
+            frameKey: frame, animated: true
+        )
+        // A real cold Outline jump received these two offsets 2.65 ms apart.
+        func range(_ offset: CGFloat, intersects: Bool) -> Range<Int>? {
+            jump.rangeDuringLanding(in: window, offset: offset, viewportHeight: 533, intersects: intersects)
+        }
+        #expect(range(752_057, intersects: true)?.contains(389) == true)
+        #expect(range(0, intersects: false) == nil)
+        #expect(range(0, intersects: true) == nil)
+        #expect(range(752_057, intersects: false) == nil)
+        func measurement(_ origin: Double) -> PreviewPagedReadySignal {
+            .init(requestID: jump.id, blockID: block, height: 14, pageEnd: window.end(of: 389),
+                  contentOrigin: origin, viewportHeight: 533)
+        }
+        let ready = measurement(752_438.875)
+        jump.ready = ready
+        #expect(jump.landing == .measuring)
+        jump.landing = .correcting
+        #expect(range(0, intersects: false) == nil)
+        #expect(jump.landing != .verified)
+        jump.landing = .verified
+        jump.ready = nil
+        jump.ready = ready
+        #expect(jump.landing == .measuring)
+        jump.landing = .verified
+        jump.ready = measurement(752_480)
+        #expect(jump.landing == .measuring)
+    }
+}

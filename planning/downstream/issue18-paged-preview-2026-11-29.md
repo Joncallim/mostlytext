@@ -162,3 +162,18 @@ History replay also rebuilds the line index synchronously. Read large text
 in bounded UTF-16 chunks, joining CRLF across buffers. Keep the incremental
 rescan unchanged. Verify offset parity and read counts independently of
 end-to-end latency. No change to timing limits or parser admission.
+
+### A jump into a page that has never been mounted
+
+On `19a017b5` the first click on Section 12479 from the beginning selected
+line 49917 in the editor, but the Preview remained blank after 20 seconds.
+Visiting Final and retrying brought the heading into view. Disabling
+animation alone still reproduced the blank. A temporary development trace
+showed the measured destination intersecting at offset 752057, followed
+2.65 ms later by an old offset of zero. The second event dropped the
+request and replaced pages 388..<391 with 0..<2 before any ready signal.
+A provisional intersection must not release the destination. Pin it until
+the current request's measured scroll has been checked, and protect it
+again if its measurements change. Preserve cancellation on direct gestures,
+new requests, frame changes and teardown. Keep the existing animation.
+Exercise the first jump after a fresh launch before warming the final page.

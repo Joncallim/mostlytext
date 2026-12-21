@@ -103,9 +103,11 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     @State private var previousBlockIDs: Set<UUID> = []
     @State var pageWindow = PreviewPageWindow()
     @State var pendingPagedNavigation: PreviewPagedNavigation?
-    @State var awaitingPagedLanding = false
     @State var pagedCoarseTarget: UUID?
-    @State var pagedReadyTarget: PreviewPagedReadySignal?
+    var pagedReadyTarget: PreviewPagedReadySignal? {
+        pendingPagedNavigation?.ready
+    }
+
     @State var landingVerification: Task<Void, Never>?
 
     var sourceIdentity: String {

@@ -8,23 +8,6 @@ struct PreviewBlockGeometry: Equatable {
     let minY: CGFloat
 }
 
-struct PreviewPagedNavigation {
-    let id: UUID
-    let blockID: UUID
-    let target: PreviewBlockTarget
-    let frameKey: PreviewBlockFrameKey
-    let animated: Bool
-}
-
-struct PreviewPagedReadySignal: Equatable {
-    let requestID: UUID
-    let blockID: UUID
-    let height: CGFloat
-    let pageEnd: CGFloat
-    let contentOrigin: Double?
-    let viewportHeight: CGFloat
-}
-
 extension TextualMarkdownPreview {
     static let previewPadding: CGFloat = 16
 
@@ -33,16 +16,17 @@ extension TextualMarkdownPreview {
         let offset = max(0, CGFloat(visibleBlockTracker.scrollOffset) - Self.previewPadding)
         let viewportHeight = CGFloat(visibleBlockTracker.viewportHeight)
         let range: Range<Int>
-        if let pending = pendingPagedNavigation, awaitingPagedLanding {
+        if let pending = pendingPagedNavigation, pending.landing != .verified {
             guard pending.frameKey == frameKey,
-                  visibleBlockTracker.intersectsViewport(for: pending.blockID, frameKey: frameKey),
-                  let landed = pageWindow.landingRange(
-                      offset: offset, viewportHeight: viewportHeight,
-                      destination: pending.target.blockIndex / PreviewPagePlan.pageSize
+                  let landed = pending.rangeDuringLanding(
+                      in: pageWindow, offset: offset, viewportHeight: viewportHeight,
+                      intersects: visibleBlockTracker.intersectsViewport(for: pending.blockID, frameKey: frameKey)
                   )
             else { return }
+            if pending.landing == .correcting {
+                pendingPagedNavigation?.landing = .verified
+            }
             range = landed
-            awaitingPagedLanding = false
         } else {
             range = pageWindow.covering(offset: offset, viewportHeight: viewportHeight)
             if let pending = pendingPagedNavigation,
@@ -117,9 +101,7 @@ extension TextualMarkdownPreview {
         landingVerification?.cancel()
         landingVerification = nil
         pendingPagedNavigation = nil
-        awaitingPagedLanding = false
         pagedCoarseTarget = nil
-        pagedReadyTarget = nil
     }
 
     func schedulePagedReady(_ pending: PreviewPagedNavigation) {
@@ -145,7 +127,7 @@ extension TextualMarkdownPreview {
             )
             guard signal != pagedReadyTarget else { return }
             heightBatch.flush(to: controller)
-            pagedReadyTarget = signal
+            pendingPagedNavigation?.ready = signal
         }
     }
 
@@ -160,11 +142,15 @@ extension TextualMarkdownPreview {
                 await Task.yield()
             }
             guard !Task.isCancelled, pagedReadyTarget == signal, let pending = pendingPagedNavigation,
-                  pending.id == signal.requestID, geometryAuthority.ownsFrame(pending.frameKey),
-                  !visibleBlockTracker.intersectsViewport(for: signal.blockID, frameKey: pending.frameKey)
+                  pending.id == signal.requestID, geometryAuthority.ownsFrame(pending.frameKey)
             else { return }
-            scroll(to: 0, preciseBlock: pending.target, animated: false, using: proxy,
-                   viewportHeight: visibleBlockTracker.viewportHeight)
+            if visibleBlockTracker.intersectsViewport(for: signal.blockID, frameKey: pending.frameKey) {
+                pendingPagedNavigation?.landing = .verified
+            } else {
+                pendingPagedNavigation?.landing = .correcting
+                scroll(to: 0, preciseBlock: pending.target, animated: false, using: proxy,
+                       viewportHeight: visibleBlockTracker.viewportHeight)
+            }
         }
     }
 
@@ -237,9 +223,7 @@ extension TextualMarkdownPreview {
         )
         landingVerification?.cancel()
         pendingPagedNavigation = pending
-        awaitingPagedLanding = true
         pagedCoarseTarget = nil
-        pagedReadyTarget = nil
         let pageIndex = target.blockIndex / PreviewPagePlan.pageSize
         if pageWindow.blockCount != displayBlocks.count {
             pageWindow = pageWindow.resized(to: displayBlocks.count)
@@ -330,7 +314,7 @@ extension TextualMarkdownPreview {
                 // A replaced resource host may briefly report only padding.
                 // The next real measurement can equal the previous height.
                 guard contentHeight > 0 else {
-                    pagedReadyTarget = nil
+                    pendingPagedNavigation?.ready = nil
                     return
                 }
                 updateMountedPages()

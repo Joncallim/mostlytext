@@ -104,3 +104,43 @@ struct PreviewPageWindow {
         page == 0 ? 0 : ends[page - 1]
     }
 }
+
+struct PreviewPagedNavigation {
+    let id: UUID
+    let blockID: UUID
+    let target: PreviewBlockTarget
+    let frameKey: PreviewBlockFrameKey
+    let animated: Bool
+
+    /// A provisional intersection is not a landing. SwiftUI can report
+    /// the old offset again before the measured scroll or its correction.
+    enum Landing {
+        case measuring, correcting, verified
+    }
+
+    var landing: Landing = .measuring
+
+    func rangeDuringLanding(in window: PreviewPageWindow, offset: CGFloat,
+                            viewportHeight: CGFloat, intersects: Bool) -> Range<Int>? {
+        guard intersects else { return nil }
+        return window.landingRange(offset: offset, viewportHeight: viewportHeight,
+                                   destination: target.blockIndex / PreviewPagePlan.pageSize)
+    }
+
+    var ready: PreviewPagedReadySignal? {
+        didSet {
+            if oldValue != ready {
+                landing = .measuring
+            }
+        }
+    }
+}
+
+struct PreviewPagedReadySignal: Equatable {
+    let requestID: UUID
+    let blockID: UUID
+    let height: CGFloat
+    let pageEnd: CGFloat
+    let contentOrigin: Double?
+    let viewportHeight: CGFloat
+}
