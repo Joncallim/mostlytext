@@ -137,8 +137,9 @@ extension DocumentActionOwnershipTests {
         let window = try #require(owner.window)
         let origin = try #require(owner.currentQuickOpenOrigin)
         let gate = QuickOpenActionGate(index: owner.workspaceFileIndex) { owner.currentQuickOpenOrigin }
-        await coordinator.openQuickOpenItem(
-            files.second, origin: origin, controller: owner, window: window, gate: gate
+        try await coordinator.openQuickOpenItem(
+            #require(WorkspaceFileSelection(files.second)), origin: origin, controller: owner,
+            window: window, gate: gate
         )
         let opened = try #require(coordinator.controllerForDocument(url: files.second))
         #expect(opened.fileTreeModel.selectedURL == files.second)
@@ -290,8 +291,8 @@ extension DocumentActionOwnershipTests {
 }
 
 extension LaunchRestoreSettlingTests {
-    @Test(arguments: [false, true])
-    func savingSessionCannotAuthorizeARetargetedFolderAlias(retarget: Bool) async throws {
+    @Test(arguments: [false, true], [false, true])
+    func savingSessionCannotAuthorizeARetargetedFolderAlias(retarget: Bool, queued: Bool) async throws {
         let (coordinator, directory) = try await makeCoordinatorWithADirtySession()
         defer {
             coordinator.controllers.forEach { $0.close() }
@@ -308,8 +309,16 @@ extension LaunchRestoreSettlingTests {
         await coordinator.restoreSession()
         let owner = try #require(coordinator.controllers.first)
         owner.model.setFolderRoot(alias)
-        await owner.setFileTreeRoot(alias, accessURL: chosen)
-        try #require(owner.fileTreeModel.selectedRootIsCurrent)
+        let gate = FolderSearchGate()
+        defer { gate.release() }
+        if queued {
+            owner.beforeRootRebuild = { await gate.wait() }
+            owner.enqueueFileTreeRoot(alias, accessURL: chosen)
+            try #require(await FolderSearchGate.waitForEntry(gate.entered))
+        } else {
+            await owner.setFileTreeRoot(alias, accessURL: chosen)
+            try #require(owner.fileTreeModel.selectedRootIsCurrent)
+        }
         if retarget {
             try files.removeItem(at: alias)
             try files.createSymbolicLink(at: alias, withDestinationURL: replacement)

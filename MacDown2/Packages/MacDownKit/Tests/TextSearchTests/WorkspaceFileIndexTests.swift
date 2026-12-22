@@ -268,7 +268,9 @@ struct WorkspaceFileIndexTests {
         let results = await index.query("")
         #expect(results.contains { $0.relativePath == "real.txt" })
     }
+}
 
+extension WorkspaceFileIndexTests {
     @Test func symlinkedDirectoryIsTraversedAndItsFilesAreIndexed() async throws {
         // Resource values describe the LINK itself on some file systems, so
         // querying `.isDirectoryKey` on an unresolved symlink URL can
@@ -289,6 +291,18 @@ struct WorkspaceFileIndexTests {
         await index.rebuild(root: tree.root)
         let results = await index.query("")
         #expect(results.map(\.relativePath) == ["linked/target.txt"])
+        let row = try #require(results.first)
+        #expect(row.matchesIndexedParent(under: tree.root))
+        let other = try TempTree { _ in }
+        try other.write("target.txt")
+        let link = tree.root.appendingPathComponent("linked", isDirectory: true)
+        try FileManager.default.removeItem(at: link)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: other.root)
+        #expect(!row.matchesIndexedParent(under: tree.root))
+        await index.rebuild(root: tree.root)
+        let updated = await index.query("")
+        let newRow = try #require(updated.first)
+        #expect(newRow.matchesIndexedParent(under: tree.root))
     }
 
     @Test func rapidSupersedingRebuildsSettleOnOneRootWithoutCorruption() async throws {

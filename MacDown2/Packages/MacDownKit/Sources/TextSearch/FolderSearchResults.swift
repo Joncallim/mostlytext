@@ -11,14 +11,25 @@ public struct FolderSearchMatch: Sendable, Equatable {
     public let matches: [SearchMatch]
     public let revision: FileRevision
     public let locations: [FolderSearchLocation]
+    private let indexedParent: IndexedDirectoryIdentity?
 
     public init(
-        relativePath: String, matches: [SearchMatch], revision: FileRevision, locations: [FolderSearchLocation] = []
+        relativePath: String, matches: [SearchMatch], revision: FileRevision, locations: [FolderSearchLocation] = [],
+        indexedPath: IndexedPath? = nil
     ) {
+        indexedParent = indexedPath?.relativePath == relativePath ? indexedPath?.indexedParent : nil
         self.locations = locations
         self.relativePath = relativePath
         self.matches = matches
         self.revision = revision
+    }
+
+    /// A hard-linked file can keep its ID when a directory link is
+    /// retargeted. A click must still belong to the indexed directory.
+    public func matchesIndexedParent(under root: URL) -> Bool {
+        guard let indexedParent else { return false }
+        let directory = root.appendingPathComponent(relativePath).deletingLastPathComponent()
+        return IndexedDirectoryIdentity(directory: directory) == indexedParent
     }
 }
 

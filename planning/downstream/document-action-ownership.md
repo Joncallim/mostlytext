@@ -283,3 +283,10 @@ For session bookmarks reuse the root request's selected object during
 setup, then the applied tree's selected root and access path. Check the
 bookmark itself resolves to that object. When neither is still valid
 omit the association. Closing a folder must not revive its old bookmark.
+
+Two different parent directories can contain hard links to one file.
+A matching file ID still does not validate a search row or a delayed
+selection. Carry the indexed parent on published search matches,
+retain the original choice during editor layout, and compare both
+identities on the selected row only. Keep index ranking free of per-row
+filesystem access.

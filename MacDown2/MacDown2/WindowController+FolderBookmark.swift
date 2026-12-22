@@ -9,9 +9,10 @@ extension WindowController {
         guard let root = model.folderURL?.standardizedFileURL else { return nil }
         let selected: SelectedFolder
         if workspaceTreeRootAppliedGeneration == workspaceRootRequestGeneration {
-            guard fileTreeModel.root == root, fileTreeModel.selectedRootIsCurrent,
+            guard fileTreeModel.root == root, let admitted = fileTreeModel.selectedRootIdentity,
                   let access = fileTreeModel.rootAccessURL else { return nil }
             selected = SelectedFolder(root, accessURL: access)
+            guard selected.identity == admitted else { return nil }
         } else {
             guard let request = workspaceRootSelection, request.root == root else { return nil }
             selected = request

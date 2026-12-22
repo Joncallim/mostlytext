@@ -1,4 +1,5 @@
 import AppKit
+import EditorCore
 import FileCore
 import FileTree
 import Foundation
@@ -125,8 +126,61 @@ struct DirectoryLinkActionTests {
         )
         try #require(await gate.admit(row, from: origin))
         try #require(origin.lexicalRoot.appendingPathComponent(path.relativePath) == folder.target)
-        await coordinator.openQuickOpenItem(
-            folder.target, origin: origin, controller: owner, window: window, gate: gate
+        try await coordinator.openQuickOpenItem(
+            #require(WorkspaceFileSelection(quickOpen: path, root: origin.lexicalRoot)),
+            origin: origin, controller: owner, window: window, gate: gate
         )
+    }
+}
+
+extension DirectoryLinkActionTests {
+    enum Target: CaseIterable { case unchanged, differentFile, sameFileInAnotherFolder }
+
+    @Test(arguments: Target.allCases)
+    func selectionRemainsBoundToTheDisplayedSearchFile(target: Target) async throws {
+        let folder = try Folder()
+        defer { try? FileManager.default.removeItem(at: folder.parent) }
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        defer { coordinator.controllers.forEach { $0.close() } }
+        await coordinator.openDocument(at: folder.target, folderRoot: folder.root)
+        let owner = try #require(coordinator.controllerForDocument(url: folder.target))
+        owner.stopWorkspaceEvents()
+        let model = owner.folderSearchModel
+        model.query = "needle"
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while model.presentedResults.isEmpty, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let row = try #require(model.presentedResults.first)
+        let index = await owner.workspaceFileIndex.querySnapshot("chosen")
+        let path = try #require(index.paths.first)
+        let tab = try #require(owner.model.tabStore.activeTab)
+        let system = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))
+        let original = NSRange(location: 7, length: 0)
+        system.selectedRange = original
+        let desired = try #require(model.matchRange(in: row, at: 0))
+        try #require(desired != original)
+        coordinator.pendingFolderSearchReveals[tab.id] = PendingFolderSearchReveal(
+            generation: coordinator.folderSearchRequestGate.begin(),
+            navigationRevision: coordinator.folderSearchNavigationRevision,
+            range: desired, controllerID: ObjectIdentifier(owner),
+            originControllerID: ObjectIdentifier(owner), originGeneration: owner.workspaceRootRequestGeneration,
+            originLexicalRoot: row.lexicalRoot, originAccessRoot: row.accessRoot, originResult: row
+        )
+        let retarget = target != .unchanged
+        if target == .sameFileInAnotherFolder {
+            let other = folder.second.appendingPathComponent("chosen.md")
+            try FileManager.default.removeItem(at: other)
+            try FileManager.default.linkItem(at: folder.target, to: other)
+            try #require(SelectedFileIdentity(url: folder.target) == SelectedFileIdentity(url: other))
+        }
+        if retarget {
+            try folder.replaceLink()
+        }
+        #expect((WorkspaceFileSelection(quickOpen: path, root: folder.root) != nil) == !retarget)
+        #expect((WorkspaceFileSelection(search: row) != nil) == !retarget)
+        coordinator.folderSearchEditorLayoutChanged(tabID: tab.id.uuidString)
+        #expect(system.selectedRange == (retarget ? original : desired))
+        #expect(system.text == "needle in A")
     }
 }

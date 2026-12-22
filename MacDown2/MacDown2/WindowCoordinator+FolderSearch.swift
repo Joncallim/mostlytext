@@ -64,6 +64,7 @@ struct PendingFolderSearchReveal {
     let originLexicalRoot: URL?
     let originAccessRoot: URL?
     let originResult: FolderSearchModel.PresentedResult?
+    let selection: WorkspaceFileSelection?
 
     init(
         generation: UInt,
@@ -75,7 +76,8 @@ struct PendingFolderSearchReveal {
         originGeneration: UInt? = nil,
         originLexicalRoot: URL? = nil,
         originAccessRoot: URL? = nil,
-        originResult: FolderSearchModel.PresentedResult? = nil
+        originResult: FolderSearchModel.PresentedResult? = nil,
+        selection: WorkspaceFileSelection? = nil
     ) {
         self.generation = generation
         self.navigationRevision = navigationRevision
@@ -87,6 +89,7 @@ struct PendingFolderSearchReveal {
         self.originLexicalRoot = originLexicalRoot
         self.originAccessRoot = originAccessRoot
         self.originResult = originResult
+        self.selection = selection ?? originResult.flatMap { WorkspaceFileSelection(search: $0) }
     }
 }
 
@@ -101,6 +104,7 @@ struct FolderSearchOrigin {
     /// Present for a clicked sidebar row. Direct, non-row callers can still
     /// use the existing root-only origin checks.
     let presentedResult: FolderSearchModel.PresentedResult?
+    let selection: WorkspaceFileSelection?
 
     init(
         controller: WindowController,
@@ -114,6 +118,7 @@ struct FolderSearchOrigin {
         self.lexicalRoot = lexicalRoot
         self.accessRoot = accessRoot
         self.presentedResult = presentedResult
+        selection = presentedResult.flatMap { WorkspaceFileSelection(search: $0) }
     }
 
     var isCurrent: Bool {
@@ -124,7 +129,8 @@ struct FolderSearchOrigin {
             && controller.fileTreeModel.selectedRootIsCurrent
             && controller.fileTreeModel.root == lexicalRoot
             && controller.fileTreeModel.rootAccessURL == accessRoot
-            && (presentedResult.map { controller.folderSearchModel.isCurrentResult($0) } ?? true)
+            && (presentedResult.map { controller.folderSearchModel.isCurrentResult($0) && selection?.isCurrent == true }
+                ?? true)
     }
 
     func matches(lexicalRoot: URL, accessRoot: URL?) -> Bool {
@@ -156,6 +162,7 @@ extension WindowCoordinator {
     ) async {
         guard origin?.matches(lexicalRoot: root, accessRoot: folderAccessURL) ?? true else { return }
         let url = root.appendingPathComponent(relativePath)
+        guard origin?.selection.map({ $0.url == url }) != false else { return }
         let navigationRevision = folderSearchNavigationDidChange()
         let requestGeneration = folderSearchRequestGate.begin()
         let requestToken = FolderSearchRequestToken()
@@ -179,7 +186,8 @@ extension WindowCoordinator {
                         token: requestToken, origin: origin
                     )
                 },
-                useAmbientWindow: origin == nil
+                useAmbientWindow: origin == nil,
+                admitting: { origin?.selection?.admits($0) ?? true }
             )
         } onCancel: {
             requestToken.cancel()
@@ -193,6 +201,7 @@ extension WindowCoordinator {
         }
         guard let controller = controllerForDocument(url: url),
               let tabID = controller.model.tabStore.tabID(forFileURL: url),
+              origin?.selection?.admits(controller) != false,
               target?.isCurrent(in: controller, for: tabID) != false,
               let latest = FolderRevealTarget(controller: controller, tabID: tabID)
         else { return }
@@ -225,7 +234,8 @@ extension WindowCoordinator {
                 originGeneration: origin?.generation,
                 originLexicalRoot: origin?.lexicalRoot,
                 originAccessRoot: origin?.accessRoot,
-                originResult: origin?.presentedResult
+                originResult: origin?.presentedResult,
+                selection: origin?.selection
             )
         }
     }
@@ -247,6 +257,10 @@ extension WindowCoordinator {
         else { return }
         pendingFolderSearchReveals.removeValue(forKey: tabUUID)
         guard pending.target?.isCurrent(in: controller, for: tabUUID) != false else { return }
+        if let result = pending.originResult {
+            guard result.match.matchesIndexedParent(under: result.lexicalRoot),
+                  pending.selection?.admits(controller) == true else { return }
+        }
         if attemptFolderSearchReveal(
             tabID: tabUUID,
             generation: pending.generation,

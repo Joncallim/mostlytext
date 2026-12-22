@@ -49,9 +49,14 @@ public final class FileTreeModel {
     /// The selected directory still names the object the user opened. A
     /// reused path or retargeted symlink must not revive old search results.
     public var selectedRootIsCurrent: Bool {
+        selectedRootIdentity != nil
+    }
+
+    public var selectedRootIdentity: FileTreeRootIdentity? {
         guard let root, let rootIdentity, let access = rootAccessURL,
-              FileTreeRootIdentity(url: root) == rootIdentity else { return false }
-        return access == root || FileTreeRootIdentity(url: access) == rootIdentity
+              FileTreeRootIdentity(url: root) == rootIdentity,
+              access == root || FileTreeRootIdentity(url: access) == rootIdentity else { return nil }
+        return rootIdentity
     }
 
     let reader: any DirectoryReading

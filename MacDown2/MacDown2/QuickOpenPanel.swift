@@ -60,7 +60,8 @@ final class QuickOpenPanel: NSPanel, NSWindowDelegate {
                 guard self?.isVisible == true,
                       let coordinator, let originController, let origin,
                       model.selectedResult == result,
-                      await actionGate.admit(result, from: origin),
+                      let selected = WorkspaceFileSelection(quickOpen: result.path, root: origin.lexicalRoot),
+                      await actionGate.admit(result, from: origin), selected.isCurrent,
                       self?.isVisible == true,
                       model.selectedResult == result,
                       let originWindow = originController.window
@@ -68,10 +69,9 @@ final class QuickOpenPanel: NSPanel, NSWindowDelegate {
                 // Use the root that produced this row, after checking the
                 // current request still owns it. The document-open path
                 // rechecks through its own asynchronous load/rebuild steps.
-                let url = origin.lexicalRoot.appendingPathComponent(result.path.relativePath)
                 Task {
                     await coordinator.openQuickOpenItem(
-                        url, origin: origin, controller: originController, window: originWindow, gate: actionGate
+                        selected, origin: origin, controller: originController, window: originWindow, gate: actionGate
                     )
                 }
                 return true
@@ -110,17 +110,19 @@ extension WindowCoordinator {
     /// Quick Open is key while its result is accepted. Keep its originating
     /// window, directory and selected row through document admission.
     func openQuickOpenItem(
-        _ url: URL, origin: QuickOpenOrigin, controller: WindowController, window: NSWindow, gate: QuickOpenActionGate
+        _ selected: WorkspaceFileSelection, origin: QuickOpenOrigin, controller: WindowController,
+        window: NSWindow, gate: QuickOpenActionGate
     ) async {
-        guard gate.isCurrent(origin) else { return }
+        guard gate.isCurrent(origin), selected.isCurrent else { return }
+        let url = selected.url
         await openDocument(
             at: url, folderRoot: origin.lexicalRoot, folderAccessURL: origin.accessRoot,
             folderSelectionURL: url, relativeTo: window,
             shouldContinue: { [self] in
-                gate.isCurrent(origin) && controller.window === window
+                gate.isCurrent(origin) && selected.isCurrent && controller.window === window
                     && controllers.contains { $0 === controller }
             },
-            useAmbientWindow: false
+            useAmbientWindow: false, admitting: { selected.admits($0) }
         )
     }
 }

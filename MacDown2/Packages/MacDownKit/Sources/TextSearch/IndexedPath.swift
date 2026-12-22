@@ -37,3 +37,13 @@ public struct IndexedPath: Sendable, Equatable, Hashable {
         foldedBasename = FuzzyPathScore.FoldedText(basename)
     }
 }
+
+public extension IndexedPath {
+    /// Only check the chosen row. Ranking a large index must not perform
+    /// a filesystem lookup per candidate.
+    func matchesIndexedParent(under root: URL) -> Bool {
+        guard let indexedParent else { return false }
+        let directory = root.appendingPathComponent(relativePath).deletingLastPathComponent()
+        return IndexedDirectoryIdentity(directory: directory) == indexedParent
+    }
+}

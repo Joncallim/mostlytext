@@ -303,7 +303,8 @@ public actor WorkspaceSearchEngine {
             return interruption
         }
         await context.onMatch(FolderSearchMatch(
-            relativePath: path.relativePath, matches: capped, revision: snapshot.revision, locations: locations
+            relativePath: path.relativePath, matches: capped, revision: snapshot.revision,
+            locations: locations, indexedPath: path
         ))
         return Self.publicationOutcome(
             context: context, matchCount: capped.count, wasCapped: capped.count < found.count

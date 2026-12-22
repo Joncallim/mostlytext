@@ -9,7 +9,7 @@ extension WindowCoordinator {
         _ url: URL, in model: FileTreeModel, createdBy creation: FileTreeOperationContext? = nil
     ) -> Task<Void, Never>? {
         guard let owner = fileTreeOriginController(for: model), let window = owner.window,
-              let root = model.root, let access = model.rootAccessURL
+              let root = model.root, let access = model.rootAccessURL, let selection = WorkspaceFileSelection(url)
         else { return nil }
         let generation = owner.workspaceRootRequestGeneration
         let context = creation ?? model.beginOperation()
@@ -18,7 +18,7 @@ extension WindowCoordinator {
                 && owner.window === window && owner.workspaceRootRequestGeneration == generation
                 && owner.workspaceTreeRootAppliedGeneration == generation
                 && model.isCurrent(context) && model.root == root
-                && model.rootAccessURL == access && model.selectedRootIsCurrent
+                && model.rootAccessURL == access && model.selectedRootIsCurrent && selection.isCurrent
                 && (creation == nil || model.pendingOpenURL == url)
         }
         guard current() else { return nil }
@@ -32,7 +32,8 @@ extension WindowCoordinator {
             await openDocument(
                 at: url, folderRoot: root, folderAccessURL: access,
                 folderSelectionURL: url, folderRenameURL: creation == nil ? nil : url,
-                relativeTo: window, shouldContinue: current, useAmbientWindow: false
+                relativeTo: window, shouldContinue: current, useAmbientWindow: false,
+                admitting: { selection.admits($0) }
             )
         }
     }
