@@ -8,7 +8,8 @@ enum QuickLookWorkerClient {
     private static let serviceName = "app.mostlytext.MostlyText.QuickLook.Worker"
     private static let maximumReplyBytes = QuickLookSourceBudget.maximumHTMLBytes
 
-    static func renderSource(_ selected: FileHandle) async -> Data? {
+    static func renderSource(_ selected: FileHandle, replyByUptime: TimeInterval) async -> Data? {
+        guard !Task.isCancelled, ProcessInfo.processInfo.systemUptime < replyByUptime else { return nil }
         let result = OneShotSourceReply()
         let connection = NSXPCConnection(serviceName: serviceName)
         connection.remoteObjectInterface = NSXPCInterface(with: QuickLookWorkerProtocol.self)
@@ -21,14 +22,19 @@ enum QuickLookWorkerClient {
             connection.invalidate()
             return nil
         }
-        remote.renderSource(selected) { bytes, status in
-            guard status.intValue == QuickLookWorkerStatus.complete.rawValue,
+        remote.renderSource(selected, replyByUptime: replyByUptime) { bytes, status in
+            guard ProcessInfo.processInfo.systemUptime < replyByUptime,
+                  status.intValue == QuickLookWorkerStatus.complete.rawValue,
                   let bytes, bytes.length <= maximumReplyBytes
             else { result.finish(nil); return }
             result.finish(bytes as Data)
         }
         let deadline = Task.detached {
-            try? await Task.sleep(for: .seconds(4))
+            let remaining = replyByUptime - ProcessInfo.processInfo.systemUptime
+            if remaining > 0 {
+                try? await Task.sleep(for: .seconds(remaining), clock: .suspending)
+            }
+            guard !Task.isCancelled else { return }
             result.finish(nil)
         }
         let html = await withTaskCancellationHandler {
