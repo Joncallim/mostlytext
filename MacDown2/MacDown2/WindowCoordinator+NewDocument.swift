@@ -104,6 +104,11 @@ extension DocumentWindow {
             newDocumentFocus = nil
             return true
         }
+        // Admission can beat the first SwiftUI layout. Finish the pending
+        // layout in this window before dispatching the original event.
+        if focus.document != nil, !focus.scheduled {
+            contentView?.layoutSubtreeIfNeeded()
+        }
         guard let owner = windowController as? WindowController,
               let identity = focus.document?.identity.tabID.uuidString,
               let editor = owner.editorStore.existingSystem(for: identity),
