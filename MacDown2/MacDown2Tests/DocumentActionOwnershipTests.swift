@@ -236,3 +236,47 @@ extension DocumentActionOwnershipTests {
         #expect(destination.model.activeDocument?.text == "chosen")
     }
 }
+
+extension DocumentActionOwnershipTests {
+    @Test(arguments: [false, true])
+    func aQueuedSidebarOpenCannotReplaceAnotherWindowsFolderChoice(_ ready: Bool) async throws {
+        let parent = try TextFilterCoordinatorTests.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let files = try prepareFolders(in: parent)
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        defer { coordinator.controllers.forEach { $0.close() } }
+        await coordinator.openDocument(at: files.first, folderRoot: files.original)
+        await coordinator.openDocument(at: files.second, useAmbientWindow: false)
+        let source = try #require(coordinator.controllerForDocument(url: files.first))
+        let destination = try #require(coordinator.controllerForDocument(url: files.second))
+        let replacement = files.replacement.standardizedFileURL
+        let chosen = replacement.appendingPathComponent("chosen.md")
+        try Data("other".utf8).write(to: chosen)
+        let gate = FolderSearchGate()
+        defer { gate.release() }
+        if ready {
+            destination.model.setFolderRoot(replacement)
+            await destination.setFileTreeRoot(replacement)
+            destination.fileTreeModel.selectedURL = chosen
+        } else {
+            destination.beforeRootRebuild = { [weak destination] in
+                destination?.beforeRootRebuild = nil
+                await gate.wait()
+            }
+            coordinator.documentOpens.onEnqueue = { [weak coordinator] in
+                coordinator?.openFolder(replacement, in: destination)
+            }
+        }
+        let operation = try #require(coordinator.openTreeItem(files.second, in: source.fileTreeModel))
+        if !ready {
+            try #require(await FolderSearchGate.waitForEntry(gate.entered))
+        }
+        await operation.value
+        coordinator.documentOpens.onEnqueue = nil
+        #expect(destination.model.folderURL == replacement)
+        #expect(destination.fileTreeModel.selectedURL == (ready ? chosen : nil))
+        #expect(destination.fileTreeModel.renamingURL == nil)
+        #expect(destination.fileTreeModel.root == (ready ? replacement : nil))
+        gate.release()
+    }
+}

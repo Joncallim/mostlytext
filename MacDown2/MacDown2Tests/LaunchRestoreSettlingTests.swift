@@ -105,3 +105,42 @@ struct LaunchRestoreSettlingTests {
         #expect(persisted?.tabs.count == 1)
     }
 }
+
+extension LaunchRestoreSettlingTests {
+    @Test(arguments: [false, true])
+    func aFailedRecoveryReadRetainsTheLaunchSessionForRetry(_ unsavedOnly: Bool) async throws {
+        let (coordinator, root) = try await makeCoordinatorWithADirtySession()
+        defer {
+            coordinator.controllers.forEach { $0.close() }
+            try? FileManager.default.removeItem(at: root)
+        }
+        let sessionURL = root.appendingPathComponent("session.json")
+        let stored = try Data(contentsOf: sessionURL)
+        let tab = try #require(coordinator.launchSession?.tabs.first)
+        let id = try #require(tab.fileURL?.absoluteString)
+        let epoch = try #require(tab.documentRecoveryEpoch)
+        let payload = await coordinator.recoveryBuffer.recoveryLocation(for: id, epoch: epoch)
+        let bytes = try Data(contentsOf: payload)
+        try Data([0xFF]).write(to: payload)
+        func restore() async {
+            if unsavedOnly {
+                await coordinator.restoreUnsavedSessionTabs()
+            } else {
+                await coordinator.restoreSession()
+            }
+        }
+        await restore()
+        #expect(coordinator.controllers.isEmpty)
+        #expect(await !coordinator.saveSession())
+        #expect(try Data(contentsOf: sessionURL) == stored)
+        #expect(coordinator.launchSession?.tabs.first?.id == tab.id)
+        try bytes.write(to: payload)
+        await restore()
+        let current = try #require(coordinator.controllers.first?.model.activeDocument)
+        #expect(current.recoveryEpoch == epoch)
+        #expect(current.state == .dirty)
+        #expect(current.text == "unsaved")
+        #expect(coordinator.controllers.count == 1)
+        #expect(await coordinator.saveSession())
+    }
+}

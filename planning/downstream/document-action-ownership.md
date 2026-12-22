@@ -45,3 +45,27 @@ used by folder search. Exercise a same-size replacement restored before
 the final path check. This test covers object identity, with no claim of
 locking out writers. Refuse an already cancelled process before starting
 it as well as cancelling a running process.
+
+## Restoring a session when a draft is unreadable
+
+A recovery record that cannot be read is different from a record that
+does not exist. This matters for untitled documents, documents with a
+readable file and documents with a missing file. A restore that skips
+the record can later publish a shorter session or reuse the epoch for a
+clean document, even if the original bytes survive.
+
+Read the drafts referenced by the admitted session before creating any
+normal launch owner. Use the existing installation retry and quit paths
+if a read fails. Give the coordinator the same session, recovery actor
+and recovered strings for either launch mode. Do not validate a read
+and then fetch the bytes again under a different owner. An absent or
+properly retired payload retains its existing meaning. Do not open an
+unreferenced draft or scan every payload for the current format.
+
+The standalone tab store and direct coordinator restores must also hold
+publication on a failed read. Retry must use the untouched record, tab ID
+and recovery lifetime. No partial restore may acknowledge pending moves or
+retire a stale copy. Preserve legacy lookup and migration redirects, with
+an explicit distinction between an absent path and denied access. Test
+both launch routes, blocked save and quit, retry, unchanged session bytes,
+and exact draft content including a leading byte order mark and CRLF.
