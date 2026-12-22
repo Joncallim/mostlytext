@@ -976,3 +976,15 @@ stream and checks the title and body separately from the absent author
 field. The timing does not include Finder drawing the reply or distinguish
 a successful diagram from readable source. Those verdicts need separate
 evidence. The technical-document budget and signed Finder checks remain open.
+
+**Finder assertion boundary, 22 December.** In the first hosted run
+[51021431560](https://github.com/Joncallim/mostlytext/actions/runs/51021431560),
+the first alias missed the five-second brand check. Its captured Quick Look
+window had a WebView and an activity indicator without the rendered heading.
+The first provider preparation took 2,125,907 µs. These are separate observations.
+Keep the same assertion and separately observe any late content after failure.
+The metadata fixture later reached its title and body, but evaluating a substring
+predicate against a numeric accessibility value raised an exception. Read one
+snapshot of that WebView, check string fields directly and require positive
+title and body controls in the same snapshot that excludes the author.
+Do not relax renderer limits or infer a cause for the first delay.
