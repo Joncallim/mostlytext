@@ -117,11 +117,15 @@ extension WindowCoordinator {
                 let controller = makeRestoredController(tab: refreshed)
                 controllers.append(controller)
                 applyRestoredState(controller: controller, tab: refreshed)
-                if let previous = controllers.last(where: { belongsToRestore($0) })?.window,
-                   let window = controller.window {
-                    Self.attach(window, after: previous)
+                if let front = newerKeyWindow(than: 0), let window = controller.window {
+                    front.addTabbedWindow(window, ordered: .below)
+                } else {
+                    if let previous = controllers.last(where: { belongsToRestore($0) })?.window,
+                       let window = controller.window {
+                        Self.attach(window, after: previous)
+                    }
+                    controller.showWindow(nil)
                 }
-                controller.showWindow(nil)
                 restoredIDs.insert(tab.id)
             }
         }
@@ -203,6 +207,10 @@ extension WindowCoordinator {
         var firstWindow: NSWindow?
         var previousWindow: NSWindow?
 
+        // The frozen launch session predates every New Document request.
+        // Insert in order immediately before the newer key tab. Showing
+        // these windows one by one would transfer typing to a restored draft.
+        let front = newerKeyWindow(than: 0)
         for tab in tabs {
             let controller = makeRestoredController(tab: tab)
             controllers.append(controller)
@@ -211,6 +219,10 @@ extension WindowCoordinator {
             if firstController == nil {
                 firstController = controller
                 firstWindow = controller.window
+            }
+            if let front, let window = controller.window {
+                front.addTabbedWindow(window, ordered: .below)
+            } else if previousWindow == nil {
                 controller.showWindow(nil)
             } else if let previousWindow, let newWindow = controller.window {
                 // After the PREVIOUS tab, not the first: AppKit inserts a tab right after
@@ -323,6 +335,9 @@ extension WindowCoordinator {
     }
 
     func activate(controller: WindowController?, activeID: UUID?) {
+        // A deferred Welcome restore may have no clean files left to
+        // present and still remember the previous active dirty tab.
+        guard newerKeyWindow(than: 0) == nil else { return }
         let activeController: WindowController? = {
             guard let activeID else { return nil }
             return controllers.first { $0.model.tabStore.activeTabID == activeID }

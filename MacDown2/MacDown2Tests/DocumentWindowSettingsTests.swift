@@ -12,7 +12,7 @@ import Workspace
 
 @MainActor
 struct DocumentWindowSettingsTests {
-    private func isolatedCoordinator(domain: String) throws -> WindowCoordinator {
+    func isolatedCoordinator(domain: String) throws -> WindowCoordinator {
         let defaults = try #require(UserDefaults(suiteName: domain))
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(domain, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
@@ -29,7 +29,7 @@ struct DocumentWindowSettingsTests {
         )
     }
 
-    private func cleanUp(domain: String) {
+    func cleanUp(domain: String) {
         UserDefaults(suiteName: domain)?.removePersistentDomain(forName: domain)
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(domain, isDirectory: true)
         try? FileManager.default.removeItem(at: directory)

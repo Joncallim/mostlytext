@@ -30,10 +30,12 @@ extension WindowCoordinator {
         relativeTo overrideKeyWindow: NSWindow? = nil,
         initialText: String? = nil
     ) {
+        newDocumentGeneration &+= 1
         let keyWindow = overrideKeyWindow ?? NSApp.keyWindow
 
         let model = makeWindowModel()
         let controller = makeWindowController(model: model)
+        (controller.window as? DocumentWindow)?.newDocumentGeneration = newDocumentGeneration
         let key = ObjectIdentifier(controller)
         model.onManagedDocumentLifetimePrepared = onNewDocumentLifetimePrepared
         let encoding = Self.defaultEncoding(from: appSettings.formats)

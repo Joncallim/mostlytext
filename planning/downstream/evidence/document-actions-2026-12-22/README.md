@@ -151,3 +151,169 @@ required for [#8](https://github.com/Joncallim/mostlytext/issues/8).
 
 The hosted UI method, signed launch, VoiceOver and the full private
 candidate journeys are separate checks.
+
+## Settings, initial status and keyboard focus
+
+The second ordinary Release integration above exposed three independent
+issues. Open a file ending with a newline. The editor showed its caret
+on line 11, but the status said line 1 until typing. The first inserted
+character appeared on line 11, confirmed on disk. Undo and Save returned
+the exact original SHA-256. In Editor settings the current system family
+was missing from the menu. New Tab and New File showed a blank editor
+but accepted no typing, even after 15 seconds. A click followed by typing
+worked in the same editor. Both split and editor-only layouts reproduced
+the failure.
+
+A scratch Debug target ran the affected production window code in the
+guest via Launch Services. The entry point starts Swift Testing with
+serial execution. It does not exercise a signed startup.
+
+- On `9cdce88f` there were five failures in 37 tests. The font list
+  omitted the unavailable and system choices, the remounted status
+  returned location and length zero instead of 13 and 5, and both new
+  windows and tabs failed to take the keyboard after recovery admission.
+- The first change fixed the font and selection only. A local trace
+  showed SwiftUI changed the responder on its own, before the text
+  view belonged to the window. Waiting for admission and attachment
+  passed all 37. An additional held test then found a direct controller
+  close could publish the document into a closed window. One failure
+  in 59. Reject closed owners in addition to detached ones. The
+  subsequent run at `bbec9276` passed 224 tests in 32 suites.
+- Independent review identified early ordinary typing and a layout
+  change while focus was queued. The two additional tests in
+  `47ac70c6` had four failing assertions. A printable key could disable
+  all later typing, and Preview Only followed immediately by Editor
+  Only left a queued focus request alive. The updated window rejects
+  unclaimed typing with an audible alert only while creation is pending.
+  It never records or replays events. Once attached, the editor can take
+  the current key. Explicit navigation, marked text, text fields, sheets,
+  mouse selections, loss of key status and Preview Only take precedence.
+  All seven window settings methods and their argument cases passed.
+
+### Separate installed controls
+
+With the same guest process (PID 26089) the font size changed from 13
+to 16, indentation from four to five, and invisibles and dark appearance
+changed live. The block directive option changed the presentation of
+a closed `@Note` with an inner heading. Settings switched the default
+layout of an existing tab without a local override. The former label
+“Default layout for new tabs” was too narrow. The PDF default selected
+a one-page export containing the heading, paragraph, changed price and
+both tasks. Its SHA-256 was
+`a9831e3ca0a2a1444f76f72871ba8385c77c0177ea8ec0c4b67a3488298f7665`.
+The format preference left an existing UTF-8 file intact. After the
+explicit click above, saving `after` in a new tab produced UTF-16LE
+with a BOM, 12 bytes. The four original source hashes matched after
+reverting the test edits and the preferences were restored.
+
+
+### Rapid typing and the first layout
+
+Release integration with `463301aa` showed the correct line 5 column
+19 on first display. The eight-character heading selection survived
+Preview Only and a return to split view. The session later contained
+location 27 and length 8. The font menu showed SF Mono, accepted Andale
+Mono and returned to SF Mono. Switching the default to Editor Only
+affected the ordinary tab immediately and left the explicit split
+override intact. The original default was restored.
+
+The first New Tab produced `yped` instead of `typed` without a click.
+Typing again worked. The next three tabs and a new window worked.
+One saved file was exactly five UTF-8 bytes, SHA-256
+`2259e961582c9ae17235db655c751ddb198605c3bea788a4170a8baa3511c614`.
+The first miss remains a failure. A local instrumented build recorded
+timing, key counts and focus state only. It did not capture key content.
+In a faster reproduction two refusals at 284 and 339 ms preceded
+admission at 344 ms. The three subsequent events reached the new editor.
+This establishes one loss mechanism. There was no trace of the original
+single-letter miss.
+
+- The control in `f62c18fc` found that neither new window nor tab
+  was even in the creating state when first shown. `ac47e9dd` fixed
+  this and passed 226 cases. The ordinary typing check worked, but
+  installed fast typing still produced only one, zero and three
+  characters out of five in three separate trials. The event sent
+  immediately after completed admission passed separately.
+- `97a6ec2f` starts preparing the same managed recovery lifetime
+  concurrently with the native window presentation. This exposed
+  the first event arriving before a text view existed. The two
+  previously passing post-admission cases now failed. At `e9c54935`
+  the first key finishes pending layout in the new window and the
+  original event reaches the live editor once. All eight settings
+  tests and their argument cases passed. An actual storage delay
+  still shows creation in progress and declines typing until the
+  document is safe to edit. An unreadable ledger must never result
+  in a writable tab.
+
+The first [hosted Debug test compilation](https://github.com/Joncallim/mostlytext/actions/runs/51126342872/job/157885039757)
+at `a2bb2a49` failed before any assertions. The callback in
+`OutlineActionOwnershipTests.swift` was receiving a main-actor
+window on a nonisolated function type. The scratch target compiled
+fixtures into the app and did not catch the module boundary.
+`8a732483` explicitly isolated the callback. The separate, locked
+Debug build for testing then succeeded. The unused result warning
+in `GoToLinePanelTests.swift` and transitive module scan warnings
+remain. A standalone typecheck initially omitted the XCTest Swift
+overlay. With both Developer framework and Swift module paths,
+the Swift 6 check passed. When both split transitions gained
+geometry checks, the pinned UI declaration guard refused the changed
+bytes. Only the reviewed Outline file digest changed. The same
+38 original behaviors, one supplemental declaration and six
+additional journeys remain.
+
+
+The three further installed Release integrations above used these
+additional commits on the previous recipe, in sequence.
+
+| Added source | MacDown2 tree | Installed executable SHA-256 |
+|---|---|---|
+| `463301aa` | `05a29fbdd5aecc1099b1ed30602f928aefe0b2bb` | `a4beeb0044413a8c9b2b087e981ab6851044a8e69fad9448aba583b12a3f3537` |
+| `ac47e9dd` | `a11130e5cad1eaf5949df193eae0cfff18f7be84` | `f798c86f5532bcf657087b593f50e0ee33e1be5d25430331ef7b63fda02df358` |
+| `e9c54935` | `823d6c2d89a26a792b209d6e1671c254ab37cf8a` | `dda96a50eb30df830419e57b62cd2e8047d5ebce7eb8b5f7d87930d1711a1975` |
+
+On `e9c54935` the isolated serial run passed 227 tests in 32
+suites in 88.554 seconds. The existing AppKit table reentrancy
+warning appeared twice during folder search. Separately the Debug
+FileCore, FileTree, TextFilters and Workspace selection passed all
+811 tests in 131 suites in 125.729 seconds, including refusal of an
+unreadable ledger followed by successful retry.
+
+### A delayed open can receive the next word
+
+In the installed integration with `e9c54935`, open the same 54-byte
+Markdown fixture via Launch Services with eleven unsaved drafts
+to recover. Issue New Tab during startup and type `typed` after
+850 ms. The session had a new empty draft before the requested
+file. That file had cursor 59 and the visible last line ended in
+`.typed`. Undo returned it to cursor 54. The on-disk SHA-256
+remained `ede182ffbee574122485bc9c5236e75a510c188ec7e04316f934ea0b8226a17c`.
+Once startup settled seven further sequences, including tabs and
+windows with a 50 ms pause before typing, all received five letters
+without clicks. These pauses describe event delivery, not highlighting
+measurements.
+
+The controlled cases in `ApplicationOpenOwnershipTests.swift`
+use the ordinary coordinator, document windows and keyboard dispatch.
+
+1. Hold restoration while a request for the same URL twice is
+   pending. Create a new window or tab, then resume the older request
+   for a new or existing file. Before the ordering change all four
+   combinations failed three assertions each. The file became key,
+   the draft stayed empty and `Original` changed to `Originala`.
+   All four then passed with a subsequent deliberate open as a
+   positive control.
+2. Releasing a real unsaved draft first produced one additional
+   key-window failure. Both full and unsaved-only restoration then
+   preserved the new window, recovered text, folder and disk bytes.
+3. Independent review identified a deferred Welcome path. Both
+   Start Writing cases failed three assertions each. A previous
+   active dirty tab received `unsaveda` or the clean file received
+   `othera`. Both cases passed after checking the foreground window
+   at each deferred read and final activation.
+4. Closing the newer window before releasing the request initially
+   kept an older, unrelated editor in front. One failure. Compare the
+   generation of the actual live document window to the original open
+   request so only a newer document keeps priority.
+
+SwiftLint initially rejected an overlong open method. Native tab
+placement now stays in the coordinator's existing presentation method.

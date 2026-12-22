@@ -36,7 +36,7 @@ struct LaunchRestoreSettlingTests {
         #expect(accepted.map(\.path) == [markdown.path, alias.path])
     }
 
-    private func makeCoordinatorWithADirtySession() async throws -> (WindowCoordinator, URL) {
+    func makeCoordinatorWithADirtySession() async throws -> (WindowCoordinator, URL) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let file = root.appendingPathComponent("doc.md")
@@ -185,7 +185,7 @@ extension LaunchRestoreSettlingTests {
 }
 
 extension LaunchRestoreSettlingTests {
-    private func whileWelcomeIsVisible(
+    func whileWelcomeIsVisible(
         twoClean: Bool = false,
         _ run: (WindowCoordinator, URL, URL) async throws -> Void
     ) async throws {

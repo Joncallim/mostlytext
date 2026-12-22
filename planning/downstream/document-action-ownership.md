@@ -194,3 +194,37 @@ without a second unneeded dispatch. If the user types after admission
 but before the view has mounted, complete the new window's initial
 layout before routing that event. A blocked or refused ledger must
 still never admit input to the old editor.
+
+## A Finder open that completes after New Tab
+
+An installed launch with eleven pending drafts sent the next word to an
+older file request, even though the new tab had been created first. The
+same key sequences worked once startup settled. A request queued behind
+restoration or a disk read must still open its file exactly once, without
+taking keyboard ownership from a newer New Tab or New Document.
+
+Capture the coordinator's new-document sequence before yielding to launch
+work. Keep it for the whole file batch and check at the existing window
+admission points. If a newer creation has a live key document, keep that
+document in front. A subsequent explicit Finder open may select its file
+normally. Keep the file queue, recent-file and recovery owners unchanged.
+Hold restoration deterministically and check real input, both new and
+already open targets, activation by a subsequent request, and on-disk bytes.
+
+In a second control, releasing a real unsaved draft before the older
+file request also redirected typing. The frozen launch session predates
+New Document. Restore all its windows in order before the newer key tab
+without selecting them. Keep the prior active-tab rule when no newer
+document has taken the keyboard. Check both launch modes with a dirty
+draft and a requested folder. The newer document must not acquire the
+folder.
+
+Welcome can defer the clean files while a command admits the dirty
+drafts. A later Start Writing action owns typing through every deferred
+read and the final selection, including when the previous active tab
+was dirty. Apply the same ordering at both steps.
+
+The generation must identify a live window created after the request.
+If the newer window closes before the read completes, an older editor
+that happens to become key must not block the requested file from
+coming forward. No generation or key is persisted across launches.

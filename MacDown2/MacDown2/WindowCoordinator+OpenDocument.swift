@@ -4,11 +4,43 @@ import Foundation
 import Workspace
 
 extension WindowCoordinator {
+    @discardableResult
+    func openApplicationDocuments(_ urls: [URL], folder: URL? = nil) -> Task<Void, Never> {
+        // A Finder open may be queued behind recovery or a read. Capture
+        // before scheduling, once for all URLs in the original request.
+        let generation = newDocumentGeneration
+        return Task { @MainActor [self] in
+            await settleLaunchRestoration()
+            for url in urls {
+                await openDocument(at: url, applicationOpenGeneration: generation)
+            }
+            if let folder {
+                for url in urls.reversed() {
+                    if let target = liveController(for: url.resolvingFinalSymlink()) {
+                        openFolder(folder, in: target)
+                        return
+                    }
+                }
+                if newDocumentGeneration == generation {
+                    openFolder(folder)
+                }
+            }
+        }
+    }
+
+    func newerKeyWindow(than generation: UInt?) -> NSWindow? {
+        guard let generation, let window = Self.tabHost(NSApp.keyWindow) as? DocumentWindow,
+              window.newDocumentGeneration > generation,
+              controllers.contains(where: { $0.window === window }) else { return nil }
+        return window
+    }
+
     /// Opens `url`, or activates the window that already shows it. Opens of the SAME file are
     /// serialised (`KeyedSerialRunner`), so a second request waits for the first and then finds
     /// its window instead of creating a duplicate document.
     func openDocument(
         at url: URL,
+        applicationOpenGeneration: UInt? = nil,
         folderRoot: URL? = nil,
         folderAccessURL: URL? = nil,
         folderSelectionURL: URL? = nil,
@@ -25,6 +57,7 @@ extension WindowCoordinator {
             guard shouldContinue?() ?? true else { return }
             await performOpenDocument(
                 at: resolved,
+                applicationOpenGeneration: applicationOpenGeneration,
                 folderRoot: folderRoot,
                 folderAccessURL: folderAccessURL,
                 folderSelectionURL: folderSelectionURL,
@@ -58,6 +91,7 @@ extension WindowCoordinator {
     ///   (post-review finding #4).
     func performOpenDocument(
         at url: URL,
+        applicationOpenGeneration: UInt? = nil,
         folderRoot: URL? = nil,
         folderAccessURL: URL? = nil,
         folderSelectionURL: URL? = nil,
@@ -77,6 +111,10 @@ extension WindowCoordinator {
                                        selectionURL: folderSelectionURL, renameURL: folderRenameURL)
         func useExisting(_ existing: WindowController) async {
             guard admitting?(existing) ?? true else { return }
+            if newerKeyWindow(than: applicationOpenGeneration) != nil {
+                recentFileDocuments.record(url)
+                return
+            }
             await focus(existing, for: url, folder: folder, encoding: encoding, shouldContinue: shouldContinue)
         }
         if let existing = liveController(for: url) {
@@ -116,7 +154,8 @@ extension WindowCoordinator {
         controller.fileTreeModel.selectedURL = folderSelectionURL
         controller.fileTreeModel.renamingURL = folderRenameURL
         guard admitting?(controller) ?? true else { controller.window?.close(); return }
-        addController(controller, addingAsTab: true, keyWindow: keyWindow, useAmbientWindow: useAmbientWindow)
+        addController(controller, addingAsTab: true, keyWindow: keyWindow, useAmbientWindow: useAmbientWindow,
+                      preserving: newerKeyWindow(than: applicationOpenGeneration))
         recentFileDocuments.record(url)
     }
 

@@ -93,6 +93,7 @@ final class WindowCoordinator {
     // private for the same reason as the properties above:
     // `WindowCoordinator+NewDocument.swift` is a same-module extension in a
     // separate file and needs them.
+    @ObservationIgnored var newDocumentGeneration: UInt = 0
     @ObservationIgnored var pendingNewDocumentTasks: [ObjectIdentifier: Task<Void, Never>] = [:]
     /// Documents with an export currently in flight. Not `@ObservationIgnored`
     /// — `ExportCoordinator.canExportActiveDocument` reads this on every menu
@@ -323,17 +324,20 @@ final class WindowCoordinator {
         _ controller: WindowController,
         addingAsTab: Bool,
         keyWindow: NSWindow? = nil,
-        useAmbientWindow: Bool = true
+        useAmbientWindow: Bool = true,
+        preserving front: NSWindow? = nil
     ) {
         controllers.append(controller)
-
-        let hostWindow = keyWindow ?? (useAmbientWindow ? NSApp.keyWindow : nil)
-        if addingAsTab, let key = Self.tabHost(hostWindow), key != controller.window,
-           let tab = controller.window {
-            key.addTabbedWindow(tab, ordered: .above)
+        if let front, let tab = controller.window {
+            front.addTabbedWindow(tab, ordered: .below)
+        } else {
+            let hostWindow = keyWindow ?? (useAmbientWindow ? NSApp.keyWindow : nil)
+            if addingAsTab, let key = Self.tabHost(hostWindow), key != controller.window,
+               let tab = controller.window {
+                key.addTabbedWindow(tab, ordered: .above)
+            }
+            controller.showWindow(nil)
         }
-
-        controller.showWindow(nil)
         scheduleSaveSession()
         updateKeyModel()
     }

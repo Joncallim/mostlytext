@@ -226,15 +226,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     /// document of its own (the saved session, if any, is still restored).
     private func proceedWithNormalLaunch(documentAlreadyOpened: Bool = false) {
         if !launchURLs.isEmpty {
-            Task { @MainActor in
-                await coordinator.restoreUnsavedSessionTabs()
-                for url in launchURLs {
-                    await coordinator.openDocument(at: url)
-                }
-                if let launchFolderURL {
-                    coordinator.openFolder(launchFolderURL)
-                }
-            }
+            coordinator.openApplicationDocuments(launchURLs, folder: launchFolderURL)
         } else if let launchFolderURL {
             Task { @MainActor in
                 await coordinator.restoreUnsavedSessionTabs()
@@ -293,12 +285,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         let fileURLs = Self.regularDocumentURLs(urls)
         guard !fileURLs.isEmpty else { return }
         hasPendingDocumentOpen = true
-        Task { @MainActor in
-            await coordinator.settleLaunchRestoration()
-            for url in fileURLs {
-                await coordinator.openDocument(at: url)
-            }
-        }
+        coordinator.openApplicationDocuments(fileURLs)
     }
 }
 
