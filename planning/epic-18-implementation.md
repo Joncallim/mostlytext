@@ -76,6 +76,45 @@ destination while its session is saved, or change the source while a failed move
   unchanged controls, and reload from a fresh session store. Check that the original failures stay
   reproducible independently of the parser history.
 
+### Composition and recovery evidence (22 December 2026)
+
+On macOS 26.6.2 (25G83, Apple silicon), a real atomic write while the editor held a Japanese marked
+range at UTF-16 offset 5 replaced both the binding and the view before commit or cancellation. The
+fixture includes an emoji, a decomposed accent and CRLF. Normal cancellation at an insertion point
+alone produced a false dirty state. The control that removed a selection correctly published a change.
+
+| Scope | First result | After repair |
+| --- | --- | --- |
+| Mounted editor and real watcher, including cancellation, Use Disk and a changed file move | Seven of eight controls lost input, the draft recovery copy or the correct dirty state | All eight passed, including unchanged disk bytes and a conflict on commit |
+| Source fidelity with no second filesystem signal | Four new methods failed with 22 assertions, eight existing methods passed | 12/12 |
+| Move, explicit choices and close during recovery | Six methods failed with 38 assertions, including three fresh-session restoration failures | 23/23 |
+| Failure writing a retirement marker and a returned source renamed again | Both new methods failed with eight assertions | 61/61 |
+| With the file monitor and its binding tokens | Delayed input must not retire a new request at the same URL | 73/73 in each of three processes |
+| Including existing composition, replacement and editing-assist suites | 19 suites | 98/98 in each of three processes (17.868, 19.219 and 21.344 seconds) |
+
+Keep the fixture failures distinct. The first path comparison used unstandardized `/private/tmp` against
+`/tmp`. Normalize both and rerun the failing baseline first. An intermediate 58/59 run had started a second
+live watch during a simulated retry. Its recorded generation was 1 and it carried the **new** draft. Model
+the already-bound source for that race, and test real watcher delivery separately. The first expanded
+diagnostic compile omitted the editing-assist helper. Including the existing helper resolved the build.
+
+These are private Debug diagnostic results. Xcode 26.6 built an isolated app host with the editor, file
+controller and recovery implementations from `6c73ac773ff5e854bb3d97eb2893ff23dbf61c7b` on an integration
+of the pending editor, Finder, theme and update branches. The diagnostic entry point runs Swift Testing
+serially inside a disposable guest. The app test sources run in the same module, so omit their self-import.
+All 15 changed production Swift files match the branch. Reproduce the input digest from the repository root.
+
+```sh
+git diff --name-only ff83bd2a 6c73ac77 -- MacDown2/MacDown2/ MacDown2/Packages/MacDownKit/Sources/ |
+  LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256
+```
+
+* Production file-list digest `9a8ad3638d974c4df8a90cf3796ae5819a81a7d201a0a3ceeceeadef66d6fe15`.
+* Guest transfer digest `f369e42439c013b36adfd7a1664b984685f0d3970b2224e5c4bc078f06bd8831`.
+* Run the normal locked app test target with `ExternalSourceFidelityTests`, `ExternalFileControllerMoveRetryTests`
+  and `CloseAfterRetireTests`. The existing external-controller workflow also selects these suites for Release.
+  Keep hosted CI, signed Finder interactions, full lifecycle stress and the historic parser trigger separate.
+
 ## 1. Binding product behaviour
 
 The implementation is complete only when all of these behaviours hold:
