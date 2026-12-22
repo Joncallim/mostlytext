@@ -8,9 +8,14 @@ import Themes
 /// Slice 2b). Split out of `DocumentEditorSplitView.swift` to stay under the
 /// type-body-length/file-length lint budgets, matching
 /// `DocumentEditorSplitView+Divider.swift`'s same reason — `editorConfiguration`,
-/// `parseSession`, `appSettings`, and `statusBarSelection` are internal (not
+/// `parseSession`, `appSettings`, and `reportedSelection` are internal (not
 /// `private`) in the main file for that reason.
 extension DocumentEditorSplitView {
+    var statusBarSelection: NSRange {
+        reportedSelection ?? editorStore.existingSystem(for: identity)?.selectionSet.primaryRange
+            ?? NSRange(location: 0, length: 0)
+    }
+
     var editorPane: some View {
         VStack(spacing: 0) {
             // EPIC-22 §6.14, Slice 5a: an inline docked bar, not a floating
@@ -56,7 +61,7 @@ extension DocumentEditorSplitView {
                 configuration: editorConfiguration,
                 store: editorStore,
                 onSelectionChange: { range in
-                    statusBarSelection = range
+                    reportedSelection = range
                     outlineController.referenceOffsetDidChange(range.location)
                     outlineController.jsonReferenceOffsetDidChange(range.location)
                 },
@@ -65,6 +70,10 @@ extension DocumentEditorSplitView {
                     outlineController.jsonReferenceOffsetDidChange(offset)
                 },
                 onLayoutChange: {
+                    if let editor = editorStore.existingSystem(for: identity),
+                       let window = editor.textView.window as? DocumentWindow {
+                        window.finishNewDocumentFocus(editor: editor)
+                    }
                     coordinator?.folderSearchEditorLayoutChanged(tabID: identity)
                     coordinator?.finishMathSourceNavigation(in: model, identity: identity, session: mathSession)
                 }
@@ -84,6 +93,9 @@ extension DocumentEditorSplitView {
                 }
             }
             .task(id: identity) {
+                // Reuse the primary of the mounted system, including on a
+                // return from Preview Only where the tab survived the pane.
+                reportedSelection = editorStore.existingSystem(for: identity)?.selectionSet.primaryRange
                 attachHighlighter()
             }
 

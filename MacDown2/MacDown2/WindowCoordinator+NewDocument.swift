@@ -1,4 +1,14 @@
 import AppKit
+import EditorCore
+import Workspace
+
+/// The window is already on screen while recovery admission is pending.
+/// A later mount may only complete the original keyboard handoff.
+@MainActor
+final class NewDocumentFocus {
+    var document: DocumentActionAuthority?
+    var scheduled = false
+}
 
 /// `newDocument()`. Split out of `WindowCoordinator.swift`'s main class body
 /// to stay under the `file_length` lint budget, matching
@@ -25,6 +35,9 @@ extension WindowCoordinator {
         let model = makeWindowModel()
         let controller = makeWindowController(model: model)
         addController(controller, addingAsTab: addAsTab, keyWindow: keyWindow)
+        if let window = controller.window as? DocumentWindow, window.isKeyWindow {
+            window.newDocumentFocus = NewDocumentFocus()
+        }
         let key = ObjectIdentifier(controller)
         model.onManagedDocumentLifetimePrepared = { [weak self] in
             await self?.onNewDocumentLifetimePrepared?()
@@ -36,9 +49,46 @@ extension WindowCoordinator {
             let created = await model.newManagedDocument(encoding: encoding) {
                 !Task.isCancelled && self.controllers.contains { $0 === controller }
             }
-            if created, let initialText {
+            guard created else {
+                (controller.window as? DocumentWindow)?.newDocumentFocus = nil
+                return
+            }
+            if let initialText {
                 model.tabStore.updateActiveDocument { $0.updatingText(initialText) }
             }
+            guard let window = controller.window as? DocumentWindow, let focus = window.newDocumentFocus,
+                  let tab = model.tabStore.activeTab,
+                  (tab.previewLayout ?? DocumentEditorSplitView.defaultPreviewLayout(
+                      from: appSettings.previewExport
+                  )) != .previewOnly else {
+                (controller.window as? DocumentWindow)?.newDocumentFocus = nil
+                return
+            }
+            focus.document = DocumentActionAuthority(model: model)
+            window.finishNewDocumentFocus(editor: controller.editorStore.existingSystem(for: tab.id.uuidString))
+        }
+    }
+}
+
+extension DocumentWindow {
+    /// SwiftUI can change responders itself while replacing the empty view.
+    /// Wait for both admission and attachment. A click, key press or loss
+    /// of the key window has priority, even before a text view exists.
+    func finishNewDocumentFocus(editor: EditorTextSystem?) {
+        guard let focus = newDocumentFocus, !focus.scheduled, let document = focus.document,
+              let editor, document.identity.tabID.uuidString == editor.identity,
+              editor.textView.window === self else { return }
+        focus.scheduled = true
+        Task { @MainActor [weak self, weak editor] in
+            guard let self, newDocumentFocus === focus else { return }
+            newDocumentFocus = nil
+            guard let owner = windowController as? WindowController, document.isCurrent(in: owner),
+                  let editor, editor.textView.window === self,
+                  owner.editorStore.existingSystem(for: editor.identity) === editor,
+                  isKeyWindow, attachedSheet == nil, !(firstResponder is NSText),
+                  owner.fileTreeModel.renamingURL == nil, owner.outlineListFocus.pending == nil,
+                  editor.canApplyCommandEdit, !editor.textView.isHiddenOrHasHiddenAncestor else { return }
+            makeFirstResponder(editor.textView)
         }
     }
 }

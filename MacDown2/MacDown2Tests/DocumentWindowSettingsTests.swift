@@ -12,6 +12,29 @@ import Workspace
 
 @MainActor
 struct DocumentWindowSettingsTests {
+    private func isolatedCoordinator(domain: String) throws -> WindowCoordinator {
+        let defaults = try #require(UserDefaults(suiteName: domain))
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(domain, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        let settings = AppSettingsModel(store: UserDefaultsAppSettingsStore(defaults: defaults))
+        let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
+        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        return WindowCoordinator(
+            sessionStore: NoOpSessionStore(), recoveryBuffer: recovery,
+            themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
+            fileTreePreferences: preferences,
+            recentFolderRoots: RecentFolderRoots(preferences: preferences),
+            recentFileDocuments: RecentFileDocuments(preferences: preferences),
+            appSettings: settings, workspaceStateStore: WorkspaceStateStore(defaults: defaults)
+        )
+    }
+
+    private func cleanUp(domain: String) {
+        UserDefaults(suiteName: domain)?.removePersistentDomain(forName: domain)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(domain, isDirectory: true)
+        try? FileManager.default.removeItem(at: directory)
+    }
+
     @Test func distinctDocumentRootsReceiveInitialAndLiveSharedSettings() async throws {
         let domain = "document-window-settings-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: domain))
@@ -103,12 +126,14 @@ extension DocumentWindowSettingsTests {
         #expect(choicesWithSystem.contains("Menlo"))
     }
 
-    @Test func initialStatusReflectsAnExistingPrimarySelectionBeforeTheNextKeystroke() async throws {
-        let coordinator = FolderSearchTestSupport.makeCoordinator()
+    @Test func initialStatusReflectsAnExistingPrimarySelectionBeforeTheNextKeystroke() throws {
+        let domain = "editor-focus-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
         defer { coordinator.controllers.forEach { $0.close() } }
         let text = "One\r\nTwo 😀\r\nThree\n"
         let model = coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: text))
+        model.tabStore.newTab(document: FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer))
         let controller = coordinator.makeWindowController(model: model)
         coordinator.addController(controller, addingAsTab: false)
         let tab = try #require(model.tabStore.activeTab)
@@ -122,14 +147,16 @@ extension DocumentWindowSettingsTests {
 
     @Test(arguments: [false, true])
     func newDocumentTakesFirstKeystrokeAfterRecoveryAdmission(addAsTab: Bool) async throws {
-        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let domain = "editor-focus-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
         let ready = FolderSearchGate()
         defer {
             ready.release()
             coordinator.controllers.forEach { $0.close() }
         }
         let first = coordinator.makeWindowModel()
-        first.tabStore.newTab(document: FileDocument(text: "Host"))
+        first.tabStore.newTab(document: FileDocument(text: "Host", recoveryBuffer: coordinator.recoveryBuffer))
         let host = coordinator.makeWindowController(model: first)
         coordinator.addController(host, addingAsTab: false)
         let hostWindow = try #require(host.window)
@@ -150,12 +177,69 @@ extension DocumentWindowSettingsTests {
         let deadline = ContinuousClock.now.advanced(by: .seconds(4))
         while ContinuousClock.now < deadline {
             if let live = owner.editorStore.existingSystem(for: tab.id.uuidString),
-               window.firstResponder === live.textView { break }
+               window.firstResponder === live.textView {
+                break
+            }
             try await Task.sleep(for: .milliseconds(20))
         }
         let editor = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))
         try #require(editor.textView.window === window && editor.canApplyCommandEdit)
         #expect(window.firstResponder === editor.textView)
         #expect(first.activeDocument?.text == "Host")
+    }
+}
+
+extension DocumentWindowSettingsTests {
+    @Test(arguments: ["window", "input", "preview", "close"])
+    func pendingNewDocumentCannotStealFocusAfterAnotherChoice(_ choice: String) async throws {
+        let domain = "editor-focus-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        let ready = FolderSearchGate()
+        defer {
+            ready.release()
+            coordinator.controllers.forEach { $0.close() }
+        }
+        if choice == "preview" {
+            coordinator.appSettings.previewExport.defaultPreviewLayout = .previewOnly
+        }
+        coordinator.onNewDocumentLifetimePrepared = { await ready.wait() }
+        coordinator.newDocument()
+        let owner = try #require(coordinator.controllers.last)
+        let window = try #require(owner.window as? DocumentWindow)
+        let admitted = await FolderSearchGate.waitForEntry(ready.entered)
+        try #require(admitted)
+        try #require(window.newDocumentFocus != nil && owner.model.activeDocument == nil)
+        let task = try #require(coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)])
+
+        switch choice {
+        case "window":
+            let other = NSWindow(contentRect: NSRect(x: 60, y: 80, width: 350, height: 200),
+                                 styleMask: [.titled], backing: .buffered, defer: false)
+            other.isReleasedWhenClosed = false
+            other.makeKeyAndOrderFront(nil)
+            other.makeKey()
+            try #require(other.isKeyWindow)
+            other.close()
+            window.makeKeyAndOrderFront(nil)
+        case "input":
+            let event = try #require(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: "\t",
+                charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48
+            ))
+            window.sendEvent(event)
+        case "close": owner.close()
+        default: break
+        }
+        ready.release()
+        await task.value
+        #expect(window.newDocumentFocus == nil)
+        if choice == "close" {
+            #expect(owner.isClosed)
+            #expect(owner.model.activeDocument == nil)
+        } else {
+            #expect(owner.model.activeDocument?.text == "")
+        }
     }
 }

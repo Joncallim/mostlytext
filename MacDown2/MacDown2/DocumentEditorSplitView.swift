@@ -41,13 +41,9 @@ struct DocumentEditorSplitView: View {
     /// out to stay under the type-body-length lint budget (matches
     /// DocumentEditorSplitView+AppSettings.swift's same reason).
     @State var dragOriginFraction: Double?
-    /// Drives `EditorStatusBarView`'s line/column and selection-count
-    /// display. Updated by `EditorView`'s `onSelectionChange` callback — a
-    /// dedicated `@State` because a caret move alone (no text edit) does not
-    /// change `$text`, so nothing else in this view's body would otherwise
-    /// trigger a re-render for it. Not `private`: read by
-    /// DocumentEditorSplitView+EditorPane.swift.
-    @State var statusBarSelection = NSRange(location: 0, length: 0)
+    /// Caret-only movement must refresh the status bar even when the text is
+    /// unchanged. No notification is delivered for a pre-existing selection.
+    @State var reportedSelection: NSRange?
     @State private var previewBlocks: [PreviewBlock]?
     @State private var previewBlocksFrame: PreviewResourceParsedFrame?
     @State var previewContributionSession = PreviewContributionSession()
