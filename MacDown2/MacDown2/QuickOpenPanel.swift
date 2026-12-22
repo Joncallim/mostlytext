@@ -70,19 +70,8 @@ final class QuickOpenPanel: NSPanel, NSWindowDelegate {
                 // rechecks through its own asynchronous load/rebuild steps.
                 let url = origin.lexicalRoot.appendingPathComponent(result.path.relativePath)
                 Task {
-                    guard actionGate.isCurrent(origin) else { return }
-                    // `relativeTo: originController.window`, not
-                    // `NSApp.keyWindow` — this panel itself is the key
-                    // window while it is on screen, exactly the mistake
-                    // `CommandPalettePanel`'s own origin-capture idiom
-                    // exists to avoid (post-review finding #7 there).
-                    await coordinator.openDocument(
-                        at: url,
-                        folderRoot: origin.lexicalRoot,
-                        folderAccessURL: origin.accessRoot,
-                        relativeTo: originWindow,
-                        shouldContinue: { actionGate.isCurrent(origin) },
-                        useAmbientWindow: false
+                    await coordinator.openQuickOpenItem(
+                        url, origin: origin, controller: originController, window: originWindow, gate: actionGate
                     )
                 }
                 return true
@@ -114,5 +103,24 @@ final class QuickOpenPanel: NSPanel, NSWindowDelegate {
 
     private static func currentOrigin(for controller: WindowController?) -> QuickOpenOrigin? {
         controller?.currentQuickOpenOrigin
+    }
+}
+
+extension WindowCoordinator {
+    /// Quick Open is key while its result is accepted. Keep its originating
+    /// window, directory and selected row through document admission.
+    func openQuickOpenItem(
+        _ url: URL, origin: QuickOpenOrigin, controller: WindowController, window: NSWindow, gate: QuickOpenActionGate
+    ) async {
+        guard gate.isCurrent(origin) else { return }
+        await openDocument(
+            at: url, folderRoot: origin.lexicalRoot, folderAccessURL: origin.accessRoot,
+            folderSelectionURL: url, relativeTo: window,
+            shouldContinue: { [self] in
+                gate.isCurrent(origin) && controller.window === window
+                    && controllers.contains { $0 === controller }
+            },
+            useAmbientWindow: false
+        )
     }
 }

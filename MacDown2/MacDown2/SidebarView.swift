@@ -294,15 +294,13 @@ struct SidebarView: View {
     func activateFileTreeURL(_ url: URL) {
         guard let row = fileTreeModel.rows.first(where: { $0.id == url }) else { return }
         if row.entry.isDirectory, !row.entry.isPackage {
-            Task { await fileTreeModel.toggleExpansion(url) }
-        } else {
+            let context = fileTreeModel.beginOperation()
             Task {
-                await coordinator?.openDocument(
-                    at: url,
-                    folderRoot: fileTreeModel.root,
-                    folderAccessURL: fileTreeModel.rootAccessURL
-                )
+                guard fileTreeModel.isCurrent(context), fileTreeModel.selectedRootIsCurrent else { return }
+                await fileTreeModel.toggleExpansion(url)
             }
+        } else {
+            coordinator?.openTreeItem(url, in: fileTreeModel)
         }
     }
 }

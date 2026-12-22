@@ -207,33 +207,6 @@ extension SidebarView {
         _ isDirectory: Bool,
         context: FileTreeOperationContext
     ) {
-        let originRoot = fileTreeModel.root
-        let originAccessURL = fileTreeModel.rootAccessURL
-        fileTreeModel.selectedURL = url
-        if isDirectory {
-            fileTreeModel.renamingURL = url
-        } else {
-            // The new document opens in its own native tab. Only that tab
-            // should host the rename field; focus loss in this source tab
-            // must not submit an unchanged "untitled.md" rename.
-            fileTreeModel.renamingURL = nil
-            guard let originWindow = coordinator?.controllers.first(where: { $0.model === model })?.window else {
-                return
-            }
-            fileTreeModel.pendingOpenURL = url
-            Task {
-                await coordinator?.openDocument(
-                    at: url,
-                    folderRoot: originRoot,
-                    folderAccessURL: originAccessURL,
-                    folderSelectionURL: url,
-                    folderRenameURL: url,
-                    relativeTo: originWindow
-                )
-                if fileTreeModel.isCurrent(context), fileTreeModel.root == originRoot {
-                    fileTreeModel.pendingOpenURL = nil
-                }
-            }
-        }
+        coordinator?.selectCreatedItem(url, directory: isDirectory, in: fileTreeModel, context: context)
     }
 }

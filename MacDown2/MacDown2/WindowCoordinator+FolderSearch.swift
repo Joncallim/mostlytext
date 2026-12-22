@@ -93,6 +93,7 @@ struct FolderSearchOrigin {
             && controller.workspaceRootRequestGeneration == generation
             && controller.folderSearchModel.root == accessRoot
             && (controller.folderSearchModel.lexicalRoot ?? accessRoot) == lexicalRoot
+            && controller.fileTreeModel.selectedRootIsCurrent
             && controller.fileTreeModel.root == lexicalRoot
             && controller.fileTreeModel.rootAccessURL == accessRoot
             && (presentedResult.map { controller.folderSearchModel.isCurrentResult($0) } ?? true)
@@ -136,12 +137,14 @@ extension WindowCoordinator {
                 folderRoot: root,
                 folderAccessURL: folderAccessURL,
                 folderSelectionURL: url,
+                relativeTo: origin?.controller.window,
                 shouldContinue: { [self] in
                     folderSearchRequestIsCurrent(
                         requestGeneration, navigationRevision: navigationRevision,
                         token: requestToken, origin: origin
                     )
-                }
+                },
+                useAmbientWindow: origin == nil
             )
         } onCancel: {
             requestToken.cancel()
@@ -205,7 +208,8 @@ extension WindowCoordinator {
     }
 
     private func folderSearchOriginIsCurrent(_ origin: FolderSearchOrigin?) -> Bool {
-        origin?.isCurrent ?? true
+        guard let origin else { return true }
+        return origin.isCurrent && controllers.contains { $0 === origin.controller }
     }
 
     private func folderSearchRequestIsCurrent(
@@ -227,6 +231,7 @@ extension WindowCoordinator {
             ObjectIdentifier(controller) == originID
                 && !controller.isClosed
                 && controller.workspaceRootRequestGeneration == pending.originGeneration
+                && controller.fileTreeModel.selectedRootIsCurrent
                 && controller.fileTreeModel.root == pending.originLexicalRoot
                 && controller.fileTreeModel.rootAccessURL == pending.originAccessRoot
                 && (pending.originResult.map { result in

@@ -121,30 +121,7 @@ extension WindowCoordinator {
                     ? controller.fileTreeModel.createFolder(in: root, context: context)
                     : controller.fileTreeModel.createFile(in: root, context: context))
                 guard result.isCurrent else { return }
-                let created = result.url
-                controller.fileTreeModel.selectedURL = created
-                controller.fileTreeModel.renamingURL = isDirectory ? created : nil
-                if !isDirectory {
-                    controller.fileTreeModel.pendingOpenURL = created
-                    // Explicit target: without this, `openDocument`'s own
-                    // internal `NSApp.keyWindow` read could resolve to
-                    // whatever is key by the time this `await` completes —
-                    // the command palette, if that's who called
-                    // `createInFolder` (post-review finding #4) — rather
-                    // than `controller`, which this whole operation is
-                    // already scoped to.
-                    await openDocument(
-                        at: created,
-                        folderRoot: root,
-                        folderAccessURL: controller.fileTreeModel.rootAccessURL,
-                        folderSelectionURL: created,
-                        folderRenameURL: created,
-                        relativeTo: controller.window
-                    )
-                    if controller.fileTreeModel.isCurrent(context), controller.fileTreeModel.root == root {
-                        controller.fileTreeModel.pendingOpenURL = nil
-                    }
-                }
+                selectCreatedItem(result.url, directory: isDirectory, in: controller.fileTreeModel, context: context)
             } catch {
                 if controller.fileTreeModel.isCurrent(context) {
                     controller.fileTreeModel.recordOperationError(error)

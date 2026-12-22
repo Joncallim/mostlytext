@@ -49,8 +49,9 @@ public final class FileTreeModel {
     /// The selected directory still names the object the user opened. A
     /// reused path or retargeted symlink must not revive old search results.
     public var selectedRootIsCurrent: Bool {
-        guard let root, let rootIdentity else { return false }
-        return FileTreeRootIdentity(url: root) == rootIdentity
+        guard let root, let rootIdentity, let access = rootAccessURL, let accessIdentity,
+              FileTreeRootIdentity(url: root) == rootIdentity else { return false }
+        return access == root ? accessIdentity == rootIdentity : FileTreeRootIdentity(url: access) == accessIdentity
     }
 
     let reader: any DirectoryReading
@@ -68,8 +69,12 @@ public final class FileTreeModel {
                 rootAccessWillChange?()
             }
         }
+        didSet {
+            accessIdentity = rootAccessScope.flatMap { FileTreeRootIdentity(url: $0.url) }
+        }
     }
 
+    @ObservationIgnored private var accessIdentity: FileTreeRootIdentity?
     @ObservationIgnored private var rootAccessWillChange: (@MainActor () -> Void)?
     var generation: UInt = 0
     /// Captured when the folder is selected, before any asynchronous tree read.
