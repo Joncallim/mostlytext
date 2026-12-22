@@ -162,3 +162,11 @@ monospaced fallback. Always offer the system family and identify a
 missing preference without silently writing new preferences. Changing
 the preview default should describe the tabs it affects. Preserve
 explicit per-tab overrides and existing file encodings.
+
+Two held sequences exposed gaps in the initial focus fix. Before the
+editor exists, ordinary typing is not a navigation choice. Reject input
+during the visible creation state without saving raw events or sending
+them to a different view. Once the editor is attached, allow it to
+receive that event normally. An explicit navigation choice or an active
+text responder still wins. Retire outstanding focus on a Preview Only
+command and check the effective layout again when applying focus.

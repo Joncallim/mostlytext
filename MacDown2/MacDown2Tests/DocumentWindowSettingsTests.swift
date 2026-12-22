@@ -243,3 +243,90 @@ extension DocumentWindowSettingsTests {
         }
     }
 }
+
+extension DocumentWindowSettingsTests {
+    @Test func typingWhilePreparingDoesNotDisableTheNewEditor() async throws {
+        let domain = "editor-focus-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        let ready = FolderSearchGate()
+        defer {
+            ready.release()
+            coordinator.controllers.forEach { $0.close() }
+        }
+        coordinator.onNewDocumentLifetimePrepared = { await ready.wait() }
+        coordinator.newDocument()
+        let owner = try #require(coordinator.controllers.last)
+        let window = try #require(owner.window as? DocumentWindow)
+        let admitted = await FolderSearchGate.waitForEntry(ready.entered)
+        try #require(admitted && window.isKeyWindow && window.newDocumentFocus != nil)
+        try #require(owner.model.activeDocument == nil)
+        func press(_ key: String, code: UInt16) throws {
+            let event = try #require(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: key,
+                charactersIgnoringModifiers: key, isARepeat: false, keyCode: code
+            ))
+            window.sendEvent(event)
+        }
+        try press("a", code: 0)
+        #expect(window.newDocumentFocus != nil)
+        ready.release()
+        await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
+        let tab = try #require(owner.model.tabStore.activeTab)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(4))
+        while ContinuousClock.now < deadline {
+            if let live = owner.editorStore.existingSystem(for: tab.id.uuidString),
+               window.firstResponder === live.textView { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let editor = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))
+        try #require(window.firstResponder === editor.textView)
+        // No event is recorded and replayed by a subsequent document.
+        #expect(editor.text == "")
+        try press("b", code: 11)
+        #expect(editor.text == "b")
+    }
+
+    @Test(arguments: [true, false])
+    func aQueuedKeyboardHandoffRespectsPreviewOnly(viaCommand: Bool) async throws {
+        let domain = "editor-focus-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let model = coordinator.makeWindowModel()
+        model.tabStore.newTab(document: FileDocument(text: "Original", recoveryBuffer: coordinator.recoveryBuffer))
+        let owner = coordinator.makeWindowController(model: model)
+        coordinator.addController(owner, addingAsTab: false)
+        let window = try #require(owner.window as? DocumentWindow)
+        let tab = try #require(model.tabStore.activeTab)
+        let editor = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))
+        let deadline = ContinuousClock.now.advanced(by: .seconds(4))
+        while editor.textView.window == nil, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        try #require(editor.textView.window === window && window.isKeyWindow)
+        try #require(window.makeFirstResponder(nil))
+        let request = NewDocumentFocus()
+        request.document = DocumentActionAuthority(model: model)
+        window.newDocumentFocus = request
+        window.finishNewDocumentFocus(editor: editor)
+        try #require(request.scheduled)
+        if viaCommand {
+            coordinator.updateKeyModel()
+            try #require(coordinator.keyModel === model)
+            coordinator.setPreviewLayout(.previewOnly)
+            #expect(window.newDocumentFocus == nil)
+            coordinator.setPreviewLayout(.editorOnly)
+        } else {
+            model.tabStore.setPreviewLayout(.previewOnly, for: tab.id)
+        }
+        await Task.yield()
+        while window.newDocumentFocus != nil, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(window.newDocumentFocus == nil)
+        #expect(window.firstResponder !== editor.textView)
+        #expect(model.activeDocument?.text == "Original")
+    }
+}
