@@ -170,3 +170,18 @@ them to a different view. Once the editor is attached, allow it to
 receive that event normally. An explicit navigation choice or an active
 text responder still wins. Retire outstanding focus on a Preview Only
 command and check the effective layout again when applying focus.
+
+A separate ordinary guest run cut the first letter off a new tab.
+For a faster controlled reproduction, a local trace recorded only
+state and monotonic timing. Two keys reached an empty placeholder
+before recovery published and three reached the correct editor.
+Window construction and native tab layout were both ahead of the
+initial request for a recovery lifetime.
+
+Begin the existing asynchronous recovery operation before presenting
+the new window. Initial presentation should already see the creating
+state or the admitted document. Never synchronously wait for storage,
+manufacture an epoch, attach edits to another document or record raw
+input. The recovery barrier, late close, cancellation and explicit
+navigation remain authoritative. Verify a genuinely held operation
+separately from ordinary fast typing on the installed app.

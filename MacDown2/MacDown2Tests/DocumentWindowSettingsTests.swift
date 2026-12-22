@@ -166,6 +166,9 @@ extension DocumentWindowSettingsTests {
         coordinator.newDocument(addAsTab: addAsTab, relativeTo: hostWindow)
         let owner = try #require(coordinator.controllers.first { $0 !== host })
         let window = try #require(owner.window)
+        // No intervening yield. Creation has to begin before AppKit
+        // can dispatch the first key to a newly presented window.
+        #expect(owner.model.isCreatingDocument)
         let admitted = await FolderSearchGate.waitForEntry(ready.entered)
         try #require(admitted)
         try #require(owner.model.activeDocument == nil)
