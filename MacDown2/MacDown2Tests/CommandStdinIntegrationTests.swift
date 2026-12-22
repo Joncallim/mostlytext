@@ -7,7 +7,7 @@ import Highlighting
 @testable import MacDown2
 import Testing
 import Themes
-import Workspace
+@testable import Workspace
 
 @MainActor
 struct CommandStdinIntegrationTests {
@@ -206,5 +206,103 @@ struct CommandStdinIntegrationTests {
             guard ContinuousClock.now < deadline else { throw CommandSocketError.timedOut }
             try await Task.sleep(for: .milliseconds(5))
         }
+    }
+}
+
+extension CommandStdinIntegrationTests {
+    private func draft(in fixture: Fixture, text: String = "draft\r\n🦋") async throws -> WindowController {
+        let coordinator = fixture.coordinator
+        coordinator.newDocument()
+        let owner = try #require(coordinator.controllers.last)
+        await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
+        owner.model.tabStore.updateActiveDocument { $0.edited(text: text) }
+        await coordinator.cancelAndDrainScheduledSessionSaveForTermination()
+        try #require(owner.model.activeDocument?.text.utf8.elementsEqual(text.utf8) == true)
+        return owner
+    }
+
+    @Test func saveAsOpenDuringRecoveryHasOneDocumentOwner() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let coordinator = fixture.coordinator
+        let owner = try await draft(in: fixture)
+        let source = try #require(owner.model.activeDocument)
+        let destination = fixture.directory.appendingPathComponent("published.md")
+        let gate = Gate()
+        defer { gate.release() }
+        owner.model.onSaveAsRecoveryFinalized = { await gate.pass() }
+        let save = Task { @MainActor in await owner.model.saveAs(to: destination, expecting: source) }
+        try await wait { gate.entered }
+        try #require(try Data(contentsOf: destination) == Data(source.text.utf8))
+        try #require(owner.model.activeDocument?.fileURL == nil)
+        await coordinator.openDocument(at: destination)
+        gate.release()
+        await save.value
+        let saved = await coordinator.saveSessionForTermination()
+        #expect(saved.persisted)
+        #expect(coordinator.controllers.count == 1)
+        #expect(coordinator.controllerForDocument(url: destination) === owner)
+        #expect(fixture.store.loadSession()?.tabs.count == 1)
+        #expect(owner.model.activeDocument?.fileURL == destination)
+        #expect(try Data(contentsOf: destination) == Data(source.text.utf8))
+    }
+
+    @Test func saveAsOpenAlreadyReadingRetainsTheOriginalDestination() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let coordinator = fixture.coordinator
+        let owner = try await draft(in: fixture)
+        let source = try #require(owner.model.activeDocument)
+        let destination = fixture.directory.appendingPathComponent("prior.md")
+        let bytes = Data("original\r\n".utf8)
+        try bytes.write(to: destination)
+        let gate = Gate()
+        defer { gate.release() }
+        coordinator.afterFolderSearchFileLoad = { await gate.pass() }
+        let opening = Task { @MainActor in
+            await coordinator.openDocument(at: destination, shouldContinue: { true })
+        }
+        try await wait { gate.entered }
+        await owner.model.saveAs(to: destination, expecting: source)
+        gate.release()
+        await opening.value
+        #expect(owner.model.activeDocument?.fileURL == nil)
+        #expect(owner.model.activeDocument?.text == source.text)
+        if case .destinationOpenInAnotherWindow = owner.model.lastError {
+            // An admitted reader owns the file until it publishes or fails.
+        } else {
+            Issue.record("Save As replaced a destination whose reader was still opening")
+        }
+        #expect(try Data(contentsOf: destination) == bytes)
+        #expect(coordinator.controllers.count == 2)
+        let reader = try #require(coordinator.controllerForDocument(url: destination))
+        #expect(reader !== owner && reader.model.activeDocument?.text == "original\r\n")
+    }
+
+    @Test func rejectedPipeMustNotReappearAfterQuit() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let coordinator = fixture.coordinator
+        var sessions: [WorkspaceSession] = []
+        fixture.store.beforeSave = { sessions.append($0) }
+        var quitPersisted = false
+        coordinator.afterSessionRecoveryPersisted = {
+            coordinator.afterSessionRecoveryPersisted = nil
+            fixture.receiver.suspendAdmission()
+            quitPersisted = await coordinator.saveSessionForTermination().persisted
+        }
+        let bytes = Data("rejected pipe\r\n".utf8)
+        let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes), wait: true)
+        let mailbox = CommandReplyMailbox()
+        try fixture.receiver.submit(CommandValidatedInput(request: request, bytes: bytes),
+                                    subscriber: UUID(), mailbox: mailbox)
+        try await wait { mailbox.snapshot?.isTerminal == true }
+        #expect(quitPersisted)
+        #expect(mailbox.snapshot?.events == [.rejected(requestID: request.id, reason: .recoveryUnavailable)])
+        #expect(coordinator.controllers.isEmpty && coordinator.commandStdinStages.isEmpty)
+        #expect(!sessions.isEmpty && sessions.allSatisfy { $0.tabs.isEmpty })
+        let restarted = TabStore(sessionStore: fixture.store, recoveryBuffer: fixture.recovery)
+        await restarted.restoreSessionIfNeeded()
+        #expect(!restarted.tabs.contains { $0.document.text == "rejected pipe\r\n" })
     }
 }
