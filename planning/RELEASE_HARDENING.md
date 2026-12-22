@@ -1,5 +1,14 @@
 # macOS 1.0 release-hardening contract
 
+## Owner amendment · 22 December 2026
+
+The 50 ms edit-to-visible-highlight target on large Markdown files moves to
+1.0.1. Keep measuring the full path on the 1.0 candidate. The other budgets,
+correctness, responsiveness, critical UI, language and signed distribution
+requirements remain. The [release ledger](RELEASE_EVIDENCE.md) records the
+measurements and the conditions for postponing machine-specific diagnosis.
+A release-relevant P0, P1 or P2 still blocks public authorization.
+
 This document defines cross-cutting constraints for the existing macOS 1.0 roadmap. It does **not** add another epic or expand the feature set. It exists so E11–E21, the feature-complete gate, E15, E16 and E17 converge on one shippable product rather than satisfying their individual acceptance criteria in isolation.
 
 The current epic product contracts remain authoritative for feature ownership. This document is authoritative where work crosses epic boundaries: identity freeze, offline/privacy behaviour, derived-content reuse, release evidence, text fidelity, update migration, localisation freeze and release-candidate validation.

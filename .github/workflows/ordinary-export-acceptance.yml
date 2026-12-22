@@ -11,6 +11,11 @@ on:
       - '.github/scripts/test-ordinary-export-acceptance.py'
       - '.github/workflows/ordinary-export-acceptance.yml'
   workflow_dispatch:
+    inputs:
+      reviewed_product_tree:
+        description: 'Main only. Full reviewed MacDown2 Git tree ID. Blank uses the pinned baseline.'
+        required: false
+        type: string
 concurrency:
   group: ordinary-export-acceptance-${{ github.ref }}
   cancel-in-progress: false

@@ -1,5 +1,12 @@
 # MostlyText 1.0 release path
 
+> **22 December 2026** · Use the [current release ledger](RELEASE_EVIDENCE.md)
+> and [six workstreams](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7939629588).
+> The November signing and source-offer failures below describe earlier builds.
+> [Private build 5](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7907495543)
+> passed notarization and clean offline launch. The production update rehearsal,
+> final language review, exact signed distribution checks and promotion remain open.
+
 > **Current route — 3 November 2026:** use [acceptance status](ACCEPTANCE_STATUS.md),
 > [identity handoff](IDENTITY.md) and the live MostlyText issues for current work.
 > Source/brand/backlog migration is integrated on main. Developer ID discovery

@@ -1,5 +1,9 @@
 # MostlyText acceptance status — 8 November 2026
 
+> **22 December 2026** · The [release ledger](RELEASE_EVIDENCE.md) records
+> the current public scope. Earlier results on this page retain their own
+> candidate identities and dates.
+
 Initial acceptance baseline: main `f660e30f61c0b48551fb450ee9afd24ba35d50ae`.
 Later scoped recovery, localization and attribution units and their exact checks
 are recorded below. The initial source-count row is historical; use those later

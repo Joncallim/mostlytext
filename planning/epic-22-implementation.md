@@ -1,5 +1,9 @@
 # EPIC-22 implementation architecture: Editor essentials (power-text workflows before macOS 1.0)
 
+> **22 December 2026** · The [owner amendment](RELEASE_HARDENING.md)
+> moves only the large-file 50 ms edit-to-visible-highlighting target to
+> 1.0.1. Keep measuring this path for 1.0. The 100-caret budget is separate.
+
 > Current reading guide — 3 November 2026: initial baseline and “current” source
 > observations in the dated architecture below describe their original snapshots.
 > Later merged source/identity/notice changes are summarized in
