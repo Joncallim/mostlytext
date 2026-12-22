@@ -86,7 +86,9 @@ extension WindowCoordinator {
     }
 
     func focusOutline(in controller: WindowController) {
-        guard !controller.isClosed, controllers.contains(where: { $0 === controller }) else { return }
+        guard !controller.isClosed, controllers.contains(where: { $0 === controller }),
+              controller.fileTreeModel.renamingURL == nil else { return }
+        controller.fileTreeModel.selectedURL = nil
         controller.model.sidebarVisible = true
         controller.model.setSectionExpanded(.outline, true)
         if controller.model.activeDocument?.format.id == "json" {

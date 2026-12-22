@@ -12,6 +12,7 @@ struct JSONOutlineRowView: View {
     @Bindable var outlineController: OutlineController
 
     var body: some View {
+        let revision = outlineController.jsonRebuildCount
         HStack(spacing: 4) {
             if item.children.isEmpty {
                 Color.clear.frame(width: 12, height: 12)
@@ -35,7 +36,7 @@ struct JSONOutlineRowView: View {
         .padding(.leading, CGFloat(depth) * 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
-        .simultaneousGesture(TapGesture().onEnded { outlineController.activateJSON(item.id) })
+        .simultaneousGesture(TapGesture().onEnded { outlineController.activateJSON(item.id, from: revision) })
         .accessibilityIdentifier("jsonOutlineRow-\(item.id)")
     }
 

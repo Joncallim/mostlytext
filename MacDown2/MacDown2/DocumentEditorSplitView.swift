@@ -188,7 +188,7 @@ struct DocumentEditorSplitView: View {
                 await refreshPreviewContributions()
                 refreshRenderedPreviewBlocks()
             }
-            .onChange(of: jsonSession.result) { _, _ in
+            .onChange(of: jsonSession.completedAnalysisCount) { _, _ in
                 refreshJSONOutline()
             }
             .onChange(of: appSettings?.markdown) { _, newValue in
@@ -239,27 +239,12 @@ struct DocumentEditorSplitView: View {
             scrollController.targetSourceLine = nil
         }
         .onChange(of: outlineController.pendingJumpLineRange) { _, lineRange in
-            guard let lineRange, let sourceMap = parseSession.document?.sourceMap else { return }
-            let range = sourceMap.utf16Range(ofLines: lineRange)
-            // Both sides are told the same source line directly, rather than
-            // the editor deriving its target and the preview reading back
-            // where the editor landed — see `ScrollSyncController.jump(toLine:)`
-            // for why that round trip is fragile for a jump this large.
-            scrollController.jump(toLine: lineRange.lowerBound)
-            coordinator?.folderSearchNavigationDidChange()
-            // Late animation frames on a busy machine must not drive Preview.
-            if let system = editorStore.existingSystem(for: identity) {
-                let hold = scrollController.holdJumpUntilEditorSettles()
-                let scroll = scrollController
-                system.revealSelection(utf16Range: range, flash: true, animated: true) { [weak scroll] in
-                    scroll?.releaseJumpHold(hold)
-                }
-            }
-            outlineController.pendingJumpLineRange = nil
+            guard lineRange != nil else { return }
+            followMarkdownOutline()
         }
         .onChange(of: outlineController.pendingJSONJumpSourceRange) { _, sourceRange in
             guard sourceRange != nil else { return }
-            let system = isJSON ? editorStore.existingSystem(for: identity) : nil
+            let system = isJSON ? outlineTarget()?.editor : nil
             guard let range = outlineController.consumeJSONJump(forLiveText: system?.text), let system else { return }
             coordinator?.folderSearchNavigationDidChange()
             system.revealSelection(utf16Range: NSRange(range), flash: true, animated: true)
@@ -360,5 +345,37 @@ struct DocumentEditorSplitView: View {
         guard let mode = tab.previewMode, !PreviewRouter.supports(mode, for: document.format) else { return }
         model.tabStore.setPreviewMode(nil, for: tab.id)
         coordinator?.scheduleSaveSession()
+    }
+}
+
+private extension DocumentEditorSplitView {
+    /// A late action in a previous tab must never target the new text view.
+    func outlineTarget() -> (text: String, editor: EditorTextSystem?)? {
+        guard model.tabStore.activeTabID?.uuidString == identity, let live = model.activeDocument,
+              live.recoveryEpoch == document.recoveryEpoch, live.format.id == document.format.id
+        else { return nil }
+        guard previewLayout.showsEditor else { return (live.text, nil) }
+        guard let system = editorStore.existingSystem(for: identity),
+              system.canApplyCommandEdit, live.text.isExactlyEqual(to: system.text)
+        else { return nil }
+        return (live.text, system)
+    }
+
+    func followMarkdownOutline() {
+        let target = isMarkdown ? outlineTarget() : nil
+        guard let lines = outlineController.consumeMarkdownJump(in: parseSession, forLiveText: target?.text),
+              let map = parseSession.document?.sourceMap else { return }
+        // Both panes use the same admitted source. Hold late editor frames
+        // until the reveal has settled so they cannot drive Preview back.
+        scrollController.jump(toLine: lines.lowerBound)
+        coordinator?.folderSearchNavigationDidChange()
+        if let editor = target?.editor {
+            let hold = scrollController.holdJumpUntilEditorSettles()
+            let scroll = scrollController
+            let range = map.utf16Range(ofLines: lines)
+            editor.revealSelection(utf16Range: range, flash: true, animated: true) { [weak scroll] in
+                scroll?.releaseJumpHold(hold)
+            }
+        }
     }
 }

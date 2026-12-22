@@ -31,6 +31,15 @@ public final class OutlineController {
 
     /// Bumped by `requestFocus()` (D11). `SidebarView` observes and focuses.
     public private(set) var focusRequestID: Int
+    public internal(set) var listFocusPending = false
+    public private(set) var markdownRebuildCount = 0
+
+    /// A newly revealed sidebar may mount after the command has returned.
+    public func consumeListFocus() -> Bool {
+        guard listFocusPending else { return false }
+        listFocusPending = false
+        return true
+    }
 
     // MARK: JSON channel (EPIC-11 §3.4)
 
@@ -142,6 +151,8 @@ public final class OutlineController {
         guard document?.revision != lastAppliedRevision || newAvailability != availability || !sameDocument else {
             return
         }
+        pendingJumpLineRange = nil
+        markdownRebuildCount += 1
         lastDocumentIdentity = documentIdentity
 
         let newHeadings = isMarkdown ? (document?.headings ?? []) : []
@@ -200,10 +211,24 @@ public final class OutlineController {
 
     /// Outline row activated (click or Return). Publishes `pendingJumpLineRange`
     /// and moves `selectedItemID` to `id`.
-    public func activate(_ id: Int) {
+    public func activate(_ id: Int, from revision: Int? = nil) {
+        guard revision == nil || revision == markdownRebuildCount else { return }
         guard let item = OutlineTree.item(withID: id, in: items) else { return }
         pendingJumpLineRange = item.lineRange.lowerBound ... item.lineRange.lowerBound
         selectedItemID = id
+    }
+
+    /// A click may arrive before the parser catches up with an edit or
+    /// after a different document takes over the window. Consume it once.
+    public func consumeMarkdownJump(
+        in session: MarkdownParseSession, forLiveText text: String?
+    ) -> ClosedRange<Int>? {
+        defer { pendingJumpLineRange = nil }
+        guard let pendingJumpLineRange, lastDocumentIdentity == session.identity,
+              let document = session.document, document.revision == lastAppliedRevision,
+              let text, let published = session.publishedText, published.utf8.elementsEqual(text.utf8)
+        else { return nil }
+        return pendingJumpLineRange
     }
 
     /// ⌃⌘O (D11).
@@ -225,6 +250,7 @@ public final class OutlineController {
             selectedItemID = rows.first?.id
         }
         focusRequestID += 1
+        listFocusPending = true
     }
 
     private static func resolveAvailability(

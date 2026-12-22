@@ -46,7 +46,8 @@ struct SidebarView: View {
         .listStyle(.sidebar)
         .navigationSplitViewColumnWidth(min: 180, ideal: 220)
         .focused($outlineFocused)
-        .onChange(of: outlineController.focusRequestID) { _, _ in
+        .onChange(of: outlineController.listFocusPending, initial: true) { _, requested in
+            guard requested, outlineController.consumeListFocus() else { return }
             outlineFocused = true
             // FocusState is applied by SwiftUI on the next update pass. Wait
             // for that pass before invalidating command validation so the
@@ -328,7 +329,7 @@ private extension SidebarView {
             activateFileTreeURL(url)
         } else if isJSON, let jsonSelected = outlineController.jsonSelectedItemID {
             outlineController.activateJSON(jsonSelected)
-        } else if let selectedItemID = outlineController.selectedItemID {
+        } else if !isJSON, let selectedItemID = outlineController.selectedItemID {
             outlineController.activate(selectedItemID)
         } else {
             return .ignored

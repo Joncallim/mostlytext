@@ -72,7 +72,9 @@ extension WindowCoordinator {
         if let deferred = deferredWelcomeFiles {
             deferredWelcomeFiles = nil
             await finishWelcomeRestore(deferred.tabs, activeID: deferred.activeID)
-            if createsUntitledWhenEmpty, controllers.isEmpty { newDocument() }
+            if createsUntitledWhenEmpty, controllers.isEmpty {
+                newDocument()
+            }
             return
         }
         let frozen = consumeLaunchSession() ?? .empty
@@ -114,7 +116,9 @@ extension WindowCoordinator {
                 }
                 controller.showWindow(nil)
                 previous = controller.window
-                if first == nil { first = controller }
+                if first == nil {
+                    first = controller
+                }
             }
         }
         activate(controller: first, activeID: activeID)

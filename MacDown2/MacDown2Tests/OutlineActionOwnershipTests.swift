@@ -48,7 +48,8 @@ struct OutlineActionOwnershipTests {
     @Test(arguments: ["md", "json"])
     func focusOutlineRetiresAFileSelectionBeforeReturn(_ format: String) async throws {
         let json = format == "json"
-        try await withEditor("note." + format, text: json ? #"{"k":42}"# : "# One\n") { coordinator, owner, _, _, file in
+        try await withEditor("note." + format,
+                             text: json ? #"{"k":42}"# : "# One\n") { coordinator, owner, _, _, file in
             let outline = owner.outlineController
             try await waitFor { json ? !outline.jsonItems.isEmpty : !outline.items.isEmpty }
             owner.model.sidebarVisible = false
@@ -115,6 +116,35 @@ struct OutlineActionOwnershipTests {
             try await waitFor { outline.pendingJumpLineRange == nil }
             #expect(system.selectedRange.location == (system.text as NSString).range(of: "# B").location)
             #expect(system.text == prefix + original)
+        }
+    }
+
+    @Test(arguments: ["md", "json"])
+    func markedTextSurvivesOutlineNavigationEvenWhenBytesMatch(_ format: String) async throws {
+        let json = format == "json"
+        let text = json ? #"{"k":42}"# : "# A\n\n# B\n"
+        try await withEditor("marked." + format, text: text) { _, owner, system, _, _ in
+            let outline = owner.outlineController
+            try await waitFor { json ? !outline.jsonItems.isEmpty : outline.items.count == 2 }
+            let view = system.textView
+            let marked = (text as NSString).range(of: json ? "k" : "A")
+            view.setMarkedText(json ? "k" : "A", selectedRange: NSRange(location: 1, length: 0),
+                               replacementRange: marked)
+            defer { view.unmarkText() }
+            let selection = system.selectedRange
+            try #require(view.hasMarkedText() && system.text == text)
+            if json {
+                outline.activateJSON("$.k")
+                try #require(outline.pendingJSONJumpSourceRange != nil)
+                try await waitFor { outline.pendingJSONJumpSourceRange == nil }
+            } else {
+                outline.activate(1)
+                try #require(outline.pendingJumpLineRange != nil)
+                try await waitFor { outline.pendingJumpLineRange == nil }
+            }
+            #expect(view.markedRange() == marked)
+            #expect(system.selectedRange == selection)
+            #expect(system.text == text)
         }
     }
 }

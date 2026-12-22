@@ -214,7 +214,11 @@ extension LaunchRestoreSettlingTests {
             let receiver = coordinator.makeCommandReceiver()
             let request = try CommandOpenRequest(paths: [clean.path], wait: true)
             let mailbox = CommandReplyMailbox()
-            try receiver.submit(CommandValidatedInput(request: request, bytes: nil), subscriber: UUID(), mailbox: mailbox)
+            try receiver.submit(
+                CommandValidatedInput(request: request, bytes: nil),
+                subscriber: UUID(),
+                mailbox: mailbox
+            )
             try #require(await FolderSearchGate.waitForEntry(gate.entered))
             let (events, reached) = AsyncStream<Void>.makeStream()
             coordinator.documentOpens.onEnqueue = { reached.yield(()) }
