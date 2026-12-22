@@ -575,3 +575,32 @@ xcodebuild -project MacDown2.xcodeproj -scheme macdown2 -destination 'platform=m
 - **Read the real themes** from `legacy-reference/`; don't invent colours (D4). If the backup isn't in your checkout, flag it — don't fabricate.
 - **Pin every new dependency** to an exact tag/commit and list resolved versions in the PR (§4.10).
 - **Keystroke echo & viewport laziness** carry over from E04: never force whole-document layout/highlight on open; let Neon drive the viewport.
+
+## 1.0 correction for a changing final fragment after Undo and Redo
+
+The [first failures](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7954571251)
+apply to the unchanged editor and highlighter on main at `8c8548a3`. The large
+Markdown path stays in `SyntaxHighlightStore` and `MarkdownViewportSession`.
+A nonempty measurement during publication can be transient even without a
+clip bounds change. In the Release trace, Redo invalidated the prior style,
+the completed local parse painted [1048552, 1049819), and layout then exposed
+[1048552, 1049849). The heading beginning at 1049820 stayed plain for five
+seconds. The storage and parsed tokens were current.
+
+Keep the synchronous bounded application. After a published parse that
+requested a redraw, give `MarkdownViewportPainter` one coalesced opportunity
+on the main actor to compare settled paragraph coverage against the last
+successful application. Reuse a current measurement. If it changed, run
+the usual cleanup, validation and presentation with the live authority.
+An unchanged measurement must cause no new style or attribute notice.
+Preserve the existing missing-geometry fallback. Never reuse a previous
+snapshot or an edit range as paint authority. A new edit, parse, presentation
+change, marked text or teardown supersedes pending work. Do not poll, force
+full layout, extend parse limits or install a second scroll observer.
+
+Exercise the boundary with an actual text container reflow under fixed
+clip bounds. Check newly exposed accents without scrolling or asking the
+test to repaint. Retain stable, missing, superseded and evicted controls.
+Then run the original mounted optimized lifecycle and full-parse oracle.
+This is a color correctness requirement independent of the deferred
+50 ms goal and of the historical #19 read failure.
