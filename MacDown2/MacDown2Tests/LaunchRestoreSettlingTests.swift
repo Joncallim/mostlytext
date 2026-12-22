@@ -186,6 +186,7 @@ extension LaunchRestoreSettlingTests {
 
 extension LaunchRestoreSettlingTests {
     private func whileWelcomeIsVisible(
+        twoClean: Bool = false,
         _ run: (WindowCoordinator, URL, URL) async throws -> Void
     ) async throws {
         let (coordinator, root) = try await makeCoordinatorWithADirtySession()
@@ -198,7 +199,13 @@ extension LaunchRestoreSettlingTests {
         try Data("other".utf8).write(to: clean)
         let dirty = try #require(coordinator.launchSession?.tabs.first)
         let cleanTab = TabRecord(id: UUID(), fileURL: clean, documentRecoveryEpoch: UUID())
-        let session = WorkspaceSession(tabs: [dirty, cleanTab], activeTabID: dirty.id)
+        var tabs = [dirty, cleanTab]
+        if twoClean {
+            let second = root.appendingPathComponent("second.md")
+            try Data("second".utf8).write(to: second)
+            tabs.append(TabRecord(id: UUID(), fileURL: second))
+        }
+        let session = WorkspaceSession(tabs: tabs, activeTabID: twoClean ? cleanTab.id : dirty.id)
         try #require(coordinator.sessionStore.saveSessionVerified(session))
         coordinator.launchSession = session
         coordinator.launchRecovery = try await SessionRecovery(session: session, buffer: coordinator.recoveryBuffer)
@@ -206,7 +213,8 @@ extension LaunchRestoreSettlingTests {
         try await run(coordinator, clean, root.appendingPathComponent("Recovery"))
     }
 
-    @Test func dismissalRacingARealWaitingCommandKeepsOneEditorAndOneLifetime() async throws {
+    @Test(arguments: [false, true])
+    func dismissalRacingARealWaitingCommandKeepsOneEditorAndOneLifetime(_ atomic: Bool) async throws {
         try await whileWelcomeIsVisible { coordinator, clean, _ in
             let gate = FolderSearchGate()
             defer { gate.release() }
@@ -221,7 +229,14 @@ extension LaunchRestoreSettlingTests {
             )
             try #require(await FolderSearchGate.waitForEntry(gate.entered))
             let (events, reached) = AsyncStream<Void>.makeStream()
-            coordinator.documentOpens.onEnqueue = { reached.yield(()) }
+            if atomic {
+                let before = WindowCoordinator.openSerializationKey(for: clean)
+                try Data("updated".utf8).write(to: clean, options: .atomic)
+                try #require(WindowCoordinator.openSerializationKey(for: clean) != before)
+            }
+            coordinator.documentOpens.onEnqueue = {
+                if !atomic { reached.yield(()) }
+            }
             coordinator.firstRunWindow?.close()
             coordinator.firstRunWindow = nil
             coordinator.scheduleSessionRestore { false }
@@ -229,8 +244,8 @@ extension LaunchRestoreSettlingTests {
                 await coordinator.awaitLaunchRestore()
                 reached.yield(())
             }
-            // The old implementation publishes a duplicate immediately. A
-            // serialized restore must join the queue before the load resumes.
+            // A same-file restore must join the queue. A replacement has a
+            // fresh inode, so let its restore publish before the first read returns.
             try #require(await FolderSearchGate.waitForEntry(events))
             gate.release()
             await restored.value
@@ -242,8 +257,51 @@ extension LaunchRestoreSettlingTests {
             #expect(coordinator.controllers.count == 2)
             #expect(await coordinator.saveSession())
             let target = try #require(coordinator.controllerForDocument(url: clean))
+            #expect(target.model.activeDocument?.text == (atomic ? "updated" : "other"))
             target.window?.close()
             #expect(mailbox.snapshot?.events.last == .finished(requestID: request.id))
+        }
+    }
+
+    @Test func closingADeferredTabDoesNotReopenItWhenTheNextFileArrives() async throws {
+        try await whileWelcomeIsVisible(twoClean: true) { coordinator, clean, _ in
+            await coordinator.settleLaunchRestoration()
+            let second = clean.deletingLastPathComponent().appendingPathComponent("second.md")
+            let gate = FolderSearchGate()
+            defer { gate.release() }
+            let queue = coordinator.documentOpens
+            let blocked = Task { @MainActor in
+                await queue.run(key: WindowCoordinator.openSerializationKey(for: second)) { await gate.wait() }
+            }
+            try #require(await FolderSearchGate.waitForEntry(gate.entered))
+            let (events, reached) = AsyncStream<Void>.makeStream()
+            queue.onEnqueue = {
+                if coordinator.controllerForDocument(url: clean) != nil { reached.yield(()) }
+            }
+            defer { queue.onEnqueue = nil }
+            coordinator.firstRunWindow?.close()
+            coordinator.firstRunWindow = nil
+            coordinator.scheduleSessionRestore { false }
+            try #require(await FolderSearchGate.waitForEntry(events))
+            let first = try #require(coordinator.controllerForDocument(url: clean))
+            let retired = try #require(first.window)
+            retired.animationBehavior = .none
+            defer { if retired.isVisible { retired.close() } }
+            retired.close()
+            try #require(first.isClosed && coordinator.controllerForDocument(url: clean) == nil)
+            try #require(!retired.isVisible)
+            gate.release()
+            await blocked.value
+            await coordinator.awaitLaunchRestore()
+            let current = try #require(coordinator.controllerForDocument(url: second))
+            let window = try #require(current.window)
+            #expect(current.model.activeDocument?.text == "second")
+            #expect(!retired.isVisible)
+            #expect(window.tabGroup?.windows.contains(retired) != true)
+            #expect(window.isVisible)
+            #expect(coordinator.controllerForDocument(url: clean) == nil)
+            #expect(coordinator.controllers.count == 2)
+            #expect(await coordinator.saveSession())
         }
     }
 
