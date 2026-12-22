@@ -20,6 +20,7 @@ import Workspace
 @MainActor
 @Suite("Format change starts analysis (#183 F05)")
 struct FormatChangeAnalysisMountTests {
+    @MainActor
     private struct Harness {
         let hosting: NSHostingView<AnyView>
         let window: NSWindow
