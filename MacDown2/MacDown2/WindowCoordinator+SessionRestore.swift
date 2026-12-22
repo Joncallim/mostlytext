@@ -47,11 +47,8 @@ extension WindowCoordinator {
             }
             let unsaved = Self.unsavedTabs(in: tempStore.tabs)
             if duringWelcome {
-                let clean = Set(tempStore.tabs.filter { $0.document.state == .clean }.map(\.id))
-                deferredWelcomeFiles = WorkspaceSession(
-                    tabs: session.tabs.filter { clean.contains($0.id) && $0.fileURL != nil },
-                    activeTabID: session.activeTabID
-                )
+                let clean = tempStore.tabs.filter { $0.document.state == .clean && $0.document.fileURL != nil }
+                deferredWelcomeFiles = (clean, session.activeTabID)
             }
             guard !unsaved.isEmpty else { return }
             _ = restore(tabs: unsaved)
@@ -72,7 +69,13 @@ extension WindowCoordinator {
         // consumed the draft records. The live session file may now describe
         // open windows and is never a second source of launch records.
         await unsavedRestoreTask?.value
-        let frozen = consumeLaunchSession() ?? remainingWelcomeFiles()
+        if let deferred = deferredWelcomeFiles {
+            deferredWelcomeFiles = nil
+            await finishWelcomeRestore(deferred.tabs, activeID: deferred.activeID)
+            if createsUntitledWhenEmpty, controllers.isEmpty { newDocument() }
+            return
+        }
+        let frozen = consumeLaunchSession() ?? .empty
         let tempStore = TabStore(sessionStore: LaunchSessionStore(session: frozen), recoveryBuffer: recoveryBuffer)
         guard await admitLaunchTabs(in: tempStore, frozen: frozen) else { return }
 
@@ -88,14 +91,34 @@ extension WindowCoordinator {
         updateKeyModel()
     }
 
-    private func remainingWelcomeFiles() -> WorkspaceSession {
-        defer { deferredWelcomeFiles = nil }
-        guard var remaining = deferredWelcomeFiles else { return .empty }
-        remaining.tabs.removeAll { record in
-            guard let url = record.fileURL else { return true }
-            return controllerForDocument(url: url) != nil
+    /// The command listener may already be opening one of these files.
+    /// Use the same per-file queue and the clean tabs already admitted at
+    /// launch. Only backing files need refreshing after time in Welcome.
+    private func finishWelcomeRestore(_ tabs: [WorkspaceTab], activeID: UUID?) async {
+        var first: WindowController?
+        var previous: NSWindow?
+        for tab in tabs {
+            guard let file = tab.document.fileURL else { continue }
+            let key = Self.openSerializationKey(for: file.resolvingFinalSymlink())
+            await documentOpens.run(key: key) { [self] in
+                guard controllerForDocument(url: file) == nil else { return }
+                let read = Task.detached(priority: .utility) { try tab.document.load() }
+                guard let loaded = try? await read.value, controllerForDocument(url: file) == nil else { return }
+                var refreshed = tab
+                refreshed.document = loaded
+                let controller = makeRestoredController(tab: refreshed)
+                controllers.append(controller)
+                applyRestoredState(controller: controller, tab: refreshed)
+                if let previous, let window = controller.window {
+                    Self.attach(window, after: previous)
+                }
+                controller.showWindow(nil)
+                previous = controller.window
+                if first == nil { first = controller }
+            }
         }
-        return remaining
+        activate(controller: first, activeID: activeID)
+        updateKeyModel()
     }
 
     /// Ordinary launches arrive with all recovery reads complete. Direct

@@ -69,7 +69,7 @@ final class WindowCoordinator {
     }
 
     let commandStdinAdmissions = KeyedSerialRunner<String>()
-    var deferredWelcomeFiles: WorkspaceSession?
+    var deferredWelcomeFiles: (tabs: [WorkspaceTab], activeID: UUID?)?
     var launchRecovery: SessionRecovery?
     var launchPublicationBlocked = false
     var launchSession: WorkspaceSession? // as at launch; handed out once by `consumeLaunchSession()`
