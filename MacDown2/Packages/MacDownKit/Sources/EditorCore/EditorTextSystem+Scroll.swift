@@ -103,26 +103,27 @@ public extension EditorTextSystem {
         cancelPendingExternalViewport()
         let revision = editRevision
         let clamped = clampedToLiveText(range)
-        let destination = locateDistantParagraph(at: clamped.location)
+        let destination = beginSourceReveal(at: clamped.location)
         defer { finishSourceReveal(destination) }
-        if let destination, !ownsReveal(destination) {
-            return
+        func isCurrent() -> Bool {
+            destination.map(ownsReveal) ?? (editRevision == revision)
         }
+        let relocated = destination.map { locateDistantParagraph(at: clamped.location, for: $0) } ?? false
+        guard isCurrent() else { return }
         syncFrameHeightToContent()
-        guard editRevision == revision else { return }
-        if let destination, !ownsReveal(destination) {
-            return
-        }
+        guard isCurrent() else { return }
         retainNavigationFrame(to: clamped.location)
+        guard isCurrent() else { return }
         textView.scrollRangeToVisible(clamped)
 
-        // The first reveal can replace the height estimate for thousands
-        // of paragraphs. Recheck this destination once, inside this command,
-        // before later input or scrolling can take ownership.
-        guard let destination, ownsReveal(destination) else { return }
+        // The first reveal can replace estimates for thousands of paragraphs.
+        // Correct once inside this command. Every layout or frame change can
+        // synchronously trigger newer navigation or tear down the mount.
+        guard relocated, isCurrent() else { return }
         layoutManager.textViewportLayoutController.layoutViewport()
-        guard ownsReveal(destination) else { return }
+        guard isCurrent() else { return }
         retainNavigationFrame(to: clamped.location)
+        guard isCurrent() else { return }
         textView.scrollRangeToVisible(clamped)
     }
 

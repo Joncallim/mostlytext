@@ -45,40 +45,52 @@ final class EditorSourceReveal {
 }
 
 extension EditorTextSystem {
-    /// Resolve the offscreen source paragraph before AppKit measures a
-    /// long jump. Ordinary scrolling and animated reveals do their own layout.
-    func locateDistantParagraph(at offset: Int) -> EditorSourceReveal? {
-        let revision = editRevision
+    /// Reserve this reveal before the first viewport read. Resolving
+    /// visible fragments can itself call back into the editor.
+    func beginSourceReveal(at offset: Int) -> EditorSourceReveal? {
         guard let length = textView.textStorage?.length, length > ContentHeightMeter.estimationThreshold,
-              offset < length, let scrollView, canFinishReveal(in: scrollView, revision: revision)
+              offset < length, let scrollView,
+              !isDetachedFromEditorView, textView.window != nil, !textView.hasMarkedText()
         else { return nil }
-        if let visible = visibleUTF16Range, NSLocationInRange(offset, visible) {
-            return nil
-        }
-        guard canFinishReveal(in: scrollView, revision: revision),
-              let location = contentStorage.location(contentStorage.documentRange.location, offsetBy: offset)
-        else { return nil }
-        let reveal = EditorSourceReveal(scroll: scrollView, revision: revision)
+        let reveal = EditorSourceReveal(scroll: scrollView, revision: editRevision)
         sourceReveal = reveal
-        _ = layoutManager.textViewportLayoutController.relocateViewport(to: location)
         return reveal
     }
 
+    /// Resolve the destination before measuring a distant scroll. Leave
+    /// already visible paragraphs and animated reveals to their normal paths.
+    func locateDistantParagraph(at offset: Int, for reveal: EditorSourceReveal) -> Bool {
+        // NSScrollView.documentView itself reads the clip view. Check
+        // the mount only after installing the cancellable request.
+        guard ownsReveal(reveal) else { return false }
+        if let visible = visibleUTF16Range, NSLocationInRange(offset, visible) {
+            return false
+        }
+        guard ownsReveal(reveal),
+              let location = contentStorage.location(contentStorage.documentRange.location, offsetBy: offset),
+              ownsReveal(reveal) else { return false }
+        _ = layoutManager.textViewportLayoutController.relocateViewport(to: location)
+        return true
+    }
+
     func ownsReveal(_ reveal: EditorSourceReveal) -> Bool {
-        sourceReveal === reveal && canFinishReveal(in: reveal.scroll, revision: reveal.revision)
+        reveal.scroll.documentView === textView && textView.window != nil && !textView.hasMarkedText() &&
+            scrollView === reveal.scroll && !isDetachedFromEditorView &&
+            editRevision == reveal.revision && sourceReveal === reveal
     }
 
     func finishSourceReveal(_ reveal: EditorSourceReveal?) {
         guard let reveal, sourceReveal === reveal else { return }
+        defer {
+            if sourceReveal === reveal {
+                sourceReveal = nil
+            }
+        }
+        guard reveal.observer != nil, ownsReveal(reveal) else { return }
+        let top = topVisibleUTF16Offset
+        guard ownsReveal(reveal), let observer = reveal.observer, observer.system === self else { return }
         sourceReveal = nil
-        guard canFinishReveal(in: reveal.scroll, revision: reveal.revision),
-              let observer = reveal.observer, observer.system === self else { return }
-        observer.onScrollChange?(topVisibleUTF16Offset)
-    }
-
-    private func canFinishReveal(in destination: NSScrollView, revision: UInt64) -> Bool {
-        editRevision == revision && !isDetachedFromEditorView && textView.window != nil &&
-            scrollView === destination && destination.documentView === textView && !textView.hasMarkedText()
+        observer.onScrollChange?(top)
     }
 
     /// Runs within the explicit animation's existing Preview echo hold.

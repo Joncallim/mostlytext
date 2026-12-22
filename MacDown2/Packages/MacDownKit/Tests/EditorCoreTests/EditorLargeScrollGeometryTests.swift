@@ -108,7 +108,15 @@ struct EditorLargeScrollGeometryTests {
             system.scrollToVisible(utf16Range: tail)
             try await Task.sleep(for: .milliseconds(120))
             scroll.layoutSubtreeIfNeeded()
-            let visible = try #require(system.visibleUTF16Range)
+            let settled = system.visibleUTF16Range
+            if settled == nil {
+                let clip = scroll.contentView.bounds
+                let target = system.layoutFragmentFrame(atUTF16Location: tail.location)
+                print("Distant reveal clip=\(clip) frame=\(system.textView.frame) "
+                    + "target=\(String(describing: target)) attached=\(system.scrollView === scroll) "
+                    + "offsets=\(model.scrollOffsets) visible=\(String(describing: system.visibleUTF16Range))")
+            }
+            let visible = try #require(settled)
             #expect(NSIntersectionRange(visible, tail) == tail)
             #expect(system.selectionSet == initial)
             system.scrollToVisible(utf16Range: ranges[0])

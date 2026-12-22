@@ -13,7 +13,7 @@ extension EditorView.Coordinator {
 
     @objc @MainActor func scrollViewDidScroll(_ notification: Notification) {
         guard let system, notification.object as AnyObject === system.scrollView?.contentView else { return }
-        if let reveal = system.sourceReveal {
+        if let reveal = system.sourceReveal, system.ownsReveal(reveal) {
             // The first layout uses an estimate. Do not send that position
             // back to Preview or Outline while the same reveal is settling.
             reveal.observer = self
