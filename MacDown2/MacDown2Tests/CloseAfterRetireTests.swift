@@ -22,7 +22,8 @@ struct CloseAfterRetireTests {
         }
     }
 
-    private func makeController(executor: any RecoveryActionExecuting = DefaultRecoveryActionExecutor()) throws -> (coordinator: WindowCoordinator, controller: WindowController) {
+    private func makeController(executor: any RecoveryActionExecuting = DefaultRecoveryActionExecutor()) throws
+        -> (coordinator: WindowCoordinator, controller: WindowController) {
         let defaults = try #require(UserDefaults(suiteName: "close-after-retire-\(UUID().uuidString)"))
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         let coordinator = WindowCoordinator(
@@ -48,7 +49,6 @@ struct CloseAfterRetireTests {
         return (coordinator, controller)
     }
 
-
     @Test(arguments: [false, true])
     func inputDuringRetirementKeepsTheEditorAndAUsableLifetime(retry: Bool) async throws {
         let executor = FailOnceClosePreservationExecutor()
@@ -60,7 +60,9 @@ struct CloseAfterRetireTests {
         let retired = try #require(controller.model.activeDocument)
         let external = controller.externalFileController
         let editor = try #require(external.boundEditor)
-        if retry { await executor.failNext(.retire) }
+        if retry {
+            await executor.failNext(.retire)
+        }
         let outcome = await external.retireRecovery(for: retired, resumeCloseOnSuccess: true)
         try #require(outcome.isAbsent != retry)
         editor.textView.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0),

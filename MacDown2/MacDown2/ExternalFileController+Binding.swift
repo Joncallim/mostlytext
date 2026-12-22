@@ -42,6 +42,16 @@ extension ExternalFileController {
             notice = .none
         }
 
+        if let move = pendingMove,
+           move.source.id != document?.id || move.source.recoveryEpoch != document?.recoveryEpoch {
+            if let retry = recoveryRetryAction, matchesPendingMoveRetry(retry) {
+                recoveryRetryAction = nil
+                if case .recoveryCleanup = notice {
+                    notice = .none
+                }
+            }
+            pendingMove = nil
+        }
         if updateExistingBinding(with: document) {
             return
         }

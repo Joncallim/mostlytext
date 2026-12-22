@@ -1,5 +1,5 @@
 import EditorCore
-import FileCore
+@testable import FileCore
 import Foundation
 @testable import MacDown2
 import Testing
@@ -136,11 +136,16 @@ struct ExternalFileControllerMoveRetryTests {
         let model = WorkspaceModel(tabStore: store)
         let latest = "new e\u{301}日\r\n"
         let executor = FailFirstMoveMigrationExecutor(failRemoval: !dirty) {
-            if duringRetry { store.updateActiveDocument { $0.edited(text: latest) } }
+            if duringRetry {
+                store.updateActiveDocument { $0.edited(text: latest) }
+            }
         }
         let controller = ExternalFileController(model: model, editorStore: EditorTextSystemStore(),
                                                 identity: "move-retry", recoveryExecutor: executor)
         defer { controller.dispose() }
+        // As in the live window, rebasing the source must update an existing binding.
+        // Creating an initial watch here would immediately discover the same move a second time.
+        controller.boundURL = sourceURL.standardizedFileURL
         try FileManager.default.moveItem(at: sourceURL, to: destination)
         try Data("external".utf8).write(to: destination)
         let snapshot = try source.fileStore.readSnapshot(from: destination)
@@ -198,6 +203,47 @@ struct ExternalFileControllerMoveRetryTests {
         #expect(controller.pendingMove == nil)
         #expect(controller.recoveryRetryKind == nil)
     }
+
+    @Test func failedMarkerAfterMigrationCannotStrandANewerEdit() async throws {
+        let directory = try moveRetryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("source.md")
+        let moved = directory.appendingPathComponent("moved.md")
+        try Data("disk".utf8).write(to: url)
+        let recoveryDirectory = directory.appendingPathComponent("Recovery")
+        let recovery = RecoveryBuffer(recoveryDirectory: recoveryDirectory, hooks: RecoveryBufferHooks(
+            beforeMarkerWrite: { path in
+                if path.pathExtension == "retired" { throw CocoaError(.fileWriteNoPermission) }
+            }
+        ))
+        let source = try FileDocument(fileURL: url, recoveryBuffer: recovery).load().edited(text: "old draft")
+        try #require(await source.persistRecovery())
+        let sessions = WorkspaceSessionStore(fileURL: directory.appendingPathComponent("session.json"))
+        let store = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
+        store.newTab(document: source)
+        let model = WorkspaceModel(tabStore: store)
+        let controller = ExternalFileController(model: model, editorStore: EditorTextSystemStore(),
+                                                identity: "marker-failure")
+        defer { controller.dispose() }
+        controller.boundURL = url.standardizedFileURL
+        try FileManager.default.moveItem(at: url, to: moved)
+        let snapshot = try source.fileStore.readSnapshot(from: moved)
+        await controller.applyMove(snapshot, to: source, model: model)
+        try #require(controller.recoveryRetryKind == .migrate)
+        let redirects = try await recovery.pendingMigrations()
+        try #require(redirects.contains { $0.sourceDocumentID == source.id })
+        store.updateActiveDocument { $0.edited(text: "edit after marker failure") }
+        controller.retryRecoveryCleanup()
+        await controller.drainRecovery()
+        let active = try #require(model.activeDocument)
+        #expect(active.id == source.id)
+        #expect(active.recoveryEpoch != source.recoveryEpoch)
+        #expect(controller.recoveryRetryKind == nil)
+        #expect(try await recovery.load(for: active.id, epoch: active.recoveryEpoch) == "edit after marker failure")
+        #expect(try Data(contentsOf: moved) == Data("disk".utf8))
+        await expectRestoredMoveRetrySession(sessions: sessions, recoveryDirectory: recoveryDirectory,
+                                             sourceURL: url, text: "edit after marker failure", store: store)
+    }
 }
 
 private func moveRetryDirectory() throws -> URL {
@@ -242,7 +288,9 @@ actor FailFirstMoveMigrationExecutor: RecoveryActionExecuting {
         self.afterSuccess = afterSuccess
     }
 
-    func failNextRemoval() { shouldFailRemoval = true }
+    func failNextRemoval() {
+        shouldFailRemoval = true
+    }
 
     func persist(_ document: FileDocument) async -> Bool {
         await document.persistRecovery()
@@ -259,7 +307,9 @@ actor FailFirstMoveMigrationExecutor: RecoveryActionExecuting {
             return .failed(.removalFailed(URL(fileURLWithPath: id), 5))
         }
         let result = await buffer.removeWithOutcome(for: id, version: version, epoch: epoch)
-        if result.isAbsent { await afterSuccess() }
+        if result.isAbsent {
+            await afterSuccess()
+        }
         return result
     }
 
@@ -281,7 +331,9 @@ actor FailFirstMoveMigrationExecutor: RecoveryActionExecuting {
             sourceEpoch: sourceEpoch,
             destinationEpoch: document.recoveryEpoch
         )
-        if result.isComplete { await afterSuccess() }
+        if result.isComplete {
+            await afterSuccess()
+        }
         return result
     }
 

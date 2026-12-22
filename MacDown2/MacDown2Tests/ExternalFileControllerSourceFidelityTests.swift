@@ -28,7 +28,8 @@ struct ExternalSourceFidelityTests {
 
     func fixture(
         original: String,
-        monitor: DocumentFileMonitor = DocumentFileMonitor()
+        monitor: DocumentFileMonitor = DocumentFileMonitor(),
+        executor: any RecoveryActionExecuting = DefaultRecoveryActionExecutor()
     ) throws -> Fixture {
         let directory = URL(fileURLWithPath: "/private/tmp", isDirectory: true)
             .appendingPathComponent("mostlytext-source-fidelity-\(UUID().uuidString)", isDirectory: true)
@@ -47,7 +48,7 @@ struct ExternalSourceFidelityTests {
         let editorStore = EditorTextSystemStore()
         let editor = editorStore.system(for: identity, initialText: original, configuration: .default)
         let controller = ExternalFileController(
-            model: model, editorStore: editorStore, identity: identity, monitor: monitor
+            model: model, editorStore: editorStore, identity: identity, monitor: monitor, recoveryExecutor: executor
         )
         controller.boundURL = url.standardizedFileURL
         return Fixture(directory: directory, url: url, model: model, editorStore: editorStore,

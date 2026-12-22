@@ -4,7 +4,7 @@ import Workspace
 
 extension ExternalFileController {
     func resolveConflict(_ resolution: ConflictResolution) async {
-        guard !disposed,
+        guard !disposed, resolution != .useExternal || !isComposing,
               let model,
               let document = model.activeDocument,
               document.state == .conflict
@@ -23,7 +23,8 @@ extension ExternalFileController {
         await afterConflictSnapshot?(observation)
         // Revalidate source authority and exact text while allowing a metadata-only generation change.
         // The earlier generation-only guard dropped a valid choice and left "Use Disk Version and Close" open.
-        guard let current = model.activeDocument, isSameContent(context, as: current) else { return }
+        guard resolution != .useExternal || !isComposing,
+              let current = model.activeDocument, isSameContent(context, as: current) else { return }
 
         await applyConflictObservation(observation, resolution: resolution, document: current, model: model)
     }
@@ -81,10 +82,12 @@ extension ExternalFileController {
         case let .available(snapshot):
             await applyConflictResolution(resolution, snapshot: snapshot, document: document, model: model)
         case let .moved(snapshot):
-            await applyMove(snapshot, to: document, model: model)
-            guard let rebound = model.activeDocument,
-                  rebound.fileURL?.standardizedFileURL == snapshot.revision.url.standardizedFileURL,
-                  rebound.state == .conflict
+            // Publishing a move also saves the session. The user can type or another
+            // revision can arrive while that save is in progress.
+            guard let accepted = await applyMove(snapshot, to: document, model: model),
+                  isBindingCurrent(generation: accepted.generation, url: snapshot.revision.url.standardizedFileURL),
+                  let rebound = model.activeDocument, isSameContent(accepted, as: rebound),
+                  rebound.pendingExternalRevision == snapshot.revision, rebound.state == .conflict
             else { return }
             await applyConflictResolution(resolution, snapshot: snapshot, document: rebound, model: model)
         case let .missing(url):

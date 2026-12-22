@@ -78,6 +78,7 @@ struct ExternalFileStatusView: View {
                 .font(.callout)
             Spacer()
             Button("Use Disk Version") {
+                guard !controller.isComposing else { return }
                 Task { await controller.resolveConflict(.useExternal) }
             }
             .accessibilityIdentifier("externalConflictUseDiskButton")

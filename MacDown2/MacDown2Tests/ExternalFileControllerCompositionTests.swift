@@ -209,7 +209,9 @@ extension ExternalSourceFidelityTests {
     private func bindBeforeConflict(_ controller: ExternalFileController) async throws {
         let observation = HandledObservation()
         controller.afterObservationContextHandled = { context in
-            if case let .available(snapshot) = context.observation { observation.text = snapshot.text }
+            if case let .available(snapshot) = context.observation {
+                observation.text = snapshot.text
+            }
         }
         controller.boundURL = nil
         controller.start()
@@ -271,7 +273,7 @@ extension ExternalSourceFidelityTests {
         fixture.mark()
         controller.afterConflictSnapshot = { _ in
             fixture.editor.textView.setMarkedText("", selectedRange: NSRange(location: 0, length: 0),
-                                                 replacementRange: NSRange(location: NSNotFound, length: 0))
+                                                  replacementRange: NSRange(location: NSNotFound, length: 0))
         }
         defer { controller.afterConflictSnapshot = nil }
         await controller.resolveConflict(.useExternal)
@@ -294,5 +296,35 @@ extension ExternalSourceFidelityTests {
         #expect(result == .superseded)
         #expect(fixture.editor.textView.hasMarkedText())
         #expect(fixture.model.activeDocument?.state == .dirty)
+    }
+}
+
+extension ExternalSourceFidelityTests {
+    @Test func aReturnedSourceCanMoveAgainAfterTheFirstCleanupFailed() async throws {
+        let executor = FailFirstMoveMigrationExecutor(failRemoval: true)
+        let fixture = try fixture(original: draft, monitor: silentMonitor, executor: executor)
+        defer { fixture.close() }
+        let model = fixture.model
+        let controller = fixture.controller
+        let source = try #require(model.activeDocument)
+        let first = fixture.directory.appendingPathComponent("first.md")
+        let second = fixture.directory.appendingPathComponent("second.md")
+        try FileManager.default.moveItem(at: fixture.url, to: first)
+        let initial = try source.fileStore.readSnapshot(from: first)
+        await controller.applyMove(initial, to: source, model: model)
+        try #require(controller.recoveryRetryKind == .remove)
+        try FileManager.default.moveItem(at: first, to: fixture.url)
+        try Data("returned".utf8).write(to: fixture.url)
+        controller.handle(.available(try source.fileStore.readSnapshot(from: fixture.url)))
+        try await waitUntil("returned source") { model.activeDocument?.text == "returned" }
+        await controller.drainRecovery()
+        #expect(controller.pendingMove == nil)
+        #expect(controller.recoveryRetryKind == nil)
+        let returned = try #require(model.activeDocument)
+        try FileManager.default.moveItem(at: fixture.url, to: second)
+        let latest = try returned.fileStore.readSnapshot(from: second)
+        await controller.applyMove(latest, to: returned, model: model)
+        #expect(model.activeDocument?.fileURL == second.standardizedFileURL)
+        #expect(model.activeDocument?.text == "returned")
     }
 }
