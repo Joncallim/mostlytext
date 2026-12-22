@@ -131,7 +131,9 @@ public struct FileStore: Sendable {
         try readStableBytes(from: url).revision
     }
 
-    private func readStableBytes(from url: URL) throws(FileStoreError) -> (data: Data, revision: FileRevision) {
+    func readStableBytes(
+        from url: URL, beforeCopy: () throws -> Void = {}, afterCopy: () throws -> Void = {}
+    ) throws(FileStoreError) -> (data: Data, revision: FileRevision) {
         guard url.isFileURL else { throw .invalidURL }
 
         for attempt in 0 ..< 2 {
@@ -143,7 +145,9 @@ public struct FileStore: Sendable {
                 // A mapped region can reflect subsequent mutations while it is
                 // being hashed/decoded. Snapshot reads need owned immutable
                 // bytes, with the metadata checks bracketing that copy.
+                try beforeCopy()
                 data = try Data(contentsOf: url)
+                try afterCopy()
             } catch {
                 throw mapReadError(error)
             }

@@ -28,3 +28,20 @@ continuation boundaries, a real marked range and a local command with an
 observable launch. Keep the normal alias, selection, undo, navigation and
 two-window cases as positive controls. Run the integrated tests on isolated
 macOS. The signed GUI matrix remains a separate check.
+
+## Rechecks during suspension and byte copying
+
+The first integrated review found that URL equality at the beginning and
+end of an action leaves room for a different object at the point of use.
+Record the directory selected when a root request is issued. Require the
+alias and its access path to identify that directory together whenever
+the tree or index would be installed. An already open tab must not acquire
+a folder from an action whose owner changed during the rebuild.
+
+The document byte reader must compare the object actually read with its
+path observations. Keep the two-attempt limit, regular-file checks, decoding,
+owned bytes and existing error contract. Use the descriptor reader already
+used by folder search. Exercise a same-size replacement restored before
+the final path check. This test covers object identity, with no claim of
+locking out writers. Refuse an already cancelled process before starting
+it as well as cancelling a running process.
