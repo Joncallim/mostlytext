@@ -294,6 +294,11 @@ public final class EditorFindModel {
     /// lost — the search finds nothing until the user re-establishes it —
     /// rather than silently widening to the whole document.
     public func noteTextChange(_ change: EditorTextChange) {
+        // A change can leave both the length and selection unchanged.
+        // Retire the old source before its asynchronous result can publish.
+        if isSearching {
+            cancelPendingSearch()
+        }
         guard options.searchesSelectionOnly, let domain = searchDomain else { return }
         switch change {
         case .untracked:
