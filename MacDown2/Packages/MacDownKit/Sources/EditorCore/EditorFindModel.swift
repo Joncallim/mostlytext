@@ -298,6 +298,12 @@ public final class EditorFindModel {
         switch change {
         case .untracked:
             loseSearchDomain()
+        case let .lineEndings(mapping):
+            guard let mapped = mapping.remap(domain) else {
+                loseSearchDomain()
+                return
+            }
+            searchDomain = mapped
         case let .edit(range, replacementLength):
             let delta = replacementLength - range.length
             let editEnd = NSMaxRange(range)

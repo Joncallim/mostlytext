@@ -227,7 +227,7 @@ struct EditorFindModelSearchDomainTests {
         let window = EditingAssistIntegrationSupport.mountInWindow(system)
         defer { window.orderOut(nil) }
         let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
-        _ = coordinator
+        defer { withExtendedLifetime(coordinator) {} }
         let model = EditorFindModel(query: "foo")
         model.options = SearchOptions(searchesSelectionOnly: true)
         await model.updateMatches(

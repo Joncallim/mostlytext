@@ -3,7 +3,7 @@ import Foundation
 
 extension EditorTextTransforms {
     /// One terminator occurrence in UTF-16 coordinates.
-    private struct Terminator {
+    fileprivate struct Terminator {
         let location: Int
         let length: Int
     }
@@ -18,6 +18,12 @@ extension EditorTextTransforms {
         selection: EditorSelectionSet,
         target: LineEnding
     ) -> EditorEditTransaction? {
+        lineEndingConversion(text: text, selection: selection, target: target)?.transaction
+    }
+
+    static func lineEndingConversion(
+        text: NSString, selection: EditorSelectionSet, target: LineEnding
+    ) -> (transaction: EditorEditTransaction, mapping: EditorLineEndingMap)? {
         let targetText = target.text as NSString
         let changed = terminatorsDiffering(from: targetText, in: text)
         guard let first = changed.first, let last = changed.last else { return nil }
@@ -34,18 +40,22 @@ extension EditorTextTransforms {
         rebuilt += text.substring(with: NSRange(location: cursor, length: spanEnd - cursor))
         // Unchanged terminators inside the span were copied as content above.
 
-        let resultingRanges = selection.ranges.map {
-            remapPosition($0, throughTerminators: changed, newLength: targetText.length)
-        }
+        let span = NSRange(location: spanStart, length: spanEnd - spanStart)
+        let mapping = EditorLineEndingMap(
+            span: span, changes: changed, newLength: targetText.length, sourceLength: text.length
+        )
+        let resultingRanges = selection.ranges.compactMap(mapping.remap)
+        guard resultingRanges.count == selection.ranges.count else { return nil }
         let replacement = TextReplacement(
-            range: NSRange(location: spanStart, length: spanEnd - spanStart),
+            range: span,
             replacementText: rebuilt
         )
-        return EditorEditTransaction(
+        let transaction = EditorEditTransaction(
             replacements: [replacement],
             undoActionName: String(localized: "Convert Line Endings", bundle: .module),
             resultingSelection: EditorSelectionSet(ranges: resultingRanges, primaryIndex: selection.primaryIndex)
         )
+        return (transaction, mapping)
     }
 
     /// Terminators (CRLF counted as one) whose text is not `target`, in
@@ -76,36 +86,51 @@ extension EditorTextTransforms {
         }
         return result
     }
+}
 
-    /// Maps each endpoint through the terminator length changes in
-    /// O(log n) using prefix sums of the replaced lengths. An endpoint that
-    /// falls between the CR and LF of a CRLF lands after that terminator's
-    /// replacement, so a selection starting there no longer includes it.
-    private static func remapPosition(
-        _ range: NSRange,
-        throughTerminators changed: [Terminator],
-        newLength: Int
-    ) -> NSRange {
-        var replacedLengthBefore = [0]
-        replacedLengthBefore.reserveCapacity(changed.count + 1)
-        for terminator in changed {
-            replacedLengthBefore.append(replacedLengthBefore[replacedLengthBefore.count - 1] + terminator.length)
+/// Only the converter constructs this map. Native editing replaces one span,
+/// but endpoints inside the copied words are still meaningful to Find.
+public struct EditorLineEndingMap: Sendable, Equatable {
+    private struct Shift: Sendable, Equatable {
+        let end: Int
+        let delta: Int
+    }
+
+    private let shifts: [Shift]
+    let sourceLength: Int
+    let span: NSRange
+    let replacementLength: Int
+
+    fileprivate init(span: NSRange, changes: [EditorTextTransforms.Terminator], newLength: Int, sourceLength: Int) {
+        self.span = span
+        self.sourceLength = sourceLength
+        var delta = 0
+        shifts = changes.map { change in
+            delta += newLength - change.length
+            return Shift(end: change.location + change.length, delta: delta)
         }
-        func remap(_ offset: Int) -> Int {
+        replacementLength = span.length + delta
+    }
+
+    /// The endpoint between a CR and LF lands just after their one-unit
+    /// replacement. Each lookup uses the last complete terminator before it.
+    public func remap(_ range: NSRange) -> NSRange? {
+        guard range.location >= 0, range.length >= 0, range.location <= sourceLength,
+              range.length <= sourceLength - range.location else { return nil }
+        func position(_ offset: Int) -> Int {
             var low = 0
-            var high = changed.count
+            var high = shifts.count
             while low < high {
-                let middle = (low + high) / 2
-                if changed[middle].location + changed[middle].length <= offset {
+                let middle = low + (high - low) / 2
+                if shifts[middle].end <= offset {
                     low = middle + 1
                 } else {
                     high = middle
                 }
             }
-            return offset + low * newLength - replacedLengthBefore[low]
+            return offset + (low == 0 ? 0 : shifts[low - 1].delta)
         }
-        let start = remap(range.location)
-        let end = remap(range.location + range.length)
-        return NSRange(location: start, length: max(0, end - start))
+        let start = position(range.location)
+        return NSRange(location: start, length: position(NSMaxRange(range)) - start)
     }
 }
