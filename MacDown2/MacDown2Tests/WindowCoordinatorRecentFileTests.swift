@@ -86,6 +86,28 @@ struct WindowCoordinatorRecentFileTests {
         )
     }
 
+    @Test func recentOpenMustNotFollowAnUnrelatedReplacementBeforeTheMainActorYields() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let selected = root.appendingPathComponent("selected.md")
+        let other = root.appendingPathComponent("other.md")
+        try Data("chosen".utf8).write(to: selected)
+        try Data("other".utf8).write(to: other)
+        let (coordinator, _) = Self.makeCoordinatorAndController()
+        defer { coordinator.controllers.forEach { $0.close() } }
+        coordinator.recentFileDocuments.record(selected)
+        coordinator.recentFileDocuments.record(other)
+        let count = coordinator.controllers.count
+        let pending = try #require(coordinator.openRecentFile(selected))
+        try FileManager.default.moveItem(at: selected, to: root.appendingPathComponent("moved.md"))
+        try Data("different".utf8).write(to: selected)
+        await pending.value
+        #expect(coordinator.controllers.count == count)
+        #expect(coordinator.recentFileDocuments.documents.first?.standardizedFileURL == other.standardizedFileURL)
+        #expect(try Data(contentsOf: selected) == Data("different".utf8))
+    }
+
     @Test func openingAnOrdinaryRecentFileOpensItAndRePromotesIt() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
