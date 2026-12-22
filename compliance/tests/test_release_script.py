@@ -15,6 +15,7 @@ Run: python3 -m unittest discover -s compliance/tests
 from __future__ import annotations
 
 import os
+import json
 import shutil
 import stat
 import subprocess
@@ -33,8 +34,26 @@ STUBS = {
     "xcodegen": "mkdir -p MacDown2.xcodeproj",
     "spctl": "true",
     "syspolicy_check": 'echo "syspolicy_check $*" >> "$CALLS"; exit "${SYSPOLICY_STATUS:-0}"',
-    "file": 'case "$2" in */mostlytext-cli|*/mostlytext) echo Mach-O;; *) echo data;; esac',
-    "lipo": 'echo "arm64 x86_64"',
+    "find": textwrap.dedent("""\
+        if [ "${FIND_FAILURE:-}" = partial ]; then
+          printf '%s\\0' "$1/Contents/MacOS/MacDown2"
+          exit 12
+        fi
+        [ "${FIND_FAILURE:-}" != empty ] || exit 0
+        exec /usr/bin/find "$@"
+        """),
+    "file": textwrap.dedent("""\
+        for last in "$@"; do :; done
+        case "$last" in
+          */mostlytext-cli)
+            [ "${FILE_FAILURE:-}" != error ] || exit 16
+            if [ "${FILE_FAILURE:-}" = skipped ]; then echo data; exit 0; fi;;
+        esac
+        case "$last" in
+          */Contents/MacOS/*|*/B/Sparkle|*/B/Autoupdate|*/mostlytext) echo Mach-O;;
+          *) echo data;;
+        esac"""),
+    "lipo": 'echo "${FIXTURE_ARCHS-arm64 x86_64}"',
     # One UUID per slice, named after the binary. STALE_DSYM=<name> gives that
     # dSYM a different UUID, as if it came from another build; STALE_EXEC=<file>
     # does the same to one shipped executable only.
@@ -68,6 +87,11 @@ STUBS = {
                  'SUVerifyUpdateBeforeExtraction|SURequireSignedFeed) echo 1;; '
                  'CFBundleExecutable) bundle="$(basename "$(dirname "$(dirname "$2")")")"; '
                  'case "$bundle" in MostlyText.app|MacDown2.app) echo MacDown2;; *) echo "${bundle%.*}";; esac;; '
+                 'CFBundleIdentifier) case "$2" in '
+                 '*/MostlyText.app/*/MostlyTextQuickLookWorker.xpc/*) key=worker; id=app.mostlytext.MostlyText.QuickLook.Worker;; '
+                 '*/MostlyTextQuickLook.appex/*) key=provider; id=app.mostlytext.MostlyText.QuickLook;; '
+                 '*) key=app; id=app.mostlytext.MostlyText;; esac; '
+                 'if [ "${WRONG_ID:-}" = "$key" ]; then echo com.example.Wrong; else echo "$id"; fi;; '
                  'CFBundleName|CFBundleDisplayName) if [ "${WRONG_APP_NAME:-0}" = 1 ]; then echo MacDown2; '
                  'else echo MostlyText; fi;; *) echo com.example.App;; esac'),
     "codesign": textwrap.dedent("""\
@@ -146,11 +170,17 @@ STUBS = {
           printf '%s' "${STAGED_KEY-${key-$MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY}}" > "$contents/Info.key"
           sparkle="$contents/Frameworks/Sparkle.framework"
           version="$sparkle/Versions/B"
-          mkdir -p "$version/Updater.app" "$version/XPCServices/Downloader.xpc"
-          touch "$sparkle/Sparkle" "$version/Autoupdate"
-          if [ "${MISSING_SPARKLE_INSTALLER:-0}" != 1 ]; then
-            mkdir "$version/XPCServices/Installer.xpc"
-          fi
+          for helper in Updater.app XPCServices/Downloader.xpc XPCServices/Installer.xpc; do
+            if [ "${MISSING_SPARKLE_INSTALLER:-0}" = 1 ] && [ "$helper" = XPCServices/Installer.xpc ]; then continue; fi
+            exe="${helper##*/}"
+            mkdir -p "$version/$helper/Contents/MacOS"
+            touch "$version/$helper/Contents/MacOS/${exe%.*}"
+          done
+          mkdir -p "$contents/Resources"
+          cp "$(dirname "$project")/../LICENSE" "$contents/Resources/LICENSE"
+          if [ "${WRONG_PACKAGED_LICENSE:-}" = yes ]; then echo changed > "$contents/Resources/LICENSE"; fi
+          touch "$version/Sparkle" "$version/Autoupdate"
+          ln -s Versions/B/Sparkle "$sparkle/Sparkle"
           if [ "${ESCAPING_SPARKLE_VERSIONS:-0}" = 1 ]; then
             mv "$sparkle/Versions" "$dd/outside-sparkle-versions"
             ln -s "$dd/outside-sparkle-versions" "$sparkle/Versions"
@@ -178,7 +208,17 @@ STUBS = {
             printf '{"id": "sub-1", "status": "Accepted"}\\n';;
           "notarytool log")
             if [ "${NOTARY_LOG_FAILS:-0}" = 1 ]; then echo 'fixture log diagnostic' >&2; exit 1; fi
-            for last in "$@"; do :; done; echo '{}' > "$last";;
+            for last in "$@"; do :; done
+            if [ "${CHANGE_LICENSE_DURING_NOTARY:-}" = yes ]; then echo changed > "$FIXTURE_LICENSE"; fi
+            case "$last" in
+              *notary-dmg-log.json) stage=dmg;;
+              *) stage=app;;
+            esac
+            if [ "$stage" = "${NOTARY_FAIL_STAGE:-app}" ]; then
+              [ "${NO_LOG_FILE:-}" != yes ] || exit 0
+              if [ "${FIXTURE_LOG+x}" = x ]; then printf '%s' "$FIXTURE_LOG" > "$last"; exit 0; fi
+            fi
+            printf '{"jobId":"SUB-1","status":"Accepted","statusCode":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}' > "$last";;
         esac
         true"""),
 }
@@ -211,6 +251,7 @@ class ReleaseScriptModeTests(unittest.TestCase):
         (self.repo / "MacDown2").mkdir()
         shutil.copy(SCRIPT, self.repo / "release/macos/sign-notarize-dmg.sh")
         shutil.copyfile(REPO / "LICENSE", self.repo / "LICENSE")
+        shutil.copyfile(REPO / "compliance/inventory.json", self.repo / "compliance/inventory.json")
         (self.repo / "compliance/tools/compliance.py").write_text(FAKE_COMPLIANCE)
         package_dir = self.repo / "MacDown2/Packages/MacDownKit"
         package_dir.mkdir(parents=True)
@@ -233,7 +274,7 @@ class ReleaseScriptModeTests(unittest.TestCase):
         subprocess.run([*git, "add", "-A"], check=True)
         subprocess.run([*git, "-c", "user.name=t", "-c", "user.email=t@e", "commit", "-qm", "init"], check=True)
         self.env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "CALLS": str(self.calls),
-                    "TEAM_ID": "TEAMID1234", "NOTARY_PROFILE": "profile", "OUT": str(base / "out"),
+                    "FIXTURE_LICENSE": str(self.repo / "LICENSE"), "TEAM_ID": "TEAMID1234", "NOTARY_PROFILE": "profile", "OUT": str(base / "out"),
                     "RELEASE_TEST_COMPLIANCE_TOOLS": str(REPO / "compliance/tools"),
                     "MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="}
         self.out = base / "out"
@@ -454,6 +495,70 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("committed MacDownKit Package.resolved lock file is missing", result.stdout)
         self.assertFalse((self.repo / "MacDown2/MacDown2.xcodeproj").exists())
+
+    def test_binary_inventory_handles_a_trailing_output_separator(self) -> None:
+        result = self.run_script("--release-candidate", OUT=str(self.out) + "/")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("mach-o binaries checked: 10", self.summary())
+        self.assertIn("mach-o architecture slices checked: 20", self.summary())
+
+    def test_candidate_requires_complete_scanning_and_per_binary_checks(self) -> None:
+        for setting in ({"FIND_FAILURE": "partial"}, {"FIND_FAILURE": "empty"}, {"FILE_FAILURE": "error"},
+                        {"FILE_FAILURE": "skipped"}, {"FIXTURE_ARCHS": "  "}, {"FIXTURE_ARCHS": "arm64 arm64"}):
+            with self.subTest(setting=setting):
+                self.reset_release_evidence()
+                result = self.run_script("--release-candidate", **setting)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("notarytool submit", self.calls.read_text())
+
+    def test_wrong_identity_or_packaged_licence_stops_before_submission(self) -> None:
+        for setting in ({"WRONG_ID": "app"}, {"WRONG_ID": "provider"}, {"WRONG_ID": "worker"},
+                        {"WRONG_PACKAGED_LICENSE": "yes"}):
+            with self.subTest(setting=setting):
+                self.reset_release_evidence()
+                result = self.run_script("--closed-beta", **setting)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("notarytool submit", self.calls.read_text())
+
+    def test_licence_change_after_submission_stops_before_packaging(self) -> None:
+        result = self.run_script("--release-candidate", CHANGE_LICENSE_DURING_NOTARY="yes")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("licence", result.stdout)
+        self.assertNotIn("hdiutil create", self.calls.read_text())
+        self.assertEqual(self.calls.read_text().count("notarytool submit"), 1)
+
+    def test_stale_log_file_is_never_reused_or_overwritten(self) -> None:
+        log = self.out / "evidence/notary-app-log.json"
+        log.parent.mkdir(parents=True)
+        log.write_text("historical")
+        result = self.run_script("--release-candidate")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(log.read_text(), "historical")
+        self.assertNotIn("notarytool submit", self.calls.read_text())
+
+    def test_success_exit_needs_a_matching_submission_log(self) -> None:
+        valid = {"jobId": "sub-1", "status": "Accepted", "statusCode": 0,
+                 "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+        invalid = [json.dumps({**valid, key: value}) for key, value in (
+            ("jobId", "other"), ("status", "Invalid"), ("statusCode", False), ("sha256", "a" * 64))]
+        invalid.extend(["", "not JSON", "{}", '{"status":"Invalid",' + json.dumps(valid)[1:]])
+        for variant in [{"NO_LOG_FILE": "yes"}, *[{"FIXTURE_LOG": text} for text in invalid]]:
+            with self.subTest(variant=variant):
+                self.reset_release_evidence()
+                result = self.run_script("--release-candidate", **variant)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("the notarisation log for app", result.stdout)
+                self.assertNotIn("notarisation log app: captured", self.summary())
+                self.assertNotIn("stapler staple", self.calls.read_text())
+        self.reset_release_evidence()
+        result = self.run_script("--closed-beta", NOTARY_FAIL_STAGE="dmg", NO_LOG_FILE="yes")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("the notarisation log for dmg", result.stdout)
+        self.assertFalse((self.out / "evidence/SHA256SUMS").exists())
+        self.reset_release_evidence()
+        result = self.run_script("--dry-run", FIXTURE_LOG="{}")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("UNVERIFIED (dry run): the notarisation log for app", self.summary())
 
     def test_dry_run_records_failed_licence_gate_and_log_as_unverified_and_continues(self) -> None:
         result = self.run_script("--dry-run", COMPLIANCE_FAILS="1", NOTARY_LOG_FAILS="1")
