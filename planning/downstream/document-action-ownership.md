@@ -127,3 +127,15 @@ Check that owner and the same parsing session after suspension. An older
 task must never clear a newer format's outline.
 
 [Regressions, run identities, review and limitations](evidence/document-actions-2026-12-22/README.md)
+
+## Keyboard focus when the split column is hidden
+
+An installed control showed selection without keyboard focus. After
+revealing a hidden sidebar with Focus Outline, Down and Return changed
+the editor. With a visible sidebar, the same operation selected a heading.
+Exercise the split transition and inspect the real window first responder.
+A request may be consumed only by the intended list as it becomes usable.
+Retire it if the user chooses another control, hides the column, starts
+renaming or closes the document. Preserve the active window, selection,
+composition and source. Do not send synthetic Return events to the editor,
+insert fixed timing delays or scan unrelated application windows.

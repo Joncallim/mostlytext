@@ -148,3 +148,39 @@ struct OutlineActionOwnershipTests {
         }
     }
 }
+
+extension OutlineActionOwnershipTests {
+    @Test(arguments: ["md", "json"])
+    func revealingTheSidebarFocusesTheListInsteadOfLeavingReturnInTheEditor(_ format: String) async throws {
+        let json = format == "json"
+        let source = json ? #"{"k":42,"other":0}"# : "# One\n\n# Two\n"
+        try await withEditor("focus." + format, text: source) { coordinator, owner, system, _, _ in
+            let window = try #require(owner.window)
+            let outline = owner.outlineController
+            owner.model.sidebarVisible = true
+            try await waitFor { json ? !outline.jsonItems.isEmpty : outline.items.count == 2 }
+            let editor = system.textView
+            func leftEdge() -> CGFloat { editor.convert(editor.visibleRect, to: nil).minX }
+            try await waitFor { leftEdge() > 150 }
+            let visible = leftEdge()
+            try #require(window.makeFirstResponder(editor))
+            // The visible-list control should never need a second shortcut.
+            coordinator.focusOutline(in: owner)
+            try await waitFor { window.firstResponder is NSTableView }
+            try #require(window.makeFirstResponder(editor))
+            owner.model.sidebarVisible = false
+            try await waitFor { leftEdge() < visible - 100 }
+            try #require(window.firstResponder === editor)
+            let original = system.selectedRange
+            coordinator.focusOutline(in: owner)
+            try await waitFor { leftEdge() >= visible - 1 }
+            try await waitFor { window.firstResponder is NSTableView }
+            let table = try #require(window.firstResponder as? NSTableView)
+            #expect(table.window === window)
+            #expect(!table.isHiddenOrHasHiddenAncestor)
+            #expect(table.selectedRow >= 0)
+            #expect(system.text == source)
+            #expect(system.selectedRange == original)
+        }
+    }
+}
