@@ -26,7 +26,9 @@ extension WindowCoordinator {
               !existing.isClosed,
               let window = existing.window
         else { return }
-        if let root = folder.root, existing.fileTreeModel.root == nil {
+        if let root = folder.root, existing.fileTreeModel.root == nil, existing.model.folderURL == nil,
+           existing.workspaceRootRequestGeneration == 0 ||
+           existing.workspaceRootRequestGeneration == existing.workspaceTreeRootAppliedGeneration {
             let association = existing.model.folderAssociationRevision
             let rootRequest = existing.workspaceRootRequestGeneration &+ 1
             await existing.setFileTreeRoot(root, accessURL: folder.accessURL) {
@@ -47,8 +49,15 @@ extension WindowCoordinator {
               !existing.isClosed,
               existing.window === window
         else { return }
-        existing.fileTreeModel.selectedURL = folder.selectionURL
-        existing.fileTreeModel.renamingURL = folder.renameURL
+        // An open may have waited for another reader of this document. A newer
+        // folder choice in its destination owns the tree, even while loading.
+        if let root = folder.root?.standardizedFileURL,
+           existing.fileTreeModel.root == root, existing.model.folderURL == root,
+           existing.workspaceRootRequestGeneration == existing.workspaceTreeRootAppliedGeneration,
+           existing.fileTreeModel.selectedRootIsCurrent {
+            existing.fileTreeModel.selectedURL = folder.selectionURL
+            existing.fileTreeModel.renamingURL = folder.renameURL
+        }
         window.tabGroup?.selectedWindow = window
         window.makeKeyAndOrderFront(nil)
         recentFileDocuments.record(url)

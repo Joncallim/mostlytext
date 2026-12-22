@@ -18,8 +18,9 @@ extension FileStore {
                 defer { _ = Darwin.close(file) }
 
                 var initial = stat()
-                guard fstat(file, &initial) == 0, initial.st_mode & S_IFMT == S_IFREG,
-                      initial.st_size >= 0 else { throw FileStoreError.notRegularFile }
+                guard fstat(file, &initial) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+                guard initial.st_mode & S_IFMT == S_IFREG, initial.st_size >= 0
+                else { throw FileStoreError.notRegularFile }
                 let identity = PhysicalFileIdentity.FileObjectID(
                     volume: String(initial.st_dev), file: String(initial.st_ino)
                 )
@@ -32,7 +33,8 @@ extension FileStore {
 
                 let after = try metadata(at: url)
                 var final = stat()
-                guard fstat(file, &final) == 0, Self.sameSnapshot(initial, final), before == after else {
+                guard fstat(file, &final) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+                guard Self.sameSnapshot(initial, final), before == after else {
                     throw FileStoreError.fileChangedDuringRead
                 }
                 let revision = FileRevision(
@@ -69,8 +71,10 @@ extension FileStore {
                     try Task.checkCancellation()
                 }
                 let amount = Darwin.read(file, base.advanced(by: read), min(128 * 1024, count - read))
-                if amount < 0, errno == EINTR {
-                    continue
+                if amount < 0 {
+                    let code = POSIXErrorCode(rawValue: errno) ?? .EIO
+                    if code == .EINTR { continue }
+                    throw POSIXError(code)
                 }
                 guard amount > 0 else { throw FileStoreError.fileChangedDuringRead }
                 read += amount
