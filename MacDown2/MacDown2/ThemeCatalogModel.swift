@@ -79,6 +79,7 @@ final class ThemeCatalogModel {
                 guard let self, generation == token else { return }
                 if let store {
                     await store.stopObserving()
+                    guard generation == token else { return }
                 }
                 status = .unavailable
                 problem = ThemeCatalogProblem(error: error)
@@ -88,6 +89,7 @@ final class ThemeCatalogModel {
     }
 
     func scheduleRefresh(immediate: Bool = false) {
+        guard status != .stopped else { return }
         debounceTask?.cancel()
         let token = generation
         debounceTask = Task { [weak self] in
@@ -102,7 +104,7 @@ final class ThemeCatalogModel {
     }
 
     func requestRefresh() {
-        guard let store, status != .unavailable else { return }
+        guard let store, status != .unavailable, status != .stopped else { return }
         refreshRequested = true
         guard refreshTask == nil else { return }
         let token = generation
@@ -132,7 +134,8 @@ final class ThemeCatalogModel {
     }
 
     func publish(_ value: ThemeCatalogState) {
-        guard state == nil || value.catalog.revision >= (state?.catalog.revision ?? 0) else { return }
+        guard status != .stopped,
+              state == nil || value.catalog.revision >= (state?.catalog.revision ?? 0) else { return }
         state = value
         status = .ready
         controller.applyCustomCatalog(value.catalog)
@@ -165,7 +168,11 @@ final class ThemeCatalogModel {
     }
 
     func revealDirectory() async {
-        guard let url = try? await store?.currentDirectoryURL() else {
+        guard status != .stopped else { return }
+        let token = generation
+        let directory = try? await store?.currentDirectoryURL()
+        guard generation == token, !Task.isCancelled else { return }
+        guard let url = directory else {
             problem = .directoryChanged
             return
         }
@@ -173,6 +180,8 @@ final class ThemeCatalogModel {
     }
 
     func cancel() {
+        // Stop accepting callbacks before shutdown suspends to drain old work.
+        status = .stopped
         generation = UUID()
         startupTask?.cancel()
         observationTask?.cancel()
@@ -211,6 +220,5 @@ final class ThemeCatalogModel {
         startupTask = nil; observationTask = nil; refreshTask = nil
         debounceTask = nil; recheckTask = nil
         store = nil
-        status = .stopped
     }
 }

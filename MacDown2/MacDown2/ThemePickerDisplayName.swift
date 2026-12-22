@@ -19,6 +19,29 @@ enum ThemePickerDisplayName {
         }
     }
 
+    /// Only the proposed name is localized. Once stored it belongs to the user.
+    static func copyName(
+        for theme: Theme, existing: Set<String>, bundle: Bundle = .main, locale: Locale
+    ) -> String {
+        let label = name(for: theme, bundle: bundle, locale: locale)
+        let localized = ViewLocalizationBundle.resolve(locale: locale, in: bundle)
+        let suffix = " " + String(localized: "Copy", bundle: localized, locale: locale)
+        let fallback = String(localized: "Custom Theme", bundle: localized, locale: locale)
+        for number in 1 ... 257 {
+            let ending = suffix + (number == 1 ? "" : " \(number)")
+            var base = label
+            while !base.isEmpty, (base + ending).unicodeScalars.count > 80 {
+                base.removeLast()
+            }
+            base = base.trimmingCharacters(in: .whitespaces)
+            let candidate = (base.isEmpty ? fallback : base) + ending
+            if !existing.contains(candidate) {
+                return candidate
+            }
+        }
+        return fallback
+    }
+
     static func menuName(
         for theme: Theme, selectedID: String, bundle: Bundle = .main, locale: Locale = .current
     ) -> String {

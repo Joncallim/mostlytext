@@ -12,7 +12,8 @@ struct ThemeCatalogModelTests {
         let source = try fixture.external(external)
         let original = try Data(contentsOf: source)
         let model = try await fixture.start()
-        await model.importTheme(from: source)
+        model.importTheme(from: source)
+        await model.confirmationTask?.value
         #expect(model.customThemes.count == 1)
         let installed = try #require(model.customThemes.first)
         #expect(installed.stableID != external.stableID)
@@ -30,7 +31,8 @@ struct ThemeCatalogModelTests {
         var changed = original.theme
         changed.name = "Replacement"
         let incoming = try ThemeFile(theme: changed, stableID: original.stableID)
-        try await model.importTheme(from: fixture.external(incoming))
+        try model.importTheme(from: fixture.external(incoming))
+        await model.confirmationTask?.value
         #expect(model.pendingImport != nil)
         #expect(!model.canManage)
         model.resolvePendingImport(.replace)
@@ -55,7 +57,8 @@ struct ThemeCatalogModelTests {
         let external = try fixture.external(ThemeFile(theme: changed, stableID: original.stableID))
         let before = try Data(contentsOf: managed)
         let incoming = try Data(contentsOf: external)
-        await model.importTheme(from: external)
+        model.importTheme(from: external)
+        await model.confirmationTask?.value
         model.cancelPendingImport()
         #expect(model.canManage)
         #expect(try Data(contentsOf: managed) == before)
@@ -94,22 +97,6 @@ struct ThemeCatalogModelTests {
         #expect(model.canManage)
         #expect(model.controller.current.id == file.theme.id)
         #expect(try Data(contentsOf: managed) == file.encoded())
-        await model.shutdown()
-    }
-
-    @Test func acceptedDeletionFallsBackAndDuplicateMakesAnIndependentCustomTheme() async throws {
-        let fixture = try ThemeModelFixture(); defer { fixture.cleanup() }
-        let model = try await fixture.start()
-        await model.duplicate(BundledThemes.light)
-        let file = try #require(model.customThemes.first)
-        #expect(file.theme.name != BundledThemes.light.name)
-        #expect(model.controller.current.id == file.theme.id)
-        await model.prepareDeletion(file.stableID)
-        model.confirmDeletion()
-        await model.confirmationTask?.value
-        #expect(model.customThemes.isEmpty)
-        #expect(model.controller.current == BundledThemes.light)
-        #expect(!FileManager.default.fileExists(atPath: fixture.managed(file.stableID).path))
         await model.shutdown()
     }
 
@@ -250,7 +237,8 @@ struct ThemeCatalogModelTests {
         let source = fixture.root.appendingPathComponent("incoming.json")
         for bytes in [Data("{invalid}".utf8), Data(repeating: 32, count: ThemeFile.maximumFileBytes + 1)] {
             try bytes.write(to: source)
-            await model.importTheme(from: source)
+            model.importTheme(from: source)
+            await model.confirmationTask?.value
             #expect(model.problem != nil)
             #expect(model.customThemes.isEmpty)
             #expect(!model.isBusy)
@@ -265,7 +253,8 @@ struct ThemeCatalogModelTests {
         let source = fixture.root.appendingPathComponent("oversized-theme.json")
         let bytes = Data(repeating: 32, count: ThemeFile.maximumFileBytes + 1)
         try bytes.write(to: source)
-        await model.importTheme(from: source)
+        model.importTheme(from: source)
+        await model.confirmationTask?.value
 
         let problem = try #require(model.problem)
         #expect(problem == .fileTooLarge)
@@ -280,7 +269,7 @@ struct ThemeCatalogModelTests {
 }
 
 @MainActor
-private struct ThemeModelFixture {
+struct ThemeModelFixture {
     let root: URL
     let directory: URL
     let suite = "theme-model-test-" + UUID().uuidString
