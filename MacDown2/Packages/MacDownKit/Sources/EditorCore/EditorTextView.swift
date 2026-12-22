@@ -1,4 +1,5 @@
 import AppKit
+import TextSearch
 
 /// `NSTextView` subclass that draws TextKit-2-safe invisible characters
 /// (spaces, tabs, line endings) directly within the text content area
@@ -118,21 +119,14 @@ public final class EditorTextView: NSTextView {
         drawCurrentLineBackground(in: rect)
     }
 
-    /// Current-document Find match ranges to highlight (EPIC-22 §6.14, Slice
-    /// 5a), set via `EditorTextSystem.setFindHighlights(ranges:currentIndex:)`.
-    /// Empty when the Find bar is closed or has no query. Not `private`:
-    /// read by `EditorTextViewFindHighlightTests` to verify forwarding
-    /// without needing to assert on actual pixel output.
-    private(set) var findHighlightRanges: [NSRange] = []
+    /// Retain the immutable search result. Navigating normally changes only
+    /// the index. The drawing pass looks up visible ranges in this same array.
+    private(set) var findMatches: [SearchMatch] = []
     private(set) var currentFindMatchIndex: Int?
 
-    /// Updates the highlighted match ranges/current index, redrawing only
-    /// when something actually changed — this is called on every keystroke
-    /// typed into the Find bar's query field via
-    /// `EditorFindModel.updateMatches(in:)`.
-    func setFindHighlights(ranges: [NSRange], currentIndex: Int?) {
-        guard ranges != findHighlightRanges || currentIndex != currentFindMatchIndex else { return }
-        findHighlightRanges = ranges
+    func setFindHighlights(matches: [SearchMatch], currentIndex: Int?) {
+        guard currentIndex != currentFindMatchIndex || matches != findMatches else { return }
+        findMatches = matches
         currentFindMatchIndex = currentIndex
         needsDisplay = true
     }
@@ -142,7 +136,7 @@ public final class EditorTextView: NSTextView {
         // Find highlights are translucent and drawn AFTER the view's own drawing: drawn
         // before `super.draw(_:)` — as they once were — the background fill painted over
         // them, so no match was ever visible.
-        if !findHighlightRanges.isEmpty, let textLayoutManager {
+        if !findMatches.isEmpty, let textLayoutManager {
             drawFindHighlights(in: dirtyRect, layoutManager: textLayoutManager)
         }
         if showsInvisibles, let textLayoutManager {

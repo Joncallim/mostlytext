@@ -1498,3 +1498,48 @@ file names and source text untouched when matching equivalent spellings.
 Result validation now checks a generation-local array position instead
 of scanning all earlier rows for each button. Model measurements do not
 establish sidebar interaction latency or final layout acceptance.
+
+### Keeping Find responsive on long documents
+
+Searching in a 10 MB document should leave the editor available while a
+query runs. Repeated queries should never apply an earlier result to a
+different document, selection, search term or visit to the Find bar.
+
+The production Release matcher missed the 200 ms budget on two of four
+case-insensitive searches for a frequent letter in the Unicode fixture.
+The model took 235–247 ms through publication and main-actor samples
+paused for 42–44 ms. A separate test of the equivalent literal search
+using Core Foundation's UTF-16 ranges took 171–175 ms. These measurements
+exclude AppKit layout and paint.
+
+* Keep the existing text search engine, options, whole-word boundaries
+  and regex timeout. Reuse the bridged strings for literal ranges. Match
+  against Foundation's literal string searches, including case folding,
+  combining characters, CRLF and surrogate pairs. Cancel at entry and
+  while enumerating. Never publish a partial answer as complete.
+* Reserve the editor's search generation before scheduling background
+  work. Determine line endings off the main actor. Pick the nearest
+  result by binary search when publishing to the current generation.
+* Keep one immutable copy-on-write snapshot for the current search and
+  use the existing exact string comparison shared with file operations.
+  Avoid repeated full-document hash passes during view updates. Release
+  the snapshot and revoke pending work on dismissal or tab eviction.
+  Preserve query, options and navigation anchor without retaining the hits.
+* Validate live text, composition and selection scope before revealing
+  any match or assigning multiple selections. Keep the existing last
+  check at replacement. Search must never rewrite source for matching.
+* Exercise the ordinary Release engine and model, Unicode and duplicate
+  matches, replacement, cancellation, stale results and controlled
+  close/reopening. Test mounted navigation separately. The search target
+  is independent of the deferred syntax color measurement.
+
+
+Independent review found additional stale selections and status during
+Find refresh. Keep the exact query observable even when Swift considers
+its spellings equivalent. Only an explicit activation or scope toggle can
+sample a selection. Retain the scope across a view remount and fail closed
+after hidden document replacement. A late answer may still highlight valid
+ranges, but moving the editor selection invalidates its right to reveal.
+Keep marked text out of replacement and never use it to refresh a refused
+command. Clear pending presentation, share the immutable match list with
+drawing and start at the first visible hit. Draw only committed content.

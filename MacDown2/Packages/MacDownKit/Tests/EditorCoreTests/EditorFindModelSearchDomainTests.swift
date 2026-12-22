@@ -255,8 +255,8 @@ struct EditorFindModelSearchDomainTests {
         let model = EditorFindModel(query: "(x+x+)+y")
         model.options = SearchOptions(isRegex: true)
         let pathological = String(repeating: "x", count: 40) + "!"
-        let slow = Task { await model.updateMatches(in: pathological, preferringLocationNear: 0) }
-        try? await Task.sleep(for: .milliseconds(100))
+        let slow = model.beginSearch(in: pathological, preferringLocationNear: 0)
+        #expect(model.isSearching)
         let start = ContinuousClock.now
 
         model.query = "x"
