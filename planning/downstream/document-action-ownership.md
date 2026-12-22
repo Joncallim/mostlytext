@@ -69,3 +69,21 @@ retire a stale copy. Preserve legacy lookup and migration redirects, with
 an explicit distinction between an absent path and denied access. Test
 both launch routes, blocked save and quit, retry, unchanged session bytes,
 and exact draft content including a leading byte order mark and CRLF.
+
+## A launch session has one owner
+
+The command server may start while Welcome is open. Installing its listener
+must not consume a saved session on its own in that state. Individual
+commands still wait for recovery before opening documents. If a command
+does arrive during Welcome, a later full restore must wait for that work,
+restore only outstanding clean files and skip paths the user already opened.
+Never rebuild a second editor from the on-disk session after its launch
+snapshot was consumed. Preserve the existing CLI endpoint, trust, deadlines,
+Welcome choice and normal Finder launch behaviour. Test early settlement
+and ordinary dismissal together.
+
+Recovery discovery for an epoch-less record is limited to actual legacy
+filenames and the supported UUID spelling. A Finder backup in the same
+directory is neither a candidate draft nor a reason to block startup.
+A rejected folder request must finish as an empty, idle tree unless a newer
+request already owns it. Exercise a second, valid selection after rejection.

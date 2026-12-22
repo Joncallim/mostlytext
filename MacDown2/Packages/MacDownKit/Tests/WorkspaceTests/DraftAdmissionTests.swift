@@ -69,3 +69,24 @@ struct DraftAdmissionTests {
         #expect(try await buffer.load(for: id, epoch: exact ? epoch : nil) == "draft")
     }
 }
+
+extension DraftAdmissionTests {
+    @Test(arguments: [".notes.md", ".bad.recovery.md", ".recovery copy.md"])
+    func aBackupWithTheSamePrefixIsNeverARecoveryCandidate(_ suffix: String) async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let buffer = RecoveryBuffer(recoveryDirectory: root)
+        let id = UUID().uuidString
+        let epoch = try await buffer.mintRecoveryEpoch()
+        try #require(await buffer.saveCurrentLifetime(content: "original", for: id, version: 1, epoch: epoch))
+        let payload = await buffer.recoveryLocation(for: id, epoch: epoch)
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 100)],
+                                              ofItemAtPath: payload.path)
+        let prefix = try #require(payload.lastPathComponent.split(separator: ".").first)
+        let other = root.appendingPathComponent(String(prefix) + suffix)
+        try Data("backup".utf8).write(to: other)
+        #expect(try await buffer.load(for: id) == "original")
+        try Data([0xFF]).write(to: other)
+        #expect(try await buffer.load(for: id) == "original")
+    }
+}

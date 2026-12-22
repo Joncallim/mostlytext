@@ -234,6 +234,13 @@ extension DocumentActionOwnershipTests {
         #expect(destination.folderSearchModel.root == nil)
         #expect(destination.currentQuickOpenOrigin == nil)
         #expect(destination.model.activeDocument?.text == "chosen")
+
+        await source.setFileTreeRoot(files.original)
+        let retry = try #require(coordinator.openTreeItem(files.second, in: source.fileTreeModel))
+        await retry.value
+        #expect(destination.model.folderURL == files.original.standardizedFileURL)
+        #expect(destination.fileTreeModel.selectedURL == files.second)
+        #expect(destination.currentQuickOpenOrigin != nil)
     }
 }
 

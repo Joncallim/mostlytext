@@ -144,3 +144,40 @@ extension LaunchRestoreSettlingTests {
         #expect(await coordinator.saveSession())
     }
 }
+
+extension LaunchRestoreSettlingTests {
+    @Test(arguments: [false, true])
+    func welcomeAfterAnEarlyCommandNeverRestoresADirtyLifetimeTwice(_ cleanFileAlreadyOpen: Bool) async throws {
+        let (coordinator, root) = try await makeCoordinatorWithADirtySession()
+        defer {
+            coordinator.firstRunWindow?.close()
+            coordinator.controllers.forEach { $0.close() }
+            try? FileManager.default.removeItem(at: root)
+        }
+        let clean = root.appendingPathComponent("other.md")
+        try Data("other".utf8).write(to: clean)
+        let dirty = try #require(coordinator.launchSession?.tabs.first)
+        let session = WorkspaceSession(tabs: [dirty, TabRecord(id: UUID(), fileURL: clean)], activeTabID: dirty.id)
+        coordinator.launchSession = session
+        try #require(coordinator.sessionStore.saveSessionVerified(session))
+        coordinator.firstRunWindow = FirstRunWindowController(onStartWriting: {}, onOpenSample: {}, onClose: {})
+        await coordinator.settleLaunchRestoration()
+        try #require(coordinator.controllers.count == 1)
+        let first = try #require(coordinator.controllers.first)
+        #expect(first.model.activeDocument?.text == "unsaved")
+        if cleanFileAlreadyOpen {
+            await coordinator.openDocument(at: clean)
+        }
+        coordinator.firstRunWindow?.close()
+        coordinator.firstRunWindow = nil
+        coordinator.scheduleSessionRestore { false }
+        await coordinator.awaitLaunchRestore()
+
+        #expect(coordinator.controllers.count == 2)
+        #expect(coordinator.controllers.filter { $0.model.tabStore.activeTabID == dirty.id }.count == 1)
+        #expect(coordinator.controllers.filter { $0.model.activeDocument?.fileURL == clean.standardizedFileURL }.count == 1)
+        #expect(coordinator.controllers.contains { $0 === first })
+        #expect(first.model.activeDocument?.recoveryEpoch == dirty.documentRecoveryEpoch)
+        #expect(await coordinator.saveSession())
+    }
+}
