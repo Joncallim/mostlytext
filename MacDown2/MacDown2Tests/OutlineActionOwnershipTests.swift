@@ -160,16 +160,22 @@ extension OutlineActionOwnershipTests {
             owner.model.sidebarVisible = true
             try await waitFor { json ? !outline.jsonItems.isEmpty : outline.items.count == 2 }
             let editor = system.textView
-            func leftEdge() -> CGFloat { editor.convert(editor.visibleRect, to: nil).minX }
+            @MainActor func leftEdge() -> CGFloat { editor.convert(editor.visibleRect, to: nil).minX }
             try await waitFor { leftEdge() > 150 }
             let visible = leftEdge()
             try #require(window.makeFirstResponder(editor))
             // The visible-list control should never need a second shortcut.
             coordinator.focusOutline(in: owner)
             try await waitFor { window.firstResponder is NSTableView }
+            let mounted = try #require(window.firstResponder as? NSTableView)
             try #require(window.makeFirstResponder(editor))
             owner.model.sidebarVisible = false
-            try await waitFor { leftEdge() < visible - 100 }
+            // During the split animation the editor expands before the table
+            // has really been hidden. A request then tests a visible list.
+            try await waitFor {
+                leftEdge() < visible - 100 &&
+                    (mounted.window == nil || mounted.isHiddenOrHasHiddenAncestor || mounted.visibleRect.isEmpty)
+            }
             try #require(window.firstResponder === editor)
             let original = system.selectedRange
             coordinator.focusOutline(in: owner)
