@@ -295,6 +295,7 @@ extension LaunchRestoreSettlingTests {
             }
             try #require(first.isClosed && coordinator.controllerForDocument(url: clean) == nil)
             try #require(!retired.isVisible)
+            #expect(WindowCoordinator.tabHost(retired) == nil)
             gate.release()
             await blocked.value
             await coordinator.awaitLaunchRestore()
@@ -325,6 +326,36 @@ extension LaunchRestoreSettlingTests {
             #expect(coordinator.controllers.count == 2)
             #expect(coordinator.controllerForDocument(url: clean)?.model.activeDocument?.text == "updated")
             #expect(await coordinator.saveSession())
+        }
+    }
+}
+
+extension LaunchRestoreSettlingTests {
+    @Test func aReplacementOpenedDuringRootLoadingIsAdmittedOnlyOnce() async throws {
+        try await whileWelcomeIsVisible { coordinator, clean, _ in
+            await coordinator.settleLaunchRestoration()
+            let root = clean.deletingLastPathComponent()
+            let gate = FolderSearchGate()
+            defer { gate.release() }
+            coordinator.afterFolderSearchRootRebuild = { await gate.wait() }
+            var admitted: [WindowController] = []
+            let opening = Task { @MainActor in
+                await coordinator.openDocument(
+                    at: clean, folderRoot: root, folderAccessURL: root, shouldContinue: { true },
+                    admitting: { admitted.append($0); return true }
+                )
+            }
+            try #require(await FolderSearchGate.waitForEntry(gate.entered, timeout: .seconds(5)))
+            try Data("replacement".utf8).write(to: clean, options: .atomic)
+            await coordinator.openDocument(at: clean)
+            let winner = try #require(coordinator.controllerForDocument(url: clean))
+            gate.release()
+            await opening.value
+            #expect(admitted.count == 1)
+            #expect(admitted.first === winner)
+            #expect(coordinator.controllers.count == 2)
+            #expect(winner.model.activeDocument?.text == "replacement")
+            #expect(winner.model.folderURL == root.standardizedFileURL)
         }
     }
 }
