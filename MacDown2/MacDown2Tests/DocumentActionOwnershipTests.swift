@@ -53,7 +53,14 @@ struct DocumentActionOwnershipTests {
 }
 
 extension DocumentActionOwnershipTests {
-    private func prepareFolders(in parent: URL) throws -> (URL, URL, URL, URL) {
+    private struct Folders {
+        let original: URL
+        let replacement: URL
+        let first: URL
+        let second: URL
+    }
+
+    private func prepareFolders(in parent: URL) throws -> Folders {
         let original = parent.appendingPathComponent("A", isDirectory: true)
         let replacement = parent.appendingPathComponent("B", isDirectory: true)
         for directory in [original, replacement] {
@@ -63,23 +70,23 @@ extension DocumentActionOwnershipTests {
         let second = original.appendingPathComponent("second.md")
         try Data("first".utf8).write(to: first)
         try Data("chosen".utf8).write(to: second)
-        return (original, replacement, first, second)
+        return Folders(original: original, replacement: replacement, first: first, second: second)
     }
 
     @Test(arguments: ["pending", "loading", "rebuilding", "closed", "created", "stable"])
     func sidebarOpenBelongsToTheWindowAndRootThatChoseIt(_ point: String) async throws {
         let parent = try TextFilterCoordinatorTests.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: parent) }
-        let (original, replacement, first, second) = try prepareFolders(in: parent)
+        let files = try prepareFolders(in: parent)
         let coordinator = FolderSearchTestSupport.makeCoordinator()
         defer { coordinator.controllers.forEach { $0.close() } }
-        await coordinator.openDocument(at: first, folderRoot: original)
-        let owner = try #require(coordinator.controllerForDocument(url: first))
+        await coordinator.openDocument(at: files.first, folderRoot: files.original)
+        let owner = try #require(coordinator.controllerForDocument(url: files.first))
         let model = owner.fileTreeModel
         let context = model.beginOperation()
         var crossedBoundary = false
         let switchRoot: @MainActor () async -> Void = {
-            await owner.setFileTreeRoot(replacement)
+            await owner.setFileTreeRoot(files.replacement)
             crossedBoundary = true
         }
         if point == "loading" || point == "created" {
@@ -88,32 +95,73 @@ extension DocumentActionOwnershipTests {
             coordinator.afterFolderSearchRootRebuild = switchRoot
         }
         if point == "created" {
-            model.pendingOpenURL = second
+            model.pendingOpenURL = files.second
         }
         let pending = try #require(coordinator.openTreeItem(
-            second, in: model, createdBy: point == "created" ? context : nil
+            files.second, in: model, createdBy: point == "created" ? context : nil
         ))
         if point == "pending" {
-            await owner.setFileTreeRoot(replacement)
+            await owner.setFileTreeRoot(files.replacement)
         }
         if point == "closed" {
             coordinator.removeController(owner)
+            owner.close()
         }
         await pending.value
         coordinator.afterFolderSearchFileLoad = nil
         coordinator.afterFolderSearchRootRebuild = nil
         #expect(crossedBoundary == ["loading", "created", "rebuilding"].contains(point))
         if point == "stable" {
-            let opened = try #require(coordinator.controllerForDocument(url: second))
+            let opened = try #require(coordinator.controllerForDocument(url: files.second))
             #expect(opened.model.activeDocument?.text == "chosen")
-            #expect(opened.fileTreeModel.selectedURL == second)
-            #expect(opened.fileTreeModel.root == original.standardizedFileURL)
+            #expect(opened.fileTreeModel.selectedURL == files.second)
+            #expect(opened.fileTreeModel.root == files.original.standardizedFileURL)
             #expect(opened.fileTreeModel.renamingURL == nil)
         } else {
-            #expect(coordinator.controllerForDocument(url: second) == nil)
-            #expect(!coordinator.recentFileDocuments.documents.contains(second))
+            #expect(coordinator.controllerForDocument(url: files.second) == nil)
+            #expect(!coordinator.recentFileDocuments.documents.contains(files.second))
             #expect(model.pendingOpenURL == nil)
         }
-        #expect(try Data(contentsOf: second) == Data("chosen".utf8))
+        #expect(try Data(contentsOf: files.second) == Data("chosen".utf8))
+    }
+
+    @Test func quickOpenCarriesTheChosenRowToTheDestinationTab() async throws {
+        let parent = try TextFilterCoordinatorTests.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let files = try prepareFolders(in: parent)
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        defer { coordinator.controllers.forEach { $0.close() } }
+        await coordinator.openDocument(at: files.first, folderRoot: files.original)
+        let owner = try #require(coordinator.controllerForDocument(url: files.first))
+        let window = try #require(owner.window)
+        let origin = try #require(owner.currentQuickOpenOrigin)
+        let gate = QuickOpenActionGate(index: owner.workspaceFileIndex) { owner.currentQuickOpenOrigin }
+        await coordinator.openQuickOpenItem(
+            files.second, origin: origin, controller: owner, window: window, gate: gate
+        )
+        let opened = try #require(coordinator.controllerForDocument(url: files.second))
+        #expect(opened.fileTreeModel.selectedURL == files.second)
+        #expect(opened.fileTreeModel.root == origin.lexicalRoot)
+        #expect(opened.fileTreeModel.rootAccessURL == origin.accessRoot)
+    }
+
+    @Test func changingTheAccessPathAloneRetiresTheSelectedFolder() async throws {
+        let parent = try TextFilterCoordinatorTests.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let files = try prepareFolders(in: parent)
+        let alias = parent.appendingPathComponent("alias")
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: files.original)
+        let fixture = try TextFilterCoordinatorTests.makeController()
+        defer { fixture.controller.close() }
+        await fixture.controller.setFileTreeRoot(alias, accessURL: files.original)
+        let model = fixture.controller.fileTreeModel
+        try #require(model.selectedRootIsCurrent)
+        let moved = parent.appendingPathComponent("moved")
+        try FileManager.default.moveItem(at: files.original, to: moved)
+        try FileManager.default.removeItem(at: alias)
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: moved)
+        try FileManager.default.createDirectory(at: files.original, withIntermediateDirectories: true)
+        #expect(!model.selectedRootIsCurrent)
+        #expect(fixture.controller.currentQuickOpenOrigin == nil)
     }
 }
