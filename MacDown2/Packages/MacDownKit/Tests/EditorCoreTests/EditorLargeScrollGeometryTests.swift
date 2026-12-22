@@ -96,6 +96,105 @@ struct EditorLargeScrollGeometryTests {
         #expect(Array(system.textView.string.utf16) == Array(model.text.utf16))
     }
 
+    @Test("A distant source reveal keeps unrelated selections through the destination layout")
+    func settledSourceRevealPreservesMultipleSelections() async throws {
+        try await withLongDocument { system, scroll, model in
+            let source = model.text
+            let tail = (source as NSString).range(of: "## Tail `omega`")
+            let ranges = [NSRange(location: 0, length: 2), NSRange(location: 8, length: 4)]
+            system.selectionSet = EditorSelectionSet(ranges: ranges, primaryIndex: 1)
+            let initial = system.selectionSet
+            #expect(initial.ranges.count == 2)
+            system.scrollToVisible(utf16Range: tail)
+            try await Task.sleep(for: .milliseconds(120))
+            scroll.layoutSubtreeIfNeeded()
+            let visible = try #require(system.visibleUTF16Range)
+            #expect(NSIntersectionRange(visible, tail) == tail)
+            #expect(system.selectionSet == initial)
+            system.scrollToVisible(utf16Range: ranges[0])
+            try await Task.sleep(for: .milliseconds(120))
+            scroll.layoutSubtreeIfNeeded()
+            let returned = try #require(system.visibleUTF16Range)
+            #expect(NSIntersectionRange(returned, ranges[0]) == ranges[0])
+            #expect(system.selectionSet == initial)
+            #expect(Array(system.textView.string.utf16) == Array(source.utf16))
+        }
+    }
+
+    @Test("Preview receives the settled top line during a distant source reveal")
+    func sourceRevealReportsOnlyTheCurrentDestination() async throws {
+        try await withLongDocument { system, scroll, model in
+            let tail = (model.text as NSString).range(of: "## Tail `omega`")
+            model.scrollOffsets.removeAll()
+            system.scrollToVisible(utf16Range: tail)
+            let destination = system.topVisibleUTF16Offset
+            #expect(destination > 0)
+            #expect(!model.scrollOffsets.isEmpty)
+            #expect(Set(model.scrollOffsets) == [destination])
+            try await Task.sleep(for: .milliseconds(120))
+            scroll.layoutSubtreeIfNeeded()
+            let visible = try #require(system.visibleUTF16Range)
+            #expect(NSIntersectionRange(visible, tail) == tail)
+            #expect(model.scrollOffsets.last == system.topVisibleUTF16Offset)
+        }
+    }
+
+    @Test("A distant source reveal cannot change marked text, its selection or its range")
+    func sourceRevealPreservesActiveComposition() async throws {
+        try await withLongDocument { system, scroll, _ in
+            let view = system.textView
+            system.selectedRange = NSRange(location: 3, length: 0)
+            view.setMarkedText("にほ", selectedRange: NSRange(location: 1, length: 0),
+                               replacementRange: NSRange(location: NSNotFound, length: 0))
+            try #require(view.hasMarkedText())
+            defer { view.unmarkText() }
+            let source = view.string
+            let selection = system.selectedRange
+            let markedRange = view.markedRange()
+            let tail = (source as NSString).range(of: "## Tail `omega`")
+            try #require(tail.location != NSNotFound)
+            system.scrollToVisible(utf16Range: tail)
+            try await Task.sleep(for: .milliseconds(120))
+            scroll.layoutSubtreeIfNeeded()
+            #expect(view.hasMarkedText())
+            #expect(view.markedRange() == markedRange)
+            #expect(system.selectedRange == selection)
+            #expect(Array(view.string.utf16) == Array(source.utf16))
+        }
+    }
+
+    private func withLongDocument(
+        _ check: @MainActor (EditorTextSystem, NSScrollView, LargeScrollSourceBox) async throws -> Void
+    ) async throws {
+        let line = String(repeating: "plain words ", count: 15) + "\n"
+        let source = "# Top\n\n" + String(repeating: line, count: 5800) + "\n## Tail `omega`\n"
+        try #require((source as NSString).length > ContentHeightMeter.estimationThreshold)
+        let model = LargeScrollSourceBox(source)
+        let identity = UUID().uuidString
+        let store = EditorTextSystemStore()
+        let host = NSHostingView(rootView: EditorView(
+            text: Binding(get: { model.text }, set: { model.text = $0 }),
+            identity: identity, configuration: .default, store: store,
+            onScrollChange: { model.scrollOffsets.append($0) }
+        ))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 320),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        host.frame = NSRect(x: 0, y: 0, width: 800, height: 320)
+        window.contentView = host
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil); window.close(); store.evictAll() }
+        host.layoutSubtreeIfNeeded()
+        let system = try #require(store.existingSystem(for: identity))
+        let scroll = try #require(system.textView.enclosingScrollView)
+        scroll.frame = host.bounds
+        system.textView.frame = NSRect(x: 0, y: 0, width: 800, height: 50000)
+        scroll.layoutSubtreeIfNeeded()
+        system.syncFrameHeightToContent()
+        try await check(system, scroll, model)
+    }
+
     private func visibleTail(system: EditorTextSystem, scroll: NSScrollView,
                              tail: NSRange) async throws -> NSRange? {
         for _ in 0 ..< 25 {
@@ -113,6 +212,7 @@ struct EditorLargeScrollGeometryTests {
 @MainActor
 private final class LargeScrollSourceBox {
     var text: String
+    var scrollOffsets: [Int] = []
     init(_ text: String) {
         self.text = text
     }

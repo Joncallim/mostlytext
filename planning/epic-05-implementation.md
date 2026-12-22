@@ -629,3 +629,28 @@ as well as matching the independent accent oracle. Retain the before and
 after pixel comparisons and the original timing boundary. Report time for
 the navigation separately. Check an unrelated selection, scroll away,
 shrink, IME and the original return trip after the change.
+
+### Settling a source reveal without intermediate Preview positions
+
+Moving the viewport to the source before the native scroll passed the
+ten edit cases but lost the tail of a different document with 5,800
+wrapped paragraphs. In the guest trace, the requested offset was
+1,049,820. The first scroll reported [1,049,276, 1,049,848). During
+layout, the destination moved from y 333830 to 344532. The visible
+range then began at 1,016,153. Laying out that viewport, retaining its
+revised frame and revealing the same range once in the same command
+restored the destination. Calling layout or scrolling twice alone failed.
+
+A mounted control for two unrelated selections also returned no visible
+range on its first 120 ms read. Four isolated repeats passed. The
+failure remains recorded. Keep the selection, both legs, the 120 ms
+read and a separate active composition control.
+
+The normal editor callback feeding Preview and Outline then reported
+three offsets for one reveal in two separate tests. It included
+1,012,340 before settling at 1,048,540. Consolidate only the synchronous
+bounds notifications for the explicit, offscreen reveal. Let the existing
+observer report the actual final offset once, after clearing the reveal.
+A replacement, user navigation or a detached system cancels it. Preserve
+all ordinary scrolling, including the next scroll after the reveal.
+No timer or further scroll may run after the command returns.
