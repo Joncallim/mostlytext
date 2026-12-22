@@ -12,10 +12,11 @@ import Workspace
 @Suite("External-file source fidelity", .serialized)
 struct ExternalSourceFidelityTests {
     @MainActor
-    private struct Fixture {
+    struct Fixture {
         let directory: URL
         let url: URL
         let model: WorkspaceModel
+        let editorStore: EditorTextSystemStore
         let editor: EditorTextSystem
         let controller: ExternalFileController
 
@@ -25,7 +26,7 @@ struct ExternalSourceFidelityTests {
         }
     }
 
-    private func fixture(
+    func fixture(
         original: String,
         monitor: DocumentFileMonitor = DocumentFileMonitor()
     ) throws -> Fixture {
@@ -49,10 +50,11 @@ struct ExternalSourceFidelityTests {
             model: model, editorStore: editorStore, identity: identity, monitor: monitor
         )
         controller.boundURL = url.standardizedFileURL
-        return Fixture(directory: directory, url: url, model: model, editor: editor, controller: controller)
+        return Fixture(directory: directory, url: url, model: model, editorStore: editorStore,
+                       editor: editor, controller: controller)
     }
 
-    private func waitUntil(
+    func waitUntil(
         _ description: String,
         timeout: Duration = .seconds(3),
         _ condition: @MainActor () -> Bool
