@@ -82,6 +82,11 @@ extension WindowCoordinator {
     /// first. JSON documents route to the JSON outline channel.
     func focusOutline() {
         guard let controller = controllers.first(where: { $0.window == NSApp.keyWindow }) else { return }
+        focusOutline(in: controller)
+    }
+
+    func focusOutline(in controller: WindowController) {
+        guard !controller.isClosed, controllers.contains(where: { $0 === controller }) else { return }
         controller.model.sidebarVisible = true
         controller.model.setSectionExpanded(.outline, true)
         if controller.model.activeDocument?.format.id == "json" {

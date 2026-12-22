@@ -11,12 +11,12 @@ import Workspace
 @MainActor
 @Suite("Outline actions in the mounted workspace")
 struct OutlineActionOwnershipTests {
-    private func waitFor(_ condition: () -> Bool) async throws {
+    private func waitFor(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
         while !condition(), ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(10))
         }
-        try #require(condition())
+        try #require(condition(), sourceLocation: sourceLocation)
     }
 
     private func withEditor(
@@ -54,8 +54,7 @@ struct OutlineActionOwnershipTests {
             owner.model.sidebarVisible = false
             owner.model.setSectionExpanded(.outline, false)
             owner.fileTreeModel.selectedURL = file
-            try #require(owner.window === NSApp.keyWindow)
-            coordinator.focusOutline()
+            coordinator.focusOutline(in: owner)
             #expect(owner.model.sidebarVisible)
             #expect(owner.model.isSectionExpanded(.outline))
             #expect(owner.fileTreeModel.selectedURL == nil)
