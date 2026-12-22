@@ -47,7 +47,7 @@ extension WindowCoordinator {
             defer { self?.pendingNewDocumentTasks[key] = nil }
             guard let self, let controller else { return }
             let created = await model.newManagedDocument(encoding: encoding) {
-                !Task.isCancelled && self.controllers.contains { $0 === controller }
+                !Task.isCancelled && !controller.isClosed && self.controllers.contains { $0 === controller }
             }
             guard created else {
                 (controller.window as? DocumentWindow)?.newDocumentFocus = nil
