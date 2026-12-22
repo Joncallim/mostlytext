@@ -43,6 +43,7 @@ final class FolderSearchModel {
     /// not borrow the new run's folder when it is clicked.
     struct PresentedResult: Identifiable {
         let match: FolderSearchMatch
+        let slot: Int
         let generation: Int
         let accessRoot: URL
         let lexicalRoot: URL
@@ -53,6 +54,10 @@ final class FolderSearchModel {
     }
 
     var query = "" {
+        didSet { scheduleSearch() }
+    }
+
+    var scope = FolderSearchScope() {
         didSet { scheduleSearch() }
     }
 
@@ -118,44 +123,40 @@ final class FolderSearchModel {
     var replaceGeneration = 0
     var previewGeneration = 0
 
+    private struct Request: Sendable {
+        let query: String
+        let scope: FolderSearchScope
+        let authority: FileStoreRootAuthority?
+    }
+
     private let performSearch: @Sendable (
         URL,
-        String,
+        Request,
         @escaping @Sendable (FolderSearchMatch) async -> Void
     ) async -> FolderSearchOutcome
-    /// Coalesces rapid keystrokes into far fewer real `WorkspaceSearchEngine
-    /// .search` calls — unlike `QuickOpenModel.scheduleQuery()`, which this
-    /// class otherwise mirrors, each call here is genuine disk I/O and
-    /// regex matching (per `WorkspaceSearchEngine.search`'s own doc
-    /// comment, cancellation is only checked between/around files, never
-    /// mid-file), not an in-memory scan — an independent review of this
-    /// slice found that without a debounce, every keystroke still does at
-    /// least one real file's worth of I/O and matching before its search is
-    /// cancelled. `setRoot(_:)` re-runs the current query WITHOUT this
-    /// debounce (`scheduleSearch(debounced: false)`), matching
-    /// `QuickOpenModel.refresh()`'s own "one real scan per opening, not
-    /// delayed like a keystroke" precedent — opening a folder is a discrete
-    /// action, not a burst of rapid edits to coalesce.
+    /// Coalesce keystrokes before beginning actual disk I/O and regex
+    /// matching. Opening a different root always skips the debounce.
     private let debounce: Duration
     private var generation = 0
     private var currentTask: Task<Void, Never>?
 
     init(
         index: WorkspaceFileIndex,
-        filter: FolderSearchFilter = FolderSearchFilter(),
         debounce: Duration = .milliseconds(150)
     ) {
         let engine = WorkspaceSearchEngine()
         let replaceEngine = Self.makeReplaceEngine()
         performReplace = replaceEngine.run
         performPreview = replaceEngine.preview
-        performSearch = { root, query, onMatch in
-            await engine.search(
+        performSearch = { root, request, onMatch in
+            guard let authority = request.authority else { return .indexUnavailable }
+            return await engine.search(
                 root: root,
                 index: index,
-                query: query,
-                options: SearchOptions(),
-                filter: filter,
+                rootAuthority: authority,
+                query: request.query,
+                options: request.scope.options,
+                filter: request.scope.filter,
                 onMatch: onMatch
             )
         }
@@ -179,7 +180,9 @@ final class FolderSearchModel {
         performReplace: FolderReplaceRunner? = nil,
         performPreview: FolderReplacePreviewBuilder? = nil
     ) {
-        self.performSearch = performSearch
+        self.performSearch = { root, request, onMatch in
+            await performSearch(root, request.query, onMatch)
+        }
         self.debounce = debounce
         let real = Self.makeReplaceEngine()
         self.performReplace = performReplace ?? real.run
@@ -248,10 +251,10 @@ final class FolderSearchModel {
         outcome = nil
         resetReplaceReview(keepingSummary: keepingReplaceSummary)
 
-        let currentQuery = query
-        guard let root, !currentQuery.isEmpty else {
+        let request = Request(query: query, scope: scope, authority: publicationRoot)
+        guard let root, !request.query.isEmpty else {
             isSearching = false
-            if rootUnavailable, !currentQuery.isEmpty {
+            if rootUnavailable, !request.query.isEmpty {
                 outcome = .indexUnavailable
             }
             return
@@ -269,7 +272,7 @@ final class FolderSearchModel {
                 }
                 guard generation == thisGeneration else { return }
             }
-            let searchOutcome = await performSearch(root, currentQuery) { @MainActor [weak self] match in
+            let searchOutcome = await performSearch(root, request) { @MainActor [weak self] match in
                 guard let self, generation == thisGeneration else { return }
                 if let reviewedIncludedResults,
                    reviewedIncludedResults[match.relativePath]?.revision != match.revision {
@@ -278,6 +281,7 @@ final class FolderSearchModel {
                 results.append(match)
                 presentedResults.append(PresentedResult(
                     match: match,
+                    slot: presentedResults.count,
                     generation: thisGeneration,
                     accessRoot: root,
                     lexicalRoot: lexicalRoot
@@ -293,6 +297,7 @@ final class FolderSearchModel {
         generation == result.generation
             && root == result.accessRoot
             && (lexicalRoot ?? root) == result.lexicalRoot
-            && presentedResults.contains { $0.id == result.id && $0.match == result.match }
+            && presentedResults.indices.contains(result.slot)
+            && presentedResults[result.slot].match == result.match
     }
 }

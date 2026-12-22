@@ -109,7 +109,7 @@ struct FolderSearchOrigin {
 /// file tree already route through) rather than inventing a third opening
 /// mechanism, per §6.15's own precedent.
 extension WindowCoordinator {
-    /// `range` is the first match's own UTF-16 range in `relativePath`'s
+    /// `range` is the selected match's original UTF-16 range in `relativePath`'s
     /// text, as read at search time. If the file is already open and has
     /// been edited since, the live buffer may no longer agree with that
     /// range — `revealSelection` clamps against the live text length

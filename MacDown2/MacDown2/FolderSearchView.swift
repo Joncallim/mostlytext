@@ -2,26 +2,13 @@ import FileCore
 import SwiftUI
 import TextSearch
 
-/// Folder search's sidebar content (EPIC-22 §6.16, Slice 7b): a search
-/// field plus results grouped by file, streamed in as `FolderSearchModel`
-/// finds them. Embedded directly in `SidebarView`'s own `List` (inside the
-/// `.search` section's `DisclosureGroup`, like `.folder`/`.outline`), not a
-/// floating panel — see `SidebarSection.search`'s own doc comment for why.
-///
-/// Each result row shows the matched file and its match count; activating
-/// a row opens that file and reveals its first match
-/// (`WindowCoordinator.openFolderSearchResult`), the same "open via the
-/// existing document-open path" precedent Quick Open already established
-/// (§6.15). Per-match line/column and a contextual excerpt (issue #112's
-/// own "file, line, column and contextual excerpt") are deferred to a
-/// follow-up polish pass — `SearchMatch` itself only carries a UTF-16
-/// range today, and computing an excerpt per match would mean re-reading
-/// file content the engine has already discarded once matching finished;
-/// this is a real, disclosed gap, not something to silently skip.
+/// Folder search is scoped to a sidebar window. The file button opens the
+/// first hit and each excerpt opens its own range. Replacement remains a
+/// file-level operation with independent review and revision checks.
 struct FolderSearchView: View {
     @Environment(\.locale) private var locale
     @Bindable var model: FolderSearchModel
-    let onOpen: (FolderSearchModel.PresentedResult) -> Void
+    let onOpen: (FolderSearchModel.PresentedResult, Int) -> Void
 
     var body: some View {
         let review = model.replaceConfirmation
@@ -33,6 +20,8 @@ struct FolderSearchView: View {
                     .disabled(model.isReplacing)
                     .accessibilityLabel("Folder search")
                     .accessibilityIdentifier("folderSearchField")
+                FolderSearchControls(scope: $model.scope)
+                    .disabled(model.isReplacing)
                 Button {
                     model.isReplaceVisible.toggle()
                 } label: {
@@ -95,7 +84,7 @@ struct FolderSearchView: View {
                             .accessibilityIdentifier("folderReplaceInclude-\(fileMatch.relativePath)")
                     }
                     Button {
-                        onOpen(presented)
+                        onOpen(presented, 0)
                     } label: {
                         FolderSearchResultRow(fileMatch: fileMatch)
                     }
@@ -118,6 +107,8 @@ struct FolderSearchView: View {
                         .accessibilityIdentifier("folderReplacePreviewToggle-\(fileMatch.relativePath)")
                     }
                 }
+                FolderSearchLocations(result: presented, onOpen: onOpen)
+                    .disabled(!model.isCurrentResult(presented))
                 if model.isReplaceVisible, model.isCurrentResult(presented),
                    model.expandedPaths.contains(fileMatch.relativePath) {
                     FolderReplacePreviewView(preview: model.previews[fileMatch.relativePath])
@@ -135,6 +126,12 @@ struct FolderSearchView: View {
 
     @ViewBuilder
     private var replaceControls: some View {
+        if model.scope.options.isRegex {
+            Text("Replacement text is used literally.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
         TextField("Replace with…", text: $model.replacement)
             .textFieldStyle(.plain)
             .padding(.vertical, 4)
@@ -245,6 +242,11 @@ struct FolderSearchView: View {
                 .accessibilityIdentifier("folderSearchStatus")
         case (false, false, .timedOut):
             Text("Search took too long — results are incomplete")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("folderSearchStatus")
+        case (false, false, .invalidRegex):
+            Text("Invalid regular expression")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("folderSearchStatus")

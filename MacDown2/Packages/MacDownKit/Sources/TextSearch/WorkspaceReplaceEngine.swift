@@ -14,9 +14,9 @@ public struct ReplacementFileResult: Sendable, Equatable {
 /// Applies an accepted Replace in Folder (EPIC-22 issue #112, Slice 7c) and
 /// builds the before/after preview the user reviews first.
 ///
-/// Safety contract, per file: the file is re-read and its bytes must still
-/// hash to the revision the user reviewed (offsets are only meaningful
-/// against that exact content); the fresh snapshot's own revision is then
+/// The reopened file must match the physical file, time and bytes the
+/// user reviewed. A different file with identical text needs a fresh
+/// decision. The fresh snapshot's revision is then
 /// passed as `FileStore.write`'s `expectedRevision`, so a writer that wins
 /// between this read and publication is detected by `FileStore`'s
 /// conditional publication instead of being overwritten. The file's own
@@ -102,7 +102,8 @@ public actor WorkspaceReplaceEngine {
 
     public func preview(root: URL, plan: ReplacementPlan) -> ReplacementFilePreview {
         let snapshot: FileSnapshot
-        switch verifiedSnapshot(for: plan, root: root) {
+        guard let authority = try? FileStoreRootAuthority(root: root) else { return .unreadable }
+        switch verifiedSnapshot(for: plan, root: root, authority: authority) {
         case let .success(value): snapshot = value
         case let .failure(outcome):
             switch outcome {
@@ -125,7 +126,7 @@ public actor WorkspaceReplaceEngine {
     ) async -> ReplacementFileOutcome {
         guard let publicationRoot else { return .skippedUnreadable }
         let snapshot: FileSnapshot
-        switch verifiedSnapshot(for: plan, root: root) {
+        switch verifiedSnapshot(for: plan, root: root, authority: publicationRoot) {
         case let .success(value): snapshot = value
         case let .failure(outcome): return outcome
         }
@@ -203,7 +204,9 @@ public actor WorkspaceReplaceEngine {
         case failure(ReplacementFileOutcome)
     }
 
-    private func verifiedSnapshot(for plan: ReplacementPlan, root: URL) -> VerifiedRead {
+    private func verifiedSnapshot(
+        for plan: ReplacementPlan, root: URL, authority: FileStoreRootAuthority
+    ) -> VerifiedRead {
         // Split on the `/` BYTE, not the `Character`: a `/` followed by a combining mark is one `Character`, so the
         // path was
         // never split and a symlinked directory above such a file was never checked (writes went through the link).
@@ -225,15 +228,19 @@ public actor WorkspaceReplaceEngine {
 
         let snapshot: FileSnapshot
         do {
-            snapshot = try store.readSnapshot(from: current)
+            snapshot = try store.readSnapshot(
+                from: current, under: authority, maximumBytes: WorkspaceSearchEngine.maximumSearchableFileSize
+            )
         } catch {
-            if case .fileChangedDuringRead = error {
+            if Task.isCancelled {
+                return .failure(.notAttempted)
+            }
+            if case FileStoreError.fileChangedDuringRead = error {
                 return .failure(.skippedChangedSinceSearch)
             }
             return .failure(.skippedUnreadable)
         }
-        guard snapshot.revision.sha256 == plan.revision.sha256,
-              snapshot.revision.fileSize == plan.revision.fileSize
+        guard snapshot.revision.isSameObjectAndContent(as: plan.revision)
         else { return .failure(.skippedChangedSinceSearch) }
         return .success(snapshot)
     }

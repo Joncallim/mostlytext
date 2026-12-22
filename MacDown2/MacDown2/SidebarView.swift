@@ -192,12 +192,11 @@ struct SidebarView: View {
             // NEW root that happens to share that path -- silently opening
             // the wrong file, rather than the file the user actually saw
             // and clicked.
-            FolderSearchView(model: folderSearchModel) { presented in
-                guard folderSearchModel.isCurrentResult(presented),
+            FolderSearchView(model: folderSearchModel) { presented, index in
+                guard let range = folderSearchModel.matchRange(in: presented, at: index),
                       let root = folderSearchModel.root,
                       root == presented.accessRoot,
                       folderSearchModel.lexicalRoot == presented.lexicalRoot,
-                      let firstMatch = presented.match.matches.first,
                       let originController = coordinator?.controllers.first(where: {
                           $0.folderSearchModel === folderSearchModel
                       })
@@ -219,7 +218,7 @@ struct SidebarView: View {
                         // would give it; access is still the physical root.
                         root: presented.lexicalRoot,
                         folderAccessURL: root,
-                        range: firstMatch.range,
+                        range: range,
                         origin: origin
                     )
                 }

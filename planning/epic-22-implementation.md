@@ -1435,3 +1435,66 @@ Per `EPIC_STANDARD.md` §4, plus the epic issue's own acceptance criteria (both 
 - 2026-09-29: **Slice 9e implemented (native snippets).** See the Slice 9 status block.
 - 2026-10-01: **Slice 10b implemented (line-ending fidelity for Return and replacement text).**
 - 2026-10-01: **Slice 9 complete (#179–#184); Slice 10a implemented (#174 metadata preservation).** Discovered while verifying: swiftformat rewrites `allSatisfy { $0.x }` to a key path, which `#expect` cannot compile as non-throwing — use `filter { !$0.x }.isEmpty` in tests. A CI-only 164 s stall in `WindowCoordinatorPaletteOriginTargetingTests` passed on re-run (known main-actor-stall flake).
+## Folder search in the sidebar — completing the search and review path
+
+Baseline 22 December 2026. The sidebar always searched with default options,
+showed one count per file and opened only its first match. This completes
+§6.16 using the existing workspace index, TextSearch engine, FileCore
+authority and document-open path. It depends on the single-use replacement
+review in PR #480. It adds no plug-in, persistence or network access.
+
+* Keep literal, case-insensitive, visible files as the default. Capture the
+  query, case, word and regex switches plus include/exclude globs and hidden
+  opt-in with one search generation. Any change retires its predecessor
+  and its pending replacement confirmation. Replacement text stays literal.
+  Exclusions win. Do not follow a new link under a previously indexed
+  directory to collect excerpts. Read through the selected directory
+  descriptor and check revision and byte budget on the opened file.
+* Bound glob matching without recursive wildcard backtracking. Keep the
+  file size and result limits, add a per-file limit and report truncation
+  explicitly. An incomplete search cannot authorize Replace. Compute rows
+  on the search actor in one forward pass over each matched snapshot.
+  Count CRLF as one terminator and use one-based grapheme columns as in
+  Go to Line. Keep a bounded excerpt per hit and no retained file bodies.
+* The file button still opens its first match. The hit buttons select their
+  exact UTF-16 ranges using the existing origin, root and generation checks.
+  Keep generation-bound file-level replacement preview, include/exclude
+  and conditional writes. Never interpret the context text as markup.
+  Keep long results paged. Localize controls and accessible labels in the
+  existing app catalog with review flags for translations.
+* Verify real temporary directories, changed roots, symlinks, byte and
+  match limits, skipped files, excluded paths, Unicode and mixed newlines,
+  cancellation and late callbacks, regex errors, targeted selection and
+  stale review refusal. A successful model run does not sign off Finder,
+  VoiceOver, language review or the signed application.
+
+### Search verification and boundary review
+
+The total remains 5,000 hits. A single file contributes at most 1,000
+and search continues through later files while capacity remains. Both
+caps report incomplete results. Each page shows at most five matches
+per file. Each excerpt retains at most 96 UTF-16 units. Patterns use
+the existing `*` and `**` grammar with comma separation and canonical
+Unicode equivalence. A field containing only separators selects no
+files. A blank include field keeps all otherwise eligible files.
+
+An independent check reproduced two cases where identical bytes in a
+different file were accepted and a cancelled last read looked complete.
+The replacement decision now requires the reviewed identity, timestamp,
+size and hash. The range-bounds fixture previously supplied the first
+file's revision for its second file. It now gets the second file's actual
+revision, while preserving the invalid-range and continuation assertions.
+New folder access tests also failed for aliased and moved parents during
+iteration. Record the physical directory name and identity at indexing,
+require both before and after descriptor reads and check the retained
+root itself. An intentionally indexed directory link stays searchable.
+A moved target or a new link to a moved directory needs a fresh index.
+Replacement never follows links under the selected root.
+
+A second review checked Unicode positions and wildcard equivalence.
+The controls caught a missed exclusion between composed and decomposed
+filenames and excerpts that could omit a matched combining mark. Keep
+file names and source text untouched when matching equivalent spellings.
+Result validation now checks a generation-local array position instead
+of scanning all earlier rows for each button. Model measurements do not
+establish sidebar interaction latency or final layout acceptance.

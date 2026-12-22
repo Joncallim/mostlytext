@@ -291,7 +291,7 @@ public struct FileStore: Sendable {
         return published
     }
 
-    private func metadata(at url: URL) throws(FileStoreError) -> FileMetadata {
+    func metadata(at url: URL) throws(FileStoreError) -> FileMetadata {
         let attributes: [FileAttributeKey: Any]
         do {
             attributes = try FileManager.default.attributesOfItem(atPath: url.path)
@@ -314,7 +314,7 @@ public struct FileStore: Sendable {
         )
     }
 
-    private func sha256(_ data: Data) -> String {
+    func sha256(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 

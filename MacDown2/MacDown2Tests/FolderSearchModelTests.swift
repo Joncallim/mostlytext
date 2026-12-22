@@ -33,7 +33,7 @@ struct FolderSearchModelTests {
         #expect(!model.isConfirmingReplace)
     }
 
-    private final class TempTree {
+    final class TempTree {
         let root: URL
 
         init(_ files: [String: String]) throws {
@@ -349,18 +349,19 @@ private actor ObservedBool {
 
 /// A real wall-clock deadline, not a fixed iteration/yield-count budget —
 /// same shape as `QuickOpenModelTests`' own `waitUntil` helper.
-@MainActor
-private func waitUntil(
-    _ condition: @escaping @MainActor @Sendable () -> Bool,
-    timeout: Duration = .seconds(5)
-) async {
-    let clock = ContinuousClock()
-    let deadline = clock.now + timeout
-    while clock.now < deadline {
-        if condition() {
-            return
+extension FolderSearchModelTests {
+    func waitUntil(
+        _ condition: @escaping @MainActor @Sendable () -> Bool,
+        timeout: Duration = .seconds(5)
+    ) async {
+        let clock = ContinuousClock()
+        let deadline = clock.now + timeout
+        while clock.now < deadline {
+            if condition() {
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(1))
         }
-        try? await Task.sleep(for: .milliseconds(1))
+        Issue.record("Timed out waiting for FolderSearchModel to settle")
     }
-    Issue.record("Timed out waiting for FolderSearchModel to settle")
 }
