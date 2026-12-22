@@ -18,9 +18,15 @@ final class MarkdownAliasFinderTests: XCTestCase {
             assertOpenWith(fixture)
             assertFormattedPreview(in: finder, for: fixture, heading: heading)
         }
+        let metadata = source.deletingLastPathComponent().appendingPathComponent("mostlytext-production-metadata.md")
+        assertFormattedPreview(
+            in: finder, for: metadata, heading: "MOSTLYTEXT_QUICKLOOK_TITLE", body: "MOSTLYTEXT_QUICKLOOK_BODY"
+        )
     }
 
-    private func assertFormattedPreview(in finder: XCUIApplication, for fixture: URL, heading: String) {
+    private func assertFormattedPreview(
+        in finder: XCUIApplication, for fixture: URL, heading: String, body: String? = nil
+    ) {
         NSWorkspace.shared.activateFileViewerSelecting([fixture])
         let item = finder.descendants(matching: .any).matching(identifier: fixture.lastPathComponent).firstMatch
         guard item.waitForExistence(timeout: 5) else {
@@ -37,6 +43,14 @@ final class MarkdownAliasFinderTests: XCTestCase {
         let brand = previewStaticText("MostlyText", in: finder)
         let selectedHeading = previewStaticText(heading, in: finder)
         let rendered = brand.waitForExistence(timeout: 5) && selectedHeading.waitForExistence(timeout: 5)
+        if let body, rendered {
+            XCTAssertTrue(previewStaticText(body, in: finder).waitForExistence(timeout: 5))
+            let author = "METADATA_NOT_BODY"
+            let hidden = NSPredicate(
+                format: "title CONTAINS %@ OR label CONTAINS %@ OR value CONTAINS %@", author, author, author
+            )
+            XCTAssertFalse(window.webViews.descendants(matching: .staticText).matching(hidden).firstMatch.exists)
+        }
         if !rendered {
             let tree = XCTAttachment(string: String(finder.debugDescription.prefix(65536)))
             tree.name = "Quick Look for \(fixture.lastPathComponent)"

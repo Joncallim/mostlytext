@@ -249,18 +249,18 @@ private struct DerivedContentPlan {
             // emphasis, link, paragraph text) the contribution stays an inline fragment. On its own lines inside a
             // list item or block quote it also stays inline (display math) — except a diagram fence, whose lines
             // carry the container's own prefixes and cannot be lifted out cleanly: it stays as authored source.
-            if !context.occupiesWholeLines(bodyRange) {
-                isBlock = false
-            } else if context.containerRanges.contains(where: { $0.contains(range.lowerBound) }) {
-                guard !context.startsFence(bodyRange) else {
-                    diagnostics.append(ExportDiagnostic(
-                        severity: .warning,
-                        message: ExportDerivedDiagnosticText.nestedDiagram
-                    ))
-                    return
-                }
-                isBlock = false
+            // Check a nested fence before falling back to inline placement.
+            // A supplied trailing terminator can put the upper endpoint at
+            // the next paragraph and must not turn the fence into inline HTML.
+            let nested = context.containerRanges.contains { $0.contains(range.lowerBound) }
+            if nested, context.startsFence(bodyRange) {
+                diagnostics.append(ExportDiagnostic(
+                    severity: .warning,
+                    message: ExportDerivedDiagnosticText.nestedDiagram
+                ))
+                return
             }
+            isBlock = !nested && context.occupiesWholeLines(bodyRange)
         }
         let sentinel = DerivedContentComposer.makeSentinel(
             isBlock: isBlock,

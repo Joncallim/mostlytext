@@ -23,17 +23,24 @@ enum DerivedMathReply {
     ) async {
         // The source-only snapshot is already marked. Preserve ordinary GFM
         // when it completes, even for files with no technical content.
+        guard let initial = try? await PassiveMarkdownDocument(source: source) else { return }
         if let gfm = QuickLookSourceFallback.renderedReplyHTML(
-            forSource: source, contributions: [], sourceGeneration: 1
+            for: initial, contributions: [], sourceGeneration: 1
         ) {
             _ = onSnapshot(gfm)
         }
-        guard source.contains("$") || source.contains("```") || source.contains("~~~"),
+        let body = initial.parsed?.body ?? source
+        guard body.contains("$") || body.contains("```") || body.contains("~~~"),
               ProcessInfo.processInfo.systemUptime < publishDeadline else { return }
         do {
-            let document = try await ParseEngine().parse(source, revision: 1)
+            let prepared = if initial.parsed == nil {
+                try await PassiveMarkdownDocument(source: source, forContributions: true)
+            } else {
+                initial
+            }
+            guard let document = prepared.parsed else { return }
             var mathResults: [ContributionResult] = []
-            if source.contains("$") {
+            if body.contains("$") {
                 do {
                     let context = ExportMathRenderContext(
                         foregroundRed: 0.1, foregroundGreen: 0.1, foregroundBlue: 0.1,
@@ -53,10 +60,10 @@ enum DerivedMathReply {
             if !mathResults.isEmpty {
                 // Publish a complete math snapshot before synchronous Graphviz work.
                 // A killed child may still return this immutable snapshot.
-                publishSnapshot(source: source, results: mathResults, onSnapshot: onSnapshot)
+                publishSnapshot(prepared: prepared, results: mathResults, onSnapshot: onSnapshot)
             }
             await renderDiagrams(
-                document: document, source: source, mathResults: mathResults,
+                document: document, prepared: prepared, mathResults: mathResults,
                 publishDeadline: publishDeadline, onSnapshot: onSnapshot
             )
         } catch {
@@ -65,15 +72,16 @@ enum DerivedMathReply {
     }
 
     private static func renderDiagrams(
-        document: MarkdownDocument, source: String, mathResults: [ContributionResult],
+        document: MarkdownDocument, prepared: PassiveMarkdownDocument, mathResults: [ContributionResult],
         publishDeadline: Double, onSnapshot: @MainActor (Data) -> Bool
     ) async {
+        let source = prepared.source
         var graphvizResults: [ContributionResult] = []
         if !GraphvizFenceScanner.scan(document, sourceText: source).isEmpty {
             graphvizResults = QuickLookGraphvizJSC.render(
                 document: document, sourceText: source, generation: 1, publishDeadline: publishDeadline,
                 onAccepted: { diagrams in
-                    publishSnapshot(source: source, results: mathResults + diagrams, onSnapshot: onSnapshot)
+                    publishSnapshot(prepared: prepared, results: mathResults + diagrams, onSnapshot: onSnapshot)
                 }
             )
         }
@@ -81,19 +89,20 @@ enum DerivedMathReply {
         let d2Results = QuickLookD2Native.render(
             document: document, sourceText: source, generation: 1, publishDeadline: publishDeadline,
             onAccepted: { diagrams in
-                publishSnapshot(source: source, results: completedBeforeD2 + diagrams, onSnapshot: onSnapshot)
+                publishSnapshot(prepared: prepared, results: completedBeforeD2 + diagrams, onSnapshot: onSnapshot)
             }
         )
         await renderMermaid(
-            document: document, source: source, priorResults: completedBeforeD2 + d2Results,
+            document: document, prepared: prepared, priorResults: completedBeforeD2 + d2Results,
             publishDeadline: publishDeadline, onSnapshot: onSnapshot
         )
     }
 
     private static func renderMermaid(
-        document: MarkdownDocument, source: String, priorResults: [ContributionResult],
+        document: MarkdownDocument, prepared: PassiveMarkdownDocument, priorResults: [ContributionResult],
         publishDeadline: Double, onSnapshot: @MainActor (Data) -> Bool
     ) async {
+        let source = prepared.source
         let fences = MermaidFenceScanner.scan(document, sourceText: source)
         guard !fences.isEmpty, ProcessInfo.processInfo.systemUptime < publishDeadline - 0.25 else { return }
         // This renderer never has a window and its disposable child already
@@ -114,7 +123,7 @@ enum DerivedMathReply {
                     ),
                     sourceGeneration: 1
                 ))
-                publishSnapshot(source: source, results: priorResults + results, onSnapshot: onSnapshot)
+                publishSnapshot(prepared: prepared, results: priorResults + results, onSnapshot: onSnapshot)
             } catch {
                 derivedLogger.error("Static Mermaid unavailable; preserving source: \(String(describing: error))")
             }
@@ -123,12 +132,12 @@ enum DerivedMathReply {
     }
 
     private static func publishSnapshot(
-        source: String, results: [ContributionResult], onSnapshot: @MainActor (Data) -> Bool
+        prepared: PassiveMarkdownDocument, results: [ContributionResult], onSnapshot: @MainActor (Data) -> Bool
     ) {
         let items = results.compactMap(adapt)
         guard !items.isEmpty else { return }
         guard let html = QuickLookSourceFallback.renderedReplyHTML(
-            forSource: source, contributions: items, sourceGeneration: 1
+            for: prepared, contributions: items, sourceGeneration: 1
         ) else {
             derivedLogger.notice("Passive composition refused; previous snapshot retained")
             return

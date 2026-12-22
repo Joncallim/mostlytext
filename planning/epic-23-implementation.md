@@ -949,3 +949,30 @@ title used by the Intel accessibility bridge. Verify the installed Release
 provider with the ordinary and technical fixtures. Inspect light and dark
 presentation on the protected signed candidate before marking native appearance
 acceptance complete. Keep earlier Intel generic and selector failures separate.
+
+## Passive Markdown in Finder — metadata and container boundaries
+
+Review baseline `3134dad2`, 22 December 2026. The first formatted
+snapshot previously parsed the entire selection as a Markdown body.
+This showed YAML as text and headings. A diagram inserted independently of
+the surrounding list or quotation could split the container.
+
+Keep the escaped source snapshot available before any parsing. Let
+`MarkdownEngine` identify a delimited metadata block. Only for such a block,
+use its parser before the first formatted snapshot. A lone rule, a blank
+line after the opener and ordinary Markdown still use the fast path.
+`ExportService` owns one passive document. Use its existing title policy,
+escaped text, original UTF-16 coordinates and list/quote ranges. Parse
+technical content once, reusing metadata work when available. Preserve
+an authored fence when a standalone derived block would split a container,
+including a scanner range that consumes its last line ending. If cmark
+leaves only omission comments and empty paragraphs, retain readable source.
+The source fallback can show the original metadata. It is not a redaction.
+
+The worker retains the same descriptor, wall-clock, output and network
+boundaries. The provider reports only elapsed microseconds at debug level,
+from entry through construction of the reply. Hosted Finder captures the
+stream and checks the title and body separately from the absent author
+field. The timing does not include Finder drawing the reply or distinguish
+a successful diagram from readable source. Those verdicts need separate
+evidence. The technical-document budget and signed Finder checks remain open.

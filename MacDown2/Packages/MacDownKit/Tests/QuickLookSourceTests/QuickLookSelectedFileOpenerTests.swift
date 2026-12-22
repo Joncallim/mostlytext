@@ -46,7 +46,7 @@ struct QuickLookSelectedFileOpenerTests {
         let file = directory.appendingPathComponent("selected.md")
         try Data("# selected\n".utf8).write(to: file)
         let selected = try await QuickLookSelectedFileOpener.open(file)
-        let html = try #require(String(bytes: QuickLookSourceFallback.replyHTML(
+        let html = try #require(await String(bytes: QuickLookSourceFallback.replyHTML(
             forOpenDescriptor: selected.fileDescriptor
         ), encoding: .utf8))
         #expect(html.contains("<h1>selected</h1>"))

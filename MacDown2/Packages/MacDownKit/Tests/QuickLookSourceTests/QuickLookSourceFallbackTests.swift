@@ -7,7 +7,7 @@ import Foundation
 import Testing
 
 struct QuickLookSourceFallbackTests {
-    @Test func sourceOnlyFallbackIsEscapedAndBoundedBeforeMarkdownRendering() throws {
+    @Test func sourceOnlyFallbackIsEscapedAndBoundedBeforeMarkdownRendering() async throws {
         let source = "# Heading & <script>bad()</script>\n[link](https://example.invalid/go)\n"
         let fallback = try #require(String(
             bytes: QuickLookSourceFallback.sourceOnlyReplyHTML(forSource: source), encoding: .utf8
@@ -23,8 +23,9 @@ struct QuickLookSourceFallbackTests {
         let maximumFallback = QuickLookSourceFallback.sourceOnlyReplyHTML(forSource: worst)
         #expect(maximumFallback.count <= QuickLookSourceFallback.maximumHTMLBytes)
         #expect(maximumFallback.count > QuickLookSourceFallback.maximumSourceBytes)
+        let prepared = try await PassiveMarkdownDocument(source: source)
         let gfm = try #require(QuickLookSourceFallback.renderedReplyHTML(
-            forSource: source, contributions: [], sourceGeneration: 1
+            for: prepared, contributions: [], sourceGeneration: 1
         ))
         #expect(String(data: gfm, encoding: .utf8)?.contains("<h1>Heading &amp;") == true)
     }
@@ -45,10 +46,10 @@ struct QuickLookSourceFallbackTests {
         }
     }
 
-    @Test func authoredActiveMarkupIsNotExecutedOrFetched() throws {
+    @Test func authoredActiveMarkupIsNotExecutedOrFetched() async throws {
         let source = "# Head & 😀\r\n<script>alert('x')</script>\n<img src=\"https://example.com/a\">"
-        let html = try withFile(Data(source.utf8)) { file in
-            try #require(String(bytes: QuickLookSourceFallback.replyHTML(for: file), encoding: .utf8))
+        let html = try await withFile(Data(source.utf8)) { file in
+            try #require(await String(bytes: QuickLookSourceFallback.replyHTML(for: file), encoding: .utf8))
         }
         #expect(html.contains("<h1>Head &amp; 😀</h1>"))
         #expect(html.contains("<header>MostlyText</header>"))
@@ -58,11 +59,11 @@ struct QuickLookSourceFallbackTests {
         #expect(html.contains("default-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"))
     }
 
-    @Test func sharedGFMStructureHasNoAuthoredURLs() throws {
+    @Test func sharedGFMStructureHasNoAuthoredURLs() async throws {
         let source = "| Name | Value |\n| --- | --- |\n| one | ~~two~~ |\n\n"
             + "[link](https://example.invalid/page) ![image](https://example.invalid/pixel.png)"
-        let html = try withFile(Data(source.utf8)) { file in
-            try #require(String(bytes: QuickLookSourceFallback.replyHTML(for: file), encoding: .utf8))
+        let html = try await withFile(Data(source.utf8)) { file in
+            try #require(await String(bytes: QuickLookSourceFallback.replyHTML(for: file), encoding: .utf8))
         }
         #expect(html.contains("<table>"))
         #expect(html.contains("<del>two</del>"))
@@ -71,11 +72,11 @@ struct QuickLookSourceFallbackTests {
         #expect(!html.contains("example.invalid"))
     }
 
-    @Test func headingDependentContributionCannotReplaceSourceInTheReply() throws {
+    @Test func headingDependentContributionCannotReplaceSourceInTheReply() async throws {
         let source = "# Heading\n\n[TOC]\n\n$x^2$\n"
         let toc = (source as NSString).range(of: "[TOC]")
         let math = (source as NSString).range(of: "$x^2$")
-        let html = try #require(String(bytes: QuickLookSourceFallback.replyHTML(
+        let html = try #require(await String(bytes: QuickLookSourceFallback.replyHTML(
             forSource: source,
             contributions: [
                 .init(sourceRange: toc.location ..< NSMaxRange(toc), placement: .block,
@@ -91,7 +92,7 @@ struct QuickLookSourceFallbackTests {
         #expect(!html.contains("NONFUNCTIONAL_TOC"))
     }
 
-    @Test func generatedRasterURLIsAdmittedWhileAuthoredURLsRemainInert() throws {
+    @Test func generatedRasterURLIsAdmittedWhileAuthoredURLsRemainInert() async throws {
         let source = "# Technical\n\n$x$ and ![remote](https://example.invalid/pixel.png)"
         let math = (source as NSString).range(of: "$x$")
         let item = ExportDerivedContribution(
@@ -100,8 +101,9 @@ struct QuickLookSourceFallbackTests {
             html: "<img src=\"data:image/png;base64,iVBORw0KGgo=\" alt=\"x\">",
             sourceGeneration: 7
         )
+        let prepared = try await PassiveMarkdownDocument(source: source, forContributions: true)
         let acceptedData = try #require(QuickLookSourceFallback.renderedReplyHTML(
-            forSource: source, contributions: [item], sourceGeneration: 7
+            for: prepared, contributions: [item], sourceGeneration: 7
         ))
         let accepted = try #require(String(bytes: acceptedData, encoding: .utf8))
         #expect(accepted.contains("data:image/png;base64,iVBORw0KGgo="))
@@ -109,44 +111,44 @@ struct QuickLookSourceFallbackTests {
         #expect(!accepted.contains("example.invalid"))
         #expect(!accepted.contains("$x$"))
 
-        let stale = try #require(String(bytes: QuickLookSourceFallback.replyHTML(
+        let stale = try #require(await String(bytes: QuickLookSourceFallback.replyHTML(
             forSource: source, contributions: [item], sourceGeneration: 8
         ), encoding: .utf8))
         #expect(stale.contains("$x$"))
         #expect(!stale.contains("data:image/png;base64,"))
     }
 
-    @Test func exactSourceCapIsCompleteAndTheNextByteIsRefused() throws {
+    @Test func exactSourceCapIsCompleteAndTheNextByteIsRefused() async throws {
         let cap = QuickLookSourceFallback.maximumSourceBytes
-        try withFile(Data(repeating: UInt8(ascii: "x"), count: cap)) { file in
-            let html = try #require(String(bytes: QuickLookSourceFallback.replyHTML(for: file), encoding: .utf8))
+        try await withFile(Data(repeating: UInt8(ascii: "x"), count: cap)) { file in
+            let html = try #require(await String(bytes: QuickLookSourceFallback.replyHTML(for: file), encoding: .utf8))
             #expect(html.contains(String(repeating: "x", count: cap)))
         }
-        _ = try withFile(Data(repeating: UInt8(ascii: "x"), count: cap + 1)) { file in
-            #expect(throws: QuickLookSourceError.sourceTooLarge) {
-                try QuickLookSourceFallback.replyHTML(for: file)
+        _ = try await withFile(Data(repeating: UInt8(ascii: "x"), count: cap + 1)) { file in
+            await #expect(throws: QuickLookSourceError.sourceTooLarge) {
+                try await QuickLookSourceFallback.replyHTML(for: file)
             }
         }
     }
 
-    @Test func strictDecodingAcceptsBOMButRejectsMalformedBytes() throws {
+    @Test func strictDecodingAcceptsBOMButRejectsMalformedBytes() async throws {
         let source = "# 日本語 😀\n"
         let utf16 = try #require(source.data(using: .utf16LittleEndian))
-        try withFile(Data([0xFF, 0xFE]) + utf16) { file in
-            let html = try #require(String(bytes: QuickLookSourceFallback.replyHTML(for: file), encoding: .utf8))
+        try await withFile(Data([0xFF, 0xFE]) + utf16) { file in
+            let html = try #require(await String(bytes: QuickLookSourceFallback.replyHTML(for: file), encoding: .utf8))
             #expect(html.contains("<h1>日本語 😀</h1>"))
         }
-        _ = try withFile(Data([0xC0, 0xAF])) { file in
-            #expect(throws: FileStoreError.self) {
-                try QuickLookSourceFallback.replyHTML(for: file)
+        _ = try await withFile(Data([0xC0, 0xAF])) { file in
+            await #expect(throws: FileStoreError.self) {
+                try await QuickLookSourceFallback.replyHTML(for: file)
             }
         }
     }
 
-    @Test func automaticallyDetectableEncodingsAndLineEndingsRenderTheSameUnicodeStructure() throws {
+    @Test func automaticallyDetectableEncodingsAndLineEndingsRenderTheSameUnicodeStructure() async throws {
         let source = "# 日本語 😀\n\n| Name | Value |\n| --- | --- |\n| café | مرحبا |\n"
-        let reference = try withFile(Data(source.utf8)) { file in
-            try QuickLookSourceFallback.replyHTML(for: file)
+        let reference = try await withFile(Data(source.utf8)) { file in
+            try await QuickLookSourceFallback.replyHTML(for: file)
         }
         let utf16LE = try #require(source.data(using: .utf16LittleEndian))
         let utf16BE = try #require(source.data(using: .utf16BigEndian))
@@ -158,8 +160,8 @@ struct QuickLookSourceFallbackTests {
             Data(source.replacingOccurrences(of: "\n", with: "\r").utf8),
         ]
         for bytes in variants {
-            let html = try withFile(bytes) { file in
-                try QuickLookSourceFallback.replyHTML(for: file)
+            let html = try await withFile(bytes) { file in
+                try await QuickLookSourceFallback.replyHTML(for: file)
             }
             #expect(html == reference)
         }
@@ -171,38 +173,38 @@ struct QuickLookSourceFallbackTests {
         #expect(!rendered.contains("�"))
     }
 
-    @Test func malformedOrUndeclaredEncodingIsRefusedRatherThanMisrendered() throws {
+    @Test func malformedOrUndeclaredEncodingIsRefusedRatherThanMisrendered() async throws {
         let invalidUTF16 = Data([0xFF, 0xFE, 0x00, 0xD8]) // Unpaired high surrogate.
         let legacySingleByte = Data([0x63, 0x61, 0x66, 0xE9]) // No explicit encoding metadata.
         for bytes in [invalidUTF16, legacySingleByte] {
-            _ = try withFile(bytes) { file in
-                #expect(throws: FileStoreError.self) {
-                    try QuickLookSourceFallback.replyHTML(for: file)
+            _ = try await withFile(bytes) { file in
+                await #expect(throws: FileStoreError.self) {
+                    try await QuickLookSourceFallback.replyHTML(for: file)
                 }
             }
         }
     }
 
-    @Test func onlyOneRegularSelectedFileIsAdmitted() throws {
+    @Test func onlyOneRegularSelectedFileIsAdmitted() async throws {
         let remote = try #require(URL(string: "https://example.com/source.md"))
-        #expect(throws: QuickLookSourceError.invalidURL) {
-            try QuickLookSourceFallback.replyHTML(for: remote)
+        await #expect(throws: QuickLookSourceError.invalidURL) {
+            try await QuickLookSourceFallback.replyHTML(for: remote)
         }
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        #expect(throws: QuickLookSourceError.notRegularFile) {
-            try QuickLookSourceFallback.replyHTML(for: directory)
+        await #expect(throws: QuickLookSourceError.notRegularFile) {
+            try await QuickLookSourceFallback.replyHTML(for: directory)
         }
         let target = directory.appendingPathComponent("target.md")
         let link = directory.appendingPathComponent("link.md")
         try Data("# Original\n".utf8).write(to: target)
         try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
-        #expect(throws: QuickLookSourceError.openFailed) {
-            try QuickLookSourceFallback.replyHTML(for: link)
+        await #expect(throws: QuickLookSourceError.openFailed) {
+            try await QuickLookSourceFallback.replyHTML(for: link)
         }
     }
 
-    @Test func transferredDescriptorCannotFollowAReplacedPath() throws {
+    @Test func transferredDescriptorCannotFollowAReplacedPath() async throws {
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
         let selectedURL = directory.appendingPathComponent("selected.md")
@@ -212,7 +214,7 @@ struct QuickLookSourceFallbackTests {
         try FileManager.default.moveItem(at: selectedURL, to: movedURL)
         try Data("# Different\n".utf8).write(to: selectedURL)
 
-        let html = try #require(String(bytes: QuickLookSourceFallback.replyHTML(
+        let html = try #require(await String(bytes: QuickLookSourceFallback.replyHTML(
             forOpenDescriptor: selected.fileDescriptor
         ), encoding: .utf8))
         #expect(html.contains("<h1>Selected</h1>"))
@@ -257,12 +259,12 @@ struct QuickLookSourceFallbackTests {
         }
     }
 
-    private func withFile<T>(_ bytes: Data, perform: (URL) throws -> T) throws -> T {
+    private func withFile<T>(_ bytes: Data, perform: (URL) async throws -> T) async throws -> T {
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
         let file = directory.appendingPathComponent("source.md")
         try bytes.write(to: file)
-        return try perform(file)
+        return try await perform(file)
     }
 
     private func temporaryDirectory() throws -> URL {
@@ -278,10 +280,11 @@ struct QuickLookSourceFallbackTests {
 }
 
 struct QuickLookReaderStyleTests {
-    @Test func readerStyleIsHashPinnedInBothReplyPaths() throws {
+    @Test func readerStyleIsHashPinnedInBothReplyPaths() async throws {
         let source = "# Portable heading"
+        let prepared = try await PassiveMarkdownDocument(source: source)
         let rendered = try #require(QuickLookSourceFallback.renderedReplyHTML(
-            forSource: source, contributions: [], sourceGeneration: 1
+            for: prepared, contributions: [], sourceGeneration: 1
         ))
         let fallback = QuickLookSourceFallback.sourceOnlyReplyHTML(forSource: source)
         for bytes in [rendered, fallback] {

@@ -248,7 +248,7 @@ enum ExportComposer {
     }
 
     /// Source-coordinate UTF-16 ranges of every block quote and list item, at any depth.
-    private static func containerRanges(in document: MarkdownDocument) -> [Range<Int>] {
+    static func containerRanges(in document: MarkdownDocument) -> [Range<Int>] {
         var ranges: [Range<Int>] = []
         func visit(_ block: MarkdownBlock) {
             switch block.kind {
@@ -268,7 +268,7 @@ enum ExportComposer {
     /// meaning the author already wrote the title as visible content. Front
     /// matter's `title` still owns the browser `<title>`, but injecting a
     /// second `<h1>` above one the author wrote would show the title twice.
-    private static func startsWithHeading(_ block: MarkdownBlock?) -> Bool {
+    static func startsWithHeading(_ block: MarkdownBlock?) -> Bool {
         guard case let .heading(level) = block?.kind else { return false }
         return level == 1
     }
