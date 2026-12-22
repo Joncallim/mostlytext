@@ -1,6 +1,8 @@
+import AppKit
 import FileCore
 import Foundation
 @testable import MacDown2
+import SwiftUI
 import Testing
 import WebKit
 
@@ -9,6 +11,41 @@ import WebKit
 /// blank. This loads through the real scheme handler in a real `WKWebView`.
 @MainActor
 struct HTMLPreviewRenderTests {
+    @Test func selectableSourceFollowsExactUnicodeChanges() throws {
+        func textView(in view: NSView) -> NSTextView? {
+            if let text = view as? NSTextView {
+                return text
+            }
+            for subview in view.subviews {
+                if let result = textView(in: subview) {
+                    return result
+                }
+            }
+            return nil
+        }
+
+        let original = "<p>\u{E9}</p>"
+        let source = "<p>e\u{301}</p>"
+        let host = NSHostingView(rootView: HTMLSourceView(source: SourceAnalysisText(original)))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 260),
+                              styleMask: .titled, backing: .buffered, defer: false)
+        defer { window.orderOut(nil) }
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        let view = try #require(textView(in: host))
+        #expect(view.string.utf8.elementsEqual(original.utf8))
+        let pane = HTMLSourceView(source: SourceAnalysisText(source))
+        host.rootView = pane
+        host.layoutSubtreeIfNeeded()
+        #expect(textView(in: host) === view)
+        #expect(view.string.utf8.elementsEqual(source.utf8))
+        let selection = NSRange(location: 3, length: 2)
+        view.setSelectedRange(selection)
+        host.rootView = pane
+        host.layoutSubtreeIfNeeded()
+        #expect(view.selectedRange() == selection)
+    }
+
     @Test func theMainDocumentActuallyRenders() async throws {
         let coordinator = HTMLPreviewView.Coordinator()
         let webView = coordinator.makeWebView()

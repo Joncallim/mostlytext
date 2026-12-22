@@ -45,6 +45,32 @@
 
 ## 1. Owner summary
 
+### 22 December 2026 · Review ownership and exact edits
+
+At `3134dad2` a delayed Replace confirmation could consume the latest
+folder's plans. A real two-root model regression wrote the second file and
+cleared its new review. The search model now issues a single-use confirmation
+with the reviewed plans and physical root authority. An old action cannot
+run or dismiss a later review. Hide, cancel, changes to the selected files,
+replacement or search, a refresh, root retirement and window close revoke
+the review. The existing engine still checks revisions and unsaved files
+before writing and stops cancelled runs at file boundaries.
+
+The JSON command captures the current window and editor synchronously.
+A queued action previously resolved its target after the event. On return,
+check the document and recovery lifetime, editor object, exact text,
+revisions and marked text before applying the result. JSON sorting and
+HTML Source must distinguish visually equivalent Unicode spellings.
+For LF and CRLF inputs the formatter produced different bytes that the two
+old equality checks skipped.
+
+The focused regressions cover retained actions, refresh and close, delayed
+formatting, selection, exact binding publication through undo and redo, and
+the mounted source pane. The previous timing and release-evidence limits
+remain. Check the actual dialog in an installed build before completing the
+native journey.
+
+
 **What changes for the user?** MacDown 2 currently opens, edits, previews, exports and searches (via the stock macOS Find bar) Markdown and a dozen other text formats, but it is missing the everyday power-text-editor primitives that make CotEditor, BBEdit, Sublime Text and VS Code reach-for tools: multiple cursors, a line-number gutter, a real status bar, Cmd-P fuzzy file navigation, project-wide search/replace, and small but disproportionately useful commands like Duplicate Line, Sort Lines and Toggle Comment. After this epic, choosing MacDown 2 over those apps for ordinary text work should not mean giving up a basic editing habit.
 
 **Why now?** The macOS 1.0 roadmap under-specified these workflows; the app is excellent at Markdown/technical writing but was never audited against "is this a good *general* text editor." The owner approved this epic explicitly, after E16's localisation work had already started, as a bounded, final pre-release capability addition — sequenced before the final public-identity re-freeze, before E23 (themes/Quick Look/Finder polish), and before EPIC-17 (distribution/release).
