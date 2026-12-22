@@ -100,7 +100,6 @@ public extension OutlineController {
         let preferred = jsonSelectedItemID ?? jsonCurrentItemID
         jsonSelectedItemID = preferred.flatMap { visibleJSONTarget($0, rows: rows) } ?? rows.first?.id
         jsonFocusRequestID += 1
-        listFocusPending = true
     }
 
     private func visibleJSONTarget(_ id: String, rows: [JSONOutlineRow]) -> String? {

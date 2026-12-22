@@ -1,5 +1,6 @@
 import AppKit
 import EditorCore
+import FileCore
 import Foundation
 import JSONSupport
 @testable import MacDown2
@@ -160,20 +161,19 @@ extension OutlineActionOwnershipTests {
             owner.model.sidebarVisible = true
             try await waitFor { json ? !outline.jsonItems.isEmpty : outline.items.count == 2 }
             let editor = system.textView
-            @MainActor func leftEdge() -> CGFloat { editor.convert(editor.visibleRect, to: nil).minX }
+            @MainActor func leftEdge() -> CGFloat {
+                editor.convert(editor.visibleRect, to: nil).minX
+            }
             try await waitFor { leftEdge() > 150 }
             let visible = leftEdge()
             try #require(window.makeFirstResponder(editor))
-            // Exercise a cold first reveal. Focusing the list before hiding it
-            // can leave a remembered row and a responder in the split view.
-            @MainActor func sidebarTable(_ view: NSView) -> NSTableView? {
-                if let table = view as? NSTableView { return table }
-                for child in view.subviews {
-                    if let table = sidebarTable(child) { return table }
-                }
-                return nil
-            }
-            let mounted = try #require(sidebarTable(try #require(window.contentView)))
+            window.makeKey()
+            try #require(window.isKeyWindow)
+            // The visible-list control must not require a second shortcut.
+            coordinator.focusOutline(in: owner)
+            try await waitFor { window.firstResponder is NSTableView }
+            let mounted = try #require(window.firstResponder as? NSTableView)
+            try #require(window.makeFirstResponder(editor))
             owner.model.sidebarVisible = false
             // During the split animation the editor expands before the table
             // has really been hidden. A request then tests a visible list.
@@ -192,6 +192,62 @@ extension OutlineActionOwnershipTests {
             #expect(table.selectedRow >= 0)
             #expect(system.text == source)
             #expect(system.selectedRange == original)
+        }
+    }
+
+    @Test func pendingListFocusDoesNotSurviveADifferentDestination() async throws {
+        try await withEditor("target.md", text: "# One\n") { coordinator, owner, system, _, _ in
+            let window = try #require(owner.window)
+            window.makeKey()
+            try #require(window.isKeyWindow)
+            let focus = owner.outlineListFocus
+            let editor = system.textView
+            try #require(window.makeFirstResponder(editor))
+            @MainActor func request() throws -> UUID {
+                coordinator.focusOutline(in: owner)
+                return try #require(focus.pending)
+            }
+
+            let first = try request()
+            let second = try request()
+            #expect(!focus.take(first, in: owner, window: window))
+            #expect(focus.take(second, in: owner, window: window))
+            #expect(!focus.take(second, in: owner, window: window))
+            let changed = try request()
+            try #require(window.makeFirstResponder(nil))
+            #expect(!focus.take(changed, in: owner, window: window))
+            try #require(window.makeFirstResponder(editor))
+            let hidden = try request()
+            owner.model.sidebarVisible = false
+            #expect(!focus.take(hidden, in: owner, window: window))
+
+            let inactive = try request()
+            owner.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification, object: window))
+            #expect(!focus.take(inactive, in: owner, window: window))
+
+            let switched = try request()
+            owner.model.tabStore.newTab(document: FileDocument(text: "different"))
+            #expect(!focus.take(switched, in: owner, window: window))
+            #expect(system.text == "# One\n")
+        }
+    }
+
+    @Test func composingAfterARequestKeepsTheEditorAsFirstResponder() async throws {
+        let text = "# One\n"
+        try await withEditor("compose.md", text: text) { coordinator, owner, system, _, _ in
+            let window = try #require(owner.window)
+            window.makeKey()
+            let editor = system.textView
+            try #require(window.isKeyWindow && window.makeFirstResponder(editor))
+            coordinator.focusOutline(in: owner)
+            let id = try #require(owner.outlineListFocus.pending)
+            let marked = (text as NSString).range(of: "One")
+            editor.setMarkedText("One", selectedRange: NSRange(location: 1, length: 0), replacementRange: marked)
+            defer { editor.unmarkText() }
+            try #require(editor.hasMarkedText())
+            #expect(!owner.outlineListFocus.take(id, in: owner, window: window))
+            #expect(editor.markedRange() == marked)
+            #expect(system.text == text)
         }
     }
 }

@@ -25,6 +25,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     let jsonAnalysisStore: JSONAnalysisStore
     let themeController: ThemeController
     let outlineController: OutlineController
+    let outlineListFocus = OutlineListFocus()
     let fileTreeModel: FileTreeModel
     /// The window's index follows the selected root through WindowController+WorkspaceIndex.
     let workspaceFileIndex: WorkspaceFileIndex
@@ -255,6 +256,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
 
     func windowWillClose(_: Notification) {
         isClosed = true
+        outlineListFocus.cancel()
         stopWorkspaceEvents()
         // Revoke pending write confirmations before releasing access to the root.
         folderSearchModel.setRoot(nil)
@@ -359,6 +361,7 @@ private extension WindowController {
             state?.invalidateForIdentityChange()
         }
         model.tabStore.setActiveIdentityWillChange { [weak self] old, new in
+            self?.outlineListFocus.cancel()
             self?.revokeExportsForIdentityChange(from: old?.tabID, to: new?.tabID)
             invalidate()
         }

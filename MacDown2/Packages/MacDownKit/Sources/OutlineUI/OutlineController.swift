@@ -29,17 +29,9 @@ public final class OutlineController {
     /// `ScrollSyncController.targetSourceLine`.
     public var pendingJumpLineRange: ClosedRange<Int>?
 
-    /// Bumped by `requestFocus()` (D11). `SidebarView` observes and focuses.
+    /// Bumped each time a command selects a Markdown focus target.
     public private(set) var focusRequestID: Int
-    public internal(set) var listFocusPending = false
     public private(set) var markdownRebuildCount = 0
-
-    /// A newly revealed sidebar may mount after the command has returned.
-    public func consumeListFocus() -> Bool {
-        guard listFocusPending else { return false }
-        listFocusPending = false
-        return true
-    }
 
     // MARK: JSON channel (EPIC-11 §3.4)
 
@@ -234,8 +226,7 @@ public final class OutlineController {
     /// ⌃⌘O (D11).
     ///
     /// Also selects a row when nothing is selected yet, defaulting to the
-    /// current section if one is tracked. `focusRequestID` alone moves
-    /// keyboard focus onto the `List`, but an unselected, focused `List` has
+    /// current section if one is tracked. An unselected, focused `List` has
     /// no on-screen highlight — from the user's side, nothing visibly
     /// happened. Selecting a row is what actually shows the shortcut did
     /// something, and it's also what makes the very next arrow-key press
@@ -250,7 +241,6 @@ public final class OutlineController {
             selectedItemID = rows.first?.id
         }
         focusRequestID += 1
-        listFocusPending = true
     }
 
     private static func resolveAvailability(

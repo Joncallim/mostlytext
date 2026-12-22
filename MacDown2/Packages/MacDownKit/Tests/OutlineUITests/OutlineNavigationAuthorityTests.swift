@@ -58,17 +58,14 @@ struct OutlineNavigationAuthorityTests {
         #expect(outline.consumeMarkdownJump(in: next, forLiveText: text) == nil)
     }
 
-    @Test func focusAndJSONActionsAreConsumedOnceAgainstTheCurrentList() {
+    @Test func focusSelectsTheCurrentListAndJSONActionsAreConsumedOnce() {
         let outline = OutlineController()
-        #expect(!outline.consumeListFocus())
         outline.requestFocus()
-        #expect(outline.consumeListFocus())
-        #expect(!outline.consumeListFocus())
+        #expect(outline.focusRequestID == 1)
         outline.updateJSON(result: JSONAnalyzer.analyze(#"{"number":2}"#), formatID: "json")
         let generation = outline.jsonRebuildCount
         outline.requestJSONFocus()
-        #expect(outline.consumeListFocus())
-        #expect(!outline.consumeListFocus())
+        #expect(outline.jsonFocusRequestID == 1)
         let text = #"{"number":33}"#
         outline.updateJSON(result: JSONAnalyzer.analyze(text), formatID: "json")
         outline.activateJSON("$.number", from: generation)

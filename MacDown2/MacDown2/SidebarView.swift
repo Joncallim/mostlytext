@@ -46,17 +46,9 @@ struct SidebarView: View {
         .listStyle(.sidebar)
         .navigationSplitViewColumnWidth(min: 180, ideal: 220)
         .focused($outlineFocused)
-        .onChange(of: outlineController.listFocusPending, initial: true) { _, requested in
-            guard requested, outlineController.consumeListFocus() else { return }
-            outlineFocused = true
-            // FocusState is applied by SwiftUI on the next update pass. Wait
-            // for that pass before invalidating command validation so the
-            // formatting menu observes the actual first responder, not the
-            // pre-focus state.
-            Task { @MainActor in
-                await Task.yield()
-                coordinator?.commandStateDidChange()
-            }
+        .background { outlineFocusMarker }
+        .onChange(of: outlineFocused) { _, _ in
+            coordinator?.commandStateDidChange()
         }
         .onKeyPress(.return) { handleSidebarReturn() }
         .alert(
@@ -335,5 +327,25 @@ private extension SidebarView {
             return .ignored
         }
         return .handled
+    }
+}
+
+private extension SidebarView {
+    @ViewBuilder
+    var outlineFocusMarker: some View {
+        if let owner = coordinator?.controllers.first(where: { $0.model === model }),
+           let id = owner.outlineListFocus.pending {
+            OutlineListReadiness { [weak owner] window in
+                guard let owner, owner.outlineListFocus.take(id, in: owner, window: window) else { return }
+                outlineFocused = true
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onChange(of: model.sidebarVisible, initial: true) { [weak owner] _, visible in
+                if !visible {
+                    owner?.outlineListFocus.cancel()
+                }
+            }
+        }
     }
 }
