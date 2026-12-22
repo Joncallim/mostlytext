@@ -164,6 +164,7 @@ extension OutlineActionOwnershipTests {
             try await waitFor { leftEdge() > 150 }
             let visible = leftEdge()
             try #require(window.makeFirstResponder(editor))
+            window.animationBehavior = .documentWindow
             // The visible-list control should never need a second shortcut.
             coordinator.focusOutline(in: owner)
             try await waitFor { window.firstResponder is NSTableView }
@@ -177,9 +178,14 @@ extension OutlineActionOwnershipTests {
                     (mounted.window == nil || mounted.isHiddenOrHasHiddenAncestor || mounted.visibleRect.isEmpty)
             }
             try #require(window.firstResponder === editor)
+            // Sample the settled hidden state, independently of the first
+            // geometry change during the split animation.
+            try await Task.sleep(for: .milliseconds(650))
+            try #require(window.firstResponder === editor)
             let original = system.selectedRange
             coordinator.focusOutline(in: owner)
             try await waitFor { leftEdge() >= visible - 1 }
+            try await Task.sleep(for: .milliseconds(650))
             try await waitFor { window.firstResponder is NSTableView }
             let table = try #require(window.firstResponder as? NSTableView)
             #expect(table.window === window)
