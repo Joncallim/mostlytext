@@ -204,3 +204,95 @@ extension ExternalSourceFidelityTests {
         #expect(try Data(contentsOf: fixture.url) == Data("first".utf8))
     }
 }
+
+extension ExternalSourceFidelityTests {
+    private func bindBeforeConflict(_ controller: ExternalFileController) async throws {
+        let observation = HandledObservation()
+        controller.afterObservationContextHandled = { context in
+            if case let .available(snapshot) = context.observation { observation.text = snapshot.text }
+        }
+        controller.boundURL = nil
+        controller.start()
+        await controller.bindTask?.value
+        try await waitUntil("original read before conflict") { observation.text == draft }
+        controller.afterObservationContextHandled = nil
+    }
+
+    @Test(arguments: [false, true])
+    func useDiskAfterAMoveBelongsToThePublishedDraft(editDuringSave: Bool) async throws {
+        let fixture = try fixture(original: draft, monitor: silentMonitor)
+        defer { fixture.close() }
+        let window = try fixture.mount()
+        defer { window.close() }
+        let controller = fixture.controller
+        try await bindBeforeConflict(controller)
+        let source = try #require(fixture.model.activeDocument)
+        try Data("disk".utf8).write(to: fixture.url)
+        let snapshot = try source.fileStore.readSnapshot(from: fixture.url)
+        let conflict = source.edited(text: draft).reconcilingExternalSnapshot(snapshot).document
+        fixture.model.tabStore.updateActiveDocument { _ in conflict }
+        try #require(await conflict.persistRecovery())
+        let destination = fixture.directory.appendingPathComponent("moved.md")
+        try FileManager.default.moveItem(at: fixture.url, to: destination)
+        controller.afterMovePublication = {
+            if editDuringSave {
+                fixture.mark()
+                fixture.editor.textView.insertText("日", replacementRange: NSRange(location: NSNotFound, length: 0))
+            }
+        }
+        defer { controller.afterMovePublication = nil }
+        await controller.resolveConflict(.useExternal)
+        await controller.drainRecovery()
+        let current = try #require(fixture.model.activeDocument)
+        #expect(current.fileURL == destination.standardizedFileURL)
+        #expect(current.state == (editDuringSave ? .conflict : .clean))
+        let expected = editDuringSave ? "a😀e\u{301}日 end\r\n" : "disk"
+        #expect(current.text.isExactlyEqual(to: expected))
+        #expect(fixture.editor.textView.string.isExactlyEqual(to: expected))
+        #expect(try Data(contentsOf: destination) == Data("disk".utf8))
+        if editDuringSave {
+            let copy = try await current.recoveryBuffer.load(for: current.id, epoch: current.recoveryEpoch)
+            #expect(copy?.isExactlyEqual(to: expected) == true)
+        }
+    }
+
+    @Test func useDiskWhileMarkedDoesNotStartAChoiceToReplayLater() async throws {
+        let fixture = try fixture(original: draft, monitor: silentMonitor)
+        defer { fixture.close() }
+        let window = try fixture.mount()
+        defer { window.close() }
+        let controller = fixture.controller
+        try await bindBeforeConflict(controller)
+        let source = try #require(fixture.model.activeDocument)
+        try Data("disk".utf8).write(to: fixture.url)
+        let snapshot = try source.fileStore.readSnapshot(from: fixture.url)
+        let conflict = source.edited(text: draft).reconcilingExternalSnapshot(snapshot).document
+        fixture.model.tabStore.updateActiveDocument { _ in conflict }
+        fixture.mark()
+        controller.afterConflictSnapshot = { _ in
+            fixture.editor.textView.setMarkedText("", selectedRange: NSRange(location: 0, length: 0),
+                                                 replacementRange: NSRange(location: NSNotFound, length: 0))
+        }
+        defer { controller.afterConflictSnapshot = nil }
+        await controller.resolveConflict(.useExternal)
+        #expect(fixture.editor.textView.hasMarkedText())
+        #expect(fixture.model.activeDocument?.state == .conflict)
+        #expect(fixture.model.activeDocument?.text.isExactlyEqual(to: draft) == true)
+    }
+
+    @Test func reopenWhileMarkedDoesNotPromptOrDiscard() async throws {
+        let fixture = try fixture(original: "01234")
+        defer { fixture.close() }
+        let window = try fixture.mount()
+        defer { window.close() }
+        fixture.model.tabStore.updateActiveDocument { $0.edited(text: "01234") }
+        fixture.mark()
+        let result = await fixture.controller.reopenWithEncoding(.isoLatin1) { _ in
+            Issue.record("An existing composition should decline before asking to discard")
+            return true
+        }
+        #expect(result == .superseded)
+        #expect(fixture.editor.textView.hasMarkedText())
+        #expect(fixture.model.activeDocument?.state == .dirty)
+    }
+}

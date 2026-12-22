@@ -49,6 +49,8 @@ final class ExternalFileController {
     @ObservationIgnored var onInitialMoveRecoveryPrepared: (@MainActor () async -> Void)?
     @ObservationIgnored var lifecycleGeneration: UInt = 0
     @ObservationIgnored var disposed = false
+    /// Test seam: an edit after rebinding, before the move returns to the conflict command.
+    @ObservationIgnored var afterMovePublication: (@MainActor () -> Void)?
     /// Test seam: runs right after the recovery cleanup of a Use-Disk-Version reload returns, before it revalidates.
     @ObservationIgnored var afterUseExternalRecoveryCleanup: (@MainActor () async -> Void)?
     /// Test seam: models a document transition while a conflict's fresh disk snapshot is awaited.
@@ -355,6 +357,7 @@ extension ExternalFileController {
             showTransient(.moved(snapshot.revision.url))
         }
 
+        afterMovePublication?()
         // Publish the accepted identity before clearing its migration redirect.
         // If the session write fails, retaining the redirect remains the safe
         // crash-recovery outcome.
