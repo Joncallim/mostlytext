@@ -22,7 +22,7 @@ struct OutlineActionOwnershipTests {
 
     private func withEditor(
         _ name: String, text: String,
-        run: (WindowCoordinator, WindowController, EditorTextSystem, String, URL) async throws -> Void
+        run: @MainActor (WindowCoordinator, WindowController, EditorTextSystem, String, URL) async throws -> Void
     ) async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
