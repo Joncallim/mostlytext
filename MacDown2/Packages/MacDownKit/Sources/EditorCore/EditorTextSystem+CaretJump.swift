@@ -30,7 +30,57 @@ final class EditorCaretJump {
     }
 }
 
+/// Only lives for one synchronous offscreen reveal. A superseding scroll
+/// can cancel this object even when it targets the same text revision.
+@MainActor
+final class EditorSourceReveal {
+    let scroll: NSScrollView
+    let revision: UInt64
+    weak var observer: EditorView.Coordinator?
+
+    init(scroll: NSScrollView, revision: UInt64) {
+        self.scroll = scroll
+        self.revision = revision
+    }
+}
+
 extension EditorTextSystem {
+    /// Resolve the offscreen source paragraph before AppKit measures a
+    /// long jump. Ordinary scrolling and animated reveals do their own layout.
+    func locateDistantParagraph(at offset: Int) -> EditorSourceReveal? {
+        let revision = editRevision
+        guard let length = textView.textStorage?.length, length > ContentHeightMeter.estimationThreshold,
+              offset < length, let scrollView, canFinishReveal(in: scrollView, revision: revision)
+        else { return nil }
+        if let visible = visibleUTF16Range, NSLocationInRange(offset, visible) {
+            return nil
+        }
+        guard canFinishReveal(in: scrollView, revision: revision),
+              let location = contentStorage.location(contentStorage.documentRange.location, offsetBy: offset)
+        else { return nil }
+        let reveal = EditorSourceReveal(scroll: scrollView, revision: revision)
+        sourceReveal = reveal
+        _ = layoutManager.textViewportLayoutController.relocateViewport(to: location)
+        return reveal
+    }
+
+    func ownsReveal(_ reveal: EditorSourceReveal) -> Bool {
+        sourceReveal === reveal && canFinishReveal(in: reveal.scroll, revision: reveal.revision)
+    }
+
+    func finishSourceReveal(_ reveal: EditorSourceReveal?) {
+        guard let reveal, sourceReveal === reveal else { return }
+        sourceReveal = nil
+        guard canFinishReveal(in: reveal.scroll, revision: reveal.revision),
+              let observer = reveal.observer, observer.system === self else { return }
+        observer.onScrollChange?(topVisibleUTF16Offset)
+    }
+
+    private func canFinishReveal(in destination: NSScrollView, revision: UInt64) -> Bool {
+        editRevision == revision && !isDetachedFromEditorView && textView.window != nil &&
+            scrollView === destination && destination.documentView === textView && !textView.hasMarkedText()
+    }
+
     /// Runs within the explicit animation's existing Preview echo hold.
     /// No selection change, text edit or ordinary frame sync starts this work.
     func settleCaretJump(_ jump: EditorCaretJump, in scroll: NSScrollView, final: Bool) -> Bool {

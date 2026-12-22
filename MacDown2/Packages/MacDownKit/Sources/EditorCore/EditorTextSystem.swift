@@ -113,6 +113,7 @@ public final class EditorTextSystem {
     /// (session restore); applied by `applyPendingScrollOffset()` once it does.
     var pendingScrollOffset: CGFloat?
     var pendingCaretJump: EditorCaretJump?
+    var sourceReveal: EditorSourceReveal?
     var pendingExternalViewport: EditorViewportSnapshot?
     var pendingExternalViewportRevision: UInt64?
     /// Kept current with every edit this text system observes, incrementally
@@ -386,6 +387,7 @@ public final class EditorTextSystem {
         frameSyncTask?.cancel()
         frameSyncTask = nil
         pendingCaretJump = nil
+        sourceReveal = nil
         textView.delegate = nil
         stack.layoutManager.textContainer = nil
         undoRedoObservers.forEach(NotificationCenter.default.removeObserver)
