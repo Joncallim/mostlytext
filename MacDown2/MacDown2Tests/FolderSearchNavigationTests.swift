@@ -292,7 +292,16 @@ extension FolderSearchNavigationTests {
         let findModel = controller.findStore.model(for: identity)
         findModel.query = "cat"
         findModel.isActive = true
-        #expect(await findModel.updateMatches(in: text, preferringLocationNear: 0))
+        // Mounting the Find bar starts its own search. A second request
+        // here races that real request and can be superseded on appearance.
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while !findModel.matchesAreCurrent(forLiveText: text), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(findModel.matchesAreCurrent(forLiveText: text))
+        #expect(findModel.matches.map(\.range) == [
+            NSRange(location: 0, length: 3), NSRange(location: 8, length: 3)
+        ])
         let selection = try #require(findModel.selectionSetForAllMatches)
         #expect(selection.isMultiple)
 

@@ -165,3 +165,60 @@ extension DocumentActionOwnershipTests {
         #expect(fixture.controller.currentQuickOpenOrigin == nil)
     }
 }
+
+extension DocumentActionOwnershipTests {
+    @Test(arguments: [false, true])
+    func queuedRootMustStillBeTheSelectedDirectory(_ alias: Bool) async throws {
+        let parent = try TextFilterCoordinatorTests.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let files = try prepareFolders(in: parent)
+        let fixture = try TextFilterCoordinatorTests.makeController()
+        let owner = fixture.controller
+        defer { owner.close() }
+        let root = alias ? parent.appendingPathComponent("alias") : files.original
+        if alias {
+            try FileManager.default.createSymbolicLink(at: root, withDestinationURL: files.original)
+        }
+        owner.model.setFolderRoot(root)
+        let operation = owner.enqueueFileTreeRoot(root, accessURL: files.original)
+        if alias {
+            try FileManager.default.removeItem(at: root)
+            try FileManager.default.createSymbolicLink(at: root, withDestinationURL: files.replacement)
+        } else {
+            try FileManager.default.moveItem(at: root, to: parent.appendingPathComponent("held"))
+            try FileManager.default.moveItem(at: files.replacement, to: root)
+        }
+        await operation.value
+        #expect(owner.currentQuickOpenOrigin == nil)
+        #expect(owner.folderSearchModel.root == nil)
+        #expect(owner.fileTreeModel.rows.isEmpty)
+        #expect(owner.fileTreeModel.root == nil)
+    }
+
+    @Test func changingTheSourceWhileAnExistingTabAdoptsARootPreventsAssociation() async throws {
+        let parent = try TextFilterCoordinatorTests.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let files = try prepareFolders(in: parent)
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        defer { coordinator.controllers.forEach { $0.close() } }
+        await coordinator.openDocument(at: files.first, folderRoot: files.original)
+        await coordinator.openDocument(at: files.second, useAmbientWindow: false)
+        let source = try #require(coordinator.controllerForDocument(url: files.first))
+        let destination = try #require(coordinator.controllerForDocument(url: files.second))
+        try #require(destination.model.folderURL == nil)
+        var entered = false
+        destination.beforeRootRebuild = {
+            entered = true
+            await source.setFileTreeRoot(files.replacement)
+        }
+        let operation = try #require(coordinator.openTreeItem(files.second, in: source.fileTreeModel))
+        await operation.value
+        destination.beforeRootRebuild = nil
+        #expect(entered)
+        #expect(destination.model.folderURL == nil)
+        #expect(destination.fileTreeModel.root == nil)
+        #expect(destination.folderSearchModel.root == nil)
+        #expect(destination.currentQuickOpenOrigin == nil)
+        #expect(destination.model.activeDocument?.text == "chosen")
+    }
+}
