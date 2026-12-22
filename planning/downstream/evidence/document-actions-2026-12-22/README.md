@@ -613,3 +613,8 @@ recovery. Cleanup can become pending without changing the saved text,
 generation or tab. At the last suspension, check the current retry
 owner again before publishing. Test the real failed removal, the
 unchanged prior session, the target and the successful retry.
+
+[The results and first failures](current-review.md) cover the file,
+input, recovery and navigation changes through `18e6221f`, including
+the combined optimized guest run. [Digests](current-review.json)
+identify the sources, suites, logs and screen captures.
