@@ -124,6 +124,10 @@ public extension EditorTextSystem {
         guard isCurrent() else { return }
         retainNavigationFrame(to: clamped.location)
         guard isCurrent() else { return }
+        // NSTextView may still have an outstanding layout after the
+        // controller updated its fragments. Finish that before the final scroll.
+        textView.layoutSubtreeIfNeeded()
+        guard isCurrent() else { return }
         textView.scrollRangeToVisible(clamped)
     }
 
