@@ -1,11 +1,16 @@
 > **Title:** [EPIC-05] Tree-sitter highlighting engine + theme system
 > **Labels:** `epic`, `editor` · **Milestone:** M2 — Editor · **Depends on:** E04
 
+> **22 December 2026** · The original 50 ms incremental target below is a
+> [1.0.1 objective](../RELEASE_EVIDENCE.md). Measure actual visible results
+> on 1.0. The full-highlight and viewport budgets remain in force.
+
 ## Context
 
 Editor highlighting replaces peg-markdown-highlight (C/PEG, unmaintained) with
-tree-sitter via SwiftTreeSitter (MIT): incremental re-parse on each edit —
-O(edit), not O(document). This is how we hit "< 50 ms keystroke → highlight".
+tree-sitter via SwiftTreeSitter (MIT). Incremental parsing can still do
+document-sized work. The large Markdown path uses bounded viewport work
+where applicable and retains a structural fallback.
 
 ## Scope
 

@@ -6,14 +6,15 @@ import importlib.util
 import json
 import os
 import plistlib
+import re
 from pathlib import Path
 import subprocess
 import sys
 
-# Pull-request checkout uses the tested synthetic merge with current main.
-# The product tree therefore includes the already merged viewport change.
-PRODUCT_BASELINE = 'd6e962f29511d2b55d3c75c1020eca626670d6aa'
-PRODUCT_TREE = '088da18debdf3847e8af005a6fcff40f0408b56a'
+# Pin the reviewed application independently of the checkout. A main-branch
+# dispatch can supply a later reviewed tree without editing this script.
+PRODUCT_BASELINE = '3134dad2d802daa206e85bf4b895159238d9f079'
+PRODUCT_TREE = '7b8fb4d68d643d4eb4c8ca146ccce77787547c9d'
 
 SOURCE = '# NATIVE_EXPORT_CANARY\r\n\r\nA café document with **bold** and `code`.\r\n\r\n| Key | Value |\r\n| --- | --- |\r\n| alpha | beta |\r\n'.encode()
 PRIVATE_SOURCE = b'# NATIVE_EXPORT_CANARY\n\nA **bold** paragraph.\n\n- first\n- second\n\n'
@@ -77,10 +78,27 @@ def validate_settings(rows):
 
 
 def verify_product_tree():
-    actual=output(['git','rev-parse','HEAD:MacDown2'])
-    if actual!=PRODUCT_TREE:
+    checkout = output(['git', 'rev-parse', 'HEAD'])
+    if checkout != os.environ['GITHUB_SHA']:
+        raise RuntimeError('Export checkout differs from the hosted event')
+    event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())
+    supplied = event.get('inputs', {}).get('reviewed_product_tree', '')
+    if supplied != '':
+        if (os.environ['GITHUB_EVENT_NAME'] != 'workflow_dispatch'
+                or os.environ.get('GITHUB_REF') != 'refs/heads/main'
+                or not isinstance(supplied, str) or not re.fullmatch('[0-9a-f]{40}', supplied)):
+            raise RuntimeError('A reviewed product tree requires a full tree ID and a main dispatch')
+    actual = output(['git', 'rev-parse', 'HEAD:MacDown2'])
+    if actual != (supplied or PRODUCT_TREE):
         raise RuntimeError('Product inputs differ from the bound ordinary Release baseline')
-    return actual
+    if output(['git', 'status', '--porcelain', '--untracked-files=all', '--', 'MacDown2']):
+        raise RuntimeError('Export product checkout has local changes')
+    return (checkout if supplied else PRODUCT_BASELINE), actual
+
+
+def verify_binding(values, baseline, tree):
+    if values.get('product_baseline') != baseline or values.get('product_tree') != tree:
+        raise RuntimeError('Export product binding changed since intake')
 
 
 def private_fixture():
@@ -105,7 +123,7 @@ def main():
     args=parser.parse_args();root=args.root.resolve();preparation().check_host(root)
     baseline=Path(__file__).with_name('prepare-hosted-public-focus.py')
     receipt=root/'receipt.json'
-    actual_tree=verify_product_tree()
+    product_baseline, actual_tree = verify_product_tree()
     if not (args.bind_built or args.admit_execution or args.verify):
         subprocess.run([sys.executable,str(baseline),str(root)],check=True,timeout=120)
         row=json.loads(receipt.read_bytes());source=Path(row['source_file']);source.write_bytes(SOURCE)
@@ -116,7 +134,7 @@ def main():
         row['source_sha256'].update({p:sha(Path(p)) for p in paths})
         destination=root/'fixture/Driver/ExportPanelTests.swift'
         destination.write_bytes(Path('.github/hosted-export-acceptance/ExportPanelTests.swift').read_bytes())
-        row['ordinary_export']={'product_baseline':PRODUCT_BASELINE,
+        row['ordinary_export']={'product_baseline':product_baseline,
             'product_tree':actual_tree,
             'html':str(source.parent/'ordinary-export.html'),'pdf':str(source.parent/'ordinary-export.pdf'),
             'source':str(source),'source_sha256':sha(source),'diagnostic_only':False,
@@ -126,6 +144,7 @@ def main():
         receipt.write_text(json.dumps(row,indent=2)+'\n');return
     subprocess.run([sys.executable,str(baseline),str(root),'--bind-built' if args.bind_built else '--verify'],check=True,timeout=120)
     row=json.loads(receipt.read_bytes())
+    verify_binding(row['ordinary_export'], product_baseline, actual_tree)
     if args.bind_built:
         settings=json.loads((root/'root-build-settings.json').read_bytes());validate_settings(settings)
         arch=output(['xcrun','lipo','-archs',row['built']['executable']])

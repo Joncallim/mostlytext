@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 sys.dont_write_bytecode=True
 
 
@@ -44,6 +45,64 @@ class ActualByteAndGuardControls(unittest.TestCase):
             executable=root/'control/Build/Products/Release/HostedFocusControl.app/Contents/MacOS/ActualTempExecutable'
             executable.unlink()
             with self.assertRaises(RuntimeError):PREP.capture(root)
+
+    def test_reviewed_product_tree_is_admitted_and_other_inputs_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            git = ['git', '-C', directory]
+            subprocess.run([*git, 'init', '-q'], check=True)
+            product = root / 'MacDown2'
+            product.mkdir()
+            source = product / 'Editor.swift'
+            source.write_text('fixture')
+            subprocess.run([*git, 'add', 'MacDown2'], check=True)
+            subprocess.run([*git, '-c', 'user.name=test', '-c', 'user.email=t@e',
+                            'commit', '-qm', 'fixture'], check=True)
+            sha = PREP.output([*git, 'rev-parse', 'HEAD'])
+            tree = PREP.output([*git, 'rev-parse', 'HEAD:MacDown2'])
+            event = root / 'event.json'
+            env = {'GITHUB_EVENT_NAME': 'pull_request', 'GITHUB_SHA': sha,
+                   'GITHUB_EVENT_PATH': str(event), 'GITHUB_REF': 'refs/heads/main'}
+            output = PREP.output
+            with patch.dict(os.environ, env), patch.object(PREP, 'output', lambda cmd: output(git + cmd[1:])):
+                event.write_text('{}')
+                with self.assertRaisesRegex(RuntimeError, 'bound ordinary'):
+                    PREP.verify_product_tree()
+                with patch.object(PREP, 'PRODUCT_TREE', tree):
+                    self.assertEqual(PREP.verify_product_tree(), (PREP.PRODUCT_BASELINE, tree))
+
+                def supply(value):
+                    event.write_text(json.dumps({'inputs': {'reviewed_product_tree': value}}))
+
+                supply(tree)
+                with self.assertRaisesRegex(RuntimeError, 'main dispatch'):
+                    PREP.verify_product_tree()
+                os.environ['GITHUB_EVENT_NAME'] = 'workflow_dispatch'
+                with patch.dict(os.environ, GITHUB_REF='refs/heads/feature'), self.assertRaises(RuntimeError):
+                    PREP.verify_product_tree()
+                for bad in (tree[:7], 'HEAD:MacDown2', 'a' * 40, None, 1):
+                    supply(bad)
+                    with self.assertRaises(RuntimeError):
+                        PREP.verify_product_tree()
+                supply(tree)
+                self.assertEqual(PREP.verify_product_tree(), (sha, tree))
+                with patch.dict(os.environ, GITHUB_SHA='b' * 40), self.assertRaisesRegex(RuntimeError, 'hosted event'):
+                    PREP.verify_product_tree()
+                extra = product / 'New.swift'
+                extra.write_text('extra')
+                with self.assertRaisesRegex(RuntimeError, 'local changes'):
+                    PREP.verify_product_tree()
+                extra.unlink()
+                source.write_text('edited')
+                with self.assertRaisesRegex(RuntimeError, 'local changes'):
+                    PREP.verify_product_tree()
+
+    def test_refuse_changed_receipt_on_reentry(self):
+        values = {'product_baseline': PREP.PRODUCT_BASELINE, 'product_tree': PREP.PRODUCT_TREE}
+        PREP.verify_binding(values, PREP.PRODUCT_BASELINE, PREP.PRODUCT_TREE)
+        for key in values:
+            with self.assertRaisesRegex(RuntimeError, 'binding changed'):
+                PREP.verify_binding({**values, key: 'a' * 40}, PREP.PRODUCT_BASELINE, PREP.PRODUCT_TREE)
 
     def test_valid_html_uses_actual_structure_and_utf8(self):
         self.assertTrue(RUN.validate_html(VALID)['actual_heading_emphasis_code_and_GFM_table'])
