@@ -129,6 +129,32 @@ struct EditorLargeScrollGeometryTests {
         }
     }
 
+    @Test("A frame sync after a distant jump keeps the actual text on screen")
+    func frameSyncAfterMountedSelectionKeepsTheTargetVisible() async throws {
+        try await withLongDocument { system, scroll, model in
+            let window = try #require(scroll.window)
+            window.displayIfNeeded()
+            let tail = (model.text as NSString).range(of: "## Tail `omega`")
+            let picks = [NSRange(location: 0, length: 2), NSRange(location: 8, length: 4)]
+            system.selectionSet = EditorSelectionSet(ranges: picks, primaryIndex: 1)
+            let initial = system.selectionSet
+            model.scrollOffsets.removeAll()
+            system.scrollToVisible(utf16Range: tail)
+            let reported = system.topVisibleUTF16Offset
+            #expect(reported > 0)
+            #expect(model.scrollOffsets == [reported])
+
+            // The selection delegate normally requests this on a later turn.
+            // Exercise the ordering without waiting for the scheduled task.
+            system.syncFrameHeightToContent()
+            system.textView.layoutSubtreeIfNeeded()
+            let visible = try #require(system.visibleUTF16Range)
+            #expect(NSIntersectionRange(visible, tail) == tail)
+            #expect(system.topVisibleUTF16Offset == reported)
+            #expect(system.selectionSet == initial)
+        }
+    }
+
     @Test("Preview receives the settled top line during a distant source reveal")
     func sourceRevealReportsOnlyTheCurrentDestination() async throws {
         try await withLongDocument { system, scroll, model in

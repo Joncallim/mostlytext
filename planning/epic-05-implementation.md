@@ -677,3 +677,23 @@ proposals, stale caches and unverifiable sections keep the full fallback.
 Only an actual current viewport can authorise display. Test the timing of
 the layout read and invalidate ownership inside it. Recheck history paint
 against the full parse and the diagnostic on both sides.
+
+### Frame updates after a nonanimated jump
+
+A fresh Release process on `3e41702a` failed the original two-selection
+case at its first 120 ms check. The destination was visible on return.
+Later the clip still started at 345793.5 while the target fragment began
+at 339944.61. A different process passed. In the mounted control, running
+the normal frame-height sync as soon as the jump returned made it fail
+in 12 of 12 trials. Another viewport layout alone failed in 12 of 12.
+The controller's viewport range could still describe the right paragraphs
+even though there was no fragment at the top of the actual clip.
+
+Keep the original check. Exercise the measured frame update and the
+text view's pending layout explicitly as well. Bring the view's layout
+current within the original command before the last native reveal.
+Where the controller still needs to replace estimates, preserve its
+bounded destination layout. Check ownership after each call. No delayed
+jump, inferred paint range, full-document layout or synthetic selection
+is allowed. Verify a single scroll report, later navigation, selection
+and composition, and repeat the original display and history oracles.
