@@ -564,3 +564,12 @@ edit that preserves the exact domain and content. Never restore a lost
 scope. For Recent Files, a spelling through a symlinked parent can admit
 a pending receipt. A verified chain and two current identities are
 still required before changing the persisted bookmark.
+
+A pending save from a visible window is distinct from the hidden
+window's initial timer. Hold it before snapshot capture. During a pipe
+admission the writer can report failure while a different writer's
+session is already durable. Retire only the pending task if the store
+has changed or cannot be verified. A refusal with the same authoritative
+session or still-absent file must leave the visible save intact. New
+edits can still schedule their own save. A matching complete readback
+of the attempted session continues to confirm it.

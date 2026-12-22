@@ -187,7 +187,7 @@ extension WindowCoordinator {
         // No suspension is permitted from here through showing the window.
         guard stdin?.canPublish(in: self) != false else { return .sessionPublicationFailed }
         guard !launchPublicationBlocked,
-              sessionStore.saveSessionVerified(session) || (stdin != nil && confirmsCommandSession(session)) else {
+              stdin == nil ? sessionStore.saveSessionVerified(session) : publishCommandSession(session) else {
             if let controller = controllers.first {
                 return .recoveryFailed(controller)
             }

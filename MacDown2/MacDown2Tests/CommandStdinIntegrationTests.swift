@@ -168,7 +168,7 @@ struct CommandStdinIntegrationTests {
         #expect(restored.text.isEmpty)
     }
 
-    @MainActor private final class Gate {
+    @MainActor final class Gate {
         var entered = false
         private var continuation: CheckedContinuation<Void, Never>?
         func pass() async {
@@ -220,7 +220,7 @@ struct CommandStdinIntegrationTests {
 }
 
 extension CommandStdinIntegrationTests {
-    private func draft(in fixture: Fixture, text: String = "draft\r\n🦋") async throws -> WindowController {
+    func draft(in fixture: Fixture, text: String = "draft\r\n🦋") async throws -> WindowController {
         let coordinator = fixture.coordinator
         coordinator.newDocument()
         let owner = try #require(coordinator.controllers.last)

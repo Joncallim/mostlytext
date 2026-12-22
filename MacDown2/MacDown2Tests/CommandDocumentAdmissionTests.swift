@@ -144,3 +144,72 @@ extension CommandStdinIntegrationTests {
         }
     }
 }
+
+extension CommandStdinIntegrationTests {
+    @Test(arguments: ["competing", "unchanged", "absent"])
+    func refusedPipePreservesOnlySafePendingVisibleSaves(_ state: String) async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let owner = try await draft(in: fixture)
+        let coordinator = fixture.coordinator
+        let store = fixture.store
+        let visible = try #require(owner.model.activeDocument?.id)
+        owner.updateTitleAndEditedState()
+        await coordinator.cancelAndDrainScheduledSessionSaveForTermination()
+        let other = try otherSession(in: fixture)
+        if state == "unchanged" {
+            try #require(store.base.saveSessionVerified(other))
+        }
+        // Hold a previously scheduled visible save at the end of its
+        // debounce. It has not yet captured any tab or document state.
+        let gate = Gate()
+        defer { gate.release() }
+        let pending = Task { @MainActor in
+            await gate.pass()
+            guard !Task.isCancelled else { return }
+            _ = await coordinator.saveSessionResult(isAutosave: true)
+        }
+        coordinator.saveTask = pending
+        try await wait { gate.entered }
+        store.refuses = state != "competing"
+        store.ambiguous = true
+        store.afterWrite = { [unowned store] _ in
+            #expect(store.base.saveSessionVerified(other))
+        }
+        try await expectRejectedCommand(in: fixture)
+        store.afterWrite = nil
+        store.refuses = false
+        store.ambiguous = false
+        gate.release()
+        await pending.value
+        let readback = store.base.loadSession()
+        if state == "competing" {
+            #expect(readback == other)
+        } else {
+            #expect(readback?.tabs.compactMap(\.untitledDocumentID) == [visible])
+        }
+        owner.model.tabStore.updateActiveDocument { $0.edited(text: "intentional later edit") }
+        coordinator.scheduleSaveSession()
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        #expect(store.base.loadSession()?.tabs.compactMap(\.untitledDocumentID) == [visible])
+    }
+
+    private func otherSession(in fixture: Fixture) throws -> WorkspaceSession {
+        let url = fixture.directory.appendingPathComponent("other.md")
+        try Data("different".utf8).write(to: url)
+        let tab = TabRecord(id: UUID(), fileURL: url)
+        return WorkspaceSession(tabs: [tab], activeTabID: tab.id)
+    }
+
+    private func expectRejectedCommand(in fixture: Fixture) async throws {
+        let bytes = Data("unconfirmed".utf8)
+        let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
+        let mailbox = CommandReplyMailbox()
+        try fixture.receiver.submit(CommandValidatedInput(request: request, bytes: bytes),
+                                    subscriber: UUID(), mailbox: mailbox)
+        try await wait { mailbox.snapshot?.isTerminal == true }
+        #expect(mailbox.snapshot?.events == [.rejected(requestID: request.id, reason: .recoveryUnavailable)])
+        #expect(fixture.coordinator.controllers.count == 1)
+        #expect(fixture.coordinator.commandStdinStages.isEmpty)
+    }
+}

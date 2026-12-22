@@ -262,6 +262,9 @@ final class WindowCoordinator {
             try? await Task.sleep(for: .milliseconds(300))
             guard let self, !Task.isCancelled else { return }
             _ = await saveSessionResult(isAutosave: true)
+            if !Task.isCancelled {
+                saveTask = nil
+            }
         }
     }
 

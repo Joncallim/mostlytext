@@ -31,11 +31,33 @@ extension WindowCoordinator {
         controllers + commandStdinStages
     }
 
-    /// The file can already have been atomically replaced when its final
-    /// verification fails. Confirm once without writing over another writer.
-    /// Comparison includes exact Unicode bytes as well as every tab lifetime.
-    func confirmsCommandSession(_ attempted: WorkspaceSession) -> Bool {
-        guard case let .readable(observed) = sessionStore.inspectSession(), observed == attempted else { return false }
+    /// An already scheduled autosave may wake after a rejected pipe and
+    /// start a fresh snapshot. Stop that timer if publication was uncertain
+    /// and another session is now present. A refusal that changed nothing
+    /// must still let the visible windows save. Later edits own new timers.
+    func publishCommandSession(_ attempted: WorkspaceSession) -> Bool {
+        let pending = saveTask
+        let previous = pending.map { _ in sessionStore.inspectSession() }
+        if sessionStore.saveSessionVerified(attempted) {
+            return true
+        }
+        let current = sessionStore.inspectSession()
+        if Self.sameSession(.readable(attempted), current) {
+            return true
+        }
+        if let previous, !Self.sameSession(previous, current) {
+            pending?.cancel()
+        }
+        return false
+    }
+
+    /// Include exact Unicode bytes as well as every tab lifetime.
+    private static func sameSession(_ lhs: WorkspaceSessionAdmission, _ rhs: WorkspaceSessionAdmission) -> Bool {
+        if case .absent = lhs, case .absent = rhs {
+            return true
+        }
+        guard case let .readable(attempted) = lhs,
+              case let .readable(observed) = rhs, observed == attempted else { return false }
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         guard let expected = try? encoder.encode(attempted), let actual = try? encoder.encode(observed) else {
