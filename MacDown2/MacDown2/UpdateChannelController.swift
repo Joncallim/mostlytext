@@ -32,7 +32,8 @@ final class UpdateChannelController: ObservableObject {
     static func hasReleaseConfiguration(info: [String: Any]) -> Bool {
         guard info["MostlyTextDistributionChannel"] as? String == "production",
               let feed = info["SUFeedURL"] as? String,
-              feed == "https://mostlytext.app/appcast.xml",
+              feed == SparkleUpdateChecker.productionFeed,
+              info["SUDefaultsDomain"] as? String == SparkleUpdateChecker.preferencesDomain,
               let publicKey = info["SUPublicEDKey"] as? String,
               Data(base64Encoded: publicKey)?.count == 32,
               info["SUVerifyUpdateBeforeExtraction"] as? Bool == true,

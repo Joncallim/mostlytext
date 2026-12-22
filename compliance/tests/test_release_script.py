@@ -83,6 +83,7 @@ STUBS = {
                  'CFBundleVersion) cat "$2.build-number";; '
                  'MostlyTextDistributionChannel) cat "$2.channel";; '
                  'SUFeedURL) cat "$2.feed";; '
+                 'SUDefaultsDomain) printf "%s" "${STAGED_DEFAULTS_DOMAIN-app.mostlytext.MostlyText.Updates}";; '
                  'SUPublicEDKey) cat "$2.key";; '
                  'SUVerifyUpdateBeforeExtraction|SURequireSignedFeed) echo 1;; '
                  'CFBundleExecutable) bundle="$(basename "$(dirname "$(dirname "$2")")")"; '
@@ -396,6 +397,9 @@ class ReleaseScriptModeTests(unittest.TestCase):
             ("--closed-beta", {"STAGED_KEY": "stale public key"}, "staged Sparkle public key"),
             ("--release-candidate", {"STAGED_CHANNEL": "closed-beta"}, "staged app distribution channel"),
             ("--release-candidate", {"STAGED_FEED": ""}, "staged appcast URL"),
+            ("--release-candidate", {"STAGED_DEFAULTS_DOMAIN": "app.mostlytext.MostlyText"},
+             "staged Sparkle preferences domain"),
+            ("--release-candidate", {"STAGED_DEFAULTS_DOMAIN": ""}, "staged Sparkle preferences domain"),
         ):
             with self.subTest(mode=mode, settings=settings):
                 self.reset_release_evidence()

@@ -42,6 +42,7 @@ class SparkleUpdateTests(unittest.TestCase):
         info = dict(CFBundleIdentifier='app.mostlytext.MostlyText', CFBundleVersion=str(build),
                     CFBundleShortVersionString=version, LSMinimumSystemVersion='26.0',
                     MostlyTextDistributionChannel='production', SUFeedURL='https://mostlytext.app/appcast.xml',
+                    SUDefaultsDomain='app.mostlytext.MostlyText.Updates',
                     SUPublicEDKey=key, SUVerifyUpdateBeforeExtraction=True, SURequireSignedFeed=True)
         plist.write_bytes(plistlib.dumps({**info, **overrides}))
         evidence = directory / 'evidence'
@@ -79,6 +80,16 @@ class SparkleUpdateTests(unittest.TestCase):
                 self.build(self.current, 7, **{prop: value})
                 self.run_tool()
         self.assertFalse(self.feed.exists())
+
+    def test_rejects_shared_or_empty_preferences_before_signature_checks_on_either_build(self):
+        for directory, number in [(self.previous, 6), (self.current, 7)]:
+            for domain in ['app.mostlytext.MostlyText', '']:
+                with self.subTest(build=number, domain=domain):
+                    self.build(directory, number, SUDefaultsDomain=domain)
+                    with self.assertRaisesRegex(ValueError, 'unexpected app or update settings'):
+                        self.run_tool()
+                    self.assertFalse(self.feed.exists())
+                    self.build(directory, number)
 
     def test_requires_consecutive_builds_and_no_marketing_version_rollback(self):
         for build, version in [(5, '1.0.0'), (7, '1.0.0'), (8, '1.0.0'), (6, '1.1.0')]:
