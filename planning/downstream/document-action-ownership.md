@@ -112,3 +112,18 @@ a second copy of dirty data. A queued CLI wait must bind to the editor that
 actually opens. Preserve settlement for ordinary launches. A listener that
 starts while Welcome is waiting transfers no authority to a request until
 the request itself has settled recovery.
+
+## Interleavings confirmed during review
+
+Atomic replacement changes the key used by the file queue. Recheck for
+a live document at the end of a read and after any folder suspension.
+Only one window may be published. A user close retires a tab as an attach
+or activation target even if another operation still holds its window.
+Resolve earlier restored tab IDs against the live controller list.
+
+Key initial analysis by tab, recovery lifetime and format. A Save As can
+preserve the tab and every source byte while changing the result's owner.
+Check that owner and the same parsing session after suspension. An older
+task must never clear a newer format's outline.
+
+[Regressions, run identities, review and limitations](evidence/document-actions-2026-12-22/README.md)
