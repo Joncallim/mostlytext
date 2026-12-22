@@ -185,3 +185,12 @@ manufacture an epoch, attach edits to another document or record raw
 input. The recovery barrier, late close, cancellation and explicit
 navigation remain authoritative. Verify a genuinely held operation
 separately from ordinary fast typing on the installed app.
+
+Starting recovery in the same main-actor turn before presentation passed
+the ordinary sequence but still lost fast input, including all five
+characters in one trial. Run the existing creation concurrently with
+the native tab or window presentation. Consume a completed lifetime
+without a second unneeded dispatch. If the user types after admission
+but before the view has mounted, complete the new window's initial
+layout before routing that event. A blocked or refused ledger must
+still never admit input to the old editor.

@@ -335,3 +335,32 @@ extension DocumentWindowSettingsTests {
         #expect(model.activeDocument?.text == "Original")
     }
 }
+
+extension DocumentWindowSettingsTests {
+    @Test(arguments: [false, true])
+    func firstEventAfterAdmissionDoesNotWaitForAnotherLayout(addAsTab: Bool) async throws {
+        let domain = "editor-focus-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let hostModel = coordinator.makeWindowModel()
+        hostModel.tabStore.newTab(document: FileDocument(text: "Old", recoveryBuffer: coordinator.recoveryBuffer))
+        let host = coordinator.makeWindowController(model: hostModel)
+        coordinator.addController(host, addingAsTab: false)
+        coordinator.newDocument(addAsTab: addAsTab, relativeTo: host.window)
+        let owner = try #require(coordinator.controllers.first { $0 !== host })
+        let window = try #require(owner.window)
+        await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
+        let tab = try #require(owner.model.tabStore.activeTab)
+        try #require(window.isKeyWindow)
+        // Dispatch on admission, without a run-loop spin to attach the text view.
+        let event = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: window.windowNumber, context: nil, characters: "a",
+            charactersIgnoringModifiers: "a", isARepeat: false, keyCode: 0
+        ))
+        window.sendEvent(event)
+        #expect(owner.editorStore.existingSystem(for: tab.id.uuidString)?.text == "a")
+        #expect(hostModel.activeDocument?.text == "Old")
+    }
+}
