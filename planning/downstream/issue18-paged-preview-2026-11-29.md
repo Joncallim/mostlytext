@@ -219,3 +219,63 @@ and leave ordinary scroll refreshes unchanged. Verify the exact destination
 and return ranges in the mounted test, then check the displayed glyphs on
 repeated round trips. Preserve selection, source bytes and parse count.
 This change is subsequent to build 4. The 50 ms gate remains separate.
+
+### 21 December 2026 · Paint a completed edit before yielding
+
+Large Markdown edits could leave a finished parse waiting for a second
+main-actor turn before TextKit received the new colours. On the build 5
+source, an in-word edit through the mounted editor performed zero viewport
+validations and zero presentation notifications during publication. The
+regression measures both changes around the production callback.
+
+Distinguish invalidation from delivery of a current parse. Keep invalidation
+deferred during storage edits. Once the session accepts a result, validate
+the bounded live viewport and notify TextKit in that same turn. Consume
+redundant queued work, allow one deferred attempt if layout has no visible
+range and leave marked text alone. A late plain-text refresh must not
+replace a current parse. Teardown disconnects the styler.
+
+The same edit now produces one validation and one notification before
+publication returns. Check lost and restored layout, composition, viewport
+admission, stale results and teardown separately. These counts measure
+dispatch only. Keep the original 50 ms input-to-visible-paint target,
+including display, and the prior failed timings.
+
+### Verify the position of short destinations after explicit jumps
+
+Go to Line and Outline ask Preview to put a short block at the top. A single
+visible point at the bottom currently counts as success even when the next
+heading is still below the viewport. The hosted [line 40,000 timeout](https://github.com/Joncallim/mostlytext/actions/runs/50844348288/job/156924540854)
+does not identify which of its combined checks failed. Test this narrower
+geometry error independently and report the individual observations if the
+mounted test times out again.
+
+Keep the current request, frame identity, cancellation and settling delay.
+At the existing verification step, compare the rendered top with the clip
+for an explicit jump to a block that fits. Account for the inter-block gap
+and the limits at the beginning and measured end of the document. Use the
+existing single unanimated correction on a miss. Never use estimates from
+unmounted pages to verify alignment. Preserve ordinary scrolling, tall-block
+anchors, the pinned destination during a correction and all timing limits.
+
+### Read the visible paragraphs once for an immediate validation
+
+[The measured edit run](https://github.com/Joncallim/mostlytext/actions/runs/50870201588)
+missed the 50 ms limit on beginning, end and structural edits. The companion
+sample shows TextKit filling layout invalidations both when choosing the paint
+range and inside its synchronous provider. A scroll-view read counter confirms
+three geometry lookups for one unchanged viewport. This does not attribute
+all the time in any one edit to layout.
+
+Use the session's measured range once, only for the exact synchronous request
+made by the painter. The pinned validator does only range arithmetic before
+calling its synchronous provider. Never carry a measurement past validation,
+a different request, or cleanup that can reenter TextKit. Async and later
+providers must measure the current clip. Reject retired or replaced storage
+and marked text. A missing parse still clears only the current visible range.
+Keep the full-parse oracle, authored text, timing boundaries and thresholds.
+
+Check the storage, generation and visible rectangle again when validation
+returns. If a callback superseded this request, do not record a successful
+pass or send an attribute-edit notification for the previous viewport. This
+guard does not undo rendering attributes already applied inside Neon.

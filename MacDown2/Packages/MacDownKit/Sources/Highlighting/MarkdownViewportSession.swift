@@ -44,7 +44,13 @@ final class MarkdownViewportSession {
     private let cacheRetirement = BoundedMarkdownCacheRetirement.shared
     private var parseTask: Task<Void, Never>?
     private var isActive = true
-    var onPublication: (() -> Void)?
+
+    enum Publication {
+        case invalidated
+        case parsed
+    }
+
+    var onPublication: ((Publication) -> Void)?
     private(set) var selectedWindowCount = 0
     private(set) var matchedWindowCount = 0
     private(set) var unpairedWindowCount = 0
@@ -69,7 +75,7 @@ final class MarkdownViewportSession {
         parseTask?.cancel()
         retireCache()
         cacheMatchesStorage = false
-        onPublication?()
+        onPublication?(.invalidated)
         startFullParse(ticket: ticket)
     }
 
@@ -117,25 +123,26 @@ final class MarkdownViewportSession {
         if match != nil {
             matchedWindowCount &+= 1
         }
-        let viewport = boundedViewport()
-        let historyProbe = historyEditProbe(viewport: viewport, editedRange: range, postLength: postSource.length)
-        let unpairedWindow: MarkdownSectionCache.Window? = if !hadPreEdit, wasCurrent,
-                                                              let cache, let visible = viewport ?? historyProbe {
-            cache.selectUnpairedPostEdit(postSource: postSource, editedRange: range,
-                                         delta: delta, visible: visible)
-        } else {
-            nil
-        }
-        if unpairedWindow != nil {
-            unpairedWindowCount &+= 1
-            if historyProbe != nil {
-                historyEditAdmissionCount &+= 1
+        // Querying TextKit here can force layout while storage is editing.
+        // Only a current cache with no proposal can use post-edit geometry.
+        var unpairedWindow: MarkdownSectionCache.Window?
+        if !hadPreEdit, wasCurrent, let cache {
+            let viewport = boundedViewport()
+            let probe = historyEditProbe(viewport: viewport, editedRange: range, postLength: postSource.length)
+            if let visible = viewport ?? probe,
+               let window = cache.selectUnpairedPostEdit(postSource: postSource, editedRange: range,
+                                                         delta: delta, visible: visible) {
+                unpairedWindow = window
+                unpairedWindowCount &+= 1
+                if probe != nil {
+                    historyEditAdmissionCount &+= 1
+                }
             }
         }
         guard let ticket = authority.ticket() else { return }
         Task { @MainActor [weak self] in
-            guard let self, authority.admits(ticket) else { return }
-            onPublication?()
+            guard let self, authority.admits(ticket), !cacheMatchesStorage else { return }
+            onPublication?(.invalidated)
         }
         if let window = match?.candidate ?? unpairedWindow, cache != nil,
            window.new.location >= 0,
@@ -168,7 +175,7 @@ final class MarkdownViewportSession {
         if !cacheMatchesStorage, let ticket = authority.ticket() {
             startFullParse(ticket: ticket)
         }
-        onPublication?()
+        onPublication?(.invalidated)
     }
 
     func tearDown() {
@@ -184,26 +191,9 @@ final class MarkdownViewportSession {
         onTimingEvent = nil
     }
 
-    /// A nil or oversized viewport cannot authorize a cache query. The
-    /// painter must treat an empty result as plain text for that range.
     func visibleTokens(in requested: NSRange? = nil) -> [Token] {
-        guard isActive, cacheMatchesStorage, let cache,
-              let storage = textSystem.textView.textStorage,
-              storage === boundStorage,
-              let visible = boundedViewport()
-        else { return [] }
-        let range: NSRange
-        if let requested {
-            guard requested.location != NSNotFound, requested.location >= 0,
-                  requested.length > 0, requested.location <= storage.length,
-                  requested.length <= storage.length - requested.location
-            else { return [] }
-            range = NSIntersectionRange(visible, requested)
-            guard range.length > 0 else { return [] }
-        } else {
-            range = visible
-        }
-        return (try? cache.tokens(in: range)) ?? []
+        guard cacheMatchesStorage, let viewport = paintViewport(), let range = viewport.range else { return [] }
+        return application(for: requested ?? range, measured: viewport).tokens
     }
 
     /// A deterministic test seam. The task may first schedule a replacement
@@ -307,7 +297,7 @@ private extension MarkdownViewportSession {
         cache = try? MarkdownSectionCache(source: source, snapshot: snapshot)
         cacheMatchesStorage = cache != nil
         emitTiming(.published)
-        onPublication?()
+        onPublication?(.parsed)
     }
 
     private func publishLocalParse(work: LocalParseWork, snapshot: LanguageLayerTreeSnapshot?, resolvedAt: UInt64) {
@@ -327,7 +317,7 @@ private extension MarkdownViewportSession {
             self.cache = cache
             cacheMatchesStorage = true
             emitTiming(.published)
-            onPublication?()
+            onPublication?(.parsed)
         } catch {
             retireCache()
             cacheMatchesStorage = false
@@ -339,5 +329,47 @@ private extension MarkdownViewportSession {
         guard ProcessInfo.processInfo.environment["MACDOWN_VIEWPORT_DISPLAY_BENCH"] == "1" else { return }
         let enteredAt = DispatchTime.now().uptimeNanoseconds
         print("VIEWPORT-PUBLICATION-PHASE actor_wait_ms=\(Double(enteredAt - resolvedAt) / 1_000_000)")
+    }
+}
+
+extension MarkdownViewportSession {
+    struct PaintViewport {
+        let range: NSRange?
+        fileprivate let ticket: MarkdownParseAuthority.Ticket
+        fileprivate let visibleRect: NSRect
+    }
+
+    /// A missing range can still authorize cleanup. A superseded owner cannot.
+    func paintViewport() -> PaintViewport? {
+        guard let ticket = authority.ticket(), let storage = textSystem.textView.textStorage,
+              storage === boundStorage, !textSystem.textView.hasMarkedText()
+        else { return nil }
+        let rect = textSystem.textView.visibleRect
+        let viewport = PaintViewport(range: boundedViewport(), ticket: ticket, visibleRect: rect)
+        return ownsPaint(viewport) ? viewport : nil
+    }
+
+    func ownsPaint(_ viewport: PaintViewport) -> Bool {
+        guard isActive, let storage = textSystem.textView.textStorage, storage === boundStorage,
+              !textSystem.textView.hasMarkedText(), viewport.visibleRect == textSystem.textView.visibleRect,
+              authority.admits(viewport.ticket)
+        else { return false }
+        guard let range = viewport.range else { return true }
+        return range.location >= 0 && range.location <= storage.length &&
+            range.length > 0 && range.length <= storage.length - range.location
+    }
+
+    /// Clip and query using the same measurement. A valid viewport with a
+    /// pending parse needs plain text, but a different owner must not be touched.
+    func application(for requested: NSRange, measured: PaintViewport? = nil) -> TokenApplication {
+        guard let viewport = measured ?? paintViewport(), ownsPaint(viewport), let range = viewport.range,
+              let storage = textSystem.textView.textStorage, requested.location != NSNotFound,
+              requested.location >= 0, requested.length > 0, requested.location <= storage.length,
+              requested.length <= storage.length - requested.location
+        else { return .noChange }
+        let clip = NSIntersectionRange(requested, range)
+        guard clip.length > 0 else { return .noChange }
+        let tokens = cacheMatchesStorage ? (try? cache?.tokens(in: clip)) : nil
+        return TokenApplication(tokens: tokens ?? [], range: clip, action: .replace)
     }
 }

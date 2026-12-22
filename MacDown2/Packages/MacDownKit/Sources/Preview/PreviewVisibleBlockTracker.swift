@@ -55,6 +55,29 @@ final class PreviewVisibleBlockTracker {
         return frame.minY + frame.topGap < scrollOffset + viewportHeight && frame.minY + frame.height > scrollOffset
     }
 
+    func acceptsLanding(_ request: PreviewPagedNavigation, lastBlockID: UUID?, padding: Double) -> Bool {
+        guard intersectsViewport(for: request.blockID, frameKey: request.frameKey),
+              let frame = frames[request.blockID] else { return false }
+        // Live sync and proportional anchors can intentionally show only a
+        // slice of a block. Explicit jumps to short blocks request the top.
+        guard request.animated, frame.height - frame.topGap <= viewportHeight else { return true }
+        let top = frame.minY + frame.topGap - scrollOffset
+        let tolerance = 1.0 // Scroll offsets can round to a whole point.
+        guard top >= -tolerance else { return false }
+        let leadingInset = scrollOffset <= tolerance ? padding : 0
+        if top <= frame.topGap + leadingInset + tolerance {
+            return true
+        }
+        // A late heading cannot move any higher once the measured last
+        // block and bottom padding reach the clip. Never infer this from
+        // the estimated height of an unmounted page.
+        guard let lastBlockID, let last = frames[lastBlockID] else { return false }
+        let bottom = last.minY + last.height
+        guard bottom + tolerance >= frame.minY + frame.height else { return false }
+        let maximumOffset = max(0, bottom + padding - viewportHeight)
+        return abs(maximumOffset - scrollOffset) <= tolerance
+    }
+
     func pageDidDisappear(_ range: Range<Int>, frameKey key: PreviewBlockFrameKey) {
         guard frameKey == key else { return }
         frames = frames.filter { !range.contains($0.value.index) }

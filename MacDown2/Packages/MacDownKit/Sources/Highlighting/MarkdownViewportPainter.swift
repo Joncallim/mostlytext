@@ -9,6 +9,7 @@ import RangeState
 final class MarkdownViewportPainter {
     private let textSystem: EditorTextSystem
     private let session: MarkdownViewportSession
+    private let immediate = ImmediateValidation()
     private let styler: TextSystemStyler<TextViewSystemInterface>
     private var scrollObserver: NSObjectProtocol?
     private var refreshScheduled = false
@@ -24,10 +25,11 @@ final class MarkdownViewportPainter {
         self.textSystem = textSystem
         self.session = session
         let interface = TextViewSystemInterface(textView: textSystem.textView, attributeProvider: attributes)
-        let provider = TokenProvider(syncValue: { [weak textSystem, weak session] range in
-            Self.application(for: range, textSystem: textSystem, session: session)
-        }, mainActorAsyncValue: { [weak textSystem, weak session] range in
-            Self.application(for: range, textSystem: textSystem, session: session)
+        let provider = TokenProvider(syncValue: { [weak session, immediate] range in
+            let measured = immediate.take(for: range)
+            return session?.application(for: range, measured: measured) ?? .noChange
+        }, mainActorAsyncValue: { [weak session] range in
+            session?.application(for: range) ?? .noChange
         })
         styler = TextSystemStyler(textSystem: interface, tokenProvider: provider)
     }
@@ -110,13 +112,34 @@ final class MarkdownViewportPainter {
         return NSRange(location: start, length: end - start)
     }
 
+    /// Resolved parses arrive on the main actor after the storage delegate
+    /// has returned. Validate there, before another layout pass can draw the
+    /// plain fallback. Invalidations during editing still need a deferred turn.
+    func refreshAfterPublication(_ publication: MarkdownViewportSession.Publication) {
+        guard isActive else { return }
+        switch publication {
+        case .invalidated:
+            scheduleRefresh(redrawVisibleText: true)
+        case .parsed:
+            refreshScheduled = false
+            needsViewportRedraw = true
+            attachScrollObserverIfNeeded()
+            paintVisible()
+            // Layout may briefly have no visible range. Preserve one deferred
+            // attempt without starting a retry loop or touching marked text.
+            if needsViewportRedraw, !textSystem.textView.hasMarkedText() {
+                scheduleRefresh()
+            }
+        }
+    }
+
     func scheduleRefresh(redrawVisibleText: Bool = false) {
         guard isActive else { return }
         needsViewportRedraw = needsViewportRedraw || redrawVisibleText
         guard !refreshScheduled else { return }
         refreshScheduled = true
         Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self, refreshScheduled else { return }
             refreshScheduled = false
             guard isActive else { return }
             attachScrollObserverIfNeeded()
@@ -127,6 +150,7 @@ final class MarkdownViewportPainter {
     func tearDown() {
         guard isActive else { return }
         isActive = false
+        styler.deactivate()
         if let scrollObserver {
             NotificationCenter.default.removeObserver(scrollObserver)
             self.scrollObserver = nil
@@ -134,16 +158,24 @@ final class MarkdownViewportPainter {
     }
 
     func paintVisible() {
-        guard isActive, !textSystem.textView.hasMarkedText() else { return }
-        guard let visible = Self.boundedViewport(in: textSystem) else {
+        guard isActive, let viewport = session.paintViewport(), isActive else { return }
+        guard let visible = viewport.range else {
             clearLastPaintedRange()
             return
         }
-        if let previous = lastPaintedRange {
+        let needsCleanup = lastPaintedRange.map { $0 != visible } ?? false
+        if needsCleanup, let previous = lastPaintedRange {
             clearPaintedOutside(previous, keeping: visible)
+            guard isActive, session.ownsPaint(viewport) else { return }
         }
         styler.invalidate(.range(visible))
-        styler.validate(.range(visible))
+        // Cleanup can call back into TextKit. Let the provider remeasure in
+        // that case, even when the request still has the same bounds.
+        immediate.validate(needsCleanup ? nil : viewport) {
+            styler.validate(.range(visible))
+        }
+        // A token attribute callback can change the presentation or retire the owner.
+        guard isActive, session.ownsPaint(viewport) else { return }
         lastPaintedRange = visible
         validationPassCount += 1
         if needsViewportRedraw, let storage = textSystem.textView.textStorage {
@@ -212,22 +244,21 @@ final class MarkdownViewportPainter {
         }
     }
 
-    private static func application(for requested: NSRange,
-                                    textSystem: EditorTextSystem?,
-                                    session: MarkdownViewportSession?) -> TokenApplication {
-        guard let textSystem, let session,
-              let visible = boundedViewport(in: textSystem)
-        else { return .noChange }
-        let clip = NSIntersectionRange(requested, visible)
-        guard clip.length > 0 else { return .noChange }
-        return TokenApplication(tokens: session.visibleTokens(in: clip), range: clip, action: .replace)
-    }
+    /// Only the first synchronous callback for this exact validation can
+    /// reuse its range. Delayed callbacks must consult the live viewport.
+    @MainActor
+    private final class ImmediateValidation {
+        private var pending: MarkdownViewportSession.PaintViewport?
 
-    private static func boundedViewport(in textSystem: EditorTextSystem) -> NSRange? {
-        guard let visible = textSystem.visibleUTF16Range,
-              visible.length > 0,
-              visible.length <= MarkdownSectionCache.windowLimit
-        else { return nil }
-        return visible
+        func validate(_ viewport: MarkdownViewportSession.PaintViewport?, body: () -> Void) {
+            pending = viewport
+            defer { pending = nil }
+            body()
+        }
+
+        func take(for range: NSRange) -> MarkdownViewportSession.PaintViewport? {
+            defer { pending = nil }
+            return pending?.range == range ? pending : nil
+        }
     }
 }
