@@ -44,6 +44,7 @@ extension ExternalFileController {
         }
         guard document.encoding.encoding != encoding else { return .unchanged }
 
+        guard !isComposing else { return .superseded }
         let store = document.fileStore
         let snapshot: FileSnapshot
         do {
@@ -54,11 +55,11 @@ extension ExternalFileController {
             return .unreadable
         }
 
-        guard stillAuthorized() else { return .superseded }
+        guard !isComposing, stillAuthorized() else { return .superseded }
         if document.state == .dirty || document.state == .promptingClose {
             guard await confirmDiscardingChanges(document) else { return .declined }
         }
-        guard !disposed, stillAuthorized(),
+        guard !disposed, !isComposing, stillAuthorized(),
               let current = model.activeDocument,
               current.id == document.id,
               current.recoveryEpoch == document.recoveryEpoch,
