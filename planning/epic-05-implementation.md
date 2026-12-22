@@ -654,3 +654,26 @@ observer report the actual final offset once, after clearing the reveal.
 A replacement, user navigation or a detached system cancels it. Preserve
 all ordinary scrolling, including the next scroll after the reveal.
 No timer or further scroll may run after the command returns.
+
+### Storage changes without a matching editor proposal
+
+The mounted redo test passed its colour and text assertions but AppKit
+warned that layout was enumerating text while its storage was editing.
+On macOS 26.6.2 the guest debugger stopped at the warning. The stack was
+NSUndoManager redo → NSUndoTyping → NSTextStorage processEditing →
+HighlightingStorageGate didProcessEditing → MarkdownViewportSession
+didEdit → EditorTextSystem visibleUTF16Range → NSTextLayoutManager
+enumerateTextLayoutFragments → NSTextContentStorage enumerateTextElements.
+This is an observed overlap during a valid edit. It does not establish
+the historical parser read offset or explain that older assertion.
+
+Keep the paired bounded copy and parse launch. For unpaired edits, capture
+the storage revision, length and undo/redo state in the callback. Do not
+read layout there. A history edit can use its existing single-position
+probe solely to select a verified section. Resolve other current unpaired
+windows on the main actor after the callback. Recheck the ticket, storage
+and length after recovering layout before consuming the new text. Rejected
+proposals, stale caches and unverifiable sections keep the full fallback.
+Only an actual current viewport can authorise display. Test the timing of
+the layout read and invalidate ownership inside it. Recheck history paint
+against the full parse and the diagnostic on both sides.

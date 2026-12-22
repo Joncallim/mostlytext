@@ -8,7 +8,7 @@ import Testing
 @MainActor
 @Suite("Mounted Markdown viewport session", .serialized)
 struct MarkdownViewportSessionTests {
-    @Test func storageOnlyReadsLayoutForEligibleUnpairedEdits() async throws {
+    @Test func storageDefersLayoutForEligibleUnpairedEdits() async throws {
         let system = EditorTextSystem(identity: UUID().uuidString, initialText: "# Heading\n\nbody\n",
                                       configuration: .default)
         let scroll = ViewportReadCounter(frame: .zero)
@@ -36,12 +36,48 @@ struct MarkdownViewportSessionTests {
         #expect(reads == [0, 0])
         await session.waitForPendingParse()
 
-        // A current, unpaired edit still needs to try the visible window.
+        // Even an eligible, unpaired edit must leave TextKit's edit
+        // transaction before resolving its real viewport.
+        let before = scroll.reads
         storage.replaceCharacters(in: insertion, with: "z")
-        #expect(reads.count == 3)
-        #expect((reads.last ?? 0) > 0)
+        #expect(reads == [0, 0, 0])
         await session.waitForPendingParse()
+        #expect(scroll.reads > before)
         #expect(storage.string == "# Heading\n\nbzyxody\n")
+    }
+
+    @Test func losingOwnershipInsideDeferredLayoutCannotLaunchAnOldParse() async throws {
+        let system = EditorTextSystem(identity: UUID().uuidString, initialText: "# Heading\n\nbody\n",
+                                      configuration: .default)
+        let scroll = ViewportReadCounter(frame: .zero)
+        system.scrollView = scroll
+        let storage = try #require(system.textView.textStorage)
+        let session = MarkdownViewportSession(textSystem: system, registry: GrammarRegistry())
+        let gate = HighlightingStorageGate()
+        gate.install(on: storage)
+        defer {
+            scroll.onNextRead = nil
+            session.tearDown()
+            gate.uninstall(from: storage)
+        }
+        gate.didProcessCharacterEditWithGeometry = { range, delta, _ in
+            session.didEdit(range: range, delta: delta, postSource: storage.mutableString)
+        }
+        session.begin()
+        await session.waitForPendingParse()
+        let parses = session.fullParseCount
+        storage.replaceCharacters(in: NSRange(location: 12, length: 0), with: "x")
+        var invalidated = false
+        scroll.onNextRead = {
+            invalidated = true
+            session.tearDown()
+        }
+        await session.waitForPendingParse()
+        #expect(invalidated)
+        #expect(session.fullParseCount == parses)
+        #expect(session.localParseCount == 0)
+        #expect(session.pendingParseForTesting == nil)
+        #expect(storage.string == "# Heading\n\nbxody\n")
     }
 
     @Test func parseBeginsWhileTheMainActorIsOccupied() async {
@@ -308,10 +344,14 @@ private final class ViewportSourceBox {
 @MainActor
 final class ViewportReadCounter: NSScrollView {
     private(set) var reads = 0
+    var onNextRead: (() -> Void)?
 
     override var contentView: NSClipView {
         get {
             reads += 1
+            let action = onNextRead
+            onNextRead = nil
+            action?()
             return super.contentView
         }
         set { super.contentView = newValue }
