@@ -411,3 +411,70 @@ localized window titles with the same translation paths.
   folder search. These warnings also occur in earlier navigation controls
   and remain under observation. No assertion failed. Full stock app and
   signed distribution checks have separate results.
+
+## Findings from the integrated private build
+
+The independent file and rendering reviews covered local integration
+`4445eb894a561c97e5658500286e0d4533651b0a`, tree
+`5d2828abed134bbd1c8666b3881edfe9aa8b88f3`. The installed
+[build 6 control](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7966448705)
+also exposed a covered update prompt. These are private engineering
+checks. They confer no release or public feed approval.
+
+| Finding | Failure before the fix | Remedy and control |
+|---|---|---|
+| Save As during another open | A read held before publication lost the original file. In the other order, opening the newly written file before editor handoff created two controllers and two session records. | Reserve both read and write destinations. A reader waits for a writer, then checks the live owner again. A writer refuses a pending read, another writer or a destination still owned by recovery. Exercise a hard link and verify cleanup after a failed write. |
+| Piped text during Quit | A rejected command's hidden draft reopened. An intervening ordinary session write could include it too. | Only the admitting writer sees its staged tab. Recheck admission before writing and bind the receipt and editor in the same main-actor turn. Restore the result with the real session and recovery stores. |
+| Uncertain write result | A store that persisted the exact session but reported failed verification rejected a recoverable pipe. | A single fresh, authoritative read can confirm a matching complete session. Require equal field encodings, including tab IDs and epochs. Preserve refusal on unreadable, partial or competing state. Do not write over the other session. |
+| JSON outline | A 4 KiB key and 512 elements produced 2,104,725 identifier bytes. Two longest-path checks measured 4,103 and 449 bytes. | Compact paths only when they would exceed 128 bytes. Preserve source offsets, label spelling, collapse and sort behavior. The 514 identifiers must fit in 65,792 bytes. |
+| Markdown reference expansion | 300 paragraphs repeatedly materialized one definition, exceeding 1 MiB. Seventeen individually oversized inputs could also keep copying the same nearly 64 KiB prefix. | Bound replay bytes per plan to four times source size, with a 1 MiB floor and 8 MiB ceiling. Charge each materialized prefix even if its projection fails. Retain literal source on refusal. Later independent small blocks remain eligible. |
+| Heading and equation navigation | Selecting an unchanged string for reconversion did not change source identity. Five direct and delayed cases still jumped or lost the marked selection. | Consult marked text on navigation and deferred delivery. Retain active composition, the selection and the first responder. |
+| Startup and updates | On second launch the restored sample covered consent. A delayed Finder open while Quit was cancelled could do the same. | Wait for actual startup, restoration and document work. A cancelled Quit must also wait for queued opens. Leave the production feed, signature requirements and the user's choices intact. |
+
+The JSON controls failed three assertions. The first combined guest
+regressions failed 22 assertions in six tests. The second failures
+involved rejected replay, cancelled Quit and indeterminate publication
+(four assertions across three tests). The latter two log SHA-256 values
+are `f59712d5564553e137dd67620b0a4546f5ee0fedab2e7d5d80d82ab89f2e01e4`
+and `6b1786a36768442adfb58d272fa28c9764b65c6e01b537943b93eeeca9011d60`.
+The first corrected CLI build was missing the explicit Workspace
+import. The compiled correction is `c2b800211ab7e9b4ca4c1034ec491e4305c25d22`,
+with `MacDown2` tree `ec71d31301cb5d5281339ea7cd778ee0fa6ea1af`.
+The isolated foreground harness uses this exact tracked change on
+`f968c446`. Its input diff matched the committed patch byte for byte.
+
+* The selected package sources and tests passed 1,093 tests in 171
+  suites in both Debug and Release. After adding the authoritative
+  readback to the session-store protocol, the affected Workspace tests
+  passed 314 tests in 53 suites in each configuration. The prior JSON
+  selection also passed 109 tests in each. Counts overlap.
+* The standard locked Debug build for testing compiled the app, app
+  tests and UI runner. The corrected focused foreground run passed
+  19 tests in five suites. Its archived log digest is
+  `047a685ce3d88d52b977b3ea07927768cd2b560fc40d926d8af5809427f79f3d`.
+* SwiftFormat and strict lint covered 96 Swift files. The first string
+  ledger check refused four changed locations. All 61 reviewed routes,
+  literals and their dispositions stayed the same. After updating
+  positions and two source hashes, 75 localization tests, catalog
+  and rendering checks and both compliance modes passed.
+* Independent targeted re-review at `425292c0` raised the three
+  second-round cases above. Re-review of `f968c446` found no remaining
+  release blocker in those changes. Separate native evidence is still
+  required for the actual Sparkle prompt, upgrade and final candidate.
+
+The [hosted heading job](https://github.com/Joncallim/mostlytext/actions/runs/51155485070/job/157986829043)
+passed 70 tests and failed the receipt verifier expecting 69.
+[Its log](https://github.com/Joncallim/mostlytext/actions/runs/51155485070/artifacts/17591362594)
+exercised all five suffixes. The verifier now requires 70 and that
+specific five-case pass. The shared app selection likewise requires
+33 tests across ten suites and the five added composition cases.
+Local predicate controls rejected the old counts and missing cases.
+The independent hosted executions retain their own verdicts.
+
+The three full foreground selections on the corrected test host each
+passed 269 tests in 38 suites (140.881, 127.886, 128.717 seconds).
+AppKit logged 8, 8, 8 reentrant table delegate warnings in those runs.
+The folder search warnings remain recorded. The tests did not assert
+that the warning was resolved. [Input trees, run hashes and scope](after-review.json)
+identify the affected suites. A null source match means an intermediate
+uncommitted fixture or patch. It carries no final qualification.
