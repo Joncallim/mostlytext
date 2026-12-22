@@ -1626,3 +1626,95 @@ After publication an inability to verify the installed bytes or identity
 must explicitly ask the user to check the file before retrying. Do not
 reopen an unrestricted URL to infer success from decoded text. Preserve
 ordinary Save, rollback and recovery behavior for competing writes.
+
+### Keeping folder search usable while work is arriving
+
+On 22 December 2026 the installed editor in a disposable macOS 26 guest
+opened 100,000 files in 500 folders. The tree appeared before Quick Open
+was usable. The sidebar gave no indication when the index became ready.
+Searching for a word present in every file showed its first row quickly,
+then continued for over two minutes. In a four-second sample, 680 of
+1,072 main-thread samples included SwiftUI diffing the sidebar's rows.
+The final message was cut off. Quick Open showed a single result at a
+time. Clearing a query with no matches left Commands and Insert Snippet
+with the same cramped list.
+
+Keep the current owners and limits.
+
+* WindowController reports progress through its existing per-window
+  FolderSearchModel. Only the live root request and index build can
+  announce a completed walk. Clear that state on a switch or loss of
+  access. Continue to check the origin and publication when opening a
+  result. A status label grants no authority.
+* Keep the engine's ordered callback and cancellation contract. Publish
+  the first file immediately. Collect later matches in a bounded batch,
+  with one short delay for sparse matches. Flush on completion including
+  timeout or truncation. A replaced query discards its pending batch.
+  Keep each row's slot, generation, revision and inclusion review tied
+  to the same result. No replacement while searching or after truncation.
+* Keep each floating panel's intended size while switching between the
+  empty view and results. Wrap narrow sidebar warnings. Preserve keyboard
+  handling, the original window and composed input.
+
+Hold the index walk, stream a controlled burst and supersede it. Verify
+the result order, the review boundary and all three panel sizes. Repeat
+the installed 100,000-file exercise and inspect the actual messages,
+navigation and process occupancy. Only optimized builds qualify timings.
+
+#### Confirmation lifetime and follow-up searches
+
+The macOS 26.6.2 guest also crashed once in AppKit's sheet animation
+inside the SwiftUI dialog refresh, during the automatic folder refresh
+test. The isolated test passed on retry. A separate installed run
+retired the stale dialog and wrote only the confirmed file, but the next
+automatic search reselected the file the user had excluded as well as a
+new, unreviewed file.
+
+Keep an explicit modal confirmation. Localize the count, warning and
+actions in the sidebar locale. Only the button in the originating window
+can present it. A model request alone must not present an alert on an
+inactive test controller. Start the sheet on the user action and retire
+it outside SwiftUI layout, without ordering out another sheet. Revoking
+the review must block an old action synchronously even if the dismissal
+is queued. The view must not choose a different key window. The next
+automatic search may carry forward only previously included and unchanged
+matches. An explicit query change still starts a new review.
+
+Exercise a suspended walk, a real file added during confirmation, a
+cancelled confirmation, and a confirmed write. Compare the bytes of all
+three files and verify the next search's checkboxes. The guest stack
+is evidence about this presentation path. It cannot identify the
+cause of the older stalled runner without a corresponding sample.
+
+#### Refresh boundaries and verification
+
+A watch change can require a second scan of the same folder. Revoke
+access and the old confirmation immediately. Retain only the review's
+exact path bytes and file revisions. A second refresh must preserve choices
+even if the excluded row has not reached the list yet. Confirmed writes
+also trigger an automatic scan. A new or modified file requires selection
+again. An explicit folder request drops even that review. If two emitted
+names compare equal but refer to distinct directory entries, retire the
+ambiguous search with no usable rows. A tree or watch revocation
+supersedes outstanding builds. Check the selected directory identity
+after each suspension before publishing results.
+
+The original burst produced 520 sidebar updates for 520 matches. The
+controlled burst with the sparse timer held now publishes at rows 1,
+257, 513 and 520. A separate test releases a sparse batch before the
+search finishes. The installed follow-up failure reproduced in three
+model assertions. Further interleavings failed nine assertions covering
+four cases, including refresh during batching, adding and removing an
+external watch, overlapping filename spellings, and an old walk surviving
+revocation. The last case proved the generation stayed current. It did
+not demonstrate a write through a replacement root.
+
+All 28 isolated model tests passed. The Debug guest ran the 94 workspace
+tests three times without a failure. A mounted test used two windows and
+a French alert, added a file, cancelled a new review and confirmed the
+next one. Only the approved file changed. The byte order mark and CRLF
+survived. This control exercises actual buttons but enters the sheet
+through its presenter. Verify the sidebar and keyboard in the installed
+app. The locked Release app and CLI builds accounted for 743 distinct
+keys across 15 catalogs with no missing routes. The diagnostic test build
+alone did not emit a full string inventory.

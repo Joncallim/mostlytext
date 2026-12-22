@@ -149,6 +149,9 @@ struct WorkspaceIndexRefreshBehaviorTests {
         #expect(try String(contentsOf: root.appendingPathComponent("a.md"), encoding: .utf8) == "needle a")
         #expect(try String(contentsOf: root.appendingPathComponent("b.md"), encoding: .utf8) == "changed b")
         #expect(try String(contentsOf: root.appendingPathComponent("c.md"), encoding: .utf8) == "needle c")
+        try await waitForSearch(search, paths: ["a.md", "c.md"])
+        #expect(search.includedResults.isEmpty)
+        #expect(!search.canReplace)
     }
 
     @Test func changedResultRevisionNeedsFreshReplaceSelectionAfterIndexRefresh() async throws {
@@ -279,6 +282,7 @@ struct WorkspaceIndexRefreshBehaviorTests {
             return
         }
         #expect(probe.injectedUnavailabilityWasObserved)
+        #expect(await controller.folderSearchModel.indexState == (controller.workspaceFileIndex.state))
         #expect(controller.lastWorkspaceIndexRefresh == nil)
         #expect(controller.lastWorkspaceIndexRefreshRoot == nil)
         #expect(controller.lastWorkspaceIndexRefreshGeneration == nil)
@@ -286,6 +290,7 @@ struct WorkspaceIndexRefreshBehaviorTests {
         await controller.refreshWorkspaceIndex(minInterval: 60)
 
         #expect(probe.count == 3)
+        #expect(controller.folderSearchModel.indexState == .ready(count: 1))
         #expect(controller.lastWorkspaceIndexRefresh != nil)
         #expect(controller.lastWorkspaceIndexRefreshRoot == root.standardizedFileURL)
         guard case .ready = await controller.workspaceFileIndex.state else {

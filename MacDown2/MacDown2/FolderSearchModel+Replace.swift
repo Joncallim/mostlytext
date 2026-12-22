@@ -21,6 +21,17 @@ struct FolderReplaceConfirmation: Identifiable {
     let plans: [ReplacementPlan]
 }
 
+/// Inclusions survive automatic scans only for the same folder, exact
+/// filename bytes and unchanged revision. This grants no file access.
+struct FolderReplaceSelection {
+    let root: URL
+    var revisions: [Data: FileRevision] = [:]
+
+    func includes(_ match: FolderSearchMatch) -> Bool {
+        revisions[Data(match.relativePath.utf8)] == match.revision
+    }
+}
+
 /// What a finished Replace in Folder did, kept on screen after the follow-up
 /// re-search so the user can see which files were skipped and why.
 struct FolderReplaceSummary: Equatable {
@@ -45,6 +56,15 @@ extension FolderSearchModel {
             },
             { root, plan in await engine.preview(root: root, plan: plan) }
         )
+    }
+
+    func reviewedSelection(at root: URL, resuming partial: FolderReplaceSelection? = nil) -> FolderReplaceSelection {
+        var selection = partial ?? FolderReplaceSelection(root: root)
+        for match in results {
+            let key = Data(match.relativePath.utf8)
+            selection.revisions[key] = isIncluded(path: match.relativePath) ? match.revision : nil
+        }
+        return selection
     }
 
     var includedResults: [FolderSearchMatch] {
@@ -148,6 +168,9 @@ extension FolderSearchModel {
         let root = review.root
         let publicationRoot = review.authority
         let plans = review.plans
+        // The automatic follow-up must not check a file we just skipped,
+        // or a new revision the user never selected.
+        let reviewed = reviewedSelection(at: root)
         isReplacing = true
         replaceSummary = nil
         replaceCompleted = 0
@@ -177,7 +200,7 @@ extension FolderSearchModel {
             replaceSummary = Self.summarize(results)
             isReplacing = false
             replaceTask = nil
-            scheduleSearch(debounced: false, keepingReplaceSummary: true)
+            scheduleSearch(debounced: false, keepingReplaceSummary: true, reviewedIncludedResults: reviewed)
         }
     }
 

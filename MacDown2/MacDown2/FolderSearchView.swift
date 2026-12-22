@@ -8,10 +8,10 @@ import TextSearch
 struct FolderSearchView: View {
     @Environment(\.locale) private var locale
     @Bindable var model: FolderSearchModel
+    let reviewWindow: () -> NSWindow?
     let onOpen: (FolderSearchModel.PresentedResult, Int) -> Void
 
     var body: some View {
-        let review = model.replaceConfirmation
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
                 TextField("Search in Folder…", text: $model.query)
@@ -35,33 +35,18 @@ struct FolderSearchView: View {
 
             if model.isReplaceVisible {
                 replaceControls
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             statusLine
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
             replaceSummaryView
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 4)
-        .confirmationDialog(
-            confirmationTitle,
-            isPresented: Binding(
-                get: { review != nil && review?.id == model.replaceConfirmation?.id },
-                set: {
-                    if !$0, let review {
-                        model.dismissReplace(review.id)
-                    }
-                }
-            ),
-            titleVisibility: .visible,
-            presenting: review
-        ) { presented in
-            Button("Replace", role: .destructive) { model.confirmReplace(presented.id) }
-                .accessibilityIdentifier("folderReplaceConfirm")
-            Button("Cancel", role: .cancel) { model.dismissReplace(presented.id) }
-        } message: { _ in
-            Text(
-                "This rewrites the files on disk and cannot be undone. Files open with unsaved changes are skipped."
-            )
-        }
 
         ForEach(model.presentedResults) { presented in
             let fileMatch = presented.match
@@ -117,13 +102,6 @@ struct FolderSearchView: View {
         }
     }
 
-    private var confirmationTitle: String {
-        guard let review = model.replaceConfirmation else { return "" }
-        let files = review.plans.count
-        let matches = review.plans.reduce(0) { $0 + $1.matches.count }
-        return FolderSearchCountCopy.confirmation(matches: matches, files: files).message(locale: locale)
-    }
-
     @ViewBuilder
     private var replaceControls: some View {
         if model.scope.options.isRegex {
@@ -139,9 +117,11 @@ struct FolderSearchView: View {
             .accessibilityLabel("Replacement text")
             .accessibilityIdentifier("folderReplaceField")
         HStack {
-            Button("Replace All") { model.requestReplace() }
-                .disabled(!model.canReplace)
-                .accessibilityIdentifier("folderReplaceAll")
+            Button("Replace All") {
+                FolderReplaceSheet.present(for: model, in: reviewWindow(), locale: locale)
+            }
+            .disabled(!model.canReplace)
+            .accessibilityIdentifier("folderReplaceAll")
             if model.isReplacing {
                 Button("Stop") { model.cancelReplace() }
                     .accessibilityIdentifier("folderReplaceStop")
@@ -230,6 +210,11 @@ struct FolderSearchView: View {
         switch (model.query.isEmpty, model.isSearching, model.outcome) {
         case (true, _, _):
             EmptyView()
+        case (false, false, _) where model.root == nil && model.indexState == .building:
+            Text("Indexing files…")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("folderSearchStatus")
         case (false, true, _):
             Text("Searching…")
                 .font(.caption)

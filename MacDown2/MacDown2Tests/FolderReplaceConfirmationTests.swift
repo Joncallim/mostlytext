@@ -6,6 +6,27 @@ import TextSearch
 
 /// A destructive action belongs to exactly one reviewed dialog.
 extension FolderReplaceModelTests {
+    @Test func excludedFilesAreNeverTouched() async throws {
+        let tree = try TempTree(["a.txt": "foo a", "b.txt": "foo b"])
+        let model = await searchedModel(tree, query: "foo")
+        model.setIncluded(false, path: "a.txt")
+        model.replacement = "bar"
+        #expect(model.includedMatchCount == 1)
+
+        model.requestReplace()
+        try model.confirmReplace(#require(model.replaceConfirmation).id)
+        await waitUntil { model.replaceSummary != nil && model.outcome != nil }
+
+        #expect(try tree.read("a.txt") == "foo a")
+        #expect(try tree.read("b.txt") == "bar b")
+        #expect(model.replaceSummary?.replacedFiles == 1)
+        #expect(model.results.map(\.relativePath) == ["a.txt"])
+        #expect(!model.isIncluded(path: "a.txt"))
+        #expect(!model.canReplace)
+        model.requestReplace()
+        #expect(!model.isConfirmingReplace)
+    }
+
     @Test func oldReplaceDialogCannotWriteToANewRoot() async throws {
         let first = try TempTree(["same.txt": "foo A"])
         let second = try TempTree(["same.txt": "foo B"])

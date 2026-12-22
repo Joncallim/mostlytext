@@ -68,22 +68,6 @@ struct FolderReplaceModelTests {
         #expect(model.unsearchedFileCount == 1)
     }
 
-    @Test func excludedFilesAreNeverTouched() async throws {
-        let tree = try TempTree(["a.txt": "foo a", "b.txt": "foo b"])
-        let model = await searchedModel(tree, query: "foo")
-        model.setIncluded(false, path: "a.txt")
-        model.replacement = "bar"
-        #expect(model.includedMatchCount == 1)
-
-        model.requestReplace()
-        try model.confirmReplace(#require(model.replaceConfirmation).id)
-        await waitUntil { model.replaceSummary != nil && model.outcome != nil }
-
-        #expect(try tree.read("a.txt") == "foo a")
-        #expect(try tree.read("b.txt") == "bar b")
-        #expect(model.replaceSummary?.replacedFiles == 1)
-    }
-
     @Test func staleRenderedCheckboxCannotReincludeAChangedMatch() async throws {
         let tree = try TempTree(["a.txt": "foo first"])
         let index = WorkspaceFileIndex()

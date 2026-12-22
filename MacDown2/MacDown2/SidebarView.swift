@@ -161,6 +161,10 @@ struct SidebarView: View {
         .accessibilityIdentifier(identifier)
     }
 
+    private func reviewWindow() -> NSWindow? {
+        coordinator?.controllers.first { $0.folderSearchModel === folderSearchModel && !$0.isClosed }?.window
+    }
+
     /// Mirrors the `ForEach.onMove` offset convention `Workspace.reorder`
     /// implements: `toOffset` is an insertion point in the pre-move ordering.
     /// Moving `index` up by one is "insert before `index - 1`"; moving it
@@ -192,7 +196,7 @@ struct SidebarView: View {
             // NEW root that happens to share that path -- silently opening
             // the wrong file, rather than the file the user actually saw
             // and clicked.
-            FolderSearchView(model: folderSearchModel) { presented, index in
+            FolderSearchView(model: folderSearchModel, reviewWindow: reviewWindow) { presented, index in
                 guard let range = folderSearchModel.matchRange(in: presented, at: index),
                       let root = folderSearchModel.root,
                       root == presented.accessRoot,
