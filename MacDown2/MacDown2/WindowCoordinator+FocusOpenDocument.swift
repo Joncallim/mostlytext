@@ -27,17 +27,20 @@ extension WindowCoordinator {
               let window = existing.window
         else { return }
         if let root = folder.root, existing.fileTreeModel.root == nil {
-            existing.model.setFolderRoot(root)
             let association = existing.model.folderAssociationRevision
             let rootRequest = existing.workspaceRootRequestGeneration &+ 1
-            let pendingRoot = existing.enqueueFileTreeRoot(root, accessURL: folder.accessURL)
-            await pendingRoot.value
+            await existing.setFileTreeRoot(root, accessURL: folder.accessURL) {
+                (shouldContinue?() ?? true) && existing.model.folderAssociationRevision == association
+                    && existing.window === window && coordinator.controllers.contains { $0 === existing }
+            }
             guard shouldContinue?() ?? true,
                   existing.workspaceRootRequestGeneration == rootRequest,
                   existing.model.folderAssociationRevision == association,
-                  existing.model.folderURL?.standardizedFileURL == root.standardizedFileURL,
-                  existing.fileTreeModel.root == root.standardizedFileURL
+                  existing.workspaceTreeRootAppliedGeneration == rootRequest,
+                  existing.fileTreeModel.root == root.standardizedFileURL,
+                  existing.fileTreeModel.selectedRootIsCurrent
             else { return }
+            existing.model.setFolderRoot(root)
         }
         guard shouldContinue?() ?? true,
               coordinator.controllers.contains(where: { $0 === existing }),

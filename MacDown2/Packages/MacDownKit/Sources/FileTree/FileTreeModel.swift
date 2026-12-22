@@ -13,7 +13,7 @@ public struct FileTreeRootIdentity: Equatable, Sendable {
     let device: dev_t
     let inode: ino_t
 
-    init?(url: URL) {
+    public init?(url: URL) {
         var info = stat()
         guard Darwin.fstatat(AT_FDCWD, url.path, &info, 0) == 0,
               info.st_mode & S_IFMT == S_IFDIR else { return nil }
@@ -49,9 +49,9 @@ public final class FileTreeModel {
     /// The selected directory still names the object the user opened. A
     /// reused path or retargeted symlink must not revive old search results.
     public var selectedRootIsCurrent: Bool {
-        guard let root, let rootIdentity, let access = rootAccessURL, let accessIdentity,
+        guard let root, let rootIdentity, let access = rootAccessURL,
               FileTreeRootIdentity(url: root) == rootIdentity else { return false }
-        return access == root ? accessIdentity == rootIdentity : FileTreeRootIdentity(url: access) == accessIdentity
+        return access == root || FileTreeRootIdentity(url: access) == rootIdentity
     }
 
     let reader: any DirectoryReading
@@ -69,12 +69,8 @@ public final class FileTreeModel {
                 rootAccessWillChange?()
             }
         }
-        didSet {
-            accessIdentity = rootAccessScope.flatMap { FileTreeRootIdentity(url: $0.url) }
-        }
     }
 
-    @ObservationIgnored private var accessIdentity: FileTreeRootIdentity?
     @ObservationIgnored private var rootAccessWillChange: (@MainActor () -> Void)?
     var generation: UInt = 0
     /// Captured when the folder is selected, before any asynchronous tree read.

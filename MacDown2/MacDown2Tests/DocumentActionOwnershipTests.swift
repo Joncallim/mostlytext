@@ -193,6 +193,20 @@ extension DocumentActionOwnershipTests {
         #expect(owner.folderSearchModel.root == nil)
         #expect(owner.fileTreeModel.rows.isEmpty)
         #expect(owner.fileTreeModel.root == nil)
+        #expect(owner.model.folderURL == nil)
+    }
+
+    @Test func unrelatedDirectoriesCannotFormOneFolder() async throws {
+        let parent = try TextFilterCoordinatorTests.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let files = try prepareFolders(in: parent)
+        let fixture = try TextFilterCoordinatorTests.makeController()
+        let owner = fixture.controller
+        defer { owner.close() }
+        await owner.setFileTreeRoot(files.original, accessURL: files.replacement)
+        #expect(owner.currentQuickOpenOrigin == nil)
+        #expect(owner.folderSearchModel.root == nil)
+        #expect(owner.fileTreeModel.root == nil)
     }
 
     @Test func changingTheSourceWhileAnExistingTabAdoptsARootPreventsAssociation() async throws {

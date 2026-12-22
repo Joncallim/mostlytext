@@ -300,7 +300,7 @@ extension FolderSearchNavigationTests {
         }
         try #require(findModel.matchesAreCurrent(forLiveText: text))
         #expect(findModel.matches.map(\.range) == [
-            NSRange(location: 0, length: 3), NSRange(location: 8, length: 3)
+            NSRange(location: 0, length: 3), NSRange(location: 8, length: 3),
         ])
         let selection = try #require(findModel.selectionSetForAllMatches)
         #expect(selection.isMultiple)

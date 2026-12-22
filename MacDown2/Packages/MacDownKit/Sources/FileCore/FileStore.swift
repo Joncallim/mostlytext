@@ -131,50 +131,6 @@ public struct FileStore: Sendable {
         try readStableBytes(from: url).revision
     }
 
-    func readStableBytes(
-        from url: URL, beforeCopy: () throws -> Void = {}, afterCopy: () throws -> Void = {}
-    ) throws(FileStoreError) -> (data: Data, revision: FileRevision) {
-        guard url.isFileURL else { throw .invalidURL }
-
-        for attempt in 0 ..< 2 {
-            let before = try metadata(at: url)
-            guard before.isRegularFile else { throw .notRegularFile }
-
-            let data: Data
-            do {
-                // A mapped region can reflect subsequent mutations while it is
-                // being hashed/decoded. Snapshot reads need owned immutable
-                // bytes, with the metadata checks bracketing that copy.
-                try beforeCopy()
-                data = try Data(contentsOf: url)
-                try afterCopy()
-            } catch {
-                throw mapReadError(error)
-            }
-
-            let after = try metadata(at: url)
-            let stable = metadataIsStable(before, after) && after.fileSize == data.count
-            guard stable else {
-                if attempt == 0 {
-                    continue
-                }
-                throw .fileChangedDuringRead
-            }
-
-            return (
-                data,
-                FileRevision(
-                    url: url.standardizedFileURL,
-                    modificationDate: after.modificationDate,
-                    fileSize: data.count,
-                    fileObjectID: after.fileObjectID,
-                    sha256: sha256(data)
-                )
-            )
-        }
-        throw .fileChangedDuringRead
-    }
-
     /// Writes `content` to `url` atomically.
     ///
     /// The implementation writes to a sibling temporary file and then replaces
@@ -320,18 +276,6 @@ public struct FileStore: Sendable {
 
     func sha256(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-    }
-
-    private func metadataIsStable(_ before: FileMetadata, _ after: FileMetadata) -> Bool {
-        let identityMatches: Bool = if let beforeID = before.fileObjectID, let afterID = after.fileObjectID {
-            beforeID == afterID
-        } else {
-            true
-        }
-        return identityMatches
-            && before.fileSize == after.fileSize
-            && before.modificationDate == after.modificationDate
-            && before.isRegularFile == after.isRegularFile
     }
 
     static var publicationLockCountForTesting: Int {

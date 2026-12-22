@@ -256,9 +256,12 @@ extension WorkspaceIndexRootPublicationTests {
 
 extension WorkspaceIndexRootPublicationTests {
     @Test func replacingAccessForSameLexicalRootRetiresOldResultsImmediately() async throws {
-        let lexicalRoot = try tempRoot(["same.md"])
+        let original = try tempRoot(["same.md"])
         let newAccess = try tempRoot(["same.md"])
+        let lexicalRoot = original.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createSymbolicLink(at: lexicalRoot, withDestinationURL: original)
         defer {
+            try? FileManager.default.removeItem(at: original)
             try? FileManager.default.removeItem(at: lexicalRoot)
             try? FileManager.default.removeItem(at: newAccess)
         }
@@ -278,6 +281,8 @@ extension WorkspaceIndexRootPublicationTests {
         let gate = FolderSearchGate()
         controller.beforeRootRebuild = { await gate.wait() }
         defer { controller.beforeRootRebuild = nil }
+        try FileManager.default.removeItem(at: lexicalRoot)
+        try FileManager.default.createSymbolicLink(at: lexicalRoot, withDestinationURL: newAccess)
         let change = Task { await controller.setFileTreeRoot(lexicalRoot, accessURL: newAccess) }
         guard await FolderSearchGate.waitForEntry(gate.entered) else {
             gate.release()

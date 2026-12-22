@@ -159,32 +159,4 @@ extension FileStore {
         guard file >= 0 else { throw FileStoreError.notRegularFile }
         return file
     }
-
-    private static func sameSnapshot(_ first: stat, _ second: stat) -> Bool {
-        first.st_dev == second.st_dev && first.st_ino == second.st_ino && first.st_size == second.st_size
-            && first.st_mtimespec.tv_sec == second.st_mtimespec.tv_sec
-            && first.st_mtimespec.tv_nsec == second.st_mtimespec.tv_nsec
-            && first.st_ctimespec.tv_sec == second.st_ctimespec.tv_sec
-            && first.st_ctimespec.tv_nsec == second.st_ctimespec.tv_nsec
-    }
-
-    private func readContents(of file: Int32, count: Int, cancellable: Bool) throws -> Data {
-        var data = Data(count: count)
-        try data.withUnsafeMutableBytes { (bytes: UnsafeMutableRawBufferPointer) in
-            guard let base = bytes.baseAddress else { return }
-            var read = 0
-            while read < count {
-                if cancellable {
-                    try Task.checkCancellation()
-                }
-                let amount = Darwin.read(file, base.advanced(by: read), min(128 * 1024, count - read))
-                if amount < 0, errno == EINTR {
-                    continue
-                }
-                guard amount > 0 else { throw FileStoreError.fileChangedDuringRead }
-                read += amount
-            }
-        }
-        return data
-    }
 }
