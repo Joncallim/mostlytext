@@ -5,6 +5,10 @@ import SwiftUI
 struct EditorSettingsPane: View {
     @Environment(\.appSettings) private var appSettings
 
+    static func fontChoices(installed: [String], selected _: String) -> [String] {
+        installed.sorted()
+    }
+
     var body: some View {
         if let appSettings {
             EditorSettingsForm(appSettings: appSettings)
@@ -21,7 +25,8 @@ private struct EditorSettingsForm: View {
     /// can actually resolve, so the picker never offers a name the editor
     /// couldn't use (epic-13-implementation.md §12).
     private var availableFontFamilies: [String] {
-        NSFontManager.shared.availableFontFamilies.sorted()
+        EditorSettingsPane.fontChoices(installed: NSFontManager.shared.availableFontFamilies,
+                                       selected: appSettings.editor.font.familyName)
     }
 
     var body: some View {

@@ -89,3 +89,73 @@ struct DocumentWindowSettingsTests {
         }
     }
 }
+
+extension DocumentWindowSettingsTests {
+    @Test func fontMenuIncludesSystemAndCurrentChoiceOnAMacWithoutTheRequestedFamily() {
+        let system = FontDescriptor.systemMonospacedDefault.familyName
+        let installed = ["Menlo", "Andale Mono"]
+        let missing = "Unavailable fixture"
+        let choices = EditorSettingsPane.fontChoices(installed: installed, selected: missing)
+        #expect(choices.contains(missing))
+        #expect(choices.contains(system))
+        let choicesWithSystem = EditorSettingsPane.fontChoices(installed: installed + [system], selected: system)
+        #expect(choicesWithSystem.filter { $0 == system }.count == 1)
+        #expect(choicesWithSystem.contains("Menlo"))
+    }
+
+    @Test func initialStatusReflectsAnExistingPrimarySelectionBeforeTheNextKeystroke() async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let text = "One\r\nTwo 😀\r\nThree\n"
+        let model = coordinator.makeWindowModel()
+        model.tabStore.newTab(document: FileDocument(text: text))
+        let controller = coordinator.makeWindowController(model: model)
+        coordinator.addController(controller, addingAsTab: false)
+        let tab = try #require(model.tabStore.activeTab)
+        let system = try #require(controller.editorStore.existingSystem(for: tab.id.uuidString))
+        let range = (text as NSString).range(of: "Three")
+        system.selectionSet = .init(single: range)
+        let split = FolderSearchTestSupport.makeSplit(controller: controller, tab: tab, text: text)
+        #expect(split.statusBarSelection == range)
+        #expect(system.text == text)
+    }
+
+    @Test(arguments: [false, true])
+    func newDocumentTakesFirstKeystrokeAfterRecoveryAdmission(addAsTab: Bool) async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let ready = FolderSearchGate()
+        defer {
+            ready.release()
+            coordinator.controllers.forEach { $0.close() }
+        }
+        let first = coordinator.makeWindowModel()
+        first.tabStore.newTab(document: FileDocument(text: "Host"))
+        let host = coordinator.makeWindowController(model: first)
+        coordinator.addController(host, addingAsTab: false)
+        let hostWindow = try #require(host.window)
+        hostWindow.makeKeyAndOrderFront(nil)
+        hostWindow.makeKey()
+        coordinator.onNewDocumentLifetimePrepared = { await ready.wait() }
+        coordinator.newDocument(addAsTab: addAsTab, relativeTo: hostWindow)
+        let owner = try #require(coordinator.controllers.first { $0 !== host })
+        let window = try #require(owner.window)
+        let admitted = await FolderSearchGate.waitForEntry(ready.entered)
+        try #require(admitted)
+        try #require(owner.model.activeDocument == nil)
+        window.makeKey()
+        try #require(window.isKeyWindow)
+        ready.release()
+        await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
+        let tab = try #require(owner.model.tabStore.activeTab)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(4))
+        while ContinuousClock.now < deadline {
+            if let live = owner.editorStore.existingSystem(for: tab.id.uuidString),
+               window.firstResponder === live.textView { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let editor = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))
+        try #require(editor.textView.window === window && editor.canApplyCommandEdit)
+        #expect(window.firstResponder === editor.textView)
+        #expect(first.activeDocument?.text == "Host")
+    }
+}
