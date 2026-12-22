@@ -38,8 +38,7 @@ struct ThemeManagementSection: View {
                 Button("Import…") { importing = true }
                     .accessibilityIdentifier("importTheme")
                 Button("Duplicate") {
-                    let snapshot = selected
-                    Task { await model.duplicate(snapshot) }
+                    model.duplicate(selected, locale: locale)
                 }
                 .accessibilityIdentifier("duplicateTheme")
                 Button("Export…") { prepareExport() }
@@ -79,7 +78,7 @@ struct ThemeManagementSection: View {
             .json,
         ]) { result in
             switch result {
-            case let .success(url): Task { await model.importTheme(from: url) }
+            case let .success(url): model.importTheme(from: url)
             case let .failure(error): record(error)
             }
         }

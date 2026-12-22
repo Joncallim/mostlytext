@@ -3,49 +3,62 @@ import LocalResourceAccess
 import Themes
 
 extension ThemeCatalogModel {
-    func importTheme(from url: URL) async {
+    /// Capture the user's selection in the button or file-picker callback.
+    /// A later menu choice must win even if the task has not started yet.
+    private func startInstallation(
+        _ operation: @escaping @MainActor (ThemeCatalogStore, UUID, UUID) async -> Void
+    ) {
         guard canManage, let store else { return }
         isBusy = true
         problem = nil
         let token = generation
-        let selectionAtStart = controller.selectionGeneration
-        defer { finishMutation() }
-        let accessing = url.startAccessingSecurityScopedResource()
-        defer {
-            if accessing {
-                url.stopAccessingSecurityScopedResource()
-            }
-        }
-        let cancellation = ResourceCancellation()
-        readCancellation = cancellation
-        let reading = Task.detached(priority: .utility) {
-            let lease = try FileLease(opening: url)
-            defer { lease.close() }
-            return try ContainedResourceReader.read(lease, maxBytes: ThemeFile.maximumFileBytes,
-                                                    cancellation: cancellation).bytes
-        }
-        do {
-            let data = try await withTaskCancellationHandler {
-                try await reading.value
-            } onCancel: { cancellation.cancel(); reading.cancel() }
+        let selection = controller.selectionGeneration
+        confirmationTask = Task { [self] in
+            defer { finishMutation() }
             guard generation == token, !Task.isCancelled else { return }
-            let prepared = try await store.prepareImport(data)
-            guard generation == token, !Task.isCancelled else { return }
-            if case .conflictingIdentity = prepared.plan.situation {
-                pendingImport = prepared
-                return
+            await operation(store, token, selection)
+        }
+    }
+
+    func importTheme(from url: URL) {
+        startInstallation { [self] store, token, selectionAtStart in
+            let accessing = url.startAccessingSecurityScopedResource()
+            defer {
+                if accessing {
+                    url.stopAccessingSecurityScopedResource()
+                }
             }
-            let choice: ThemeImportPlan.Choice = if case .alreadyInstalled = prepared.plan.situation {
-                .useExisting
-            } else {
-                .install
+            let cancellation = ResourceCancellation()
+            readCancellation = cancellation
+            let reading = Task.detached(priority: .utility) {
+                let lease = try FileLease(opening: url)
+                defer { lease.close() }
+                return try ContainedResourceReader.read(lease, maxBytes: ThemeFile.maximumFileBytes,
+                                                        cancellation: cancellation).bytes
             }
-            let result = try await store.commitImport(prepared, choice: choice)
-            guard generation == token else { return }
-            accept(result, select: true, selectionAtStart: selectionAtStart)
-        } catch {
-            if generation == token, !(error is CancellationError) {
-                problem = ThemeCatalogProblem(error: error)
+            do {
+                let data = try await withTaskCancellationHandler {
+                    try await reading.value
+                } onCancel: { cancellation.cancel(); reading.cancel() }
+                guard generation == token, !Task.isCancelled else { return }
+                let prepared = try await store.prepareImport(data)
+                guard generation == token, !Task.isCancelled else { return }
+                if case .conflictingIdentity = prepared.plan.situation {
+                    pendingImport = prepared
+                    return
+                }
+                let choice: ThemeImportPlan.Choice = if case .alreadyInstalled = prepared.plan.situation {
+                    .useExisting
+                } else {
+                    .install
+                }
+                let result = try await store.commitImport(prepared, choice: choice)
+                guard generation == token else { return }
+                accept(result, select: true, selectionAtStart: selectionAtStart)
+            } catch {
+                if generation == token, !(error is CancellationError) {
+                    problem = ThemeCatalogProblem(error: error)
+                }
             }
         }
     }
@@ -73,25 +86,23 @@ extension ThemeCatalogModel {
         }
     }
 
-    func duplicate(_ theme: Theme) async {
-        guard canManage, let store else { return }
-        isBusy = true
-        problem = nil
-        let token = generation
-        let selectionAtStart = controller.selectionGeneration
-        defer { finishMutation() }
-        do {
-            var copy = theme
-            copy.name = copyName(for: theme.name)
-            let file = try ThemeFile(theme: copy)
-            let prepared = try await store.prepareImport(file.encoded())
-            guard generation == token, !Task.isCancelled else { return }
-            let result = try await store.commitImport(prepared, choice: .importCopy)
-            guard generation == token else { return }
-            accept(result, select: true, selectionAtStart: selectionAtStart)
-        } catch {
-            if generation == token {
-                problem = ThemeCatalogProblem(error: error)
+    func duplicate(_ theme: Theme, locale: Locale) {
+        startInstallation { [self] store, token, selectionAtStart in
+            do {
+                var copy = theme
+                copy.name = ThemePickerDisplayName.copyName(
+                    for: theme, existing: Set(controller.available.map(\.name)), locale: locale
+                )
+                let file = try ThemeFile(theme: copy)
+                let prepared = try await store.prepareImport(file.encoded())
+                guard generation == token, !Task.isCancelled else { return }
+                let result = try await store.commitImport(prepared, choice: .importCopy)
+                guard generation == token else { return }
+                accept(result, select: true, selectionAtStart: selectionAtStart)
+            } catch {
+                if generation == token {
+                    problem = ThemeCatalogProblem(error: error)
+                }
             }
         }
     }
@@ -135,6 +146,7 @@ extension ThemeCatalogModel {
     }
 
     func accept(_ mutation: ThemeCatalogMutation, select: Bool, selectionAtStart: UUID?) {
+        guard status != .stopped else { return }
         publish(mutation.state)
         let mutationStillCurrent = state?.catalog.revision == mutation.state.catalog.revision
         // A watcher refresh or an explicit menu choice may win the main-actor
@@ -156,22 +168,5 @@ extension ThemeCatalogModel {
         if !mutation.warnings.isEmpty {
             problem = .operationNeedsAttention
         }
-    }
-
-    private func copyName(for name: String) -> String {
-        let suffix = " " + String(localized: "Copy")
-        let existing = Set(controller.available.map(\.name))
-        for number in 1 ... 257 {
-            let ending = suffix + (number == 1 ? "" : " \(number)")
-            var base = name
-            while !base.isEmpty, (base + ending).unicodeScalars.count > 80 {
-                base.removeLast()
-            }
-            let candidate = base.trimmingCharacters(in: .whitespaces) + ending
-            if !existing.contains(candidate) {
-                return candidate
-            }
-        }
-        return String(localized: "Custom Theme")
     }
 }
