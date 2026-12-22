@@ -5,27 +5,11 @@ import TextSearch
 
 // MARK: - Current-document Find state (EPIC-22 §6.14, Slice 5a)
 
-/// Pure find/navigate state for the current-document Find bar. Kept free of
-/// any AppKit/SwiftUI/`NSTextView` knowledge so it is directly testable
-/// without presenting UI, matching `CommandPaletteModel`'s own established
-/// convention for a live, `@Observable` SwiftUI-bound model.
+/// Owns search and navigation for one document independently of the
+/// mounted text view. Matching runs in TextSearchEngine.
 ///
-/// `TextSearchEngine.matches` itself is pure and stateless — it recomputes
-/// the full match list from scratch on every call. This type owns the state
-/// a Find bar needs ON TOP of that: the current query/`SearchOptions`, the
-/// last-computed match list, which match is "current" for Find Next/
-/// Previous, and the wrap-around navigation those two actions apply (§6.14:
-/// `SearchOptions.wraps` is real but was, until this slice, consumed
-/// nowhere — this is that first consumer).
-///
-/// This type never mutates live text and never scrolls or selects anything
-/// itself — callers read `currentMatch` and act on it via
-/// `EditorTextSystem`'s own existing `revealSelection(utf16Range:flash:animated:)`.
-/// It also never recomputes `matches` on its own: `query`/`options` changes
-/// do NOT auto-trigger a search, because this model has no access to the
-/// live document text (that lives in whatever `EditorTextSystem` the Find
-/// bar is attached to). Call `beginSearch(in:)` or `updateMatches(in:)`
-/// whenever the query, options, or underlying document text changes.
+/// Callers request new matches when the query, options or document change,
+/// then choose when to scroll or select the current match.
 @MainActor
 @Observable
 public final class EditorFindModel {
@@ -393,5 +377,20 @@ private extension EditorFindModel {
             }
         }
         return lower == matches.count ? 0 : lower
+    }
+}
+
+public extension EditorFindModel {
+    /// A cancelled composition or byte-identical replacement does not
+    /// generate a SwiftUI text change. Reuse only exact unscoped results.
+    /// Compare the existing live UTF-16 buffer without making a new String.
+    func canRetainHighlights(after change: EditorTextChange, in source: @autoclosure () -> NSString) -> Bool {
+        if case let .edit(range, replacementLength) = change, range.length != replacementLength {
+            return false
+        }
+        guard !options.searchesSelectionOnly, !matches.isEmpty, let snapshot = searchedInputs?.text,
+              matchesAreCurrent(forLiveText: snapshot.text) else { return false }
+        let live = source()
+        return live.length == snapshot.utf16Length && live.isEqual(to: snapshot.text)
     }
 }

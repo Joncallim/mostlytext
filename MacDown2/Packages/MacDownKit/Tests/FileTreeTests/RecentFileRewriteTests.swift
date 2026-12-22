@@ -57,3 +57,56 @@ extension RecentFileDocumentsTests {
         #expect(relaunched.resolve(alias)?.fileObjectID == old.fileObjectID)
     }
 }
+
+extension RecentFileDocumentsTests {
+    @Test(arguments: [false, true])
+    func delayedReceiptsForConsecutiveChangesMustReachTheLastFile(reversed: Bool) throws {
+        let file = try TempFile(name: "queued.md")
+        let prefs = try makePreferences()
+        let files = FileStore()
+        let recents = RecentFileDocuments(preferences: prefs)
+        let before = try files.readRevision(from: file.url)
+        recents.record(file.url, loaded: before)
+        let middle = try files.write("second", to: file.url, expectedRevision: before)
+        let last = try files.write("third", to: file.url, expectedRevision: middle)
+        let first = try #require(FileRewrite(prior: before, published: middle))
+        let second = try #require(FileRewrite(prior: middle, published: last))
+        recents.noteWrite(reversed ? second : first)
+        // The missing receipt is needed to establish continuity.
+        let cold = RecentFileDocuments(preferences: prefs, preservesUnavailableBookmarks: true)
+        #expect(cold.resolve(file.url) == nil)
+        recents.noteWrite(reversed ? first : second)
+        #expect(recents.resolve(file.url)?.fileObjectID == last.fileObjectID)
+        let loaded = RecentFileDocuments(preferences: prefs)
+        #expect(loaded.resolve(file.url)?.fileObjectID == last.fileObjectID)
+    }
+}
+
+extension RecentFileDocumentsTests {
+    @Test(arguments: [false, true])
+    func identicalBytesDoNotConnectUnrelatedWriteReceipts(reversed: Bool) throws {
+        let file = try TempFile(name: "queued.md")
+        let prefs = try makePreferences()
+        let files = FileStore()
+        let recents = RecentFileDocuments(preferences: prefs, preservesUnavailableBookmarks: true)
+        let before = try files.readRevision(from: file.url)
+        recents.record(file.url, loaded: before)
+        let ours = try files.write("same", to: file.url, expectedRevision: before)
+        let retained = file.url.deletingLastPathComponent().appendingPathComponent("ours.md")
+        try FileManager.default.moveItem(at: file.url, to: retained)
+        try Data("same".utf8).write(to: file.url)
+        let other = try files.readRevision(from: file.url)
+        try #require(ours.fileObjectID != other.fileObjectID && ours.sha256 == other.sha256)
+        let last = try files.write("third", to: file.url, expectedRevision: other)
+        let first = try #require(FileRewrite(prior: before, published: ours))
+        let second = try #require(FileRewrite(prior: other, published: last))
+        recents.noteWrite(reversed ? second : first)
+        recents.noteWrite(reversed ? first : second)
+        let reloaded = RecentFileDocuments(preferences: prefs, preservesUnavailableBookmarks: true)
+        for store in [recents, reloaded] {
+            #expect(store.resolve(file.url)?.fileObjectID != last.fileObjectID)
+        }
+        #expect(try Data(contentsOf: retained) == Data("same".utf8))
+        #expect(try Data(contentsOf: file.url) == Data("third".utf8))
+    }
+}

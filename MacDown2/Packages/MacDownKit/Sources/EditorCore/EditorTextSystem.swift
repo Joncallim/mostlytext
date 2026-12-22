@@ -73,6 +73,7 @@ public final class EditorTextSystem {
     /// clip bounds notification. Let the viewport painter recheck that text.
     package var caretJumpSettledObserver: (() -> Void)?
     let metricsStore = EditorDocumentMetricsStore()
+    var needsMetricsAfterComposition = false
     let contentHeightMeter = ContentHeightMeter()
     /// Prevents a disk-driven replacement from flowing back through the
     /// editor binding as a user edit. Setter is `internal` (not `private`)

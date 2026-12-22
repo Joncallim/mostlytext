@@ -529,3 +529,21 @@ before drawing. Only restore ranges for an exact live, unscoped result
 outside composition, with no selection, scrolling or navigation. Prove
 that a different equal-length commit still clears the old ranges. Avoid
 materializing the document on incremental editor notifications.
+
+### Readback and queued work
+
+Review of the changes exposed another publication boundary. A successful
+conditional swap alone cannot prove the destination still names its
+stage. Reject an intervening file object after ordinary Save and Save As
+even if the bytes are identical, as folder publication already does.
+Also check a writer that restores the old bytes in place. Once a
+conditional exchange has finished, treat any failed verification as
+an unconfirmed write without automatic retry. Preserve the draft and
+the external file. Let consecutive app writes follow
+only proven predecessors, including a superseded result whose exact
+successor has already arrived. Never infer a chain from filenames.
+
+A status request can also arrive while an input method owns temporary
+text. Defer that request until composition ends. A no-op replacement in
+an active search must retain current ranges without moving the caret.
+Keep the syntax highlighter in charge of its existing callbacks.

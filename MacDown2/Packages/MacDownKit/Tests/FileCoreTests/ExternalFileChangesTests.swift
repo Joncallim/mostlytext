@@ -339,3 +339,29 @@ private final class FileStoreTestErrors: @unchecked Sendable {
         }
     }
 }
+
+extension ExternalFileChangesTests {
+    @Test func identicalByteSubstitutionAfterSwapIsNotOurPublication() throws {
+        let fixture = try FixtureFile(text: "before")
+        let prior = try FileStore().readRevision(from: fixture.url)
+        let originalStage = fixture.directory.appendingPathComponent("moved.md")
+        let store = FileStore(afterReplacement: { url in
+            try FileManager.default.moveItem(at: url, to: originalStage)
+            try Data("after".utf8).write(to: url)
+        })
+        do {
+            _ = try store.write("after", to: fixture.url, expectedRevision: prior)
+            Issue.record("A different object cannot become this save's revision.")
+        } catch {
+            guard case .writeFailed = error else {
+                Issue.record("A completed swap must not be retried as a stale baseline.")
+                return
+            }
+        }
+        let ours = try store.readRevision(from: originalStage)
+        let other = try store.readRevision(from: fixture.url)
+        #expect(ours.fileObjectID != other.fileObjectID)
+        #expect(ours.sha256 == other.sha256)
+        #expect(try Data(contentsOf: fixture.url) == Data("after".utf8))
+    }
+}

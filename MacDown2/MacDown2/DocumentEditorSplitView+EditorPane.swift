@@ -50,11 +50,8 @@ extension DocumentEditorSplitView {
                     system?.textChangeObserver = { [weak findModel, weak system] change in
                         guard let findModel, findModel.isActive, let system else { return }
                         findModel.noteTextChange(change)
-                        // A cancelled composition can restore the exact bytes. In
-                        // that case no SwiftUI text change will redraw the hits.
-                        if case .untracked = change, !findModel.options.searchesSelectionOnly,
-                           !findModel.matches.isEmpty, system.canApplyCommandEdit,
-                           findModel.matchesAreCurrent(forLiveText: system.text) {
+                        if system.canApplyCommandEdit,
+                           findModel.canRetainHighlights(after: change, in: system.liveTextSource) {
                             system.setFindHighlights(matches: findModel.matches, currentIndex: findModel.currentIndex)
                         } else {
                             system.setFindHighlights(matches: [], currentIndex: nil)

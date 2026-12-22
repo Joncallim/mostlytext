@@ -106,6 +106,10 @@ extension EditorTextSystem {
         isPublishingCompositionEnd = true
         textView.didChangeText()
         isPublishingCompositionEnd = false
+        if needsMetricsAfterComposition {
+            needsMetricsAfterComposition = false
+            metricsStore.resumeAfterComposition(in: self)
+        }
         compositionEndedObserver?()
     }
 

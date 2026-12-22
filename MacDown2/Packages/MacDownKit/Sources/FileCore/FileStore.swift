@@ -238,17 +238,8 @@ public struct FileStore: Sendable {
             try failAfterStageCleanup(stage, temporaryURL: temporaryURL, error: error)
         }
 
-        if let root {
-            return try verifyFolderPublication(at: url, under: root, stage: stage, data: data)
-        }
-        let published = try readRevision(from: url)
-        guard published.fileSize == data.count, published.sha256 == sha256(data) else {
-            // A concurrent writer replaced our destination before we could
-            // establish its baseline. Do not return that foreign revision as a
-            // successful save: callers must remain dirty and reconcile it.
-            throw .fileChangedDuringRead
-        }
-        return published
+        return try verifyPublication(at: url, under: root, stage: stage, data: data,
+                                     conditional: expectedRevision != nil || requireAbsent)
     }
 
     func metadata(at url: URL) throws(FileStoreError) -> FileMetadata {

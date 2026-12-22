@@ -42,3 +42,34 @@ public struct RecentFileDocumentResolution: Sendable, Equatable {
         SelectedFileIdentity(url: lexicalURL) == selected
     }
 }
+
+/// A queued save can publish before the preceding receipt reaches the
+/// main actor. Join only exact, contiguous revisions for this bookmark.
+/// A path match admits a pending receipt, never a replacement bookmark.
+struct RecentWriteHistory {
+    let object: PhysicalFileIdentity.FileObjectID
+    let path: URL
+    private var receipts: [FileRewrite] = []
+
+    init(object: PhysicalFileIdentity.FileObjectID, path: URL) {
+        self.object = object
+        self.path = path
+    }
+
+    mutating func receive(_ write: FileRewrite) -> FileRevision? {
+        guard write.prior.fileObjectID == object || write.published.url == path else { return nil }
+        // Do not accumulate history for unrelated files at a reused path.
+        // If a chain is lost, leave the older bookmark subject to validation.
+        if receipts.count == 16 {
+            receipts.removeFirst()
+        }
+        receipts.append(write)
+        guard let first = receipts.last(where: { $0.prior.fileObjectID == object }) else { return nil }
+        var end = first.published
+        for _ in receipts.indices {
+            guard let successor = receipts.last(where: { $0.prior.isSameObjectAndContent(as: end) }) else { break }
+            end = successor.published
+        }
+        return end
+    }
+}

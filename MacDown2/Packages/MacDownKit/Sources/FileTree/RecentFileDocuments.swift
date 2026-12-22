@@ -46,7 +46,7 @@ public final class RecentFileDocuments {
     private var unresolved: [Data] = []
     // Device IDs are session-specific. Bind them only to records whose
     // persistent fingerprint was checked, without changing the stored format.
-    @ObservationIgnored private var knownObjects: [Data: PhysicalFileIdentity.FileObjectID] = [:]
+    @ObservationIgnored private var knownObjects: [Data: RecentWriteHistory] = [:]
     public let preservesUnavailableBookmarks: Bool
 
     public init(preferences: FileTreePreferences, preservesUnavailableBookmarks: Bool = false) {
@@ -88,16 +88,16 @@ public final class RecentFileDocuments {
     /// Both ends matter. A different file may have occupied this path
     /// before the write, or arrived while the result was being delivered.
     public func noteWrite(_ rewrite: FileRewrite) {
-        guard let prior = rewrite.prior.fileObjectID, let published = rewrite.published.fileObjectID,
-              let index = bookmarks.indices.first(where: {
-                  knownObjects[bookmarks[$0]] == prior &&
-                      SelectedFileIdentity(url: documents[$0])?.fileObjectID == published
-              }),
-              SelectedFileIdentity(url: rewrite.published.url)?.fileObjectID == published,
-              let data = boundBookmark(for: documents[index], requiring: published)
-        else { return }
-        bookmarks[index] = data
-        save()
+        for index in bookmarks.indices {
+            guard let current = knownObjects[bookmarks[index]]?.receive(rewrite),
+                  let published = current.fileObjectID,
+                  SelectedFileIdentity(url: current.url)?.fileObjectID == published,
+                  let data = boundBookmark(for: documents[index], requiring: published)
+            else { continue }
+            bookmarks[index] = data
+            save()
+            return
+        }
     }
 
     public func resolve(_ url: URL) -> RecentFileDocumentResolution? {
@@ -157,7 +157,9 @@ public final class RecentFileDocuments {
         _ selected: RecentFileDocumentResolution, at index: Int, record: Unpacked, stale: Bool
     ) {
         let reopened = selected.lexicalURL
-        defer { knownObjects[bookmarks[index]] = selected.fileObjectID }
+        defer {
+            knownObjects[bookmarks[index]] = RecentWriteHistory(object: selected.fileObjectID, path: selected.accessURL)
+        }
         let changedAlias = documents[index] != reopened
         if changedAlias {
             documents[index] = reopened
@@ -304,7 +306,7 @@ public final class RecentFileDocuments {
         guard let expected, let selected = SelectedFileIdentity(url: resolved),
               Fingerprint(of: resolved) == expected,
               SelectedFileIdentity(url: resolved) == selected else { return }
-        knownObjects[data] = selected.fileObjectID
+        knownObjects[data] = RecentWriteHistory(object: selected.fileObjectID, path: resolved)
     }
 
     func boundBookmark(for url: URL, requiring identity: PhysicalFileIdentity.FileObjectID) -> Data? {
@@ -315,7 +317,7 @@ public final class RecentFileDocuments {
               SelectedFileIdentity(url: physical) == selected, SelectedFileIdentity(url: url) == selected
         else { return nil }
         let data = stored(bookmark: bookmark, lexicalURL: url, fingerprint: fingerprint)
-        knownObjects[data] = identity
+        knownObjects[data] = RecentWriteHistory(object: identity, path: physical)
         return data
     }
 

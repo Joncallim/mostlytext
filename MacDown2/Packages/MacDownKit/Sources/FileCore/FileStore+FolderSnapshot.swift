@@ -74,10 +74,11 @@ extension FileStore {
         guard actual.isSameObjectAndContent(as: expected) else { throw .fileChangedDuringRead }
     }
 
-    /// The exchange has already happened. An inconclusive read-back
-    /// must not be reported as a skip or retried via an unrestricted URL.
-    func verifyFolderPublication(
-        at url: URL, under root: FileStoreRootAuthority, stage: FileStoreStage?, data: Data
+    /// The exchange has already happened. An intervening writer can
+    /// restore the old bytes or replace the stage with identical bytes.
+    /// Neither is a stale baseline that a conditional save can retry.
+    func verifyPublication(
+        at url: URL, under root: FileStoreRootAuthority?, stage: FileStoreStage?, data: Data, conditional: Bool
     ) throws(FileStoreError) -> FileRevision {
         do {
             let installed = try publicationRevision(from: url, under: root, maximumBytes: data.count)
@@ -86,6 +87,9 @@ extension FileStore {
             else { throw FileStoreError.fileChangedDuringRead }
             return installed
         } catch {
+            if !conditional, root == nil, let failure = error as? FileStoreError {
+                throw failure
+            }
             throw .writeFailed(underlying: error)
         }
     }

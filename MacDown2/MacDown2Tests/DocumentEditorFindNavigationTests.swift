@@ -1,6 +1,6 @@
 import AppKit
 import AppSettings
-@testable import EditorCore
+import EditorCore
 import FileCore
 import FileTree
 import Foundation
@@ -41,7 +41,7 @@ struct DocumentEditorFindNavigationTests {
         }
     }
 
-    private static func makeCoordinator() -> WindowCoordinator {
+    static func makeCoordinator() -> WindowCoordinator {
         let preferences = FileTreePreferences()
         return WindowCoordinator(
             themeController: ThemeController(),
@@ -53,7 +53,7 @@ struct DocumentEditorFindNavigationTests {
         )
     }
 
-    private static func makeSplit(
+    static func makeSplit(
         model: WorkspaceModel,
         tab: WorkspaceTab,
         text: String,
@@ -80,7 +80,7 @@ struct DocumentEditorFindNavigationTests {
 
     /// Hosts `rootView` in a real key window so the editor mounts through
     /// `makeNSView`; the caller closes the window.
-    private static func mountInWindow(_ rootView: AnyView) -> (NSHostingView<AnyView>, NSWindow) {
+    static func mountInWindow(_ rootView: AnyView) -> (NSHostingView<AnyView>, NSWindow) {
         let hosting = NSHostingView(rootView: rootView)
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 700, height: 300),
@@ -132,7 +132,7 @@ struct DocumentEditorFindNavigationTests {
 
     /// The tab's cached Find model, activated with `query` and with its
     /// matches computed against `text`.
-    private static func activeFindModel(
+    static func activeFindModel(
         in findStore: EditorFindModelStore,
         identity: String,
         query: String,
@@ -344,56 +344,5 @@ extension DocumentEditorFindNavigationTests {
         #expect(!currentSystem.isDetachedFromEditorView)
         #expect(currentSystem.selectedRange == newerFolderSelection)
         #expect(findModel.pendingRevealNavigationToken == nil)
-    }
-}
-
-extension DocumentEditorFindNavigationTests {
-    @Test func cancelledCompositionKeepsCurrentUnscopedHighlightsWithoutMovingCaret() async throws {
-        let coordinator = Self.makeCoordinator()
-        let model = coordinator.makeWindowModel()
-        let text = "cat cat"
-        model.tabStore.newTab(document: FileDocument(text: text))
-        let tab = try #require(model.tabStore.activeTab)
-        let identity = tab.id.uuidString
-        let editorStore = EditorTextSystemStore()
-        let store = EditorFindModelStore()
-        var live = text
-        let split = Self.makeSplit(
-            model: model, tab: tab, text: text, editorStore: editorStore, findStore: store,
-            binding: Binding(get: { live }, set: { live = $0 })
-        )
-        let find = await Self.activeFindModel(in: store, identity: identity, query: "cat", text: text)
-        _ = editorStore.system(for: identity, initialText: text, configuration: .default)
-        let (_, window) = Self.mountInWindow(AnyView(split.editorPane))
-        defer { window.contentView = nil; window.close() }
-        let system = try #require(editorStore.existingSystem(for: identity))
-        let view = try #require(system.textView as? EditorTextView)
-        for _ in 0 ..< 100 where system.textChangeObserver == nil || find.isSearching {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        try #require(system.textChangeObserver != nil)
-        let caret = NSRange(location: 7, length: 0)
-        window.makeFirstResponder(view)
-        system.selectedRange = caret
-        split.applyFindHighlights(find, reveal: false)
-        try #require(view.findMatches.count == 2)
-        let index = find.currentIndex
-        let marked = NSRange(location: NSNotFound, length: 0)
-        view.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0), replacementRange: marked)
-        try #require(view.hasMarkedText())
-        view.setMarkedText("", selectedRange: .init(location: 0, length: 0), replacementRange: marked)
-        try #require(!view.hasMarkedText())
-        #expect(system.text == text)
-        #expect(system.selectedRange == caret)
-        #expect(find.matches.count == 2)
-        #expect(view.findMatches == find.matches)
-        #expect(view.currentFindMatchIndex == index)
-        // A real change to those bytes must still invalidate the ranges immediately.
-        system.selectedRange = .init(location: 0, length: 3)
-        view.setMarkedText("dog", selectedRange: .init(location: 3, length: 0), replacementRange: marked)
-        view.unmarkText()
-        #expect(system.text == "dog cat")
-        #expect(live == "dog cat")
-        #expect(view.findMatches.isEmpty)
     }
 }

@@ -120,6 +120,7 @@ public final class EditorDocumentMetricsStore: ObservableObject {
     private var requestedRevision: UInt64?
     private var requestedLength = 0
     private var work: Task<Void, Never>?
+    private var compositionRefresh: Task<Void, Never>?
     private var retiredWork: Task<Void, Never>?
     private var cancellation: EditorMetricsCancellation?
     private let compute: @Sendable (String, EditorMetricsCancellation) async -> EditorDocumentMetrics
@@ -137,6 +138,7 @@ public final class EditorDocumentMetricsStore: ObservableObject {
     }
 
     deinit {
+        compositionRefresh?.cancel()
         cancellation?.cancel()
         work?.cancel()
         retiredWork?.cancel()
@@ -170,7 +172,18 @@ public final class EditorDocumentMetricsStore: ObservableObject {
         }
     }
 
+    /// AppKit can remove marked text, insert the final replacement and
+    /// unmark again in the same event. Read only after that event returns.
+    func resumeAfterComposition(in system: EditorTextSystem) {
+        compositionRefresh?.cancel()
+        compositionRefresh = Task { @MainActor [weak system] in
+            guard !Task.isCancelled, let system, !system.isDetachedFromEditorView else { return }
+            system.requestDocumentMetrics()
+        }
+    }
+
     func settle() async {
+        await compositionRefresh?.value
         await work?.value
     }
 
@@ -187,6 +200,10 @@ public extension EditorTextSystem {
     /// Copies a stable text value on the main actor, then runs the three
     /// content-derived scans off-main. Selection changes do not schedule work.
     func requestDocumentMetrics() {
+        // Marked bytes share the last committed revision. Cancellation may
+        // leave that revision unchanged, so a task keyed by it need not rerun.
+        needsMetricsAfterComposition = textView.hasMarkedText()
+        guard !needsMetricsAfterComposition else { return }
         metricsStore.request(revision: editRevision, length: liveUTF16Length) { text }
     }
 
