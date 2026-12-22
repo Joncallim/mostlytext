@@ -26,8 +26,10 @@ lock file (`MacDown2/Packages/MacDownKit/Package.resolved`, LC-05, #165), which
 this check enforces against the inventory. Two things can't be proved from this
 repository alone: the runtime resources inside the final signed app (checked
 on a Mac with `--artifact`; compiled code can't be checked this way, see below),
-and public source availability (checked when LC-09 hosting
-exists). Those stay **unverified**, never passed, until they are checked.
+and live availability of the offered source. The
+[December source review](RELEASE_PREPARATION.md#december-2026-source-recheck)
+records the latest download comparison. Verify the exact distribution again
+before promotion.
 
 Non-goals: this doesn't change the app, its dependencies or the lock file,
 and it doesn't publish anything.
@@ -187,7 +189,7 @@ Open items per component are listed in `inventory.json` and by
 packages (LC-02, LC-03 and LC-09), and confirming the font set in the signed
 app.
 
-## Current nested notice distribution — 3 November 2026
+## Historical nested notice distribution — 3 November 2026
 
 The [Mermaid package checkpoint](evidence/mermaid-package-notices/README.md)
 distributes the complete selected texts for all 74 mapped package records,
@@ -198,11 +200,11 @@ as an exact npm component. DOMPurify uses the captured Apache-2.0 option.
 cover four Rough.js dependency inputs, 16 D2 module inputs and two
 Graphviz parser/compiler references. Exact source-build
 lineage is not independent proof of all binary-retained code or a complete
-embedded-code audit. The strict Mermaid, D2 and Graphviz items remain open.
+embedded-code audit. The strict Mermaid, D2 and Graphviz items were open at this snapshot.
 
 Ordinary offline CI checks the committed projections and every distributed text;
 raw-input replay additionally validates the captured archives and source links.
-For a future `source_offer.status: verified`, the ordinary and strict checks
+For `source_offer.status: verified`, the ordinary and strict checks
 also require a dedicated receipt under `compliance/evidence/source-offers/`.
 The inventory pins its digest and the exact public URL, size and digest of every
 offered material. This prevents a status-only edit from passing; it does not

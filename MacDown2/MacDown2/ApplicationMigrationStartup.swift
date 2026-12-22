@@ -49,6 +49,8 @@ final class ApplicationMigrationStartup {
                 // Retry may replan only before this transaction changed defaults.
                 _ = try await installation.retireUnapplied(currentPreferences: publisher.snapshot())
                 await installation.close()
+                // Reopening can fail too. A later retry must never retire a closed journal.
+                self.installation = nil
             }
             let installation = try await makeInstallation()
             self.installation = installation

@@ -132,6 +132,10 @@ if [[ "$MODE" != "dry-run" && "$MODE" != "preflight" && -n "$(git -C "$REPO" sta
 fi
 
 if [[ "$MODE" != "preflight" ]]; then
+  for phase in app dmg; do
+    path="$EVIDENCE/notary-$phase-log.json"
+    [[ ! -e "$path" && ! -L "$path" ]] || fail "existing notarisation log at $path; use a fresh OUT"
+  done
   # A reused output directory may contain the unsupported standalone artifact
   # produced by older pipeline versions. Preserve it and require a fresh output.
   [[ ! -e "$OUT/$CLI_NAME.zip" && ! -L "$OUT/$CLI_NAME.zip" ]] \
@@ -289,7 +293,16 @@ record "public CLI: $CLI_NAME (scheme $CLI_SCHEME)"
 record "embedded CLI: Contents/MacOS/mostlytext-cli"
 record "CLI installation: embedded app helper or explicit user-created symlink"
 record "version: $VERSION ($BUILD)"
-record "bundle id: $(defaults read "$APP/Contents/Info" CFBundleIdentifier)"
+verify_bundle_id() {
+  local actual
+  actual="$(defaults read "$1/Contents/Info" CFBundleIdentifier)" && [[ "$actual" == "$2" ]] \
+    || fail "unexpected bundle identity for $1"
+}
+BUNDLE_ID=app.mostlytext.MostlyText
+verify_bundle_id "$APP" "$BUNDLE_ID"
+verify_bundle_id "$provider" "$BUNDLE_ID.QuickLook"
+verify_bundle_id "$provider/Contents/XPCServices/MostlyTextQuickLookWorker.xpc" "$BUNDLE_ID.QuickLook.Worker"
+record "bundle id: $BUNDLE_ID"
 
 # ---------------------------------------------------------------- 3. sign-check
 # Xcode signs MostlyText's targets and the embedded Sparkle framework, but
@@ -352,13 +365,23 @@ codesign -dvvv --xml --entitlements - "$APP" > "$EVIDENCE/codesign-display-app.t
 codesign -dvvv "$CLI" > "$EVIDENCE/codesign-display-cli.txt" 2>&1
 : > "$EVIDENCE/macho-signatures.txt"
 macho_count=0
+# A process substitution can lose a failed traversal's exit status. Complete
+# the scan first, then reconcile the exact paths with the release inventory.
+find "$APP" "$CLI" -type f -print0 > "$EVIDENCE/candidate-files.nul" || fail "incomplete binary traversal"
+: > "$EVIDENCE/checked-binaries.nul"
 while IFS= read -r -d '' binary; do
-  file -b "$binary" | grep -q 'Mach-O' || continue
+  description="$(file -E -b "$binary")" && [[ -n "$description" ]] || fail "cannot classify $binary"
+  [[ "$description" == Mach-O* ]] || continue
   rel="${binary#"$OUT"/}"
   rel="${rel#"$PRODUCTS"/}"
   arch_list="$(lipo -archs "$binary")" && [[ -n "$arch_list" ]] || fail "cannot read architectures for $rel"
+  [[ "$arch_list" != *$'\n'* ]] || fail "unexpected architecture output for $rel"
   read -r -a architectures <<< "$arch_list"
+  [[ -n "${architectures[0]:-}" ]] || fail "missing architectures for $rel"
+  seen=" "
   for arch in "${architectures[@]}"; do
+    [[ "$arch" =~ ^[A-Za-z0-9_]+$ && "$seen" != *" $arch "* ]] || fail "invalid architecture for $rel"
+    seen+="$arch "
     info="$(codesign -dvv --arch "$arch" "$binary" 2>&1)" || fail "cannot read the signature for $rel ($arch)"
     grep -q "Authority=Developer ID Application: .*($TEAM_ID)" <<<"$info" || fail "$rel ($arch) is not signed with the Developer ID identity"
     grep -q 'Timestamp=' <<<"$info" || fail "$rel ($arch) has no secure timestamp"
@@ -373,7 +396,19 @@ if data and plistlib.loads(data).get("com.apple.security.get-task-allow", False)
     echo "ok  $rel ($arch)" >> "$EVIDENCE/macho-signatures.txt"
   done
   macho_count=$((macho_count + 1))
-done < <(find "$APP" "$CLI" -type f -print0)
+  printf '%s\0' "$binary" >> "$EVIDENCE/checked-binaries.nul"
+done < "$EVIDENCE/candidate-files.nul"
+python3 - "$REPO/compliance/inventory.json" "$APP" "$CLI" "$EVIDENCE/checked-binaries.nul" <<'PYTHON'
+import json, os, sys
+from pathlib import Path
+
+inventory, app, cli, checked = map(Path, sys.argv[1:])
+paths = json.loads(inventory.read_bytes())["artifact"]["macho_files"]
+expected = [os.fsencode(app / name) for name in paths] + [os.fsencode(cli)]
+observed = checked.read_bytes().split(b"\0")
+if not paths or observed[-1] != b"" or sorted(map(os.path.normpath, observed[:-1])) != sorted(map(os.path.normpath, expected)):
+    raise SystemExit("Checked binary paths do not match the release inventory and CLI")
+PYTHON
 record "mach-o binaries checked: $macho_count"
 record "mach-o architecture slices checked: $(wc -l < "$EVIDENCE/macho-signatures.txt" | tr -d ' ')"
 
@@ -392,15 +427,15 @@ DSYM_ARCHIVE="$OUT/$APP_NAME-$VERSION-$BUILD$BUILD_SUFFIX-dSYMs.zip"
 mkdir -p "$DSYMS"
 : > "$EVIDENCE/dsym-uuids.txt"
 symbols_ok=1
-uuids() { { dwarfdump --uuid "$1" 2>>"$EVIDENCE/dsym-dwarfdump.stderr" || true; } | awk '$1 == "UUID:" {print $2, $3}' | sort; }
+uuids() { dwarfdump --uuid "$1" 2>>"$EVIDENCE/dsym-dwarfdump.stderr" | awk '$1 == "UUID:" {print $2, $3}' | sort; }
 check_symbols() {  # $1 dSYM name in the build products, $2 shipped executable
   local dsym="$PRODUCTS/$1" expected actual
   if [[ ! -d "$dsym" || -L "$dsym" ]]; then
     echo "missing  $1 for ${2#"$OUT"/}" >> "$EVIDENCE/dsym-uuids.txt"; symbols_ok=0; return
   fi
   [[ -e "$DSYMS/$1" ]] || ditto "$dsym" "$DSYMS/$1" || fail "could not copy $1"
-  expected="$(uuids "$2")"
-  actual="$(uuids "$DSYMS/$1")"  # the copy that gets archived
+  expected="$(uuids "$2")" || expected=""
+  actual="$(uuids "$DSYMS/$1")" || actual=""  # the copy that gets archived
   if [[ -n "$expected" && "$expected" == "$actual" ]]; then
     echo "match    $1 ${2#"$OUT"/}: $(tr '\n' ' ' <<<"$expected")" >> "$EVIDENCE/dsym-uuids.txt"
   else
@@ -439,6 +474,12 @@ fi
 # release rules. Stapling later adds only the notarisation ticket, which
 # doesn't change these resources.
 step "Licence gate against the built app"
+git -C "$REPO" show HEAD:LICENSE > "$EVIDENCE/LICENSE" || fail "could not freeze the committed licence"
+check_licence() {
+  [[ -s "$1" && ! -L "$1" ]] && cmp -s "$EVIDENCE/LICENSE" "$1" || fail "distribution licence differs at $1"
+}
+check_licence "$REPO/LICENSE"
+check_licence "$APP/Contents/Resources/LICENSE"
 if python3 "$REPO/compliance/tools/compliance.py" check --release --artifact "$APP" \
      > "$EVIDENCE/compliance-artifact.txt" 2>&1; then
   record "licence gate: passed"
@@ -448,21 +489,10 @@ else
 fi
 
 # ---------------------------------------------------------------- 5. notarise
-notarise() {  # $1 file to submit, $2 evidence name
-  local id status fields submit_status=0 log_status=0
-  local response="$EVIDENCE/notary-$2-submit.json"
-  # Capture before testing the exit: a rejected/failed wait can still return
-  # a submission identity whose diagnostic log must be retained.
-  if xcrun notarytool submit "$1" --keychain-profile "$NOTARY_PROFILE" --wait --output-format json \
-      > "$response" 2> "$EVIDENCE/notary-$2-submit.stderr"; then
-    submit_status=0
-  else
-    submit_status=$?
-  fi
-  printf '%s\n' "$submit_status" > "$EVIDENCE/notary-$2-submit.exitcode"
-  record "notarisation submit $2: exit $submit_status"
-  if fields="$(python3 - "$response" 2> "$EVIDENCE/notary-$2-response.stderr" <<'PY'
-import json, math, re, sys
+notary_response() {
+  python3 - "$@" <<'PYTHON'
+import hashlib, json, math, re, sys
+from pathlib import Path
 
 def unique(pairs):
     result = {}
@@ -486,6 +516,18 @@ try:
         value = json.load(handle, object_pairs_hook=unique, parse_constant=finite, parse_float=finite_float)
     if not isinstance(value, dict):
         raise ValueError("response is not an object")
+    if len(sys.argv) == 4:
+        if not isinstance(value.get("jobId"), str) or value["jobId"].lower() != sys.argv[2].lower():
+            raise ValueError("log belongs to a different submission")
+        if value.get("status") != "Accepted" or type(value.get("statusCode")) is not int or value["statusCode"] != 0:
+            raise ValueError("log does not confirm acceptance")
+        digest = hashlib.sha256()
+        with Path(sys.argv[3]).open("rb") as archive:
+            for block in iter(lambda: archive.read(1024 * 1024), b""):
+                digest.update(block)
+        if value.get("sha256") != digest.hexdigest():
+            raise ValueError("notarization log does not match the submitted bytes")
+        sys.exit(0)
     identity, status = value.get("id"), value.get("status")
     if not isinstance(identity, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,127}", identity):
         raise ValueError("missing or unsafe submission identity")
@@ -495,27 +537,44 @@ try:
 except (OSError, ValueError) as error:
     print("Invalid notarization response: " + str(error), file=sys.stderr)
     sys.exit(1)
-PY
-)"; then
+PYTHON
+}
+
+notarise() {  # $1 file to submit, $2 evidence name
+  local id status fields submit_status=0 log_status=0
+  local response="$EVIDENCE/notary-$2-submit.json"
+  # Capture before testing the exit: a rejected/failed wait can still return
+  # a submission identity whose diagnostic log must be retained.
+  if xcrun notarytool submit "$1" --keychain-profile "$NOTARY_PROFILE" --wait --output-format json \
+      > "$response" 2> "$EVIDENCE/notary-$2-submit.stderr"; then
+    submit_status=0
+  else
+    submit_status=$?
+  fi
+  printf '%s\n' "$submit_status" > "$EVIDENCE/notary-$2-submit.exitcode"
+  record "notarisation submit $2: exit $submit_status"
+  if fields="$(notary_response "$response" 2> "$EVIDENCE/notary-$2-response.stderr")"; then
     IFS=$'\t' read -r id status <<< "$fields"
   else
     fail "invalid notarisation response for $2 (submit exit $submit_status); see notary-$2-submit.json, .stderr, .exitcode and notary-$2-response.stderr"
   fi
   record "notarisation $2: $id $status"
   # Fetch Apple's log before judging the status: it explains a rejection.
-  local log_ok=1
-  if xcrun notarytool log "$id" --keychain-profile "$NOTARY_PROFILE" "$EVIDENCE/notary-$2-log.json" \
-      2> "$EVIDENCE/notary-$2-log.stderr"; then
+  local log_ok=0 log="$EVIDENCE/notary-$2-log.json"
+  [[ ! -e "$log" && ! -L "$log" ]] || fail "unexpected existing notarisation log for $2"
+  xcrun notarytool log "$id" --keychain-profile "$NOTARY_PROFILE" "$log" \
+    2> "$EVIDENCE/notary-$2-log.stderr" || log_status=$?
+  if (( log_status == 0 )) && [[ -f "$log" && -s "$log" && ! -L "$log" ]] &&
+     notary_response "$log" "$id" "$1" 2>> "$EVIDENCE/notary-$2-log.stderr"; then
+    log_ok=1
     record "notarisation log $2: captured"
   else
-    log_status=$?
-    log_ok=0
-    record "notarisation log $2: NOT captured"
+    record "notarisation log $2: NOT captured or not verified"
   fi
   printf '%s\n' "$log_status" > "$EVIDENCE/notary-$2-log.exitcode"
   [[ "$status" == "Accepted" ]] || fail "notarisation of $2 returned '$status' (submit exit $submit_status); see notary-$2-log.json and notary-$2-submit.json"
   (( submit_status == 0 )) || fail "notarisation submission command failed for $2 (exit $submit_status); see notary-$2-submit.json, .stderr and .exitcode"
-  (( log_ok )) || gate "the notarisation log for $2 ($id) could not be downloaded"
+  (( log_ok )) || gate "the notarisation log for $2 ($id) could not be downloaded or verified"
 }
 step "Notarise the app"
 ditto -c -k --keepParent "$APP" "$OUT/$APP_ARCHIVE_NAME"
@@ -531,7 +590,10 @@ step "Build the DMG"
 STAGE="$OUT/dmg-stage"
 rm -rf "$STAGE" && mkdir -p "$STAGE"
 ditto "$APP" "$STAGE/$APP_NAME.app"
-install -m 0644 "$REPO/LICENSE" "$STAGE/LICENSE.txt"
+check_licence "$REPO/LICENSE"
+check_licence "$STAGE/$APP_NAME.app/Contents/Resources/LICENSE"
+install -m 0644 "$EVIDENCE/LICENSE" "$STAGE/LICENSE.txt"
+check_licence "$STAGE/LICENSE.txt"
 ln -s /Applications "$STAGE/Applications"
 hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
 codesign --force --timestamp --sign "$IDENTITY" "$DMG"

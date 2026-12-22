@@ -3,6 +3,7 @@ import Darwin
 import FileCore
 import Foundation
 @testable import MacDown2
+import Synchronization
 import Testing
 import Workspace
 
@@ -42,20 +43,26 @@ struct InstallationStartupTests {
             try? FileManager.default.removeItem(at: root)
         }
 
-        func controller(source: @escaping @MainActor () throws -> InstallationPreferences)
+        func controller(beforeOpening: @escaping @Sendable () throws -> Void = {},
+                        source: @escaping @MainActor () throws -> InstallationPreferences)
             -> ApplicationMigrationStartup {
             let old = old, final = final, root = root, app = app, workspace = workspace
             return ApplicationMigrationStartup(disabled: false,
                                                publisher: publisher,
                                                makeInstallation: {
-                                                   try InstallationMigration(developmentDirectory: old,
-                                                                             developmentImportJournal: root
-                                                                                 .appendingPathComponent("OldImport"),
-                                                                             currentDirectory: final
-                                                                                 .appendingPathComponent("State"),
-                                                                             destinationDirectory: final,
-                                                                             applicationDomain: app,
-                                                                             workspaceDomain: workspace)
+                                                   try beforeOpening()
+                                                   return try InstallationMigration(developmentDirectory: old,
+                                                                                    developmentImportJournal: root
+                                                                                        .appendingPathComponent(
+                                                                                            "OldImport"
+                                                                                        ),
+                                                                                    currentDirectory: final
+                                                                                        .appendingPathComponent(
+                                                                                            "State"
+                                                                                        ),
+                                                                                    destinationDirectory: final,
+                                                                                    applicationDomain: app,
+                                                                                    workspaceDomain: workspace)
                                                },
                                                source: source,
                                                validate: {
@@ -75,6 +82,39 @@ struct InstallationStartupTests {
                                                                        resolveFont: { _ in nil })
                                                })
         }
+    }
+
+    @Test func retryAfterTransientReopenFailureUsesAFreshJournal() async throws {
+        let fixture = try Fixture(); defer { fixture.cleanup() }
+        let openings = Mutex(0)
+        var sourceUnavailable = true
+        let source = try InstallationPreferences(application: ["development": true], workspace: nil)
+        let controller = fixture.controller(beforeOpening: {
+            try openings.withLock { count in
+                count += 1
+                if count == 2 {
+                    throw LegacyMigrationFailure.busy
+                }
+            }
+        }, source: {
+            if sourceUnavailable {
+                sourceUnavailable = false
+                throw LegacyMigrationFailure.busy
+            }
+            return source
+        })
+        var ready = 0
+        controller.didBecomeReady = { ready += 1 }
+        for _ in 0 ..< 2 {
+            await controller.begin()
+            #expect(controller.phase == .blocked && ready == 0)
+            #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
+        }
+        await controller.begin()
+        await controller.begin()
+        #expect(controller.phase == .ready && ready == 1)
+        #expect(openings.withLock { $0 } == 3)
+        #expect(try fixture.publisher.snapshot().digests == source.digests)
     }
 
     @Test func managedSnippetDraftRelocatesWithExactEpochAndOrdinaryRestore() async throws {

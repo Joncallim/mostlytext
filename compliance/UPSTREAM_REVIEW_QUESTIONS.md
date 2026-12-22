@@ -1,4 +1,8 @@
-# Remaining attribution inputs for independent review
+# Historical attribution questions and review evidence
+
+Use the [December source recheck](RELEASE_PREPARATION.md#december-2026-source-recheck)
+for current source status and the remaining distribution checks. The questions
+below refer to the dated inputs they cite.
 
 The package, Thenable and emitted runtime notice corrections preserve complete
 selected texts without claiming full legal or exact-artifact clearance. The
@@ -7,7 +11,7 @@ license, or relabelling a source/compile pass as independent review. This is a
 review packet for MostlyText #14; it is not a record of an external submission,
 response, permission or completed review.
 
-## Current origin dispositions
+## Origin dispositions at revision 7
 
 The [public revision 7 replay](evidence/source-offers/revision-7-publication.md#fresh-replay-from-the-public-source-package)
 confirms exact D2 output from the published source and rechecks the Graphviz
@@ -18,7 +22,7 @@ four strict findings still require documented closure of their remaining
 origin and attribution scope.
 
 
-- **Current follow-up.** The [Graphviz label-index replacement](evidence/graphviz-label-remedy/)
+- **Revision 7 follow-up.** The [Graphviz label-index replacement](evidence/graphviz-label-remedy/)
   removes the historical R-tree and the reused Hilbert explanation. The current
   renderer and all five generated outputs have a separate source/build receipt.
   The [D2 rebuild](evidence/d2-script-correspondence/) replaces the custom

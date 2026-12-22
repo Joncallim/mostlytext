@@ -1,5 +1,29 @@
 # Release preparation ledger (MostlyText #14)
 
+## December 2026 source recheck
+
+On 22 December, at [3134dad2](https://github.com/Joncallim/mostlytext/commit/3134dad2d802daa206e85bf4b895159238d9f079),
+ordinary and strict source checks each reported zero unverified items.
+An independent technical comparison matched all 277 inventory entries to the
+SBOM, the 25 Swift package pins, 316 referenced licence texts, 30 runtime
+resource paths and 3,980 distinct parser positions to their recorded evidence.
+The comparison used the committed source and generated outputs. It did not
+recreate the historical compiler or determine legal rights.
+
+A new anonymous HTTPS retrieval streamed each distinct material listed by
+the verified source offers through SHA-256. All 29 lengths and digests
+matched, totaling 569,699,493 bytes. These include the [D2 revision 11](evidence/source-offers/revision-11-publication.md),
+[Graphviz revision 9](evidence/source-offers/graphviz-r9-anonymous-retrieval.json)
+and [Mermaid AMS revision 7](evidence/source-offers/mermaid-ams-r7-anonymous-retrieval.json)
+materials. No replacement upload was needed. The dated records below describe
+their own inputs and findings.
+
+For each candidate, compare the packaged notices, SBOM, licence, resources,
+binaries and CLI with the approved inputs. Verify the installed licence window
+and native journeys. Keep the signed installer hash through promotion and
+check the retrieved release against it. Source checks cannot establish those
+results.
+
 ## 14 November 2026 remediation candidate
 
 The current #14 branch adds scoped Velocity, ELK, JavaScript Brotli and JamaJS
