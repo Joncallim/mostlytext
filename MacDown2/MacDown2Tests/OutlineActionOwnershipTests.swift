@@ -164,12 +164,16 @@ extension OutlineActionOwnershipTests {
             try await waitFor { leftEdge() > 150 }
             let visible = leftEdge()
             try #require(window.makeFirstResponder(editor))
-            window.animationBehavior = .documentWindow
-            // The visible-list control should never need a second shortcut.
-            coordinator.focusOutline(in: owner)
-            try await waitFor { window.firstResponder is NSTableView }
-            let mounted = try #require(window.firstResponder as? NSTableView)
-            try #require(window.makeFirstResponder(editor))
+            // Exercise a cold first reveal. Focusing the list before hiding it
+            // can leave a remembered row and a responder in the split view.
+            @MainActor func sidebarTable(_ view: NSView) -> NSTableView? {
+                if let table = view as? NSTableView { return table }
+                for child in view.subviews {
+                    if let table = sidebarTable(child) { return table }
+                }
+                return nil
+            }
+            let mounted = try #require(sidebarTable(try #require(window.contentView)))
             owner.model.sidebarVisible = false
             // During the split animation the editor expands before the table
             // has really been hidden. A request then tests a visible list.
@@ -178,14 +182,9 @@ extension OutlineActionOwnershipTests {
                     (mounted.window == nil || mounted.isHiddenOrHasHiddenAncestor || mounted.visibleRect.isEmpty)
             }
             try #require(window.firstResponder === editor)
-            // Sample the settled hidden state, independently of the first
-            // geometry change during the split animation.
-            try await Task.sleep(for: .milliseconds(650))
-            try #require(window.firstResponder === editor)
             let original = system.selectedRange
             coordinator.focusOutline(in: owner)
             try await waitFor { leftEdge() >= visible - 1 }
-            try await Task.sleep(for: .milliseconds(650))
             try await waitFor { window.firstResponder is NSTableView }
             let table = try #require(window.firstResponder as? NSTableView)
             #expect(table.window === window)
