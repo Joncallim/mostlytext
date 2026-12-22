@@ -235,7 +235,9 @@ extension LaunchRestoreSettlingTests {
                 try #require(WindowCoordinator.openSerializationKey(for: clean) != before)
             }
             coordinator.documentOpens.onEnqueue = {
-                if !atomic { reached.yield(()) }
+                if !atomic {
+                    reached.yield(())
+                }
             }
             coordinator.firstRunWindow?.close()
             coordinator.firstRunWindow = nil
@@ -276,7 +278,9 @@ extension LaunchRestoreSettlingTests {
             try #require(await FolderSearchGate.waitForEntry(gate.entered))
             let (events, reached) = AsyncStream<Void>.makeStream()
             queue.onEnqueue = {
-                if coordinator.controllerForDocument(url: clean) != nil { reached.yield(()) }
+                if coordinator.controllerForDocument(url: clean) != nil {
+                    reached.yield(())
+                }
             }
             defer { queue.onEnqueue = nil }
             coordinator.firstRunWindow?.close()
@@ -286,7 +290,11 @@ extension LaunchRestoreSettlingTests {
             let first = try #require(coordinator.controllerForDocument(url: clean))
             let retired = try #require(first.window)
             retired.animationBehavior = .none
-            defer { if retired.isVisible { retired.close() } }
+            defer {
+                if retired.isVisible {
+                    retired.close()
+                }
+            }
             // A user close includes the asynchronous recovery retirement.
             retired.performClose(nil)
             let deadline = ContinuousClock.now.advanced(by: .seconds(5))

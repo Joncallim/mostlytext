@@ -120,7 +120,7 @@ struct DocumentEditorSplitView: View {
 
     var body: some View {
         splitContent
-            .task(id: identity) {
+            .task(id: analysisOwner) {
                 await loadInitialContent()
             }
             .onChange(of: SourceAnalysisText(text)) { _, source in
@@ -164,14 +164,9 @@ struct DocumentEditorSplitView: View {
                 attachHighlighter()
             }
             .onChange(of: document.format.id) { _, _ in
-                // Save As format transitions re-gate both outline channels so
-                // a stale Markdown outline never survives a move to JSON (and
-                // vice versa), and invalidate a persisted preview mode the new
-                // format cannot display. A format that gains a parser must
-                // also START its analysis: the text did not change, so nothing
-                // else would (#183 F05).
+                // The keyed task also starts the new parser when the text
+                // itself did not change during Save As (#183 F05).
                 resetInvalidPreviewMode()
-                Task { await loadInitialContent() }
             }
             .onChange(of: parseSession.document) { _, _ in
                 refreshPreviewBlocks()
@@ -251,7 +246,7 @@ struct DocumentEditorSplitView: View {
         }
     }
 
-    /// Initial content load: parse both sessions immediately (bypassing the
+    /// Initial content load: parse the active format immediately (bypassing the
     /// debounce) and refresh both outline channels. Split out of `.task(id:)`
     /// so the compiler can type-check the view body.
     private func loadInitialContent() async {
@@ -259,14 +254,21 @@ struct DocumentEditorSplitView: View {
         // non-JSON document (or a JSON document, for the Markdown side, and
         // vice versa) never reaches either parser, on open or on any later
         // edit.
+        guard !Task.isCancelled, ownedDocument != nil else { return }
         if isMarkdown {
-            parseSession.setOptions(Self.markdownParseOptions(from: appSettings?.markdown))
-            await parseSession.parseNow(text)
+            let parser = parseSession
+            parser.setOptions(Self.markdownParseOptions(from: appSettings?.markdown))
+            await parser.parseNow(text)
+            guard !Task.isCancelled, ownedDocument != nil,
+                  parseStore.existingSession(for: identity) === parser else { return }
             refreshPreviewBlocks()
         }
         refreshOutline()
         if isJSON {
-            await jsonSession.analyzeNow(text)
+            let analyzer = jsonSession
+            await analyzer.analyzeNow(text)
+            guard !Task.isCancelled, ownedDocument != nil,
+                  jsonAnalysisStore.existingSession(for: identity) === analyzer else { return }
         }
         refreshJSONOutline()
     }
@@ -349,11 +351,28 @@ struct DocumentEditorSplitView: View {
 }
 
 private extension DocumentEditorSplitView {
-    /// A late action in a previous tab must never target the new text view.
-    func outlineTarget() -> (text: String, editor: EditorTextSystem?)? {
+    /// Save As can change format and document lifetime without changing the
+    /// tab or a single byte. Cancel the original task and check again on return.
+    struct AnalysisOwner: Equatable {
+        let tab: String
+        let lifetime: UUID
+        let format: String
+    }
+
+    var analysisOwner: AnalysisOwner {
+        AnalysisOwner(tab: identity, lifetime: document.recoveryEpoch, format: document.format.id)
+    }
+
+    var ownedDocument: FileCore.FileDocument? {
         guard model.tabStore.activeTabID?.uuidString == identity, let live = model.activeDocument,
               live.recoveryEpoch == document.recoveryEpoch, live.format.id == document.format.id
         else { return nil }
+        return live
+    }
+
+    /// A late action in a previous tab must never target the new text view.
+    func outlineTarget() -> (text: String, editor: EditorTextSystem?)? {
+        guard let live = ownedDocument else { return nil }
         guard previewLayout.showsEditor else { return (live.text, nil) }
         guard let system = editorStore.existingSystem(for: identity),
               system.canApplyCommandEdit, live.text.isExactlyEqual(to: system.text)

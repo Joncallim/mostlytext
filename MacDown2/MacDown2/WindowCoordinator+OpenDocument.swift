@@ -1,6 +1,7 @@
 import AppKit
 import FileCore
 import Foundation
+import Workspace
 
 extension WindowCoordinator {
     /// Opens `url`, or activates the window that already shows it. Opens of the SAME file are
@@ -72,21 +73,14 @@ extension WindowCoordinator {
         // A link to a file opens (and saves to) that file; resolved first so the
         // same file is not opened twice, once through the link and once directly.
         let url = url.resolvingFinalSymlink()
+        let folder = FolderOpenContext(root: folderRoot, accessURL: folderAccessURL,
+                                       selectionURL: folderSelectionURL, renameURL: folderRenameURL)
+        func useExisting(_ existing: WindowController) async {
+            guard admitting?(existing) ?? true else { return }
+            await focus(existing, for: url, folder: folder, encoding: encoding, shouldContinue: shouldContinue)
+        }
         if let existing = liveController(for: url) {
-            await focusAdmitted(existing, admitting: admitting) {
-                await self.focus(
-                    existing,
-                    for: url,
-                    folder: FolderOpenContext(
-                        root: folderRoot,
-                        accessURL: folderAccessURL,
-                        selectionURL: folderSelectionURL,
-                        renameURL: folderRenameURL
-                    ),
-                    encoding: encoding,
-                    shouldContinue: shouldContinue
-                )
-            }
+            await useExisting(existing)
             return
         }
         let keyWindow = overrideKeyWindow ?? (useAmbientWindow ? NSApp.keyWindow : nil)
@@ -96,6 +90,12 @@ extension WindowCoordinator {
             await afterFolderSearchFileLoad?()
         }
         guard shouldContinue?() ?? true else { return }
+        // Atomic replacement can put another opener on a different inode
+        // queue while this read is held. Bind any waiter to the live editor.
+        if let existing = liveController(for: url) {
+            await useExisting(existing)
+            return
+        }
         model.setFolderRoot(folderRoot)
 
         guard !model.tabStore.tabs.isEmpty else {
@@ -104,15 +104,13 @@ extension WindowCoordinator {
             }
             return
         }
-        let controller = makeWindowController(model: model)
-        if let folderRoot {
-            await controller.setFileTreeRoot(folderRoot, accessURL: folderAccessURL)
-        }
-        if shouldContinue != nil {
-            await afterFolderSearchRootRebuild?()
-        }
-        guard shouldContinue?() ?? true else {
+        guard let controller = await prepareWindowForOpen(model, folder: folder, shouldContinue: shouldContinue)
+        else { return }
+        // A folder rebuild can also suspend. No await is allowed between
+        // this last ownership check, admission and publishing the window.
+        if let existing = liveController(for: url) {
             controller.window?.close()
+            await useExisting(existing)
             return
         }
         controller.fileTreeModel.selectedURL = folderSelectionURL
@@ -122,11 +120,21 @@ extension WindowCoordinator {
         recentFileDocuments.record(url)
     }
 
-    private func focusAdmitted(_ controller: WindowController,
-                               admitting: (@MainActor (WindowController) -> Bool)?,
-                               focus: @MainActor () async -> Void) async {
-        guard admitting?(controller) ?? true else { return }
-        await focus()
+    private func prepareWindowForOpen(
+        _ model: WorkspaceModel, folder: FolderOpenContext, shouldContinue: (@MainActor () -> Bool)?
+    ) async -> WindowController? {
+        let controller = makeWindowController(model: model)
+        if let root = folder.root {
+            await controller.setFileTreeRoot(root, accessURL: folder.accessURL)
+        }
+        if shouldContinue != nil {
+            await afterFolderSearchRootRebuild?()
+        }
+        guard shouldContinue?() ?? true else {
+            controller.window?.close()
+            return nil
+        }
+        return controller
     }
 
     private func reportOpenFailure(_ error: FileStoreError, url: URL,

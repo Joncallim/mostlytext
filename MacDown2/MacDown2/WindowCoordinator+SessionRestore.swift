@@ -97,8 +97,14 @@ extension WindowCoordinator {
     /// Use the same per-file queue and the clean tabs already admitted at
     /// launch. Only backing files need refreshing after time in Welcome.
     private func finishWelcomeRestore(_ tabs: [WorkspaceTab], activeID: UUID?) async {
-        var first: WindowController?
-        var previous: NSWindow?
+        // A user can close any previously restored tab between reads.
+        // Resolve only live participants when attaching or activating.
+        var restoredIDs: Set<UUID> = []
+        func belongsToRestore(_ controller: WindowController) -> Bool {
+            guard !controller.isClosed, controller.window != nil,
+                  let id = controller.model.tabStore.activeTabID else { return false }
+            return restoredIDs.contains(id)
+        }
         for tab in tabs {
             guard let file = tab.document.fileURL else { continue }
             let key = Self.openSerializationKey(for: file.resolvingFinalSymlink())
@@ -111,16 +117,15 @@ extension WindowCoordinator {
                 let controller = makeRestoredController(tab: refreshed)
                 controllers.append(controller)
                 applyRestoredState(controller: controller, tab: refreshed)
-                if let previous, let window = controller.window {
+                if let previous = controllers.last(where: { belongsToRestore($0) })?.window,
+                   let window = controller.window {
                     Self.attach(window, after: previous)
                 }
                 controller.showWindow(nil)
-                previous = controller.window
-                if first == nil {
-                    first = controller
-                }
+                restoredIDs.insert(tab.id)
             }
         }
+        let first = controllers.first { belongsToRestore($0) }
         activate(controller: first, activeID: activeID)
         updateKeyModel()
     }
