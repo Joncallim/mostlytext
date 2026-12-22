@@ -139,3 +139,26 @@ Retire it if the user chooses another control, hides the column, starts
 renaming or closes the document. Preserve the active window, selection,
 composition and source. Do not send synthetic Return events to the editor,
 insert fixed timing delays or scan unrelated application windows.
+
+## The first keystroke and the initial status display
+
+An installed guest found three gaps while changing settings. A new
+managed document could ignore typing until clicked. The status bar
+reported line 1 while the caret and the next typed character were on
+line 11. The Editor pane could open with no current font in its picker.
+
+Keep the window and document lifetime checks for New Tab and New File.
+A newly requested empty editor should receive typing once, when its
+own document and text view are ready. Delay or failure in creating a
+recovery lifetime must never redirect typing to another window. A new
+responder, changed key window, Preview-only layout, closed document,
+superseded request or active composition takes precedence. Do not
+refocus on restoration, an ordinary tab switch or later relayout.
+
+Read the actual primary selection for an initial or remounted status
+bar. Keep caret-only invalidation without copying the document. Keep
+the stored font family and size even if the Mac must use the system
+monospaced fallback. Always offer the system family and identify a
+missing preference without silently writing new preferences. Changing
+the preview default should describe the tabs it affects. Preserve
+explicit per-tab overrides and existing file encodings.
