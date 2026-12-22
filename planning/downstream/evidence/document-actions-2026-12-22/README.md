@@ -79,7 +79,75 @@ and patch digest. No intermediate run qualifies a later commit on its own.
   predates this change. These tests completed with the expected selections
   and file contents. The warning's underlying cause is unproven.
 
-Hosted tests of the final branch, signed launch, actual keyboard focus,
-VoiceOver, split Preview movement, migration, conflict and recovery
-acceptance remain separate. Keep the release issues open for their other
-conditions.
+## Installed keyboard and command checks
+
+A Markdown file had five lines and no final newline. Start at the
+beginning with the sidebar hidden. Press Control-Command-O, Down,
+Return and Save. Verify the saved file and the session after quitting.
+
+```markdown
+# First
+Body under first.
+
+# Second
+Body under second.
+```
+
+| Input | Observation |
+|---|---|
+| Release integration with `29e5b5df` | The first row was selected but the editor kept the keyboard. Return inserted a newline after the first heading, 54 → 55 bytes. SHA-256 `ede182ffbee574122485bc9c5236e75a510c188ec7e04316f934ea0b8226a17c` → `f92988d5561f5632d3951da4785806c50cd87e2f3c82cacdd84d6cde5c467122`. Undo then the visible-sidebar control left the original intact. |
+| Local trace of that integration | At consumption the list had a hidden ancestor and zero visible width. It was 220 points wide about 43 ms later with the editor still first responder. With the column already visible the table became first responder. The trace also reproduced the same changed digest. No tracing code ships. |
+| Release integration with `5d8782ff` | The list took the keyboard on reveal. The saved Markdown bytes matched the original. The line 4 selection persisted at UTF-16 offset 27, length 8. Repeating from the top of an object with keys one and two selected the first scalar `true` at offset 11, length 4. JSON SHA-256 stayed `0660aadf72732a247243d3aed6aaa8cb32ba4dec52ff034f920ec9a31c20c2d5`. |
+
+Both installed tests used the same macOS 26.6.2 guest, real keyboard
+events and separately copied, ad hoc signed ordinary Release apps. To
+reconstruct the inputs, start at `0b4f9c03`, merge `42938861`,
+`eb7d8da4`, `b667ab9f`, then `29e5b5df` in order. The resulting
+MacDown2 subtree is `7de5169440deb76a8f68c0f6b007b3527397f77d`.
+Merging `5d8782ff` on top gives `faf3f60bf5c92906e614cdd5d2b75155b09b61e4`.
+The respective installed executable SHA-256 digests were
+`7be08893daa6fa505ce03015632e2bc67cd97ab5567b479e04fc53d0ed9a310e`
+and `0eaa7dad2ed6e441392de043d7cf76a83f761d01eafb9dc2b5e4d312f4aeb766`.
+
+The earlier integration also ran Toggle Sidebar and four local executable
+filters from the palette. Select `beta`, convert to `BETA`, save and undo.
+The original file SHA-256 changed from `c15e0539da8e768a340d99b74a3ff61b56bea6b7828b5888927fb531a45914eb`
+to `4ffe5f97e6ac89930bd7224f71964a6c9b3c57876f2a4e5ffbcc68685871929d`
+and back. An exit-7 refusal and a 30-second filter timed out or failed
+with their respective alerts and no file change. A five-second filter
+superseded by Upper never replaced the newer result. With two separate
+windows a delayed conversion changed `window` only in its original
+document. Undo restored its digest. Closing that window during the next
+conversion left both originals intact. Final candidate repetition remains
+required for [#8](https://github.com/Joncallim/mostlytext/issues/8).
+
+### Additional controls and first failures
+
+- Mounted first-responder checks against the earlier product also passed.
+  They did not rule out the keyboard failure. An experimental cold-table
+  fixture timed out waiting for a hidden JSON view before exercising focus.
+  A nested Swift Testing macro did not compile. Both were replaced with
+  checks against the actual keyboard destination.
+- The SSH entry point had no active application. Explicit key-window
+  checks failed there. Foreground launch through macOS Launch Services
+  exposed an independent failure when composition began during a pending
+  handoff. The repaired code checks the current input client before focus.
+- At `5d8782ff`, a fresh foreground process passed 12/12 focused tests.
+  Three further processes passed 186/186 each in 77.958, 73.435 and
+  66.613 seconds. The same isolated Debug test method described above
+  used archive SHA-256 `5963883a4951fd9b366818d8b606ba81d7862f937d2a46e45b5c17e17d042bf9`.
+  The folder search table warning occurred zero, two and two times.
+- Independent source review found no further P0–P2 at this boundary and
+  requested a stronger wait for the UI test. The test now waits for both
+  displacement of the editor and a hittable heading before sending Down.
+  It checks exact text and selection. The initial source inventory refused
+  the changed bytes. After review only that test file's digest changed.
+  All 38 original behavior IDs, one supplemental declaration, six extra
+  journeys and the earlier discovery records are preserved.
+- The localization guard caught two moved Untitled references. Their
+  original routes and labels were checked before refreshing the recorded
+  positions, source hash and file count. All 75 localization controls
+  and both compliance modes passed.
+
+The hosted UI method, signed launch, VoiceOver and the full private
+candidate journeys are separate checks.
