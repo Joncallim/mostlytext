@@ -5,9 +5,14 @@ public struct ReplacementFileResult: Sendable, Equatable {
     public let relativePath: String
     public let outcome: ReplacementFileOutcome
 
-    public init(relativePath: String, outcome: ReplacementFileOutcome) {
+    /// The match count includes unchanged replacements. Only a real
+    /// publication can move a bookmark to the new file object.
+    public let rewrite: FileRewrite?
+
+    public init(relativePath: String, outcome: ReplacementFileOutcome, rewrite: FileRewrite? = nil) {
         self.relativePath = relativePath
         self.outcome = outcome
+        self.rewrite = rewrite
     }
 }
 
@@ -66,9 +71,10 @@ public actor WorkspaceReplaceEngine {
         let publicationRoot = retainedRoot ?? (try? FileStoreRootAuthority(root: root))
         for plan in plans {
             await seams.beforeEachFile?()
-            let outcome = await outcome(for: plan, root: root,
-                                        publicationRoot: publicationRoot, isProtected: isProtected)
-            let result = ReplacementFileResult(relativePath: plan.relativePath, outcome: outcome)
+            var rewrite: FileRewrite?
+            let outcome = await outcome(for: plan, root: root, publicationRoot: publicationRoot,
+                                        rewrite: &rewrite, isProtected: isProtected)
+            let result = ReplacementFileResult(relativePath: plan.relativePath, outcome: outcome, rewrite: rewrite)
             results.append(result)
             await onResult(result)
         }
@@ -83,6 +89,7 @@ public actor WorkspaceReplaceEngine {
         for plan: ReplacementPlan,
         root: URL,
         publicationRoot: FileStoreRootAuthority?,
+        rewrite: inout FileRewrite?,
         isProtected: @Sendable (String) async -> Bool
     ) async -> ReplacementFileOutcome {
         if Task.isCancelled {
@@ -96,6 +103,7 @@ public actor WorkspaceReplaceEngine {
             plan,
             root: root,
             publicationRoot: publicationRoot,
+            rewrite: &rewrite,
             isProtected: isProtected
         )
     }
@@ -122,6 +130,7 @@ public actor WorkspaceReplaceEngine {
         _ plan: ReplacementPlan,
         root: URL,
         publicationRoot: FileStoreRootAuthority?,
+        rewrite: inout FileRewrite?,
         isProtected: @Sendable (String) async -> Bool
     ) async -> ReplacementFileOutcome {
         guard let publicationRoot else { return .skippedUnreadable }
@@ -145,7 +154,7 @@ public actor WorkspaceReplaceEngine {
         let url = snapshot.revision.url
         seams.beforeWrite?(url)
         do {
-            try store.write(
+            let published = try store.write(
                 updated,
                 to: url,
                 encoding: snapshot.encoding,
@@ -153,6 +162,7 @@ public actor WorkspaceReplaceEngine {
                 expectedRevision: snapshot.revision,
                 within: publicationRoot
             )
+            rewrite = FileRewrite(prior: snapshot.revision, published: published)
             return .replaced(count: count)
         } catch {
             return Self.outcome(forWriteError: error)

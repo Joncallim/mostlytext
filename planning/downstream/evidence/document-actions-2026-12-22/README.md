@@ -478,3 +478,54 @@ The folder search warnings remain recorded. The tests did not assert
 that the warning was resolved. [Input trees, run hashes and scope](after-review.json)
 identify the affected suites. A null source match means an intermediate
 uncommitted fixture or patch. It carries no final qualification.
+
+## Review of the installed file and navigation paths
+
+A pending file read must preserve typing in a newer window, and an
+unrelated file appearing at an old path must never become the recorded
+recent document. Selection changes must leave source metrics alone.
+Preview and export must consume the same fenced content. These controls
+come from the integrated build 7 review of issues #17, #6 and #11.
+
+The starting product tree is `52ca6dbce44f93e44da4b0ba2a935b5c7d698d1b`.
+Its app, FileCore, FileTree, TextSearch, editor and Preview owners for
+these changes agree with [the branch before this review](https://github.com/Joncallim/mostlytext/commit/8d4b43a92606d907a5de0c505dd446f071146ee2).
+The private signed image remains the before control.
+
+* **File identity.** Carry both the predecessor and the published revision
+  across the existing save and folder replacement callbacks. The predecessor
+  belongs to the serialized write lane, or to the reviewed destination
+  for Save As. No creation or no-op may refresh an old bookmark. A recent
+  entry must be bound to that predecessor, and the selected path must still
+  name the published file when the new bookmark is recorded. Bind ordinary
+  file-open promotion to the revision actually loaded in the editor. Preserve
+  bookmark encoding, intentional file reauthorization, stale-entry refusal
+  and all external-writer checks.
+* **Focus.** Carry the existing creation sequence from a Preview or Recent
+  action before it schedules a task, through loading and focusing. A later
+  live editor keeps the keyboard. A closed one no longer competes. Keep
+  the existing bookmark and load admission checks and tab policy.
+* **Status.** Use current-revision grapheme counts for the full selection
+  and the last column of a single line. Bound partial range work for long
+  lines and selections. Show the existing pending indicator until those
+  metrics are ready. Preserve grapheme, line ending and encoding rules.
+* **Diagram bodies.** Carry the Markdown parser's decoded code block
+  alongside the unmodified authored source for diagram rendering. Bind
+  reuse to the same input. Preserve source fallback, editing ranges,
+  request limits, isolation and the four shipping diagram tags.
+
+Before changing behavior, run the former paths with held opens, reused
+paths, fresh and no-op folder writes, counted reads of Unicode text, and
+parser-backed fences. Verify the same routes after correction. Include
+ordinary successful writes, old work arriving after newer actions and
+native rendering controls. Preserve the hosted and installed reruns as
+distinct observations. No package upgrade, new service, resource
+permission, timing waiver or new public distribution is part of this change.
+
+The same review identified a Find drawing edge when cancelling marked
+text in a document with an active query. Keep the existing search model
+and composition observer. On an untracked edit, update the search domain
+before drawing. Only restore ranges for an exact live, unscoped result
+outside composition, with no selection, scrolling or navigation. Prove
+that a different equal-length commit still clears the old ranges. Avoid
+materializing the document on incremental editor notifications.

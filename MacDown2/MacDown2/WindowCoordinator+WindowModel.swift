@@ -19,7 +19,7 @@ extension WindowCoordinator {
             guard let self, let model else { return false }
             return await saveSessionResult(allowingSaveAsPublicationFor: model).persisted
         }
-        model.onDocumentWritten = { [weak self] url in self?.recentFileDocuments.noteWrite(of: url) }
+        model.onDocumentWritten = { [weak self] rewrite in self?.recentFileDocuments.noteWrite(rewrite) }
         return model
     }
 

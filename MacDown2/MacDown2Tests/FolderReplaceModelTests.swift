@@ -103,7 +103,7 @@ struct FolderReplaceModelTests {
         let tree = try TempTree(["a.txt": "foo a", "b.txt": "foo b", "c.txt": "none"])
         let model = await searchedModel(tree, query: "foo")
         var rewritten: [String] = []
-        model.fileWasRewritten = { rewritten.append($0.lastPathComponent) }
+        model.fileWasRewritten = { rewritten.append($0.published.url.lastPathComponent) }
         model.replacement = "bar"
 
         model.requestReplace()
@@ -330,5 +330,21 @@ extension FolderReplaceModelTests {
             try? await Task.sleep(for: .milliseconds(1))
         }
         Issue.record("Timed out waiting for FolderSearchModel replace state to settle")
+    }
+}
+
+extension FolderReplaceModelTests {
+    @Test func replacementWithoutDiskWriteDoesNotRefreshBookmarks() async throws {
+        let tree = try TempTree(["same.txt": "needle"])
+        let model = await searchedModel(tree, query: "needle")
+        var writes = 0
+        model.fileWasRewritten = { _ in writes += 1 }
+        model.replacement = "needle"
+        model.requestReplace()
+        try model.confirmReplace(#require(model.replaceConfirmation).id)
+        await waitUntil { model.replaceSummary != nil && model.outcome != nil }
+        #expect(writes == 0)
+        #expect(try tree.read("same.txt") == "needle")
+        #expect(model.replaceSummary?.replacedMatches == 1)
     }
 }

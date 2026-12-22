@@ -192,8 +192,8 @@ extension FolderSearchModel {
             )
             // Notified even when the run was superseded: the files are already rewritten on disk.
             for result in results {
-                if case .replaced = result.outcome {
-                    fileWasRewritten(root.appendingPathComponent(result.relativePath))
+                if let rewrite = result.rewrite {
+                    fileWasRewritten(rewrite)
                 }
             }
             guard replaceGeneration == thisGeneration else { return }

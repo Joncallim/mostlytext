@@ -37,9 +37,11 @@ extension WindowCoordinator {
         // Keep a valid alias for display. Recheck its object across the
         // open queue, read and focus. Also bind the actual loaded bytes in
         // case another file briefly occupied this path during the read.
+        let generation = newDocumentGeneration
         return Task {
             await openDocument(
                 at: resolution.lexicalURL,
+                applicationOpenGeneration: generation,
                 shouldContinue: { resolution.isCurrent },
                 admitting: { controller in
                     resolution.isCurrent &&

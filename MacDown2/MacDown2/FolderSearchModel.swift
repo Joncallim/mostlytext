@@ -117,7 +117,7 @@ final class FolderSearchModel {
     /// Called once for every file Replace in Folder rewrote. A rewrite publishes a new inode and creation date, which
     /// the Open Recent fingerprint rejects, so the entry for that file must follow it
     /// (`RecentFileDocuments.noteWrite`).
-    var fileWasRewritten: @MainActor (URL) -> Void = { _ in }
+    var fileWasRewritten: @MainActor (FileRewrite) -> Void = { _ in }
     let performReplace: FolderReplaceRunner
     let performPreview: FolderReplacePreviewBuilder
     var replaceTask: Task<Void, Never>?

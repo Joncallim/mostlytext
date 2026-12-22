@@ -142,8 +142,8 @@ public final class WorkspaceModel {
         pendingSaveAsRecoveryContinuations.values.compactMap(\.replacement.fileURL)
     }
 
-    /// Called after a save or Save As published `url` on disk.
-    public var onDocumentWritten: (@MainActor (URL) -> Void)?
+    /// Carries the actual predecessor and successor of an existing file.
+    public var onDocumentWritten: (@MainActor (FileRewrite) -> Void)?
     /// Test seam: runs after a recovery-retry step finished persisting a replacement, before it revalidates and
     /// publishes it (#183 F01 — the awaited persistence is a suspension point at which the user can edit).
     var afterRecoveryRetryPersistence: (@MainActor () async -> Void)?

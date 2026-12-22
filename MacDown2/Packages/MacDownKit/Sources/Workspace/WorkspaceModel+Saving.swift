@@ -110,7 +110,7 @@ public extension WorkspaceModel {
         }
         do {
             let result = try await documentWriter.save(document, encodingOverride: encodingOverride)
-            result.document.fileURL.map { onDocumentWritten?($0) }
+            noteRewrite(from: result.expectedRevision, to: result.document.lastKnownRevision)
             await applySuccessfulSave(
                 result.document,
                 originatingFrom: document,
@@ -237,7 +237,9 @@ public extension WorkspaceModel {
         }
         do {
             let saved = try await documentWriter.saveAs(document, to: url, destinationBaseline: destinationBaseline)
-            onDocumentWritten?(url)
+            if case let .revision(prior) = destinationBaseline {
+                noteRewrite(from: prior, to: saved.lastKnownRevision)
+            }
             await applySaveAs(saved, from: document, context: context, progress: (operation, admission))
         } catch {
             guard shouldSurfaceSaveFailure(for: document, context: context, error: error) else { return }

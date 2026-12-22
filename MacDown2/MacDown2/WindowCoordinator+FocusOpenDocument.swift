@@ -18,6 +18,7 @@ extension WindowCoordinator {
         for url: URL,
         folder: FolderOpenContext,
         encoding: FileEncodingMetadata?,
+        applicationOpenGeneration: UInt? = nil,
         shouldContinue: (@MainActor () -> Bool)? = nil
     ) async {
         guard shouldContinue?() ?? true else { return }
@@ -58,9 +59,14 @@ extension WindowCoordinator {
             existing.fileTreeModel.selectedURL = folder.selectionURL
             existing.fileTreeModel.renamingURL = folder.renameURL
         }
+        // Applying a folder root above may also have yielded to a new editor.
+        guard newerKeyWindow(than: applicationOpenGeneration) == nil else {
+            recentFileDocuments.record(url, loaded: existing.model.activeDocument?.lastKnownRevision)
+            return
+        }
         window.tabGroup?.selectedWindow = window
         window.makeKeyAndOrderFront(nil)
-        recentFileDocuments.record(url)
+        recentFileDocuments.record(url, loaded: existing.model.activeDocument?.lastKnownRevision)
         if let encoding {
             guard shouldContinue?() ?? true else { return }
             await existing.reopenDocument(withEncoding: encoding.encoding)

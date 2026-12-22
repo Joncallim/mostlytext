@@ -27,8 +27,8 @@
     "MacDown2/MacDown2/WindowCoordinator+RevealActiveFile.swift": "c6212d87fbd3a285d198b7951bb0016da4245b9e9bff626c4e66017bf3dded01",
     "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift": "e486575e272df847e56eddf87dd0f5213eef608dba8552517505c1a791fc1539",
     "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorGutterView.swift": "a17ffee42e46223a9bcf3b28e62789146c5ccae985ee4da22f82ec87e4204193",
-    "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift": "42911db3beeb24b2d66d6cea965f10aab7555ae04d2cf250195dd72d3f6bb562",
-    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+Saving.swift": "7811cdeb8c5465d4e6819e23de91bacc90b039dbe05e7deb28b3280a7c4238de"
+    "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift": "735a0ba6832bb5ed021d3d225ba102923f50e89fae8cbbf391469b7157a53638",
+    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+Saving.swift": "149096538c01c99bb5ee76364231cfc37123ab87da14d28b440bc615fb47c9b3"
   },
   "sites": [
     {
@@ -432,21 +432,21 @@
     },
     {
       "path": "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift",
-      "line": 168,
+      "line": 178,
       "kind": "replace_error",
       "literal": "\"An external change could not be restored; its bytes were kept at \\(recovery.path)\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift",
-      "line": 173,
+      "line": 183,
       "kind": "replace_error",
       "literal": "\"The replacement could not be confirmed. Check the file before retrying.\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift",
-      "line": 204,
+      "line": 214,
       "kind": "replace_error",
       "literal": "\"Invalid path\"",
       "route": "localized"

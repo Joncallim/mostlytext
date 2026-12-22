@@ -5,6 +5,7 @@ import Foundation
 /// Content-derived status metrics (#183 F16). Large-document computation runs
 /// off the editor's actor and is published only for the current revision.
 public struct EditorDocumentMetrics: Equatable, Sendable {
+    private let characters: CharacterIndex
     public let characterCount: Int
     public let wordCount: Int
     public let lineEndings: LineEndingProfile
@@ -14,9 +15,22 @@ public struct EditorDocumentMetrics: Equatable, Sendable {
     }
 
     init(of text: String, stopIf: @escaping () -> Bool) {
-        characterCount = text.count
+        characters = CharacterIndex(text, stopIf: stopIf)
+        characterCount = characters.count
         wordCount = Self.wordCount(in: text, stopIf: stopIf)
         lineEndings = stopIf() ? LineEndingProfile() : LineEndingProfile(detecting: text)
+    }
+
+    /// Number of displayed graphemes touched by a UTF-16 range. A native
+    /// selection normally starts and ends at a character boundary. If a
+    /// programmatic selection splits a character, count that character once.
+    public func characterCount(in range: NSRange, documentLength: Int) -> Int? {
+        guard documentLength == characters.length,
+              range.location >= 0, range.length >= 0, range.location <= documentLength,
+              range.length <= documentLength - range.location else { return nil }
+        guard range.length > 0 else { return 0 }
+        let first = characters.starts(before: range.location + 1) - 1
+        return characters.starts(before: NSMaxRange(range)) - first
     }
 
     /// Foundation's own word-boundary logic. `nonisolated` is required:
@@ -36,6 +50,44 @@ public struct EditorDocumentMetrics: Equatable, Sendable {
             count += 1
         }
         return count
+    }
+}
+
+/// A bit marks each extended grapheme start. The running count before
+/// each group of 64 UTF-16 units makes even a one-line Select All constant
+/// work on the editor actor. Storage is 16 bytes per group on macOS.
+private struct CharacterIndex: Equatable, Sendable {
+    private struct Group: Equatable, Sendable {
+        let preceding: Int
+        var starts: UInt64 = 0
+    }
+
+    private var groups: [Group] = []
+    private(set) var count = 0
+    private(set) var length = 0
+
+    init(_ text: String, stopIf: () -> Bool) {
+        for character in text {
+            if count & 1023 == 0, stopIf() {
+                return
+            }
+            let group = length / 64
+            while groups.count <= group {
+                groups.append(Group(preceding: count))
+            }
+            groups[group].starts |= 1 << (length % 64)
+            count += 1
+            length += character.utf16.count
+        }
+    }
+
+    func starts(before offset: Int) -> Int {
+        let index = offset / 64
+        // The last grapheme can itself span several groups.
+        guard index < groups.count else { return count }
+        let group = groups[index]
+        let mask = (UInt64(1) << (offset % 64)) - 1
+        return group.preceding + (group.starts & mask).nonzeroBitCount
     }
 }
 

@@ -121,10 +121,11 @@ extension WindowCoordinator {
         func useExisting(_ existing: WindowController) async {
             guard admitting?(existing) ?? true else { return }
             if newerKeyWindow(than: applicationOpenGeneration) != nil {
-                recentFileDocuments.record(url)
+                recentFileDocuments.record(url, loaded: existing.model.activeDocument?.lastKnownRevision)
                 return
             }
-            await focus(existing, for: url, folder: folder, encoding: encoding, shouldContinue: shouldContinue)
+            await focus(existing, for: url, folder: folder, encoding: encoding,
+                        applicationOpenGeneration: applicationOpenGeneration, shouldContinue: shouldContinue)
         }
         if let existing = liveController(for: url) {
             await useExisting(existing)
@@ -166,7 +167,7 @@ extension WindowCoordinator {
         deferredWelcomeFiles?.consume(url)
         addController(controller, addingAsTab: true, keyWindow: keyWindow, useAmbientWindow: useAmbientWindow,
                       preserving: newerKeyWindow(than: applicationOpenGeneration))
-        recentFileDocuments.record(url)
+        recentFileDocuments.record(url, loaded: controller.model.activeDocument?.lastKnownRevision)
     }
 
     private func beginOpen(_ url: URL, shouldContinue: (@MainActor () -> Bool)?,
@@ -218,5 +219,15 @@ extension WindowCoordinator {
             return "file:\(id.volume):\(id.file)"
         }
         return "path:\(url.standardizedFileURL.path)"
+    }
+}
+
+extension WindowCoordinator {
+    @discardableResult
+    func openPreviewDocument(_ url: URL) -> Task<Void, Never> {
+        let generation = newDocumentGeneration
+        return Task { @MainActor [weak self] in
+            await self?.openDocument(at: url, applicationOpenGeneration: generation)
+        }
     }
 }
