@@ -1,0 +1,13 @@
+Probe: OK
+Resources/D2-LICENSE.txt: OK
+Resources/NOTICE.txt: OK
+Resources/d2-browser.js: OK
+Resources/d2.wasm: OK
+Resources/harness.html: OK
+Resources/render.js: OK
+prepare true
+chain 16 true - - 273.0 2924.0 22910 0.15547904166669468
+chain 128 true - - 282.0 21516.0 93586 0.18351687499989566
+chain 256 true - - 282.0 42764.0 175506 0.32178774999965754
+chain 512 false failed to dagre layout: panic: JavaScript error: Maximum call stack size exceeded. compile 0.0 0.0 0 0.24996245833335706
+chain 16 true - - 273.0 2924.0 22910 0.05478124999990541

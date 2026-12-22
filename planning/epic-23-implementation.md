@@ -975,7 +975,7 @@ from entry through construction of the reply. Hosted Finder captures the
 stream and checks the title and body separately from the absent author
 field. The timing does not include Finder drawing the reply or distinguish
 a successful diagram from readable source. Those verdicts need separate
-evidence. The technical-document budget and signed Finder checks remain open.
+evidence. The mixed-document timings below extend this evidence. Signed Finder checks remain open.
 
 **Finder assertion boundary, 22 December.** In the first hosted run
 [51021431560](https://github.com/Joncallim/mostlytext/actions/runs/51021431560),
@@ -988,3 +988,48 @@ predicate against a numeric accessibility value raised an exception. Read one
 snapshot of that WebView, check string fields directly and require positive
 title and body controls in the same snapshot that excludes the author.
 Do not relax renderer limits or infer a cause for the first delay.
+
+## Finder with mixed diagrams, 22 December 2026
+
+Users should see the equation and the diagrams together on an ordinary
+technical page. Four of twelve fixed mixed documents missed two seconds.
+The first baseline spent 1.726 seconds between its native D2 and Mermaid
+snapshots. The [earlier hosted experiment](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-7366134412)
+also showed that a slow WebKit startup can consume the entire allowance.
+A timing result on one Mac cannot establish a guarantee for another Mac.
+
+After passive parsing, prepare only the bundled Mermaid page in a structured
+child task. Overlap its startup with earlier contributions. Keep equation,
+Graphviz, D2 and Mermaid evaluation and publication in order. Never execute
+authored Mermaid before its turn. Keep the original text if a page cannot
+load. The first attempt belongs to the first eligible fence. A failed
+preparation must leave later fences eligible and cancellation must stop
+the batch. An empty or oversized fence alone cannot start WebKit. The first
+trial lost later fences after a failed page load. The regression reproduced
+three failed assertions before the correction.
+
+The Finder renderer has one page, belongs to one disposable source child
+and shuts down after use. The source snapshot precedes optional work.
+The existing reserves, three-second child ceiling and four-second reply
+limit remain unchanged. Two seconds is the representative technical
+target. Heavy contention can still force a readable fallback. The parent
+can return the last full snapshot, with earlier successful contributions.
+The extension keeps only sandbox and selected-file read access. The
+sandboxed worker still needs its existing WebKit client entitlement.
+The trusted page, content security policy and navigation rules remain
+responsible for denying document-directed network loads.
+
+[Installed Release measurements and limits](downstream/evidence/finder-reply-2026-12-22/README.md)
+cover the original misses, repeated replies, WebKit cancellation and a
+separate D2 recovery case. Signed installation and the cold Finder display
+remain separate checks.
+
+**Test boundary.** The first named-pipe case failed during the macOS
+policy scan of its non-shipping probe. The test failed
+after 2.055 seconds. The policy scan finished after the deadline. A controlled
+2.25-second launch delay reproduced the failure. Wait up to ten seconds for
+one byte from the helper before starting the existing two-second refusal
+test. Require the helper itself to measure the operation, reject anything
+except a non-regular-file failure and exit cleanly. A helper that hangs
+after the signal or exits without it must fail. All three controls behaved
+as intended. The provider and its timeouts are independent of this probe.
