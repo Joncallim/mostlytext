@@ -55,6 +55,27 @@ ranges, exact bytes, recovery, state and the latest disk revision. Run the affec
 checks and keep the separate signed installation matrix open. This repair makes no assertion about the
 historical parser trigger. It changes no storage format, export policy, strings, permissions or network access.
 
+### Moves, retries and intervening edits
+
+The review found two other points where the model alone can be stale. A user can edit the accepted
+destination while its session is saved, or change the source while a failed move's retry is in progress.
+
+* Admit one move at a time for this window. A pending move belongs to its original binding and the
+  prepared destination epoch. Check the source after minting, the destination owner again after
+  recovery, and the same source lifetime before repairing stale recovery. An overlapping observation
+  cannot publish an unprepared move. The new binding performs its own initial read.
+* Capture the accepted destination context before suspending for session publication. A conflict
+  command may continue only on that same binding, lifetime, exact text and revisions. Reject an
+  explicit replacement invoked while marked, even if cancellation during a read would restore the
+  original committed bytes. Apply this rule before starting Reopen with Encoding as well.
+* Retry both clean cleanup and dirty migration on the existing serialized recovery lane. If the
+  source changed first, preserve it without retiring it. If an edit races a successful retirement
+  or removal, rebase the live draft on a fresh lifetime before persisting. A close that raced a
+  composition must also leave the editor open on usable recovery. Never resurrect a closed window.
+* Exercise the public commands, nested move delivery, retry before and during real buffer cleanup,
+  unchanged controls, and reload from a fresh session store. Check that the original failures stay
+  reproducible independently of the parser history.
+
 ## 1. Binding product behaviour
 
 The implementation is complete only when all of these behaviours hold:
