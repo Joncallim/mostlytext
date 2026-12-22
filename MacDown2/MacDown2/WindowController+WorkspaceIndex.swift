@@ -220,6 +220,10 @@ extension WindowController {
         await fileTreeModel.setRoot(nil)
         guard !isClosed, workspaceRootRequestGeneration == request else { return }
         await workspaceFileIndex.clear()
+        guard !isClosed, workspaceRootRequestGeneration == request else { return }
+        // An abandoned request settles as empty. A later valid open can
+        // adopt a folder without superseding a newer request in flight.
+        workspaceTreeRootAppliedGeneration = request
     }
 
     private func applyFileTreeRoot(

@@ -49,7 +49,7 @@ extension RecoveryBuffer {
             options: [.skipsHiddenFiles]
         )
         let current = try urls
-            .filter { $0.lastPathComponent.hasPrefix(prefix) && $0.pathExtension == "md" }
+            .filter { Self.matchesRecoveryName($0.lastPathComponent, prefix: prefix) }
             .filter { !isRetiredURL($0, documentID: id) }
             .max {
                 try $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate ?? .distantPast
@@ -66,6 +66,20 @@ extension RecoveryBuffer {
         } catch let error as POSIXError where error.code == .ENAMETOOLONG {
             return nil
         }
+    }
+
+    /// A Finder copy, editor backup or unrelated Markdown file is never a
+    /// draft, even when it shares the digest prefix and is newer.
+    private static func matchesRecoveryName(_ name: String, prefix: String) -> Bool {
+        guard name.hasPrefix(prefix) else { return false }
+        let suffix = name.dropFirst(prefix.count)
+        if suffix == "recovery.md" {
+            return true
+        }
+        let ending = ".recovery.md"
+        guard suffix.hasSuffix(ending) else { return false }
+        let epoch = String(suffix.dropLast(ending.count))
+        return UUID(uuidString: epoch) != nil
     }
 
     /// Follows durable migration redirects until it finds the surviving

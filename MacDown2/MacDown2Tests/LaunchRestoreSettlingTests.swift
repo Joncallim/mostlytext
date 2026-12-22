@@ -175,7 +175,8 @@ extension LaunchRestoreSettlingTests {
 
         #expect(coordinator.controllers.count == 2)
         #expect(coordinator.controllers.filter { $0.model.tabStore.activeTabID == dirty.id }.count == 1)
-        #expect(coordinator.controllers.filter { $0.model.activeDocument?.fileURL == clean.standardizedFileURL }.count == 1)
+        #expect(coordinator.controllers.filter { $0.model.activeDocument?.fileURL == clean.standardizedFileURL }
+            .count == 1)
         #expect(coordinator.controllers.contains { $0 === first })
         #expect(first.model.activeDocument?.recoveryEpoch == dirty.documentRecoveryEpoch)
         #expect(await coordinator.saveSession())

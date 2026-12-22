@@ -34,6 +34,7 @@ extension WindowCoordinator {
             return
         }
         guard let session = consumeLaunchSession() else { return }
+        let duringWelcome = firstRunWindow != nil && appSettings.general.launchBehavior == .restorePreviousSession
         launchPublicationBlocked = true
         let task = Task { @MainActor [self] in
             let tempStore = TabStore(
@@ -45,6 +46,13 @@ extension WindowCoordinator {
                 return
             }
             let unsaved = Self.unsavedTabs(in: tempStore.tabs)
+            if duringWelcome {
+                let clean = Set(tempStore.tabs.filter { $0.document.state == .clean }.map(\.id))
+                deferredWelcomeFiles = WorkspaceSession(
+                    tabs: session.tabs.filter { clean.contains($0.id) && $0.fileURL != nil },
+                    activeTabID: session.activeTabID
+                )
+            }
             guard !unsaved.isEmpty else { return }
             _ = restore(tabs: unsaved)
             updateKeyModel()
@@ -60,15 +68,16 @@ extension WindowCoordinator {
     /// Reads the session frozen at launch, not the live file: a Quit during the grace period publishes a session
     /// built from the (still empty) window list, and re-reading the file here would restore that emptied session.
     func restoreSession(createsUntitledWhenEmpty: Bool = true) async {
-        let frozen = consumeLaunchSession()
-        let tempStore = TabStore(
-            sessionStore: frozen.map { LaunchSessionStore(session: $0) } ?? sessionStore,
-            recoveryBuffer: recoveryBuffer
-        )
+        // A command arriving while Welcome was visible may have already
+        // consumed the draft records. The live session file may now describe
+        // open windows and is never a second source of launch records.
+        await unsavedRestoreTask?.value
+        let frozen = consumeLaunchSession() ?? remainingWelcomeFiles()
+        let tempStore = TabStore(sessionStore: LaunchSessionStore(session: frozen), recoveryBuffer: recoveryBuffer)
         guard await admitLaunchTabs(in: tempStore, frozen: frozen) else { return }
 
         guard !tempStore.tabs.isEmpty else {
-            if createsUntitledWhenEmpty {
+            if createsUntitledWhenEmpty, controllers.isEmpty {
                 newDocument()
             }
             return
@@ -77,6 +86,16 @@ extension WindowCoordinator {
         let (firstController, _) = restore(tabs: tempStore.tabs)
         activate(controller: firstController, activeID: tempStore.activeTabID)
         updateKeyModel()
+    }
+
+    private func remainingWelcomeFiles() -> WorkspaceSession {
+        defer { deferredWelcomeFiles = nil }
+        guard var remaining = deferredWelcomeFiles else { return .empty }
+        remaining.tabs.removeAll { record in
+            guard let url = record.fileURL else { return true }
+            return controllerForDocument(url: url) != nil
+        }
+        return remaining
     }
 
     /// Ordinary launches arrive with all recovery reads complete. Direct

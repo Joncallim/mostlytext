@@ -69,6 +69,7 @@ final class WindowCoordinator {
     }
 
     let commandStdinAdmissions = KeyedSerialRunner<String>()
+    var deferredWelcomeFiles: WorkspaceSession?
     var launchRecovery: SessionRecovery?
     var launchPublicationBlocked = false
     var launchSession: WorkspaceSession? // as at launch; handed out once by `consumeLaunchSession()`
@@ -269,6 +270,7 @@ final class WindowCoordinator {
             guard let self, !Task.isCancelled else { return }
             guard !isDocumentOpenPending() else {
                 await restoreUnsavedSessionTabs()
+                deferredWelcomeFiles = nil
                 return
             }
             await restoreSession(createsUntitledWhenEmpty: createsUntitledWhenEmpty)
