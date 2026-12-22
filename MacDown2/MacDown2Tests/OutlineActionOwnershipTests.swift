@@ -1,0 +1,106 @@
+import AppKit
+import EditorCore
+import Foundation
+import JSONSupport
+@testable import MacDown2
+import MarkdownEngine
+import OutlineUI
+import Testing
+import Workspace
+
+@MainActor
+@Suite("Outline actions in the mounted workspace")
+struct OutlineActionOwnershipTests {
+    private func waitFor(_ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while !condition(), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(condition())
+    }
+
+    private func withEditor(
+        _ name: String, text: String,
+        run: (WindowCoordinator, WindowController, EditorTextSystem, String, URL) async throws -> Void
+    ) async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        defer {
+            coordinator.controllers.forEach { $0.close() }
+            try? FileManager.default.removeItem(at: root)
+        }
+        let url = root.appendingPathComponent(name)
+        let sibling = root.appendingPathComponent("other.md")
+        try Data(text.utf8).write(to: url)
+        try Data("other".utf8).write(to: sibling)
+        await coordinator.openDocument(at: url, folderRoot: root, folderAccessURL: root)
+        let owner = try #require(coordinator.controllerForDocument(url: url))
+        let key = try #require(owner.model.tabStore.activeTabID?.uuidString)
+        let system = try #require(owner.editorStore.existingSystem(for: key))
+        let window = try #require(owner.window)
+        window.animationBehavior = .none
+        window.makeKeyAndOrderFront(nil)
+        try await waitFor { system.textView.window === window && system.canApplyCommandEdit }
+        try await run(coordinator, owner, system, key, sibling)
+    }
+
+    @Test(arguments: ["md", "json"])
+    func focusOutlineRetiresAFileSelectionBeforeReturn(_ format: String) async throws {
+        let json = format == "json"
+        try await withEditor("note." + format, text: json ? #"{"k":42}"# : "# One\n") { coordinator, owner, _, _, file in
+            let outline = owner.outlineController
+            try await waitFor { json ? !outline.jsonItems.isEmpty : !outline.items.isEmpty }
+            owner.model.sidebarVisible = false
+            owner.model.setSectionExpanded(.outline, false)
+            owner.fileTreeModel.selectedURL = file
+            try #require(owner.window === NSApp.keyWindow)
+            coordinator.focusOutline()
+            #expect(owner.model.sidebarVisible)
+            #expect(owner.model.isSectionExpanded(.outline))
+            #expect(owner.fileTreeModel.selectedURL == nil)
+            #expect(json ? outline.jsonSelectedItemID != nil : outline.selectedItemID != nil)
+        }
+    }
+
+    @Test func equalWidthCanonicalJSONEditRefreshesTheDisplayedAnalysis() async throws {
+        let initial = #"{"k":"Å","other":1}"#
+        let edited = #"{"k":"Å","other":1}"#
+        try #require(initial == edited && initial.utf16.count == edited.utf16.count)
+        try #require(!initial.utf8.elementsEqual(edited.utf8))
+        try await withEditor("value.json", text: initial) { _, owner, system, key, _ in
+            let session = owner.jsonAnalysisStore.session(for: key)
+            let outline = owner.outlineController
+            try await waitFor { !outline.jsonItems.isEmpty && !session.isAnalyzing }
+            let revision = outline.jsonRebuildCount
+            system.textView.insertText("Å", replacementRange: (initial as NSString).range(of: "Å"))
+            try #require(system.text.utf8.elementsEqual(edited.utf8))
+            try await waitFor { session.result?.text.utf8.elementsEqual(edited.utf8) == true && !session.isAnalyzing }
+            try await waitFor { outline.jsonRebuildCount > revision }
+            outline.activateJSON("$.other")
+            try await waitFor { outline.pendingJSONJumpSourceRange == nil }
+            #expect(system.selectedRange == (edited as NSString).range(of: "1"))
+        }
+    }
+
+    @Test func aClickDuringMarkdownDebounceNeverJumpsToUnrelatedText() async throws {
+        let original = "# A\n\n# B\n"
+        let prefix = "XYZ\n\n"
+        try await withEditor("shift.md", text: original) { _, owner, system, key, _ in
+            let outline = owner.outlineController
+            let parser = owner.parseStore.session(for: key)
+            try await waitFor { outline.items.count == 2 && !parser.isParsing }
+            system.textView.insertText(prefix, replacementRange: NSRange(location: 0, length: 0))
+            let expected = system.selectedRange
+            try #require(system.text == prefix + original && parser.publishedText == original)
+            outline.activate(1)
+            try await waitFor { outline.pendingJumpLineRange == nil }
+            #expect(system.selectedRange == expected)
+            try await waitFor { outline.items.last?.lineRange.lowerBound == 5 }
+            outline.activate(1)
+            try await waitFor { outline.pendingJumpLineRange == nil }
+            #expect(system.selectedRange.location == (system.text as NSString).range(of: "# B").location)
+            #expect(system.text == prefix + original)
+        }
+    }
+}

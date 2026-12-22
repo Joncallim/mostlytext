@@ -87,3 +87,20 @@ filenames and the supported UUID spelling. A Finder backup in the same
 directory is neither a candidate draft nor a reason to block startup.
 A rejected folder request must finish as an empty, idle tree unless a newer
 request already owns it. Exercise a second, valid selection after rejection.
+
+## Outline and Preview navigation
+
+A navigation command belongs to what the reader saw. Keep the parser and
+current text system as the owners. Bind Markdown actions to the displayed
+document, completed parse and exact live source, and discard a pending
+action on a rebuild. Observe JSON analysis publication independently of
+canonical string equality. Refuse jumps into a replaced tab or a marked
+range. An editor-only selection and the Preview jump must use the same
+validated parse. Preview-only navigation must still work without a mounted
+editor.
+
+Focus Outline must clear a prior file selection, reach the visible list
+even when just revealed, and choose a visible heading or JSON ancestor.
+Return in a rename field still belongs to that field. Keep the existing
+local-file authority and same-document checks. The five declared Markdown
+suffixes, including `.mkdn`, must all take the same in-app link route.
