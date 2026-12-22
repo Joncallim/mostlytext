@@ -60,6 +60,32 @@ extension TextFilterCoordinatorTests {
         }
     }
 
+    @Test func menuFilterTargetsOnlyTheWindowChosenBeforeDispatch() async throws {
+        let directory = try Self.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fixture = try Self.makeController()
+        let coordinator = fixture.coordinator
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let other = directory.appendingPathComponent("other.md")
+        try Data("other".utf8).write(to: other)
+        await coordinator.openDocument(at: other, useAmbientWindow: false)
+        let second = try #require(coordinator.controllerForDocument(url: other))
+        let firstSystem = try #require(fixture.controller.editorStore.existingSystem(for: fixture.tabID.uuidString))
+        let otherID = try #require(second.model.tabStore.activeTabID)
+        let otherSystem = try #require(second.editorStore.existingSystem(for: otherID.uuidString))
+        firstSystem.selectedRange = NSRange(location: 4, length: 3)
+        let command = try Self.makeCommand("#!/bin/sh\ntr 'a-z' 'A-Z'\n", in: directory)
+        let filters = coordinator.textFilterCoordinator
+        #expect(filters.runFromMenu(command, in: nil) == nil)
+        let pending = try #require(filters.runFromMenu(command, in: fixture.controller.window))
+        second.window?.makeKeyAndOrderFront(nil)
+        await pending.value
+        #expect(firstSystem.text == "one TWO")
+        #expect(otherSystem.text == "other")
+        firstSystem.undoManager.undo()
+        #expect(firstSystem.text == "one two")
+    }
+
     /// Cross-feature review (2026-10-11), F1: a composition started while the filter ran is invisible to the
     /// content-revision baseline (marked text posts no `didChange`), so the result was applied at stale offsets.
     @Test func aCompositionStartedWhileTheFilterRunsDiscardsTheResultAndKeepsTheComposition() async throws {

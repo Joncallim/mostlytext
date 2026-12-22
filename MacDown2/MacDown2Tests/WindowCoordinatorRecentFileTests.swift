@@ -108,6 +108,32 @@ struct WindowCoordinatorRecentFileTests {
         #expect(try Data(contentsOf: selected) == Data("different".utf8))
     }
 
+    @Test func recentOpenRevalidatesThePathAfterLoadingTheFile() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("note.md")
+        try Data("chosen".utf8).write(to: file)
+        let (coordinator, _) = Self.makeCoordinatorAndController()
+        defer { coordinator.controllers.forEach { $0.close() } }
+        coordinator.recentFileDocuments.record(file)
+        let count = coordinator.controllers.count
+        var changed = false
+        coordinator.afterFolderSearchFileLoad = {
+            do {
+                try Data("new object".utf8).write(to: file, options: .atomic)
+                changed = true
+            } catch {
+                Issue.record(error)
+            }
+        }
+        let opening = try #require(coordinator.openRecentFile(file))
+        await opening.value
+        #expect(changed)
+        #expect(coordinator.controllers.count == count)
+        #expect(try Data(contentsOf: file) == Data("new object".utf8))
+    }
+
     @Test func openingAnOrdinaryRecentFileOpensItAndRePromotesIt() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
