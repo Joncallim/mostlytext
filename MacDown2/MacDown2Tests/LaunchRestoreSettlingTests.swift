@@ -287,7 +287,12 @@ extension LaunchRestoreSettlingTests {
             let retired = try #require(first.window)
             retired.animationBehavior = .none
             defer { if retired.isVisible { retired.close() } }
-            retired.close()
+            // A user close includes the asynchronous recovery retirement.
+            retired.performClose(nil)
+            let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+            while !first.isClosed, ContinuousClock.now < deadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
             try #require(first.isClosed && coordinator.controllerForDocument(url: clean) == nil)
             try #require(!retired.isVisible)
             gate.release()
