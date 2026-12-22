@@ -1,5 +1,6 @@
 import AppKit
 import AppSettings
+import CommandBridge
 import FileCore
 import FileTree
 import Foundation
@@ -180,5 +181,83 @@ extension LaunchRestoreSettlingTests {
         #expect(coordinator.controllers.contains { $0 === first })
         #expect(first.model.activeDocument?.recoveryEpoch == dirty.documentRecoveryEpoch)
         #expect(await coordinator.saveSession())
+    }
+}
+
+extension LaunchRestoreSettlingTests {
+    private func whileWelcomeIsVisible(
+        _ run: (WindowCoordinator, URL, URL) async throws -> Void
+    ) async throws {
+        let (coordinator, root) = try await makeCoordinatorWithADirtySession()
+        defer {
+            coordinator.firstRunWindow?.close()
+            coordinator.controllers.forEach { $0.close() }
+            try? FileManager.default.removeItem(at: root)
+        }
+        let clean = root.appendingPathComponent("other.md")
+        try Data("other".utf8).write(to: clean)
+        let dirty = try #require(coordinator.launchSession?.tabs.first)
+        let cleanTab = TabRecord(id: UUID(), fileURL: clean, documentRecoveryEpoch: UUID())
+        let session = WorkspaceSession(tabs: [dirty, cleanTab], activeTabID: dirty.id)
+        try #require(coordinator.sessionStore.saveSessionVerified(session))
+        coordinator.launchSession = session
+        coordinator.launchRecovery = try await SessionRecovery(session: session, buffer: coordinator.recoveryBuffer)
+        coordinator.firstRunWindow = FirstRunWindowController(onStartWriting: {}, onOpenSample: {}, onClose: {})
+        try await run(coordinator, clean, root.appendingPathComponent("Recovery"))
+    }
+
+    @Test func dismissalRacingARealWaitingCommandKeepsOneEditorAndOneLifetime() async throws {
+        try await whileWelcomeIsVisible { coordinator, clean, _ in
+            let gate = FolderSearchGate()
+            defer { gate.release() }
+            coordinator.afterFolderSearchFileLoad = { await gate.wait() }
+            let receiver = coordinator.makeCommandReceiver()
+            let request = try CommandOpenRequest(paths: [clean.path], wait: true)
+            let mailbox = CommandReplyMailbox()
+            try receiver.submit(CommandValidatedInput(request: request, bytes: nil), subscriber: UUID(), mailbox: mailbox)
+            try #require(await FolderSearchGate.waitForEntry(gate.entered))
+            let (events, reached) = AsyncStream<Void>.makeStream()
+            coordinator.documentOpens.onEnqueue = { reached.yield(()) }
+            coordinator.firstRunWindow?.close()
+            coordinator.firstRunWindow = nil
+            coordinator.scheduleSessionRestore { false }
+            let restored = Task { @MainActor in
+                await coordinator.awaitLaunchRestore()
+                reached.yield(())
+            }
+            // The old implementation publishes a duplicate immediately. A
+            // serialized restore must join the queue before the load resumes.
+            try #require(await FolderSearchGate.waitForEntry(events))
+            gate.release()
+            await restored.value
+            let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+            while mailbox.snapshot?.events.isEmpty != false, ContinuousClock.now < deadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
+            #expect(coordinator.controllers.count == 2)
+            #expect(await coordinator.saveSession())
+            let target = try #require(coordinator.controllerForDocument(url: clean))
+            target.window?.close()
+            #expect(mailbox.snapshot?.events.last == .finished(requestID: request.id))
+        }
+    }
+
+    @Test func welcomeRefreshesCleanFilesWithoutReopeningRecovery() async throws {
+        try await whileWelcomeIsVisible { coordinator, clean, recovery in
+            await coordinator.settleLaunchRestoration()
+            try #require(coordinator.controllers.count == 1)
+            try Data("updated".utf8).write(to: clean)
+            try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: recovery.path)
+            defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: recovery.path) }
+            coordinator.firstRunWindow?.close()
+            coordinator.firstRunWindow = nil
+            coordinator.scheduleSessionRestore { false }
+            await coordinator.awaitLaunchRestore()
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: recovery.path)
+            #expect(coordinator.controllers.count == 2)
+            #expect(coordinator.controllerForDocument(url: clean)?.model.activeDocument?.text == "updated")
+            #expect(await coordinator.saveSession())
+        }
     }
 }

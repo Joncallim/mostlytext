@@ -92,7 +92,7 @@ extension WindowCoordinator {
         let keyWindow = overrideKeyWindow ?? (useAmbientWindow ? NSApp.keyWindow : nil)
         let model = makeWindowModel()
         let outcome = await model.tabStore.openFileInTab(url, encoding: encoding)
-        if shouldContinue != nil {
+        if shouldContinue != nil || admitting != nil {
             await afterFolderSearchFileLoad?()
         }
         guard shouldContinue?() ?? true else { return }

@@ -104,3 +104,11 @@ even when just revealed, and choose a visible heading or JSON ancestor.
 Return in a rename field still belongs to that field. Keep the existing
 local-file authority and same-document checks. The five declared Markdown
 suffixes, including `.mkdn`, must all take the same in-app link route.
+
+If a command and the end of Welcome overlap, restore each remaining clean
+file through the same per-file queue as Open. Use the admitted tab identity
+and refresh its clean backing file without another draft lookup. Do not keep
+a second copy of dirty data. A queued CLI wait must bind to the editor that
+actually opens. Preserve settlement for ordinary launches. A listener that
+starts while Welcome is waiting transfers no authority to a request until
+the request itself has settled recovery.
