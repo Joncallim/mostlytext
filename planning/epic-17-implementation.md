@@ -1,6 +1,32 @@
 # MostlyText installation, command line and update implementation
 
-## Update-channel implementation on current main
+## Retrying installation and checking the installer (22 December 2026)
+
+On `3134dad2`, a retry could keep a reference to a closed migration
+journal when the replacement could not acquire the installation lease. A
+subsequent attempt then retried retirement on the closed journal. After
+successful retirement and close, release the reference before asking the
+factory for another installation. A retirement failure still preserves the
+existing transaction. A regression holds the source busy, refuses the next
+lease, retries again and checks preserved preferences and a single delivery
+of readiness.
+
+The release script checks the app, provider and worker identities. It finishes
+a checked filesystem walk before comparing Mach-O paths with the inventory
+and standalone CLI. Each file must yield valid architecture entries. Errors
+from symbol inspection cannot supply a matching set of UUIDs. The staged
+licence and both app copies must match the licence committed at the build
+revision. Each successful submission needs a fresh accepted log naming the
+same job and hashing the submitted ZIP or disk image **before** stapling.
+Compare the final stapled bytes separately at mount, handoff and upgrade.
+
+Stubbed release runs cover partial output, missing files, invalid identities,
+licence drift and mismatched or stale receipts. A real upgrade still needs
+two consecutive signed builds, the prior key, an authenticated feed and a
+state comparison after installation. Keep private verification separate
+from any decision to publish.
+
+## Original update-channel implementation
 
 **Owner summary.** MostlyText will show a Check for Updates command and use a
 signed Sparkle appcast after a real release key is configured. The application
@@ -9,7 +35,7 @@ has finished. This implements the app-side update channel without claiming that
 the feed is deployed, a signed N-to-N+1 update has run, or publication is ready.
 
 The baseline for this unit is `3507d483e6f860a8a718dedffb2347cf07d6afa5`
-on 17 November 2026. The current app has migration-gated commands, but no
+on 17 November 2026. At that baseline the app had migration-gated commands, but no
 Sparkle dependency, controller, feed metadata or update command. The reserved
 URL is `https://mostlytext.app/appcast.xml`; no public key has been supplied.
 The older CLI-placeholder and pre-migration descriptions below are historical.

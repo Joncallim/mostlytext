@@ -1,5 +1,50 @@
 # macOS 1.0 release-evidence ledger
 
+## Release scope approved on 22 December 2026
+
+The owner moved the 50 ms target for an edit to appear in the right colour on
+roughly 1 MiB of Markdown to [1.0.1](https://github.com/Joncallim/mostlytext/issues/18).
+For 1.0 we still measure from input through the displayed result. Lost input,
+incorrect or stale styling, freezes and significant editing delays still stop
+release. Keep the 500 ms full highlight, 8 ms synchronous viewport work and
+separate [100-caret check](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-7933836092).
+There is no new speed claim. This decision supersedes the placement of the
+incremental target in the older entries below.
+
+The [Release measurements](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7933468578)
+on `d9d3599` show four misses in ten edits. Starting and ending word edits
+took 144.536 and 67.850 ms. Unicode and CRLF replacement took 50.794 and
+55.030 ms. The four movement and undo/redo controls passed. The first miss
+included a 134.848 ms wait to return to the main actor. Its exact cause is
+open. Keep the original clock, comparison with fresh highlighting, input
+composition and lifecycle cases in the candidate record.
+
+| Shared work | Reuse and remaining evidence |
+|---|---|
+| Editing and files | [Window and watcher controls](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-7922578783) and the earlier installed reload results cover parts of the matrix. Run the full matrix including changed-length clamping, failed saves, close choices and pending work. Repeat current parser safety. Pause tracing the [historical abort](https://github.com/Joncallim/mostlytext/issues/19#issuecomment-7922584361) until a new lead. The original trigger, mounted failing-before case and P2 disposition stay open. |
+| Preview, export and Finder | Exercise math, technical diagrams, local-resource permissions and page boundaries on each surface. Preserve the [cold Finder miss](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-7932665884). A machine-specific [WebKit investigation](https://github.com/Joncallim/mostlytext/issues/15#issuecomment-7502754856) can wait only after a matched fresh and prolonged run shows reliable Preview, export and bounded process retirement. |
+| Language and accessibility | [Compiled copy](https://github.com/Joncallim/mostlytext/issues/3#issuecomment-7931692172) still needs fluent review and actual app, keyboard, VoiceOver and layout checks. Freeze after private verification. |
+| Installation and updates | The [private update test](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7917076970) is approved. Verify key recovery privately and test the installed upgrade with representative state across consecutive signed and notarized builds. |
+| Licences | [29 downloads](https://github.com/Joncallim/mostlytext/issues/14#issuecomment-7917302368) matched the inventory on the reviewed inputs. Recheck current hashes and complete LC-01 through LC-10 on the exact signed distribution. |
+| Final review | [Post-merge CI](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7930807704) covered selected tests. Defer [runner startup diagnosis](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-7934130024) only once critical UI execution is repeatable. Preserve first failures, repeat complete suites and close all release-relevant P0–P2 defects. |
+
+Use [the working index](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7939629588)
+to update dependent records after their requirements pass. Follow the
+[two-candidate sequence](RELEASE_SEQUENCE.md) and rerun all affected proofs.
+Public promotion still needs separate approval.
+
+### Verifying the ordinary export panels
+
+The [first dispatch on 3134dad2](https://github.com/Joncallim/mostlytext/actions/runs/51011336021)
+refused the older product pin before opening the app. The workflow pins the
+reviewed `MacDown2` tree at `3134dad2` for the menu, cancellation and saved
+HTML/PDF paths. For a newer reviewed revision of main, first verify the commit
+and take the full tree ID from `git rev-parse <reviewed-commit>:MacDown2`.
+Pass that value as `reviewed_product_tree` on a main dispatch. Pull requests
+cannot choose a different pin. The event revision, committed tree, clean
+product inputs and retained receipt must agree at each step. A changed tree
+requires review. The hosted test does not qualify a signed installer.
+
 > Backlog cutover, 3 November 2026: the 17 open engineering issues now live in
 > `Joncallim/mostlytext`; [the transfer map](ISSUE_TRANSFER_MAP.md) resolves old
 > numbers used by the historical evidence below. Source integration of the frozen

@@ -13,6 +13,25 @@ encoding and search resources, with explicit unreviewed language deltas.
 Final E16 follows private candidate 1/native verification; no final freeze is
 claimed by interim source checks.
 
+### Duplicating themes in Settings
+
+When a user duplicates a theme, the new name starts with the label they
+selected in Settings and uses the same language for the copy suffix. The
+button captures both the theme and the view language before starting work.
+Duplicate and Import reserve the operation and remember the active selection
+before launching the storage task. The model owns cancellation and waits at
+shutdown. Termination closes admission before waiting so a queued file picker
+callback cannot write a new file after shutdown starts. A later explicit selection always wins, even before the first read.
+The picker already distinguishes the two translated high-contrast names
+from bundled proper names and custom names. Reuse that distinction only
+when suggesting a new name. Existing IDs, theme files, exports and authored
+names stay unchanged. A saved copy keeps its name across language changes.
+
+Fit the suffix and collision number within the existing 80 Unicode scalar
+limit by removing complete characters. If no character fits, start with
+the localized custom-theme label. Continue to use the catalog's existing
+import and selection safeguards. No storage format or catalog key changes.
+
 ## Historical architecture summary
 
 MacDown 2's user-facing strings live in ten String Catalogs (`.xcstrings`):
