@@ -35,19 +35,22 @@ extension WindowCoordinator {
         let model = makeWindowModel()
         let controller = makeWindowController(model: model)
         let key = ObjectIdentifier(controller)
-        model.onManagedDocumentLifetimePrepared = { [weak self] in
-            await self?.onNewDocumentLifetimePrepared?()
-        }
+        model.onManagedDocumentLifetimePrepared = onNewDocumentLifetimePrepared
         let encoding = Self.defaultEncoding(from: appSettings.formats)
         // Start the recovery request in this same main-actor turn. A
         // regular enqueued Task lets AppKit present an idle placeholder
         // and dispatch typing before creation has even started.
-        pendingNewDocumentTasks[key] = Task.immediate { @MainActor [weak self, weak controller] in
+        let task = Task.immediate { @MainActor [weak self, weak controller] in
             defer { self?.pendingNewDocumentTasks[key] = nil }
             guard let self, let controller else { return }
-            let created = await model.newManagedDocument(encoding: encoding) {
+            let created = await model.newManagedDocument(encoding: encoding, presentWindow: {
+                self.addController(controller, addingAsTab: addAsTab, keyWindow: keyWindow)
+                if let window = controller.window as? DocumentWindow, window.isKeyWindow {
+                    window.newDocumentFocus = NewDocumentFocus()
+                }
+            }, shouldPublish: {
                 !Task.isCancelled && !controller.isClosed && self.controllers.contains { $0 === controller }
-            }
+            })
             guard created else {
                 (controller.window as? DocumentWindow)?.newDocumentFocus = nil
                 return
@@ -66,9 +69,9 @@ extension WindowCoordinator {
             focus.document = DocumentActionAuthority(model: model)
             window.finishNewDocumentFocus(editor: controller.editorStore.existingSystem(for: tab.id.uuidString))
         }
-        addController(controller, addingAsTab: addAsTab, keyWindow: keyWindow)
-        if let window = controller.window as? DocumentWindow, window.isKeyWindow {
-            window.newDocumentFocus = NewDocumentFocus()
+        // An already prepared lifetime can finish in this turn.
+        if model.isCreatingDocument, !controller.isClosed {
+            pendingNewDocumentTasks[key] = task
         }
     }
 }
