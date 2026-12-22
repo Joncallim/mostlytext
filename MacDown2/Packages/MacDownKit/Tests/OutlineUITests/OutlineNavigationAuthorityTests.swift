@@ -42,7 +42,7 @@ struct OutlineNavigationAuthorityTests {
         let text = "# Å\n"
         let first = await session.parseNow(text)
         let other = await next.parseNow(text)
-        try #require(first.revision == other.revision)
+        try #require(first != nil && first?.revision == other?.revision)
         outline.update(document: first, isMarkdown: true, formatName: "Markdown", documentIdentity: session.identity)
         let generation = outline.markdownRebuildCount
         outline.activate(0, from: generation)
