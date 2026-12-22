@@ -13,6 +13,12 @@ public enum FrontMatterValue: Sendable, Equatable {
 
 /// A leading `--- … ---` block. Present iff the delimiters were found (D3).
 public struct FrontMatter: Sendable, Equatable {
+    /// Passive readers should only pay for a technical parse before
+    /// publishing ordinary Markdown when the parser would strip metadata.
+    package static func hasDelimitedBlock(in text: String) -> Bool {
+        FrontMatterExtractor.extract(from: text) != nil
+    }
+
     /// YAML text between the delimiter lines, with line endings normalized to LF
     /// for parsing. This derived value never replaces the authored source text.
     public let raw: String

@@ -11,9 +11,24 @@ on:
       - '.github/workflows/diagram-release-calibration.yml'
       - '.github/scripts/sample-diagram-budget-memory.py'
       - 'MacDown2/Packages/MacDownKit/Sources/DiagramWebKitPool/**'
+      - 'MacDown2/Packages/MacDownKit/Sources/Diagrams/MermaidDiagramCache.swift'
+      - 'MacDown2/Packages/MacDownKit/Sources/DiagramsD2/D2DiagramCache.swift'
+      - 'MacDown2/Packages/MacDownKit/Sources/DiagramsGraphviz/GraphvizDiagramCache.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/DiagramsTests/MermaidDiagramCacheAccountingTests.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/DiagramsTests/MermaidDiagramCacheTests.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/DiagramsD2Tests/D2DiagramCacheTests.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/DiagramsGraphvizTests/GraphvizDiagramCacheTests.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/ExportDiagramIntegrationTests/DiagramSourceAdmissionTests.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/D2RenderingTests/D2VectorViewportTests.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/GraphvizRenderingTests/GraphvizVectorViewportTests.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/DiagramRenderingTests/MermaidWebRendererTests*Canvas.swift'
       - 'MacDown2/Packages/MacDownKit/Sources/DiagramRendering/**'
       - 'MacDown2/Packages/MacDownKit/Sources/D2Rendering/**'
       - 'MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/**'
+      - 'MacDown2/Packages/MacDownKit/Tests/DiagramRenderingTests/DiagramPool*Tests.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/DiagramRenderingTests/MermaidPoolGenerationTests.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/D2RenderingTests/D2WebRendererTests.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/D2RenderingTests/D2HarnessResourcePolicyTests.swift'
       - 'MacDown2/Packages/MacDownKit/Tests/ExportDiagramIntegrationTests/DiagramBudgetProbeTests.swift'
       - 'MacDown2/Packages/MacDownKit/Tests/ExportDiagramIntegrationTests/RealSVGNamespaceTests.swift'
 
@@ -54,15 +69,26 @@ jobs:
           set -euo pipefail
           status=0
           for engine in Mermaid D2 D2Chain256 D2Star256 Graphviz; do
+            case "$engine" in
+              Mermaid) result=mermaid ;;
+              D2) result=d2 ;;
+              Graphviz) result=graphviz ;;
+              D2Chain256|D2Star256) result="$engine" ;;
+              *) exit 1 ;;
+            esac
+            # The original D2 filter also ran both 256-edge cases. Require
+            # one fresh output from each independently sampled test.
+            output="$RUNNER_TEMP/diagram-budget-probe/$result.json"
+            test ! -e "$output"
             if python3 "$GITHUB_WORKSPACE/.github/scripts/sample-diagram-budget-memory.py" \
               "$RUNNER_TEMP/diagram-budget-probe/memory/$engine" -- \
               swift test -c release --skip-build --force-resolved-versions --no-parallel \
-                --filter "DiagramBudgetProbeTests.measure$engine"; then
+                --filter "DiagramBudgetProbeTests/measure${engine}([^A-Za-z0-9_]|$)"; then
               :
             else
               status=1
             fi
-            if ! test -s "$RUNNER_TEMP/diagram-budget-probe/$engine.json"; then
+            if ! test -s "$output"; then
               status=1
             fi
           done
@@ -74,6 +100,16 @@ jobs:
             --filter D2HarnessResourcePolicyTests
           swift test -c release --skip-build --force-resolved-versions --no-parallel \
             --filter D2WebRendererTests
+      - name: Exercise page cancellation and renderer recovery in the same Release build
+        working-directory: MacDown2/Packages/MacDownKit
+        run: |
+          swift test -c release --skip-build --force-resolved-versions --no-parallel \
+            --filter 'DiagramPoolAdmissionBudgetTests|DiagramPoolTerminationTests|DiagramPoolRetirementTests|MermaidPoolGenerationTests'
+      - name: Check cache eviction, source admission and vector and raster boundaries
+        working-directory: MacDown2/Packages/MacDownKit
+        run: |
+          swift test -c release --skip-build --force-resolved-versions --no-parallel \
+            --filter 'D2DiagramCacheTests|GraphvizDiagramCacheTests|MermaidDiagramCacheTests|MermaidDiagramCacheAccountingTests|DiagramSourceAdmissionTests|D2VectorViewportTests|GraphvizVectorViewportTests|MermaidWebRendererTests/(rasterBudget|vectorViewport|wideAndTall)'
       - name: Capture real SVG ownership compatibility
         working-directory: MacDown2/Packages/MacDownKit
         env:

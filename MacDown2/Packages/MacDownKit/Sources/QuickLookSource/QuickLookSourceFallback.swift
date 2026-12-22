@@ -22,11 +22,11 @@ public enum QuickLookSourceFallback {
     public static let maximumSourceBytes = QuickLookSourceBudget.maximumSourceBytes
     public static let maximumHTMLBytes = QuickLookSourceBudget.maximumHTMLBytes
 
-    public static func replyHTML(for fileURL: URL) throws -> Data {
+    public static func replyHTML(for fileURL: URL) async throws -> Data {
         let selected = try openSelectedFile(fileURL)
         let bytes = try readSelectedFile(selected.fileDescriptor)
         let decoded = try FileByteDecoder.decode(bytes, maximumBytes: maximumSourceBytes)
-        return html(for: decoded.text)
+        return await replyHTML(forSource: decoded.text, contributions: [], sourceGeneration: 1)
     }
 
     /// The provider opens only the selected system URL. A sandboxed worker can
@@ -53,8 +53,9 @@ public enum QuickLookSourceFallback {
 
     /// Called only in the isolated worker after its parent has armed a hard
     /// process deadline. Revalidate the received descriptor before reading.
-    public static func replyHTML(forOpenDescriptor descriptor: Int32) throws -> Data {
-        try html(for: selectedSource(forOpenDescriptor: descriptor))
+    public static func replyHTML(forOpenDescriptor descriptor: Int32) async throws -> Data {
+        let source = try selectedSource(forOpenDescriptor: descriptor)
+        return await replyHTML(forSource: source, contributions: [], sourceGeneration: 1)
     }
 
     /// Freeze the selected descriptor once before a worker invokes any
@@ -70,12 +71,15 @@ public enum QuickLookSourceFallback {
         forSource source: String,
         contributions: [ExportDerivedContribution],
         sourceGeneration: UInt
-    ) -> Data {
-        html(for: source) { markdown in
-            ExportService.renderPassiveMarkdownFragment(
-                markdown, contributions: contributions, sourceGeneration: sourceGeneration
-            )
+    ) async -> Data {
+        guard let prepared = try? await PassiveMarkdownDocument(
+            source: source, forContributions: !contributions.isEmpty
+        ) else {
+            return sourceOnlyReplyHTML(forSource: source)
         }
+        return renderedReplyHTML(
+            for: prepared, contributions: contributions, sourceGeneration: sourceGeneration
+        ) ?? sourceOnlyReplyHTML(forSource: source)
     }
 
     /// Publishable before Markdown parsing or any derived renderer runs. If
@@ -89,22 +93,13 @@ public enum QuickLookSourceFallback {
     /// rendering itself succeeded within budget. The source-only fallback is
     /// already published separately by the worker.
     public static func renderedReplyHTML(
-        forSource source: String,
+        for prepared: PassiveMarkdownDocument,
         contributions: [ExportDerivedContribution],
         sourceGeneration: UInt
     ) -> Data? {
-        htmlIfRendered(for: source) { markdown in
-            ExportService.renderPassiveMarkdownFragment(
-                markdown, contributions: contributions, sourceGeneration: sourceGeneration
-            )
+        htmlIfRendered(for: prepared.source) { _ in
+            prepared.render(contributions: contributions, sourceGeneration: sourceGeneration)
         }
-    }
-
-    /// The shared GFM parser supplies static structure. If it refuses a
-    /// nonempty input or expands past the reply budget, preserve escaped
-    /// authored source instead. Neither path receives a base URL.
-    private static func html(for source: String) -> Data {
-        html(for: source, render: ExportService.renderPassiveMarkdownFragment)
     }
 
     static func html(for source: String, render: (String) -> String) -> Data {

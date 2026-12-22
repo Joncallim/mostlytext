@@ -23,57 +23,77 @@ enum DerivedMathReply {
     ) async {
         // The source-only snapshot is already marked. Preserve ordinary GFM
         // when it completes, even for files with no technical content.
+        guard let initial = try? await PassiveMarkdownDocument(source: source) else { return }
         if let gfm = QuickLookSourceFallback.renderedReplyHTML(
-            forSource: source, contributions: [], sourceGeneration: 1
+            for: initial, contributions: [], sourceGeneration: 1
         ) {
             _ = onSnapshot(gfm)
         }
-        guard source.contains("$") || source.contains("```") || source.contains("~~~"),
+        let body = initial.parsed?.body ?? source
+        guard body.contains("$") || body.contains("```") || body.contains("~~~"),
               ProcessInfo.processInfo.systemUptime < publishDeadline else { return }
         do {
-            let document = try await ParseEngine().parse(source, revision: 1)
-            var mathResults: [ContributionResult] = []
-            if source.contains("$") {
-                do {
-                    let context = ExportMathRenderContext(
-                        foregroundRed: 0.1, foregroundGreen: 0.1, foregroundBlue: 0.1,
-                        pixelScale: MathImageRenderer.standardScale
-                    )
-                    let contributor = SharedMathContribution(context: context) { body, style, context in
-                        try await MainActor.run {
-                            try MathImageRenderer.render(body: body, style: style, context: context)
-                        }
-                    }
-                    mathResults = try await contributor.run(document: document, sourceText: source, sourceGeneration: 1)
-                } catch {
-                    // A failed equation keeps its source but must not suppress a valid diagram.
-                    derivedLogger.error("Static math unavailable; preserving equation source")
-                }
+            let prepared = if initial.parsed == nil {
+                try await PassiveMarkdownDocument(source: source, forContributions: true)
+            } else {
+                initial
             }
+            guard let document = prepared.parsed else { return }
+            let mermaid = MermaidFenceScanner.scan(document, sourceText: source)
+            // Only the trusted page load may overlap earlier snapshots.
+            // Ordered evaluation still starts after Graphviz and D2.
+            async let harness = prepareMermaid(mermaid, publishDeadline: publishDeadline)
+            let mathResults = body.contains("$") ? await renderMath(document, source: source) : []
             if !mathResults.isEmpty {
                 // Publish a complete math snapshot before synchronous Graphviz work.
                 // A killed child may still return this immutable snapshot.
-                publishSnapshot(source: source, results: mathResults, onSnapshot: onSnapshot)
+                publishSnapshot(prepared: prepared, results: mathResults, onSnapshot: onSnapshot)
             }
-            await renderDiagrams(
-                document: document, source: source, mathResults: mathResults,
+            let priorResults = renderOtherDiagrams(
+                document: document, prepared: prepared, mathResults: mathResults,
                 publishDeadline: publishDeadline, onSnapshot: onSnapshot
             )
+            if let batch = await harness {
+                await renderMermaid(
+                    batch, prepared: prepared, priorResults: priorResults,
+                    publishDeadline: publishDeadline, onSnapshot: onSnapshot
+                )
+            }
         } catch {
             return
         }
     }
 
-    private static func renderDiagrams(
-        document: MarkdownDocument, source: String, mathResults: [ContributionResult],
+    private static func renderMath(_ document: MarkdownDocument, source: String) async -> [ContributionResult] {
+        do {
+            let context = ExportMathRenderContext(
+                foregroundRed: 0.1, foregroundGreen: 0.1, foregroundBlue: 0.1,
+                pixelScale: MathImageRenderer.standardScale
+            )
+            let contributor = SharedMathContribution(context: context) { body, style, context in
+                try await MainActor.run {
+                    try MathImageRenderer.render(body: body, style: style, context: context)
+                }
+            }
+            return try await contributor.run(document: document, sourceText: source, sourceGeneration: 1)
+        } catch {
+            // A failed equation keeps its source but must not suppress a valid diagram.
+            derivedLogger.error("Static math unavailable; preserving equation source")
+            return []
+        }
+    }
+
+    private static func renderOtherDiagrams(
+        document: MarkdownDocument, prepared: PassiveMarkdownDocument, mathResults: [ContributionResult],
         publishDeadline: Double, onSnapshot: @MainActor (Data) -> Bool
-    ) async {
+    ) -> [ContributionResult] {
+        let source = prepared.source
         var graphvizResults: [ContributionResult] = []
         if !GraphvizFenceScanner.scan(document, sourceText: source).isEmpty {
             graphvizResults = QuickLookGraphvizJSC.render(
                 document: document, sourceText: source, generation: 1, publishDeadline: publishDeadline,
                 onAccepted: { diagrams in
-                    publishSnapshot(source: source, results: mathResults + diagrams, onSnapshot: onSnapshot)
+                    publishSnapshot(prepared: prepared, results: mathResults + diagrams, onSnapshot: onSnapshot)
                 }
             )
         }
@@ -81,31 +101,41 @@ enum DerivedMathReply {
         let d2Results = QuickLookD2Native.render(
             document: document, sourceText: source, generation: 1, publishDeadline: publishDeadline,
             onAccepted: { diagrams in
-                publishSnapshot(source: source, results: completedBeforeD2 + diagrams, onSnapshot: onSnapshot)
+                publishSnapshot(prepared: prepared, results: completedBeforeD2 + diagrams, onSnapshot: onSnapshot)
             }
         )
-        await renderMermaid(
-            document: document, source: source, priorResults: completedBeforeD2 + d2Results,
-            publishDeadline: publishDeadline, onSnapshot: onSnapshot
-        )
+        return completedBeforeD2 + d2Results
     }
 
-    private static func renderMermaid(
-        document: MarkdownDocument, source: String, priorResults: [ContributionResult],
-        publishDeadline: Double, onSnapshot: @MainActor (Data) -> Bool
-    ) async {
-        let fences = MermaidFenceScanner.scan(document, sourceText: source)
-        guard !fences.isEmpty, ProcessInfo.processInfo.systemUptime < publishDeadline - 0.25 else { return }
-        // This renderer never has a window and its disposable child already
-        // owns a hard publication deadline.
+    private struct MermaidBatch {
+        let renderer: MermaidWebRenderer
+        let fences: ArraySlice<MermaidFence>
+    }
+
+    private static func prepareMermaid(
+        _ fences: [MermaidFence], publishDeadline: Double
+    ) async -> MermaidBatch? {
+        guard !fences.isEmpty, ProcessInfo.processInfo.systemUptime < publishDeadline - 0.25 else { return nil }
         let renderer = MermaidWebRenderer(
             poolSize: 1, timeout: .seconds(2), includeRaster: false, runsWithoutWindowThrottling: true
         )
+        let ready = await renderer.prepareBatch(fences)
+        guard !ready.isEmpty else {
+            await renderer.shutdown()
+            return nil
+        }
+        return MermaidBatch(renderer: renderer, fences: ready)
+    }
+
+    private static func renderMermaid(
+        _ batch: MermaidBatch, prepared: PassiveMarkdownDocument,
+        priorResults: [ContributionResult], publishDeadline: Double, onSnapshot: @MainActor (Data) -> Bool
+    ) async {
         var results: [ContributionResult] = []
-        for fence in fences {
-            guard ProcessInfo.processInfo.systemUptime < publishDeadline - 0.25 else { break }
+        for fence in batch.fences {
+            guard !Task.isCancelled, ProcessInfo.processInfo.systemUptime < publishDeadline - 0.25 else { break }
             do {
-                let diagram = try await renderer.render(fence, context: .neutralLight)
+                let diagram = try await batch.renderer.render(fence, context: .neutralLight)
                 results.append(ContributionResult(
                     contributionID: "mermaid",
                     content: ContributionContent(
@@ -114,21 +144,21 @@ enum DerivedMathReply {
                     ),
                     sourceGeneration: 1
                 ))
-                publishSnapshot(source: source, results: priorResults + results, onSnapshot: onSnapshot)
+                publishSnapshot(prepared: prepared, results: priorResults + results, onSnapshot: onSnapshot)
             } catch {
                 derivedLogger.error("Static Mermaid unavailable; preserving source: \(String(describing: error))")
             }
         }
-        await renderer.shutdown()
+        await batch.renderer.shutdown()
     }
 
     private static func publishSnapshot(
-        source: String, results: [ContributionResult], onSnapshot: @MainActor (Data) -> Bool
+        prepared: PassiveMarkdownDocument, results: [ContributionResult], onSnapshot: @MainActor (Data) -> Bool
     ) {
         let items = results.compactMap(adapt)
         guard !items.isEmpty else { return }
         guard let html = QuickLookSourceFallback.renderedReplyHTML(
-            forSource: source, contributions: items, sourceGeneration: 1
+            for: prepared, contributions: items, sourceGeneration: 1
         ) else {
             derivedLogger.notice("Passive composition refused; previous snapshot retained")
             return

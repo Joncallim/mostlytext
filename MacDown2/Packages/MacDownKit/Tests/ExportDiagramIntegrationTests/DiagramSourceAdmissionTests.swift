@@ -9,6 +9,24 @@ import Testing
 
 @Suite("Diagram source admission")
 struct DiagramSourceAdmissionTests {
+    @Test func defaultRendererBudgetsMatchMeasuredPolicy() {
+        #expect(DiagramWebKitPool.defaultAdmissionTimeout == .seconds(15))
+        #expect(DiagramWebKitPool.defaultScriptTimeout == .seconds(5))
+        #expect(DiagramSourceBudget.maximumUTF8Bytes == 64 * 1024)
+        #expect(MermaidWebRenderer.defaultMaxOutputBytes == 2 * 1024 * 1024)
+        #expect(D2WebRenderer.defaultMaxOutputBytes == 2 * 1024 * 1024)
+        #expect(GraphvizWebRenderer.defaultMaxOutputBytes == 2 * 1024 * 1024)
+        let mermaid = MermaidDiagramCache.Budget.standard
+        let d2Cache = D2DiagramCache.Budget.standard
+        let graphviz = GraphvizDiagramCache.Budget.standard
+        for entries in [mermaid.maxEntries, d2Cache.maxEntries, graphviz.maxEntries] {
+            #expect(entries == 128)
+        }
+        for bytes in [mermaid.maxAggregateSVGBytes, d2Cache.maxAggregateSVGBytes, graphviz.maxAggregateSVGBytes] {
+            #expect(bytes == 8 * 1024 * 1024)
+        }
+    }
+
     @Test func byteBoundaryUsesUTF8WithoutCopyingSource() {
         let limit = DiagramSourceBudget.maximumUTF8Bytes
         #expect(DiagramSourceBudget.byteCountIfOversized(String(repeating: "a", count: limit)) == nil)

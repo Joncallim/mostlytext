@@ -16,7 +16,7 @@ public actor MermaidWebRenderer: MermaidDiagramRendering {
 
     public init(
         poolSize: Int = 2,
-        timeout: Duration = .seconds(5),
+        timeout: Duration = DiagramWebKitPool.defaultScriptTimeout,
         maxOutputBytes: Int = MermaidWebRenderer.defaultMaxOutputBytes,
         includeRaster: Bool = true,
         runsWithoutWindowThrottling: Bool = false
@@ -47,6 +47,27 @@ public actor MermaidWebRenderer: MermaidDiagramRendering {
         self.makePool = makePool
         self.maxOutputBytes = maxOutputBytes
         self.includeRaster = includeRaster
+    }
+
+    /// Prepare the bundled page for the first admissible fence without
+    /// evaluating authored content. The caller still renders in order.
+    /// A failed load uses that fence’s one attempt, just like a direct render.
+    /// A later fence can still acquire a fresh page from the same pool.
+    public func prepareBatch(_ fences: [MermaidFence]) async -> ArraySlice<MermaidFence> {
+        guard !Task.isCancelled else { return [] }
+        let admitted = fences.filter {
+            !$0.source.isEmpty && DiagramSourceBudget.byteCountIfOversized($0.source) == nil
+        }
+        guard !admitted.isEmpty else { return [] }
+        do {
+            let activePool = try availablePool()
+            try await activePool.withPage { _ in }
+            return Task.isCancelled ? [] : admitted[...]
+        } catch is CancellationError {
+            return []
+        } catch {
+            return Task.isCancelled ? [] : admitted.dropFirst()
+        }
     }
 
     public func render(_ fence: MermaidFence, context: MermaidRenderContext) async throws -> RenderedMermaidDiagram {

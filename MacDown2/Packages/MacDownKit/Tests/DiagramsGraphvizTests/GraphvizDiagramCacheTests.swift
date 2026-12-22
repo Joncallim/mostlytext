@@ -98,4 +98,30 @@ struct GraphvizDiagramCacheTests {
         _ = try await cache.render(Self.fence("one"), context: Self.context)
         #expect(await counting.callCount == 4)
     }
+
+    @Test func countsExactUTF8BytesAndRejectsOversizeWithoutEvictingWarmEntries() async throws {
+        let counting = CountingRenderer()
+        let bytes = "<svg><!-- é --></svg>".utf8.count
+        let cache = GraphvizDiagramCache(
+            budget: .init(maxEntries: 8, maxAggregateSVGBytes: 2 * bytes), renderer: counting
+        )
+        for source in ["é", "β", "é"] {
+            _ = try await cache.render(Self.fence(source), context: Self.context)
+        }
+        #expect(await cache.count == 2)
+        #expect(await counting.callCount == 2)
+
+        // A result one byte larger than either prior entry only fits
+        // by itself. Both older entries must be evicted.
+        _ = try await cache.render(Self.fence("水"), context: Self.context)
+        #expect(await cache.count == 1)
+        let oversize = Self.fence(String(repeating: "x", count: 2 * bytes))
+        for _ in 0 ..< 2 {
+            let rendered = try await cache.render(oversize, context: Self.context)
+            #expect(rendered.svg.utf8.count > 2 * bytes)
+        }
+        #expect(await cache.count == 1)
+        _ = try await cache.render(Self.fence("水"), context: Self.context)
+        #expect(await counting.callCount == 5)
+    }
 }

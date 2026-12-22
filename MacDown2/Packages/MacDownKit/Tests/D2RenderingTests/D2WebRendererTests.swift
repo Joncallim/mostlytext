@@ -150,6 +150,9 @@ struct D2WebRendererTests {
         await #expect(throws: D2RenderError.rendererUnavailable) {
             _ = try await renderer.render(Self.fence(source), context: Self.context)
         }
+        let recovered = try await renderer.render(Self.fence("small -> retained"), context: Self.context)
+        #expect(recovered.svg.contains("<svg"))
+        #expect(recovered.svg.contains("retained"))
         await renderer.shutdown()
     }
 

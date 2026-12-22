@@ -17,7 +17,7 @@ public actor D2WebRenderer: D2DiagramRendering {
 
     public init(
         poolSize: Int = 1,
-        timeout: Duration = .seconds(5),
+        timeout: Duration = DiagramWebKitPool.defaultScriptTimeout,
         maxOutputBytes: Int = D2WebRenderer.defaultMaxOutputBytes
     ) {
         self.poolSize = poolSize
