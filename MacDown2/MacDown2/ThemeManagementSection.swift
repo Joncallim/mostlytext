@@ -34,23 +34,10 @@ struct ThemeManagementSection: View {
             } else {
                 Text("Custom theme stored in the Themes folder").font(.callout)
             }
-            HStack {
-                Button("Import…") { importing = true }
-                    .accessibilityIdentifier("importTheme")
-                Button("Duplicate") {
-                    model.duplicate(selected, locale: locale)
-                }
-                .accessibilityIdentifier("duplicateTheme")
-                Button("Export…") { prepareExport() }
-                    .disabled(custom == nil)
-                    .accessibilityIdentifier("exportTheme")
-                Button("Delete…", role: .destructive) {
-                    if let id = custom?.stableID {
-                        Task { await model.prepareDeletion(id) }
-                    }
-                }
-                .disabled(custom == nil)
-                .accessibilityIdentifier("deleteTheme")
+            ViewThatFits(in: .horizontal) {
+                HStack { themeActions }
+                    .fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading) { themeActions }
             }
             .disabled(!model.canManage)
             Button("Open Themes Folder") { Task { await model.revealDirectory() } }
@@ -114,6 +101,26 @@ struct ThemeManagementSection: View {
             Text("If this theme is selected, its appearance will return to a bundled theme.")
         }
         .onChange(of: model.operationID) { _, _ in selectedID = model.affectedThemeID ?? controller.current.id }
+    }
+
+    @ViewBuilder
+    private var themeActions: some View {
+        Button("Import…") { importing = true }
+            .accessibilityIdentifier("importTheme")
+        Button("Duplicate") {
+            model.duplicate(selected, locale: locale)
+        }
+        .accessibilityIdentifier("duplicateTheme")
+        Button("Export…") { prepareExport() }
+            .disabled(custom == nil)
+            .accessibilityIdentifier("exportTheme")
+        Button("Delete…", role: .destructive) {
+            if let id = custom?.stableID {
+                Task { await model.prepareDeletion(id) }
+            }
+        }
+        .disabled(custom == nil)
+        .accessibilityIdentifier("deleteTheme")
     }
 
     private func prepareExport() {

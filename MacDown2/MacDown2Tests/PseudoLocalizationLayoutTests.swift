@@ -115,6 +115,24 @@ struct PseudoLocalizationLayoutTests {
 
     // MARK: - Real, seeded non-English locales (16C acceptance criterion)
 
+    @Test(arguments: ["en", "fr-CA", "ja", "pl"])
+    func settingsKeepsAllSixTitlesWithinTheDisplay(_ identifier: String) {
+        let titles = SettingsView.Titles(locale: Locale(identifier: identifier))
+        let labels = titles.labels
+        #expect(labels.count == 6)
+        #expect(Set(labels).count == 6)
+        if identifier == "fr-CA" {
+            #expect(titles.preview == "Aperçu et exportation")
+        }
+        let base = SettingsView.paneWidth(labels: labels, displayWidth: 1024)
+        #expect(base >= SettingsView.contentSize.width)
+        let expanded = labels.map { "\($0) \($0)" }
+        let wider = SettingsView.paneWidth(labels: expanded, displayWidth: 1024)
+        #expect(wider > base)
+        #expect(wider <= 992)
+        #expect(SettingsView.paneWidth(labels: expanded, displayWidth: 692) <= 660)
+    }
+
     @Test func frenchFolderSearchAndPreviewGrantFitNarrowPanes() throws {
         let path = try #require(Bundle.main.path(forResource: "fr", ofType: "lproj"))
         let bundle = try #require(Bundle(path: path))
