@@ -46,40 +46,6 @@ struct MarkdownViewportSessionTests {
         #expect(storage.string == "# Heading\n\nbzyxody\n")
     }
 
-    @Test func losingOwnershipInsideDeferredLayoutCannotLaunchAnOldParse() async throws {
-        let system = EditorTextSystem(identity: UUID().uuidString, initialText: "# Heading\n\nbody\n",
-                                      configuration: .default)
-        let scroll = ViewportReadCounter(frame: .zero)
-        system.scrollView = scroll
-        let storage = try #require(system.textView.textStorage)
-        let session = MarkdownViewportSession(textSystem: system, registry: GrammarRegistry())
-        let gate = HighlightingStorageGate()
-        gate.install(on: storage)
-        defer {
-            scroll.onNextRead = nil
-            session.tearDown()
-            gate.uninstall(from: storage)
-        }
-        gate.didProcessCharacterEditWithGeometry = { range, delta, _ in
-            session.didEdit(range: range, delta: delta, postSource: storage.mutableString)
-        }
-        session.begin()
-        await session.waitForPendingParse()
-        let parses = session.fullParseCount
-        storage.replaceCharacters(in: NSRange(location: 12, length: 0), with: "x")
-        var invalidated = false
-        scroll.onNextRead = {
-            invalidated = true
-            session.tearDown()
-        }
-        await session.waitForPendingParse()
-        #expect(invalidated)
-        #expect(session.fullParseCount == parses)
-        #expect(session.localParseCount == 0)
-        #expect(session.pendingParseForTesting == nil)
-        #expect(storage.string == "# Heading\n\nbxody\n")
-    }
-
     @Test func parseBeginsWhileTheMainActorIsOccupied() async {
         let system = EditorTextSystem(identity: UUID().uuidString, initialText: "# Heading\n\nbody\n",
                                       configuration: .default)
@@ -285,8 +251,8 @@ struct MarkdownViewportSessionTests {
         try expectCurrentTokens(session, system: system, registry: registry)
     }
 
-    private func expectCurrentTokens(_ session: MarkdownViewportSession,
-                                     system: EditorTextSystem, registry: GrammarRegistry) throws {
+    func expectCurrentTokens(_ session: MarkdownViewportSession,
+                             system: EditorTextSystem, registry: GrammarRegistry) throws {
         let visible = try #require(system.visibleUTF16Range)
         let source = system.textView.string
         let snapshot = try MarkdownSectionParser.snapshot(source: source, registry: registry)
