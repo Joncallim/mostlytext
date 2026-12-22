@@ -135,3 +135,29 @@ extension MathPreviewSourcePlanTests {
         }
     }
 }
+
+extension MathPreviewSourcePlanTests {
+    @Test func failedExpandedInputsCannotReplayTheSameLargeDefinitionWithoutLimit() async throws {
+        // Each definition alone fits. Its short body takes it over the per-block limit.
+        let padded = "[r]:" + String(repeating: " ", count: 65526) + "x\n\n"
+        let medium = "[m]:" + String(repeating: " ", count: 4096) + "y\n\n"
+        let source = padded + medium + "[s]: /small\n\n"
+            + String(repeating: "[a][r]\n\n", count: 17) + "[b][m]\n\n[c][s]\n\nplain"
+        let request = try await request(source)
+        try #require(request.document.sourceFacts?.links.count == 19 && request.blocks.count == 20)
+        let plan = try await MathPreviewSourcePlanner.prepare(request)
+        for block in request.blocks.prefix(18) {
+            guard case .literal? = plan.blocks[block.id] else {
+                Issue.record("Materialized definitions count even when the combined input cannot be parsed")
+                return
+            }
+        }
+        for block in request.blocks.suffix(2) {
+            guard case let .parsed(input)? = plan.blocks[block.id] else {
+                Issue.record("The remaining space still fits an independent short definition")
+                return
+            }
+            #expect(input.source.utf8.elementsEqual(block.source.utf8))
+        }
+    }
+}

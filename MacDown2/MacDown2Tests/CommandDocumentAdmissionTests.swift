@@ -3,6 +3,7 @@ import FileCore
 import Foundation
 @testable import MacDown2
 import Testing
+import Workspace
 
 extension SessionViewStateRoundTripTests {
     @Test func commandAliasesShareOneWindowAndSaveAsDoesNotFinishTheWait() async throws {
@@ -77,6 +78,49 @@ extension SessionViewStateRoundTripTests {
         while !predicate() {
             guard ContinuousClock.now < deadline else { throw CommandSocketError.timedOut }
             try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+}
+
+extension CommandStdinIntegrationTests {
+    @Test(arguments: ["published", "unreadable", "partial", "replaced"])
+    func uncertainPipePublicationRequiresAFreshExactAuthoritativeRead(_ observation: String) async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let store = fixture.store
+        store.ambiguous = true
+        var writes = 0
+        store.afterWrite = { [unowned store] attempted in
+            writes += 1
+            switch observation {
+            case "partial": store.observation = .partiallyReadable(attempted)
+            case "unreadable": store.observation = .unreadable
+            case "replaced":
+                var other = attempted
+                other.tabs[0].documentRecoveryEpoch = UUID()
+                #expect(store.base.saveSessionVerified(other))
+            default: break
+            }
+        }
+        let bytes = Data("pipe\r\ncafe\u{301}".utf8)
+        let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
+        let mailbox = CommandReplyMailbox()
+        try fixture.receiver.submit(CommandValidatedInput(request: request, bytes: bytes),
+                                    subscriber: UUID(), mailbox: mailbox)
+        try await wait { mailbox.snapshot?.isTerminal == true }
+        #expect(writes == 1)
+        #expect(fixture.coordinator.commandStdinStages.isEmpty)
+        if observation == "published" {
+            let restart = TabStore(sessionStore: store.base, recoveryBuffer: fixture.recovery)
+            await restart.restoreSessionIfNeeded()
+            let restored = try #require(restart.activeTab?.document)
+            #expect(Data(restored.text.utf8) == bytes)
+            #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
+            #expect(fixture.coordinator.controllers.first?.model.activeDocument?.recoveryEpoch == restored
+                .recoveryEpoch)
+        } else {
+            #expect(mailbox.snapshot?.events == [.rejected(requestID: request.id, reason: .recoveryUnavailable)])
+            #expect(fixture.coordinator.controllers.isEmpty)
         }
     }
 }

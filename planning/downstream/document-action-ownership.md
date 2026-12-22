@@ -344,3 +344,17 @@ including Finder requests admitted during restoration. Do not extend
 the grace delay or hold up file opens for update work. An accepted Quit
 must suppress late presentation. Exercise the order with held tasks,
 then check normal launch and the real consent window in an isolated guest.
+
+### Recovery and retry boundaries
+
+A failed synchronous save can mean an indeterminate readback after
+replacement. Before rejecting a staged CLI draft, permit one fresh,
+read-only confirmation of the complete authoritative session. Require
+every field, tab, lifetime, cursor and bookmark to agree. Never infer
+success from partial salvage, unreadable data, or the presence of the
+draft alone. Do not retry the write or replace a competing session.
+
+Keep Finder opens in the update ordering until the update controller
+actually starts, including when a failed Quit resumes startup. Count
+a reference prefix against the work allowance as soon as it has been
+copied, even if its subsequent parser projection fails.

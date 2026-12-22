@@ -174,10 +174,11 @@ enum MathPreviewSourcePlanner {
         } catch MarkdownReferenceReplayIndex.Failure.oversizedPrefix {
             throw PreviewMathInput.Failure.oversizedInput
         }
-        let input = try PreviewMathInput(source: block.source, prefix: prefix, replacements: replacements,
-                                         sourceEdits: repairs, references: targets)
+        // Count the copy even if a combined body, marker or target later
+        // fails validation. A rejected block must not get a free retry.
         replayAllowance -= prefix.utf8.count
-        return input
+        return try PreviewMathInput(source: block.source, prefix: prefix, replacements: replacements,
+                                    sourceEdits: repairs, references: targets)
     }
 
     private static func select<Item>(

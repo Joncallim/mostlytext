@@ -30,6 +30,19 @@ extension WindowCoordinator {
         controllers + commandStdinStages
     }
 
+    /// The file can already have been atomically replaced when its final
+    /// verification fails. Confirm once without writing over another writer.
+    /// Comparison includes exact Unicode bytes as well as every tab lifetime.
+    func confirmsCommandSession(_ attempted: WorkspaceSession) -> Bool {
+        guard case let .readable(observed) = sessionStore.inspectSession(), observed == attempted else { return false }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard let expected = try? encoder.encode(attempted), let actual = try? encoder.encode(observed) else {
+            return false
+        }
+        return expected == actual
+    }
+
     func admitCommandStdin(_ bytes: Data, admission: CommandOpeningAdmission) async -> Bool {
         var succeeded = false
         await commandStdinAdmissions.run(key: "stdin") { [self] in

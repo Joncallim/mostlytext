@@ -298,25 +298,38 @@ extension DocumentWindowSettingsTests {
             events.append("restore")
         }
         try #require(await FolderSearchGate.waitForEntry(restore.entered))
-        let launch = order.schedule(in: coordinator) { events.append("consent") }
+        let signal = AsyncStream<Void>.makeStream()
+        defer { signal.continuation.finish() }
+        let launch = order.schedule(in: coordinator) {
+            events.append("consent")
+            signal.continuation.yield(())
+        }
         try #require(launch != nil)
         #expect(events.isEmpty)
         let open = Task { @MainActor in
             await finder.wait()
             events.append("open")
         }
-        order.include(open)
+        let tracked = order.include(open)
         order.quitPending = quitting
         restore.release()
         try #require(await FolderSearchGate.waitForEntry(finder.entered))
         await coordinator.restoreTask?.value
         #expect(events == ["restore"])
         finder.release()
+        await tracked.value
         await launch?.value
         if quitting {
             #expect(events == ["restore", "open"])
+            let late = FolderSearchGate()
+            defer { late.release() }
+            order.include(Task { await late.wait() })
+            try #require(await FolderSearchGate.waitForEntry(late.entered))
             order.quitPending = false
+            #expect(events == ["restore", "open"])
+            late.release()
         }
+        try #require(await FolderSearchGate.waitForEntry(signal.stream))
         order.schedule(in: coordinator) { events.append("second start") }
         #expect(events == ["restore", "open", "consent"])
     }

@@ -11,40 +11,42 @@ extension AppDelegate {
 /// before Sparkle presents its one-time choice. Never delay document work.
 @MainActor
 final class UpdateLaunchOrder {
-    private var opens: [Task<Void, Never>] = []
+    private var pending = 0
     private var start: (@MainActor () -> Void)?
-    private var settled = false
+    private var started = false
     var quitPending = false {
         didSet { startWhenReady() }
     }
 
-    func include(_ open: Task<Void, Never>) {
-        if !settled {
-            opens.append(open)
+    /// Finder can deliver further requests during restoration or even
+    /// while the user is deciding whether to cancel Quit.
+    @discardableResult
+    func include(_ open: Task<Void, Never>) -> Task<Void, Never> {
+        guard !started else { return open }
+        pending += 1
+        return Task { @MainActor in
+            await open.value
+            pending -= 1
+            startWhenReady()
         }
     }
 
     @discardableResult
     func schedule(in coordinator: WindowCoordinator, start: @escaping @MainActor () -> Void)
         -> Task<Void, Never>? {
-        guard !settled, self.start == nil else { return nil }
+        guard !started, self.start == nil else { return nil }
         self.start = start
-        return Task { @MainActor in
+        return include(Task { @MainActor in
             await coordinator.awaitLaunchRestore()
             for task in Array(coordinator.pendingNewDocumentTasks.values) {
                 await task.value
             }
-            // Finder can deliver further requests during the restore or a read.
-            while let open = opens.popLast() {
-                await open.value
-            }
-            settled = true
-            startWhenReady()
-        }
+        })
     }
 
     private func startWhenReady() {
-        guard settled, !quitPending, let start else { return }
+        guard pending == 0, !quitPending, let start else { return }
+        started = true
         self.start = nil
         start()
     }

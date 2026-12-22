@@ -11,9 +11,17 @@ import Themes
 
 @MainActor
 struct CommandStdinIntegrationTests {
-    @MainActor private final class Store: WorkspaceSessionStoring {
+    @MainActor final class Store: WorkspaceSessionStoring {
         let base: WorkspaceSessionStore
         var refuses = false
+        var ambiguous = false
+        var observation: WorkspaceSessionAdmission?
+        var afterWrite: ((WorkspaceSession) -> Void)?
+
+        func inspectSession() -> WorkspaceSessionAdmission {
+            observation ?? base.inspectSession()
+        }
+
         var beforeSave: ((WorkspaceSession) -> Void)?
         init(url: URL) {
             base = WorkspaceSessionStore(fileURL: url)
@@ -29,11 +37,13 @@ struct CommandStdinIntegrationTests {
 
         func saveSessionVerified(_ session: WorkspaceSession) -> Bool {
             beforeSave?(session)
-            return !refuses && base.saveSessionVerified(session)
+            guard !refuses, base.saveSessionVerified(session) else { return false }
+            afterWrite?(session)
+            return !ambiguous
         }
     }
 
-    @MainActor private struct Fixture {
+    @MainActor struct Fixture {
         let directory: URL
         let defaultsName: String
         let coordinator: WindowCoordinator
@@ -200,7 +210,7 @@ struct CommandStdinIntegrationTests {
         #expect(fixture.store.base.loadSession()?.tabs.count == 1)
     }
 
-    private func wait(_ predicate: @MainActor () -> Bool) async throws {
+    func wait(_ predicate: @MainActor () -> Bool) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
         while !predicate() {
             guard ContinuousClock.now < deadline else { throw CommandSocketError.timedOut }

@@ -186,7 +186,8 @@ extension WindowCoordinator {
         // Quit can suspend admission while recovery is being written.
         // No suspension is permitted from here through showing the window.
         guard stdin?.canPublish(in: self) != false else { return .sessionPublicationFailed }
-        guard !launchPublicationBlocked, sessionStore.saveSessionVerified(session) else {
+        guard !launchPublicationBlocked,
+              sessionStore.saveSessionVerified(session) || (stdin != nil && confirmsCommandSession(session)) else {
             if let controller = controllers.first {
                 return .recoveryFailed(controller)
             }
