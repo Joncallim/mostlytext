@@ -69,7 +69,11 @@ final class WindowCoordinator {
     }
 
     let commandStdinAdmissions = KeyedSerialRunner<String>()
-    var deferredWelcomeFiles: (tabs: [WorkspaceTab], activeID: UUID?)?
+    var deferredWelcomeFiles: DeferredWelcomeFiles? {
+        didSet { sessionPublicationOrder.invalidateCapturedSnapshots() }
+    }
+
+    @ObservationIgnored var admittingLaunchFiles: [URL] = []
     var launchRecovery: SessionRecovery?
     var launchPublicationBlocked = false
     var launchSession: WorkspaceSession? // as at launch; handed out once by `consumeLaunchSession()`

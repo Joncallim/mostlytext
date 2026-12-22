@@ -144,7 +144,7 @@ extension WindowController {
     @discardableResult
     func enqueueFileTreeRoot(_ url: URL?, accessURL: URL? = nil) -> Task<Void, Never> {
         let selection = SelectedFolder(url, accessURL: accessURL)
-        let request = beginFileTreeRootRequest()
+        let request = beginFileTreeRootRequest(selection)
         let association = model.folderAssociationRevision
         return Task { @MainActor [weak self] in
             guard let self, !isClosed,
@@ -185,11 +185,12 @@ extension WindowController {
         _ url: URL?, accessURL: URL? = nil, shouldContinue: (@MainActor () -> Bool)? = nil
     ) async {
         let selection = SelectedFolder(url, accessURL: accessURL)
-        let request = beginFileTreeRootRequest()
+        let request = beginFileTreeRootRequest(selection)
         await applyFileTreeRoot(selection, request: request, shouldContinue: shouldContinue)
     }
 
-    private func beginFileTreeRootRequest() -> UInt {
+    private func beginFileTreeRootRequest(_ selection: SelectedFolder) -> UInt {
+        workspaceRootSelection = selection
         stopWorkspaceEvents()
         workspaceRootRequestGeneration &+= 1
         let request = workspaceRootRequestGeneration
@@ -368,7 +369,7 @@ extension WindowController {
 
 /// Snapshot the user's directory before dispatch. Two separately valid paths
 /// are insufficient if the bookmark and the visible alias now lead apart.
-private struct SelectedFolder {
+struct SelectedFolder {
     let root: URL?
     let access: URL?
     let identity: FileTreeRootIdentity?

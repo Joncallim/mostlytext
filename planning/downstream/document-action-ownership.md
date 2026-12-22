@@ -228,3 +228,58 @@ The generation must identify a live window created after the request.
 If the newer window closes before the read completes, an older editor
 that happens to become key must not block the requested file from
 coming forward. No generation or key is persisted across launches.
+
+## An early menu command must not replace a pending session
+
+The integrated review identified a separate ordering. While Welcome is
+visible a keyboard command can create a real document before any
+launch tabs have been admitted. The empty-snapshot guard cannot protect
+the original recovery references if the next session already contains a
+new document. Opening the file of an old draft can also load the clean
+disk copy before its recovered editor exists.
+
+Keep the frozen records authoritative until admission. Serialize opens
+behind the existing restore before entering a per-file queue. A new
+document or another live editor must never publish a partial session
+over pending drafts. Keep the empty-session no-op, publication ordering,
+explicit-save failure semantics, active editor and Welcome deferral of
+clean files. Test both autosave and Quit, real re-read of recovery,
+direct menu open and a held launch grace period. Never count an
+unreferenced recovery payload as a successful restore.
+
+Admitting the drafts before a nonempty save preserves both drafts, but
+a clean tab waiting for Welcome dismissal still disappeared on relaunch.
+Retain the original clean records in the deferred set until their own
+windows take over. Remove each record when admitted, including direct
+menu opens. Invalidate in-flight snapshots on a handoff. Preserve the
+existing reread from disk before showing a deferred clean file.
+
+## Bookmarks and rows after a directory link changes
+
+The independent integrated review also found two places where a path
+could be resolved again after the user had chosen an object.
+
+- Save a workspace with an alias to A. Keep the alias unchanged in one
+  run, and point it at B in another. The session may preserve A or drop
+  an invalid association. It must not create a new bookmark for B. Keep
+  the original alias when it still belongs to A.
+- Within a stable root, point a subdirectory link at a different tree
+  with the same relative file. Keep the displayed result constant while
+  a document open is pending. Compare the indexed parent, selected file
+  and loaded file at admission. Cover both Quick Open and folder search.
+  A stale request must not open another document, record it as recent,
+  or deliver a deferred selection. Keep normal link traversal and
+  in-editor range clamping.
+
+Reserve the file destinations in the unconsumed, currently admitting
+and deferred session. Use the same destination guard as a second live
+window. A Save As during Welcome must not take a file over before the
+old owner has even appeared. A successful rename into a deferred path
+transfers that record to the live document. Compare original disk
+bytes and recovery IDs and re-read the saved session. Retain ordinary
+Save As for an unrelated path.
+
+For session bookmarks reuse the root request's selected object during
+setup, then the applied tree's selected root and access path. Check the
+bookmark itself resolves to that object. When neither is still valid
+omit the association. Closing a folder must not revive its old bookmark.

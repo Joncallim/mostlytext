@@ -48,7 +48,7 @@ extension WindowCoordinator {
             let unsaved = Self.unsavedTabs(in: tempStore.tabs)
             if duringWelcome {
                 let clean = tempStore.tabs.filter { $0.document.state == .clean && $0.document.fileURL != nil }
-                deferredWelcomeFiles = (clean, session.activeTabID)
+                deferredWelcomeFiles = DeferredWelcomeFiles(clean: clean, session: session)
             }
             guard !unsaved.isEmpty else { return }
             _ = restore(tabs: unsaved)
@@ -70,8 +70,8 @@ extension WindowCoordinator {
         // open windows and is never a second source of launch records.
         await unsavedRestoreTask?.value
         if let deferred = deferredWelcomeFiles {
-            deferredWelcomeFiles = nil
             await finishWelcomeRestore(deferred.tabs, activeID: deferred.activeID)
+            deferredWelcomeFiles = nil
             if createsUntitledWhenEmpty, controllers.isEmpty {
                 newDocument()
             }
@@ -109,9 +109,12 @@ extension WindowCoordinator {
             guard let file = tab.document.fileURL else { continue }
             let key = Self.openSerializationKey(for: file.resolvingFinalSymlink())
             await documentOpens.run(key: key) { [self] in
-                guard controllerForDocument(url: file) == nil else { return }
+                guard deferredWelcomeFiles?.contains(tab.id) == true,
+                      controllerForDocument(url: file) == nil else { return }
                 let read = Task.detached(priority: .utility) { try tab.document.load() }
-                guard let loaded = try? await read.value, controllerForDocument(url: file) == nil else { return }
+                guard let loaded = try? await read.value, deferredWelcomeFiles?.contains(tab.id) == true,
+                      controllerForDocument(url: file) == nil else { return }
+                deferredWelcomeFiles?.consume(id: tab.id)
                 var refreshed = tab
                 refreshed.document = loaded
                 let controller = makeRestoredController(tab: refreshed)
@@ -139,6 +142,7 @@ extension WindowCoordinator {
     /// through a failed read and refuse publication until it can be retried.
     private func admitLaunchTabs(in store: TabStore, frozen: WorkspaceSession?) async -> Bool {
         launchPublicationBlocked = true
+        defer { admittingLaunchFiles = [] }
         await store.restoreSessionIfNeeded(using: launchRecovery)
         guard !store.recoveryPublicationBlocked else {
             launchSession = frozen
@@ -194,6 +198,7 @@ extension WindowCoordinator {
     /// would otherwise bring every still-unsaved one back a SECOND time — two editors sharing one
     /// document and recovery key.
     func consumeLaunchSession() -> WorkspaceSession? {
+        admittingLaunchFiles = launchSession?.tabs.compactMap(\.fileURL) ?? []
         defer { launchSession = nil }
         return launchSession
     }
@@ -349,5 +354,39 @@ extension WindowCoordinator {
         // next run loop, overwriting the restored active tab.
         windowToActivate.tabGroup?.selectedWindow = windowToActivate
         windowToActivate.makeKeyAndOrderFront(nil)
+    }
+}
+
+/// A command can admit the dirty tabs before Welcome is dismissed.
+/// Keep the other session records in autosaves until their own editors
+/// take over. An explicitly opened and closed file must not come back.
+struct DeferredWelcomeFiles {
+    private(set) var tabs: [WorkspaceTab]
+    private(set) var records: [TabRecord]
+    let activeID: UUID?
+
+    init(clean: [WorkspaceTab], session: WorkspaceSession) {
+        tabs = clean
+        activeID = session.activeTabID
+        let ids = Set(clean.map(\.id))
+        records = session.tabs.filter { ids.contains($0.id) }
+    }
+
+    func contains(_ id: UUID) -> Bool {
+        records.contains { $0.id == id }
+    }
+
+    mutating func consume(id: UUID) {
+        tabs.removeAll { $0.id == id }
+        records.removeAll { $0.id == id }
+    }
+
+    mutating func consume(_ file: URL) {
+        let ids = Set(tabs.compactMap { tab -> UUID? in
+            guard let url = tab.document.fileURL, PhysicalFileIdentity.matches(url, file) else { return nil }
+            return tab.id
+        })
+        tabs.removeAll { ids.contains($0.id) }
+        records.removeAll { ids.contains($0.id) }
     }
 }

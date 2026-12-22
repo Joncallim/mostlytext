@@ -57,6 +57,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     var lastWorkspaceIndexRefreshRoot: URL?
     /// Root-request identity prevents an older A → B → A completion from
     /// claiming freshness for the latest request that happens to use the same URL.
+    var workspaceRootSelection: SelectedFolder?
     var workspaceRootRequestGeneration: UInt = 0
     /// A refresh may use the current tree root only after the current explicit
     /// root request has applied it. After that point, accepted renames may

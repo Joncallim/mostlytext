@@ -161,3 +161,123 @@ extension DocumentWindowSettingsTests {
         #expect(target.model.activeDocument?.text == "safe")
     }
 }
+
+extension LaunchRestoreSettlingTests {
+    @Test(arguments: [false, true])
+    func aNewTabDuringWelcomePreservesBothDraftsOnRelaunch(autosave: Bool) async throws {
+        try await whileWelcomeIsVisible { coordinator, clean, recovery in
+            let previous = try #require(coordinator.launchSession?.tabs.first)
+            coordinator.newDocument(addAsTab: true)
+            let owner = try #require(coordinator.controllers.first)
+            await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
+            owner.model.tabStore.updateActiveDocument { $0.edited(text: "new draft") }
+            let next = try #require(owner.model.activeDocument)
+            try #require(next.text == "new draft")
+            await coordinator.cancelAndDrainScheduledSessionSaveForTermination()
+            if autosave {
+                coordinator.scheduleSaveSession()
+                await coordinator.awaitScheduledSessionSaveForTesting()
+                await coordinator.awaitScheduledSessionSaveForTesting()
+            } else {
+                let result = await coordinator.saveSessionForTermination()
+                #expect(result.persisted)
+            }
+            try #require(coordinator.firstRunWindow != nil)
+            let session = try #require(coordinator.sessionStore.loadSession())
+            #expect(session.tabs.contains { $0.id == previous.id &&
+                    $0.documentRecoveryEpoch == previous.documentRecoveryEpoch
+            })
+            let buffer = RecoveryBuffer(recoveryDirectory: recovery)
+            let restored = TabStore(sessionStore: coordinator.sessionStore, recoveryBuffer: buffer)
+            await restored.restoreSessionIfNeeded()
+            #expect(restored.tabs.filter { $0.id == previous.id && $0.document.text == "unsaved" }.count == 1)
+            #expect(restored.tabs.filter { $0.document.recoveryEpoch == next.recoveryEpoch &&
+                    $0.document.text == "new draft"
+            }.count == 1)
+            #expect(restored.tabs.filter { $0.document.fileURL == clean }.count == 1)
+            #expect(owner.window?.isKeyWindow == true)
+        }
+    }
+
+    @Test(arguments: [false, true])
+    func earlyMenuOpenReusesTheRecoveredEditor(duringWelcome: Bool) async throws {
+        try await whileWelcomeIsVisible { coordinator, _, _ in
+            let previous = try #require(coordinator.launchSession?.tabs.first)
+            let url = try #require(previous.fileURL)
+            if !duringWelcome {
+                coordinator.firstRunWindow?.close()
+                coordinator.firstRunWindow = nil
+                coordinator.scheduleSessionRestore { false }
+            }
+            await coordinator.openDocument(at: url)
+            let target = try #require(coordinator.controllerForDocument(url: url))
+            #expect(target.model.activeDocument?.text == "unsaved")
+            #expect(target.model.activeDocument?.recoveryEpoch == previous.documentRecoveryEpoch)
+            await coordinator.settleLaunchRestoration()
+            let matching = coordinator.controllers.filter { $0.model.activeDocument?.fileURL == url }
+            #expect(matching.count == 1)
+            #expect(matching.first === target)
+            #expect(try Data(contentsOf: url) == Data("on disk".utf8))
+        }
+    }
+}
+
+extension LaunchRestoreSettlingTests {
+    @Test func closingTheExplicitMenuFileBeforeWelcomeDismissalDoesNotRestoreIt() async throws {
+        try await whileWelcomeIsVisible { coordinator, clean, _ in
+            await coordinator.openDocument(at: clean)
+            let owner = try #require(coordinator.controllerForDocument(url: clean))
+            #expect(await coordinator.saveSession())
+            let session = try #require(coordinator.sessionStore.loadSession())
+            #expect(session.tabs.filter { $0.fileURL == clean }.count == 1)
+            owner.window?.animationBehavior = .none
+            owner.window?.performClose(nil)
+            let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+            while !owner.isClosed, ContinuousClock.now < deadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            try #require(owner.isClosed && coordinator.controllerForDocument(url: clean) == nil)
+            coordinator.firstRunWindow?.close()
+            coordinator.firstRunWindow = nil
+            coordinator.scheduleSessionRestore { false }
+            await coordinator.awaitLaunchRestore()
+            #expect(coordinator.controllerForDocument(url: clean) == nil)
+            #expect(coordinator.controllers.filter { !$0.isClosed }.count == 1)
+            #expect(coordinator.controllers.first?.model.activeDocument?.text == "unsaved")
+        }
+    }
+}
+
+extension LaunchRestoreSettlingTests {
+    @Test(arguments: [false, true])
+    func saveAsCannotReplaceAPendingLaunchFile(cleanDeferred: Bool) async throws {
+        try await whileWelcomeIsVisible { coordinator, clean, _ in
+            let dirty = try #require(coordinator.launchSession?.tabs.first?.fileURL)
+            let target = cleanDeferred ? clean : dirty
+            let original = try Data(contentsOf: target)
+            if cleanDeferred {
+                await coordinator.settleLaunchRestoration()
+            }
+            coordinator.newDocument()
+            let owner = try #require(coordinator.controllers.last)
+            await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
+            owner.model.tabStore.updateActiveDocument { $0.edited(text: "new draft") }
+            await coordinator.cancelAndDrainScheduledSessionSaveForTermination()
+            let source = try #require(owner.model.activeDocument)
+            try #require(source.fileURL == nil && source.text == "new draft")
+            await owner.model.saveAs(to: target, expecting: source)
+            #expect(try Data(contentsOf: target) == original)
+            #expect(owner.model.activeDocument?.fileURL == nil)
+            if case .destinationOpenInAnotherWindow = owner.model.lastError {
+                // The original record owns this destination until admitted.
+            } else {
+                Issue.record("Expected the pending launch destination to stay reserved")
+            }
+            let saved = await coordinator.saveSessionForTermination()
+            #expect(saved.persisted)
+            let records = try #require(coordinator.sessionStore.loadSession()?.tabs)
+            #expect(records.filter { $0.fileURL == target }.count == 1)
+            #expect(records.filter { $0.untitledDocumentID == source.id }.count == 1)
+        }
+    }
+}

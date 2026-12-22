@@ -52,6 +52,14 @@ extension WindowCoordinator {
         admitting: (@MainActor (WindowController) -> Bool)? = nil,
         failed: (@MainActor (FileStoreError) -> Void)? = nil
     ) async {
+        // Menu, Recent and sidebar opens can arrive during the launch
+        // grace period or Welcome. Never read a clean copy before the
+        // previous editor for the same file has joined the live pool.
+        if launchSession?.tabs.isEmpty == false || launchPublicationBlocked {
+            guard shouldContinue?() ?? true else { return }
+            await settleLaunchRestoration()
+            guard !launchPublicationBlocked, launchSession?.tabs.isEmpty != false else { return }
+        }
         let resolved = url.resolvingFinalSymlink()
         await documentOpens.run(key: Self.openSerializationKey(for: resolved)) { [self] in
             guard shouldContinue?() ?? true else { return }
@@ -154,6 +162,7 @@ extension WindowCoordinator {
         controller.fileTreeModel.selectedURL = folderSelectionURL
         controller.fileTreeModel.renamingURL = folderRenameURL
         guard admitting?(controller) ?? true else { controller.window?.close(); return }
+        deferredWelcomeFiles?.consume(url)
         addController(controller, addingAsTab: true, keyWindow: keyWindow, useAmbientWindow: useAmbientWindow,
                       preserving: newerKeyWindow(than: applicationOpenGeneration))
         recentFileDocuments.record(url)

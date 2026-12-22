@@ -1,5 +1,6 @@
 import AppKit
 import EditorCore
+import FileCore
 import FileTree
 import Foundation
 @testable import MacDown2
@@ -285,5 +286,51 @@ extension DocumentActionOwnershipTests {
         #expect(destination.fileTreeModel.renamingURL == nil)
         #expect(destination.fileTreeModel.root == (ready ? replacement : nil))
         gate.release()
+    }
+}
+
+extension LaunchRestoreSettlingTests {
+    @Test(arguments: [false, true])
+    func savingSessionCannotAuthorizeARetargetedFolderAlias(retarget: Bool) async throws {
+        let (coordinator, directory) = try await makeCoordinatorWithADirtySession()
+        defer {
+            coordinator.controllers.forEach { $0.close() }
+            try? FileManager.default.removeItem(at: directory)
+        }
+        let files = FileManager.default
+        let chosen = directory.appendingPathComponent("A", isDirectory: true)
+        let replacement = directory.appendingPathComponent("B", isDirectory: true)
+        let alias = directory.appendingPathComponent("alias", isDirectory: true)
+        for url in [chosen, replacement] {
+            try files.createDirectory(at: url, withIntermediateDirectories: false)
+        }
+        try files.createSymbolicLink(at: alias, withDestinationURL: chosen)
+        await coordinator.restoreSession()
+        let owner = try #require(coordinator.controllers.first)
+        owner.model.setFolderRoot(alias)
+        await owner.setFileTreeRoot(alias, accessURL: chosen)
+        try #require(owner.fileTreeModel.selectedRootIsCurrent)
+        if retarget {
+            try files.removeItem(at: alias)
+            try files.createSymbolicLink(at: alias, withDestinationURL: replacement)
+            try #require(!owner.fileTreeModel.selectedRootIsCurrent)
+        }
+        let result = await coordinator.saveSessionForTermination()
+        try #require(result.persisted)
+        let saved = try #require(coordinator.sessionStore.loadSession()?.tabs.first)
+        if let bookmark = saved.folderRootBookmark {
+            var stale = false
+            let resolved = try URL(resolvingBookmarkData: bookmark, options: [.withSecurityScope],
+                                   relativeTo: nil, bookmarkDataIsStale: &stale)
+            #expect(PhysicalFileIdentity.matches(resolved, chosen))
+            #expect(!PhysicalFileIdentity.matches(resolved, replacement))
+            if !retarget {
+                #expect(saved.folderRootAlias == alias)
+            }
+        } else {
+            #expect(retarget)
+            #expect(saved.folderRootAlias == nil)
+        }
+        #expect(owner.model.activeDocument?.text == "unsaved")
     }
 }

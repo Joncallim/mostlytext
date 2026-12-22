@@ -118,6 +118,18 @@ extension WindowCoordinator {
         isAutosave: Bool = false
     ) async -> SessionSaveResult {
         guard !launchPublicationBlocked else { return .sessionPublicationFailed }
+        if launchSession?.tabs.isEmpty == false,
+           sessionControllers.contains(where: { !$0.model.tabStore.tabs.isEmpty }) {
+            // New Tab is available while Welcome is still visible.
+            // Include every pending draft before the first nonempty write.
+            await settleLaunchRestoration()
+            guard !launchPublicationBlocked, launchSession?.tabs.isEmpty != false else {
+                return .sessionPublicationFailed
+            }
+        }
+        if let destination = publishingModel?.activeDocument?.fileURL {
+            deferredWelcomeFiles?.consume(destination)
+        }
         return await publishSession(allowing: publishingModel, isAutosave: isAutosave)
     }
 
@@ -161,7 +173,8 @@ extension WindowCoordinator {
                 }
                 return .sessionPublicationFailed
             }
-            let session = WorkspaceSession(tabs: snapshot.map(\.tab.record), activeTabID: activeID)
+            let pending = deferredWelcomeFiles?.records ?? []
+            let session = WorkspaceSession(tabs: snapshot.map(\.tab.record) + pending, activeTabID: activeID)
             guard !launchPublicationBlocked, sessionStore.saveSessionVerified(session) else {
                 if let controller = controllers.first {
                     return .recoveryFailed(controller)
@@ -201,12 +214,7 @@ extension WindowCoordinator {
                 // The editor's true primary selection, not AppKit's topmost range:
                 // with several selections they differ (#183 F23).
                 let selectedRange = system?.selectionSet.primaryRange
-                let lexicalRoot = controller.model.folderURL
-                let physicalRoot = lexicalRoot?.resolvingSymlinksInPath().standardizedFileURL
-                let scope = physicalRoot.map(FolderAccessScope.init)
-                let bookmark = physicalRoot.flatMap { try? $0.bookmarkData(options: .withSecurityScope) }
-                    ?? tab.folderRootBookmark
-                _ = scope
+                let folder = controller.sessionFolderBookmark()
                 return ControllerTabSnapshot(
                     controller: controller,
                     tab: TabSnapshot(
@@ -224,8 +232,8 @@ extension WindowCoordinator {
                             syntaxOverride: tab.syntaxOverride,
                             encoding: tab.document.encoding,
                             baseSHA256: tab.document.baselineSHA256,
-                            folderRootBookmark: bookmark,
-                            folderRootAlias: lexicalRoot ?? tab.folderRootAlias
+                            folderRootBookmark: folder?.data,
+                            folderRootAlias: folder?.alias
                         ),
                         documentID: tab.document.id,
                         documentText: tab.document.text,
