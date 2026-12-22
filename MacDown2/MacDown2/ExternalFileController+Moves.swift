@@ -92,8 +92,8 @@ extension ExternalFileController {
             && model.activeDocument?.recoveryEpoch == move.source.recoveryEpoch
     }
 
-    /// A retry is serialized with recovery writes. An edit before the retry leaves
-    /// the original recovery valid. An edit during the retry may need a fresh epoch.
+    /// Recheck the draft on the serialized recovery queue. If the user has
+    /// edited, preserve that draft even when the first attempt partly succeeded.
     func retryMove(_ move: PendingMove) async {
         guard let model, ownsPendingMove(move, in: model),
               let action = recoveryRetryAction, matchesPendingMoveRetry(action) else { return }
