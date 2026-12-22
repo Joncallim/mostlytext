@@ -89,7 +89,7 @@ public final class RecentFileDocuments {
     /// before the write, or arrived while the result was being delivered.
     public func noteWrite(_ rewrite: FileRewrite) {
         for index in bookmarks.indices {
-            guard let current = knownObjects[bookmarks[index]]?.receive(rewrite),
+            guard let current = knownObjects[bookmarks[index]]?.receive(rewrite, lexicalURL: documents[index]),
                   let published = current.fileObjectID,
                   SelectedFileIdentity(url: current.url)?.fileObjectID == published,
                   let data = boundBookmark(for: documents[index], requiring: published)

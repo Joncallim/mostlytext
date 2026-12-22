@@ -89,18 +89,16 @@ extension CommandStdinIntegrationTests {
         defer { fixture.close() }
         let store = fixture.store
         store.ambiguous = true
+        let coordinator = fixture.coordinator
+        coordinator.afterSessionRecoveryPersisted = {
+            coordinator.afterSessionRecoveryPersisted = nil
+            #expect(coordinator.commandStdinStages.count == 1)
+            #expect(coordinator.saveTask == nil)
+        }
         var writes = 0
         store.afterWrite = { [unowned store] attempted in
             writes += 1
-            switch observation {
-            case "partial": store.observation = .partiallyReadable(attempted)
-            case "unreadable": store.observation = .unreadable
-            case "replaced":
-                var other = attempted
-                other.tabs[0].documentRecoveryEpoch = UUID()
-                #expect(store.base.saveSessionVerified(other))
-            default: break
-            }
+            simulateReadback(observation, of: attempted, in: store)
         }
         let bytes = Data("pipe\r\ncafe\u{301}".utf8)
         let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
@@ -108,6 +106,11 @@ extension CommandStdinIntegrationTests {
         try fixture.receiver.submit(CommandValidatedInput(request: request, bytes: bytes),
                                     subscriber: UUID(), mailbox: mailbox)
         try await wait { mailbox.snapshot?.isTerminal == true }
+        if observation != "published" {
+            // Let any pending coordinator save complete before looking for
+            // a second write over the uncertain or competing session.
+            await fixture.coordinator.awaitScheduledSessionSaveForTesting()
+        }
         #expect(writes == 1)
         #expect(fixture.coordinator.commandStdinStages.isEmpty)
         if observation == "published" {
@@ -121,6 +124,23 @@ extension CommandStdinIntegrationTests {
         } else {
             #expect(mailbox.snapshot?.events == [.rejected(requestID: request.id, reason: .recoveryUnavailable)])
             #expect(fixture.coordinator.controllers.isEmpty)
+            #expect(store.base.loadSession()?.tabs.count == 1)
+        }
+    }
+
+    private func simulateReadback(_ observation: String, of attempted: WorkspaceSession, in store: Store) {
+        switch observation {
+        case "partial": store.observation = .partiallyReadable(attempted)
+        case "unreadable": store.observation = .unreadable
+        case "replaced":
+            guard !attempted.tabs.isEmpty else {
+                Issue.record("A refused hidden window triggered an empty session write")
+                return
+            }
+            var other = attempted
+            other.tabs[0].documentRecoveryEpoch = UUID()
+            #expect(store.base.saveSessionVerified(other))
+        default: break
         }
     }
 }

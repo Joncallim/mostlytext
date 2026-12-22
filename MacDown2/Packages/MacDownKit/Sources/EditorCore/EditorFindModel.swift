@@ -3,8 +3,6 @@ import Foundation
 import Observation
 import TextSearch
 
-// MARK: - Current-document Find state (EPIC-22 §6.14, Slice 5a)
-
 /// Owns search and navigation for one document independently of the
 /// mounted text view. Matching runs in TextSearchEngine.
 ///
@@ -382,13 +380,17 @@ private extension EditorFindModel {
 
 public extension EditorFindModel {
     /// A cancelled composition or byte-identical replacement does not
-    /// generate a SwiftUI text change. Reuse only exact unscoped results.
+    /// generate a SwiftUI text change. A selection must also have kept
+    /// its exact domain through a tracked edit.
     /// Compare the existing live UTF-16 buffer without making a new String.
     func canRetainHighlights(after change: EditorTextChange, in source: @autoclosure () -> NSString) -> Bool {
         if case let .edit(range, replacementLength) = change, range.length != replacementLength {
             return false
         }
-        guard !options.searchesSelectionOnly, !matches.isEmpty, let snapshot = searchedInputs?.text,
+        if options.searchesSelectionOnly {
+            guard case .edit = change, searchDomain != nil else { return false }
+        }
+        guard !matches.isEmpty, let snapshot = searchedInputs?.text,
               matchesAreCurrent(forLiveText: snapshot.text) else { return false }
         let live = source()
         return live.length == snapshot.utf16Length && live.isEqual(to: snapshot.text)

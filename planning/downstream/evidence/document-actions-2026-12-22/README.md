@@ -547,3 +547,20 @@ A status request can also arrive while an input method owns temporary
 text. Defer that request until composition ends. A no-op replacement in
 an active search must retain current ranges without moving the caret.
 Keep the syntax highlighter in charge of its existing callbacks.
+
+### A delayed session save and two identity checks
+
+The third consecutive guest run at the input-fix stage caught a second
+session write. A hidden window scheduled it while setting its initial
+title. After a refused pipe this timer could erase a session that had
+just been published. Drain the timer to check the persisted session,
+including a competing writer. Only registered live window observers
+should schedule these saves. Open, restored and accepted windows still
+schedule publication after registration. Keep the explicit interleaving
+where a real visible window autosaves during a pending command.
+
+For Find in Selection, retain an unchanged result only across a tracked
+edit that preserves the exact domain and content. Never restore a lost
+scope. For Recent Files, a spelling through a symlinked parent can admit
+a pending receipt. A verified chain and two current identities are
+still required before changing the persisted bookmark.

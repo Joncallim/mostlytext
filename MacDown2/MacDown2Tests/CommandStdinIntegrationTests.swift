@@ -360,10 +360,15 @@ extension CommandStdinIntegrationTests {
         let coordinator = fixture.coordinator
         let owner = try await draft(in: fixture)
         let old = try #require(owner.model.activeDocument)
+        // Settle the visible document's startup observations. The explicit
+        // intervening autosave below must run during hidden admission.
+        owner.updateTitleAndEditedState()
+        await coordinator.awaitScheduledSessionSaveForTesting()
         var sessions: [WorkspaceSession] = []
         fixture.store.beforeSave = { sessions.append($0) }
         coordinator.afterSessionRecoveryPersisted = {
             coordinator.afterSessionRecoveryPersisted = nil
+            #expect(coordinator.commandStdinStages.count == 1)
             _ = await coordinator.saveSessionResult(isAutosave: true)
         }
         let bytes = Data("accepted pipe".utf8)

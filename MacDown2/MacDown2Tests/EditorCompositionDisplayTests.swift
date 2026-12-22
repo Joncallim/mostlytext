@@ -16,11 +16,11 @@ import Themes
 import Workspace
 
 extension DocumentEditorFindNavigationTests {
-    @Test(arguments: [false, true])
-    func unchangedEditKeepsUnscopedFindHighlightsWithoutMovingCaret(paste: Bool) async throws {
+    @Test(arguments: [false, true], [false, true])
+    func unchangedEditRetainsOnlyCurrentFindHighlights(paste: Bool, scoped: Bool) async throws {
         let coordinator = Self.makeCoordinator()
         let model = coordinator.makeWindowModel()
-        let text = "cat cat"
+        let text = scoped ? "cat cat cat" : "cat cat"
         model.tabStore.newTab(document: FileDocument(text: text))
         let tab = try #require(model.tabStore.activeTab)
         let identity = tab.id.uuidString
@@ -32,6 +32,11 @@ extension DocumentEditorFindNavigationTests {
             binding: Binding(get: { live }, set: { live = $0 })
         )
         let find = await Self.activeFindModel(in: store, identity: identity, query: "cat", text: text)
+        let domain = NSRange(location: 0, length: 7)
+        if scoped {
+            find.options.searchesSelectionOnly = true
+            try #require(await find.updateMatches(in: text, selection: domain))
+        }
         _ = editorStore.system(for: identity, initialText: text, configuration: .default)
         let (_, window) = Self.mountInWindow(AnyView(split.editorPane))
         defer { window.contentView = nil; window.close() }
@@ -47,6 +52,25 @@ extension DocumentEditorFindNavigationTests {
         split.applyFindHighlights(find, reveal: false)
         try #require(view.findMatches.count == 2)
         let index = find.currentIndex
+        try repeatContent(system: system, view: view, paste: paste)
+        #expect(system.text == text)
+        #expect(system.selectedRange == caret)
+        if scoped, !paste {
+            #expect(find.searchDomainLost)
+            #expect(find.matches.isEmpty)
+            #expect(view.findMatches.isEmpty)
+            return
+        }
+        #expect(find.searchDomain == (scoped ? domain : nil))
+        #expect(find.matches.map(\.range.location) == [0, 4])
+        #expect(view.findMatches == find.matches)
+        #expect(view.currentFindMatchIndex == index)
+        checkReplacement(system: system, view: view, paste: paste)
+        #expect(live == (scoped ? "dog cat cat" : "dog cat"))
+        #expect(system.text == live)
+    }
+
+    private func repeatContent(system: EditorTextSystem, view: EditorTextView, paste: Bool) throws {
         let marked = NSRange(location: NSNotFound, length: 0)
         if paste {
             system.selectedRange = .init(location: 0, length: 3)
@@ -57,16 +81,9 @@ extension DocumentEditorFindNavigationTests {
             view.setMarkedText("", selectedRange: .init(location: 0, length: 0), replacementRange: marked)
             try #require(!view.hasMarkedText())
         }
-        #expect(system.text == text)
-        #expect(system.selectedRange == caret)
-        #expect(find.matches.count == 2)
-        #expect(view.findMatches == find.matches)
-        #expect(view.currentFindMatchIndex == index)
-        try checkReplacement(system: system, view: view, paste: paste)
-        #expect(live == "dog cat")
     }
 
-    private func checkReplacement(system: EditorTextSystem, view: EditorTextView, paste: Bool) throws {
+    private func checkReplacement(system: EditorTextSystem, view: EditorTextView, paste: Bool) {
         // A real change to those bytes must still invalidate the ranges immediately.
         let marked = NSRange(location: NSNotFound, length: 0)
         system.selectedRange = .init(location: 0, length: 3)
@@ -76,7 +93,6 @@ extension DocumentEditorFindNavigationTests {
             view.setMarkedText("dog", selectedRange: .init(location: 3, length: 0), replacementRange: marked)
             view.unmarkText()
         }
-        #expect(system.text == "dog cat")
         #expect(view.findMatches.isEmpty)
     }
 }

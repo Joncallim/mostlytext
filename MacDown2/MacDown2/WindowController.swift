@@ -231,7 +231,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
                 window?.representedURL = url
             }
             window?.isDocumentEdited = isDirty
-            coordinator?.scheduleSaveSession()
+            coordinator?.scheduleSaveSession(for: self)
         }
 
         // Re-attach the highlighter if the active document's format changed
@@ -384,7 +384,7 @@ extension WindowController {
         guard !isClosed else { return }
         // AppKit uses this delegate hook when a document window or native tab becomes key.
         coordinator?.updateKeyModel()
-        coordinator?.scheduleSaveSession()
+        coordinator?.scheduleSaveSession(for: self)
         // The inactive polling cadence is intentionally low; refresh once
         // synchronously when a native tab becomes visible again.
         updateTitleAndEditedState()

@@ -56,8 +56,10 @@ struct RecentWriteHistory {
         self.path = path
     }
 
-    mutating func receive(_ write: FileRewrite) -> FileRevision? {
-        guard write.prior.fileObjectID == object || write.published.url == path else { return nil }
+    mutating func receive(_ write: FileRewrite, lexicalURL: URL) -> FileRevision? {
+        // Saves through a symlinked parent retain the user's spelling.
+        guard write.prior.fileObjectID == object || write.published.url == path || write.published.url == lexicalURL
+        else { return nil }
         // Do not accumulate history for unrelated files at a reused path.
         // If a chain is lost, leave the older bookmark subject to validation.
         if receipts.count == 16 {

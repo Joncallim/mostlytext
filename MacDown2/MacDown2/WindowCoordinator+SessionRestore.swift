@@ -119,6 +119,7 @@ extension WindowCoordinator {
                 refreshed.document = loaded
                 let controller = makeRestoredController(tab: refreshed)
                 controllers.append(controller)
+                scheduleSaveSession()
                 applyRestoredState(controller: controller, tab: refreshed)
                 if let front = newerKeyWindow(than: 0), let window = controller.window {
                     front.addTabbedWindow(window, ordered: .below)
@@ -219,6 +220,7 @@ extension WindowCoordinator {
         for tab in tabs {
             let controller = makeRestoredController(tab: tab)
             controllers.append(controller)
+            scheduleSaveSession()
             applyRestoredState(controller: controller, tab: tab)
 
             if firstController == nil {

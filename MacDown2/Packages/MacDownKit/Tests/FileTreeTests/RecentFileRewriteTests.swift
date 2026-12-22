@@ -59,26 +59,34 @@ extension RecentFileDocumentsTests {
 }
 
 extension RecentFileDocumentsTests {
-    @Test(arguments: [false, true])
-    func delayedReceiptsForConsecutiveChangesMustReachTheLastFile(reversed: Bool) throws {
+    @Test(arguments: [false, true], [false, true])
+    func delayedReceiptsForConsecutiveChangesMustReachTheLastFile(reversed: Bool, alias: Bool) throws {
         let file = try TempFile(name: "queued.md")
+        let sibling = try TempFile()
+        let folder = sibling.url.deletingLastPathComponent().appendingPathComponent("alias", isDirectory: true)
+        let url = alias ? folder.appendingPathComponent("queued.md") : file.url
+        if alias {
+            let parent = file.url.deletingLastPathComponent()
+            try FileManager.default.createSymbolicLink(at: folder, withDestinationURL: parent)
+        }
         let prefs = try makePreferences()
         let files = FileStore()
         let recents = RecentFileDocuments(preferences: prefs)
-        let before = try files.readRevision(from: file.url)
-        recents.record(file.url, loaded: before)
-        let middle = try files.write("second", to: file.url, expectedRevision: before)
-        let last = try files.write("third", to: file.url, expectedRevision: middle)
+        let before = try files.readRevision(from: url)
+        recents.record(url, loaded: before)
+        let middle = try files.write("second", to: url, expectedRevision: before)
+        let last = try files.write("third", to: url, expectedRevision: middle)
         let first = try #require(FileRewrite(prior: before, published: middle))
         let second = try #require(FileRewrite(prior: middle, published: last))
         recents.noteWrite(reversed ? second : first)
         // The missing receipt is needed to establish continuity.
         let cold = RecentFileDocuments(preferences: prefs, preservesUnavailableBookmarks: true)
-        #expect(cold.resolve(file.url) == nil)
+        #expect(cold.resolve(url) == nil)
         recents.noteWrite(reversed ? first : second)
-        #expect(recents.resolve(file.url)?.fileObjectID == last.fileObjectID)
+        #expect(recents.resolve(url)?.fileObjectID == last.fileObjectID)
         let loaded = RecentFileDocuments(preferences: prefs)
-        #expect(loaded.resolve(file.url)?.fileObjectID == last.fileObjectID)
+        #expect(loaded.resolve(url)?.fileObjectID == last.fileObjectID)
+        #expect(loaded.documents == [url.standardizedFileURL])
     }
 }
 

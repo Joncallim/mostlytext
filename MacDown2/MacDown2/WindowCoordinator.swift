@@ -242,6 +242,14 @@ final class WindowCoordinator {
 
     // MARK: - Session
 
+    /// Window setup runs before registration. A hidden document that
+    /// fails admission must never leave a timer that publishes a session
+    /// without it over the uncertain result or another writer's tabs.
+    func scheduleSaveSession(for controller: WindowController) {
+        guard !controller.isClosed, controllers.contains(where: { $0 === controller }) else { return }
+        scheduleSaveSession()
+    }
+
     /// Schedules a session save, debounced so rapid changes coalesce into one
     /// write. Call this after any structural or document change.
     func scheduleSaveSession() {
