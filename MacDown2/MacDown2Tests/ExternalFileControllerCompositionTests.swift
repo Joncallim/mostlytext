@@ -315,7 +315,7 @@ extension ExternalSourceFidelityTests {
         try #require(controller.recoveryRetryKind == .remove)
         try FileManager.default.moveItem(at: first, to: fixture.url)
         try Data("returned".utf8).write(to: fixture.url)
-        controller.handle(.available(try source.fileStore.readSnapshot(from: fixture.url)))
+        try controller.handle(.available(source.fileStore.readSnapshot(from: fixture.url)))
         try await waitUntil("returned source") { model.activeDocument?.text == "returned" }
         await controller.drainRecovery()
         #expect(controller.pendingMove == nil)

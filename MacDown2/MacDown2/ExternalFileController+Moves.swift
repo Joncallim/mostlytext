@@ -9,8 +9,14 @@ extension ExternalFileController {
     func applyMove(_ snapshot: FileSnapshot, to document: FileDocument,
                    model: WorkspaceModel) async -> OperationContext? {
         let context = OperationContext(document: document, generation: lifecycleGeneration)
-        guard !disposed, preparingMoveGeneration != context.generation, pendingMove == nil,
-              isCurrent(context, in: model) else { return nil }
+        guard !disposed, preparingMoveGeneration != context.generation, isCurrent(context, in: model) else {
+            return nil
+        }
+        // A different recovery action may have superseded an earlier failed retry.
+        if pendingMove != nil {
+            guard recoveryRetryAction.map(matchesPendingMoveRetry) != true else { return nil }
+            pendingMove = nil
+        }
         let url = snapshot.revision.url
         guard !destinationIsOpen(url) else {
             applyUnavailable(.moveCollidesWithOpenDocument, to: document, model: model)
@@ -18,11 +24,7 @@ extension ExternalFileController {
         }
 
         preparingMoveGeneration = context.generation
-        defer {
-            if preparingMoveGeneration == context.generation {
-                preparingMoveGeneration = nil
-            }
-        }
+        defer { endMovePreparation(context.generation) }
         let rebound: FileDocument
         do {
             rebound = try await document.renamed(to: url, preparedBy: document.recoveryBuffer)
@@ -38,6 +40,44 @@ extension ExternalFileController {
         guard await prepareMoveRecovery(from: document, to: replacement) else { return nil }
         await onInitialMoveRecoveryPrepared?()
         return await finishPreparedMove(move)
+    }
+
+    /// Only a matching, recoverable failure may keep the move reserved between attempts.
+    private func endMovePreparation(_ generation: UInt) {
+        guard preparingMoveGeneration == generation else { return }
+        preparingMoveGeneration = nil
+        if pendingMove?.context.generation == generation,
+           recoveryRetryAction.map(matchesPendingMoveRetry) != true {
+            pendingMove = nil
+        }
+    }
+
+    func discardMoveRetry() {
+        if let retry = recoveryRetryAction, matchesPendingMoveRetry(retry) {
+            recoveryRetryAction = nil
+            if case .recoveryCleanup = notice {
+                notice = .none
+            }
+        }
+        pendingMove = nil
+    }
+
+    /// A failed rename is obsolete if the source is readable again. A failed
+    /// migration can already have removed its original recovery file. Rebase
+    /// that draft before asking for a fresh observation on the same binding.
+    func recoverReturnedSourceIfNeeded(_ url: URL, in model: WorkspaceModel) async -> Bool {
+        guard let move = pendingMove, ownsPendingMove(move, in: model),
+              preparingMoveGeneration != lifecycleGeneration else { return false }
+        discardMoveRetry()
+        guard move.replacement.state == .dirty || move.replacement.state == .conflict else { return false }
+        let generation = lifecycleGeneration
+        preparingMoveGeneration = generation
+        defer { endMovePreparation(generation) }
+        await preserveCurrentDocumentAfterStaleInitialMove(in: model)
+        if isBindingCurrent(generation: generation, url: url.standardizedFileURL) {
+            await monitor.requestRefresh(expectedURL: url, bindingToken: generation)
+        }
+        return true
     }
 
     private func destinationIsOpen(_ url: URL) -> Bool {
@@ -57,9 +97,11 @@ extension ExternalFileController {
     func retryMove(_ move: PendingMove) async {
         guard let model, ownsPendingMove(move, in: model),
               let action = recoveryRetryAction, matchesPendingMoveRetry(action) else { return }
+        guard preparingMoveGeneration != move.context.generation else { return }
+        preparingMoveGeneration = move.context.generation
+        defer { endMovePreparation(move.context.generation) }
         guard isCurrent(move.context, in: model) else {
-            pendingMove = nil
-            recoveryRetryAction = nil
+            discardMoveRetry()
             await abandonStaleMoveRetry()
             return
         }

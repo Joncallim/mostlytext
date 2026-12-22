@@ -213,7 +213,9 @@ struct ExternalFileControllerMoveRetryTests {
         let recoveryDirectory = directory.appendingPathComponent("Recovery")
         let recovery = RecoveryBuffer(recoveryDirectory: recoveryDirectory, hooks: RecoveryBufferHooks(
             beforeMarkerWrite: { path in
-                if path.pathExtension == "retired" { throw CocoaError(.fileWriteNoPermission) }
+                if path.pathExtension == "retired" {
+                    throw CocoaError(.fileWriteNoPermission)
+                }
             }
         ))
         let source = try FileDocument(fileURL: url, recoveryBuffer: recovery).load().edited(text: "old draft")

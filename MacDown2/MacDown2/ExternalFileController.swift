@@ -129,6 +129,9 @@ final class ExternalFileController {
         switch observation {
         case let .available(snapshot):
             guard snapshot.revision.url.standardizedFileURL == boundURL else { return false }
+            if await recoverReturnedSourceIfNeeded(snapshot.revision.url, in: model) {
+                return false
+            }
             applyAvailable(snapshot, to: document, model: model)
             return true
         case let .moved(snapshot):
