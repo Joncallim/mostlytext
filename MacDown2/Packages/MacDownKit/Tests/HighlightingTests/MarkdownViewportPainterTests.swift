@@ -24,6 +24,7 @@ struct MarkdownViewportPainterTests {
         let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 500, height: 250),
                               styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
         host.frame = NSRect(x: 0, y: 0, width: 500, height: 250)
         window.contentView = host
         window.makeKeyAndOrderFront(nil)

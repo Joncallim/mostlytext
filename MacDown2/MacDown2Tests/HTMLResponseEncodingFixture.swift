@@ -111,6 +111,7 @@ final class HTMLResponseEncodingFixture {
         }
         window = NSWindow(contentRect: host.bounds, styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
         window.contentView = host
         window.makeKeyAndOrderFront(nil)
         owner.setCurrentPreviewDocument { [weak self] in (self?.tabID, self?.document) }
