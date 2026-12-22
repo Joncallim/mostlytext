@@ -604,3 +604,28 @@ test to repaint. Retain stable, missing, superseded and evicted controls.
 Then run the original mounted optimized lifecycle and full-parse oracle.
 This is a color correctness requirement independent of the deferred
 50 ms goal and of the historical #19 read failure.
+
+### Long-distance navigation before input
+
+The separate ten-edit run failed the `end-word` accent bitmap on both
+the original and revised painter. The start of the last paragraph was
+1060366. Before input the visible range was [1060105, 1060413). With
+no input and the clip still at y=600648.5, TextKit settled to
+[1058017, 1058793). Even a manual paint could only style the wrong
+paragraphs. Selection and first responder did not prevent this.
+Repeating the scroll immediately or forcing viewport layout did not
+resolve it. Repeating after a timed wait gave inconsistent results.
+
+For a nonanimated explicit reveal on a mounted document over the existing
+one-million-unit estimation threshold, resolve the target text location
+before asking AppKit to scroll to that range. Use the TextKit 2 viewport
+controller only for an offscreen destination. Preserve the exact selection,
+multiple carets and composition. Keep clamping, frame sizing and ordinary
+scrolling. Do not schedule another jump or move the caret during a delayed
+height update. Animated outline navigation keeps its own ownership.
+
+The display test must check that the settled viewport includes the edit
+as well as matching the independent accent oracle. Retain the before and
+after pixel comparisons and the original timing boundary. Report time for
+the navigation separately. Check an unrelated selection, scroll away,
+shrink, IME and the original return trip after the change.
