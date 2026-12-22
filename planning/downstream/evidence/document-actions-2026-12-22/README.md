@@ -573,3 +573,43 @@ has changed or cannot be verified. A refusal with the same authoritative
 session or still-absent file must leave the visible save intact. New
 edits can still schedule their own save. A matching complete readback
 of the attempted session continues to confirm it.
+
+### Hosted regression boundaries
+
+The first hosted app run on `8d4b43a9` reported six issues
+in 942 tests. The cancellation checks must reject at the observed file
+load or root rebuild, even if the coordinator now checks permission to
+continue at an earlier handoff. An outstanding cleanup belongs to the
+live document. Preserve that retry target and its last session before
+attempting a launch read, then check again after any suspension before
+publication. Save As keeps its existing exemption for the publishing
+model only.
+
+The native heading case for 東京 found the previous case’s Target link.
+Treat the coordinator’s launch session as part of each window fixture,
+including folder navigation. Confirm window ownership in the native
+client and retain the actual link press and visible text checks. The
+large Preview test reached the end of the scroll range and timed out
+at the last heading. Record the other predicates before attributing it
+to the same cause. Keep the time limits and required navigation intact.
+
+A local reproduction separated two causes. Even with one key window
+and the right last heading painted, the retained source selection
+stayed at the end of the document. Restore the source selection for an
+explicit Markdown **Outline** action on an exact, idle, detached editor.
+Use only the active document and already retained system. Do not mount,
+focus, flash or animate hidden content. In-document table-of-contents
+links retain their separate Preview-only contract. Test both a matching
+source and canonically equivalent but different bytes.
+
+A recovery directory deliberately replaced by a file is a read failure.
+The relaunch must block all publication while it is inaccessible, keep
+the last verified bytes, then recover the original draft on the same
+store once the obstruction is removed. The live termination action
+must still point at the exact window that can retry cleanup.
+
+Another window can finish a save while a session write is awaiting
+recovery. Cleanup can become pending without changing the saved text,
+generation or tab. At the last suspension, check the current retry
+owner again before publishing. Test the real failed removal, the
+unchanged prior session, the target and the successful retry.

@@ -99,6 +99,42 @@ struct OutlineActionOwnershipTests {
         #expect(session.result?.text.utf8.elementsEqual(second.text.utf8) == true)
     }
 
+    @Test(arguments: [false, true])
+    func previewOnlyOutlineSelectsOnlyAnExactRetainedSource(_ stale: Bool) async throws {
+        let source = "# Å\n\n# Destination"
+        try await withEditor("retained.md", text: source) { _, owner, system, _, _ in
+            let outline = owner.outlineController
+            let id = try #require(owner.model.tabStore.activeTabID)
+            owner.model.tabStore.setPreviewLayout(.previewOnly, for: id)
+            try await waitFor {
+                outline.items.count == 2 && system.isDetachedFromEditorView && system.textView.window == nil
+            }
+            let hidden = stale ? source.replacingOccurrences(of: "Å", with: "Å") : source
+            if stale {
+                system.setText(hidden)
+                try #require(source == system.text && !source.isExactlyEqual(to: system.text))
+            }
+            let initial = EditorSelectionSet(single: NSRange(location: 0, length: 0))
+            system.selectionSet = initial
+            let responder = owner.window?.firstResponder
+            outline.activate(1)
+            try #require(outline.pendingJumpLineRange != nil)
+            try await waitFor { outline.pendingJumpLineRange == nil }
+            let heading = (source as NSString).range(of: "# Destination", options: .literal)
+            #expect(system.selectionSet == (stale ? initial : EditorSelectionSet(single: heading)))
+            #expect(system.isDetachedFromEditorView && system.textView.window == nil)
+            #expect(owner.window?.firstResponder === responder)
+            #expect(system.text.isExactlyEqual(to: hidden))
+            #expect(owner.model.activeDocument?.text.isExactlyEqual(to: source) == true)
+            if !stale {
+                owner.model.tabStore.setPreviewLayout(.defaultMode, for: id)
+                try await waitFor { system.canApplyCommandEdit && system.textView.window === owner.window }
+                #expect(system.selectionSet == EditorSelectionSet(single: heading))
+                #expect(system.text.isExactlyEqual(to: source))
+            }
+        }
+    }
+
     @Test func aClickDuringMarkdownDebounceNeverJumpsToUnrelatedText() async throws {
         let original = "# A\n\n# B\n"
         let prefix = "XYZ\n\n"

@@ -121,6 +121,11 @@ extension WindowCoordinator {
         guard !launchPublicationBlocked else { return .sessionPublicationFailed }
         if launchSession?.tabs.isEmpty == false,
            publishingControllers(stdin).contains(where: { !$0.model.tabStore.tabs.isEmpty }) {
+            // A live cleanup has a retry owner. Do not replace that result with a failed
+            // launch read of the same recovery path or consume another copy of this tab.
+            if let pending = pendingCleanup(excluding: publishingModel) {
+                return .pendingRecoveryCleanup(pending)
+            }
             // New Tab is available while Welcome is still visible.
             // Include every pending draft before the first nonempty write.
             await settleLaunchRestoration()
@@ -134,12 +139,14 @@ extension WindowCoordinator {
         return await publishSession(allowing: publishingModel, isAutosave: isAutosave, stdin: stdin)
     }
 
+    private func pendingCleanup(excluding publishingModel: WorkspaceModel?) -> WindowController? {
+        controllers.first { $0.model.hasPendingRecoveryCleanup && $0.model !== publishingModel }
+    }
+
     private func publishSession(allowing publishingModel: WorkspaceModel?,
                                 isAutosave: Bool, stdin: StdinPublication?) async -> SessionSaveResult {
         for attempt in 0 ..< 2 {
-            if let pendingController = controllers.first(where: {
-                $0.model.hasPendingRecoveryCleanup && $0.model !== publishingModel
-            }) {
+            if let pendingController = pendingCleanup(excluding: publishingModel) {
                 return .pendingRecoveryCleanup(pendingController)
             }
             let (snapshot, activeID) = sessionSnapshot(stdin)
@@ -173,6 +180,11 @@ extension WindowCoordinator {
                     continue
                 }
                 return .sessionPublicationFailed
+            }
+            // A clean save can finish its removal attempt while recovery
+            // is suspended, without changing the captured document.
+            if let pending = pendingCleanup(excluding: publishingModel) {
+                return .pendingRecoveryCleanup(pending)
             }
             let pending = deferredWelcomeFiles?.records ?? []
             let session = WorkspaceSession(tabs: snapshot.map(\.tab.record) + pending, activeTabID: activeID)

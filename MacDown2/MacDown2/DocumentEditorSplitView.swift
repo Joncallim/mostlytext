@@ -391,6 +391,8 @@ private extension DocumentEditorSplitView {
             editor.revealSelection(utf16Range: range, flash: true, animated: true) { [weak scroll] in
                 scroll?.releaseJumpHold(hold)
             }
+        } else if !previewLayout.showsEditor, let target {
+            rememberOutlineSelection(map.utf16Range(ofLines: lines), matching: target.text)
         }
     }
 }
