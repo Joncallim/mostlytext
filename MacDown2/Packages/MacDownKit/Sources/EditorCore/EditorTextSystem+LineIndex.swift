@@ -91,7 +91,9 @@ extension EditorTextSystem {
     func compositionDidEnd() {
         rebuildLineIndex()
         storedSelectionSet = nil
+        isPublishingCompositionEnd = true
         textView.didChangeText()
+        isPublishingCompositionEnd = false
         compositionEndedObserver?()
     }
 

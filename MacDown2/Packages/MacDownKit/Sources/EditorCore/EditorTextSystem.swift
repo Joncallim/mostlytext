@@ -67,6 +67,8 @@ public final class EditorTextSystem {
     /// `textDidChange` edit callback. The mounted highlighter uses this to
     /// discard any pre-composition parse and request a fresh visible paint.
     public var compositionEndedObserver: (() -> Void)?
+    /// True only while repairing the binding after unmarking or clearing the marked range.
+    var isPublishingCompositionEnd = false
     /// The final layout of a long caret jump can reveal text without a new
     /// clip bounds notification. Let the viewport painter recheck that text.
     package var caretJumpSettledObserver: (() -> Void)?

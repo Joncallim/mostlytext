@@ -125,6 +125,7 @@ extension ExternalFileController {
             coordinator?.scheduleSaveSession()
             return .applied
         case .useExternal:
+            guard !isComposing else { return .superseded }
             let replacement = document.reloadedFromExternal(snapshot)
             let generation = lifecycleGeneration
             let tabID = model.tabStore.activeTab?.id
@@ -137,7 +138,7 @@ extension ExternalFileController {
             // The monitor may advance the pending disk revision while text and conflict state stay unchanged.
             // Admit the captured choice only against the same document, binding and disk authority. Do not use
             // mutationGeneration alone: metadata-only reconciles can advance it without superseding the choice.
-            guard let current = model.activeDocument,
+            guard !isComposing, let current = model.activeDocument,
                   isSameUseExternalChoice(
                       document, as: current, generation: generation, removedVersion: replacement.mutationGeneration
                   )

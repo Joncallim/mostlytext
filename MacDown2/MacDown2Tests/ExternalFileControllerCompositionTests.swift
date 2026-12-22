@@ -60,7 +60,7 @@ extension ExternalSourceFidelityTests {
         let controller = fixture.controller
         let observation = HandledObservation()
         controller.afterObservationContextHandled = { context in
-            if context.expectedURL == url, case let .available(snapshot) = context.observation {
+            if context.expectedURL == url.standardizedFileURL, case let .available(snapshot) = context.observation {
                 observation.text = snapshot.text
             }
         }
@@ -136,13 +136,13 @@ extension ExternalSourceFidelityTests {
         defer { controller.onInitialMoveRecoveryPrepared = nil }
         await controller.applyMove(snapshot, to: source, model: fixture.model)
         try await waitUntil("destination binding") { observation.text == "moved bytes" }
-        #expect(fixture.model.activeDocument?.fileURL == url)
+        #expect(fixture.model.activeDocument?.fileURL == url.standardizedFileURL)
         #expect(fixture.model.activeDocument?.text.isExactlyEqual(to: draft) == true)
         try #require(fixture.editor.textView.hasMarkedText())
         fixture.editor.textView.unmarkText()
         try await waitUntil("conflict at destination") { fixture.model.activeDocument?.state == .conflict }
         let document = try #require(fixture.model.activeDocument)
-        #expect(document.fileURL == url)
+        #expect(document.fileURL == url.standardizedFileURL)
         #expect(document.text.isExactlyEqual(to: "a😀e\u{301}に end\r\n"))
         #expect(document.recoveryEpoch != source.recoveryEpoch)
         #expect(try Data(contentsOf: url) == Data("moved bytes".utf8))

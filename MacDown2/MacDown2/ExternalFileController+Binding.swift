@@ -46,6 +46,7 @@ extension ExternalFileController {
             return
         }
 
+        compositionRefresh = nil
         lifecycleGeneration &+= 1
         let generation = lifecycleGeneration
         bindTask?.cancel()

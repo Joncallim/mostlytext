@@ -1,3 +1,4 @@
+import Combine
 import EditorCore
 import FileCore
 import Foundation
@@ -34,6 +35,7 @@ final class ExternalFileController {
     @ObservationIgnored weak var coordinator: WindowCoordinator?
     @ObservationIgnored weak var owner: WindowController?
     @ObservationIgnored var boundURL: URL?
+    @ObservationIgnored var compositionRefresh: AnyCancellable?
     @ObservationIgnored var noticeTask: Task<Void, Never>?
     @ObservationIgnored var bindTask: Task<Void, Never>?
     @ObservationIgnored var bindRetryTask: Task<Void, Never>?
@@ -155,6 +157,7 @@ final class ExternalFileController {
     func dispose() {
         guard !disposed else { return }
         disposed = true
+        compositionRefresh = nil
         lifecycleGeneration &+= 1
         bindTask?.cancel()
         bindRetryTask?.cancel()
@@ -175,6 +178,9 @@ final class ExternalFileController {
         guard reconciliation.disposition != .noChange else { return }
         let replacement = reconciliation.document
         let textChanged = !replacement.text.isExactlyEqual(to: document.text)
+        if textChanged, deferReloadForComposition() {
+            return
+        }
         model.tabStore.updateActiveDocument { _ in replacement }
         updateMonitorRevision(from: replacement)
 
@@ -191,12 +197,7 @@ final class ExternalFileController {
             persistRecovery(for: replacement)
             noticeTask?.cancel()
             notice = .conflict
-        case .conflictClearedToDirty:
-            latestExternalSnapshot = nil
-            if replacement.state != .conflict, case .conflict = notice {
-                notice = .none
-            }
-        case .metadataAdvanced, .noChange:
+        case .conflictClearedToDirty, .metadataAdvanced, .noChange:
             latestExternalSnapshot = nil
             if replacement.state == .clean {
                 removeRecovery(for: replacement)
@@ -260,6 +261,10 @@ final class ExternalFileController {
         noticeTask?.cancel()
         notice = .unavailable(issue)
         coordinator?.scheduleSaveSession()
+    }
+
+    var boundEditor: EditorTextSystem? {
+        editorStore.existingSystem(for: identity)
     }
 
     func replaceEditorText(with text: String) {
@@ -329,7 +334,7 @@ extension ExternalFileController {
         else { return }
 
         self.pendingMove = nil
-        let replacement = pendingMove.replacement
+        let replacement = replacementForMove(pendingMove)
         let snapshot = pendingMove.snapshot
         model.tabStore.updateActiveDocument { _ in replacement }
         synchronize(with: replacement)
