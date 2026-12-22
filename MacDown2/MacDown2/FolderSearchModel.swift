@@ -78,9 +78,23 @@ final class FolderSearchModel {
         didSet { replacementDidChange() }
     }
 
-    var isReplaceVisible = false
-    var isConfirmingReplace = false
-    var excludedPaths: Set<String> = []
+    var isReplaceVisible = false {
+        didSet {
+            if !isReplaceVisible {
+                replaceConfirmation = nil
+            }
+        }
+    }
+
+    var replaceConfirmation: FolderReplaceConfirmation?
+    var isConfirmingReplace: Bool {
+        replaceConfirmation != nil
+    }
+
+    var excludedPaths: Set<String> = [] {
+        didSet { replaceConfirmation = nil }
+    }
+
     var expandedPaths: Set<String> = []
     var previews: [String: ReplacementFilePreview] = [:]
     var isReplacing = false

@@ -123,7 +123,7 @@ struct WorkspaceIndexRefreshBehaviorTests {
         search.replacement = "changed"
         search.setIncluded(false, path: "a.md")
         search.requestReplace()
-        #expect(search.isConfirmingReplace)
+        let beforeRefresh = try #require(search.replaceConfirmation).id
         let previousSummary = FolderReplaceSummary(replacedMatches: 1, replacedFiles: 1, skipped: [])
         search.replaceSummary = previousSummary
 
@@ -138,7 +138,10 @@ struct WorkspaceIndexRefreshBehaviorTests {
         #expect(!search.isIncluded(path: "c.md"))
 
         search.requestReplace()
-        search.confirmReplace()
+        let afterRefresh = try #require(search.replaceConfirmation).id
+        search.confirmReplace(beforeRefresh)
+        #expect(search.replaceConfirmation?.id == afterRefresh)
+        search.confirmReplace(afterRefresh)
         for _ in 0 ..< 200 where search.isReplacing {
             try await Task.sleep(for: .milliseconds(25))
         }
@@ -335,5 +338,32 @@ extension WorkspaceIndexRefreshBehaviorTests {
             suiteName: suiteName,
             stateDirectory: stateDirectory
         )
+    }
+}
+
+extension WorkspaceIndexRefreshBehaviorTests {
+    @Test func closingARootedWindowRevokesItsPendingReplace() async throws {
+        let root = try tempRoot(["a.md"])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("a.md")
+        try Data("needle".utf8).write(to: file)
+        let fixture = try await makeController(root: root)
+        defer { fixture.retire() }
+        let search = fixture.controller.folderSearchModel
+        search.query = "needle"
+        search.replacement = "changed"
+        try await waitForSearch(search, paths: ["a.md"])
+        search.requestReplace()
+        let previous = try #require(search.replaceConfirmation).id
+        fixture.coordinator.removeController(fixture.controller)
+        fixture.controller.close()
+        #expect(fixture.controller.isClosed)
+        #expect(search.root == nil)
+        #expect(search.publicationRoot == nil)
+        #expect(!search.isConfirmingReplace)
+        search.confirmReplace(previous)
+        #expect(search.replaceTask == nil)
+        await search.replaceTask?.value
+        #expect(try Data(contentsOf: file) == Data("needle".utf8))
     }
 }

@@ -24,6 +24,7 @@ struct FolderSearchView: View {
     let onOpen: (FolderSearchModel.PresentedResult) -> Void
 
     var body: some View {
+        let review = model.replaceConfirmation
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
                 TextField("Search in Folder…", text: $model.query)
@@ -53,13 +54,21 @@ struct FolderSearchView: View {
         .padding(.horizontal, 4)
         .confirmationDialog(
             confirmationTitle,
-            isPresented: $model.isConfirmingReplace,
-            titleVisibility: .visible
-        ) {
-            Button("Replace", role: .destructive) { model.confirmReplace() }
+            isPresented: Binding(
+                get: { review != nil && review?.id == model.replaceConfirmation?.id },
+                set: {
+                    if !$0, let review {
+                        model.dismissReplace(review.id)
+                    }
+                }
+            ),
+            titleVisibility: .visible,
+            presenting: review
+        ) { presented in
+            Button("Replace", role: .destructive) { model.confirmReplace(presented.id) }
                 .accessibilityIdentifier("folderReplaceConfirm")
-            Button("Cancel", role: .cancel) {}
-        } message: {
+            Button("Cancel", role: .cancel) { model.dismissReplace(presented.id) }
+        } message: { _ in
             Text(
                 "This rewrites the files on disk and cannot be undone. Files open with unsaved changes are skipped."
             )
@@ -118,8 +127,9 @@ struct FolderSearchView: View {
     }
 
     private var confirmationTitle: String {
-        let files = model.includedResults.count
-        let matches = model.includedMatchCount
+        guard let review = model.replaceConfirmation else { return "" }
+        let files = review.plans.count
+        let matches = review.plans.reduce(0) { $0 + $1.matches.count }
         return FolderSearchCountCopy.confirmation(matches: matches, files: files).message(locale: locale)
     }
 
