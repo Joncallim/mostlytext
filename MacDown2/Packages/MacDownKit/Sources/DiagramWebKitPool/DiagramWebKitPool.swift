@@ -13,6 +13,9 @@ import Foundation
 /// (loading a harness into a fresh page) is the expensive part, and
 /// nothing about a single document owns a pool exclusively.
 public actor DiagramWebKitPool {
+    /// The script budget starts only when a prepared page is available.
+    public static let defaultScriptTimeout: Duration = .seconds(5)
+
     /// Queueing and cold WebKit navigation may outlast one diagram's script
     /// budget. Six requests through the standard two-slot pool can wait for
     /// two earlier five-second evaluation windows before acquiring a page.
@@ -45,7 +48,7 @@ public actor DiagramWebKitPool {
         harnessResourceName: String,
         bundle: Bundle,
         poolSize: Int = 2,
-        timeout: Duration = .seconds(5),
+        timeout: Duration = DiagramWebKitPool.defaultScriptTimeout,
         admissionTimeout: Duration? = nil,
         bundledSchemeResourceNames: Set<String>? = nil,
         runsWithoutWindowThrottling: Bool = false,

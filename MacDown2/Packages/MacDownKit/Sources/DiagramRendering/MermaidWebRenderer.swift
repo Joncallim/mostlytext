@@ -16,7 +16,7 @@ public actor MermaidWebRenderer: MermaidDiagramRendering {
 
     public init(
         poolSize: Int = 2,
-        timeout: Duration = .seconds(5),
+        timeout: Duration = DiagramWebKitPool.defaultScriptTimeout,
         maxOutputBytes: Int = MermaidWebRenderer.defaultMaxOutputBytes,
         includeRaster: Bool = true,
         runsWithoutWindowThrottling: Bool = false

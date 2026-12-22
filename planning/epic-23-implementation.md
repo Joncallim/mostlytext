@@ -1033,3 +1033,27 @@ test. Require the helper itself to measure the operation, reject anything
 except a non-regular-file failure and exit cleanly. A helper that hangs
 after the signal or exits without it must fail. All three controls behaved
 as intended. The provider and its timeouts are independent of this probe.
+
+## Diagram memory and execution policy, 22 December 2026
+
+Keep the [measured renderer limits](downstream/evidence/finder-reply-2026-12-22/README.md#preview-and-export-policy)
+for Preview and export. One request can wait for a page for up to 15 seconds.
+A ready page gets five seconds for its evaluation. Keep one execution default
+in the existing WebKit pool and use it for all three renderers. Continue
+to refuse input over 64 KiB and SVG over 2 MiB. Finder has separate,
+shorter deadlines. Keep its passive fallback and file and network restrictions.
+
+The real renderer probes bypass the app's diagram caches. The three shared
+app caches each have room for 128 entries and 8 MiB of retained payloads.
+Count UTF-8 SVG bytes plus the retained PNG for Mermaid. The shipping
+limits admit each individual result. A caller providing a smaller cache
+budget can receive a valid render too large for that cache.
+Return it to the caller without inserting it or evicting useful older results.
+For results that fit individually, keep least-recently-used eviction and
+replacement accounting. Preserve keys, palette, destination, raster and
+vector limits, and the existing cancellation and shutdown ownership.
+
+Test exact byte fits, a multibyte spill across the aggregate boundary, repeated
+uncacheable results and a warm hit after a spill. Pin the production defaults
+and exercise source refusal, viewport geometry, cancellation and teardown
+with the optimized build. Keep memory observations separate from byte limits.

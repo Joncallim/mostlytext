@@ -64,11 +64,15 @@ public actor D2DiagramCache: D2DiagramRendering {
     }
 
     private func store(key: Key, value: RenderedD2Diagram) {
+        // A valid result can exceed the cache budget by itself. Return it
+        // uncached without flushing the caller's other warm diagrams.
+        let bytes = value.svg.utf8.count
+        guard budget.maxEntries > 0, bytes <= budget.maxAggregateSVGBytes else { return }
         // Replacing a key (two concurrent renders of one diagram) must not double-count its bytes.
         if let replaced = entries.updateValue(value, forKey: key) {
             totalBytes -= replaced.svg.utf8.count
         }
-        totalBytes += value.svg.utf8.count
+        totalBytes += bytes
         touch(key)
         evictIfNeeded()
     }

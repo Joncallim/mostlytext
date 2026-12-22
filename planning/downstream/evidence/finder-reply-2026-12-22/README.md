@@ -113,6 +113,51 @@ case. It checks stress, wide, tall, mixed-engine and recovery outcomes and
 executes the pool cancellation and retirement cases in Release. Sequential
 engine checks alone do not establish correct composition on a single page.
 
+### Measured limits after separating the D2 cases
+
+[Run 51065177273](https://github.com/Joncallim/mostlytext/actions/runs/51065177273)
+tested the merge of `ff83bd2a` and `c3f3f8c6` at
+`7052bfeafe95d21930b7cbf7439b7f6e3ae320f2`,
+tree `45076182be800fd80409b1fa1acbd76037ee81d5`
+on arm64 macOS 26.7.3 and Xcode 26.6.
+[Artifact 17552782278](https://github.com/Joncallim/mostlytext/actions/runs/51065177273/artifacts/17552782278)
+has SHA-256 `fa9a837cb4104b307132400a559474cd2a8c8723c9164fbdbd671db627b68892`.
+Each of the five samples ran one matching test. The three ordinary rows
+include a cold invocation and a separate warm stress input. The two
+256-edge cases each used their own process.
+
+| Case | Cold | Warm stress | Largest successful SVG | Peak sampled host and new WebKit RSS |
+|---|---:|---:|---:|---:|
+| Mermaid | 4.668 s | 162 ms | 137,430 bytes | 383.1 MiB |
+| D2, including sequential mixed calls | 2.773 s | 345 ms | 93,586 bytes | 613.2 MiB |
+| Graphviz | 1.774 s | 54 ms | 392,855 bytes | 277.9 MiB |
+| D2 chain of 256 | 3.162 s | — | 175,506 bytes | 604.0 MiB |
+| D2 star of 256 | 3.211 s | — | 177,417 bytes | 613.4 MiB |
+
+For each row take the maximum of `test_host_rss_bytes + new_webkit_rss_bytes`
+within a single sample in `memory/<case>/samples.json`. Do not add
+independent peaks. These observations cover cold navigation, work on
+a ready page and recovery as applicable. The D2 group also loads the
+other engines. Compiler tools in the wider test group are excluded.
+The results support retaining the single D2 slot. They provide no hard
+bound on app memory or Finder latency. The 512-edge D2 run again fell
+back with `rendererUnavailable`. Keep authored source on that path.
+The same run passed the mixed export-window control with four distinct
+inline SVGs including repeated D2. The three renderer probes each refused
+65,537-byte source, output above a reduced limit and a deliberately
+short evaluation deadline.
+
+Each shared app cache retains up to 128 entries and 8 MiB of result data.
+This allows 24 MiB of cached payloads across the three registries.
+Count UTF-8 SVG and any decoded Mermaid PNG, each limited to 2 MiB. Keys,
+allocator overhead, live views and WebKit are outside that sum. The
+renderer probes bypass the app caches, so use additional cache tests
+to exercise this policy. Before repair an individual result exceeding
+a smaller, injected cache budget discarded the other entries. Seven
+assertions across three caches failed. The repaired caches return that
+result without storing it or disturbing prior entries. Ordinary shipping
+limits do not require increasing the cache size.
+
 ### SHA-256 receipts
 
 | Record | SHA-256 |
