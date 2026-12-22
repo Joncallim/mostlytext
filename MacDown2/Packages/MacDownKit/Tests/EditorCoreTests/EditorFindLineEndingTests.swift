@@ -95,6 +95,35 @@ struct EditorFindLineEndingTests {
         #expect(model.matches.map(\.range.location) == (scoped ? [2] : [2, 6]))
     }
 
+    @Test func cancellingProvisionalTextKeepsThePendingDocumentSearch() async throws {
+        let source = "cat cat"
+        let system = EditingAssistIntegrationSupport.makeSystem(text: source)
+        let window = EditingAssistIntegrationSupport.mountInWindow(system)
+        let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+        defer {
+            window.orderOut(nil)
+            withExtendedLifetime(coordinator) {}
+        }
+        system.selectedRange = NSRange(location: 3, length: 0)
+        let model = EditorFindModel(query: "cat")
+        var changed = false
+        system.textChangeObserver = {
+            changed = true
+            model.noteTextChange($0)
+        }
+        let unset = NSRange(location: NSNotFound, length: 0)
+        let pending = model.beginSearch(in: source)
+        system.textView.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0), replacementRange: unset)
+        try #require(system.textView.hasMarkedText())
+        system.textView.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: unset)
+        system.textView.unmarkText()
+        try #require(!system.textView.hasMarkedText())
+        try #require(changed)
+        try #require(system.text == source)
+        #expect(await pending.value)
+        #expect(model.matches.map(\.range.location) == [0, 4])
+    }
+
     @Test func endpointsAreMappedInUTF16AndUnsafeRangesAreRejected() throws {
         let source = "é\r\n😀\n\r\n" as NSString
         let selection = EditorSelectionSet(single: NSRange(location: 0, length: 0))
