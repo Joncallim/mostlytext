@@ -34,16 +34,15 @@ extension WindowCoordinator {
 
         let model = makeWindowModel()
         let controller = makeWindowController(model: model)
-        addController(controller, addingAsTab: addAsTab, keyWindow: keyWindow)
-        if let window = controller.window as? DocumentWindow, window.isKeyWindow {
-            window.newDocumentFocus = NewDocumentFocus()
-        }
         let key = ObjectIdentifier(controller)
         model.onManagedDocumentLifetimePrepared = { [weak self] in
             await self?.onNewDocumentLifetimePrepared?()
         }
         let encoding = Self.defaultEncoding(from: appSettings.formats)
-        pendingNewDocumentTasks[key] = Task { @MainActor [weak self, weak controller] in
+        // Start the recovery request in this same main-actor turn. A
+        // regular enqueued Task lets AppKit present an idle placeholder
+        // and dispatch typing before creation has even started.
+        pendingNewDocumentTasks[key] = Task.immediate { @MainActor [weak self, weak controller] in
             defer { self?.pendingNewDocumentTasks[key] = nil }
             guard let self, let controller else { return }
             let created = await model.newManagedDocument(encoding: encoding) {
@@ -66,6 +65,10 @@ extension WindowCoordinator {
             }
             focus.document = DocumentActionAuthority(model: model)
             window.finishNewDocumentFocus(editor: controller.editorStore.existingSystem(for: tab.id.uuidString))
+        }
+        addController(controller, addingAsTab: addAsTab, keyWindow: keyWindow)
+        if let window = controller.window as? DocumentWindow, window.isKeyWindow {
+            window.newDocumentFocus = NewDocumentFocus()
         }
     }
 }
