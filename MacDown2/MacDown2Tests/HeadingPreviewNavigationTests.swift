@@ -197,7 +197,9 @@ extension HeadingPreviewNavigationTests {
         try #require(view.hasMarkedText() && view.string == original)
         let selection = system.selectionSet
         let range = view.markedRange()
-        if !deferred { navigate(prepared) }
+        if !deferred {
+            navigate(prepared)
+        }
         #expect(prepared.scroll.consumeHeadingJump() == nil)
         #expect(view.hasMarkedText() && view.markedRange() == range)
         #expect(system.selectionSet == selection && window.firstResponder === view)

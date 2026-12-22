@@ -62,6 +62,7 @@ final class WindowCoordinator {
     /// other open window rather than only on the next launch (#34).
     let sidebarLayoutBroadcaster = SidebarLayoutBroadcaster()
     private var hasRestoredSession = false
+    let documentHandoffs = DocumentHandoffs()
     let documentOpens = KeyedSerialRunner<String>()
     @ObservationIgnored var commandReceiver: CommandApplicationReceiver?
     @ObservationIgnored var commandStdinStages: [WindowController] = [] {

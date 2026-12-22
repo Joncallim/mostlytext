@@ -328,3 +328,19 @@ These constraints apply to the affected paths regardless of the deferred
 edit-to-highlight measurement. They do not authorize changing the feed,
 publishing a binary, dropping existing release tests or weakening the
 external writer checks.
+
+## Update consent and launch order
+
+Private build 6 opened its second-launch update consent window before
+restoring the sample document. The restored window covered consent.
+Minimizing the document exposed the original unanswered prompt. On
+decline the update domain recorded automatic checks off, no profile
+upload and the prior launch. Preserve those choices and keep the existing
+update configuration and manual command.
+
+Start the update controller once after Welcome, startup document opens
+and scheduled restoration settle. Wait on the work that places windows,
+including Finder requests admitted during restoration. Do not extend
+the grace delay or hold up file opens for update work. An accepted Quit
+must suppress late presentation. Exercise the order with held tasks,
+then check normal launch and the real consent window in an isolated guest.

@@ -111,10 +111,11 @@ extension WindowCoordinator {
         admitting: (@MainActor (WindowController) -> Bool)? = nil,
         failed: (@MainActor (FileStoreError) -> Void)? = nil
     ) async {
-        guard shouldContinue?() ?? true else { return }
         // A link to a file opens (and saves to) that file; resolved first so the
         // same file is not opened twice, once through the link and once directly.
         let url = url.resolvingFinalSymlink()
+        guard let lease = await beginOpen(url, shouldContinue: shouldContinue, failed: failed) else { return }
+        defer { documentHandoffs.endRead(lease) }
         let folder = FolderOpenContext(root: folderRoot, accessURL: folderAccessURL,
                                        selectionURL: folderSelectionURL, renameURL: folderRenameURL)
         func useExisting(_ existing: WindowController) async {
@@ -166,6 +167,20 @@ extension WindowCoordinator {
         addController(controller, addingAsTab: true, keyWindow: keyWindow, useAmbientWindow: useAmbientWindow,
                       preserving: newerKeyWindow(than: applicationOpenGeneration))
         recentFileDocuments.record(url)
+    }
+
+    private func beginOpen(_ url: URL, shouldContinue: (@MainActor () -> Bool)?,
+                           failed: (@MainActor (FileStoreError) -> Void)?) async -> UUID? {
+        guard shouldContinue?() ?? true else { return nil }
+        let lease = await documentHandoffs.beginRead(url)
+        guard shouldContinue?() ?? true else { documentHandoffs.endRead(lease); return nil }
+        if hasPendingSaveAsDestination(url), liveController(for: url) == nil {
+            documentHandoffs.endRead(lease)
+            reportOpenFailure(.readFailed(underlying: WorkspaceError.recoveryCleanupRequired(url)),
+                              url: url, failed: failed)
+            return nil
+        }
+        return lease
     }
 
     private func prepareWindowForOpen(

@@ -281,3 +281,43 @@ extension LaunchRestoreSettlingTests {
         }
     }
 }
+
+extension DocumentWindowSettingsTests {
+    @Test(arguments: [false, true])
+    func updatePromptFollowsRestoreAndEveryStartupOpen(quitting: Bool) async throws {
+        let domain = "update-order-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        let order = UpdateLaunchOrder()
+        let restore = FolderSearchGate()
+        let finder = FolderSearchGate()
+        defer { restore.release(); finder.release() }
+        var events: [String] = []
+        coordinator.restoreTask = Task { @MainActor in
+            await restore.wait()
+            events.append("restore")
+        }
+        try #require(await FolderSearchGate.waitForEntry(restore.entered))
+        let launch = order.schedule(in: coordinator) { events.append("consent") }
+        try #require(launch != nil)
+        #expect(events.isEmpty)
+        let open = Task { @MainActor in
+            await finder.wait()
+            events.append("open")
+        }
+        order.include(open)
+        order.quitPending = quitting
+        restore.release()
+        try #require(await FolderSearchGate.waitForEntry(finder.entered))
+        await coordinator.restoreTask?.value
+        #expect(events == ["restore"])
+        finder.release()
+        await launch?.value
+        if quitting {
+            #expect(events == ["restore", "open"])
+            order.quitPending = false
+        }
+        order.schedule(in: coordinator) { events.append("second start") }
+        #expect(events == ["restore", "open", "consent"])
+    }
+}

@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private(set) var recentFileDocuments: RecentFileDocuments!
     private(set) var appSettings: AppSettingsModel!
     let updateChannel = UpdateChannelController()
+    let updateLaunchOrder = UpdateLaunchOrder()
     let textFilterMenu = TextFilterMenuCatalog()
     private var sessionStore: WorkspaceSessionStoring!
     private var recoveryBuffer: RecoveryBuffer!
@@ -157,7 +158,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         normalLaunchReady = true
         // Commands become available after migration, including while Welcome is open.
         defer { scheduleCommandServerStart() }
-        startUpdateChannelIfPermitted()
         themeCatalog.start()
         NSWindow.allowsAutomaticWindowTabbing = true
         applyThemeAppearanceOverride()
@@ -225,19 +225,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     /// already opened a document: launch then does not open an untitled
     /// document of its own (the saved session, if any, is still restored).
     private func proceedWithNormalLaunch(documentAlreadyOpened: Bool = false) {
+        defer {
+            updateLaunchOrder.schedule(in: coordinator) { [weak self] in
+                self?.startUpdateChannelIfPermitted()
+            }
+        }
         if !launchURLs.isEmpty {
-            coordinator.openApplicationDocuments(launchURLs, folder: launchFolderURL)
+            updateLaunchOrder.include(coordinator.openApplicationDocuments(launchURLs, folder: launchFolderURL))
         } else if let launchFolderURL {
-            Task { @MainActor in
+            updateLaunchOrder.include(Task { @MainActor in
                 await coordinator.restoreUnsavedSessionTabs()
                 await coordinator.ensureWindowExistsForReopen()
                 coordinator.openFolder(launchFolderURL)
-            }
+            })
         } else if appSettings.general.launchBehavior == .startWithNewDocument {
             if !documentAlreadyOpened {
                 coordinator.newDocument()
             }
-            Task { @MainActor in await coordinator.restoreUnsavedSessionTabs() }
+            updateLaunchOrder.include(Task { @MainActor in await coordinator.restoreUnsavedSessionTabs() })
         } else {
             // Scheduled synchronously so the tracked restore task exists before
             // any reopen event can be handled; the grace delay inside gives
@@ -285,7 +290,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         let fileURLs = Self.regularDocumentURLs(urls)
         guard !fileURLs.isEmpty else { return }
         hasPendingDocumentOpen = true
-        coordinator.openApplicationDocuments(fileURLs)
+        updateLaunchOrder.include(coordinator.openApplicationDocuments(fileURLs))
     }
 }
 

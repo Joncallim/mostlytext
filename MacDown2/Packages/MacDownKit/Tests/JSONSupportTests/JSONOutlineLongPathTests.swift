@@ -21,11 +21,11 @@ struct JSONOutlineLongPathTests {
         #expect(ids.count == 514)
         let bytes = ids.reduce(0) { $0 + $1.utf8.count }
         #expect(bytes <= 128 * ids.count)
-        let longest = ids.map { $0.utf8.count }.max() ?? 0
+        let longest = ids.map(\.utf8.count).max() ?? 0
         #expect(longest <= 128)
         #expect(JSONOutlineBuilder.visibleRows(roots, collapsed: [parent.id]).count == 2)
-        for n in [0, 255, 511] {
-            let row = parent.children[n]
+        for index in [0, 255, 511] {
+            let row = parent.children[index]
             let found = try #require(JSONOutlineBuilder.item(withID: row.id, in: roots))
             #expect(found.sourceRange == row.sourceRange)
             #expect((source as NSString).substring(with: NSRange(found.sourceRange)) == "0")
@@ -41,7 +41,8 @@ struct JSONOutlineLongPathTests {
         let original = try #require(before.first?.children)
         let key = original[1].id
         #expect(key != original[2].id)
-        let escapedID = String(decoding: try JSONEncoder().encode(key), as: UTF8.self)
+        let encoded = try JSONEncoder().encode(key)
+        let escapedID = try #require(String(data: encoded, encoding: .utf8))
         let controls = try items("{\"\(long)\\u00e9\":{\"b\":1},\(escapedID):{\"b\":3}}")
         let rewritten = try #require(controls.first?.children)
         #expect(rewritten[0].id == key)
@@ -65,7 +66,7 @@ struct JSONOutlineLongPathTests {
         let ids = JSONOutlineBuilder.allIDs(root)
         #expect(ids.count == 65)
         #expect(ids.contains("$.abcdefghij[0]"))
-        let longest = ids.map { $0.utf8.count }.max() ?? 0
+        let longest = ids.map(\.utf8.count).max() ?? 0
         #expect(longest <= 128)
     }
 }

@@ -19,6 +19,8 @@ struct PreviewLiveSource: Sendable {
     var editorText: String
     var publishedText: String
     var isKeyWindow: Bool
+    /// Reconversion can own a selection without changing any source byte.
+    var hasMarkedText = false
 }
 
 /// One immutable request owns its source. A matching digest or equal-looking
@@ -38,7 +40,7 @@ struct PreviewSourceBinding: Sendable {
     /// A delayed native action must belong to the current prepared layout as
     /// well as the current source, even when a later snapshot reused an ID.
     func allowsNavigation(frameID: UUID, currentFrameID: UUID, live: PreviewLiveSource?) -> Bool {
-        frameID == currentFrameID && live?.isKeyWindow == true && isCurrent(live)
+        frameID == currentFrameID && live?.isKeyWindow == true && live?.hasMarkedText == false && isCurrent(live)
     }
 }
 

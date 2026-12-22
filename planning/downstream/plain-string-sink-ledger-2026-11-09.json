@@ -22,13 +22,13 @@
     "MacDown2/MacDown2/WindowController+Encoding.swift": "264e9afbb0b3ab4e1402f8e42cf5409aad0d83130e1e3f60ae0f806d6935979d",
     "MacDown2/MacDown2/WindowController.swift": "e36ceb89b39e521d4d1a108ee9ee76c6588075b1bb27bd56a11c619d9d07f91d",
     "MacDown2/MacDown2/WindowCoordinator+FileTree.swift": "a6853cc78dba70b06fdb26faed3415702991839476bd5e2cdc0d595b39b01dc5",
-    "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift": "f2879d6414dedd434589982055c423afd57a6ec3ffbc06bb4eafae2015a8e999",
+    "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift": "1db1f5d1f44842ec3a3b5031b8f41dc1f9ffe9c4b0071a107e9f268600affdf1",
     "MacDown2/MacDown2/WindowCoordinator+OpenWithEncoding.swift": "032de76f1322ca9c960d8376e063ed54ed20e3064d3015f4865af445ee3e1331",
     "MacDown2/MacDown2/WindowCoordinator+RevealActiveFile.swift": "c6212d87fbd3a285d198b7951bb0016da4245b9e9bff626c4e66017bf3dded01",
     "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift": "e486575e272df847e56eddf87dd0f5213eef608dba8552517505c1a791fc1539",
     "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorGutterView.swift": "a17ffee42e46223a9bcf3b28e62789146c5ccae985ee4da22f82ec87e4204193",
     "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift": "42911db3beeb24b2d66d6cea965f10aab7555ae04d2cf250195dd72d3f6bb562",
-    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+Saving.swift": "3f56d568356d2df4c8e076049ebbb8737a9c0cab3eaf171d6a2efe53e459f02f"
+    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+Saving.swift": "7811cdeb8c5465d4e6819e23de91bacc90b039dbe05e7deb28b3280a7c4238de"
   },
   "sites": [
     {
@@ -341,21 +341,21 @@
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift",
-      "line": 43,
+      "line": 48,
       "kind": "appkit_property",
       "literal": "\"Couldn't Open \\\"\\(url.lastPathComponent)\\\"\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift",
-      "line": 49,
+      "line": 54,
       "kind": "appkit_button",
       "literal": "\"OK\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift",
-      "line": 51,
+      "line": 56,
       "kind": "appkit_button",
       "literal": "\"Open With Encoding…\"",
       "route": "localized"
@@ -453,7 +453,7 @@
     },
     {
       "path": "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+Saving.swift",
-      "line": 217,
+      "line": 213,
       "kind": "workspace_save_name",
       "literal": "\"Untitled\"",
       "route": "localized"

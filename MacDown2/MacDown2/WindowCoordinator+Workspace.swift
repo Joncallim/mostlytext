@@ -115,11 +115,12 @@ extension WindowCoordinator {
     /// rather than claim success for an obsolete session.
     func saveSessionResult(
         allowingSaveAsPublicationFor publishingModel: WorkspaceModel? = nil,
-        isAutosave: Bool = false
+        isAutosave: Bool = false,
+        stdin: StdinPublication? = nil
     ) async -> SessionSaveResult {
         guard !launchPublicationBlocked else { return .sessionPublicationFailed }
         if launchSession?.tabs.isEmpty == false,
-           sessionControllers.contains(where: { !$0.model.tabStore.tabs.isEmpty }) {
+           publishingControllers(stdin).contains(where: { !$0.model.tabStore.tabs.isEmpty }) {
             // New Tab is available while Welcome is still visible.
             // Include every pending draft before the first nonempty write.
             await settleLaunchRestoration()
@@ -130,18 +131,18 @@ extension WindowCoordinator {
         if let destination = publishingModel?.activeDocument?.fileURL {
             deferredWelcomeFiles?.consume(destination)
         }
-        return await publishSession(allowing: publishingModel, isAutosave: isAutosave)
+        return await publishSession(allowing: publishingModel, isAutosave: isAutosave, stdin: stdin)
     }
 
     private func publishSession(allowing publishingModel: WorkspaceModel?,
-                                isAutosave: Bool) async -> SessionSaveResult {
+                                isAutosave: Bool, stdin: StdinPublication?) async -> SessionSaveResult {
         for attempt in 0 ..< 2 {
             if let pendingController = controllers.first(where: {
                 $0.model.hasPendingRecoveryCleanup && $0.model !== publishingModel
             }) {
                 return .pendingRecoveryCleanup(pendingController)
             }
-            let (snapshot, activeID) = sessionSnapshot()
+            let (snapshot, activeID) = sessionSnapshot(stdin)
             // Before the launch restore has consumed the saved session there are no windows to snapshot (a first-run
             // welcome window, say): publishing now would replace the saved tabs with an empty session and orphan their
             // recovery files. The saved session is still the truth, so leave it.
@@ -162,7 +163,7 @@ extension WindowCoordinator {
             // Beginning B also invalidates A if B fails.
             let superseded = sessionPublicationOrder.isSuperseded(sequence)
             let documentChanged = (!superseded || afterSessionPublicationRejected != nil)
-                && !capturedDocumentsRemainCurrent(snapshot)
+                && !capturedDocumentsRemainCurrent(snapshot, stdin: stdin)
             if superseded || documentChanged {
                 afterSessionPublicationRejected?(superseded, documentChanged)
                 if isAutosave {
@@ -175,20 +176,35 @@ extension WindowCoordinator {
             }
             let pending = deferredWelcomeFiles?.records ?? []
             let session = WorkspaceSession(tabs: snapshot.map(\.tab.record) + pending, activeTabID: activeID)
-            guard !launchPublicationBlocked, sessionStore.saveSessionVerified(session) else {
-                if let controller = controllers.first {
-                    return .recoveryFailed(controller)
-                }
-                return .sessionPublicationFailed
-            }
-            sessionPublicationOrder.markPublished(sequence)
-            return .saved
+            return commitSession(session, sequence: sequence, stdin: stdin)
         }
         return .sessionPublicationFailed
     }
 
-    private func capturedDocumentsRemainCurrent(_ snapshot: [ControllerTabSnapshot]) -> Bool {
-        let current = Self.inTabOrder(sessionControllers, window: \.window).compactMap { controller in
+    private func commitSession(_ session: WorkspaceSession, sequence: UInt64,
+                               stdin: StdinPublication?) -> SessionSaveResult {
+        // Quit can suspend admission while recovery is being written.
+        // No suspension is permitted from here through showing the window.
+        guard stdin?.canPublish(in: self) != false else { return .sessionPublicationFailed }
+        guard !launchPublicationBlocked, sessionStore.saveSessionVerified(session) else {
+            if let controller = controllers.first {
+                return .recoveryFailed(controller)
+            }
+            return .sessionPublicationFailed
+        }
+        sessionPublicationOrder.markPublished(sequence)
+        guard stdin?.finish() != false else { return .sessionPublicationFailed }
+        return .saved
+    }
+
+    private func publishingControllers(_ stdin: StdinPublication?) -> [WindowController] {
+        guard let stdin else { return controllers }
+        return controllers + [stdin.controller]
+    }
+
+    private func capturedDocumentsRemainCurrent(_ snapshot: [ControllerTabSnapshot],
+                                                stdin: StdinPublication?) -> Bool {
+        let current = Self.inTabOrder(publishingControllers(stdin), window: \.window).compactMap { controller in
             controller.model.tabStore.tabs.first.map { (controller, $0) }
         }
         guard current.count == snapshot.count else { return false }
@@ -206,8 +222,8 @@ extension WindowCoordinator {
         }
     }
 
-    private func sessionSnapshot() -> ([ControllerTabSnapshot], UUID?) {
-        let snapshot = Self.inTabOrder(sessionControllers, window: \.window)
+    private func sessionSnapshot(_ stdin: StdinPublication?) -> ([ControllerTabSnapshot], UUID?) {
+        let snapshot = Self.inTabOrder(publishingControllers(stdin), window: \.window)
             .compactMap { controller -> ControllerTabSnapshot? in
                 guard let tab = controller.model.tabStore.tabs.first else { return nil }
                 let system = controller.editorStore.existingSystem(for: tab.id.uuidString)

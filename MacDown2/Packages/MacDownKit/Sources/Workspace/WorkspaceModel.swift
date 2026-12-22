@@ -133,6 +133,15 @@ public final class WorkspaceModel {
     /// Asks the host whether another window already has `url` open; Save As refuses such a name.
     public var isOpenInAnotherWindow: (@MainActor (URL) -> Bool)?
 
+    /// The host holds this destination through the asynchronous Save As handoff.
+    public var beginSaveAsDestination: (@MainActor (URL) -> (@MainActor () -> Void))?
+
+    /// A retry may still adopt a written destination even if the original tab
+    /// could not change identity during the first attempt.
+    public var pendingSaveAsDestinations: [URL] {
+        pendingSaveAsRecoveryContinuations.values.compactMap(\.replacement.fileURL)
+    }
+
     /// Called after a save or Save As published `url` on disk.
     public var onDocumentWritten: (@MainActor (URL) -> Void)?
     /// Test seam: runs after a recovery-retry step finished persisting a replacement, before it revalidates and

@@ -235,9 +235,12 @@ extension CommandStdinIntegrationTests {
         try await wait { gate.entered }
         try #require(try Data(contentsOf: destination) == Data(source.text.utf8))
         try #require(owner.model.activeDocument?.fileURL == nil)
-        await coordinator.openDocument(at: destination)
+        let opening = Task { @MainActor in await coordinator.openDocument(at: destination) }
+        try await wait { coordinator.documentHandoffs.hasWaitingReader || coordinator.controllers.count > 1 }
+        #expect(coordinator.controllers.count == 1)
         gate.release()
         await save.value
+        await opening.value
         let saved = await coordinator.saveSessionForTermination()
         #expect(saved.persisted)
         #expect(coordinator.controllers.count == 1)
@@ -300,9 +303,71 @@ extension CommandStdinIntegrationTests {
         #expect(quitPersisted)
         #expect(mailbox.snapshot?.events == [.rejected(requestID: request.id, reason: .recoveryUnavailable)])
         #expect(coordinator.controllers.isEmpty && coordinator.commandStdinStages.isEmpty)
-        #expect(!sessions.isEmpty && sessions.allSatisfy { $0.tabs.isEmpty })
+        #expect(!sessions.isEmpty && sessions.allSatisfy(\.tabs.isEmpty))
         let restarted = TabStore(sessionStore: fixture.store, recoveryBuffer: fixture.recovery)
         await restarted.restoreSessionIfNeeded()
         #expect(!restarted.tabs.contains { $0.document.text == "rejected pipe\r\n" })
+    }
+}
+
+extension CommandStdinIntegrationTests {
+    @Test func saveAsOpenIsExclusiveAcrossAliasesAndReleasesOnFailure() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let coordinator = fixture.coordinator
+        let writer = try await draft(in: fixture)
+        let rival = try await draft(in: fixture, text: "other")
+        let destination = fixture.directory.appendingPathComponent("written.md")
+        let alias = fixture.directory.appendingPathComponent("alias.md")
+        let source = try #require(writer.model.activeDocument)
+        let other = try #require(rival.model.activeDocument)
+        let invalid = fixture.directory.appendingPathComponent("missing/draft.md")
+        await rival.model.saveAs(to: invalid, expecting: other)
+        try #require(!FileManager.default.fileExists(atPath: invalid.path))
+        #expect(!coordinator.documentHandoffs.contains(invalid))
+        let gate = Gate()
+        defer { gate.release() }
+        writer.model.onSaveAsRecoveryFinalized = { await gate.pass() }
+        let save = Task { @MainActor in await writer.model.saveAs(to: destination, expecting: source) }
+        try await wait { gate.entered }
+        try FileManager.default.linkItem(at: destination, to: alias)
+        await rival.model.saveAs(to: alias, expecting: other)
+        gate.release()
+        await save.value
+        #expect(try Data(contentsOf: alias) == Data(source.text.utf8))
+        #expect(try Data(contentsOf: destination) == Data(source.text.utf8))
+        #expect(rival.model.activeDocument?.fileURL == nil && rival.model.activeDocument?.text == other.text)
+        if case .destinationOpenInAnotherWindow = rival.model.lastError {
+        } else {
+            Issue.record("Rival Save As must respect a hard-link alias of the new file")
+        }
+        #expect(!coordinator.documentHandoffs.contains(destination))
+    }
+
+    @Test func admittedPipeAloneCanPublishItsStageAfterInterveningAutosave() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let coordinator = fixture.coordinator
+        let owner = try await draft(in: fixture)
+        let old = try #require(owner.model.activeDocument)
+        var sessions: [WorkspaceSession] = []
+        fixture.store.beforeSave = { sessions.append($0) }
+        coordinator.afterSessionRecoveryPersisted = {
+            coordinator.afterSessionRecoveryPersisted = nil
+            _ = await coordinator.saveSessionResult(isAutosave: true)
+        }
+        let bytes = Data("accepted pipe".utf8)
+        let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
+        let mailbox = CommandReplyMailbox()
+        try fixture.receiver.submit(CommandValidatedInput(request: request, bytes: bytes),
+                                    subscriber: UUID(), mailbox: mailbox)
+        try await wait { mailbox.snapshot?.isTerminal == true }
+        #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
+        #expect(sessions.first?.tabs.compactMap(\.untitledDocumentID) == [old.id])
+        #expect(sessions.last?.tabs.count == 2)
+        #expect(coordinator.controllers.count == 2 && coordinator.commandStdinStages.isEmpty)
+        let restarted = TabStore(sessionStore: fixture.store, recoveryBuffer: fixture.recovery)
+        await restarted.restoreSessionIfNeeded()
+        #expect(Set(restarted.tabs.map(\.document.text)) == [old.text, "accepted pipe"])
     }
 }
