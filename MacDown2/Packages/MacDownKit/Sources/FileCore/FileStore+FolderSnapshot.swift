@@ -60,18 +60,67 @@ extension FileStore {
         from url: URL, under root: FileStoreRootAuthority,
         indexedParent: IndexedDirectoryIdentity? = nil, maximumBytes: Int
     ) throws -> FileSnapshot {
+        let (data, revision) = try readFolderBytes(
+            from: url, under: root, indexedParent: indexedParent, maximumBytes: maximumBytes, cancellable: true
+        )
+        let payload = try decode(data)
+        return FileSnapshot(text: payload.text, encoding: payload.encoding, bom: payload.bom, revision: revision)
+    }
+
+    func verifyCurrentRevision(
+        _ expected: FileRevision, at url: URL, under root: FileStoreRootAuthority?
+    ) throws(FileStoreError) {
+        let actual = try publicationRevision(from: url, under: root, maximumBytes: expected.fileSize)
+        guard actual.isSameObjectAndContent(as: expected) else { throw .fileChangedDuringRead }
+    }
+
+    /// The exchange has already happened. An inconclusive read-back
+    /// must not be reported as a skip or retried via an unrestricted URL.
+    func verifyFolderPublication(
+        at url: URL, under root: FileStoreRootAuthority, stage: FileStoreStage?, data: Data
+    ) throws(FileStoreError) -> FileRevision {
+        do {
+            let installed = try publicationRevision(from: url, under: root, maximumBytes: data.count)
+            guard let stage, installed.fileObjectID == stage.fileObjectID,
+                  installed.fileSize == data.count, installed.sha256 == sha256(data)
+            else { throw FileStoreError.fileChangedDuringRead }
+            return installed
+        } catch {
+            throw .writeFailed(underlying: error)
+        }
+    }
+
+    /// A conditional save must keep the same authority while checking the
+    /// destination. Finish verification even if cancellation races a swap.
+    private func publicationRevision(
+        from url: URL, under root: FileStoreRootAuthority?, maximumBytes: Int
+    ) throws(FileStoreError) -> FileRevision {
+        guard let root else { return try readRevision(from: url) }
+        do {
+            return try readFolderBytes(
+                from: url, under: root, indexedParent: nil, maximumBytes: maximumBytes, cancellable: false
+            ).revision
+        } catch {
+            throw mapWriteError(error)
+        }
+    }
+
+    private func readFolderBytes(
+        from url: URL, under root: FileStoreRootAuthority,
+        indexedParent: IndexedDirectoryIdentity?, maximumBytes: Int, cancellable: Bool
+    ) throws -> (data: Data, revision: FileRevision) {
         let name = try root.relativePath(of: url)
         let file = try Self.openFile(name, root: root, indexedParent: indexedParent)
         defer { _ = Darwin.close(file) }
 
         var initial = stat()
         guard fstat(file, &initial) == 0, (initial.st_mode & S_IFMT) == S_IFREG,
-              initial.st_size >= 0, initial.st_size <= maximumBytes else {
-            throw FileStoreError.notRegularFile
+              initial.st_size >= 0 else { throw FileStoreError.notRegularFile }
+        guard initial.st_size <= maximumBytes else { throw FileStoreError.fileChangedDuringRead }
+        if cancellable {
+            try Task.checkCancellation()
         }
-        try Task.checkCancellation()
-        let data = try readContents(of: file, count: Int(initial.st_size))
-        let payload = try decode(data)
+        let data = try readContents(of: file, count: Int(initial.st_size), cancellable: cancellable)
         let digest = sha256(data)
         let current = try metadata(at: url)
         let reopened = try Self.openFile(name, root: root, indexedParent: indexedParent)
@@ -84,7 +133,7 @@ extension FileStore {
             url: url.standardizedFileURL, modificationDate: current.modificationDate,
             fileSize: data.count, fileObjectID: current.fileObjectID, sha256: digest
         )
-        return FileSnapshot(text: payload.text, encoding: payload.encoding, bom: payload.bom, revision: revision)
+        return (data, revision)
     }
 
     private static func openFile(
@@ -119,13 +168,15 @@ extension FileStore {
             && first.st_ctimespec.tv_nsec == second.st_ctimespec.tv_nsec
     }
 
-    private func readContents(of file: Int32, count: Int) throws -> Data {
+    private func readContents(of file: Int32, count: Int, cancellable: Bool) throws -> Data {
         var data = Data(count: count)
         try data.withUnsafeMutableBytes { (bytes: UnsafeMutableRawBufferPointer) in
             guard let base = bytes.baseAddress else { return }
             var read = 0
             while read < count {
-                try Task.checkCancellation()
+                if cancellable {
+                    try Task.checkCancellation()
+                }
                 let amount = Darwin.read(file, base.advanced(by: read), min(128 * 1024, count - read))
                 if amount < 0, errno == EINTR {
                     continue

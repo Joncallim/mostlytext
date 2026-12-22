@@ -155,21 +155,13 @@ public actor WorkspaceReplaceEngine {
             )
             return .replaced(count: count)
         } catch {
-            return Self.outcome(forWriteError: error, url: url, updated: updated, count: count)
+            return Self.outcome(forWriteError: error)
         }
     }
 
-    static func outcome(
-        forWriteError error: FileStoreError,
-        url: URL,
-        updated: String,
-        count: Int
-    ) -> ReplacementFileOutcome {
+    static func outcome(forWriteError error: FileStoreError) -> ReplacementFileOutcome {
         switch error {
-        case .fileChangedDuringRead:
-            // `FileStore.write` also reports this from its post-publication
-            // read-back, after our bytes are already on disk.
-            contentEquals(url, updated) ? .replaced(count: count) : .skippedChangedSinceSearch
+        case .fileChangedDuringRead: .skippedChangedSinceSearch
         case .encodingDetectionFailed, .textNotRepresentable: .skippedCannotRepresent
         case .fileMissing, .permissionDenied, .notRegularFile: .skippedUnreadable
         case let .conditionalPublicationRecoveryRequired(recovery):
@@ -192,11 +184,6 @@ public actor WorkspaceReplaceEngine {
             return .skippedOpenDocumentWithUnsavedChanges
         }
         return Task.isCancelled ? .notAttempted : nil
-    }
-
-    private static func contentEquals(_ url: URL, _ text: String) -> Bool {
-        guard let snapshot = try? FileStore().readSnapshot(from: url) else { return false }
-        return snapshot.text.unicodeScalars.elementsEqual(text.unicodeScalars)
     }
 
     private enum VerifiedRead {

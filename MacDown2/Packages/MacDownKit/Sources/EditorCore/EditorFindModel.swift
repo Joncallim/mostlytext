@@ -297,12 +297,16 @@ public final class EditorFindModel {
         guard options.searchesSelectionOnly, let domain = searchDomain else { return }
         switch change {
         case .untracked:
-            scopeText = nil
-            searchDomain = nil
-            searchDomainLost = true
+            loseSearchDomain()
         case let .edit(range, replacementLength):
             let delta = replacementLength - range.length
             let editEnd = NSMaxRange(range)
+            // Formatting or pasting over a superset destroys both boundaries.
+            // Only replacing the exact selection can keep all the new text in scope.
+            if range != domain, range.location <= domain.location, editEnd >= NSMaxRange(domain) {
+                loseSearchDomain()
+                return
+            }
             if editEnd <= domain.location {
                 searchDomain = NSRange(location: max(0, domain.location + delta), length: domain.length)
             } else if range.location < NSMaxRange(domain) {
@@ -311,6 +315,15 @@ public final class EditorFindModel {
                 searchDomain = NSRange(location: start, length: max(0, end - start))
             }
         }
+    }
+
+    private func loseSearchDomain() {
+        cancelPendingSearch()
+        matches = []
+        currentIndex = nil
+        scopeText = nil
+        searchDomain = nil
+        searchDomainLost = true
     }
 
     /// Moves to the next match, wrapping to the first if `options.wraps` and
@@ -351,8 +364,10 @@ public final class EditorFindModel {
         currentIndex = next < 0 ? matches.count - 1 : 0
         return currentMatch
     }
+}
 
-    private static func nearestIndex(in matches: [SearchMatch], to anchor: Int?) -> Int? {
+private extension EditorFindModel {
+    static func nearestIndex(in matches: [SearchMatch], to anchor: Int?) -> Int? {
         guard !matches.isEmpty else { return nil }
         guard let anchor else { return 0 }
         var lower = 0

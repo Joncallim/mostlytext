@@ -1599,3 +1599,30 @@ skipped. Each row had line and column 1 and the expected excerpt. This
 measures streaming and bounded results. Live descriptor occupancy,
 filesystem refresh under contention and the visible progress and results
 still need installed-app coverage.
+
+### Keeping a selection, composition and reviewed file private to one action
+
+A replacement should affect only the text or file that the user reviewed.
+Formatting an entire document can remove both ends of a smaller Find scope
+at once. The old edit transform expanded that scope to all of the new text.
+Lose the scope on a covering edit that also replaces outside text. Keep the
+tested transforms for edits inside the range, exact replacement, boundary
+overlap and edits elsewhere. A lost scope blocks replacement until the user
+selects the intended range again or turns off the restriction.
+
+The editor has live information the file model cannot provide. An input
+method may hold marked text in a clean document. Check that state wherever
+Replace in Folder rechecks open documents. Discard pending navigation on a
+composing editor, or after a newer edit, including a completed JSON format.
+Retain delayed attachment for a tab whose editor is still being mounted.
+An unchanged format should leave navigation and undo alone.
+
+Keep the opened root for the two pre-publication checks and the final
+read-back of a folder replacement. Use the bounded descriptor reader,
+limit reads to the reviewed byte count or encoded output size, and verify
+the staged file's identity on success. A precondition failure remains a
+skip even when another writer happens to produce the requested text.
+After publication an inability to verify the installed bytes or identity
+must explicitly ask the user to check the file before retrying. Do not
+reopen an unrestricted URL to infer success from decoded text. Preserve
+ordinary Save, rollback and recovery behavior for competing writes.

@@ -159,3 +159,45 @@ struct EditorFindOwnershipTests {
         #expect(find.matches.map(\.range.location) == [5])
     }
 }
+
+extension EditorFindOwnershipTests {
+    @Test func aRewriteConsumingTheSelectionAndOutsideTextCannotBroadenReplaceAll() async {
+        let original = #"{"a":"cat","b":"cat"}"#
+        let replacement = #"{"a": "cat", "b": "cat"}"#
+        let selection = (original as NSString).range(of: "cat")
+        let model = EditorFindModel(query: "cat", options: SearchOptions(searchesSelectionOnly: true))
+        model.isActive = true
+        await model.updateMatches(in: original, selection: selection)
+        #expect(model.matchCount == 1)
+        model.noteTextChange(.edit(
+            range: NSRange(location: 0, length: original.utf16.count),
+            replacementLength: replacement.utf16.count
+        ))
+        #expect(model.searchDomainLost)
+        #expect(model.searchDomain == nil)
+        await model.updateMatches(in: replacement)
+        #expect(model.matchCount == 0)
+        #expect(model.replaceAllTransaction(with: "dog") == nil)
+        let newSelection = (replacement as NSString).range(of: "cat")
+        await model.updateMatches(in: replacement, selection: newSelection)
+        #expect(model.matchCount == 1)
+        #expect(model.currentMatch?.range == newSelection)
+        #expect(model.replaceAllTransaction(with: "dog") != nil)
+    }
+
+    @Test func onlyReplacingTheExactSelectionKeepsItsDomainWhenAllSelectedTextIsRewritten() async {
+        let model = EditorFindModel(query: "a", options: SearchOptions(searchesSelectionOnly: true))
+        let selected = NSRange(location: 2, length: 2)
+        for start in [0, 2] {
+            for end in [4, 6] {
+                await model.updateMatches(in: "aaaaaa", selection: selected)
+                let change = NSRange(location: start, length: end - start)
+                model.noteTextChange(.edit(range: change, replacementLength: 3))
+                #expect(model.searchDomainLost == (change != selected))
+                if change == selected {
+                    #expect(model.searchDomain == NSRange(location: 2, length: 3))
+                }
+            }
+        }
+    }
+}
