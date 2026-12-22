@@ -72,23 +72,57 @@ extension WindowCoordinator {
 
 extension DocumentWindow {
     /// SwiftUI can change responders itself while replacing the empty view.
-    /// Wait for both admission and attachment. A click, key press or loss
-    /// of the key window has priority, even before a text view exists.
+    /// Wait for admission and attachment. Explicit navigation, existing
+    /// input and loss of the key window take precedence.
     func finishNewDocumentFocus(editor: EditorTextSystem?) {
         guard let focus = newDocumentFocus, !focus.scheduled, let document = focus.document,
               let editor, document.identity.tabID.uuidString == editor.identity,
               editor.textView.window === self else { return }
         focus.scheduled = true
         Task { @MainActor [weak self, weak editor] in
-            guard let self, newDocumentFocus === focus else { return }
-            newDocumentFocus = nil
-            guard let owner = windowController as? WindowController, document.isCurrent(in: owner),
-                  let editor, editor.textView.window === self,
-                  owner.editorStore.existingSystem(for: editor.identity) === editor,
-                  isKeyWindow, attachedSheet == nil, !(firstResponder is NSText),
-                  owner.fileTreeModel.renamingURL == nil, owner.outlineListFocus.pending == nil,
-                  editor.canApplyCommandEdit, !editor.textView.isHiddenOrHasHiddenAncestor else { return }
-            makeFirstResponder(editor.textView)
+            guard let self, let editor else { return }
+            claimNewDocumentFocus(focus, editor: editor)
         }
+    }
+
+    /// Never buffer or replay a key. An unclaimed printable key while
+    /// Creating Document is visible must not search the sidebar or
+    /// prevent the next keystroke from reaching the new editor.
+    func routeNewDocumentKey(_ event: NSEvent) -> Bool {
+        guard let focus = newDocumentFocus else { return true }
+        guard event.modifierFlags.isDisjoint(with: [.control, .command, .function]),
+              let characters = event.charactersIgnoringModifiers, !characters.isEmpty,
+              characters.rangeOfCharacter(from: .controlCharacters) == nil,
+              !(firstResponder is NSText), attachedSheet == nil,
+              (firstResponder as? NSTextInputClient)?.hasMarkedText() != true else {
+            newDocumentFocus = nil
+            return true
+        }
+        guard let owner = windowController as? WindowController,
+              let identity = focus.document?.identity.tabID.uuidString,
+              let editor = owner.editorStore.existingSystem(for: identity),
+              editor.textView.window === self else {
+            NSSound.beep()
+            return false
+        }
+        claimNewDocumentFocus(focus, editor: editor)
+        return firstResponder === editor.textView
+    }
+
+    private func claimNewDocumentFocus(_ focus: NewDocumentFocus, editor: EditorTextSystem) {
+        guard newDocumentFocus === focus else { return }
+        newDocumentFocus = nil
+        guard let owner = windowController as? WindowController,
+              let document = focus.document, document.isCurrent(in: owner),
+              let tab = owner.model.tabStore.activeTab,
+              (tab.previewLayout ?? DocumentEditorSplitView.defaultPreviewLayout(
+                  from: owner.coordinator?.appSettings.previewExport
+              )).showsEditor,
+              editor.textView.window === self, owner.editorStore.existingSystem(for: editor.identity) === editor,
+              isKeyWindow, attachedSheet == nil, !(firstResponder is NSText),
+              (firstResponder as? NSTextInputClient)?.hasMarkedText() != true,
+              owner.fileTreeModel.renamingURL == nil, owner.outlineListFocus.pending == nil,
+              editor.canApplyCommandEdit, !editor.textView.isHiddenOrHasHiddenAncestor else { return }
+        makeFirstResponder(editor.textView)
     }
 }

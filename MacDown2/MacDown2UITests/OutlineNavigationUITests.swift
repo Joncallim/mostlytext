@@ -94,7 +94,9 @@ final class OutlineNavigationUITests: XCTestCase {
         // A hidden split column previously reappeared with a selected row
         // but Return still inserted a newline into the document.
         focusOutline(context.app)
-        XCTAssertTrue(secondRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForTransition {
+            secondRow.exists && secondRow.isHittable && gap() >= initialGap - 2
+        })
         context.app.typeKey(.downArrow, modifierFlags: [])
         context.app.typeKey(.return, modifierFlags: [])
         let count = context.app.staticTexts["statusBarCount"].firstMatch

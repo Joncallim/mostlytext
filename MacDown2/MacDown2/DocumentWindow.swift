@@ -37,8 +37,10 @@ final class DocumentWindow: NSWindow {
     override func sendEvent(_ event: NSEvent) {
         if newDocumentFocus != nil {
             switch event.type {
-            case .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown:
+            case .leftMouseDown, .rightMouseDown, .otherMouseDown:
                 newDocumentFocus = nil
+            case .keyDown:
+                guard routeNewDocumentKey(event) else { return }
             default: break
             }
         }

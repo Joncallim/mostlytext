@@ -277,7 +277,9 @@ extension DocumentWindowSettingsTests {
         let deadline = ContinuousClock.now.advanced(by: .seconds(4))
         while ContinuousClock.now < deadline {
             if let live = owner.editorStore.existingSystem(for: tab.id.uuidString),
-               window.firstResponder === live.textView { break }
+               window.firstResponder === live.textView {
+                break
+            }
             try await Task.sleep(for: .milliseconds(20))
         }
         let editor = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))

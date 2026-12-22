@@ -352,6 +352,10 @@ extension WindowCoordinator {
         guard let keyModel,
               let activeTabID = keyModel.tabStore.activeTabID
         else { return }
+        if !layout.showsEditor,
+           let owner = controllers.first(where: { $0.model === keyModel }) {
+            (owner.window as? DocumentWindow)?.newDocumentFocus = nil
+        }
         keyModel.tabStore.setPreviewLayout(layout, for: activeTabID)
         scheduleSaveSession()
     }
