@@ -1722,3 +1722,22 @@ through its presenter. Verify the sidebar and keyboard in the installed
 app. The locked Release app and CLI builds accounted for 743 distinct
 keys across 15 catalogs with no missing routes. The diagnostic test build
 alone did not emit a full string inventory.
+
+### Find scope through Convert Line Endings
+
+Hosted Debug and Release lost both selected matches in
+`theDomainSurvivesConvertLineEndingsAndIsLostOnUndo` at `43e52151`.
+The converter edits the span between the first and last changed
+terminators as a single undoable operation. The range can enclose
+both Find boundaries without replacing the intervening words. Using
+the whole replacement as the new scope would also include nearby hits.
+
+Keep the rejection of ordinary replacements that swallow the selected
+range. For conversion only, share the converter's ordered UTF-16
+endpoint map with the retained Find scope. Reuse the same map for
+the live selections. Bind it to the exact native edit, consume it once
+and clear it on return, including refusal. Unknown geometry and undo
+continue to lose the scope. Preserve one storage transaction and one
+change notification even on a large file. Check mixed endings, identical
+text lengths, shrinking and growing ranges, Unicode, and unrelated
+replacements with identical geometry. Keep the original mounted test.
