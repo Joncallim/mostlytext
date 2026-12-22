@@ -2,6 +2,7 @@ import AppKit
 import CommandBridge
 import FileCore
 import Foundation
+import Workspace
 
 /// Only this admission may include its hidden controller in a session.
 /// Publishing and binding complete on the same main-actor turn.
