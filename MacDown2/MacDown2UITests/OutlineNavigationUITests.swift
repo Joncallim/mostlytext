@@ -44,6 +44,14 @@ final class OutlineNavigationUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: "outlineRow-\(id)").firstMatch
     }
 
+    private func waitForTransition(_ settled: () -> Bool) -> Bool {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while !settled(), ContinuousClock.now < deadline {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+        return settled()
+    }
+
     func testFocusOutlineRevealsRowsAndReturnJumpsTheEditor() {
         let source = """
         # First
@@ -72,11 +80,16 @@ final class OutlineNavigationUITests: XCTestCase {
         let secondRow = outlineRow(context.app, id: 1)
         XCTAssertTrue(secondRow.waitForExistence(timeout: 5))
 
+        let window = context.app.windows.firstMatch
+        func gap() -> CGFloat {
+            textView.frame.minX - window.frame.minX
+        }
+        let initialGap = gap()
         textView.click()
         context.app.typeKey(.upArrow, modifierFlags: .command)
         context.app.typeKey("s", modifierFlags: [.control, .command])
-        let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: firstRow)
-        XCTAssertEqual(XCTWaiter().wait(for: [hidden], timeout: 5), .completed)
+        // A row can disappear before the split column collapses.
+        XCTAssertTrue(waitForTransition { !firstRow.exists && gap() < initialGap - 100 })
 
         // A hidden split column previously reappeared with a selected row
         // but Return still inserted a newline into the document.
