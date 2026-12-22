@@ -91,6 +91,43 @@ extension MarkdownViewportSessionTests {
         #expect(session.application(for: moved) == .noChange)
     }
 
+    @Test func deferredCoverageCannotRepaintAfterPresentationChangeOrTeardown() async throws {
+        let fixture = makePaintFixture()
+        let session = fixture.session
+        let scroll = fixture.scroll
+        let system = fixture.system
+        let painter = MarkdownViewportPainter(textSystem: system, session: session) { _ in
+            [.foregroundColor: NSColor.systemRed]
+        }
+        defer { painter.tearDown(); session.tearDown(); fixture.window.close() }
+        session.begin()
+        await session.waitForPendingParse()
+        let first = try #require(system.visibleUTF16Range)
+        let readback = PresentationNotificationReadback()
+        let observer = try readback.observe(#require(system.textView.textStorage))
+        defer { NotificationCenter.default.removeObserver(observer) }
+        painter.refreshAfterPublication(.parsed)
+        try #require(painter.hasPendingCoverageCheck)
+        scroll.contentView.postsBoundsChangedNotifications = false
+        scroll.contentView.setBoundsOrigin(NSPoint(x: 0, y: 550))
+        let second = try #require(system.visibleUTF16Range)
+        try #require(NSIntersectionRange(first, second).length == 0)
+        session.invalidatePresentation()
+        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
+            await Task.yield()
+        }
+        #expect(!painter.hasPendingCoverageCheck)
+        #expect(painter.validationPassCount == 1)
+        #expect(readback.ranges == [first])
+
+        painter.refreshAfterPublication(.parsed)
+        try #require(painter.hasPendingCoverageCheck)
+        painter.tearDown()
+        #expect(!painter.hasPendingCoverageCheck)
+        #expect(painter.validationPassCount == 2)
+        #expect(readback.ranges == [first, second])
+    }
+
     private struct PaintFixture {
         let system: EditorTextSystem
         let scroll: ViewportReadCounter

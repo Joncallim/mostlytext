@@ -349,6 +349,14 @@ extension MarkdownViewportSession {
         return ownsPaint(viewport) ? viewport : nil
     }
 
+    /// Remeasure only for the same parse and presentation. Layout itself
+    /// may reenter the editor and replace the current ticket.
+    func paintViewport(after previous: PaintViewport) -> PaintViewport? {
+        guard authority.admits(previous.ticket), let current = paintViewport(),
+              current.ticket == previous.ticket else { return nil }
+        return current
+    }
+
     func ownsPaint(_ viewport: PaintViewport) -> Bool {
         guard isActive, let storage = textSystem.textView.textStorage, storage === boundStorage,
               !textSystem.textView.hasMarkedText(), viewport.visibleRect == textSystem.textView.visibleRect,

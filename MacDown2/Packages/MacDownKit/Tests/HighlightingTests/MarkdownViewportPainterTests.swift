@@ -224,7 +224,11 @@ struct MarkdownViewportPainterTests {
         painter.scheduleRefresh(redrawVisibleText: true)
         painter.refreshAfterPublication(.parsed)
         #expect(painter.validationPassCount == restored + 1)
-        await Task.yield()
+        try #require(painter.hasPendingCoverageCheck)
+        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
+            await Task.yield()
+        }
+        #expect(!painter.hasPendingCoverageCheck)
         #expect(painter.validationPassCount == restored + 1)
     }
 
@@ -264,9 +268,10 @@ struct MarkdownViewportPainterTests {
         let settled = try #require(system.visibleUTF16Range)
         try #require(NSIntersectionRange(settled, heading) == heading)
         try #require(!hasRedRenderingAttributes(system.textView, in: heading))
-        for _ in 0 ..< 100 where painter.validationPassCount == 1 {
+        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
             await Task.yield()
         }
+        #expect(!painter.hasPendingCoverageCheck)
         #expect(scroll.contentView.bounds == clip)
         #expect(painter.validationPassCount == 2)
         #expect(hasRedRenderingAttributes(system.textView, in: heading))
