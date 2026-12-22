@@ -290,3 +290,41 @@ selection. Carry the indexed parent on published search matches,
 retain the original choice during editor layout, and compare both
 identities on the selected row only. Keep index ranking free of per-row
 filesystem access.
+
+## Resource and ownership checks after the integrated review
+
+Large valid documents must keep their authored bytes and a usable editor.
+The outline and Preview must not multiply a long source fragment by the
+number of nodes or links using it. Saving or opening another document
+must not let a second editor claim the same file. Quit must preserve
+accepted drafts and omit rejected ones.
+
+* JSON labels, node counts, offsets and hierarchy remain complete. Limit
+  each generated outline ID to 128 ASCII bytes. When extending a path
+  would exceed that, use a reserved prefix and a deterministic digest of
+  its unambiguous ASCII representation. Object segments encode exact
+  decoded key bytes. Array indexes use a separate syntax. This identity
+  is local to the UI. It has no file or editing authority. Test the
+  aggregate ID storage, distinct keys, alternate escapes, deep paths,
+  collapsed rows and sorting with small, real parser inputs.
+* Bound reference definitions replayed by a Preview plan as a whole in
+  addition to the existing per-block limit. Excess blocks retain their
+  authored source without silently dropping links or math. A later small
+  block can still use the remaining allowance. Never truncate a prefix.
+* A native input method can own an existing range while the text stays
+  byte-identical. Check for marked text at heading and equation actions
+  and deferred selection, independently of source identity.
+* Claim a Save As destination before the first suspension, through
+  publication of the new editor owner. Check pending opens as well as
+  live windows. Respect existing conditional writes, retry and recovery.
+  Prove both orders using a held completion rather than a race by timing.
+* Only the admission writing a staged command may add that hidden draft
+  to its candidate session. Validate its right to accept the command at
+  the last synchronous write. A termination save must never publish an
+  unaccepted pipe. Exercise both a suspended admission and a successful
+  one across real session and recovery stores.
+
+These constraints apply to the affected paths regardless of the deferred
+edit-to-highlight measurement. They do not authorize changing the feed,
+publishing a binary, dropping existing release tests or weakening the
+external writer checks.
