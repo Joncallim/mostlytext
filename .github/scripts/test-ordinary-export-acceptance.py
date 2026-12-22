@@ -55,7 +55,11 @@ class ActualByteAndGuardControls(unittest.TestCase):
             product.mkdir()
             source = product / 'Editor.swift'
             source.write_text('fixture')
-            subprocess.run([*git, 'add', 'MacDown2'], check=True)
+            resources = [root / 'LICENSE', root / 'compliance/generated/THIRD_PARTY_NOTICES.md']
+            for path in resources:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('tracked licence')
+            subprocess.run([*git, 'add', 'MacDown2', 'LICENSE', 'compliance'], check=True)
             subprocess.run([*git, '-c', 'user.name=test', '-c', 'user.email=t@e',
                             'commit', '-qm', 'fixture'], check=True)
             sha = PREP.output([*git, 'rev-parse', 'HEAD'])
@@ -88,6 +92,11 @@ class ActualByteAndGuardControls(unittest.TestCase):
                 self.assertEqual(PREP.verify_product_tree(), (sha, tree))
                 with patch.dict(os.environ, GITHUB_SHA='b' * 40), self.assertRaisesRegex(RuntimeError, 'hosted event'):
                     PREP.verify_product_tree()
+                for resource in resources:
+                    resource.write_text('different')
+                    with self.assertRaisesRegex(RuntimeError, 'local changes'):
+                        PREP.verify_product_tree()
+                    resource.write_text('tracked licence')
                 extra = product / 'New.swift'
                 extra.write_text('extra')
                 with self.assertRaisesRegex(RuntimeError, 'local changes'):

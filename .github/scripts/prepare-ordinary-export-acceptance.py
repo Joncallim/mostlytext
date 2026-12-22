@@ -91,7 +91,9 @@ def verify_product_tree():
     actual = output(['git', 'rev-parse', 'HEAD:MacDown2'])
     if actual != (supplied or PRODUCT_TREE):
         raise RuntimeError('Product inputs differ from the bound ordinary Release baseline')
-    if output(['git', 'status', '--porcelain', '--untracked-files=all', '--', 'MacDown2']):
+    # The project bundles both of these tracked files from outside MacDown2.
+    inputs = ['MacDown2', 'LICENSE', 'compliance/generated/THIRD_PARTY_NOTICES.md']
+    if output(['git', 'status', '--porcelain', '--untracked-files=all', '--', *inputs]):
         raise RuntimeError('Export product checkout has local changes')
     return (checkout if supplied else PRODUCT_BASELINE), actual
 
