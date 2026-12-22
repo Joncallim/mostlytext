@@ -72,14 +72,29 @@ struct OutlineActionOwnershipTests {
             let outline = owner.outlineController
             try await waitFor { !outline.jsonItems.isEmpty && !session.isAnalyzing }
             let revision = outline.jsonRebuildCount
+            let generation = session.completedAnalysisCount
             system.textView.insertText("Å", replacementRange: (initial as NSString).range(of: "Å"))
             try #require(system.text.utf8.elementsEqual(edited.utf8))
-            try await waitFor { session.result?.text.utf8.elementsEqual(edited.utf8) == true && !session.isAnalyzing }
+            try await waitFor { owner.model.activeDocument?.text.utf8.elementsEqual(edited.utf8) == true }
+            try await waitFor { session.completedAnalysisCount > generation && !session.isAnalyzing }
+            try #require(session.result?.text.utf8.elementsEqual(edited.utf8) == true)
             try await waitFor { outline.jsonRebuildCount > revision }
             outline.activateJSON("$.other")
             try await waitFor { outline.pendingJSONJumpSourceRange == nil }
             #expect(system.selectedRange == (edited as NSString).range(of: "1"))
         }
+    }
+
+    @Test func equalWidthAnalysisKeepsTheLatestSourceAndReachesOutlineObservers() async throws {
+        let first = JSONAnalyzer.analyze(#"["Å"]"#)
+        let second = JSONAnalyzer.analyze(#"["Å"]"#)
+        try #require(first.text == second.text && !first.text.utf8.elementsEqual(second.text.utf8))
+        #expect(first != second)
+        let session = JSONAnalysisSession()
+        _ = await session.analyzeNow(first.text)
+        _ = await session.analyzeNow(second.text)
+        #expect(session.completedAnalysisCount == 2)
+        #expect(session.result?.text.utf8.elementsEqual(second.text.utf8) == true)
     }
 
     @Test func aClickDuringMarkdownDebounceNeverJumpsToUnrelatedText() async throws {
