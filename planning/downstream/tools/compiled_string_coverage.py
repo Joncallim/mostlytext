@@ -23,7 +23,7 @@ class CoverageError(ValueError):
 # other code) requires an explicit review of this exemption.
 NON_SHIPPING_SOURCE_EXEMPTIONS = {
     Path('MacDown2/Packages/MacDownKit/Sources/QuickLookSourceProbe/main.swift'):
-        '8dc27fab33b0cf3e8dc1358193864a4fff09e061257f02b689012e291a6c8230',
+        'c53eb4409a733d2f8ad2b129674b6306ad10c5032724fc1ae10d07cf33bbfd0d',
 }
 
 

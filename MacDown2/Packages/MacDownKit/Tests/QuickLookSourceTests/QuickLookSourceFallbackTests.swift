@@ -233,30 +233,28 @@ struct QuickLookSourceFallbackTests {
         probe.executableURL = Bundle(for: TestBundleMarker.self).bundleURL
             .deletingLastPathComponent().appendingPathComponent("QuickLookSourceProbe")
         probe.arguments = [pipe.path]
+        let readiness = Pipe()
+        probe.standardOutput = readiness
         try probe.run()
-        let deadline = Date().addingTimeInterval(2)
-        while probe.isRunning, Date() < deadline {
+        defer { stopIfRunning(probe) }
+
+        // The first launch may still be undergoing macOS policy checks.
+        // Require the child to reach main before starting the separate
+        // two-second FIFO limit. The probe checks elapsed time as well.
+        let descriptor = readiness.fileHandleForReading.fileDescriptor
+        var pending = pollfd(fd: descriptor, events: Int16(POLLIN), revents: 0)
+        var marker: UInt8 = 0
+        let ready = poll(&pending, 1, 10000)
+        try #require(ready == 1 && pending.revents & Int16(POLLIN) != 0,
+                     "Quick Look source probe did not start")
+        let count = Darwin.read(descriptor, &marker, 1)
+        try #require(count == 1 && marker == 0x52, "Quick Look source probe did not start")
+        let deadline = ContinuousClock.now + .seconds(2)
+        while probe.isRunning, ContinuousClock.now < deadline {
             Thread.sleep(forTimeInterval: 0.01)
         }
-        if probe.isRunning {
-            // A successful exit can race this check; SIGTERM tolerates ESRCH.
-            _ = kill(probe.processIdentifier, SIGTERM)
-            let graceDeadline = Date().addingTimeInterval(0.2)
-            while probe.isRunning, Date() < graceDeadline {
-                Thread.sleep(forTimeInterval: 0.01)
-            }
-            if probe.isRunning {
-                _ = kill(probe.processIdentifier, SIGKILL)
-            }
-            let reapDeadline = Date().addingTimeInterval(0.5)
-            while probe.isRunning, Date() < reapDeadline {
-                Thread.sleep(forTimeInterval: 0.01)
-            }
-            #expect(!probe.isRunning)
-            Issue.record("Quick Look source read blocked on a named pipe without a writer")
-        } else {
-            #expect(probe.terminationReason == .exit && probe.terminationStatus == 0)
-        }
+        try #require(!probe.isRunning, "Quick Look source read blocked on a named pipe without a writer")
+        #expect(probe.terminationReason == .exit && probe.terminationStatus == 0)
     }
 
     private func withFile<T>(_ bytes: Data, perform: (URL) async throws -> T) async throws -> T {
@@ -317,5 +315,24 @@ extension QuickLookSourceFallbackTests {
         let reply = QuickLookSourceFallback.sourceOnlyReplyHTML(forSource: source)
         // The HTML parser consumes one line feed immediately after a pre start tag.
         #expect(reply.range(of: Data("<pre>\n\(source)</pre>".utf8)) != nil)
+    }
+
+    private func stopIfRunning(_ probe: Process) {
+        if probe.isRunning {
+            // A successful exit can race this check; SIGTERM tolerates ESRCH.
+            _ = kill(probe.processIdentifier, SIGTERM)
+            let graceDeadline = ContinuousClock.now + .milliseconds(200)
+            while probe.isRunning, ContinuousClock.now < graceDeadline {
+                Thread.sleep(forTimeInterval: 0.01)
+            }
+            if probe.isRunning {
+                _ = kill(probe.processIdentifier, SIGKILL)
+            }
+            let reapDeadline = ContinuousClock.now + .milliseconds(500)
+            while probe.isRunning, ContinuousClock.now < reapDeadline {
+                Thread.sleep(forTimeInterval: 0.01)
+            }
+            #expect(!probe.isRunning)
+        }
     }
 }
