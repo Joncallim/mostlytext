@@ -1,6 +1,8 @@
 import AppSettings
+import FileCore
 import Foundation
 import Observation
+import Workspace
 
 /// Required installation work precedes the independently skippable original-
 /// MacDown offer. No normal owner may exist until this controller is ready.
@@ -11,6 +13,14 @@ final class ApplicationMigrationStartup {
     private(set) var phase: Phase
     private(set) var optionalImport: LegacyImportStartup?
     private(set) var locations: ApplicationStorageLocations?
+    private var launchRecovery: SessionRecovery?
+
+    func takeLaunchRecovery() -> SessionRecovery? {
+        guard phase == .ready else { return nil }
+        defer { launchRecovery = nil }
+        return launchRecovery
+    }
+
     private(set) var reviewDirectory: URL?
     private var publishedInstallation: PreparedInstallationMigration?
     private(set) var hasSeparateDevelopmentBackup = false
@@ -70,6 +80,10 @@ final class ApplicationMigrationStartup {
                 try validate(published.locations, publisher.snapshot())
                 try await installation.acknowledgePaths(published)
             }
+            // Paths now belong to the final installation, including any
+            // relocated documents. Resolve only drafts named by this session
+            // before opening stores, accepting documents, or starting autosave.
+            launchRecovery = try await InstallationContentAdmission.recovery(for: published.locations)
             locations = published.locations
             hasSeparateDevelopmentBackup = published.hasPreservedDevelopmentState && !published.adoptsDevelopment
             publishedInstallation = published

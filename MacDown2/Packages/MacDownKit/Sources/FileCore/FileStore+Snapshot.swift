@@ -17,8 +17,7 @@ extension FileStore {
                 guard file >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
                 defer { _ = Darwin.close(file) }
 
-                var initial = stat()
-                guard fstat(file, &initial) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+                let initial = try Self.snapshotStatus(of: file)
                 guard initial.st_mode & S_IFMT == S_IFREG, initial.st_size >= 0
                 else { throw FileStoreError.notRegularFile }
                 let identity = PhysicalFileIdentity.FileObjectID(
@@ -32,8 +31,7 @@ extension FileStore {
                 try afterCopy()
 
                 let after = try metadata(at: url)
-                var final = stat()
-                guard fstat(file, &final) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+                let final = try Self.snapshotStatus(of: file)
                 guard Self.sameSnapshot(initial, final), before == after else {
                     throw FileStoreError.fileChangedDuringRead
                 }
@@ -51,6 +49,12 @@ extension FileStore {
             }
         }
         throw .fileChangedDuringRead
+    }
+
+    private static func snapshotStatus(of file: Int32) throws -> stat {
+        var status = stat()
+        guard fstat(file, &status) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        return status
     }
 
     static func sameSnapshot(_ first: stat, _ second: stat) -> Bool {
@@ -73,7 +77,9 @@ extension FileStore {
                 let amount = Darwin.read(file, base.advanced(by: read), min(128 * 1024, count - read))
                 if amount < 0 {
                     let code = POSIXErrorCode(rawValue: errno) ?? .EIO
-                    if code == .EINTR { continue }
+                    if code == .EINTR {
+                        continue
+                    }
                     throw POSIXError(code)
                 }
                 guard amount > 0 else { throw FileStoreError.fileChangedDuringRead }

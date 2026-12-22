@@ -109,6 +109,12 @@ extension WindowCoordinator {
         allowingSaveAsPublicationFor publishingModel: WorkspaceModel? = nil,
         isAutosave: Bool = false
     ) async -> SessionSaveResult {
+        guard !launchPublicationBlocked else { return .sessionPublicationFailed }
+        return await publishSession(allowing: publishingModel, isAutosave: isAutosave)
+    }
+
+    private func publishSession(allowing publishingModel: WorkspaceModel?,
+                                isAutosave: Bool) async -> SessionSaveResult {
         for attempt in 0 ..< 2 {
             if let pendingController = controllers.first(where: {
                 $0.model.hasPendingRecoveryCleanup && $0.model !== publishingModel
@@ -148,7 +154,7 @@ extension WindowCoordinator {
                 return .sessionPublicationFailed
             }
             let session = WorkspaceSession(tabs: snapshot.map(\.tab.record), activeTabID: activeID)
-            guard sessionStore.saveSessionVerified(session) else {
+            guard !launchPublicationBlocked, sessionStore.saveSessionVerified(session) else {
                 if let controller = controllers.first {
                     return .recoveryFailed(controller)
                 }

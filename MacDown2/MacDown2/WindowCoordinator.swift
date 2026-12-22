@@ -69,6 +69,8 @@ final class WindowCoordinator {
     }
 
     let commandStdinAdmissions = KeyedSerialRunner<String>()
+    var launchRecovery: SessionRecovery?
+    var launchPublicationBlocked = false
     var launchSession: WorkspaceSession? // as at launch; handed out once by `consumeLaunchSession()`
     var saveTask: Task<Void, Never>?
     @ObservationIgnored var terminationSaveInProgress = false
@@ -139,6 +141,7 @@ final class WindowCoordinator {
         sessionStore: WorkspaceSessionStoring = WorkspaceSessionStore(),
         panelProvider: NSFilePanelProvider = NSFilePanelProvider(),
         recoveryBuffer: RecoveryBuffer = .shared,
+        launchRecovery: SessionRecovery? = nil,
         themeController: ThemeController,
         grammarRegistry: GrammarRegistry,
         fileTreePreferences: FileTreePreferences,
@@ -163,7 +166,8 @@ final class WindowCoordinator {
         self.snippetStore = snippetStore
         self.commandsDirectory = commandsDirectory
         self.exportRecoveryLocation = exportRecoveryLocation
-        launchSession = sessionStore.loadSession()
+        self.launchRecovery = launchRecovery
+        launchSession = launchRecovery?.session ?? sessionStore.loadSession()
     }
 
     // MARK: - Window lifecycle

@@ -286,5 +286,16 @@ extension InstallationStartupTests {
         await controller.begin()
         #expect(controller.phase == .ready && ready == 1)
         #expect(try Data(contentsOf: payload) == Data([0xFF]))
+        let receipt = try #require(controller.takeLaunchRecovery())
+        #expect(controller.takeLaunchRecovery() == nil)
+        // A second read could fail. Ordinary restore must use the admitted
+        // bytes and original lifetime without consulting a different store.
+        try Data([0xFF]).write(to: published)
+        let tabs = TabStore(sessionStore: WorkspaceSessionStore(fileURL: session), recoveryBuffer: receipt.buffer)
+        await tabs.restoreSessionIfNeeded(using: receipt)
+        let document = try #require(tabs.tabs.first?.document)
+        #expect(document.recoveryEpoch == epoch)
+        #expect(document.text.utf8.elementsEqual(draft.utf8))
+        #expect(document.state == .dirty)
     }
 }

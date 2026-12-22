@@ -91,25 +91,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
     private func constructApplicationModels() {
         let args = Self.launchArguments
-        if let sessionDir = uiTestSessionDirectory {
-            sessionStore = WorkspaceSessionStore(fileURL: sessionDir.appendingPathComponent("session.json"))
-            recoveryBuffer = RecoveryBuffer(recoveryDirectory: sessionDir.appendingPathComponent(
-                "recovery",
-                isDirectory: true
-            ))
-            workspaceStateStore = WorkspaceStateStore(defaults: defaults)
-        } else if let locations = startup.locations {
-            sessionStore = WorkspaceSessionStore(fileURL: locations.session)
-            recoveryBuffer = RecoveryBuffer(recoveryDirectory: locations.recovery)
-            guard let workspaceDefaults = UserDefaults(suiteName: ApplicationStorageLocations.workspaceDomain) else {
-                preconditionFailure("The compiled workspace domain must be available")
-            }
-            workspaceStateStore = WorkspaceStateStore(defaults: workspaceDefaults)
-        } else {
-            sessionStore = WorkspaceSessionStore()
-            recoveryBuffer = .shared
-            workspaceStateStore = WorkspaceStateStore()
-        }
+        let launchRecovery = startup.takeLaunchRecovery()
+        configureSessionStores(launchRecovery)
         themeController = ThemeController(preferenceStore: UserDefaultsThemePreferenceStore(defaults: defaults))
         themeCatalog = makeThemeCatalog(controller: themeController, args: args)
         grammarRegistry = GrammarRegistry()
@@ -129,6 +112,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             sessionStore: sessionStore,
             panelProvider: NSFilePanelProvider(),
             recoveryBuffer: recoveryBuffer,
+            launchRecovery: launchRecovery,
             themeController: themeController,
             grammarRegistry: grammarRegistry,
             fileTreePreferences: fileTreePreferences,
@@ -324,5 +308,30 @@ extension NSAppearance {
             return .dark
         }
         return .light
+    }
+}
+
+private extension AppDelegate {
+    func configureSessionStores(_ launchRecovery: SessionRecovery?) {
+        if let sessionDir = uiTestSessionDirectory {
+            sessionStore = WorkspaceSessionStore(fileURL: sessionDir.appendingPathComponent("session.json"))
+            recoveryBuffer = RecoveryBuffer(recoveryDirectory: sessionDir.appendingPathComponent(
+                "recovery",
+                isDirectory: true
+            ))
+            workspaceStateStore = WorkspaceStateStore(defaults: defaults)
+        } else if let locations = startup.locations {
+            sessionStore = WorkspaceSessionStore(fileURL: locations.session)
+            guard let launchRecovery else { preconditionFailure("Startup must admit draft recovery") }
+            recoveryBuffer = launchRecovery.buffer
+            guard let workspaceDefaults = UserDefaults(suiteName: ApplicationStorageLocations.workspaceDomain) else {
+                preconditionFailure("The compiled workspace domain must be available")
+            }
+            workspaceStateStore = WorkspaceStateStore(defaults: workspaceDefaults)
+        } else {
+            sessionStore = WorkspaceSessionStore()
+            recoveryBuffer = .shared
+            workspaceStateStore = WorkspaceStateStore()
+        }
     }
 }

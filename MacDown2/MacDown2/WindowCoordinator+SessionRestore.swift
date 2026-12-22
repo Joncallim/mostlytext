@@ -34,12 +34,16 @@ extension WindowCoordinator {
             return
         }
         guard let session = consumeLaunchSession() else { return }
+        launchPublicationBlocked = true
         let task = Task { @MainActor [self] in
             let tempStore = TabStore(
                 sessionStore: LaunchSessionStore(session: session),
                 recoveryBuffer: recoveryBuffer
             )
-            await tempStore.restoreSessionIfNeeded()
+            guard await admitLaunchTabs(in: tempStore, frozen: session) else {
+                unsavedRestoreTask = nil
+                return
+            }
             let unsaved = Self.unsavedTabs(in: tempStore.tabs)
             guard !unsaved.isEmpty else { return }
             _ = restore(tabs: unsaved)
@@ -61,7 +65,7 @@ extension WindowCoordinator {
             sessionStore: frozen.map { LaunchSessionStore(session: $0) } ?? sessionStore,
             recoveryBuffer: recoveryBuffer
         )
-        await tempStore.restoreSessionIfNeeded()
+        guard await admitLaunchTabs(in: tempStore, frozen: frozen) else { return }
 
         guard !tempStore.tabs.isEmpty else {
             if createsUntitledWhenEmpty {
@@ -73,6 +77,21 @@ extension WindowCoordinator {
         let (firstController, _) = restore(tabs: tempStore.tabs)
         activate(controller: firstController, activeID: tempStore.activeTabID)
         updateKeyModel()
+    }
+
+    /// Ordinary launches arrive with all recovery reads complete. Direct
+    /// restores (including isolated tests) must also keep the frozen session
+    /// through a failed read and refuse publication until it can be retried.
+    private func admitLaunchTabs(in store: TabStore, frozen: WorkspaceSession?) async -> Bool {
+        launchPublicationBlocked = true
+        await store.restoreSessionIfNeeded(using: launchRecovery)
+        guard !store.recoveryPublicationBlocked else {
+            launchSession = frozen
+            return false
+        }
+        launchRecovery = nil
+        launchPublicationBlocked = false
+        return true
     }
 
     /// Waits for whatever launch restore is already running (never starts one). Quit must not publish a session
