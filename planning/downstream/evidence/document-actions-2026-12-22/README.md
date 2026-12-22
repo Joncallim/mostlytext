@@ -317,3 +317,97 @@ use the ordinary coordinator, document windows and keyboard dispatch.
 
 SwiftLint initially rejected an overlong open method. Native tab
 placement now stays in the coordinator's existing presentation method.
+
+## Protecting drafts while Welcome or a folder action is waiting
+
+At `4ee8994b` the isolated foreground Debug run passed 231 tests in 32
+suites three times (150.546, 95.655 and 85.907 seconds). Each run logged
+two AppKit warnings about reentrant table delegate work in folder
+search. The earlier file-open, draft, restoration and newer-window
+regressions passed. The locked test build, 72-file lint, 75 localization
+tests and both compliance checks also passed.
+
+Independent review of local integration `08e27555` then found a separate
+recovery risk and two paths which could take ownership of another
+folder. That integration was set aside before installation. Its product
+tree was `2640b482ec1d3c2f54f2b9471ab1b499e51d4620`, with executable
+SHA-256 `6a02ee1d45a90f66192fdf23c3991a67e0115615df3282406734144a133be4f0`.
+
+### Quit or open a file before restoring the previous session
+
+Hold a dirty tab containing `unsaved` over a file containing `on disk`
+and a second clean file. Create a draft, autosave, quit and read the
+session using fresh stores. Also open the first file from the menu
+while Welcome is waiting or within the initial 200 ms grace period.
+
+* Ten assertions initially failed. The old recovery record could
+  disappear, or the app read the disk text and created two owners. The
+  first repair kept both drafts but still lost the deferred clean file
+  in two cases. A separate fixture used a direct close and skipped
+  retirement registration. Using the user's close action and waiting for
+  retirement corrected that one failure.
+* Save As could still overwrite either reserved path. All ten assertions
+  for those two destinations failed before the guard. Reserve both the
+  dirty file and clean destination until a live editor takes over.
+  A different destination stays writable.
+* Settle restoration before entering the existing per-file open queue
+  or publishing a new nonempty session. Keep the original clean records
+  until claimed by explicit file open or by their deferred tab ID.
+  Invalidate stale snapshots. The focused launch run passed 35 tests
+  across three suites, including failed reads and unrelated Save As.
+
+### Changing the target of a folder alias
+
+With a queued or applied folder, redirect its alias from A to B before
+creating a session. Two assertions originally failed. Check the identity
+that was actually chosen, verify the returned bookmark resolves to that
+object, and omit an invalid association. An unchanged alias is retained.
+
+For a nested link, hold the watcher and select a row under `group`.
+Leave the link alone or change it during the open queue or after loading.
+Use another same-named file under B. A fixture first needed explicit
+main-actor isolation. Twelve assertions then failed across six changed
+cases. Search, Quick Open and the file tree could open and remember the
+wrong file. All nine combinations passed in a 22-test run after checking
+the file and directory on resumption and publication. A second selection
+passed 12 tests including queued and applied bookmarks.
+
+Review identified a harder case. Put a hard link to the original file in B
+and redirect the folder while a search selection is waiting for layout.
+The pending reveal moved the cursor from `{7, 0}` to `{0, 6}` despite the
+change of folder. Both assertions failed. Carry the indexed parent with
+the result and check the original directory again before moving the
+cursor. This avoids a filesystem query for every ranked row. The mounted
+test covers the actual delay, including the unchanged positive control.
+
+### Verification of the combined changes
+
+Product source `24854c5c35fee7ab2a935d24215f11a6dbe5448c`,
+`MacDown2` tree `b77998e1fb26d555ab57a03df4819163509d98f8`.
+The source patches used by the guest and package runs match the committed
+changes from `9b7e0536`. The remaining inventory change records two moved
+localized window titles with the same translation paths.
+
+* The Debug package selection passed 984 tests across 157 suites in
+  115.224 seconds. It added TextSearch to the four package groups above.
+* A locked Debug build for testing compiled the stock app, app tests and
+  UI tests. It retained existing module dependency warnings. No app was
+  launched on the build account.
+* The localization suite passed 75 tests. The first string ledger check
+  caught the title offsets and stale hash. Rechecking the affected sites
+  and source count gave 61 unchanged routes over 830 inputs. Lint first
+  caught a 252-line test type. Moving the new cases to an extension
+  preserved the limit. All 80 changed Swift files passed strict lint.
+  Tree and strict release compliance both reported zero unverified items.
+* Independent source review found the outstanding draft, bookmark, open
+  and delayed selection findings addressed. Signed verification of these
+  changes stays open.
+* Repeating the isolated foreground procedure with these
+  [42 test sources](expanded-suites.txt) yielded 241 passing tests in
+  33 suites in each of three fresh processes (139.929, 147.415 and
+  120.583 seconds). The transferred archive SHA-256 was
+  `aba7456f773655b75a1cb3c966b525aba22c260bf817b09c15bd43812c958c4c`.
+  The runs logged 8, 8 and 8 AppKit table reentrancy warnings during
+  folder search. These warnings also occur in earlier navigation controls
+  and remain under observation. No assertion failed. Full stock app and
+  signed distribution checks have separate results.
