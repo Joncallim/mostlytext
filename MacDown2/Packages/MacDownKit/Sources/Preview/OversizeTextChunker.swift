@@ -1,3 +1,4 @@
+import FileCore
 import Foundation
 
 /// Groups exact source at newline or grapheme boundaries, then produces
@@ -60,16 +61,25 @@ enum OversizeTextChunker {
     /// second line break between adjacent views. The final chunk retains its
     /// authored line ending. An oversized grapheme is omitted visibly rather
     /// than split into scalars that could change its shaping across views.
-    static func displayChunks(_ source: String, maxUTF16Length: Int = defaultMaxUTF16Length) -> [String] {
+    static func displayChunks(
+        _ source: String,
+        maxUTF16Length: Int = defaultMaxUTF16Length,
+        locale: Locale = .current,
+        bundle: Bundle = .module
+    ) -> [String] {
         let limit = max(1, maxUTF16Length)
         let renderable = chunks(source, maxUTF16Length: limit).flatMap { chunk in
             if chunk.utf16.count > limit {
                 // Source chunking isolates an indivisible overlong Character.
-                // Chunk the ASCII marker too when a caller uses a tiny limit.
-                chunks("[Preview omitted one oversized grapheme]", maxUTF16Length: limit)
-            } else {
-                [chunk]
+                // Translate only this generated marker. An author can type
+                // the same words in any of the surrounding source chunks.
+                let marker = String(
+                    localized: "[Preview omitted one oversized grapheme]",
+                    bundle: ViewLocalizationBundle.resolve(locale: locale, in: bundle), locale: locale
+                )
+                return chunks(marker, maxUTF16Length: limit)
             }
+            return [chunk]
         }
         return renderable.enumerated().map { index, chunk in
             var display = chunk

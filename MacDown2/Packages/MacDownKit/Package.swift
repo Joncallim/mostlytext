@@ -164,7 +164,8 @@ let package = Package(
                 "DiagramsD2",
                 "DiagramsGraphviz",
                 .product(name: "Textual", package: "textual"),
-            ]
+            ],
+            resources: [.process("Resources")]
         ),
         .target(name: "OutlineUI", dependencies: ["MarkdownEngine", "JSONSupport"]),
         .target(name: "JSONSupport", dependencies: [], resources: [.process("Resources")]),
