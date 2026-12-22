@@ -229,8 +229,7 @@ public struct FileStore: Sendable {
         root: FileStoreRootAuthority? = nil
     ) throws(FileStoreError) -> FileRevision {
         if let expectedRevision {
-            let actual = try readRevision(from: url)
-            guard actual.isSameObjectAndContent(as: expectedRevision) else { throw .fileChangedDuringRead }
+            try verifyCurrentRevision(expectedRevision, at: url, under: root)
         }
         try requireAbsentIfNeeded(requireAbsent, at: url)
 
@@ -263,9 +262,7 @@ public struct FileStore: Sendable {
             // non-cooperating writer that wins after this check is therefore
             // restored instead of being overwritten.
             if let expectedRevision {
-                let actual = try readRevision(from: url)
-                guard actual.isSameObjectAndContent(as: expectedRevision)
-                else { throw FileStoreError.fileChangedDuringRead }
+                try verifyCurrentRevision(expectedRevision, at: url, under: root)
             }
             // Test seam deliberately positioned in the former verification to
             // replacement window. The conditional swap below must preserve a
@@ -281,6 +278,9 @@ public struct FileStore: Sendable {
             try failAfterStageCleanup(stage, temporaryURL: temporaryURL, error: error)
         }
 
+        if let root {
+            return try verifyFolderPublication(at: url, under: root, stage: stage, data: data)
+        }
         let published = try readRevision(from: url)
         guard published.fileSize == data.count, published.sha256 == sha256(data) else {
             // A concurrent writer replaced our destination before we could
@@ -291,7 +291,7 @@ public struct FileStore: Sendable {
         return published
     }
 
-    private func metadata(at url: URL) throws(FileStoreError) -> FileMetadata {
+    func metadata(at url: URL) throws(FileStoreError) -> FileMetadata {
         let attributes: [FileAttributeKey: Any]
         do {
             attributes = try FileManager.default.attributesOfItem(atPath: url.path)
@@ -314,7 +314,7 @@ public struct FileStore: Sendable {
         )
     }
 
-    private func sha256(_ data: Data) -> String {
+    func sha256(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 

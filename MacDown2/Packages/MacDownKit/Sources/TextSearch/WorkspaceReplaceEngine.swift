@@ -14,9 +14,9 @@ public struct ReplacementFileResult: Sendable, Equatable {
 /// Applies an accepted Replace in Folder (EPIC-22 issue #112, Slice 7c) and
 /// builds the before/after preview the user reviews first.
 ///
-/// Safety contract, per file: the file is re-read and its bytes must still
-/// hash to the revision the user reviewed (offsets are only meaningful
-/// against that exact content); the fresh snapshot's own revision is then
+/// The reopened file must match the physical file, time and bytes the
+/// user reviewed. A different file with identical text needs a fresh
+/// decision. The fresh snapshot's revision is then
 /// passed as `FileStore.write`'s `expectedRevision`, so a writer that wins
 /// between this read and publication is detected by `FileStore`'s
 /// conditional publication instead of being overwritten. The file's own
@@ -102,7 +102,8 @@ public actor WorkspaceReplaceEngine {
 
     public func preview(root: URL, plan: ReplacementPlan) -> ReplacementFilePreview {
         let snapshot: FileSnapshot
-        switch verifiedSnapshot(for: plan, root: root) {
+        guard let authority = try? FileStoreRootAuthority(root: root) else { return .unreadable }
+        switch verifiedSnapshot(for: plan, root: root, authority: authority) {
         case let .success(value): snapshot = value
         case let .failure(outcome):
             switch outcome {
@@ -125,7 +126,7 @@ public actor WorkspaceReplaceEngine {
     ) async -> ReplacementFileOutcome {
         guard let publicationRoot else { return .skippedUnreadable }
         let snapshot: FileSnapshot
-        switch verifiedSnapshot(for: plan, root: root) {
+        switch verifiedSnapshot(for: plan, root: root, authority: publicationRoot) {
         case let .success(value): snapshot = value
         case let .failure(outcome): return outcome
         }
@@ -154,21 +155,13 @@ public actor WorkspaceReplaceEngine {
             )
             return .replaced(count: count)
         } catch {
-            return Self.outcome(forWriteError: error, url: url, updated: updated, count: count)
+            return Self.outcome(forWriteError: error)
         }
     }
 
-    static func outcome(
-        forWriteError error: FileStoreError,
-        url: URL,
-        updated: String,
-        count: Int
-    ) -> ReplacementFileOutcome {
+    static func outcome(forWriteError error: FileStoreError) -> ReplacementFileOutcome {
         switch error {
-        case .fileChangedDuringRead:
-            // `FileStore.write` also reports this from its post-publication
-            // read-back, after our bytes are already on disk.
-            contentEquals(url, updated) ? .replaced(count: count) : .skippedChangedSinceSearch
+        case .fileChangedDuringRead: .skippedChangedSinceSearch
         case .encodingDetectionFailed, .textNotRepresentable: .skippedCannotRepresent
         case .fileMissing, .permissionDenied, .notRegularFile: .skippedUnreadable
         case let .conditionalPublicationRecoveryRequired(recovery):
@@ -193,17 +186,14 @@ public actor WorkspaceReplaceEngine {
         return Task.isCancelled ? .notAttempted : nil
     }
 
-    private static func contentEquals(_ url: URL, _ text: String) -> Bool {
-        guard let snapshot = try? FileStore().readSnapshot(from: url) else { return false }
-        return snapshot.text.unicodeScalars.elementsEqual(text.unicodeScalars)
-    }
-
     private enum VerifiedRead {
         case success(FileSnapshot)
         case failure(ReplacementFileOutcome)
     }
 
-    private func verifiedSnapshot(for plan: ReplacementPlan, root: URL) -> VerifiedRead {
+    private func verifiedSnapshot(
+        for plan: ReplacementPlan, root: URL, authority: FileStoreRootAuthority
+    ) -> VerifiedRead {
         // Split on the `/` BYTE, not the `Character`: a `/` followed by a combining mark is one `Character`, so the
         // path was
         // never split and a symlinked directory above such a file was never checked (writes went through the link).
@@ -225,15 +215,19 @@ public actor WorkspaceReplaceEngine {
 
         let snapshot: FileSnapshot
         do {
-            snapshot = try store.readSnapshot(from: current)
+            snapshot = try store.readSnapshot(
+                from: current, under: authority, maximumBytes: WorkspaceSearchEngine.maximumSearchableFileSize
+            )
         } catch {
-            if case .fileChangedDuringRead = error {
+            if Task.isCancelled {
+                return .failure(.notAttempted)
+            }
+            if case FileStoreError.fileChangedDuringRead = error {
                 return .failure(.skippedChangedSinceSearch)
             }
             return .failure(.skippedUnreadable)
         }
-        guard snapshot.revision.sha256 == plan.revision.sha256,
-              snapshot.revision.fileSize == plan.revision.fileSize
+        guard snapshot.revision.isSameObjectAndContent(as: plan.revision)
         else { return .failure(.skippedChangedSinceSearch) }
         return .success(snapshot)
     }

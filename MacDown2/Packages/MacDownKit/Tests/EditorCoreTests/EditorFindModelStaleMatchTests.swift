@@ -89,10 +89,8 @@ struct EditorFindModelExactIdentityTests {
         await model.updateMatches(in: "plain")
         let previous = model.matches
         let pathological = String(repeating: "a", count: 40) + "!"
-        let search = Task { await model.updateMatches(in: pathological) }
-        while !model.isSearching {
-            await Task.yield()
-        }
+        let search = model.beginSearch(in: pathological)
+        #expect(model.isSearching)
 
         model.cancelPendingSearch()
         let published = await search.value

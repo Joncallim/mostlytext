@@ -22,7 +22,7 @@ extension WindowController {
         // Workspace recovery cleanup owns an exact lifetime retry. Do not let
         // AppKit discard the window while that action is still the only safe
         // route to retire or remove its prior recovery state.
-        guard !model.hasPendingRecoveryCleanup else { return false }
+        guard !model.hasPendingRecoveryCleanup, !externalFileController.isComposing else { return false }
         // A second ⌘W (or the red button) while a sheet is up would stack another close sheet behind it.
         guard sender.attachedSheet == nil else { return false }
         guard let document = model.activeDocument else {
@@ -172,6 +172,12 @@ extension WindowController {
     /// crash and fail the session autosave for every window: it is moved to a fresh persisted lifetime first.
     func closeAfterRetire(of document: FileDocument) async {
         guard let coordinator else { return }
+        // A newly marked range is local input even before it reaches the document.
+        // Retiring recovery already succeeded, so keep the editor on a fresh lifetime.
+        if externalFileController.isComposing {
+            await model.renewRecoveryLifetime(retiredFrom: document)
+            return
+        }
         guard let active = model.activeDocument,
               active.id == document.id,
               active.recoveryEpoch == document.recoveryEpoch,

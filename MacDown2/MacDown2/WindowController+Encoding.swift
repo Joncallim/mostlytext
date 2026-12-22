@@ -26,7 +26,7 @@ extension WindowController {
         // drain, disk read, prompt, undo reset or focus change.
         guard let origin = origin ?? DocumentActionAuthority(model: model),
               origin.isCurrent(in: self),
-              model.activeDocument?.encoding.encoding != encoding else { return }
+              !externalFileController.isComposing, model.activeDocument?.encoding.encoding != encoding else { return }
         await externalFileController.drainRecovery()
         guard origin.isCurrent(in: self) else { return }
         let result = await externalFileController.reopenWithEncoding(

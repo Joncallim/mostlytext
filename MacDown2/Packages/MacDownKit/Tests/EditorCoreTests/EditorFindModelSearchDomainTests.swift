@@ -227,7 +227,7 @@ struct EditorFindModelSearchDomainTests {
         let window = EditingAssistIntegrationSupport.mountInWindow(system)
         defer { window.orderOut(nil) }
         let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
-        _ = coordinator
+        defer { withExtendedLifetime(coordinator) {} }
         let model = EditorFindModel(query: "foo")
         model.options = SearchOptions(searchesSelectionOnly: true)
         await model.updateMatches(
@@ -255,8 +255,8 @@ struct EditorFindModelSearchDomainTests {
         let model = EditorFindModel(query: "(x+x+)+y")
         model.options = SearchOptions(isRegex: true)
         let pathological = String(repeating: "x", count: 40) + "!"
-        let slow = Task { await model.updateMatches(in: pathological, preferringLocationNear: 0) }
-        try? await Task.sleep(for: .milliseconds(100))
+        let slow = model.beginSearch(in: pathological, preferringLocationNear: 0)
+        #expect(model.isSearching)
         let start = ContinuousClock.now
 
         model.query = "x"

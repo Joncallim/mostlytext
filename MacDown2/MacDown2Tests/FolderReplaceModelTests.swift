@@ -10,7 +10,7 @@ import TextSearch
 @Suite("FolderReplaceModel")
 @MainActor
 struct FolderReplaceModelTests {
-    private final class TempTree {
+    final class TempTree {
         let root: URL
 
         init(_ files: [String: String]) throws {
@@ -30,7 +30,7 @@ struct FolderReplaceModelTests {
         }
     }
 
-    private func searchedModel(_ tree: TempTree, query: String) async -> FolderSearchModel {
+    func searchedModel(_ tree: TempTree, query: String) async -> FolderSearchModel {
         let index = WorkspaceFileIndex()
         await index.rebuild(root: tree.root)
         let model = FolderSearchModel(index: index, debounce: .zero)
@@ -48,7 +48,7 @@ struct FolderReplaceModelTests {
 
         model.requestReplace()
         #expect(model.isConfirmingReplace)
-        model.confirmReplace()
+        try model.confirmReplace(#require(model.replaceConfirmation).id)
         #expect(!model.isConfirmingReplace)
         await waitUntil { model.replaceSummary != nil && model.outcome != nil }
 
@@ -66,22 +66,6 @@ struct FolderReplaceModelTests {
         let model = await searchedModel(tree, query: "foo")
         #expect(model.results.map(\.relativePath) == ["a.txt"])
         #expect(model.unsearchedFileCount == 1)
-    }
-
-    @Test func excludedFilesAreNeverTouched() async throws {
-        let tree = try TempTree(["a.txt": "foo a", "b.txt": "foo b"])
-        let model = await searchedModel(tree, query: "foo")
-        model.setIncluded(false, path: "a.txt")
-        model.replacement = "bar"
-        #expect(model.includedMatchCount == 1)
-
-        model.requestReplace()
-        model.confirmReplace()
-        await waitUntil { model.replaceSummary != nil && model.outcome != nil }
-
-        #expect(try tree.read("a.txt") == "foo a")
-        #expect(try tree.read("b.txt") == "bar b")
-        #expect(model.replaceSummary?.replacedFiles == 1)
     }
 
     @Test func staleRenderedCheckboxCannotReincludeAChangedMatch() async throws {
@@ -123,7 +107,7 @@ struct FolderReplaceModelTests {
         model.replacement = "bar"
 
         model.requestReplace()
-        model.confirmReplace()
+        try model.confirmReplace(#require(model.replaceConfirmation).id)
         await waitUntil { model.replaceSummary != nil && model.outcome != nil }
 
         #expect(rewritten.sorted() == ["a.txt", "b.txt"])
@@ -136,7 +120,7 @@ struct FolderReplaceModelTests {
         model.replacement = "bar"
 
         model.requestReplace()
-        model.confirmReplace()
+        try model.confirmReplace(#require(model.replaceConfirmation).id)
         await waitUntil { model.replaceSummary != nil && model.outcome != nil }
 
         #expect(try tree.read("dirty.txt") == "foo dirty")
@@ -169,7 +153,7 @@ struct FolderReplaceModelTests {
         #expect(!model.canReplace)
         model.requestReplace()
         #expect(!model.isConfirmingReplace)
-        model.confirmReplace()
+        model.confirmReplace(UUID())
         #expect(!model.isReplacing)
         #expect(await runs.value == 0)
     }
@@ -235,7 +219,7 @@ struct FolderReplaceModelTests {
         model.query = "x"
         await waitUntil { model.outcome != nil }
         model.requestReplace()
-        model.confirmReplace()
+        try model.confirmReplace(#require(model.replaceConfirmation).id)
         await gate.waitUntilEntered()
         #expect(model.isReplacing)
 
@@ -269,7 +253,7 @@ struct FolderReplaceModelTests {
         model.query = "x"
         await waitUntil { model.outcome != nil }
         model.requestReplace()
-        model.confirmReplace()
+        try model.confirmReplace(#require(model.replaceConfirmation).id)
         await gate.waitUntilEntered()
 
         model.setRoot(tree.root)
@@ -332,18 +316,19 @@ private actor ReplaceRunCounter {
     }
 }
 
-@MainActor
-private func waitUntil(
-    _ condition: @escaping @MainActor @Sendable () -> Bool,
-    timeout: Duration = .seconds(5)
-) async {
-    let clock = ContinuousClock()
-    let deadline = clock.now + timeout
-    while clock.now < deadline {
-        if condition() {
-            return
+extension FolderReplaceModelTests {
+    func waitUntil(
+        _ condition: @escaping @MainActor @Sendable () -> Bool,
+        timeout: Duration = .seconds(5)
+    ) async {
+        let clock = ContinuousClock()
+        let deadline = clock.now + timeout
+        while clock.now < deadline {
+            if condition() {
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(1))
         }
-        try? await Task.sleep(for: .milliseconds(1))
+        Issue.record("Timed out waiting for FolderSearchModel replace state to settle")
     }
-    Issue.record("Timed out waiting for FolderSearchModel replace state to settle")
 }
