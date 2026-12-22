@@ -19,13 +19,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@ is open in another window. Close it there, or choose a different name."
+            "value": "%@は別のウィンドウで開いています。そちらで閉じるか、別の名前を選択してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@ is open in another window. Close it there, or choose a different name."
+            "value": "Plik „%@” jest otwarty w innym oknie. Zamknij go w tamtym oknie lub wybierz inną nazwę."
           }
         }
       }
@@ -290,19 +290,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This text cannot be saved as %@ without losing characters. Nothing was changed; choose another encoding, or delete an invisible byte-order-mark character (U+FEFF or U+FFFE) at the very start of the text."
+            "value": "このテキストを%@で保存すると、一部の文字が失われます。変更は行われていません。別のエンコーディングを選択するか、テキストの先頭にある不可視のバイトオーダーマーク（U+FEFFまたはU+FFFE）を削除してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This text cannot be saved as %@ without losing characters. Nothing was changed; choose another encoding, or delete an invisible byte-order-mark character (U+FEFF or U+FFFE) at the very start of the text."
+            "value": "Nie można zapisać tego tekstu w kodowaniu %@ bez utraty znaków. Niczego nie zmieniono. Wybierz inne kodowanie lub usuń niewidoczny znacznik kolejności bajtów (U+FEFF lub U+FFFE) z samego początku tekstu."
           }
         }
       }
     },
     "Untitled": {
-      "comment": "Fallback stem for an unsaved document's Save panel filename. Keep the format extension literal. Other locales are English review drafts.",
+      "comment": "Fallback stem for an unsaved document's Save panel filename. Keep the format extension literal. Other locales are drafts awaiting review.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -319,13 +319,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Untitled"
+            "value": "名称未設定"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Untitled"
+            "value": "Bez tytułu"
           }
         }
       }

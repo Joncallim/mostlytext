@@ -41,13 +41,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No headings found."
+            "value": "見出しが見つかりませんでした。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No headings found."
+            "value": "Nie znaleziono nagłówków."
           }
         }
       }
@@ -64,13 +64,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Table-of-contents navigation could not be verified; authored source preserved."
+            "value": "目次のリンクを検証できなかったため、元のソースを保持しました。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Table-of-contents navigation could not be verified; authored source preserved."
+            "value": "Nie można zweryfikować nawigacji w spisie treści. Zachowano oryginalny tekst źródłowy."
           }
         }
       }

@@ -2,7 +2,7 @@
   "sourceLanguage": "en",
   "strings": {
     "An external change could not be restored; its bytes were kept at %@": {
-      "comment": "Workspace replace recovery path. Preserve the interpolated path and do not suggest deleting the retained bytes. Other locales are English review drafts.",
+      "comment": "Workspace replace recovery path. Preserve the interpolated path and do not suggest deleting the retained bytes. Other locales are drafts awaiting review.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -19,19 +19,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "An external change could not be restored; its bytes were kept at %@"
+            "value": "外部で行われた変更を復元できませんでした。変更後のファイルの内容は%@に保存されています"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "An external change could not be restored; its bytes were kept at %@"
+            "value": "Nie udało się przywrócić zmiany wprowadzonej poza aplikacją. Jej zawartość zachowano w pliku %@"
           }
         }
       }
     },
     "Invalid path": {
-      "comment": "Workspace replace refusal when a relative path is malformed. Other locales are English review drafts.",
+      "comment": "Workspace replace refusal when a relative path is malformed. Other locales are drafts awaiting review.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -48,13 +48,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid path"
+            "value": "パスが無効です"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Invalid path"
+            "value": "Nieprawidłowa ścieżka"
           }
         }
       }
@@ -71,13 +71,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The folder cannot be read."
+            "value": "フォルダを読み取れません。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The folder cannot be read."
+            "value": "Nie można odczytać folderu."
           }
         }
       }
@@ -94,19 +94,19 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The folder is no longer available."
+            "value": "フォルダを利用できなくなりました。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The folder is no longer available."
+            "value": "Folder nie jest już dostępny."
           }
         }
       }
     },
     "The replacement could not be confirmed. Check the file before retrying.": {
-      "comment": "Unexpected file-store failure during Replace in Folder. Publication may already have occurred, so ask the user to inspect the file. Other locales are English review drafts.",
+      "comment": "Unexpected file-store failure during Replace in Folder. Publication may already have occurred, so ask the user to inspect the file. Other locales are drafts awaiting review.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -123,13 +123,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The replacement could not be confirmed. Check the file before retrying."
+            "value": "置換を確認できませんでした。もう一度試す前にファイルを確認してください。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The replacement could not be confirmed. Check the file before retrying."
+            "value": "Nie można potwierdzić zamiany. Sprawdź plik przed ponowną próbą."
           }
         }
       }

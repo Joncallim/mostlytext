@@ -92,13 +92,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "rendered output too large (%lld bytes)"
+            "value": "描画結果が大きすぎます（%lldバイト）"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "rendered output too large (%lld bytes)"
+            "value": "wynik renderowania jest zbyt duży (%lld B)"
           }
         }
       }
