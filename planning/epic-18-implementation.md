@@ -20,6 +20,41 @@
 
 ---
 
+## Active composition during external changes (MostlyText #12 and #19)
+
+The live baseline `ff83bd2a` and the combined editor branches share the affected controller, monitor and binding.
+The mounted editor can display marked text before the binding publishes it. A clean document is therefore
+insufficient authority to replace the text system. A real atomic replacement on macOS 26 erased the marked
+range before the user could commit or cancel. Cancelling at an insertion point alone also published an identical
+edit and made a clean document dirty.
+
+**Decision and boundaries.** Keep the existing window owner, file identity, recovery epochs, watcher and conflict
+policy. Apply these rules before publishing either half of a replacement.
+
+* `ExternalFileController` defers a text-changing clean reload while its editor has marked text. Listen to that
+  editor's next completed AppKit text change, then run after the binding update. Recheck the live window,
+  editor, binding and composition. Retain only one subscription per controller and no deferred document bytes.
+  A new binding or disposal cancels it. `DocumentFileMonitor` accepts a refresh only for the same URL and
+  binding token, through its existing debounced, serial signal path including missing-file confirmation.
+  External bursts can coalesce. There is no timer during composition or idle polling.
+* A verified move can still publish its new identity. If composition is active when recovery preparation or
+  retry finishes, keep the pre-reload text and revision under the new URL and prepared epoch. The new
+  binding observes the destination afresh, including any further edits or disappearance. Dirty migrations,
+  stale completions, unavailable backing and collisions retain their current handling.
+* Reject an explicit Use Disk or encoding replacement while marked, including after the recovery removal
+  suspension. Restore the live recovery copy above the removal fence using the existing superseded-choice
+  path. Leave the choice to the user. Never replay a destructive choice after composition.
+* `EditorCore` still repairs the line index, sends the AppKit notification and refreshes highlighting. During
+  that end-of-composition notification alone, avoid publishing an unchanged binding as an edit. Compare
+  exact bytes. A changed selection, composed text, undo or an ordinary no-op edit keeps its existing semantics.
+  After a cancel the latest disk revision can reload. A different committed edit must survive as a conflict.
+
+**Proof.** Mount the real editor with a real file and monitor. Cover cancellation, commit, deletion of a
+selection, multiple external versions, a move, an interrupted conflict choice and teardown. Assert marked
+ranges, exact bytes, recovery, state and the latest disk revision. Run the affected editor, file and app
+checks and keep the separate signed installation matrix open. This repair makes no assertion about the
+historical parser trigger. It changes no storage format, export policy, strings, permissions or network access.
+
 ## 1. Binding product behaviour
 
 The implementation is complete only when all of these behaviours hold:
