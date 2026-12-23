@@ -19970,7 +19970,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:47"
+        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:70"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -20285,7 +20285,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:44"
+        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:67"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
