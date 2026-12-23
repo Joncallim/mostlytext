@@ -96,3 +96,68 @@ extension RecoveryBuffer {
         return .verificationFailed(recoveryDirectory)
     }
 }
+
+package extension RecoveryBuffer {
+    /// Save As can replace the file at its original URL. Keep the old session
+    /// usable until its successor has been verified. Unlike a rename, the
+    /// document ID is unchanged and the two drafts have distinct epoch files.
+    func persistSuccessor(_ document: FileDocument, replacing source: FileDocument) throws -> Bool {
+        try loadFenceLedgerIfNeeded()
+        let id = document.id
+        let from = source.recoveryEpoch.uuidString.lowercased()
+        let nextEpoch = document.recoveryEpoch.uuidString.lowercased()
+        let previous = RecoveryLifetime(documentID: id, epoch: from)
+        guard document.recoveryBuffer === self, source.recoveryBuffer === self,
+              source.id.utf8.elementsEqual(id.utf8), from != nextEpoch, liveEpochs[nextEpoch] == .minted,
+              let generation = RecoveryLifetimeEpoch.generation(for: nextEpoch),
+              generation > (RecoveryLifetimeEpoch.generation(for: from) ?? 0)
+        else { return false }
+        let current = fenceLedger.currentByDocument[documentDigest(id)]
+        let version = document.mutationGeneration
+        if current == nextEpoch {
+            let recorded = RecoveryMigrationRecord(destinationDocumentID: id, destinationEpoch: nextEpoch)
+            guard fenceLedger.migrations[previous.fenceKey] == recorded else { return false }
+            if try hasRecordedSnapshot(content: document.text, for: id, version: version,
+                                       epoch: document.recoveryEpoch) {
+                return true
+            }
+            return try saveCurrentLifetime(
+                content: document.text, for: id, version: version, epoch: document.recoveryEpoch
+            )
+        }
+        guard current == nil || current == from,
+              fenceLedger.migrations[previous.fenceKey] == nil,
+              canRemoveSource(id, version: version, epoch: from),
+              canApply(version, kind: .persist, for: id, epoch: nextEpoch)
+        else { return false }
+
+        // Both the new bytes and their verification must precede the single
+        // ledger commit that redirects the previous session and fences it.
+        let url = recoveryURL(for: id, epoch: nextEpoch)
+        try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
+        try DurableFileWriter.write(Data(document.text.utf8), to: url)
+        guard try Self.readExactUTF8(at: url).isExactlyEqual(to: document.text),
+              try authorizeLifetime(id, epoch: nextEpoch, maySupersede: true, preceding: previous) else { return false }
+        record(version, kind: .persist, for: id, epoch: nextEpoch)
+        activateLifetime(id, epoch: nextEpoch)
+        return true
+    }
+
+    /// A restored session must continue writing to the lifetime whose bytes
+    /// it read. Only follow an explicit, same-ID chain to the recorded owner.
+    func sessionDraft(for id: String, epoch: UUID?) throws -> (content: String?, epoch: UUID?) {
+        let content = try load(for: id, epoch: epoch)
+        guard let start = epochIdentifier(epoch),
+              let current = fenceLedger.currentByDocument[documentDigest(id)] else { return (content, epoch) }
+        var cursor = RecoveryLifetime(documentID: id, epoch: start)
+        var visited = Set<RecoveryLifetime>()
+        while cursor.epoch != current, isRetired(cursor),
+              let record = fenceLedger.migrations[cursor.fenceKey],
+              record.destinationDocumentID.utf8.elementsEqual(id.utf8) {
+            guard visited.insert(cursor).inserted else { throw CocoaError(.fileReadCorruptFile) }
+            cursor = RecoveryLifetime(documentID: id, epoch: record.destinationEpoch)
+        }
+        guard cursor.epoch == current, let resolved = UUID(uuidString: current) else { return (content, epoch) }
+        return (content, resolved)
+    }
+}

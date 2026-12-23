@@ -47,6 +47,13 @@ extension WorkspaceModel {
             .pendingExternalRevision
     }
 
+    func persistDestinationDraft(_ replacement: FileDocument, from source: FileDocument) async -> Bool {
+        if replacement.id == source.id, replacement.recoveryEpoch != source.recoveryEpoch {
+            return await (try? replacement.recoveryBuffer.persistSuccessor(replacement, replacing: source)) == true
+        }
+        return await replacement.persistRecovery()
+    }
+
     func finalizeSaveAsRecovery(
         _ replacement: FileDocument,
         source document: FileDocument,
@@ -66,7 +73,7 @@ extension WorkspaceModel {
         if document.id == replacement.id {
             // Same path, new recovery lifetime. Removing this dirty version
             // would fence out the session's write of exactly that revision.
-            guard await replacement.persistRecovery() else {
+            guard await persistDestinationDraft(replacement, from: document) else {
                 enqueueSaveAsRetry(.persist(for: replacement), source: document,
                                    replacement: replacement, context: context, phase: .publishDestination)
                 lastError = .recoveryCleanupRequired(replacement.fileURL ?? URL(fileURLWithPath: replacement.id))
@@ -112,8 +119,11 @@ extension WorkspaceModel {
     /// at this exact version. `saveCurrentLifetime` correctly rejects that
     /// duplicate write; verify the immutable bytes instead of treating the
     /// no-op as an unsafe recovery failure.
-    func recoverySnapshotIsDurable(for document: FileDocument) async -> Bool {
+    func recoverySnapshotIsDurable(for document: FileDocument, from source: FileDocument? = nil) async -> Bool {
         guard document.state != .clean else { return true }
+        if let source, document.id == source.id, document.recoveryEpoch != source.recoveryEpoch {
+            return await persistDestinationDraft(document, from: source)
+        }
         if await document.persistRecovery() {
             return true
         }
@@ -133,6 +143,12 @@ extension WorkspaceModel {
     /// the active document's newer state. Rotate and persist that state first,
     /// then replay the cleanup against the captured lifetime only.
     func preserveEditedCleanupDocument(for pending: PendingRecoveryCleanupAction) async -> Bool {
+        // Publishing the same path retires the previous epoch only. The
+        // active successor can keep edits and its existing redirect.
+        if pending.kind == .publishSession, let continuation = pendingSaveAsRecoveryContinuations[pending],
+           continuation.source.id == continuation.replacement.id {
+            return true
+        }
         // The edited document may be in ANY tab: a user who switched away after the failed cleanup must not have the
         // newer, unsaved recovery payload deleted by the replay just because its tab is not the active one.
         guard let tab = tabStore.tabs.first(where: {

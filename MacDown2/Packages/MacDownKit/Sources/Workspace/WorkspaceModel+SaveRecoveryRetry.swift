@@ -128,7 +128,7 @@ extension WorkspaceModel {
                 ? continuation.replacement
                 : current.rebindingSavedDestination(from: continuation.replacement))
             : current
-        guard await recoverySnapshotIsDurable(for: replacement) else { return nil }
+        guard await recoverySnapshotIsDurable(for: replacement, from: continuation.source) else { return nil }
         await afterRecoveryRetryPersistence?()
         // Durability was awaited: if the live document changed meanwhile, publishing `replacement` would overwrite it.
         guard isCurrent(current, inTab: tab.id) else {

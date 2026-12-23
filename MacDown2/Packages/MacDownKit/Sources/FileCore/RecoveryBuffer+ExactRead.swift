@@ -50,7 +50,7 @@ extension RecoveryBuffer {
         )
         let current = try urls
             .filter { Self.matchesRecoveryName($0.lastPathComponent, prefix: prefix) }
-            .filter { !isRetiredURL($0, documentID: id) }
+            .filter { !skipLegacyCandidate($0, documentID: id) }
             .max {
                 try $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate ?? .distantPast
                     < $1.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate ?? .distantPast

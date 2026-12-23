@@ -129,3 +129,27 @@ extension RecoveryBuffer {
         return try Self.readExactUTF8(at: url).isExactlyEqual(to: content)
     }
 }
+
+public extension RecoveryBuffer {
+    /// Loads the durable ownership ledger before allocating a managed recovery
+    /// lifetime. Document construction must use this rather than minting from
+    /// the process-local clock first: a relaunched process can otherwise make
+    /// an epoch older than a persisted high-water mark when the wall clock
+    /// regresses.
+    func mintRecoveryEpoch() throws -> UUID {
+        try loadFenceLedgerIfNeeded()
+        let epoch = RecoveryLifetimeEpoch.make()
+        liveEpochs[epoch.uuidString.lowercased()] = .minted
+        return epoch
+    }
+
+    /// Declares a lifetime restored from a saved session as live in this
+    /// process, so it is not mistaken for a retired one merely because another
+    /// document persisted first.
+    func adoptRecoveryEpoch(_ epoch: UUID) {
+        let key = epoch.uuidString.lowercased()
+        if liveEpochs[key] == nil {
+            liveEpochs[key] = .restored
+        }
+    }
+}

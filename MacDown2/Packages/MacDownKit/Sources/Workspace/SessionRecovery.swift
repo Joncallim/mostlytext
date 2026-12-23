@@ -7,21 +7,26 @@ import Foundation
 public struct SessionRecovery: Sendable {
     public let session: WorkspaceSession
     public let buffer: RecoveryBuffer
-    let drafts: [String?]
+    let restored: [(record: TabRecord, draft: String?)]
 
     public init(session: WorkspaceSession, buffer: RecoveryBuffer) async throws {
         self.session = session
         self.buffer = buffer
-        var drafts = [String?]()
+        var restored: [(TabRecord, String?)] = []
         for record in session.tabs {
-            try await drafts.append(Self.read(record, from: buffer))
+            try await restored.append(Self.read(record, from: buffer))
         }
-        self.drafts = drafts
+        self.restored = restored
     }
 
-    static func read(_ record: TabRecord, from buffer: RecoveryBuffer) async throws -> String? {
+    static func read(
+        _ record: TabRecord, from buffer: RecoveryBuffer
+    ) async throws -> (record: TabRecord, draft: String?) {
         guard let id = record.fileURL?.standardizedFileURL.absoluteString ?? record.untitledDocumentID
-        else { return nil }
-        return try await buffer.load(for: id, epoch: record.documentRecoveryEpoch)
+        else { return (record, nil) }
+        let saved = try await buffer.sessionDraft(for: id, epoch: record.documentRecoveryEpoch)
+        var current = record
+        current.documentRecoveryEpoch = saved.epoch
+        return (current, saved.content)
     }
 }

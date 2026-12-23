@@ -218,12 +218,19 @@ public extension TabStore {
     /// Finishes redirects left by a prior process after the destination
     /// identity is present in the restored session. A failed acknowledgement
     /// remains in the durable ledger for the next activation.
-    func acknowledgePendingRecoveryMigrations() async {
+    func acknowledgePendingRecoveryMigrations(published: WorkspaceSession) async {
         guard let migrations = try? await recoveryBuffer.pendingMigrations() else { return }
         for migration in migrations where tabs.contains(where: {
             $0.document.id == migration.destinationDocumentID
                 && $0.document.recoveryEpoch.uuidString.lowercased() == migration.destinationEpoch
         }) {
+            // A temporary launch store can have followed a same-file
+            // redirect while the canonical session still names its source.
+            guard published.tabs.contains(where: {
+                ($0.fileURL?.standardizedFileURL.absoluteString ?? $0.untitledDocumentID) ==
+                    migration.destinationDocumentID && $0.documentRecoveryEpoch?.uuidString.lowercased() ==
+                    migration.destinationEpoch
+            }) else { continue }
             guard let sourceEpoch = UUID(uuidString: migration.sourceEpoch),
                   let destinationEpoch = UUID(uuidString: migration.destinationEpoch)
             else { continue }

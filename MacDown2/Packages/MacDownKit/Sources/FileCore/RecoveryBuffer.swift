@@ -20,7 +20,8 @@ public actor RecoveryBuffer {
     /// has not retired. Such a lifetime may be OLDER than another document's
     /// first persisted lifetime yet is not stale: only lifetimes the process has
     /// no claim on are judged against the global generation high-water mark.
-    var liveEpochs: Set<String> = []
+    enum EpochOrigin { case minted, restored }
+    var liveEpochs: [String: EpochOrigin] = [:]
     var markerOrder: [RecoveryLifetime] = []
     var fenceLedger = RecoveryFenceLedger()
     var hasLoadedFenceLedger = false
@@ -112,25 +113,6 @@ public actor RecoveryBuffer {
         recoveryURL(for: documentID, epoch: epochIdentifier(epoch))
     }
 
-    /// Loads the durable ownership ledger before allocating a managed recovery
-    /// lifetime. Document construction must use this rather than minting from
-    /// the process-local clock first: a relaunched process can otherwise make
-    /// an epoch older than a persisted high-water mark when the wall clock
-    /// regresses.
-    public func mintRecoveryEpoch() throws -> UUID {
-        try loadFenceLedgerIfNeeded()
-        let epoch = RecoveryLifetimeEpoch.make()
-        liveEpochs.insert(epoch.uuidString.lowercased())
-        return epoch
-    }
-
-    /// Declares a lifetime restored from a saved session as live in this
-    /// process, so it is not mistaken for a retired one merely because another
-    /// document persisted first.
-    public func adoptRecoveryEpoch(_ epoch: UUID) {
-        liveEpochs.insert(epoch.uuidString.lowercased())
-    }
-
     /// Compatibility removal API. Lifecycle callers should use
     /// `removeWithOutcome` and surface cleanup failures instead of claiming the
     /// recovery record was cleared.
@@ -218,7 +200,7 @@ public actor RecoveryBuffer {
             return .failed(.markerWriteFailed(retiredURL(for: lifetime), errorCode(error)))
         }
         latestMutations[lifetime] = nil
-        liveEpochs.remove(lifetime.epoch)
+        liveEpochs.removeValue(forKey: lifetime.epoch)
         if activeLifetimes[lifetime.documentID] == lifetime.epoch {
             activeLifetimes[lifetime.documentID] = nil
         }

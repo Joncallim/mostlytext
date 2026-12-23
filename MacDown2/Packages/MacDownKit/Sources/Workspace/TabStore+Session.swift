@@ -34,7 +34,7 @@ extension TabStore {
 
     func restoreTab(from record: TabRecord) async throws -> WorkspaceTab? {
         let recovered = try await SessionRecovery.read(record, from: recoveryBuffer)
-        return await restoreTab(from: record, recovered: recovered)
+        return await restoreTab(from: recovered.record, recovered: recovered.draft)
     }
 
     func restoreTab(from record: TabRecord, recovered: String?) async -> WorkspaceTab? {

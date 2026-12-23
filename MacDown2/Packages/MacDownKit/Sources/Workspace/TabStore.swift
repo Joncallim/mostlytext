@@ -318,7 +318,7 @@ public final class TabStore {
             return
         }
         var restoredTabs: [WorkspaceTab] = []
-        for (record, draft) in zip(session.tabs, recovery.drafts) {
+        for (record, draft) in recovery.restored {
             if let tab = await restoreTab(from: record, recovered: draft) {
                 restoredTabs.append(tab)
             }
@@ -335,7 +335,7 @@ public final class TabStore {
         }
 
         recoveryPublicationBlocked = false
-        await acknowledgePendingRecoveryMigrations()
+        await acknowledgePendingRecoveryMigrations(published: session)
         await saveSession()
     }
 

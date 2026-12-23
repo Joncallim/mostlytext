@@ -48,7 +48,9 @@ extension RecoveryBuffer {
     /// The fence ledger is authoritative after diagnostic `.retired` files are
     /// compacted. A lifetime already observed as old can never claim ownership
     /// again; a new lifetime may deliberately supersede the current owner.
-    func authorizeLifetime(_ id: String, epoch: String?, maySupersede: Bool) throws -> Bool {
+    func authorizeLifetime(
+        _ id: String, epoch: String?, maySupersede: Bool, preceding: RecoveryLifetime? = nil
+    ) throws -> Bool {
         guard let epoch else { return true }
         let lifetime = RecoveryLifetime(documentID: id, epoch: epoch)
         let documentKey = documentDigest(id)
@@ -75,6 +77,12 @@ extension RecoveryBuffer {
             return false
         } else if isStaleGeneration(generation, for: documentKey, epoch: epoch) {
             return false
+        }
+        if let preceding {
+            retainLegacyRetirement(of: preceding.epoch, documentID: id, in: &candidate)
+            candidate.migrations[preceding.fenceKey] = RecoveryMigrationRecord(
+                destinationDocumentID: id, destinationEpoch: epoch
+            )
         }
         candidate.currentByDocument[documentKey] = epoch
         if let generation {
@@ -105,7 +113,7 @@ extension RecoveryBuffer {
     /// one of those, so only its own document's history applies to it.
     func generationFloor(forEpoch epoch: String, documentKey: String) -> UInt64 {
         let documentHighWater = fenceLedger.highestGenerationByDocument[documentKey, default: 0]
-        return liveEpochs.contains(epoch)
+        return liveEpochs[epoch] != nil
             ? documentHighWater
             : max(documentHighWater, fenceLedger.globalHighestGeneration)
     }
@@ -214,11 +222,18 @@ extension RecoveryBuffer {
             || FileManager.default.fileExists(atPath: retiredURL(for: lifetime).path)
     }
 
-    func isRetiredURL(_ url: URL, documentID: String) -> Bool {
+    func skipLegacyCandidate(_ url: URL, documentID: String) -> Bool {
         let name = url.deletingPathExtension().deletingPathExtension().lastPathComponent
         let components = name.split(separator: ".", maxSplits: 1)
         guard components.count == 2 else { return false }
-        return isRetired(RecoveryLifetime(documentID: documentID, epoch: String(components[1])))
+        let epoch = String(components[1])
+        // A same-file successor can be fully written before its ledger
+        // handoff. A legacy lookup must not pick it by date over the owner.
+        if RecoveryLifetimeEpoch.generation(for: epoch) != nil,
+           let owner = fenceLedger.currentByDocument[documentDigest(documentID)], owner != epoch {
+            return true
+        }
+        return isRetired(RecoveryLifetime(documentID: documentID, epoch: epoch))
     }
 
     /// Physical marker files are diagnostics and remain globally bounded. The

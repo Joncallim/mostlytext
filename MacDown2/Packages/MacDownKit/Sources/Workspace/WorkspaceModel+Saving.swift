@@ -205,7 +205,7 @@ public extension WorkspaceModel {
             context: context,
             progress: progress
         ) else { return }
-        if case .migrationPending = recoveryOutcome {
+        if recoveryOutcome == .migrationPending || document.id == finalReplacement.id {
             await onSaveAsDestinationSessionPublished?(document, finalReplacement)
             let acknowledged = await document.recoveryBuffer.acknowledgeMigration(
                 from: document.id,
@@ -251,7 +251,7 @@ public extension WorkspaceModel {
             if sameSaveAsSnapshot(live, finalReplacement) {
                 break
             }
-            guard await live.persistRecovery() else {
+            guard await persistDestinationDraft(live, from: document) else {
                 guard isLatestSave(context), documentLifetimeIsOpen(with: document) else { return nil }
                 enqueueSaveAsRetry(
                     .persist(for: live), source: document, replacement: live,
