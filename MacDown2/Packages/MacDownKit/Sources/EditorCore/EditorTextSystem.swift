@@ -371,7 +371,7 @@ public final class EditorTextSystem {
     /// both a stale-small frame (TextKit 2 shrank it behind our back) and a
     /// stale-large one (carried over from a since-resized/edited signature)
     /// are equally wrong.
-    private func applyMeasuredFrameHeight(scrollView: NSScrollView) {
+    func applyMeasuredFrameHeight(scrollView: NSScrollView) {
         let neededHeight = max(measuredContentHeight, scrollView.bounds.height)
         if textView.frame.height != neededHeight {
             textView.frame.size.height = neededHeight

@@ -18,6 +18,54 @@ struct ViewportCaretReflowTests {
         let marker = scenario == .wrapped ? "Final" : "\n\n## Final"
         let source = String(repeating: "plain words ", count: 25) + marker + "\n\n"
             + String(repeating: "ordinary paragraph\n", count: 53000)
+        try await withEditor(source: source) { system, highlighter, model in
+            try await checkReflow(system, highlighter: highlighter, model: model, scenario: scenario)
+        }
+    }
+
+    @Test("A low estimate between the plain and coloured redraws must not clamp the edited line",
+          arguments: [true, false])
+    func preserveEditedTailDuringMeasurement(cancel: Bool) async throws {
+        let source = String(repeating: "ordinary paragraph\n", count: 53000) + "## Final\n"
+        try await withEditor(source: source) { system, highlighter, _ in
+            let session = try #require(highlighter.viewportSession)
+            let painter = try #require(highlighter.viewportPainter)
+            let view = system.textView
+            let scroll = try #require(view.enclosingScrollView)
+            await session.waitForPendingParse()
+            let offset = (source as NSString).range(of: "Final").location
+            let insertion = NSRange(location: offset, length: 0)
+            system.revealSelection(utf16Range: insertion, flash: false)
+            view.insertText("z", replacementRange: insertion)
+            // Force the pending plain redraw before the parse can complete.
+            painter.refreshAfterPublication(.invalidated)
+            painter.paintVisible()
+            let clip = scroll.contentView.bounds
+            try #require(clip.minY > 4000)
+            let before = try #require(system.visibleUTF16Range)
+            try #require(NSLocationInRange(offset, before))
+            if cancel {
+                NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: scroll)
+            }
+            // Model the transient drop seen in the mounted editor. Applying
+            // this smaller document frame normally clamps the origin too.
+            system.measuredContentHeight = clip.minY - 1500
+            system.applyMeasuredFrameHeight(scrollView: scroll)
+            if cancel {
+                #expect(scroll.contentView.bounds.maxY < clip.minY)
+            } else {
+                #expect(scroll.contentView.bounds == clip)
+                let after = try #require(system.visibleUTF16Range)
+                #expect(NSLocationInRange(offset + 1, after))
+            }
+            await session.waitForPendingParse()
+            #expect(view.selectedRange() == NSRange(location: offset + 1, length: 0))
+        }
+    }
+
+    private func withEditor(source: String,
+                            perform: (EditorTextSystem, NeonSyntaxHighlighter, ReflowSource) async throws -> Void)
+        async throws {
         let model = ReflowSource(source)
         let store = EditorTextSystemStore()
         let syntax = SyntaxHighlightStore()
@@ -41,7 +89,7 @@ struct ViewportCaretReflowTests {
             for: identity, textSystem: system, languageID: "markdown", theme: BundledThemes.light
         ) as? NeonSyntaxHighlighter)
         try #require(window.makeFirstResponder(view))
-        try await checkReflow(system, highlighter: highlighter, model: model, scenario: scenario)
+        try await perform(system, highlighter, model)
     }
 
     private func checkReflow(_ system: EditorTextSystem, highlighter: NeonSyntaxHighlighter,

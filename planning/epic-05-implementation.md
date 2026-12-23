@@ -746,3 +746,28 @@ The mounted regression forces the same change of visible paragraphs with
 a stable clip by changing an earlier paragraph's wrapping at publication.
 Only the untouched view lost the required visible caret before the fix.
 A new scroll back to the identical coordinate must also win.
+
+### A short frame estimate can also move the clip before colour returns
+
+A second mounted trace found a different failure during the pending
+plain-text redraw. In three of nine runs at 12 points and 1.4 line
+height, applying a temporarily smaller content height moved the clip
+up before the parse returned. In one, the document height fell from
+1,326,905 to 1,324,734.68 points. The clip moved from 1,326,523 to
+1,324,352.5. The old height came back, but the edited line did not.
+
+Use the first bounded redraw after a character edit to remember the
+visible insertion. While that exact request still owns the same active
+viewport, refuse a transient frame reduction below its lower edge.
+This only protects a frame already visible in this revision. Never
+preserve the old height across a genuine replacement or width change.
+The frame synchronizer still issues no scroll. On final publication,
+transfer the request to the single existing coverage check. If a new
+layout moved the insertion outside the unchanged clip, use the existing
+caret geometry and constrained clip correction. Drop the request when
+the reader takes control, even at the same coordinate.
+
+A second mounted regression applies the short measurement between
+redraws. With the final-colour repair alone the clip moved up 1,784
+points and offset 1,007,004 was outside [1,005,100, 1,005,404). A
+live scroll must still release that lower bound.
