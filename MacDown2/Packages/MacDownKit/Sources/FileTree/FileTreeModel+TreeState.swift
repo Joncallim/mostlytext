@@ -140,6 +140,10 @@ extension FileTreeModel {
     }
 
     private func reconcileRowState() {
+        // Removing an obsolete row during a listing refresh is not a new
+        // selection. The replacement path may be the very reason we refreshed.
+        reconcilingRows = true
+        defer { reconcilingRows = false }
         if let selectedURL, !containsCurrentNode(selectedURL) {
             self.selectedURL = nil
         }

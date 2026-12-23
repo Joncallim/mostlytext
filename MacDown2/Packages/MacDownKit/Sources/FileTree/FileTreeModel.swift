@@ -36,7 +36,7 @@ public final class FileTreeModel {
     public internal(set) var rows: [FileTreeRow] = []
     public var selectedURL: URL? {
         didSet {
-            if oldValue != selectedURL {
+            if oldValue != selectedURL, !reconcilingRows {
                 revealRevision &+= 1
             }
         }
@@ -44,12 +44,13 @@ public final class FileTreeModel {
 
     public var renamingURL: URL? {
         didSet {
-            if oldValue != renamingURL {
+            if oldValue != renamingURL, !reconcilingRows {
                 revealRevision &+= 1
             }
         }
     }
 
+    @ObservationIgnored var reconcilingRows = false
     @ObservationIgnored private var revealRevision: UInt = 0
     public var pendingOpenURL: URL?
     public internal(set) var lastOperationError: FileTreeOperationError?
