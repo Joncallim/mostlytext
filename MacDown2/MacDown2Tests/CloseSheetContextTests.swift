@@ -132,6 +132,9 @@ struct CloseSheetContextTests {
         #expect(types.first == plain.utType)
         #expect(types.contains(json.utType))
         #expect(types.contains(markdown.utType))
+        let extensions = formats.flatMap(\.extensions)
+        let declared = extensions.compactMap { UTType(filenameExtension: $0) }
+        #expect(Set(types) == Set(formats.map(\.utType) + declared))
         #expect(Set(types).count == types.count)
         #expect(!panel.allowsOtherFileTypes)
 

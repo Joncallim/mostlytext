@@ -3,6 +3,7 @@ import Darwin
 import FileCore
 import Foundation
 import os
+import UniformTypeIdentifiers
 import Workspace
 
 /// Evidence of an explicit folder-panel choice for one document. This value is not a resource grant:
@@ -214,7 +215,14 @@ final class NSFilePanelProvider: FilePanelProviding {
     static func savePanel(defaultName: String, format: FileFormat) -> NSSavePanel {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = defaultName
-        panel.allowedContentTypes = [format.utType]
+        // The first type supplies the default extension. Restricting the list to it alone
+        // lets AppKit turn an explicit name like Mixed.json into Mixed.json.txt.
+        let formats = FileFormatRegistry.defaultFormats
+        let aliases = formats.flatMap(\.extensions).compactMap { UTType(filenameExtension: $0) }
+        var seen = Set<UTType>()
+        panel.allowedContentTypes = ([format.utType] + formats.map(\.utType) + aliases).filter {
+            seen.insert($0).inserted
+        }
         panel.canCreateDirectories = true
         return panel
     }
