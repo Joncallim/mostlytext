@@ -224,8 +224,58 @@ struct MarkdownViewportPainterTests {
         painter.scheduleRefresh(redrawVisibleText: true)
         painter.refreshAfterPublication(.parsed)
         #expect(painter.validationPassCount == restored + 1)
-        await Task.yield()
+        try #require(painter.hasPendingCoverageCheck)
+        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
+            await Task.yield()
+        }
+        #expect(!painter.hasPendingCoverageCheck)
         #expect(painter.validationPassCount == restored + 1)
+    }
+
+    @Test func publicationPaintsNewlyExposedParagraphsAfterLayoutSettles() async throws {
+        let source = String(repeating: "plain words ", count: 25) + "\n\n## Heading\n\n"
+            + String(repeating: "another paragraph\n", count: 25)
+        let system = EditorTextSystem(identity: UUID().uuidString, initialText: source, configuration: .default)
+        let frame = NSRect(x: 0, y: 0, width: 500, height: 240)
+        let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let scroll = NSScrollView(frame: frame)
+        scroll.documentView = system.textView
+        window.contentView = scroll
+        system.scrollView = scroll
+        system.textView.frame = NSRect(x: 0, y: 0, width: 500, height: 2000)
+        scroll.layoutSubtreeIfNeeded()
+        let session = MarkdownViewportSession(textSystem: system, registry: GrammarRegistry())
+        let painter = MarkdownViewportPainter(textSystem: system, session: session) { _ in
+            [.foregroundColor: NSColor.systemRed]
+        }
+        defer { painter.tearDown(); session.tearDown(); window.close() }
+        session.begin()
+        await session.waitForPendingParse()
+        let heading = (source as NSString).range(of: "Heading")
+        let container = try #require(system.textView.textContainer)
+        container.widthTracksTextView = false
+        let clip = scroll.contentView.bounds
+        // A narrow layout omits the heading. The first publication is valid
+        // and receives no scroll notification when the paragraph reflows.
+        scroll.contentView.postsBoundsChangedNotifications = false
+        container.size = NSSize(width: 100, height: 2000)
+        let narrow = try #require(system.visibleUTF16Range)
+        try #require(NSMaxRange(narrow) <= heading.location)
+        painter.refreshAfterPublication(.parsed)
+        try #require(painter.validationPassCount == 1)
+        container.size = NSSize(width: 500, height: 2000)
+        let settled = try #require(system.visibleUTF16Range)
+        try #require(NSIntersectionRange(settled, heading) == heading)
+        try #require(!hasRedRenderingAttributes(system.textView, in: heading))
+        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
+            await Task.yield()
+        }
+        #expect(!painter.hasPendingCoverageCheck)
+        #expect(scroll.contentView.bounds == clip)
+        #expect(painter.validationPassCount == 2)
+        #expect(hasRedRenderingAttributes(system.textView, in: heading))
+        #expect(system.textView.string == source)
     }
 }
 

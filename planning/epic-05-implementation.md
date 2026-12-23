@@ -575,3 +575,125 @@ xcodebuild -project MacDown2.xcodeproj -scheme macdown2 -destination 'platform=m
 - **Read the real themes** from `legacy-reference/`; don't invent colours (D4). If the backup isn't in your checkout, flag it — don't fabricate.
 - **Pin every new dependency** to an exact tag/commit and list resolved versions in the PR (§4.10).
 - **Keystroke echo & viewport laziness** carry over from E04: never force whole-document layout/highlight on open; let Neon drive the viewport.
+
+## 1.0 correction for a changing final fragment after Undo and Redo
+
+The [first failures](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7954571251)
+apply to the unchanged editor and highlighter on main at `8c8548a3`. The large
+Markdown path stays in `SyntaxHighlightStore` and `MarkdownViewportSession`.
+A nonempty measurement during publication can be transient even without a
+clip bounds change. In the Release trace, Redo invalidated the prior style,
+the completed local parse painted [1048552, 1049819), and layout then exposed
+[1048552, 1049849). The heading beginning at 1049820 stayed plain for five
+seconds. The storage and parsed tokens were current.
+
+Keep the synchronous bounded application. After a published parse that
+requested a redraw, give `MarkdownViewportPainter` one coalesced opportunity
+on the main actor to compare settled paragraph coverage against the last
+successful application. Reuse a current measurement. If it changed, run
+the usual cleanup, validation and presentation with the live authority.
+An unchanged measurement must cause no new style or attribute notice.
+Preserve the existing missing-geometry fallback. Never reuse a previous
+snapshot or an edit range as paint authority. A new edit, parse, presentation
+change, marked text or teardown supersedes pending work. Do not poll, force
+full layout, extend parse limits or install a second scroll observer.
+
+Exercise the boundary with an actual text container reflow under fixed
+clip bounds. Check newly exposed accents without scrolling or asking the
+test to repaint. Retain stable, missing, superseded and evicted controls.
+Then run the original mounted optimized lifecycle and full-parse oracle.
+This is a color correctness requirement independent of the deferred
+50 ms goal and of the historical #19 read failure.
+
+### Long-distance navigation before input
+
+The separate ten-edit run failed the `end-word` accent bitmap on both
+the original and revised painter. The start of the last paragraph was
+1060366. Before input the visible range was [1060105, 1060413). With
+no input and the clip still at y=600648.5, TextKit settled to
+[1058017, 1058793). Even a manual paint could only style the wrong
+paragraphs. Selection and first responder did not prevent this.
+Repeating the scroll immediately or forcing viewport layout did not
+resolve it. Repeating after a timed wait gave inconsistent results.
+
+For a nonanimated explicit reveal on a mounted document over the existing
+one-million-unit estimation threshold, resolve the target text location
+before asking AppKit to scroll to that range. Use the TextKit 2 viewport
+controller only for an offscreen destination. Preserve the exact selection,
+multiple carets and composition. Keep clamping, frame sizing and ordinary
+scrolling. Do not schedule another jump or move the caret during a delayed
+height update. Animated outline navigation keeps its own ownership.
+
+The display test must check that the settled viewport includes the edit
+as well as matching the independent accent oracle. Retain the before and
+after pixel comparisons and the original timing boundary. Report time for
+the navigation separately. Check an unrelated selection, scroll away,
+shrink, IME and the original return trip after the change.
+
+### Settling a source reveal without intermediate Preview positions
+
+Moving the viewport to the source before the native scroll passed the
+ten edit cases but lost the tail of a different document with 5,800
+wrapped paragraphs. In the guest trace, the requested offset was
+1,049,820. The first scroll reported [1,049,276, 1,049,848). During
+layout, the destination moved from y 333830 to 344532. The visible
+range then began at 1,016,153. Laying out that viewport, retaining its
+revised frame and revealing the same range once in the same command
+restored the destination. Calling layout or scrolling twice alone failed.
+
+A mounted control for two unrelated selections also returned no visible
+range on its first 120 ms read. Four isolated repeats passed. The
+failure remains recorded. Keep the selection, both legs, the 120 ms
+read and a separate active composition control.
+
+The normal editor callback feeding Preview and Outline then reported
+three offsets for one reveal in two separate tests. It included
+1,012,340 before settling at 1,048,540. Consolidate only the synchronous
+bounds notifications for the explicit, offscreen reveal. Let the existing
+observer report the actual final offset once, after clearing the reveal.
+A replacement, user navigation or a detached system cancels it. Preserve
+all ordinary scrolling, including the next scroll after the reveal.
+No timer or further scroll may run after the command returns.
+
+### Storage changes without a matching editor proposal
+
+The mounted redo test passed its colour and text assertions but AppKit
+warned that layout was enumerating text while its storage was editing.
+On macOS 26.6.2 the guest debugger stopped at the warning. The stack was
+NSUndoManager redo → NSUndoTyping → NSTextStorage processEditing →
+HighlightingStorageGate didProcessEditing → MarkdownViewportSession
+didEdit → EditorTextSystem visibleUTF16Range → NSTextLayoutManager
+enumerateTextLayoutFragments → NSTextContentStorage enumerateTextElements.
+This is an observed overlap during a valid edit. It does not establish
+the historical parser read offset or explain that older assertion.
+
+Keep the paired bounded copy and parse launch. For unpaired edits, capture
+the storage revision, length and undo/redo state in the callback. Do not
+read layout there. A history edit can use its existing single-position
+probe solely to select a verified section. Resolve other current unpaired
+windows on the main actor after the callback. Recheck the ticket, storage
+and length after recovering layout before consuming the new text. Rejected
+proposals, stale caches and unverifiable sections keep the full fallback.
+Only an actual current viewport can authorise display. Test the timing of
+the layout read and invalidate ownership inside it. Recheck history paint
+against the full parse and the diagnostic on both sides.
+
+### Frame updates after a nonanimated jump
+
+A fresh Release process on `3e41702a` failed the original two-selection
+case at its first 120 ms check. The destination was visible on return.
+Later the clip still started at 345793.5 while the target fragment began
+at 339944.61. A different process passed. In the mounted control, running
+the normal frame-height sync as soon as the jump returned made it fail
+in 12 of 12 trials. Another viewport layout alone failed in 12 of 12.
+The controller's viewport range could still describe the right paragraphs
+even though there was no fragment at the top of the actual clip.
+
+Keep the original check. Exercise the measured frame update and the
+text view's pending layout explicitly as well. Bring the view's layout
+current within the original command before the last native reveal.
+Where the controller still needs to replace estimates, preserve its
+bounded destination layout. Check ownership after each call. No delayed
+jump, inferred paint range, full-document layout or synthetic selection
+is allowed. Verify a single scroll report, later navigation, selection
+and composition, and repeat the original display and history oracles.
