@@ -26,7 +26,7 @@
     "MacDown2/MacDown2/WindowCoordinator+OpenWithEncoding.swift": "032de76f1322ca9c960d8376e063ed54ed20e3064d3015f4865af445ee3e1331",
     "MacDown2/MacDown2/WindowCoordinator+RevealActiveFile.swift": "c6212d87fbd3a285d198b7951bb0016da4245b9e9bff626c4e66017bf3dded01",
     "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift": "e486575e272df847e56eddf87dd0f5213eef608dba8552517505c1a791fc1539",
-    "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorGutterView.swift": "a17ffee42e46223a9bcf3b28e62789146c5ccae985ee4da22f82ec87e4204193",
+    "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorGutterView.swift": "995c73cdaaed15e6af9aa05d9e2cdd86ff31621bea89304694ab58c5667ea00e",
     "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift": "735a0ba6832bb5ed021d3d225ba102923f50e89fae8cbbf391469b7157a53638",
     "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift": "23a0f078b31fdc1072eda551c4276ad75209bd9e70f8e64da9ad29ed843fc7fc"
   },
@@ -425,7 +425,7 @@
     },
     {
       "path": "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorGutterView.swift",
-      "line": 30,
+      "line": 34,
       "kind": "appkit_accessibility",
       "literal": "\"Line numbers\"",
       "route": "localized"
