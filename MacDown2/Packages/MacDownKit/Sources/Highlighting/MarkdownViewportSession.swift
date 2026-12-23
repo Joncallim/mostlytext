@@ -7,8 +7,8 @@ import SwiftTreeSitterLayer
 /// The parser/cache lifetime behind one mounted large-Markdown editor.
 ///
 /// The storage gate calls `didEdit` for every actual character mutation.
-/// Parsing starts only after that synchronous callback returns; publication
-/// requires the ticket captured at that exact storage generation. This type
+/// A paired parse may start off the main actor immediately. Display and
+/// publication require the same storage generation after editing. This type
 /// does not paint or replace the existing large-file fallback by itself.
 @MainActor
 final class MarkdownViewportSession {
@@ -123,39 +123,56 @@ final class MarkdownViewportSession {
         if match != nil {
             matchedWindowCount &+= 1
         }
-        // Querying TextKit here can force layout while storage is editing.
-        // Only a current cache with no proposal can use post-edit geometry.
-        var unpairedWindow: MarkdownSectionCache.Window?
-        if !hadPreEdit, wasCurrent, let cache {
-            let viewport = boundedViewport()
-            let probe = historyEditProbe(viewport: viewport, editedRange: range, postLength: postSource.length)
-            if let visible = viewport ?? probe,
-               let window = cache.selectUnpairedPostEdit(postSource: postSource, editedRange: range,
-                                                         delta: delta, visible: visible) {
-                unpairedWindow = window
-                unpairedWindowCount &+= 1
-                if probe != nil {
-                    historyEditAdmissionCount &+= 1
-                }
-            }
-        }
         guard let ticket = authority.ticket() else { return }
         Task { @MainActor [weak self] in
             guard let self, authority.admits(ticket), !cacheMatchesStorage else { return }
             onPublication?(.invalidated)
         }
-        if let window = match?.candidate ?? unpairedWindow, cache != nil,
+        if let window = match?.candidate, cache != nil,
            window.new.location >= 0,
            window.new.location <= postSource.length,
            window.new.length <= postSource.length - window.new.location {
             let content = postSource.substring(with: window.new)
             startLocalParse(ticket: ticket, window: window, content: content,
                             delta: delta, expectedLength: postSource.length)
-        } else {
+            return
+        }
+
+        scheduleUnpairedOrFullParse(ticket: ticket, range: range, delta: delta, length: postSource.length,
+                                    mayUseCache: !hadPreEdit && wasCurrent && cache != nil)
+    }
+
+    private func scheduleUnpairedOrFullParse(ticket: MarkdownParseAuthority.Ticket, range: NSRange,
+                                             delta: Int, length: Int, mayUseCache: Bool) {
+        // Undo state is only available now. Layout reads must wait for processEditing to finish.
+        let probe = mayUseCache ? historyEditProbe(editedRange: range, postLength: length) : nil
+        if !mayUseCache {
             retireCache()
-            // An actor task runs after the storage delegate has returned.
-            parseTask = Task { @MainActor [weak self] in
-                guard let self, authority.admits(ticket) else { return }
+        }
+        parseTask = Task { @MainActor [weak self] in
+            guard let self, authority.admits(ticket) else { return }
+            let visible = mayUseCache ? (probe ?? boundedViewport()) : nil
+            // Layout can synchronously edit, replace, or detach the owner.
+            // Reacquire the storage instead of retaining its mutable string.
+            guard authority.admits(ticket), let storage = boundStorage,
+                  textSystem.textView.textStorage === storage, storage.length == length
+            else { return }
+            if let visible, let window = cache?.selectUnpairedPostEdit(
+                postSource: storage.mutableString, editedRange: range, delta: delta, visible: visible
+            ) {
+                unpairedWindowCount &+= 1
+                if probe != nil {
+                    historyEditAdmissionCount &+= 1
+                }
+                startLocalParse(
+                    ticket: ticket,
+                    window: window,
+                    content: storage.mutableString.substring(with: window.new),
+                    delta: delta,
+                    expectedLength: length
+                )
+            } else {
+                retireCache()
                 startFullParse(ticket: ticket)
             }
         }
@@ -224,9 +241,8 @@ final class MarkdownViewportSession {
     /// TextKit can temporarily remove layout authority during undo/redo.
     /// This probe only selects a verified local parse; visibleTokens still
     /// requires the real viewport before any paint.
-    private func historyEditProbe(viewport: NSRange?, editedRange: NSRange, postLength: Int) -> NSRange? {
-        guard viewport == nil,
-              textSystem.undoManager.isUndoing || textSystem.undoManager.isRedoing,
+    private func historyEditProbe(editedRange: NSRange, postLength: Int) -> NSRange? {
+        guard textSystem.undoManager.isUndoing || textSystem.undoManager.isRedoing,
               editedRange.location >= 0, editedRange.location < postLength
         else { return nil }
         return NSRange(location: editedRange.location, length: 1)
@@ -347,6 +363,14 @@ extension MarkdownViewportSession {
         let rect = textSystem.textView.visibleRect
         let viewport = PaintViewport(range: boundedViewport(), ticket: ticket, visibleRect: rect)
         return ownsPaint(viewport) ? viewport : nil
+    }
+
+    /// Remeasure only for the same parse and presentation. Layout itself
+    /// may reenter the editor and replace the current ticket.
+    func paintViewport(after previous: PaintViewport) -> PaintViewport? {
+        guard authority.admits(previous.ticket), let current = paintViewport(),
+              current.ticket == previous.ticket else { return nil }
+        return current
     }
 
     func ownsPaint(_ viewport: PaintViewport) -> Bool {

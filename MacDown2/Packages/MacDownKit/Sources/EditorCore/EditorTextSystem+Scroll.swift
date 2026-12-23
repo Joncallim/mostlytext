@@ -96,49 +96,45 @@ public extension EditorTextSystem {
         return NSRange(location: start, length: end - start)
     }
 
-    /// Scrolls the given UTF-16 range into the visible rect.
-    ///
-    /// This is a thin seam over `NSTextView.scrollRangeToVisible(_:)` so the
-    /// app target can drive editor scroll from the preview without depending
-    /// on AppKit directly.
-    ///
-    /// Callers build the range from a *parsed* document's `SourceMap`, which
-    /// trails the live text by up to one debounce interval. Delete a trailing
-    /// section and sync inside that window and the range runs past the end of
-    /// the text, so it is clamped here.
-    ///
-    /// Measured on macOS 26.6, `NSTextView.scrollRangeToVisible(_:)` clamps
-    /// such a range internally rather than raising — so this is not a crash
-    /// fix, and E08's plan (§2.3) is wrong to describe it as one. It is here
-    /// to make the contract explicit and version-independent: a stale range
-    /// scrolls to the end of the live text, by this code's decision rather
-    /// than by an undocumented AppKit one.
+    /// Reveal a UTF-16 range without changing selection. Preview's parsed
+    /// source map can lag a deletion, so clamp to the live storage first.
+    /// The same path reveals the primary hit of a multi-selection.
     func scrollToVisible(utf16Range range: NSRange) {
         cancelPendingExternalViewport()
-        syncFrameHeightToContent()
+        let revision = editRevision
         let clamped = clampedToLiveText(range)
+        let destination = beginSourceReveal(at: clamped.location)
+        defer { finishSourceReveal(destination) }
+        func isCurrent() -> Bool {
+            destination.map(ownsReveal) ?? (editRevision == revision)
+        }
+        let relocated = destination.map { locateDistantParagraph(at: clamped.location, for: $0) } ?? false
+        guard isCurrent() else { return }
+        syncFrameHeightToContent()
+        guard isCurrent() else { return }
         retainNavigationFrame(to: clamped.location)
+        guard isCurrent() else { return }
+        textView.scrollRangeToVisible(clamped)
+
+        // The first reveal can replace estimates for thousands of paragraphs.
+        // Correct once inside this command. Every layout or frame change can
+        // synchronously trigger newer navigation or tear down the mount.
+        guard relocated, isCurrent() else { return }
+        layoutManager.textViewportLayoutController.layoutViewport()
+        guard isCurrent() else { return }
+        retainNavigationFrame(to: clamped.location)
+        guard isCurrent() else { return }
+        // NSTextView may still have an outstanding layout after the
+        // controller updated its fragments. Finish that before the final scroll.
+        textView.layoutSubtreeIfNeeded()
+        guard isCurrent() else { return }
         textView.scrollRangeToVisible(clamped)
     }
 
-    /// Places the selection at `range`, brings it on screen, and optionally
-    /// flashes the native find indicator over it (D9 — the outline's jump).
-    ///
-    /// `range` is clamped to the live text, for the same reason as
-    /// `scrollToVisible` above. Order matters: select → ensure layout for the
-    /// range → scroll → flash. `showFindIndicator(for:)` draws from laid-out
-    /// geometry, so flashing before layout puts it in the wrong place or
-    /// drops it silently. `syncFrameHeightToContent()` runs first so the
-    /// frame actually has somewhere to scroll into — see its doc comment.
-    ///
-    /// `animated` drives a short, easing scroll instead of an instant jump —
-    /// used by the outline sidebar, where an instant snap read as jarring
-    /// for a jump that can span most of the document. It falls back to the
-    /// instant `scrollRangeToVisible(_:)` if no scroll view is attached yet
-    /// or the target's layout fragment cannot be resolved.
-    ///
-    /// `completion` runs once the scroll has finished: once the animated
-    /// scroll has reached its target, or straight away when not animated.
+    /// Select and reveal a clamped range. Resolve layout before scrolling
+    /// or flashing the native find indicator. Animated outline jumps use a
+    /// separate correction while Preview suppresses scroll feedback. With
+    /// no scroll view or fragment, fall back to an immediate reveal.
     func revealSelection(
         utf16Range range: NSRange, flash: Bool, animated: Bool = false,
         completion: (@MainActor @Sendable () -> Void)? = nil
@@ -289,6 +285,7 @@ public extension EditorTextSystem {
     /// Keep unrelated session offsets and frame-height synchronization intact.
     internal func cancelPendingExternalViewport() {
         pendingCaretJump = nil
+        sourceReveal = nil
         guard pendingExternalViewport != nil else { return }
         pendingExternalViewport = nil
         pendingExternalViewportRevision = nil

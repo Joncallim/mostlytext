@@ -110,7 +110,9 @@ struct ViewportDisplayBudgetBenchmarkTests {
             let oracle = try MarkdownSectionCache(source: expectedSource, snapshot: snapshot)
             let anchorRange = beforeSource.range(of: edit.anchor)
             system.textView.setSelectedRange(NSRange(location: range.location, length: 0))
+            let jumpStart = DispatchTime.now().uptimeNanoseconds
             system.scrollToVisible(utf16Range: anchorRange)
+            let jumpReturn = DispatchTime.now().uptimeNanoseconds
             scroll.layoutSubtreeIfNeeded()
             window.displayIfNeeded()
             // Capture the edited line, including following glyphs. A space
@@ -124,6 +126,7 @@ struct ViewportDisplayBudgetBenchmarkTests {
             let priorValidation = painter.validationPassCount
             timing.removeAll(keepingCapacity: true)
 
+            let replacementLength = edit.replacement.utf16.count
             let input = DispatchTime.now().uptimeNanoseconds
             system.textView.insertText(edit.replacement, replacementRange: range)
             let storageReturned = DispatchTime.now().uptimeNanoseconds
@@ -137,7 +140,11 @@ struct ViewportDisplayBudgetBenchmarkTests {
                 // oracle first can itself occupy the actor and delay paint.
                 try await Task.sleep(for: .milliseconds(1))
                 guard painter.validationPassCount > priorValidation else { continue }
-                guard let visible = system.visibleUTF16Range else { continue }
+                // A correct paint of unrelated paragraphs is not a visible edit.
+                guard let visible = system.visibleUTF16Range,
+                      NSLocationInRange(range.location, visible),
+                      NSMaxRange(visible) - range.location >= replacementLength
+                else { continue }
                 let painted = try Self.accentPaint(in: visible, oracle: oracle, theme: BundledThemes.light)
                 let actual = Self.renderedAccentRanges(in: system.textView, clippedTo: visible,
                                                        buckets: painted.buckets)
@@ -192,6 +199,7 @@ struct ViewportDisplayBudgetBenchmarkTests {
             let total = milliseconds(input, displayReadback)
             results.append([
                 "case": edit.name,
+                "navigation_action_ms": milliseconds(jumpStart, jumpReturn),
                 "source_utf8_bytes": expectedSource.utf8.count,
                 "source_utf16_units": (expectedSource as NSString).length,
                 "input_to_storage_return_ms": milliseconds(input, storageReturned),

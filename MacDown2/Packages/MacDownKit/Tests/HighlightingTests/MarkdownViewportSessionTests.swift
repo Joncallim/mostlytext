@@ -8,7 +8,7 @@ import Testing
 @MainActor
 @Suite("Mounted Markdown viewport session", .serialized)
 struct MarkdownViewportSessionTests {
-    @Test func storageOnlyReadsLayoutForEligibleUnpairedEdits() async throws {
+    @Test func storageDefersLayoutForEligibleUnpairedEdits() async throws {
         let system = EditorTextSystem(identity: UUID().uuidString, initialText: "# Heading\n\nbody\n",
                                       configuration: .default)
         let scroll = ViewportReadCounter(frame: .zero)
@@ -36,11 +36,13 @@ struct MarkdownViewportSessionTests {
         #expect(reads == [0, 0])
         await session.waitForPendingParse()
 
-        // A current, unpaired edit still needs to try the visible window.
+        // Even an eligible, unpaired edit must leave TextKit's edit
+        // transaction before resolving its real viewport.
+        let before = scroll.reads
         storage.replaceCharacters(in: insertion, with: "z")
-        #expect(reads.count == 3)
-        #expect((reads.last ?? 0) > 0)
+        #expect(reads == [0, 0, 0])
         await session.waitForPendingParse()
+        #expect(scroll.reads > before)
         #expect(storage.string == "# Heading\n\nbzyxody\n")
     }
 
@@ -249,8 +251,8 @@ struct MarkdownViewportSessionTests {
         try expectCurrentTokens(session, system: system, registry: registry)
     }
 
-    private func expectCurrentTokens(_ session: MarkdownViewportSession,
-                                     system: EditorTextSystem, registry: GrammarRegistry) throws {
+    func expectCurrentTokens(_ session: MarkdownViewportSession,
+                             system: EditorTextSystem, registry: GrammarRegistry) throws {
         let visible = try #require(system.visibleUTF16Range)
         let source = system.textView.string
         let snapshot = try MarkdownSectionParser.snapshot(source: source, registry: registry)
@@ -308,10 +310,14 @@ private final class ViewportSourceBox {
 @MainActor
 final class ViewportReadCounter: NSScrollView {
     private(set) var reads = 0
+    var onNextRead: (() -> Void)?
 
     override var contentView: NSClipView {
         get {
             reads += 1
+            let action = onNextRead
+            onNextRead = nil
+            action?()
             return super.contentView
         }
         set { super.contentView = newValue }
