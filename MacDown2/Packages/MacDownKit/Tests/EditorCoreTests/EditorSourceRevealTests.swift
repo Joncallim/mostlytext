@@ -112,6 +112,29 @@ struct EditorSourceRevealTests {
         }
     }
 
+    @Test("The highlight budget counts paragraphs walked from a stale viewport")
+    func staleViewportCannotHideOversizeWork() throws {
+        try withWindow { system, scroll, _ in
+            let controller = system.layoutManager.textViewportLayoutController
+            controller.layoutViewport()
+            let clip = scroll.contentView
+            let origin = try #require(controller.viewportRange?.location)
+            let first = system.contentStorage.offset(from: system.contentStorage.documentRange.location, to: origin)
+            let current = clip.bounds.origin
+            clip.scroll(to: NSPoint(x: current.x, y: current.y + 116))
+            let expected = try #require(system.visibleUTF16Range)
+            try #require(expected.location > first)
+            try #require(controller.viewportRange?.location.compare(origin) == .orderedSame)
+            var searches = 0
+            let admitted = system.highlightViewport(limit: expected.length) {
+                searches += 1
+                return system.visibleUTF16Range
+            }
+            #expect(admitted == expected)
+            #expect(searches == 1)
+        }
+    }
+
     private func withWindow(
         line: String = String(repeating: "plain words ", count: 15) + "\n",
         _ test: (EditorTextSystem, SourceRevealScrollView, NSRange) throws -> Void

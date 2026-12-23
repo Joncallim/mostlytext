@@ -7,7 +7,79 @@ extension EditorTextSystem {
     }
 
     func highlightViewport(limit: Int, resolvingPoints: () -> NSRange?) -> NSRange? {
-        guard let range = resolvingPoints(), range.length > 0, range.length <= limit else { return nil }
+        let revision = editRevision
+        let length = textView.textStorage?.length ?? 0
+        guard limit > 0, length > 0, let scrollView else { return nil }
+        let clip = scrollView.contentView
+        let bounds = clip.bounds
+        guard !bounds.isEmpty, editRevision == revision else { return nil }
+        let measured = length > ContentHeightMeter.estimationThreshold
+            ? measuredParagraphs(in: clip, length: length, limit: limit) : nil
+        guard editRevision == revision, self.scrollView === scrollView,
+              let range = measured ?? resolvingPoints(), range.length > 0, range.length <= limit,
+              scrollView.contentView === clip, clip.bounds == bounds, self.scrollView === scrollView,
+              editRevision == revision else { return nil }
         return range
+    }
+
+    /// A point lookup can visit distant paragraphs after an edit, especially
+    /// when the bottom of the clip is below the last line. Treat TextKit's
+    /// last viewport as a hint only. Require actual layout at both edges or
+    /// the final paragraph. Unknown geometry falls back to point lookup.
+    private func measuredParagraphs(in clip: NSClipView, length: Int, limit: Int) -> NSRange? {
+        let revision = editRevision
+        guard let viewport = layoutManager.textViewportLayoutController.viewportRange,
+              let admitted = admittedParagraphs(in: viewport, limit: limit),
+              editRevision == revision else { return nil }
+        let top = textView.convert(clip.bounds.origin, from: clip)
+        let bottom = textView.convert(NSPoint(x: clip.bounds.minX, y: clip.bounds.maxY), from: clip)
+        let root = contentStorage.documentRange.location
+        var start: Int?
+        var result: NSRange?
+        var count = 0
+        layoutManager.enumerateTextLayoutFragments(from: viewport.location, options: [.ensuresLayout]) { fragment in
+            count += 1
+            guard revision == editRevision, fragment.state == .layoutAvailable else { return false }
+            let frame = fragment.layoutFragmentFrame
+            guard frame.height > 0 else { return false }
+            if start == nil {
+                guard frame.minY <= top.y else { return false }
+                if frame.maxY <= top.y {
+                    return count < admitted
+                }
+                start = contentStorage.offset(from: root, to: fragment.rangeInElement.location)
+            }
+            let end = contentStorage.offset(from: root, to: fragment.rangeInElement.endLocation)
+            guard let start, start >= 0, end > start, end <= length, end - start <= limit else { return false }
+            if frame.maxY > bottom.y || end == length {
+                guard frame.minY <= bottom.y else { return false }
+                result = NSRange(location: start, length: end - start)
+                return false
+            }
+            return count < admitted
+        }
+        return result
+    }
+
+    /// Count all paragraphs before laying any out. A recent scroll can
+    /// leave the viewport hint covering a large, now offscreen paragraph.
+    private func admittedParagraphs(in viewport: NSTextRange, limit: Int) -> Int? {
+        let root = contentStorage.documentRange.location
+        let start = contentStorage.offset(from: root, to: viewport.location)
+        let end = contentStorage.offset(from: root, to: viewport.endLocation)
+        guard start >= 0, end > start, end - start <= limit else { return nil }
+
+        var count = 0
+        var next = start
+        layoutManager.enumerateTextLayoutFragments(from: viewport.location, options: []) { fragment in
+            let range = fragment.rangeInElement
+            let lower = contentStorage.offset(from: root, to: range.location)
+            let upper = contentStorage.offset(from: root, to: range.endLocation)
+            guard lower == next, upper > lower, upper - start <= limit else { return false }
+            next = upper
+            count += 1
+            return next < end && count < 128
+        }
+        return next >= end ? count : nil
     }
 }
