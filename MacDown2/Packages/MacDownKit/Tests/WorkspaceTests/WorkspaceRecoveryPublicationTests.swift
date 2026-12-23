@@ -110,7 +110,8 @@ import Testing
 }
 
 @MainActor
-@Test func batchRenameRollsBackCompletedRecoveryMigrationsOnLaterFailure() async throws {
+@Test(arguments: [false, true])
+func batchRenameRollsBackCompletedRecoveryMigrationsOnLaterFailure(editDuringMove: Bool) async throws {
     let directory = temporaryDirectory()
     defer { cleanup(directory) }
     let failure = FailOnSourceRemoval(invocation: 2)
@@ -136,19 +137,27 @@ import Testing
     await second.saveRecovery()
     store.newTab(document: first)
     store.newTab(document: second)
+    let expected = editDuringMove ? "edited during migration" : "first draft"
+    let firstTab = try #require(store.tabs.first?.id)
+    if editDuringMove {
+        store.onRenameRecoveryMigrationCompleted = { _ in
+            store.updateDocument(inTab: firstTab) { $0.updatingText(expected) }
+        }
+    }
 
     #expect(await !(store.documentWasRenamed(from: oldFolder, to: newFolder)))
     #expect(store.tabs.map { $0.document.fileURL?.deletingLastPathComponent() } == [oldFolder, oldFolder])
     #expect(store.tabs.map(\.document.id) == [first.id, second.id])
     let restoredFirst = try #require(store.tabs.first?.document)
+    #expect(restoredFirst.text == expected)
     let restoredSecond = try #require(store.tabs.last?.document)
-    #expect(try await recovery.load(for: restoredFirst.id, epoch: restoredFirst.recoveryEpoch) == "first draft")
+    #expect(try await recovery.load(for: restoredFirst.id, epoch: restoredFirst.recoveryEpoch) == expected)
     #expect(try await recovery.load(for: restoredSecond.id, epoch: restoredSecond.recoveryEpoch) == "second draft")
 
     let restoredStore = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
     await restoredStore.restoreSessionIfNeeded()
     #expect(restoredStore.tabs.map { $0.document.fileURL?.deletingLastPathComponent() } == [oldFolder, oldFolder])
-    #expect(restoredStore.tabs.map(\.document.text) == ["first draft", "second draft"])
+    #expect(restoredStore.tabs.map(\.document.text) == [expected, "second draft"])
 }
 
 @MainActor
