@@ -262,6 +262,121 @@ struct WorkspaceLifetimeTests {
     }
 }
 
+extension WorkspaceLifetimeTests {
+    @Test(arguments: [false, true])
+    func retryOfAFailedDraftWriteCannotTurnUnsavedEditsClean(editDuringRetry: Bool) async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let sourceURL = directory.appendingPathComponent("source.md")
+        let destinationURL = directory.appendingPathComponent("destination.md")
+        try "disk".write(to: sourceURL, atomically: true, encoding: .utf8)
+
+        let location = directory.appendingPathComponent("Recovery")
+        let held = directory.appendingPathComponent("Temporary")
+        let recovery = RecoveryBuffer(recoveryDirectory: location)
+        let initial = try await FileDocument.create(fileURL: sourceURL, recoveryBuffer: recovery)
+        let document = try initial.load().updatingText("published text")
+        let panel = FakeFilePanelProvider()
+        panel.nextSaveURL = destinationURL
+        let sessions = FakeSessionStore()
+        let store = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
+        store.newTab(document: document)
+        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore(), panel: panel)
+
+        model.onSaveAsRecoveryFinalized = {
+            model.tabStore.updateActiveDocument { $0.updatingText("edited during transfer") }
+            do {
+                try FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+                try FileManager.default.moveItem(at: location, to: held)
+                try Data("occupied".utf8).write(to: location, options: .withoutOverwriting)
+            } catch {
+                Issue.record(error)
+            }
+        }
+        await model.saveAs()
+        try #require(model.hasPendingRecoveryCleanup)
+        #expect(model.activeDocument?.text == "edited during transfer")
+        try FileManager.default.removeItem(at: location)
+        try FileManager.default.moveItem(at: held, to: location)
+
+        let expected = editDuringRetry ? "typed during retry" : "edited during transfer"
+        await retryDraft(model: model, editDuringRetry: editDuringRetry)
+        let current = try #require(model.activeDocument)
+        #expect(!model.hasPendingRecoveryCleanup)
+        #expect(current.fileURL == destinationURL.standardizedFileURL)
+        #expect(current.text == expected)
+        #expect(current.state == .dirty)
+        #expect(try FileStore().read(from: destinationURL).content == "published text")
+        #expect(try await recovery.load(for: current.id, epoch: current.recoveryEpoch) == current.text)
+        let restored = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
+        await restored.restoreSessionIfNeeded()
+        #expect(restored.activeDocument?.fileURL == destinationURL.standardizedFileURL)
+        #expect(restored.activeDocument?.text == expected)
+        await model.save()
+        #expect(try FileStore().read(from: destinationURL).content == expected)
+        #expect(try FileStore().read(from: sourceURL).content == "disk")
+    }
+
+    private func retryDraft(model: WorkspaceModel, editDuringRetry: Bool) async {
+        if editDuringRetry {
+            model.afterRecoveryRetryPersistence = {
+                model.tabStore.updateActiveDocument { $0.updatingText("typed during retry") }
+            }
+            await model.retryRecoveryCleanup()
+            model.afterRecoveryRetryPersistence = nil
+            #expect(model.hasPendingRecoveryCleanup)
+            #expect(model.activeDocument?.text == "typed during retry")
+        }
+        await model.retryRecoveryCleanup()
+    }
+
+    @Test func savingAsTheSamePathPreservesANewerDraftAcrossRestart() async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let sourceURL = directory.appendingPathComponent("source.md")
+        let destinationURL = sourceURL
+        try "disk".write(to: sourceURL, atomically: true, encoding: .utf8)
+
+        let recoveryDirectory = directory.appendingPathComponent("Recovery")
+        let recovery = RecoveryBuffer(recoveryDirectory: recoveryDirectory)
+        let barrier = SavePublicationBarrier()
+        let fileStore = FileStore(afterBaselineVerification: { _ in barrier.arriveAndWait() })
+        let initial = try await FileDocument.create(
+            fileURL: sourceURL,
+            fileStore: fileStore,
+            recoveryBuffer: recovery
+        )
+        let document = try initial.load().updatingText("published")
+        #expect(await document.persistRecovery())
+
+        let panel = FakeFilePanelProvider()
+        panel.nextSaveURL = destinationURL
+        let sessions = FakeSessionStore()
+        let store = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
+        store.newTab(document: document)
+        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore(), panel: panel)
+        let saveAs = Task { @MainActor in await model.saveAs() }
+        _ = await barrier.waitForFirstPublication()
+        model.tabStore.updateActiveDocument { $0.updatingText("edited after publication") }
+        barrier.allowPublication()
+        await saveAs.value
+
+        let replacement = try #require(model.activeDocument)
+        #expect(replacement.id == document.id)
+        #expect(replacement.recoveryEpoch != document.recoveryEpoch)
+        #expect(replacement.state == .dirty)
+        #expect(!model.hasPendingRecoveryCleanup)
+        #expect(model.lastError == nil)
+        #expect(try FileStore().read(from: sourceURL).content == "published")
+        let restarted = RecoveryBuffer(recoveryDirectory: recoveryDirectory)
+        #expect(try await restarted.load(for: replacement.id, epoch: replacement.recoveryEpoch) == replacement.text)
+        let restored = TabStore(sessionStore: sessions, recoveryBuffer: restarted)
+        await restored.restoreSessionIfNeeded()
+        #expect(restored.activeDocument?.text == "edited after publication")
+        #expect(restored.activeDocument?.state == .dirty)
+    }
+}
+
 @MainActor
 private final class RedirectProbe {
     var sourceRecovery: String?

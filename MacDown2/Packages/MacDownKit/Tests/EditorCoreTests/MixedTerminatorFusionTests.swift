@@ -176,4 +176,85 @@ struct MixedTerminatorFusionTests {
         }
         #expect(edit.replacementString.utf8.elementsEqual("\u{0301}x".utf8))
     }
+
+    @Test(arguments: ["\n", "\r", "\r\n"], ["", "abc"])
+    func blockUnindentKeepsTheSelectedFinalBreak(_ separator: String, _ suffix: String) throws {
+        let source = "a" + separator + "    " + suffix + separator
+        let expected = "a" + separator + suffix + separator
+        let full = source + "b"
+        let edited = transaction(full, selecting: NSRange(location: 0, length: source.utf16.count)) {
+            EditorTextTransforms.indentTransaction(text: $0, lineIndex: $1, selection: $2, width: 4, decrease: true)
+        }
+        let applied = try #require(LineTransformTestSupport.applied(edited, to: full))
+        #expect(applied.text == expected + "b")
+        #expect(applied.selection == NSRange(location: 0, length: expected.utf16.count))
+        let again = transaction(applied.text, selecting: applied.selection) {
+            EditorTextTransforms.indentTransaction(text: $0, lineIndex: $1, selection: $2, width: 4, decrease: false)
+        }
+        #expect(LineTransformTestSupport.applied(again, to: applied.text)?.text == "    " + full)
+    }
+
+    @Test func aMoveCannotSplitAnInteriorCRLFAtTheEdgeOfASelection() {
+        let ranges = [
+            NSRange(location: 2, length: 1), NSRange(location: 2, length: 0), NSRange(location: 1, length: 1),
+        ]
+        for range in ranges {
+            for text in ["x\r\ny", "x\r\ny\nz"] {
+                let result = transaction(text, selecting: range, EditorLineTransforms.moveLinesDownTransaction)
+                #expect(result == nil)
+            }
+            let shifted = NSRange(location: range.location + 2, length: range.length)
+            let result = transaction("z\nx\r\ny", selecting: shifted, EditorLineTransforms.moveLinesUpTransaction)
+            #expect(result == nil)
+        }
+    }
+
+    @Test func removingInlineMarkupCannotTurnTwoBreaksIntoOne() {
+        let examples: [(MarkdownEditingCommand, String)] = [(.italic, "*"), (.bold, "**"), (.inlineCode, "`")]
+        for (command, mark) in examples {
+            for (text, selected) in [("a\r\(mark)\nx\(mark)", "\nx"), ("\(mark)x\r\(mark)\nb", "x\r")] {
+                let outcome = MarkdownEditingAssistEngine.commandOutcome(
+                    command: command, text: text as NSString, selection: (text as NSString).range(of: selected)
+                )
+                #expect(outcome == .passthrough)
+            }
+        }
+    }
+
+    @Test(arguments: ["", "prior\r\n"], ["x", "\u{0301}x"])
+    func removingBlockCommentMarkersMapsBothEndpoints(_ leading: String, _ body: String) throws {
+        let wrapped = "<!--" + body + "-->"
+        let start = leading.utf16.count
+        let text = leading + wrapped + "\r\nend"
+        let sourceLength = wrapped.utf16.count
+        let count = body.utf16.count
+        let cases = [
+            (0, 0, 0, 0), (0, sourceLength, 0, count), (1, 1, 0, 0),
+            (sourceLength - 1, 0, count, 0), (0, sourceLength + 2, 0, count + 2),
+        ]
+        for (offset, length, newOffset, newLength) in cases {
+            let result = transaction(text, selecting: NSRange(location: start + offset, length: length)) {
+                EditorCommentToggle.toggleCommentTransaction(
+                    text: $0, lineIndex: $1, selection: $2, isMarkdownFormat: true,
+                    profile: LanguageEditingProfileRegistry.profile(for: "markdown")
+                )
+            }
+            let applied = try #require(LineTransformTestSupport.applied(result, to: text))
+            #expect(applied.text.utf8.elementsEqual((leading + body + "\r\nend").utf8))
+            #expect(applied.selection == NSRange(location: start + newOffset, length: newLength))
+        }
+    }
+
+    @Test func lineCommentRetainsSelectedTrailingBreak() throws {
+        let text = "// a\r\n// b\r\nnext"
+        let result = transaction(text, selecting: NSRange(location: 0, length: 12)) {
+            EditorCommentToggle.toggleCommentTransaction(
+                text: $0, lineIndex: $1, selection: $2, isMarkdownFormat: false,
+                profile: LanguageEditingProfileRegistry.profile(for: "swift")
+            )
+        }
+        let edited = try #require(LineTransformTestSupport.applied(result, to: text))
+        #expect(edited.text == "a\r\nb\r\nnext")
+        #expect(edited.selection == NSRange(location: 0, length: 6))
+    }
 }

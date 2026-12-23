@@ -1892,3 +1892,21 @@ write succeeds, including edits during recovery publication.
   repeated edits, restart, and the disk location of the following Save.
   Exercise the real sheet in the disposable guest. These checks complement
   the existing conditional-publication and recovery protocols.
+
+### Selection and recovery retry boundaries · 23 December 2026
+
+A selection may include the line ending just beyond the replaced block.
+Indent and comment commands must carry that selected suffix forward.
+Unwrapping a comment maps both endpoints inside the new block, including
+carets inside a removed delimiter. Refuse Move Line with a partial CRLF
+and inline commands that would combine two separate breaks. Preserve the
+remaining Unicode scalars and the next edit target.
+
+The published revision and the newest recovery draft can differ. Never
+infer a clean document from a match against a dirty draft. Persist the
+current revision on a Save As retry, including a retry interrupted by
+another edit. Saving to the same path still creates a new recovery epoch.
+Only clear a clean destination. Make the dirty destination durable before
+retiring the original. Check restart, destination state and both files
+after the next Save. Keep the original recovery error visible when storage
+still refuses the write.
