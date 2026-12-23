@@ -15,6 +15,19 @@ import Testing
     #expect(result.map(\.name) == ["folder", "f2.md", "f10.md"])
 }
 
+@Test func diffRetainsBothUnicodeSpellingsFromOneListing() throws {
+    let composed = entry("é.md")
+    let decomposed = entry("e\u{301}.md")
+    try #require(composed.url.path == decomposed.url.path)
+    try #require(!composed.url.path.utf8.elementsEqual(decomposed.url.path.utf8))
+    let listing = [composed, decomposed]
+    let initial = FileTreeDiff.diff(old: [], new: listing)
+    #expect(initial.added.map { Array($0.url.path.utf8) } == listing.map { Array($0.url.path.utf8) })
+    let removed = FileTreeDiff.diff(old: listing, new: [composed])
+    #expect(removed.removed.map { Array($0.url.path.utf8) } == [Array(decomposed.url.path.utf8)])
+    #expect(removed.added.isEmpty && removed.changed.isEmpty)
+}
+
 @Test func diffReportsAttributeChanges() {
     let url = URL(fileURLWithPath: "/tmp/item")
     let old = DirectoryEntry(url: url, isDirectory: false, isHidden: false, isPackage: false, isSymbolicLink: false)

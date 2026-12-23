@@ -17,6 +17,18 @@ struct FileTreeInstallationAdmissionTests {
         }
     }
 
+    @Test func structuredBookmarksMustRoundTripInTheirOwnStore() {
+        let document = Data(#"{"bookmark":"AQ==","lexicalURL":"file:///tmp/x","fingerprint":{"inode":7}}"#.utf8)
+        let future = Data(#"{"bookmark":"AQ==","lexicalURL":"file:///tmp/x","fingerprint":[1]}"#.utf8)
+        let invalid = Data(#"{"bookmark":"!","lexicalURL":"file:///tmp/x"}"#.utf8)
+        #expect(FileTreeInstallationAdmission.admits(["fileTree.recentFiles": [document]]))
+        #expect(!FileTreeInstallationAdmission.admits(["fileTree.recentRoots": [document]]))
+        for key in ["fileTree.recentRoots", "fileTree.recentFiles"] {
+            #expect(!FileTreeInstallationAdmission.admits([key: [invalid]]))
+            #expect(!FileTreeInstallationAdmission.admits([key: [future]]))
+        }
+    }
+
     @Test func onlyOpaqueLegacyRecordsBypassStructuralChecks() {
         let valid = Data(#"{"bookmark":"AQ==","lexicalURL":"file:///tmp/x"}"#.utf8)
         let duplicate = Data(#"{"bookmark":"AQ==","bookmark":"Ag==","lexicalURL":"file:///tmp/x"}"#.utf8)

@@ -22,3 +22,7 @@ Extend the existing raw omission fixture with wrappers emitted by the passive re
 * On a second failure of the secured HTML preview, require a visible fallback. Retire only the affected load, preserve folder permission and stop automatic reloading at the existing limit. Keep ordinary Preview and stale callbacks isolated.
 
 These are reproducible hypotheses until the before and after results are recorded. Use the narrowest existing owner for each change. Preserve the earlier signed and hosted failures. The review does not change release scope, permissions or publication status.
+
+### Additional directory comparison
+
+The sidebar reader also receives lexical paths from a directory listing. Exercise the same two spellings as distinct entries supplied to the rescan diff, including the removal of only one spelling. Keep folder path hints separate from file identity. A synthetic listing does not establish which volume formats can store both names.
