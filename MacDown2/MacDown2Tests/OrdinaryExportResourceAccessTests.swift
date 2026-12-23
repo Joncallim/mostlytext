@@ -218,7 +218,9 @@ extension OrdinaryExportSnapshotTests {
         let fixture = try makeFixture()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let model = fixture.coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: "# Unsaved"))
+        model.tabStore.newTab(document: FileDocument(
+            text: "# Unsaved", recoveryBuffer: fixture.coordinator.recoveryBuffer
+        ))
         let owner = fixture.coordinator.makeWindowController(model: model)
         fixture.coordinator.controllers = [owner]
         defer { fixture.coordinator.removeController(owner); owner.close() }

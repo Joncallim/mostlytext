@@ -32,7 +32,9 @@ struct SidebarMove {
             guard let owner = window.live(in: coordinator) else { continue }
             let saved = await owner.model.tabStore.documentWasRenamed(from: source, to: destination) { tab, moved in
                 guard window.live(in: coordinator) != nil, window.owns(tab),
-                      Self.identity(at: destination) == object else { return false }
+                      Self.identity(at: destination) == object,
+                      coordinator.controllerForDocument(url: moved, excluding: owner) == nil
+                else { return false }
                 // A child may have changed owners even though the enclosing
                 // directory itself survived the move.
                 guard let expected = tab.document.lastKnownRevision?.fileObjectID else { return false }
