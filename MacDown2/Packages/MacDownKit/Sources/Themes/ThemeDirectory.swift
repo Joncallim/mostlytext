@@ -55,7 +55,7 @@ final class ThemeDirectory: Sendable {
               volume.f_flags & UInt32(MNT_IGNORE_OWNERSHIP) == 0 else { throw ThemeStorageError.directoryChanged }
     }
 
-    func identifiers() throws -> [UUID] {
+    func identifiers(inspecting visit: (String) throws -> Void = { _ in }) throws -> [UUID] {
         try checkRoot()
         let scan = openat(descriptor, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW)
         guard scan >= 0 else { throw failure() }
@@ -79,6 +79,7 @@ final class ThemeDirectory: Sendable {
             }
             count += 1
             guard count <= 1024 else { throw ThemeStorageError.tooManyDirectoryEntries }
+            try visit(name)
             guard name.hasSuffix(".json"), let id = UUID(uuidString: String(name.dropLast(5))),
                   name == Self.name(for: id) else { continue }
             identifiers.append(id)

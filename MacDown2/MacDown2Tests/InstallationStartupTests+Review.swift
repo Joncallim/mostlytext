@@ -91,6 +91,36 @@ extension InstallationStartupTests {
         #expect(try Data(contentsOf: file) == bytes)
     }
 
+    @Test func missingThemesAreOptionalButLinkedOrOverfullDirectoriesBlockStartup() async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let source = try InstallationPreferences(application: nil, workspace: nil)
+        let locations = try await publish(fixture, source)
+        let folder = locations.themes
+        let files = FileManager.default
+        let other = fixture.root.appendingPathComponent("Missing", isDirectory: true)
+        try files.createSymbolicLink(at: folder, withDestinationURL: other)
+        #expect(throws: (any Error).self) {
+            try InstallationContentAdmission.validate(locations, preferences: source)
+        }
+        try files.createDirectory(at: other, withIntermediateDirectories: false,
+                                  attributes: [.posixPermissions: 0o700])
+        #expect(throws: (any Error).self) {
+            try InstallationContentAdmission.validate(locations, preferences: source)
+        }
+        try files.removeItem(at: folder)
+        try files.createDirectory(at: folder, withIntermediateDirectories: false,
+                                  attributes: [.posixPermissions: 0o700])
+        for index in 0 ..< 1024 {
+            try Data().write(to: folder.appendingPathComponent("entry-\(index)"))
+        }
+        try InstallationContentAdmission.validate(locations, preferences: source)
+        try Data().write(to: folder.appendingPathComponent("one-too-many"))
+        #expect(throws: (any Error).self) {
+            try InstallationContentAdmission.validate(locations, preferences: source)
+        }
+    }
+
     private func unsupportedTheme(in directory: URL) throws -> URL {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
                                                 attributes: [.posixPermissions: 0o700])

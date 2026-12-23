@@ -42,6 +42,30 @@ extension ThemeCatalogStore {
         return try ThemeCatalogStore(directory: directory)
     }
 
+    /// Inspect an existing catalog without creating anything on disk.
+    nonisolated static func installedDirectoryIfPresent(at url: URL) throws -> ThemeDirectory? {
+        guard url.isFileURL, url.host == nil || url.host == "",
+              url.user == nil, url.password == nil, url.query == nil, url.fragment == nil,
+              validDirectoryComponent(url.lastPathComponent) else { throw ThemeStorageError.invalidDirectory }
+        let parent = open(url.deletingLastPathComponent().path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW_ANY)
+        guard parent >= 0 else { throw ThemeStorageError.invalidDirectory }
+        defer { close(parent) }
+        try checkBootstrapDirectory(parent)
+        var info = stat()
+        guard fstatat(parent, url.lastPathComponent, &info, AT_SYMLINK_NOFOLLOW) == 0 else {
+            if errno == ENOENT {
+                return nil
+            }
+            throw ThemeStorageError.unavailable(errno)
+        }
+        guard info.st_mode & S_IFMT == S_IFDIR else { throw ThemeStorageError.invalidDirectory }
+        let directory = try ThemeDirectory(url: url)
+        guard directory.device == info.st_dev, directory.inode == info.st_ino else {
+            throw ThemeStorageError.directoryChanged
+        }
+        return directory
+    }
+
     private nonisolated static func validDirectoryComponent(_ value: String) -> Bool {
         !value.isEmpty && value.utf8.count <= 128 && value != "." && value != ".."
             && !value.contains("/") && !value.utf8.contains(0)

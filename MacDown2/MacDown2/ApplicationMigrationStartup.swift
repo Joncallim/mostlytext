@@ -1,6 +1,7 @@
 import AppSettings
 import Foundation
 import Observation
+import Themes
 
 /// Required installation work precedes the independently skippable original-
 /// MacDown offer. No normal owner may exist until this controller is ready.
