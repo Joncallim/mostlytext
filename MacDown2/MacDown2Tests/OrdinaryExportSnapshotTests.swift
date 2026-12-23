@@ -256,6 +256,7 @@ extension OrdinaryExportSnapshotTests {
         defer { fixture.coordinator.removeController(controller); controller.close() }
         let tab = model.tabStore.activeTabID
         let origin = try #require(OrdinaryExportOrigin.capture(controller: controller))
+        try await origin.prepareForPanel()
         let accepted = try origin.documentAfterPanel()
         let approval = try fixture.exporter.acceptExport(
             origin: origin, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded)
@@ -297,6 +298,7 @@ extension OrdinaryExportSnapshotTests {
         fixture.coordinator.controllers = [controller]
         defer { fixture.coordinator.removeController(controller); controller.close() }
         let origin = try #require(OrdinaryExportOrigin.capture(controller: controller))
+        try await origin.prepareForPanel()
         let approval = try fixture.exporter.acceptExport(
             origin: origin, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded)
         )

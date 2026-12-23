@@ -14,7 +14,12 @@ final class OrdinaryExportOrigin {
     private let documentID: String
     private let recoveryEpoch: UUID
     let publicationLease: ExportLifetimeLease
-    let sourceDirectory: ExportResourceAccess.SourceDirectory?
+    private enum Parent {
+        case pending, observing
+        case observed(ExportResourceAccess.SourceDirectory?)
+    }
+
+    private var parent: Parent = .pending
     let operationID = UUID()
     let initialDocument: FileDocument
 
@@ -25,7 +30,6 @@ final class OrdinaryExportOrigin {
         documentID = document.id
         recoveryEpoch = document.recoveryEpoch
         initialDocument = document
-        sourceDirectory = .init(observingParentOf: document.fileURL)
         publicationLease = controller.makeExportLifetimeLease(ordinary: true)
     }
 
@@ -36,6 +40,33 @@ final class OrdinaryExportOrigin {
               document.format.id == "markdown"
         else { return nil }
         return OrdinaryExportOrigin(controller: controller, window: window, tabID: tabID, document: document)
+    }
+
+    /// Bind the command's folder before a sheet can remain open across a
+    /// replacement. Resolving a directory on a remote volume can block.
+    func prepareForPanel(
+        observe: @Sendable (URL?) -> ExportResourceAccess.SourceDirectory? = { .init(observingParentOf: $0) }
+    ) async throws {
+        guard case .pending = parent else { throw CancellationError() }
+        try Task.checkCancellation()
+        let document = try documentAfterPanel()
+        parent = .observing
+        let directory = await Self.observeParent(of: document.fileURL, using: observe)
+        try Task.checkCancellation()
+        _ = try documentAfterPanel()
+        parent = .observed(directory)
+    }
+
+    @concurrent
+    private nonisolated static func observeParent(
+        of file: URL?, using observe: @Sendable (URL?) -> ExportResourceAccess.SourceDirectory?
+    ) async -> ExportResourceAccess.SourceDirectory? {
+        observe(file)
+    }
+
+    func observedDirectory() throws -> ExportResourceAccess.SourceDirectory? {
+        guard case let .observed(directory) = parent else { throw CancellationError() }
+        return directory
     }
 
     var presentableWindow: NSWindow? {

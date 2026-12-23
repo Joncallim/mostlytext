@@ -98,6 +98,11 @@ struct ExportCoordinator {
     }
 
     private func export(from origin: OrdinaryExportOrigin, model: WorkspaceModel) async {
+        do {
+            try await origin.prepareForPanel()
+        } catch {
+            return
+        }
         guard let window = origin.presentableWindow else { return }
         let document = origin.initialDocument
 
@@ -348,7 +353,7 @@ extension ExportCoordinator {
         let source = ExportProtectedFileIdentity(document: document)
         try admission.checkNoFileAliases(protectedExportFileIdentities + (source.map { [$0] } ?? []))
         let directory: ExportResourceAccess.SourceDirectory? = if let origin {
-            origin.sourceDirectory
+            try origin.observedDirectory()
         } else {
             .init(observingParentOf: document.fileURL)
         }

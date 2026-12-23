@@ -183,6 +183,7 @@ extension OrdinaryExportSnapshotTests {
         fixture.coordinator.controllers = [owner]
         defer { fixture.coordinator.removeController(owner); owner.close() }
         let origin = try #require(OrdinaryExportOrigin.capture(controller: owner))
+        try await origin.prepareForPanel()
         let accepted = try fixture.exporter.acceptExport(
             origin: origin, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded)
         )
@@ -213,6 +214,32 @@ extension OrdinaryExportSnapshotTests {
         try checkNoPublication(in: fixture)
     }
 
+    @Test func changingFoldersWhileObservingTheParentStopsPanelPresentation() async throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let model = fixture.coordinator.makeWindowModel()
+        model.tabStore.newTab(document: FileDocument(text: "# Unsaved"))
+        let owner = fixture.coordinator.makeWindowController(model: model)
+        fixture.coordinator.controllers = [owner]
+        defer { fixture.coordinator.removeController(owner); owner.close() }
+        let origin = try #require(OrdinaryExportOrigin.capture(controller: owner))
+        let folder = fixture.directory
+        let signal = DispatchSemaphore(value: 0)
+        await #expect(throws: CancellationError.self) {
+            try await origin.prepareForPanel { url in
+                Task { @MainActor in
+                    model.setFolderRoot(folder)
+                    signal.signal()
+                }
+                #expect(signal.wait(timeout: .now() + 10) == .success)
+                return .init(observingParentOf: url)
+            }
+        }
+        #expect(model.folderURL == folder)
+        #expect(throws: CancellationError.self) { try origin.observedDirectory() }
+        try checkNoPublication(in: fixture)
+    }
+
     @Test func sourceDirectoryIsBoundBeforePanelApproval() async throws {
         let fixture = try makeFixture()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
@@ -231,6 +258,13 @@ extension OrdinaryExportSnapshotTests {
         fixture.coordinator.controllers = [owner]
         defer { fixture.coordinator.removeController(owner); owner.close() }
         let origin = try #require(OrdinaryExportOrigin.capture(controller: owner))
+        let observed = ResourceOpenThreadObservation()
+        try await origin.prepareForPanel { url in
+            observed.recordCurrentThread()
+            return .init(observingParentOf: url)
+        }
+        #expect(observed.openedOffMainThread)
+        await #expect(throws: CancellationError.self) { try await origin.prepareForPanel() }
         try FileManager.default.moveItem(at: parent, to: original)
         try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
         try FileManager.default.linkItem(at: original.appendingPathComponent("draft.md"), to: source)
