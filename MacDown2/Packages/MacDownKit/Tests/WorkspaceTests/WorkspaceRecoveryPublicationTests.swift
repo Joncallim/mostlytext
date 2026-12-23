@@ -183,7 +183,7 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
         recoveryDirectory: directory.appendingPathComponent("Recovery"),
         hooks: hooks
     )
-    let sessions = FakeSessionStore()
+    let sessions = RefusingRenameSession()
     let store = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
     let oldFolder = directory.appendingPathComponent("old", isDirectory: true)
     let newFolder = directory.appendingPathComponent("new", isDirectory: true)
@@ -204,6 +204,7 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
 
     try #require(await store.saveSession())
     if failPublication {
+        sessions.refusing = true
         store.setRenameSessionPublisher { false }
     }
     var checks = 0
@@ -224,6 +225,19 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
         let restarted = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
         let saved = try await restarted.load(for: first.id, epoch: first.recoveryEpoch)
         #expect(saved == "first draft")
+        sessions.refusing = false
+        let fresh = TabStore(sessionStore: sessions, recoveryBuffer: restarted)
+        await fresh.restoreSessionIfNeeded()
+        let tab = try #require(fresh.tabs.first)
+        #expect(tab.document.fileURL == first.fileURL)
+        #expect(tab.document.text == "first draft")
+        fresh.updateDocument(inTab: tab.id) { $0.updatingText("another edit") }
+        #expect(await fresh.saveSession())
+        let next = TabStore(sessionStore: sessions, recoveryBuffer: RecoveryBuffer(
+            recoveryDirectory: directory.appendingPathComponent("Recovery")
+        ))
+        await next.restoreSessionIfNeeded()
+        #expect(next.tabs.map(\.document.text) == ["another edit", "second draft"])
         return
     }
     if revokeDuringCheck || afterRemoval {
@@ -281,7 +295,8 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
 }
 
 @MainActor
-@Test func renameKeepsTheLastDurableRedirectIfTheStandaloneSessionWriteIsRefused() async throws {
+@Test(arguments: [true, false])
+func renameKeepsTheLastDurableRedirectIfTheStandaloneSessionWriteIsRefused(rejectRetry: Bool) async throws {
     let directory = temporaryDirectory()
     defer { cleanup(directory) }
     let root = directory.appendingPathComponent("Recovery")
@@ -299,7 +314,7 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
     let restarted = RecoveryBuffer(recoveryDirectory: root)
     let text = try await restarted.load(for: document.id, epoch: document.recoveryEpoch)
     #expect(text?.isExactlyEqual(to: document.text) == true)
-    store.refusing = false
+    store.refusing = rejectRetry
     let fresh = TabStore(sessionStore: store, recoveryBuffer: restarted)
     await fresh.restoreSessionIfNeeded()
     let reloaded = try #require(fresh.activeDocument)
@@ -308,6 +323,7 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
     let edit = "second lifetime\r\n👩🏽‍💻"
     fresh.updateActiveDocument { $0.updatingText(edit) }
     #expect(await fresh.saveSession())
+    store.refusing = false
     let next = TabStore(sessionStore: store, recoveryBuffer: RecoveryBuffer(recoveryDirectory: root))
     await next.restoreSessionIfNeeded()
     #expect(next.activeDocument?.fileURL == original)
