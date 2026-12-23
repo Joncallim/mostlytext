@@ -19,6 +19,17 @@ public final class EditorTextView: NSTextView {
     /// `TextKitStack`), never the reverse.
     weak var owningSystem: EditorTextSystem?
 
+    /// TextKit also sets the frame directly, bypassing our height meter.
+    /// Limit only a shrink at the same width. Never grow the document here.
+    override public func setFrameSize(_ newSize: NSSize) {
+        var size = newSize
+        if let floor = owningSystem?.redrawScrollerFloor, floor > 0, newSize.height < floor,
+           newSize.width == frame.width, newSize.height < frame.height {
+            size.height = min(frame.height, floor)
+        }
+        super.setFrameSize(size)
+    }
+
     /// The owning tab's own undo manager rather than the window's shared one.
     override public var undoManager: UndoManager? {
         owningSystem?.undoManager ?? super.undoManager
