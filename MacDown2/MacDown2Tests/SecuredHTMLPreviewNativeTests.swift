@@ -3,14 +3,50 @@ import FileCore
 import Foundation
 @testable import MacDown2
 import Preview
+import SwiftUI
 import Testing
 import WebKit
+import Workspace
 
 /// Uses a temporary in-memory document and no folder grant or permission prompt. WebKit must request the main
 /// document from the immutable handler; direct fake-scheme-task tests cannot establish that routing.
 @Suite("Secured HTML native routing", .serialized)
 @MainActor
 struct SecuredHTMLPreviewNativeTests {
+    @Test func grantChangesOnDirtyHTMLExplainSourceWithoutLoadingAnUnsavedPage() async throws {
+        let fixture = try HTMLResponseEncodingFixture()
+        defer { fixture.dispose() }
+        var document = fixture.document
+        let tabID = fixture.tabID
+        fixture.owner.setCurrentPreviewDocument { (tabID, document) }
+        func update() {
+            fixture.coordinator.update(host: fixture.host, document: document, tabID: tabID, owner: fixture.owner)
+        }
+        update()
+        let saved = try await fixture.page(title: "Fixture")
+        document = document.updatingText("<title>Never load unsaved content</title>")
+        update()
+        #expect(saved.superview === fixture.host)
+        let selection = try #require(PreviewResourceFolderSelection.fixture(
+            documentURL: fixture.documentURL, folderURL: fixture.folder
+        ))
+        let origin = try #require(fixture.owner.beginSelection(for: document))
+        try await fixture.owner.install(selection, from: origin) { document }
+        update()
+        #expect(saved.superview == nil)
+        #expect(!fixture.host.subviews.contains { $0 is WKWebView })
+        let label = try #require(fixture.host.subviews.compactMap { $0 as? NSTextField }.first)
+        #expect(!label.stringValue.isEmpty)
+        update()
+        #expect(label.superview === fixture.host)
+        #expect(try Data(contentsOf: fixture.documentURL) == Data(fixture.document.text.utf8))
+        document = fixture.document
+        update()
+        let page = try await fixture.page(title: "Fixture")
+        #expect(page !== saved)
+        #expect(label.superview == nil)
+    }
+
     @Test func staleNavigationCallbacksCannotSettleARecoveredSavedPage() async throws {
         let fixture = try HTMLResponseEncodingFixture()
         defer { fixture.dispose() }
@@ -163,5 +199,35 @@ struct SecuredHTMLPreviewNativeTests {
         }
         Issue.record("Native WebKit did not finish the expected immutable saved render: \(title)")
         throw BoundedHTMLPreviewError.denied
+    }
+}
+
+extension SecuredHTMLPreviewNativeTests {
+    @Test(arguments: ["html", "md"])
+    func narrowUntrustedPreviewLeavesContentAndFolderActionVisible(_ suffix: String) throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("layout." + suffix)
+        let document = FileCore.FileDocument(fileURL: url, text: "First line")
+        let model = WorkspaceModel(tabStore: TabStore(recoveryBuffer: .isolatedForTest()))
+        model.tabStore.newTab(document: document)
+        let tab = try #require(model.tabStore.activeTab)
+        let controls = Group {
+            if suffix == "html" {
+                HTMLPreviewPane(model: model, tab: tab, document: document, text: document.text)
+            } else {
+                VStack(spacing: 0) {
+                    Color.clear.frame(minHeight: 30)
+                    PreviewResourcesNotice(model: model, document: document)
+                }
+            }
+        }.environment(\.locale, Locale(identifier: "fr"))
+        let host = NSHostingController(rootView: controls)
+        host.sizingOptions = []
+        let size = CGSize(width: 96, height: 100)
+        host.view.frame = NSRect(origin: .zero, size: size)
+        host.view.layoutSubtreeIfNeeded()
+        let measured = host.sizeThatFits(in: size)
+        print("Preview space \(suffix), fr, proposed \(size), required \(measured)")
+        #expect(measured.width <= size.width)
+        #expect(measured.height <= size.height)
     }
 }

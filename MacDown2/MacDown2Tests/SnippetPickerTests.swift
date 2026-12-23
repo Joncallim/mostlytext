@@ -133,7 +133,7 @@ struct SnippetPickerTests {
 
     @Test func insertIsRefusedWhenTheActiveTabChangedSinceThePickerOpened() throws {
         let fixture = try makeFixture(text: "x")
-        let openedFor = try #require(fixture.controller.model.tabStore.activeTab).id
+        let openedFor = try SnippetOrigin(#require(fixture.controller.model.tabStore.activeTab))
         fixture.controller.model.tabStore.newTab(
             document: FileDocument(text: "other", recoveryBuffer: fixture.coordinator.recoveryBuffer)
         )
@@ -141,7 +141,7 @@ struct SnippetPickerTests {
         let inserted = fixture.coordinator.insertSnippet(
             Snippet(id: "t", name: "T", body: "!"),
             into: fixture.controller,
-            expectingTab: openedFor
+            expecting: openedFor
         )
 
         #expect(!inserted)
@@ -155,9 +155,38 @@ struct SnippetPickerTests {
         let undo = fixture.system.textView.undoManager?.canUndo
         let inserted = fixture.coordinator.insertSnippet(
             Snippet(id: "t", name: "T", body: "!", scopes: ["json"]),
-            into: fixture.controller, expectingTab: tab.id
+            into: fixture.controller, expecting: SnippetOrigin(tab)
         )
         #expect(!inserted)
+        #expect(fixture.system.textView.string == "x")
+        #expect(fixture.system.selectionSet == selection)
+        #expect(fixture.system.textView.undoManager?.canUndo == undo)
+    }
+
+    enum Change: CaseIterable, Sendable { case syntax, epoch, document }
+
+    @Test(arguments: Change.allCases)
+    func scopedOriginExpiresInTheSameTab(change: Change) throws {
+        let fixture = try makeFixture(text: "x")
+        let tabs = fixture.controller.model.tabStore
+        let origin = try SnippetOrigin(#require(tabs.activeTab))
+        switch change {
+        case .syntax:
+            tabs.setSyntaxMode("json", for: origin.tabID)
+        case .epoch:
+            tabs.updateActiveDocument { $0.withFreshRecoveryLifetime() }
+        case .document:
+            tabs
+                .updateActiveDocument { _ in
+                    FileDocument(text: "x", recoveryBuffer: fixture.coordinator.recoveryBuffer)
+                }
+        }
+        let active = try #require(tabs.activeTab)
+        #expect(active.id == origin.tabID)
+        #expect(SnippetOrigin(active) != origin)
+        let selection = fixture.system.selectionSet
+        let undo = fixture.system.textView.undoManager?.canUndo
+        #expect(!fixture.coordinator.insertSnippet(Self.snippets[0], into: fixture.controller, expecting: origin))
         #expect(fixture.system.textView.string == "x")
         #expect(fixture.system.selectionSet == selection)
         #expect(fixture.system.textView.undoManager?.canUndo == undo)

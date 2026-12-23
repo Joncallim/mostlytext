@@ -1943,3 +1943,35 @@ the new identity. Follow a same-path redirect to the current epoch when
 restoring its draft, with no search for another lifetime by name.
 Verify the original frozen session, an edit after restart and a retry
 after more typing. Preserve the disk baseline and conflict checks.
+
+### Resuming work when a temporary editor state ends · 23 December 2026
+
+**Owner summary.** A cancelled composition should leave a working document.
+A table of contents link and equation disappeared when a parse finished
+during composition. At an insertion point with no selection the next
+Undo also did nothing. Small Preview panes lost most or all of the page,
+and a changed folder permission could leave an empty pane after an edit.
+Preserve the author's undo history, visible text and control over folder
+access. Keep the existing parser, WebKit policy and authority checks.
+
+* A parse stamp does not describe whether the live editor is composing.
+  Observe settlement on that editor, without manufacturing a document
+  mutation or requesting another parse. If an analysis could not finish,
+  reacquire its source and run it with the current stamp. Keep the live
+  tab, session, editor text and frame checks on every action. Do not reuse
+  an obsolete action or a background window's authority.
+* A marked insertion can create an empty undo action even if the user
+  cancels. Keep transient insertion state separate from authored undo.
+  Preserve replacement over a selection, real commits, explicit unmark,
+  prior redo, input with a replacement range and ordinary typing. Test
+  the real text view in a window with a previous, separately grouped edit.
+* A new folder request or association invalidates a waiting reveal both
+  before focus and at layout. Legitimate adoption of a root by an unbound
+  window during focus must still work. Capture the final identity again.
+* Keep HTML mode controls outside the document. Reserve space for the
+  document, including when the folder notice needs a compact disclosure.
+  Retain an explicit, localized action to choose a folder. Never request
+  permission in response to a layout change. If a grant change retires
+  the last saved page while dirty, explain how to use Source. No WebKit
+  load may use unsaved HTML. Recheck saved page replacement, stale
+  callbacks, permission state, and both narrow and ordinary panes.

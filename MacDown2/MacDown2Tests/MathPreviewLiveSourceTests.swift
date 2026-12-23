@@ -2,6 +2,7 @@ import AppKit
 import EditorCore
 import Foundation
 @testable import MacDown2
+import Math
 import Testing
 
 /// Native host only: the production provider must read the registered model,
@@ -90,5 +91,88 @@ struct MathPreviewLiveSourceTests {
         #expect(controller.editorStore.existingSystem(for: foreign) == nil)
         fixture.coordinator.controllers = []
         #expect(fixture.coordinator.mathLiveSource(in: controller.model, identity: identity) == nil)
+    }
+}
+
+extension MathPreviewLiveSourceTests {
+    @Test func aParseWhileMarkedRecoversBothPreviewActionsAfterCancellation() async throws {
+        let source = "[TOC]\n\n# Current\n\nInline $x^2$.\n"
+        let mounted = try await HeadingNativeHarness.mount(source: source, layout: .split(fraction: 0.5))
+        defer { Self.dispose(mounted.fixture) }
+        let controller = mounted.fixture.controller
+        let id = mounted.fixture.tabID.uuidString
+        let editor = try #require(controller.editorStore.existingSystem(for: id))
+        let label = MathDiagnosticText.equationLabel("x^2", isDisplay: false)
+        func showsEquation() -> Bool {
+            let selector = NSSelectorFromString("accessibilityLabel")
+            return HeadingNativeHarness.nodes(in: mounted.content).contains { node in
+                node.responds(to: selector) && (node.perform(selector)?.takeUnretainedValue() as? String) == label
+            }
+        }
+        try await HeadingNativeHarness.wait(in: mounted, stage: "equation and heading before composition") {
+            await HeadingNativeHarness.hasLink(label: "Current") && showsEquation()
+        }
+        let parser = try #require(controller.parseStore.existingSession(for: id))
+        let before = try #require(parser.document?.revision)
+        let generation = controller.model.activeDocument?.mutationGeneration
+        let view = editor.textView
+        let insertion = NSRange(location: source.utf16.count, length: 0)
+        try #require(mounted.window.makeFirstResponder(view))
+        editor.selectedRange = insertion
+        let undo = view.undoManager?.canUndo
+        let marked = NSRange(location: NSNotFound, length: 0)
+        view.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0), replacementRange: marked)
+        try #require(view.hasMarkedText())
+        let next = try #require(await parser.parseNow(source))
+        #expect(next.revision > before)
+        try await HeadingNativeHarness.wait(in: mounted, stage: "stale actions retired during composition") {
+            await !HeadingNativeHarness.hasLink(label: "Current") && !showsEquation()
+        }
+        try #require(view.hasMarkedText())
+        view.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: marked)
+        #expect(!view.hasMarkedText())
+        #expect(editor.text.utf8.elementsEqual(source.utf8))
+        #expect(controller.model.activeDocument?.text.utf8.elementsEqual(source.utf8) == true)
+        #expect(controller.model.activeDocument?.mutationGeneration == generation)
+        #expect(editor.selectedRange == insertion)
+        #expect(view.undoManager?.canUndo == undo)
+        try await HeadingNativeHarness.wait(in: mounted, stage: "equation and heading after cancellation") {
+            await HeadingNativeHarness.hasLink(label: "Current") && showsEquation()
+        }
+        #expect(parser.document?.revision == next.revision)
+        #expect(!parser.isParsing)
+    }
+}
+
+extension MathPreviewLiveSourceTests {
+    @Test func undoAfterCancellingMarkedTextTargetsThePriorAuthoredEdit() async throws {
+        let original = "# Start\n"
+        let mounted = try await HeadingNativeHarness.mount(source: original, layout: .split(fraction: 0.5))
+        defer { Self.dispose(mounted.fixture) }
+        let controller = mounted.fixture.controller
+        let id = mounted.fixture.tabID.uuidString
+        let editor = try #require(controller.editorStore.existingSystem(for: id))
+        let view = editor.textView
+        try #require(mounted.window.makeFirstResponder(view))
+        let marked = NSRange(location: NSNotFound, length: 0)
+        editor.selectedRange = NSRange(location: original.utf16.count, length: 0)
+        view.insertText("X", replacementRange: marked)
+        view.breakUndoCoalescing()
+        try #require(editor.text == original + "X")
+        try await HeadingNativeHarness.wait(in: mounted, stage: "edited text published") {
+            controller.parseStore.existingSession(for: id)?.publishedText == original + "X"
+        }
+        view.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0), replacementRange: marked)
+        try #require(view.hasMarkedText())
+        view.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: marked)
+        try #require(!view.hasMarkedText())
+        #expect(editor.text == original + "X")
+        try #require(editor.undoManager.canUndo)
+        editor.undoManager.undo()
+        #expect(editor.text == original)
+        #expect(!view.hasMarkedText())
+        editor.undoManager.redo()
+        #expect(editor.text == original + "X")
+        #expect(!view.hasMarkedText())
     }
 }

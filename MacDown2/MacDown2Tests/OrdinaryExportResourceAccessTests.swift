@@ -48,11 +48,19 @@ private final class ResourceOpenThreadObservation: @unchecked Sendable {
 }
 
 extension OrdinaryExportSnapshotTests {
-    @Test(arguments: [false, true])
-    func replacingTheApprovedDestinationWhileOpeningSourceResourcesIsRefused(existing: Bool) async throws {
+    @Test(arguments: [false, true], ExportFormatOption.allCases)
+    func replacingTheApprovedDestinationWhileOpeningSourceResourcesIsRefused(
+        existing: Bool, format: ExportFormatOption
+    ) async throws {
         let fixture = try makeFixture()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
-        let output = fixture.outputURL
+        let output = fixture.outputURL.deletingPathExtension().appendingPathExtension(format.fileExtension)
+        let assets = fixture.directory.appendingPathComponent("result.assets", isDirectory: true)
+        try FileManager.default.createDirectory(at: assets, withIntermediateDirectories: false)
+        let stylesheet = Data("/* unchanged */".utf8)
+        let name = ExportResourceIdentity(bytes: stylesheet, mimeType: "text/css").fileName
+        let companion = assets.appendingPathComponent(name)
+        try stylesheet.write(to: companion)
         let external = Data("new destination fixture".utf8)
         if existing {
             try Data("initial".utf8).write(to: output)
@@ -60,7 +68,7 @@ extension OrdinaryExportSnapshotTests {
         let parser = GatedExportParseExecutor(holdFirst: false)
         let accepted = try fixture.exporter.acceptExport(
             document: FileDocument(fileURL: fixture.directory.appendingPathComponent("source.md"), text: "# Source"),
-            selection: .init(url: output, format: .standaloneHTML, style: .embedded),
+            selection: .init(url: output, format: format, style: format == .standaloneHTML ? .linked : .embedded),
             publicationLease: ExportLifetimeLease()
         )
 
@@ -75,5 +83,45 @@ extension OrdinaryExportSnapshotTests {
         #expect(await parser.callsSnapshot().isEmpty)
         let data = try Data(contentsOf: output)
         #expect(data == external)
+        #expect(try Data(contentsOf: companion) == stylesheet)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: assets.path) == [name])
+        // The rejected operation must release the registration.
+        fixture.exporter.documentProtections.documentsWillPublish(urls: [output], identities: [])
+        try accepted.publicationLease.checkActive()
+    }
+
+    @Test func documentPublishedOnlyDuringDirectoryOpenStillRevokesTheExport() async throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let original = Data("incoming".utf8)
+        let output = fixture.outputURL
+        try original.write(to: output)
+        let parser = GatedExportParseExecutor(holdFirst: false)
+        let exporter = fixture.exporter
+        let accepted = try exporter.acceptExport(
+            document: FileDocument(fileURL: fixture.directory.appendingPathComponent("source.md"), text: "# Source"),
+            selection: .init(url: output, format: .standaloneHTML, style: .embedded),
+            publicationLease: ExportLifetimeLease()
+        )
+        let signal = DispatchSemaphore(value: 0)
+        await #expect(throws: CancellationError.self) {
+            try await exporter.exportAcceptedDocument(accepted, engine: parser, openResourceAccess: { root in
+                Task { @MainActor in
+                    exporter.documentProtections.documentsWillPublish(urls: [output], identities: [])
+                    signal.signal()
+                }
+                #expect(signal.wait(timeout: .now() + 5) == .success)
+                return try? ExportResourceAccess(openingDirectory: root)
+            })
+        }
+        #expect(await parser.callsSnapshot().isEmpty)
+        #expect(try Data(contentsOf: output) == original)
+        let fresh = try exporter.acceptExport(
+            document: accepted.document, selection: accepted.selection, publicationLease: ExportLifetimeLease()
+        )
+        let result = try await exporter.exportAcceptedDocument(fresh, engine: parser)
+        #expect(result.primaryFile == output)
+        #expect(await !((parser.callsSnapshot()).isEmpty))
+        #expect(try String(contentsOf: output, encoding: .utf8).contains("Source"))
     }
 }
