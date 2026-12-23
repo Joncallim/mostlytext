@@ -37,10 +37,9 @@ extension RecoveryBuffer {
 
     func recoveryURLToLoad(for id: String, epoch: String?) throws -> URL? {
         if let epoch {
-            return try recoveryURLToLoad(
-                for: RecoveryLifetime(documentID: id, epoch: epoch),
-                visited: []
-            )
+            let start = RecoveryLifetime(documentID: id, epoch: epoch)
+            guard let owner = try readableLifetime(for: start) else { return nil }
+            return recoveryURL(for: owner.documentID, epoch: owner.epoch)
         }
         let prefix = "\(documentDigest(id))."
         guard try Self.recoveryItemExists(recoveryDirectory, directory: true) else { return nil }
@@ -86,19 +85,22 @@ extension RecoveryBuffer {
     /// recovery artifact. A rename rollback may stage A -> B -> C before a
     /// session can publish C, so one redirect hop is not sufficient after a
     /// restart. `visited` makes corrupt/cyclic ledgers fail closed.
-    private func recoveryURLToLoad(
+    func readableLifetime(
         for lifetime: RecoveryLifetime,
-        visited: Set<RecoveryLifetime>
-    ) throws -> URL? {
+        visited: Set<RecoveryLifetime> = []
+    ) throws -> RecoveryLifetime? {
         guard !visited.contains(lifetime) else { throw CocoaError(.fileReadCorruptFile) }
+        if case .recovered = liveEpochs[lifetime.epoch] {
+            return nil
+        }
         let url = recoveryURL(for: lifetime.documentID, epoch: lifetime.epoch)
         if !isRetired(lifetime), try Self.recoveryItemExists(url) {
-            return url
+            return lifetime
         }
         guard let record = fenceLedger.migrations[lifetime.fenceKey] else { return nil }
         var nextVisited = visited
         nextVisited.insert(lifetime)
-        return try recoveryURLToLoad(
+        return try readableLifetime(
             for: RecoveryLifetime(
                 documentID: record.destinationDocumentID,
                 epoch: record.destinationEpoch

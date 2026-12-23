@@ -20,7 +20,6 @@ public actor RecoveryBuffer {
     /// has not retired. Such a lifetime may be OLDER than another document's
     /// first persisted lifetime yet is not stale: only lifetimes the process has
     /// no claim on are judged against the global generation high-water mark.
-    enum EpochOrigin { case minted, restored }
     var liveEpochs: [String: EpochOrigin] = [:]
     var markerOrder: [RecoveryLifetime] = []
     var fenceLedger = RecoveryFenceLedger()
@@ -85,6 +84,12 @@ public actor RecoveryBuffer {
         epoch: String?,
         replacingActiveLifetime: Bool
     ) throws -> Bool {
+        if let epoch, case let .recovered(reservation) = liveEpochs[epoch] {
+            guard replacingActiveLifetime, let version,
+                  reservation.source.documentID.utf8.elementsEqual(documentID.utf8)
+            else { return false }
+            return try saveRecoveredDraft(content, version: version, epoch: epoch, reservation: reservation)
+        }
         guard canApply(version, kind: .persist, for: documentID, epoch: epoch),
               try authorizeLifetime(documentID, epoch: epoch, maySupersede: replacingActiveLifetime)
         else { return false }

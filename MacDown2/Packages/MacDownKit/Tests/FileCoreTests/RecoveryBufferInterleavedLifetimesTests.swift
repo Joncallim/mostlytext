@@ -72,4 +72,58 @@ struct RecoveryBufferInterleavedLifetimesTests {
 
         #expect(try await buffer.saveCurrentLifetime(content: "r", for: "doc-a", version: 1, epoch: restored))
     }
+
+    @Test(arguments: ["save", "other owner", "new destination edit", "ledger failure"])
+    func rescuedDraftNeverClaimsAnotherDocumentsCopy(_ scenario: String) async throws {
+        let (buffer, directory) = makeBuffer()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = try await buffer.mintRecoveryEpoch()
+        let dest = try await buffer.mintRecoveryEpoch()
+        let original = "draft e\u{301}\r\n"
+        try #require(try await buffer.saveCurrentLifetime(content: original, for: "A", version: 1, epoch: source))
+        try #require(await buffer.migrateWithOutcome(
+            from: "A", to: "B", content: original, version: 2,
+            sourceEpoch: source, destEpoch: dest
+        ).isComplete)
+        let restarted = RecoveryBuffer(
+            recoveryDirectory: directory,
+            hooks: RecoveryBufferHooks(beforeMarkerWrite: { _ in
+                if scenario == "ledger failure" {
+                    throw CocoaError(.fileWriteNoPermission)
+                }
+            })
+        )
+        let ledger = await restarted.recoveryFenceURL
+        let before = try Data(contentsOf: ledger)
+        let rescued = try await restarted.sessionDraft(for: "A", epoch: source)
+        let epoch = try #require(rescued.epoch)
+        #expect(epoch != source && epoch != dest)
+        #expect(try Data(contentsOf: ledger) == before)
+        #expect(try await restarted.load(for: "A", epoch: epoch) == nil)
+        #expect(try await !restarted.saveCurrentLifetime(content: "wrong", for: "B", version: 3, epoch: epoch))
+
+        let other = try await restarted.mintRecoveryEpoch()
+        if scenario == "other owner" {
+            try #require(try await restarted.saveCurrentLifetime(content: "own", for: "A", version: 1, epoch: other))
+        } else if scenario == "new destination edit" {
+            let wrote = try await restarted.saveCurrentLifetime(content: "new", for: "B", version: 3, epoch: dest)
+            try #require(wrote)
+        }
+        if scenario == "ledger failure" {
+            await #expect(throws: Error.self) {
+                try await restarted.saveCurrentLifetime(content: "rescued", for: "A", version: 3, epoch: epoch)
+            }
+            #expect(try await restarted.load(for: "A", epoch: epoch) == nil)
+        } else {
+            let saved = try await restarted.saveCurrentLifetime(content: "rescued", for: "A", version: 3, epoch: epoch)
+            #expect(saved == (scenario == "save"))
+        }
+        let next = RecoveryBuffer(recoveryDirectory: directory)
+        let expected = scenario == "new destination edit" ? "new" : original
+        #expect(try await next.load(for: "B", epoch: dest)?.isExactlyEqual(to: expected) == true)
+        #expect(try await next.load(for: "A", epoch: source) == (scenario == "save" ? "rescued" : expected))
+        if scenario == "other owner" {
+            #expect(try await next.load(for: "A", epoch: other) == "own")
+        }
+    }
 }

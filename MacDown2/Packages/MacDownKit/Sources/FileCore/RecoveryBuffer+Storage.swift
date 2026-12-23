@@ -237,6 +237,9 @@ extension RecoveryBuffer {
         let components = name.split(separator: ".", maxSplits: 1)
         guard components.count == 2 else { return false }
         let epoch = String(components[1])
+        if case .recovered = liveEpochs[epoch] {
+            return true
+        }
         // A same-file successor can be fully written before its ledger
         // handoff. A legacy lookup must not pick it by date over the owner.
         if RecoveryLifetimeEpoch.generation(for: epoch) != nil,
