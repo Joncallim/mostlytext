@@ -12,7 +12,6 @@ public extension TabStore {
     private struct AppliedRecoveryMigration {
         let change: RenameChange
         let rollbackEpoch: UUID
-        var unpublishedRefresh: UUID?
     }
 
     private enum RecoveryMigrationAttempt {
@@ -58,10 +57,7 @@ public extension TabStore {
         }
         switch await migrateDirtyRenameRecoveries(changes) {
         case let .failed(appliedMigrations):
-            let abandoned = await rollbackRecoveryMigrations(appliedMigrations, admitting: admitting)
-            if await publishRenameSession() {
-                _ = await acknowledgeRecoveryMigrations(abandoned, published: [])
-            }
+            await rollbackRecoveryMigrations(appliedMigrations, admitting: admitting)
             return false
         case let .completed(appliedMigrations):
             return await publishRenamedTabs(changes, migrations: appliedMigrations, admitting: admitting)
@@ -192,7 +188,7 @@ public extension TabStore {
         if let renameSessionPublisher {
             return await renameSessionPublisher()
         }
-        return await saveSession()
+        return await saveSession(verifyingPublication: true)
     }
 
     private func acknowledgeRecoveryMigrations(
@@ -210,11 +206,8 @@ public extension TabStore {
                 // The saved session now points at the preserved original.
                 // Remove only our own abandoned copy, never a new owner's.
                 let unused = applied.change.replacement
-                let epochs = [unused.recoveryEpoch, applied.unpublishedRefresh].compactMap(\.self)
-                for epoch in epochs {
-                    let cleanup = await unused.recoveryBuffer.retireWithOutcome(for: unused.id, epoch: epoch)
-                    guard cleanup.isAbsent else { return false }
-                }
+                let cleanup = await unused.recoveryBuffer.retireWithOutcome(for: unused.id, epoch: unused.recoveryEpoch)
+                guard cleanup.isAbsent else { return false }
             }
         }
         return true
@@ -248,16 +241,16 @@ public extension TabStore {
         }
     }
 
-    /// A batch only publishes the renamed documents once every dirty recovery
-    /// migration has completed. If a later migration fails, migrate completed
-    /// recovery records back under their original document IDs with fresh
-    /// lifetimes; the visible tabs keep their original URLs and IDs.
+    /// A failed batch can leave some forward drafts intact. Keep the
+    /// original session's path to every draft until a verified replacement
+    /// session identifies the surviving lifetime for each tab.
     private func rollbackRecoveryMigrations(
         _ migrations: [AppliedRecoveryMigration],
         admitting: @MainActor (WorkspaceTab, URL) -> Bool
-    ) async -> [AppliedRecoveryMigration] {
-        var abandoned: [AppliedRecoveryMigration] = []
-        for var applied in migrations.reversed() {
+    ) async {
+        var resolved: [AppliedRecoveryMigration] = []
+        var forward: Set<UUID> = []
+        for applied in migrations.reversed() {
             let change = applied.change
             let rollback = await change.document.recoveryBuffer.migrateWithOutcome(
                 from: change.replacement.id,
@@ -267,44 +260,40 @@ public extension TabStore {
                 sourceEpoch: change.replacement.recoveryEpoch,
                 destinationEpoch: applied.rollbackEpoch
             )
-            if rollback.isComplete {
-                // A second migration can fail long after this tab's first
-                // edit. Publish the live draft into the reverse lifetime.
-                _ = await preserveCurrentRenameSource(change, epoch: applied.rollbackEpoch)
-                continue
+            if !rollback.isComplete, mayPublish(change, admitting: admitting),
+               await stillHoldsDraft(change.replacement), mayPublish(change, admitting: admitting) {
+                // Replacing the verified forward lifetime here would break
+                // the previous session's only redirect if publication fails.
+                tabs[change.index].document = change.replacement
+                forward.insert(change.tabID)
+            } else {
+                // This also covers an error after deletion. The last saved
+                // session can still follow the redirect to the reverse epoch.
+                guard await preserveCurrentRenameSource(change, epoch: applied.rollbackEpoch) else { continue }
             }
-            // A failed reverse can only use the forward destination while
-            // it is still ours. Recheck after each recovery write.
-            if mayPublish(change, admitting: admitting) {
-                let refreshed = await refreshForwardRecovery(afterFailedRollback: change)
-                if mayPublish(change, admitting: admitting) {
-                    tabs[change.index].document = refreshed ?? change.replacement
-                    continue
-                }
-                applied.unpublishedRefresh = refreshed?.recoveryEpoch
-            }
-            if await preserveCurrentRenameSource(change) {
-                abandoned.append(applied)
+            resolved.append(applied)
+        }
+        guard await publishRenameSession(),
+              await acknowledgeRecoveryMigrations(resolved, published: forward) else { return }
+        for applied in resolved {
+            let change = applied.change
+            let buffer = change.document.recoveryBuffer
+            if forward.contains(change.tabID) {
+                _ = await buffer.retireWithOutcome(for: change.document.id, epoch: applied.rollbackEpoch)
+            } else {
+                _ = await buffer.acknowledgeMigration(
+                    from: change.replacement.id, sourceEpoch: change.replacement.recoveryEpoch,
+                    to: change.document.id, destinationEpoch: applied.rollbackEpoch
+                )
             }
         }
-        return abandoned
     }
 
-    private func refreshForwardRecovery(afterFailedRollback change: RenameChange) async -> FileDocument? {
-        do {
-            let refreshed = try await change.replacement.withFreshRecoveryLifetime(
-                preparedBy: change.replacement.recoveryBuffer
-            )
-            guard try await refreshed.recoveryBuffer.saveCurrentLifetime(
-                content: refreshed.text,
-                for: refreshed.id,
-                version: refreshed.mutationGeneration,
-                epoch: refreshed.recoveryEpoch
-            ) else { return nil }
-            return refreshed
-        } catch {
-            return nil
-        }
+    private func stillHoldsDraft(_ document: FileDocument) async -> Bool {
+        await (try? document.recoveryBuffer.hasRecordedSnapshot(
+            content: document.text, for: document.id, version: document.mutationGeneration,
+            epoch: document.recoveryEpoch
+        )) == true
     }
 
     /// Applies a deletion policy to an open document after the filesystem

@@ -118,7 +118,9 @@ extension RecoveryBuffer {
     /// `canApply`, and this lets it tell "already secured" from a real
     /// rejection. Deliberately does not follow migration records, so a
     /// retired or migrated-away lifetime never counts as secured.
-    func hasRecordedSnapshot(content: String, for documentID: String, version: UInt, epoch: UUID) throws -> Bool {
+    package func hasRecordedSnapshot(
+        content: String, for documentID: String, version: UInt, epoch: UUID
+    ) throws -> Bool {
         try loadFenceLedgerIfNeeded()
         guard let epoch = epochIdentifier(epoch) else { return false }
         let lifetime = RecoveryLifetime(documentID: documentID, epoch: epoch)

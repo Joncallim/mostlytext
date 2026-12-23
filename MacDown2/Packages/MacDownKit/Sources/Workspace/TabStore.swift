@@ -348,6 +348,10 @@ public final class TabStore {
     /// last-good session rather than pointing at an unrecoverable lifetime.
     @discardableResult
     public func saveSession() async -> Bool {
+        await saveSession(verifyingPublication: false)
+    }
+
+    func saveSession(verifyingPublication: Bool) async -> Bool {
         guard !recoveryPublicationBlocked else { return false }
         for tab in tabs
             where tab.document.state == .dirty || tab.document.state == .conflict
@@ -384,7 +388,11 @@ public final class TabStore {
             }
         }
         let session = currentSession()
-        sessionStore.saveSession(session)
+        if verifyingPublication {
+            guard sessionStore.saveSessionVerified(session) else { return false }
+        } else {
+            sessionStore.saveSession(session)
+        }
         lastPublishedSession = session
         return true
     }
