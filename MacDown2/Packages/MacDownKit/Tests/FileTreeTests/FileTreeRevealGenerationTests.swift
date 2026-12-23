@@ -42,13 +42,15 @@ import Testing
 }
 
 @MainActor
-@Test func suspendedRevealChecksCallerAuthorityBeforeSelecting() async {
+@Test(arguments: [false, true])
+func suspendedRevealChecksCallerAuthorityBeforeSelecting(userExpands: Bool) async {
     let root = URL(fileURLWithPath: "/tmp/reveal-admission", isDirectory: true)
     let child = root.appendingPathComponent("nested", isDirectory: true)
     let target = child.appendingPathComponent("draft.md")
     let reader = BlockingReader(
         blockedURL: child,
-        contentsByURL: [root: [directory(child)], child: [file(target)]]
+        contentsByURL: [root: [directory(child)], child: [file(target)]],
+        blockFirstReadOnly: true
     )
     let model = FileTreeModel(
         reader: reader, watcher: TestWatching(),
@@ -69,10 +71,16 @@ import Testing
         return
     }
     maySelect = false
+    if userExpands {
+        await model.expand(child)
+        #expect(model.containsCurrentNode(target))
+    }
     reader.release.signal()
     #expect(await reveal.value == false)
     #expect(model.selectedURL == nil)
-    #expect(model.rows.contains(where: { $0.entry.url == target }))
+    #expect(model.containsCurrentNode(target) == userExpands)
+    #expect(model.watchedDirectoryCount == (userExpands ? 2 : 1))
+    model.dispose()
 }
 
 @MainActor
@@ -111,7 +119,7 @@ import Testing
     )
     defer { model.dispose() }
     await model.setRoot(root)
-    let reveal = Task { await model.reveal(target) }
+    let reveal = Task { await model.revealResult(target, shouldSelect: { true }) }
     let clock = ContinuousClock()
     let deadline = clock.now + .seconds(5)
     while !reader.didStart, clock.now < deadline {
@@ -126,9 +134,36 @@ import Testing
     model.selectedURL = selected
     model.selectedURL = nil
     reader.release.signal()
-    #expect(await !reveal.value)
+    #expect(await reveal.value == .superseded)
     #expect(model.selectedURL == nil)
     #expect(!model.containsCurrentNode(target))
+    #expect(!model.containsCurrentNode(inner))
+    #expect(model.watchedDirectoryCount == 1)
+    #expect(!model.expanded.contains(outer))
+}
+
+@MainActor
+@Test func aFileCreatedWhileTheFolderWasCollapsedIsSelectableOnFirstReveal() async throws {
+    let root = temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let child = root.appendingPathComponent("Nested", isDirectory: true)
+    let target = child.appendingPathComponent("Maple.md")
+    try FileManager.default.createDirectory(at: child, withIntermediateDirectories: false)
+    let model = FileTreeModel(
+        watcher: TestWatching(), preferences: FileTreePreferences(store: MemoryPreferenceStore()),
+        supportedExtensions: ["md"]
+    )
+    defer { model.dispose() }
+    await model.setRoot(root)
+    await model.expand(child)
+    model.collapse(child)
+    #expect(model.watchedDirectoryCount == 1)
+    try Data("new".utf8).write(to: target)
+    #expect(await model.reveal(target))
+    #expect(model.visibleSelection == target)
+    #expect(model.watchedDirectoryCount == 2)
+    await model.rescanExpandedDirectories()
+    #expect(model.visibleSelection == target)
 }
 
 @MainActor

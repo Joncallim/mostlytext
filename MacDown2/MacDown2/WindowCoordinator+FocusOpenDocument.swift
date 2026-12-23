@@ -28,11 +28,11 @@ struct FolderOpenContext {
                     && controller.model.tabStore.activeIdentityRevision == document
                     && whileCurrent()
             }
-            let revealed = await tree.reveal(selectionURL, shouldSelect: current)
-            guard current() else { return false }
+            let result = await tree.revealResult(selectionURL, shouldSelect: current)
+            guard current(), result != .superseded else { return false }
             // Filtering may hide a valid document. Do not start a rename
             // or attach an action to an invisible path.
-            guard revealed else { return true }
+            guard result == .selected else { return true }
         } else {
             tree.selectedURL = selectionURL
         }

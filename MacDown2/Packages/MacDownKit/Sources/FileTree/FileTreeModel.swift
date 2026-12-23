@@ -272,7 +272,7 @@ public final class FileTreeModel {
         do {
             let listed = try await contents(url)
             guard generation == expectedGeneration, reloadTokens[key] == reloadToken else { return }
-            applyReload(listed, at: url, isRoot: isRoot)
+            applyReload(listed, at: url)
         } catch {
             guard generation == expectedGeneration, reloadTokens[key] == reloadToken else { return }
             children[url] = .failed(error.localizedDescription)
@@ -285,7 +285,7 @@ public final class FileTreeModel {
         }
     }
 
-    private func applyReload(_ listed: [DirectoryEntry], at url: URL, isRoot _: Bool) {
+    private func applyReload(_ listed: [DirectoryEntry], at url: URL, newlyExpanded: Bool = false) {
         let wasLoaded = children[url].map(isLoaded) ?? false
         let prior = loadedEntries(at: url)
         let diff = FileTreeDiff.diff(old: prior, new: listed)
@@ -296,34 +296,74 @@ public final class FileTreeModel {
             evictSubtree(changed.url)
         }
         children[url] = .loaded(listed)
-        if !diff.isEmpty || !wasLoaded {
+        if newlyExpanded || !diff.isEmpty || !wasLoaded {
             rebuildRows()
         }
     }
 }
 
+public enum FileTreeRevealResult: Equatable, Sendable {
+    case selected
+    case unavailable
+    case superseded
+}
+
 public extension FileTreeModel {
     @discardableResult
     func reveal(_ url: URL, shouldSelect: @MainActor () -> Bool = { true }) async -> Bool {
+        await revealResult(url, shouldSelect: shouldSelect) == .selected
+    }
+
+    func revealResult(_ url: URL, shouldSelect: @MainActor () -> Bool) async -> FileTreeRevealResult {
         let target = url.standardizedFileURL
         let context = beginOperation()
-        guard let root else { return false }
+        guard let root else { return .unavailable }
         let path = target.pathComponents
         let prefix = root.pathComponents
-        guard path.count > prefix.count, path.starts(with: prefix), shouldSelect() else { return false }
+        guard path.count > prefix.count, path.starts(with: prefix) else { return .unavailable }
+        guard shouldSelect() else { return .superseded }
         revealRevision &+= 1
         let revision = revealRevision
-        // The same directory can have a URL with or without a trailing slash.
-        // URL equality alone can walk past the root and never terminate.
-        var ancestor = root
-        for component in path.dropFirst(prefix.count).dropLast() {
-            ancestor.appendPathComponent(component, isDirectory: true)
-            await expand(ancestor)
-            // A selected row, another reveal or a new root owns later reads.
-            guard isCurrent(context), revision == revealRevision, shouldSelect() else { return false }
+        func current() -> Bool {
+            !Task.isCancelled && isCurrent(context) && revision == revealRevision && shouldSelect()
         }
-        guard findEntry(target) != nil else { return false }
+
+        // URL equality alone can walk past a root without its directory marker.
+        var parent = root
+        for index in prefix.count ..< path.count {
+            let child = parent.appendingPathComponent(path[index], isDirectory: index < path.count - 1)
+            guard current(), await loadForReveal(child, in: parent, whileCurrent: current), current()
+            else { return .superseded }
+            guard findEntry(child) != nil else { return .unavailable }
+            parent = child
+        }
         selectedURL = target
+        return .selected
+    }
+
+    /// Read speculatively. An abandoned reveal must neither leave a loading row
+    /// nor cancel an independent expansion, rescan or watcher.
+    private func loadForReveal(_ child: URL, in parent: URL, whileCurrent: () -> Bool) async -> Bool {
+        if parent != root {
+            guard let entry = findEntry(parent), entry.isDirectory, !entry.isPackage else { return true }
+        }
+        if parent == root || expanded.contains(parent) {
+            if findEntry(child) != nil || loadedEntries(at: parent).contains(where: { $0.url == child }) {
+                return true
+            }
+        }
+        // A collapsed directory no longer has a watcher. Its cached children
+        // may predate the file selected by a newer workspace index.
+        let token = reloadTokens[parent]
+        let listing = try? await contents(parent)
+        guard whileCurrent(), reloadTokens[parent] == token else { return false }
+        guard let listing else { return true }
+        // A successful read takes precedence over an older outstanding read.
+        reloadTokens.removeValue(forKey: parent)
+        let newlyExpanded = parent != root && expanded.insert(parent).inserted
+        applyReload(listing, at: parent, newlyExpanded: newlyExpanded)
+        guard whileCurrent() else { return false }
+        startWatching(parent, expectedGeneration: generation)
         return true
     }
 }
