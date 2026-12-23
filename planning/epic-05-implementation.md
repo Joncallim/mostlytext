@@ -779,3 +779,31 @@ parser and presentation ownership. Only a successful redraw can schedule
 a subsequent coverage check. If measurement still fails, release the
 request. If reading the clip synchronously changes the editor, apply only
 the latest measurement for the same mount and revision.
+
+### Reach the last match in a wrapped document below a million UTF-16 units
+
+On 23 December a controlled file and highlighting check exposed a second
+height failure. Four of four long cases in the 440 × 230 editor missed the
+tail, even after the parser settled. On the rename path the text view
+stopped at 68,156.8 points. TextKit placed the requested fragment at
+76,749.5. Asking again left 43,498 through 43,676 visible instead of offset
+49,350. In the ordinary Release app, Find selected five characters on
+line 3,297 while the last full line on screen was 2,858. Scrolling down
+again also failed. The file was 49,418 bytes and 49,416 UTF-16 units.
+
+The paragraph meter and TextKit can disagree on wrapping and line metrics
+even when the meter is measuring individual paragraphs. Only the estimated
+document path currently checks the layout's height. Keep one frame owner.
+A mounted editor must have a usable scroll range through the actual source
+and the destination of an explicit reveal, including the selection-preserving
+path used by Preview. Respect the current text, layout and mount. Clear old
+geometry when content, width or typography changes. Preserve the separate
+active redraw and animated jump contracts above. Do not request a full
+document layout, move the selection during a source reveal, invent a new
+size threshold or add a timer.
+
+Exercise the original ordinary window, a mounted narrow editor, a shorter
+replacement, and width and font changes. Compare settled visible styles
+after holding a real language lookup during a rename, Replace All with
+undo and redo, composition and a syntax switch. Preserve the original
+bounded replay and its unknown historical trigger.
