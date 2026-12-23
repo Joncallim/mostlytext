@@ -64,9 +64,9 @@ extension DocumentEditorSplitView {
                     outlineController.jsonReferenceOffsetDidChange(offset)
                 },
                 onLayoutChange: {
-                    alignRestoredPreview()
                     coordinator?.folderSearchEditorLayoutChanged(tabID: identity)
                     coordinator?.finishMathSourceNavigation(in: model, identity: identity, session: mathSession)
+                    alignRestoredPreview()
                 }
             )
             .accessibilityIdentifier("editorPane")
