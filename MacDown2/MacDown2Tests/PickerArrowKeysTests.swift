@@ -48,7 +48,7 @@ struct PickerArrowKeysTests {
             let rows = ["first", "second"].map { folder in
                 IndexedPath(relativePath: folder + "/" + query, basename: query)
             }
-            return .init(paths: rows)
+            return .init(paths: rows, isUnavailable: false)
         }
         let keys = PickerArrowKeys.files(model, Locale(identifier: "fr"))
         var labels: [String] = []
