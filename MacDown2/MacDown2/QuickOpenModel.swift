@@ -117,7 +117,7 @@ final class QuickOpenModel {
         isSearching = false
     }
 
-    /// Populate the panel on first appearance or refresh after a rejected row.
+    /// Read on appearance, a new index publication or a rejected row.
     func refresh() {
         scheduleQuery()
     }
@@ -136,7 +136,9 @@ final class QuickOpenModel {
             queryTask = nil
             // A passive refresh must not let an unrelated file inherit
             // Return when a higher-ranked match appears or a result vanishes.
-            if displayedQuery != currentQuery || rows.isEmpty {
+            // A lost selection stays nil through empty or failed reads.
+            // Typing a different query starts a new selection.
+            if displayedQuery != currentQuery {
                 selectedIndex = 0
             } else if let previous = selectedIndex, let row = rows[safe: previous] {
                 selectedIndex = read.paths.firstIndex(of: row.path)
