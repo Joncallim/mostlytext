@@ -31,8 +31,11 @@ struct FindBarView: View {
     /// `EditorTextSystem`. This view never touches selection itself.
     let onSelectAll: (EditorSelectionSet) -> Void
 
-    @FocusState var isQueryFocused: Bool
     @Environment(\.windowCoordinator) private var coordinator
+
+    var hasMarkedInput: Bool {
+        FindQueryInput.isComposing(in: editor()?.textView.window)
+    }
 
     var body: some View {
         let copy = FindBarLocalizedCopy(locale: locale)
@@ -41,26 +44,16 @@ struct FindBarView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
-                    TextField("Find", text: $model.query)
-                        .textFieldStyle(.plain)
-                        .focused($isQueryFocused)
-                        .accessibilityIdentifier("findBarQueryField")
-                        .onKeyPress(phases: .down) { press in
-                            switch press.key {
-                            case .return:
-                                if press.modifiers.contains(.shift) {
-                                    navigate(model.findPrevious)
-                                } else {
-                                    navigate(model.findNext)
-                                }
-                                return .handled
-                            case .escape:
-                                onClose()
-                                return .handled
-                            default:
-                                return .ignored
-                            }
+                    FindQueryInput(model: model, label: copy.find, navigate: { backwards in
+                        if backwards {
+                            navigate(model.findPrevious)
+                        } else {
+                            navigate(model.findNext)
                         }
+                    }, close: onClose, focusChanged: {
+                        Task { @MainActor in coordinator?.commandStateDidChange() }
+                    })
+                    .frame(maxWidth: .infinity)
                 }
                 .padding(.horizontal, 5)
                 .padding(.vertical, 4)
@@ -121,6 +114,7 @@ struct FindBarView: View {
                 .accessibilityIdentifier("findBarSelectAllButton")
 
                 Button {
+                    guard !hasMarkedInput else { return }
                     onClose()
                 } label: {
                     Image(systemName: "xmark")
@@ -143,14 +137,6 @@ struct FindBarView: View {
                 onClose()
                 return
             }
-            // Deferred one turn: set synchronously in `onAppear`, the focus
-            // request never took effect (`isQueryFocused` never changed and
-            // the editor stayed first responder), so typing after ⌃F went
-            // into the document instead of the query.
-            Task { @MainActor in
-                await Task.yield()
-                isQueryFocused = true
-            }
             let navigationToken = model.pendingRevealNavigationToken
             model.pendingRevealNavigationToken = nil
             if navigationToken == nil {
@@ -162,18 +148,6 @@ struct FindBarView: View {
                 reveal: navigationToken != nil,
                 navigationToken: navigationToken
             )
-        }
-        // Opening the bar moves first responder into the query field on a
-        // later SwiftUI pass, after the ⌃F key event already re-validated the
-        // menus, so the Format menu kept offering Bold for the editor. Same
-        // fix as `SidebarView`'s Focus Outline: re-validate once the focus
-        // change has been applied (found by the first real run of
-        // `EditingAssistsUITests`).
-        .onChange(of: isQueryFocused) { _, _ in
-            Task { @MainActor in
-                await Task.yield()
-                coordinator?.commandStateDidChange()
-            }
         }
         // Literal search distinguishes canonically equal but byte-distinct
         // queries, so Swift's normal String equality is not a refresh trigger.
@@ -289,7 +263,7 @@ extension FindBarView {
     /// resulting state up — used by both the keyboard (Return/Shift-Return)
     /// and the toolbar chevron buttons so both paths behave identically.
     func navigate(_ navigation: () -> SearchMatch?) {
-        guard model.isActive, let system = editor(), system.canApplyCommandEdit,
+        guard model.isActive, !hasMarkedInput, let system = editor(), system.canApplyCommandEdit,
               model.matchesAreCurrent(forLiveText: system.text) else { return }
         onRememberQuery(model.query)
         let navigationToken = onNavigationIntent()
@@ -337,7 +311,8 @@ extension FindBarView {
     /// Return bypasses disabled buttons. Never build replacements while a
     /// search is in progress. The editor also checks the live text before applying.
     private func replaceCurrent() {
-        guard !model.isSearching, let transaction = model.replaceCurrentTransaction(with: model.replacementText)
+        guard !hasMarkedInput, !model.isSearching,
+              let transaction = model.replaceCurrentTransaction(with: model.replacementText)
         else { return }
         onReplace(transaction)
     }
@@ -345,9 +320,9 @@ extension FindBarView {
     /// See `replaceCurrent()`'s own doc comment — the same staleness risk
     /// applies here, at N matches instead of one.
     private func replaceAll() {
-        guard !model.isSearching, let transaction = model.replaceAllTransaction(with: model.replacementText) else {
-            return
-        }
+        guard !hasMarkedInput, !model.isSearching,
+              let transaction = model.replaceAllTransaction(with: model.replacementText)
+        else { return }
         onReplace(transaction)
     }
 
@@ -359,7 +334,7 @@ extension FindBarView {
     /// editing" convention — the Find bar has done its job once the
     /// selection is installed.
     private func selectAllMatches() {
-        guard model.isActive, let system = editor(), system.canApplyCommandEdit,
+        guard model.isActive, !hasMarkedInput, let system = editor(), system.canApplyCommandEdit,
               model.matchesAreCurrent(forLiveText: system.text),
               let selection = model.selectionSetForAllMatches else { return }
         onSelectAll(selection)

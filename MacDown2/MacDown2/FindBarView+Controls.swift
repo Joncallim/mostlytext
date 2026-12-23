@@ -5,8 +5,11 @@ extension FindBarView {
         Menu {
             ForEach(recentQueries.indices, id: \.self) { index in
                 Button {
+                    guard model.isActive, !hasMarkedInput else { return }
                     model.query = recentQueries[index]
-                    isQueryFocused = true
+                    if let window = editor()?.textView.window {
+                        _ = FindQueryInput.takeFocus(for: model, in: window)
+                    }
                 } label: {
                     // A search term is authored text, never a localization key.
                     Text(verbatim: recentQueries[index])

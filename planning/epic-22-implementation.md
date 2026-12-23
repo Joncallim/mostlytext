@@ -1804,3 +1804,18 @@ Guard against unavailable editors and missing fields without guessing from
 localised labels or the contents of the query. Test the first input before
 yielding to another task and exercise a fast keyboard sequence in the
 ordinary app, as well as closing Find and returning to the source.
+
+The document host builds the existing inline dock during the command.
+Give its query a native editable field that belongs to this exact model.
+Identify it by type and owner in the originating window. There is no
+second query store. Keep the localized label, accessible identifier, recent
+terms, literal Unicode changes, Return in both directions and Escape.
+Protect marked input in other fields as well as the source. An unavailable
+editor cannot leave an activation or navigation token behind.
+
+Issue #6 also requires a nonempty selection to seed the query. A test
+opening with a decomposed accent, an emoji, CRLF and Japanese text retained
+the old word instead. Read the live primary UTF-16 range once when opening,
+before capturing the selection domain. Preserve the old query at a caret.
+Keep history private to the window and retain the existing size limit
+on remembered queries. A remount must never read a new seed.

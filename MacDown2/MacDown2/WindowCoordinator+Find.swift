@@ -28,12 +28,29 @@ extension WindowCoordinator {
     }
 
     func toggleFind(_ model: EditorFindModel, in system: EditorTextSystem) {
+        let origin = system.textView.window
         if model.isActive {
+            // Removing the bar cannot end composition in another field.
+            guard origin?.firstResponder === system.textView || !FindQueryInput.isComposing(in: origin) else { return }
             model.isActive = false
         } else {
-            guard !system.textView.hasMarkedText() else { return }
+            guard let window = origin, window.isKeyWindow, window.attachedSheet == nil,
+                  system.canApplyCommandEdit, !FindQueryInput.isComposing(in: window) else { return }
+            let selection = system.selectionSet.primaryRange
+            if selection.length > 0, let storage = system.textView.textStorage,
+               selection.location >= 0, selection.location <= storage.length,
+               selection.length <= storage.length - selection.location {
+                model.query = (storage.string as NSString).substring(with: selection)
+            }
             model.pendingRevealNavigationToken = folderSearchNavigationDidChange()
             model.isActive = true
+            // Commit the dock before AppKit can deliver the next keystroke.
+            window.contentView?.layoutSubtreeIfNeeded()
+            guard model.isActive, system.textView.window === window, system.canApplyCommandEdit,
+                  !FindQueryInput.isComposing(in: window) else { return }
+            if !FindQueryInput.takeFocus(for: model, in: window), window.firstResponder === system.textView {
+                window.makeFirstResponder(nil)
+            }
             return
         }
         // Closing: clear highlighting immediately rather than waiting for
