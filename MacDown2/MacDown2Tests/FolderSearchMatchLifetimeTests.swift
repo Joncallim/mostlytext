@@ -75,6 +75,64 @@ struct FolderSearchMatchLifetimeTests {
         #expect(try Data(contentsOf: url) == Data(original.utf8))
     }
 
+    @MainActor
+    private final class EditOnOpen: NSObject {
+        let file: URL
+        let coordinator: WindowCoordinator
+        let value: String
+        let selection: NSRange
+        var applied = false
+
+        init(_ coordinator: WindowCoordinator, file: URL, value: String, selection: NSRange) {
+            self.coordinator = coordinator
+            self.file = file
+            self.value = value
+            self.selection = selection
+        }
+
+        @objc func edit(_ notification: Notification) {
+            guard !applied, let window = notification.object as? NSWindow,
+                  let owner = coordinator.controllerForDocument(url: file), owner.window === window,
+                  let tab = owner.model.tabStore.activeTabID,
+                  let editor = owner.editorStore.existingSystem(for: tab.uuidString) else { return }
+            applied = true
+            owner.model.tabStore.updateActiveDocument { $0.updatingText(value) }
+            editor.textView.string = value
+            editor.selectedRange = selection
+        }
+    }
+
+    @Test func newWindowEditCannotBecomeTheBaselineForAnOldHit() async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let tree = try FolderSearchModelTests.TempTree(["other.md": "other", "result.md": original])
+        defer { coordinator.controllers.forEach { $0.window?.close() } }
+        let other = tree.root.appendingPathComponent("other.md")
+        let url = tree.root.appendingPathComponent("result.md")
+        await coordinator.openDocument(at: other, folderRoot: tree.root, folderAccessURL: tree.root)
+        let owner = try #require(coordinator.controllerForDocument(url: other))
+        let (origin, range) = try await result(in: owner, root: tree.root)
+        let live = String(original.dropLast(6)) + "planet"
+        let listener = EditOnOpen(coordinator, file: url, value: live, selection: initial)
+        NotificationCenter.default.addObserver(
+            listener, selector: #selector(EditOnOpen.edit(_:)), name: NSWindow.didBecomeKeyNotification, object: nil
+        )
+        defer { NotificationCenter.default.removeObserver(listener) }
+        await coordinator.openFolderSearchResult(
+            relativePath: "result.md", root: origin.lexicalRoot, folderAccessURL: origin.accessRoot,
+            range: range, origin: origin
+        )
+        try #require(listener.applied)
+        let opened = try #require(coordinator.controllerForDocument(url: url))
+        let tab = try #require(opened.model.tabStore.activeTabID)
+        let editor = try #require(opened.editorStore.existingSystem(for: tab.uuidString))
+        coordinator.folderSearchEditorLayoutChanged(tabID: tab.uuidString)
+        #expect(opened.model.activeDocument?.state == .dirty)
+        #expect(editor.selectedRange == initial)
+        #expect(editor.text.isExactlyEqual(to: live))
+        #expect(coordinator.pendingFolderSearchReveals[tab] == nil)
+        #expect(try Data(contentsOf: url) == Data(original.utf8))
+    }
+
     @Test func anInPlaceEditCannotPublishAnUnopenedStaleHit() async throws {
         let coordinator = FolderSearchTestSupport.makeCoordinator()
         let tree = try FolderSearchModelTests.TempTree(["other.md": "other", "result.md": original])

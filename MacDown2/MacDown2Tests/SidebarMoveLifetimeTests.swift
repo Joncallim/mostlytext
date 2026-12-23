@@ -15,15 +15,15 @@ struct SidebarMoveLifetimeTests {
         _ coordinator: WindowCoordinator, document url: URL, folder: URL
     ) async throws -> WindowController {
         let model = coordinator.makeWindowModel()
-        let opened = try FileDocument(fileURL: url, recoveryBuffer: coordinator.recoveryBuffer).load()
+        let opened = try await FileDocument.create(fileURL: url, recoveryBuffer: coordinator.recoveryBuffer).load()
         model.tabStore.newTab(document: opened)
         model.setFolderRoot(folder)
-        let owner = WindowController(
-            model: model, coordinator: coordinator, themeController: coordinator.themeController,
-            grammarRegistry: coordinator.grammarRegistry, fileTreePreferences: coordinator.fileTreePreferences
-        )
+        let owner = coordinator.makeWindowController(model: model)
         coordinator.controllers.append(owner)
         await owner.setFileTreeRoot(folder)
+        try #require(owner.model.tabStore.tabs.count == 1)
+        try #require(owner.model.activeDocument?.fileURL == url)
+        try #require(await coordinator.saveSessionResult().persisted)
         return owner
     }
 
