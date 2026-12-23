@@ -12,11 +12,14 @@ struct FolderSearchMatchLifetimeTests {
     private let original = "needle first\r\n👋🏾 last needle"
     private let initial = NSRange(location: 2, length: 2)
 
-    private func result(in controller: WindowController, root: URL) async throws -> (FolderSearchOrigin, NSRange) {
+    private func result(
+        in controller: WindowController, root: URL, wholeWords: Bool = false
+    ) async throws -> (FolderSearchOrigin, NSRange) {
         await controller.setFileTreeRoot(root)
         controller.window?.animationBehavior = .none
         controller.window?.makeKeyAndOrderFront(nil)
         let model = controller.folderSearchModel
+        model.scope.options.isWholeWord = wholeWords
         model.query = "needle"
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
         while model.presentedResults.isEmpty, ContinuousClock.now < deadline {
@@ -31,7 +34,7 @@ struct FolderSearchMatchLifetimeTests {
         return (origin, range)
     }
 
-    @Test(arguments: ["same-length", "prefix", "append"])
+    @Test(arguments: ["same-length", "prefix", "append", "earlier", "word-boundary"])
     func clickingAHitInAnEditedDocumentValidatesTheActualRange(_ change: String) async throws {
         let coordinator = FolderSearchTestSupport.makeCoordinator()
         let tree = try FolderSearchModelTests.TempTree(["result.md": original])
@@ -39,13 +42,17 @@ struct FolderSearchMatchLifetimeTests {
         let url = tree.root.appendingPathComponent("result.md")
         await coordinator.openDocument(at: url, folderRoot: tree.root, folderAccessURL: tree.root)
         let controller = try #require(coordinator.controllerForDocument(url: url))
-        let (origin, range) = try await result(in: controller, root: tree.root)
+        let (origin, range) = try await result(
+            in: controller, root: tree.root, wholeWords: change == "word-boundary"
+        )
         let tab = try #require(controller.model.tabStore.activeTabID)
         let editor = try #require(controller.editorStore.existingSystem(for: tab.uuidString))
         try #require(editor.textView.window === controller.window)
         let live = switch change {
         case "prefix": "prefix " + original
         case "append": original + " more"
+        case "earlier": original.replacingOccurrences(of: " first", with: "needle")
+        case "word-boundary": original.replacingOccurrences(of: "last ", with: "lastx")
         default: String(original.dropLast(6)) + "planet"
         }
         editor.textView.insertText(live, replacementRange: .init(location: 0, length: original.utf16.count))
@@ -58,7 +65,8 @@ struct FolderSearchMatchLifetimeTests {
             folderAccessURL: origin.accessRoot, range: range, origin: origin
         )
         coordinator.folderSearchEditorLayoutChanged(tabID: tab.uuidString)
-        #expect(editor.selectedRange == (change == "append" ? range : initial))
+        let stillMatches = change == "append" || change == "earlier"
+        #expect(editor.selectedRange == (stillMatches ? range : initial))
         #expect(editor.text.isExactlyEqual(to: live))
         #expect(controller.model.activeDocument?.mutationGeneration == doc.mutationGeneration)
         #expect(controller.model.activeDocument?.state == .dirty)
