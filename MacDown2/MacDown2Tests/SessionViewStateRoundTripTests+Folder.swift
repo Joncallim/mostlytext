@@ -18,14 +18,7 @@ extension SessionViewStateRoundTripTests {
         let bytes = Data("hello\r\n日本語".utf8)
         try bytes.write(to: file)
         let duringSave = scenario == 1
-        let opaque: Data
-        if scenario == 2 {
-            opaque = try alias.bookmarkData(options: .withSecurityScope)
-            try files.moveItem(at: alias, to: parent.appendingPathComponent("moved", isDirectory: true))
-            try files.createDirectory(at: alias, withIntermediateDirectories: false)
-        } else {
-            opaque = Data("unresolvable".utf8)
-        }
+        let opaque = try unavailableGrant(alias, moved: scenario == 2)
         let record = TabRecord(id: UUID(), fileURL: file, folderRootBookmark: opaque,
                                folderRootAlias: hasAlias ? alias : nil)
         let store = MemorySessionStore()
@@ -62,6 +55,15 @@ extension SessionViewStateRoundTripTests {
         try #require(await owner.saveSessionForTermination().persisted)
         let cleared = try #require(store.session?.tabs.first)
         #expect(cleared.folderRootAlias == nil && cleared.folderRootBookmark == nil)
+    }
+
+    private func unavailableGrant(_ alias: URL, moved: Bool) throws -> Data {
+        guard moved else { return Data("unresolvable".utf8) }
+        let data = try alias.bookmarkData(options: .withSecurityScope)
+        let target = alias.deletingLastPathComponent().appendingPathComponent("moved", isDirectory: true)
+        try FileManager.default.moveItem(at: alias, to: target)
+        try FileManager.default.createDirectory(at: alias, withIntermediateDirectories: false)
+        return data
     }
 
     private func changeFolder(to url: URL?, on controller: WindowController, coordinator: WindowCoordinator,

@@ -162,7 +162,7 @@ extension InstallationBookmarkTests {
         #expect(live.resolve(first) == nil)
         #expect(grants.recentRootBookmarks == saved)
         let restarted = RecentFolderRoots(preferences: prefs, preservesUnavailableBookmarks: true)
-        #expect(restarted.roots == [first])
+        #expect(restarted.roots == [first.standardizedFileURL])
         #expect(restarted.resolve(first) == nil)
         #expect(grants.recentRootBookmarks == saved)
         try files.removeItem(at: first)
