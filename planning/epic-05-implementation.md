@@ -882,3 +882,30 @@ same text, width and visible final paragraph. Protect only that paragraph's
 live extent. Never use an old document height to veto a real reduction
 after text, font or width changes. No repeated navigation, forced distant
 layout or frame changes from inside a draw callback.
+
+### Keep the same edit through repeated AppKit notifications
+
+An edit in a large document can receive more than one selection
+notification or redraw request before the layout settles. The hosted
+Release run on the combined branch lost the insertion after both a
+paragraph shift and wrapping inside the paragraph. A mounted comparison
+on the same inputs reproduced both failures by setting the same AppKit
+selection again. A second request to repaint the same edit reproduced
+the same outcome independently. The hosted log records the final
+geometry only, so the precise order on that runner remains unknown.
+
+Keep an already measured insertion when AppKit reports exactly that
+single insertion again. Cancel it on movement, including leaving and
+returning, and on a real keyboard, mouse or scroll action even at the
+same coordinate. Selection notification handling must not query layout.
+Keep a pending plain redraw and its coloured result tied to the same
+storage, parser and presentation generation. A second invalidation for
+that generation must not lose the measured insertion. A theme change or
+a new generation must retire it, even if paint has not started.
+
+Continue to require actual visibility at the first redraw. A missing
+viewport cannot establish that the reader saw the line. Never revive
+an unmeasured edit at a later redraw. Check the visible paragraph, the
+actual wrapped segment, the exact selection and the model. Retain the
+original reflow test and its controls, including focus changes. Do not
+add a new layout pass or another correction loop.

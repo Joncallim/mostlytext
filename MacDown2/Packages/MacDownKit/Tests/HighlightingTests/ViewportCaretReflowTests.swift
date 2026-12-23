@@ -13,13 +13,32 @@ struct ViewportCaretReflowTests {
         case paragraph, wrapped, readerScroll, focusChange
     }
 
+    enum NotificationOrder: CaseIterable {
+        case original, sameSelection, leaveAndReturn, explicitReselection
+        case repeatedPaint, differentPresentation, differentPresentationBeforePaint
+
+        var shouldRestore: Bool {
+            self == .original || self == .sameSelection || self == .repeatedPaint
+        }
+    }
+
     @Test(arguments: Scenario.allCases)
     func finalColourCannotDisplaceTheVisibleInsertionPoint(_ scenario: Scenario) async throws {
+        try await runReflow(scenario, order: .original)
+    }
+
+    @Test("Only new navigation or presentation cancels a measured insertion",
+          arguments: [Scenario.paragraph, .wrapped], Array(NotificationOrder.allCases.dropFirst()))
+    func repeatedNotifications(_ scenario: Scenario, _ order: NotificationOrder) async throws {
+        try await runReflow(scenario, order: order)
+    }
+
+    private func runReflow(_ scenario: Scenario, order: NotificationOrder) async throws {
         let marker = scenario == .wrapped ? "Final" : "\n\n## Final"
         let source = String(repeating: "plain words ", count: 25) + marker + "\n\n"
             + String(repeating: "ordinary paragraph\n", count: 53000)
         try await withEditor(source: source) { system, highlighter, model in
-            try await checkReflow(system, highlighter: highlighter, model: model, scenario: scenario)
+            try await checkReflow(system, highlighter: highlighter, model: model, scenario: scenario, order: order)
         }
     }
 
@@ -162,7 +181,7 @@ struct ViewportCaretReflowTests {
     }
 
     private func checkReflow(_ system: EditorTextSystem, highlighter: NeonSyntaxHighlighter,
-                             model: ReflowSource, scenario: Scenario) async throws {
+                             model: ReflowSource, scenario: Scenario, order: NotificationOrder) async throws {
         let source = model.text
         let view = system.textView
         let scroll = try #require(view.enclosingScrollView)
@@ -185,6 +204,7 @@ struct ViewportCaretReflowTests {
         session.onPublication = { reason in
             publish(reason)
             guard case .parsed = reason else { return }
+            replaySelection(order, system: system)
             // Layout can substitute a new estimate without changing the clip.
             // Reflow a preceding paragraph during the same publication turn.
             container.size.width = 100
@@ -196,8 +216,7 @@ struct ViewportCaretReflowTests {
             case .focusChange: view.window?.makeFirstResponder(nil)
             }
         }
-        view.insertText("z", replacementRange: insertion)
-        await session.waitForPendingParse()
+        try await insert(insertion, into: system, session: session, painter: painter, order: order)
         let shifted = try #require(displaced)
         if scenario == .wrapped {
             let moved = try #require(wrappedCaret)
@@ -210,28 +229,73 @@ struct ViewportCaretReflowTests {
             await Task.yield()
         }
         try #require(!painter.hasPendingCoverageCheck)
-        try verifyPosition(system, insertion: insertion, scenario: scenario, originalClip: clip)
+        let restore = order.shouldRestore && (scenario == .paragraph || scenario == .wrapped)
+        try verifyPosition(system, insertion: insertion, scenario: scenario, originalClip: clip, restore: restore)
         #expect(view.selectedRange() == NSRange(location: insertion.location + 1, length: 0))
         #expect(model.text == (source as NSString).replacingCharacters(in: insertion, with: "z"))
         #expect(view.string == model.text)
     }
+}
 
-    private func verifyPosition(_ system: EditorTextSystem, insertion: NSRange, scenario: Scenario,
-                                originalClip: CGRect) throws {
+private extension ViewportCaretReflowTests {
+    func replaySelection(_ order: NotificationOrder, system: EditorTextSystem) {
+        let view = system.textView
+        let current = view.selectedRange()
+        switch order {
+        case .sameSelection:
+            view.setSelectedRange(current)
+        case .leaveAndReturn:
+            view.setSelectedRange(NSRange(location: current.location - 1, length: 0))
+            view.setSelectedRange(current)
+        case .explicitReselection:
+            system.selectedRange = current
+        default: break
+        }
+    }
+
+    func insert(_ insertion: NSRange, into system: EditorTextSystem, session: MarkdownViewportSession,
+                painter: MarkdownViewportPainter, order: NotificationOrder) async throws {
+        let view = system.textView
+        guard order == .repeatedPaint || order == .differentPresentation ||
+            order == .differentPresentationBeforePaint else {
+            view.insertText("z", replacementRange: insertion)
+            await session.waitForPendingParse()
+            return
+        }
+        let deliver = try #require(session.onPublication)
+        session.onPublication = nil
+        defer { session.onPublication = deliver }
+        view.insertText("z", replacementRange: insertion)
+        if order != .differentPresentationBeforePaint {
+            // A queued refresh can paint before the edit's own invalidation arrives.
+            painter.scheduleRefresh(redrawVisibleText: true)
+            painter.paintVisible()
+            try #require(system.redrawAnchor != nil)
+        }
+        if order != .repeatedPaint {
+            session.invalidatePresentation()
+        }
+        deliver(.invalidated)
+        painter.paintVisible()
+        await session.waitForPendingParse()
+        deliver(.parsed)
+    }
+
+    func verifyPosition(_ system: EditorTextSystem, insertion: NSRange, scenario: Scenario,
+                        originalClip: CGRect, restore: Bool) throws {
         let view = system.textView
         let scroll = try #require(view.enclosingScrollView)
         let final = try #require(system.visibleUTF16Range)
-        if scenario == .wrapped {
-            let caret = try #require(system.insertionRect(view.selectedRange(), in: scroll))
+        if scenario != .wrapped {
+            #expect(NSLocationInRange(insertion.location + 1, final) == restore)
+        }
+        let caret = try #require(system.insertionRect(view.selectedRange(), in: scroll))
+        if restore {
             #expect(caret.minY >= scroll.contentView.bounds.minY)
             #expect(caret.maxY <= scroll.contentView.bounds.maxY)
         } else {
-            #expect(NSLocationInRange(insertion.location + 1, final) == (scenario == .paragraph))
-            if scenario == .readerScroll || scenario == .focusChange {
-                #expect(scroll.contentView.bounds.origin == originalClip.origin)
-                let caret = try #require(system.insertionRect(view.selectedRange(), in: scroll))
-                #expect(caret.minY > scroll.contentView.bounds.maxY)
-            }
+            #expect(scroll.contentView.bounds.origin == originalClip.origin)
+            #expect(caret.minY > scroll.contentView.bounds.maxY)
         }
     }
 }
