@@ -62,6 +62,7 @@ extension SessionViewStateRoundTripTests {
         #expect(sessions.session?.tabs.map(\.id) == records.map(\.id))
         for (index, record) in records.enumerated() {
             let saved = try #require(sessions.session?.tabs.first { $0.id == record.id })
+            #expect(saved.isPinned == record.isPinned)
             #expect(saved.cursorPosition == 4 && saved.selectionLength == 1)
             #expect((saved.scrollOffset ?? 0) > 0)
             let document = try #require(owners[index].model.activeDocument)
@@ -75,7 +76,7 @@ extension SessionViewStateRoundTripTests {
             let url = directory.appendingPathComponent("reading-\(index).md")
             let text = String(repeating: "Row \(index) 🐈\r\n", count: 180)
             try Data(text.utf8).write(to: url)
-            return TabRecord(id: UUID(), fileURL: url, cursorPosition: 4, selectionLength: 1,
+            return TabRecord(id: UUID(), fileURL: url, isPinned: index == 0, cursorPosition: 4, selectionLength: 1,
                              scrollOffset: 640, previewLayout: .editorOnly)
         }
     }
@@ -104,6 +105,7 @@ extension SessionViewStateRoundTripTests {
         #expect(try Data(contentsOf: url) == Data(editor.text.utf8))
         #expect(await coordinator.saveSessionResult().persisted)
         #expect(sessions.session?.activeTabID == record.id)
+        #expect(sessions.session?.tabs.map(\.isPinned) == records.map(\.isPinned))
         #expect(sessions.session?.tabs.map(\.id) == records.map(\.id))
     }
 }
