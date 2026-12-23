@@ -259,3 +259,28 @@ import Testing
     #expect(restored.text.isExactlyEqual(to: draft))
     #expect(restored.state == .dirty)
 }
+
+@MainActor
+@Test func aSecondTabAtTheDestinationAlsoKeepsItsOwnRecovery() async throws {
+    let directory = temporaryDirectory()
+    defer { cleanup(directory) }
+    let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+    let session = FakeSessionStore()
+    let store = TabStore(sessionStore: session, recoveryBuffer: recovery)
+    let old = directory.appendingPathComponent("old.md")
+    let new = directory.appendingPathComponent("new.md")
+    try Data("baseline".utf8).write(to: old)
+    let first = try await FileDocument.create(fileURL: old, recoveryBuffer: recovery).load()
+    store.newTab(document: first)
+    try FileManager.default.moveItem(at: old, to: new)
+    let second = try await FileDocument.create(fileURL: new, recoveryBuffer: recovery)
+        .load().updatingText("second draft")
+    store.newTab(document: second)
+    try #require(await store.saveSession())
+    _ = await store.documentWasRenamed(from: old, to: new)
+    #expect(store.tabs.map(\.document.fileURL) == [old, new])
+    #expect(store.tabs.map(\.document.recoveryEpoch) == [first.recoveryEpoch, second.recoveryEpoch])
+    #expect(store.tabs.map(\.document.text) == ["baseline", "second draft"])
+    #expect(try await recovery.load(for: second.id, epoch: second.recoveryEpoch) == "second draft")
+    #expect(try Data(contentsOf: new) == Data("baseline".utf8))
+}

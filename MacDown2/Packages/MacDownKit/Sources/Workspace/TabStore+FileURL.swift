@@ -12,6 +12,7 @@ public extension TabStore {
     private struct AppliedRecoveryMigration {
         let change: RenameChange
         let rollbackEpoch: UUID
+        var unpublishedRefresh: UUID?
     }
 
     private enum RecoveryMigrationAttempt {
@@ -209,8 +210,11 @@ public extension TabStore {
                 // The saved session now points at the preserved original.
                 // Remove only our own abandoned copy, never a new owner's.
                 let unused = applied.change.replacement
-                let cleanup = await unused.recoveryBuffer.retireWithOutcome(for: unused.id, epoch: unused.recoveryEpoch)
-                guard cleanup.isAbsent else { return false }
+                let epochs = [unused.recoveryEpoch, applied.unpublishedRefresh].compactMap(\.self)
+                for epoch in epochs {
+                    let cleanup = await unused.recoveryBuffer.retireWithOutcome(for: unused.id, epoch: epoch)
+                    guard cleanup.isAbsent else { return false }
+                }
             }
         }
         return true
@@ -253,7 +257,7 @@ public extension TabStore {
         admitting: @MainActor (WorkspaceTab, URL) -> Bool
     ) async -> [AppliedRecoveryMigration] {
         var abandoned: [AppliedRecoveryMigration] = []
-        for applied in migrations.reversed() {
+        for var applied in migrations.reversed() {
             let change = applied.change
             let rollback = await change.document.recoveryBuffer.migrateWithOutcome(
                 from: change.replacement.id,
@@ -277,6 +281,7 @@ public extension TabStore {
                     tabs[change.index].document = refreshed ?? change.replacement
                     continue
                 }
+                applied.unpublishedRefresh = refreshed?.recoveryEpoch
             }
             if await preserveCurrentRenameSource(change) {
                 abandoned.append(applied)
