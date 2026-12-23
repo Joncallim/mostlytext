@@ -82,6 +82,7 @@ public enum FileTreeOperationError: Error, Sendable, Equatable, LocalizedError {
 public struct FileTreeOperationContext: Sendable, Equatable {
     let root: URL?
     let generation: UInt
+    let listingEpoch: UInt
 }
 
 public struct FileTreeOperationResult: Sendable, Equatable {

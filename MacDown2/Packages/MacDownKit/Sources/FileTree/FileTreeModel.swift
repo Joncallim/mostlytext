@@ -94,6 +94,9 @@ public final class FileTreeModel {
 
     @ObservationIgnored private var rootAccessWillChange: (@MainActor () -> Void)?
     var generation: UInt = 0
+    /// Keep the watcher generation intact so a corrected listing can be
+    /// read. A drag or edit begun before the ambiguity cannot be resumed.
+    @ObservationIgnored private(set) var listingEpoch: UInt = 0
     /// Captured when the folder is selected, before any asynchronous tree read.
     /// A later path replacement must not silently become the write root.
     @ObservationIgnored var rootPhysicalURL: URL?
@@ -242,7 +245,7 @@ public final class FileTreeModel {
     /// Capture before creating a task. Passing this to CRUD prevents a queued
     /// old-root task from mutating a replacement root, including A → B → A.
     public func beginOperation() -> FileTreeOperationContext {
-        FileTreeOperationContext(root: root, generation: generation)
+        FileTreeOperationContext(root: root, generation: generation, listingEpoch: listingEpoch)
     }
 
     public func isCurrent(_ context: FileTreeOperationContext) -> Bool {
@@ -282,6 +285,7 @@ public final class FileTreeModel {
             if error == .ambiguousListing {
                 // Preserve the parent's watcher for retry. No loaded child
                 // can be trusted to belong to the surviving spelling.
+                listingEpoch += 1
                 evictSubtree(url, keepingParent: true)
             }
             children[url] = .failed(error.localizedDescription)

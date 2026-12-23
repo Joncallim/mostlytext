@@ -284,7 +284,7 @@ public extension FileTreeModel {
     }
 
     func operationIsCurrent(_ context: FileTreeOperationContext) -> Bool {
-        !isDisposed && generation == context.generation && root == context.root
+        !isDisposed && generation == context.generation && listingEpoch == context.listingEpoch && root == context.root
     }
 
     private func operationResult(_ url: URL, context: FileTreeOperationContext) -> FileTreeOperationResult {
