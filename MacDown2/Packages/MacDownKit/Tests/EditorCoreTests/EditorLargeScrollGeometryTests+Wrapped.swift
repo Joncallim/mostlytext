@@ -35,6 +35,9 @@ extension EditorLargeScrollGeometryTests {
     private enum WrappedJourney: CaseIterable, Sendable {
         case manual
         case find
+        case narrowFind
+        case reflowDuringFind
+        case trailingFragment
         case changedLayout
         case interrupted
     }
@@ -44,12 +47,13 @@ extension EditorLargeScrollGeometryTests {
         let identity = UUID().uuidString
         let store = EditorTextSystemStore()
         var configuration = EditorConfiguration.default
-        configuration.scrollsPastEnd = false
+        configuration.scrollsPastEnd = journey == .trailingFragment
         let host = NSHostingView(rootView: EditorView(
             text: Binding(get: { model.text }, set: { model.text = $0 }),
             identity: identity, configuration: configuration, store: store, onLayoutChange: { model.didLayout?() }
         ))
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 230),
+        let width: CGFloat = journey == .narrowFind ? 298 : 440
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: 230),
                               styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.animationBehavior = .none
@@ -65,8 +69,19 @@ extension EditorLargeScrollGeometryTests {
         switch journey {
         case .manual:
             try await verifyManual(system, scroll: scroll, target: target)
-        case .find:
+        case .find, .narrowFind:
             try await verifyFind(system, scroll: scroll, target: target)
+        case .reflowDuringFind:
+            try await verifyFind(system, scroll: scroll, target: target, change: {
+                var larger = EditorConfiguration.default
+                larger.scrollsPastEnd = false
+                larger.font = .monospacedSystemFont(ofSize: 16, weight: .regular)
+                system.apply(larger)
+                window.contentView?.layoutSubtreeIfNeeded()
+                system.syncFrameHeightToContent()
+            })
+        case .trailingFragment:
+            try await verifyLowerEdge(system, scroll: scroll, target: target)
         case .changedLayout:
             try await verifyResizing(system, window: window, scroll: scroll, target: target)
         case .interrupted:
@@ -96,13 +111,37 @@ extension EditorLargeScrollGeometryTests {
         #expect(system.selectedRange == first)
     }
 
-    private func verifyFind(_ system: EditorTextSystem, scroll: NSScrollView, target: NSRange) async throws {
+    private func verifyFind(
+        _ system: EditorTextSystem, scroll: NSScrollView, target: NSRange, change: () -> Void = {}
+    ) async throws {
         await withCheckedContinuation { finished in
             system.revealSelection(utf16Range: target, flash: false, animated: true) { finished.resume() }
+            change()
         }
         #expect(system.selectedRange == target)
+        let caret = try #require(system.insertionRect(target, in: scroll))
+        let bounds = scroll.contentView.bounds
+        print("FIND clip=\(bounds) caret=\(caret) frame=\(system.textView.frame)")
+        #expect(caret.minY >= bounds.minY)
+        #expect(caret.maxY <= bounds.maxY)
         let visible = try await visibleTail(system: system, scroll: scroll, tail: target)
         #expect(visible.map { NSIntersectionRange($0, target) == target } == true, "Find must show its selection")
+    }
+
+    private func verifyLowerEdge(_ system: EditorTextSystem, scroll: NSScrollView, target: NSRange) async throws {
+        system.scrollToVisible(utf16Range: target)
+        let clip = scroll.contentView
+        try await Task.sleep(for: .milliseconds(180))
+        let end = system.textView.string.utf16.count
+        let last = try #require(system.layoutFragmentFrame(atUTF16Location: end - 1))
+        for below in [1.0, 10.0, last.height - 4, last.height + 1] {
+            clip.scroll(to: CGPoint(x: clip.bounds.minX, y: last.minY + below - clip.bounds.height))
+            scroll.reflectScrolledClipView(clip)
+            scroll.layoutSubtreeIfNeeded()
+            let resolved = system.visibleUTF16Range
+            print("LOWER_EDGE \(last) bottom=\(clip.bounds.maxY) range=\(String(describing: resolved))")
+            #expect(resolved.map { NSIntersectionRange($0, target) == target } == true)
+        }
     }
 
     private func verifyResizing(

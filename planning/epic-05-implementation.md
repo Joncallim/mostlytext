@@ -822,3 +822,23 @@ the same point after layout and the scheduled frame update. Read the
 current layout as a temporary lower bound in a mounted measured document.
 Never add this extra height to the paragraph cache. Keep the independent
 first Find animation from the top, without any preceding tail lookup.
+
+### Correct explicit Find results after the destination moves
+
+The combined Release app at `1e64e243` could scroll farther. An animated
+Find still left line 3,297 selected while the visible source stopped near
+3,216. A later trip stopped just short of the match. The first 440 and 298
+point mounted jumps happened to work. Changing the font during a mounted
+jump gave a deterministic counterexample at `61399a07`. The destination
+moved below the clip from a height change during the animation. The clip
+ended at 76,916.5 and the first character ended at 82,330.4.
+
+A Find result needs the same post-animation placement check as a distant
+Go to Line. Use the same short-lived request, including the original range
+and text revision. Recheck the mount, selection and composition after
+layout. Use the start of a potentially multiline result to avoid a second
+unbounded range walk. Do not let a superseded placement or display update
+move a new selection. Retain the original completion and Preview ownership
+rules. Also cover the last line where TextKit returns no hit at the lower
+edge despite a resolved final fragment spanning that edge. Verify a bounded
+walk using live geometry. Never assume EOF for an unresolved interior point.

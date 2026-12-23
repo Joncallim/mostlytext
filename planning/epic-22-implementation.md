@@ -1783,3 +1783,24 @@ continue to lose the scope. Preserve one storage transaction and one
 change notification even on a large file. Check mixed endings, identical
 text lengths, shrinking and growing ranges, Unicode, and unrelated
 replacements with identical geometry. Keep the original mounted test.
+
+### Find must take input before returning control to the document
+
+On 23 December in a normal Release window, Command-F followed by Select All
+and a query 390 ms later replaced the active document. The bar was empty.
+Undo restored the words and discarding the synthetic tab left the original
+file and inode unchanged. In a mounted regression at `61399a07`, immediately
+after the coordinator opened Find, the first responder was still
+`EditorTextView`. Selecting all and entering the query replaced the text.
+A later SwiftUI update can conceal this failure.
+
+Treat opening the bar as one input transfer owned by that document window.
+Keep the current bar, per-tab model, selection search anchor and command
+routing. Keep input in the existing native text system, including selection,
+paste, undo and marked text. Never replay a keystroke into another document.
+Do not force a composition to commit, start a second search owner or let
+a deferred request take focus back after an intentional change of focus.
+Guard against unavailable editors and missing fields without guessing from
+localised labels or the contents of the query. Test the first input before
+yielding to another task and exercise a fast keyboard sequence in the
+ordinary app, as well as closing Find and returning to the source.

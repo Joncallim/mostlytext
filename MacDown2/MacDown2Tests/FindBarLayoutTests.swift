@@ -122,6 +122,44 @@ struct FindBarLayoutTests {
         #expect(editor.text == source)
     }
 
+    @Test func immediateQueryInputCannotReplaceTheDocument() async throws {
+        typealias Harness = DocumentEditorFindNavigationTests
+        let coordinator = Harness.makeCoordinator()
+        let model = coordinator.makeWindowModel()
+        let source = "One zebra.\r\nTwo 🦓."
+        model.tabStore.newTab(document: FileDocument(text: source, recoveryBuffer: coordinator.recoveryBuffer))
+        let tab = try #require(model.tabStore.activeTab)
+        let id = tab.id.uuidString
+        let systems = EditorTextSystemStore()
+        let searches = EditorFindModelStore()
+        let find = searches.model(for: id)
+        find.query = "absent"
+        let split = Harness.makeSplit(
+            model: model, tab: tab, text: source, editorStore: systems, findStore: searches
+        )
+        let (host, window) = Harness.mountInWindow(AnyView(split.environment(\.windowCoordinator, coordinator)))
+        defer { window.contentView = nil; window.close() }
+        let editor = try #require(systems.existingSystem(for: id))
+        try #require(window.makeFirstResponder(editor.textView))
+        editor.selectedRange = NSRange(location: 0, length: source.utf16.count)
+        coordinator.toggleFind(find, in: editor)
+        try #require(find.isActive)
+        // Dispatch to the actual first responder before yielding to another task.
+        // A delayed focus request can otherwise pass while the document is still editable.
+        let initial = window.firstResponder
+        let typing = try #require(initial as? NSTextView)
+        typing.selectAll(nil)
+        typing.insertText("zebra", replacementRange: typing.selectedRange())
+        #expect(editor.text.utf8.elementsEqual(source.utf8))
+        #expect(initial !== editor.textView)
+        host.layoutSubtreeIfNeeded()
+        for _ in 0 ..< 50 where find.query != "zebra" {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(find.query == "zebra")
+        #expect(editor.text.utf8.elementsEqual(source.utf8))
+    }
+
     private func field(in view: NSView, matching value: String) -> NSTextField? {
         if let candidate = view as? NSTextField, candidate.isEditable, candidate.stringValue == value {
             return candidate
