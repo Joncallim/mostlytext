@@ -215,7 +215,6 @@ final class NSFilePanelProvider: FilePanelProviding {
     }
 
     static func configureSavePanel(_ panel: NSSavePanel, defaultName: String, format: FileFormat) {
-        panel.nameFieldStringValue = defaultName
         // The first type supplies the default extension. Restricting the list to it alone
         // lets AppKit turn an explicit name like Mixed.json into Mixed.json.txt.
         let formats = FileFormatRegistry.defaultFormats
@@ -224,6 +223,9 @@ final class NSFilePanelProvider: FilePanelProviding {
         panel.allowedContentTypes = ([format.utType] + formats.map(\.utType) + aliases).filter {
             seen.insert($0).inserted
         }
+        // A hidden trailing suffix can turn a visible “Mixed.json” back into “Mixed.json.md”.
+        panel.isExtensionHidden = false
+        panel.nameFieldStringValue = defaultName
         panel.canCreateDirectories = true
     }
 
