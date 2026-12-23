@@ -30,8 +30,14 @@ extension SidebarView {
         case .noRoot:
             VStack(alignment: .leading) {
                 Text("No folder opened").foregroundStyle(.secondary)
-                Button("Open Folder…", action: chooseFolderForSidebar)
-                    .accessibilityIdentifier("openFolderButton")
+                Button(action: chooseFolderForSidebar) {
+                    Text("Open Folder…")
+                        .lineLimit(nil)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("openFolderButton")
                 Text("⌘⇧O opens a folder").font(.caption).foregroundStyle(.secondary)
             }
             .lineLimit(nil)
@@ -50,8 +56,14 @@ extension SidebarView {
                 if let reason = fileTreeModel.availability.message(locale: locale) {
                     Text(verbatim: reason).foregroundStyle(.secondary)
                 }
-                Button("Choose Another Folder…", action: chooseFolderForSidebar)
-                    .accessibilityIdentifier("openFolderButton")
+                Button(action: chooseFolderForSidebar) {
+                    Text("Choose Another Folder…")
+                        .lineLimit(nil)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("openFolderButton")
             }
             .lineLimit(nil)
             .fixedSize(horizontal: false, vertical: true)

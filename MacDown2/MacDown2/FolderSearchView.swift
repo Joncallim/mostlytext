@@ -121,10 +121,16 @@ struct FolderSearchView: View {
             .disabled(model.isReplacing)
             .accessibilityLabel("Replacement text")
             .accessibilityIdentifier("folderReplaceField")
-        HStack {
-            Button("Replace All") {
+        FindBarLine {
+            Button {
                 FolderReplaceSheet.present(for: model, in: reviewWindow(), locale: locale)
+            } label: {
+                Text("Replace All")
+                    .lineLimit(nil)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .buttonStyle(.bordered)
             .disabled(!model.canReplace)
             .accessibilityIdentifier("folderReplaceAll")
             if model.isReplacing {
