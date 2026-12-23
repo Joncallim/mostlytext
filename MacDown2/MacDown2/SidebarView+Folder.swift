@@ -34,6 +34,8 @@ extension SidebarView {
                     .accessibilityIdentifier("openFolderButton")
                 Text("⌘⇧O opens a folder").font(.caption).foregroundStyle(.secondary)
             }
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
             // `.contain`, not the default: without it this identifier leaks
             // down and overrides the button's own more-specific
             // `openFolderButton` identifier instead of just labeling this
@@ -51,6 +53,8 @@ extension SidebarView {
                 Button("Choose Another Folder…", action: chooseFolderForSidebar)
                     .accessibilityIdentifier("openFolderButton")
             }
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
         case .empty:
             VStack(alignment: .leading) {
                 Text("Empty folder").foregroundStyle(.secondary)

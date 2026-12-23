@@ -13,7 +13,7 @@ struct FolderSearchView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
+            FindBarLine {
                 TextField("Search in Folder…", text: $model.query)
                     .textFieldStyle(.plain)
                     .padding(.vertical, 4)

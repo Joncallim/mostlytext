@@ -21,25 +21,12 @@ struct SidebarView: View {
     var body: some View {
         List(selection: sidebarSelection) {
             ForEach(model.sectionOrder) { section in
-                if section == .outline {
-                    // A disclosure group nested in the List was registering
-                    // every heading as a child row even with the split column
-                    // hidden. Give the List direct rows to virtualize.
-                    Section(isExpanded: expansionBinding(for: section)) {
-                        if model.sidebarVisible {
-                            outlineContent
-                        }
-                    } header: {
-                        sectionLabel(for: section)
-                    }
-                } else {
-                    Section {
-                        DisclosureGroup(isExpanded: expansionBinding(for: section)) {
-                            content(for: section)
-                        } label: {
-                            sectionLabel(for: section)
-                        }
-                    }
+                // Keep rows directly in the List. A nested disclosure group
+                // both indents controls and eagerly registers every heading.
+                Section(isExpanded: expansionBinding(for: section)) {
+                    content(for: section)
+                } header: {
+                    sectionLabel(for: section)
                 }
             }
         }
@@ -123,8 +110,14 @@ struct SidebarView: View {
         case .search: "searchSectionHeader"
         }
         return HStack {
-            Label { Text(verbatim: title) } icon: { Image(systemName: section.systemImage) }
-            Spacer()
+            ViewThatFits(in: .horizontal) {
+                Label { Text(verbatim: title) } icon: { Image(systemName: section.systemImage) }
+                    .fixedSize()
+                Text(verbatim: title)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
             if let index = model.sectionOrder.firstIndex(of: section) {
                 HStack(spacing: 8) {
                     Button {
@@ -145,6 +138,7 @@ struct SidebarView: View {
                     .help("Move \(title) Down")
                     .accessibilityLabel("Move \(title) Down")
                 }
+                .fixedSize()
                 .buttonStyle(.plain)
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.secondary)
@@ -174,7 +168,9 @@ struct SidebarView: View {
         case .folder:
             folderContent
         case .outline:
-            EmptyView() // The Outline is a direct section in the List.
+            if model.sidebarVisible {
+                outlineContent
+            }
         case .search:
             // Resolves against `folderSearchModel.root` -- the root the
             // search actually ran against -- not `fileTreeModel.rootAccessURL`
@@ -276,6 +272,8 @@ struct SidebarView: View {
         case let .unsupportedFormat(formatName):
             Text("No outline available for \(formatName)")
                 .foregroundStyle(.secondary)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
         case .noHeadings:
             Text("No headings")
                 .foregroundStyle(.secondary)

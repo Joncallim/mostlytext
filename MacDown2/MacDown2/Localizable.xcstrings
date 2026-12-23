@@ -7483,8 +7483,8 @@
         },
         "pl": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Brak konspektu dla %@"
+            "state": "needs_review",
+            "value": "Brak konspektu dla formatu „%@”"
           }
         }
       }
@@ -7505,8 +7505,8 @@
         },
         "pl": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Brak podglądu dla %@"
+            "state": "needs_review",
+            "value": "Brak podglądu dla formatu „%@”"
           }
         }
       }
