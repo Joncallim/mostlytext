@@ -9,17 +9,21 @@ import Workspace
 
 extension SessionViewStateRoundTripTests {
     enum Opening: CaseIterable, Sendable {
-        case split, paged, editorOnly, previewOnly, roundTrip, previewMoved, previewReload, previewReparse
+        case split, paged, editorOnly, previewOnly, roundTrip, previewMoved, previewReload, previewReparse, previewQuit
 
         var readsInPreview: Bool {
-            self == .previewMoved || self == .previewReload || self == .previewReparse
+            self == .previewMoved || reloadsInPreview || self == .previewReparse
+        }
+
+        var reloadsInPreview: Bool {
+            self == .previewReload || self == .previewQuit
         }
 
         var layout: PreviewLayoutMode {
             switch self {
             case .split, .paged, .roundTrip: .split(fraction: 0.5)
             case .editorOnly: .editorOnly
-            case .previewOnly, .previewMoved, .previewReload, .previewReparse: .previewOnly
+            case .previewOnly, .previewMoved, .previewReload, .previewReparse, .previewQuit: .previewOnly
             }
         }
     }
@@ -37,7 +41,8 @@ extension SessionViewStateRoundTripTests {
         let url = directory.appendingPathComponent("sections.md")
         try Data(source.utf8).write(to: url)
         let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
-        let coordinator = makeCoordinator(sessions: MemorySessionStore(), recovery: recovery)
+        let sessions = MemorySessionStore()
+        let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
         let selection = (source as NSString).range(of: paged ? "Section 0160" : "Section 0040")
         let tab = try WorkspaceTab(
             document: FileDocument(fileURL: url, recoveryBuffer: recovery).load(),
@@ -56,16 +61,62 @@ extension SessionViewStateRoundTripTests {
         let content = try #require(window.contentView)
         let mounted = HeadingNativeHarness.Mounted(fixture: fixture, window: window, content: content, source: source)
         let editor = try #require(controller.editorStore.existingSystem(for: tab.id.uuidString))
-        try await showBothPanes(in: mounted, editor: editor, opening: opening)
-        let minimum = opening.readsInPreview ? 77 : (paged ? 96 : 12)
-        try await requireAlignedViewport(in: mounted, editor: editor, minimum: minimum)
+        try await preparePanes(in: mounted, editor: editor, opening: opening)
+        if opening == .previewQuit {
+            #expect(editor.textView.window == nil)
+            #expect(editor.viewportSnapshot().topVisibleUTF16Offset == 80 * ("## Section 0000\r\n\r\n" as NSString)
+                .length)
+            #expect(await coordinator.saveSessionResult().persisted)
+            let bytes = try JSONEncoder().encode(#require(sessions.session))
+            let admission = WorkspaceSessionAdmission.decode(bytes)
+            #expect(admission.permitsPublication)
+            let reopened = MemorySessionStore()
+            reopened.session = try #require(admission.session)
+            window.orderOut(nil)
+            try await checkPreviewAfterRelaunch(sessions: reopened, recovery: recovery, selection: selection)
+        } else {
+            let minimum = opening.readsInPreview ? 77 : (paged ? 96 : 12)
+            try await requireAlignedViewport(in: mounted, editor: editor, minimum: minimum)
+        }
         #expect(editor.selectedRange == selection)
-        let expected = opening == .previewReload ? source + "Note\r\n" : source
+        let expected = opening.reloadsInPreview ? source + "Note\r\n" : source
         #expect(editor.textView.string.utf8.elementsEqual(expected.utf8))
         #expect(try Data(contentsOf: url) == Data(expected.utf8))
     }
 
-    private func showBothPanes(
+    private func checkPreviewAfterRelaunch(
+        sessions: MemorySessionStore, recovery: RecoveryBuffer, selection: NSRange
+    ) async throws {
+        let store = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
+        await store.restoreSessionIfNeeded()
+        let tab = try #require(store.tabs.first)
+        #expect(tab.previewLayout == .previewOnly)
+        let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
+        let (restored, presented) = coordinator.restore(tabs: [tab])
+        let controller = try #require(restored)
+        let fixture = TextFilterCoordinatorTests.Fixture(
+            coordinator: coordinator,
+            controller: controller,
+            tabID: tab.id
+        )
+        defer { MathPreviewLiveSourceTests.dispose(fixture) }
+        let window = try #require(presented)
+        let content = try #require(window.contentView)
+        let mounted = HeadingNativeHarness.Mounted(
+            fixture: fixture, window: window, content: content, source: tab.document.text
+        )
+        let editor = try #require(controller.editorStore.existingSystem(for: tab.id.uuidString))
+        // Require the first actual Preview to reach the saved line before any
+        // editor layout, input, mode change or corrective wheel event.
+        try await requireAlignedViewport(in: mounted, editor: editor, minimum: 77, previewSection: 80)
+        #expect(editor.textView.window == nil)
+        #expect(editor.selectedRange == selection)
+        controller.model.tabStore.setPreviewLayout(.split(fraction: 0.5), for: tab.id)
+        try await requireAlignedViewport(in: mounted, editor: editor, minimum: 77)
+        #expect(editor.selectedRange == selection)
+    }
+
+    private func preparePanes(
         in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem, opening: Opening
     ) async throws {
         let controller = mounted.fixture.controller
@@ -103,7 +154,7 @@ extension SessionViewStateRoundTripTests {
             try await HeadingNativeHarness.wait(in: mounted, stage: "Preview reading position") {
                 scroll.targetSourceLine == nil
             }
-            if opening == .previewReload {
+            if opening.reloadsInPreview {
                 let document = try #require(controller.model.activeDocument)
                 let url = try #require(document.fileURL)
                 let replacement = mounted.source + "Note\r\n"
@@ -119,11 +170,12 @@ extension SessionViewStateRoundTripTests {
                 !session.isParsing && session.publishedText?.utf8.elementsEqual(editor.textView.string.utf8) == true
             }
         }
+        guard opening != .previewQuit else { return }
         controller.model.tabStore.setPreviewLayout(.split(fraction: 0.5), for: id)
     }
 
     private func requireAlignedViewport(
-        in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem, minimum: Int
+        in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem, minimum: Int, previewSection: Int? = nil
     ) async throws {
         let window = mounted.window
         let rowLength = ("## Section 0000\r\n\r\n" as NSString).length
@@ -135,7 +187,7 @@ extension SessionViewStateRoundTripTests {
             mounted.content.layoutSubtreeIfNeeded()
             window.displayIfNeeded()
             if let preview = LargeMarkdownPreviewAppTests.previewScrollIfPresent(in: mounted, editor: editor) {
-                let section = editor.topVisibleUTF16Offset / rowLength
+                let section = previewSection ?? (editor.topVisibleUTF16Offset / rowLength)
                 // The first heading can be clipped. Read the next one from
                 // the rendered viewport, never the estimated height of remote pages.
                 let marker = String(format: "Section %04d", section + 1)
@@ -147,7 +199,7 @@ extension SessionViewStateRoundTripTests {
                     diagnostic: matchedSince == nil
                 )
                 let distance = frame.maxY - (label?.midY ?? -.infinity)
-                lastPosition = "editor section \(section), \(marker) at \(distance), origin \(clip.bounds.minY)"
+                lastPosition = "expected section \(section), \(marker) at \(distance), origin \(clip.bounds.minY)"
                 if section > minimum, (0 ... 140).contains(distance) {
                     if matchedSection != section {
                         matchedSince = nil
@@ -167,7 +219,7 @@ extension SessionViewStateRoundTripTests {
             }
             try await Task.sleep(for: .milliseconds(60))
         }
-        Issue.record("Restored split never settled together. \(lastPosition)")
+        Issue.record("Restored Preview did not reach the expected section. \(lastPosition)")
     }
 
     @Test func hiddenAnchorDoesNotFollowShorterOrReplacedText() {

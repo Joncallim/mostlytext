@@ -152,3 +152,41 @@ qualify a signed candidate or the entire release matrix.
 | Recovered draft | `0b6434f7d11777b266341ec0a278ed7d01a7d0c22b53505cf8f12c5205a68afa` |
 | Normal quit session | `5ec48576de53e4a5fec683b9184393d9f318103459c0b57ae9345c46132350c9` |
 | Interrupted session | `e8e720e8a602fe3a4c2faa571253315d4fcc17a93a0532040f87ec4ecd270b46` |
+
+## Reopening Preview Only without showing the editor first
+
+The reader should return to the last section they read in Preview,
+even if they quit after a reload without showing the editor again.
+The caret may be elsewhere. The earlier design assumed the hidden
+editor would remount before session publication. The [normal app and
+mounted regression](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-7982085518)
+disproved that. A pixel offset alone cannot distinguish two accepted
+Preview positions with the same hidden editor. Keep that offset as a
+fallback. Do not lay out the hidden editor, change the selection or
+encode a line number in the pixel field.
+
+* Add an optional UTF-16 source offset to the existing version-one tab
+  record. Publish it only for Markdown read in Preview Only. Only the
+  hidden editor's pending source anchor for the current text revision
+  qualifies. Never infer a reading position from a caret. Existing
+  files without the field keep their behaviour. Older builds will treat
+  a record containing this new field as partially readable and protect
+  it from overwrite, just as they do other unknown fields. Do not relax
+  that rule. Check numeric admission and the actual current line starts
+  before using a saved offset.
+* Use the same restored document and recovery lifetime as the tab.
+  Discard the hint if the clean disk baseline changed while quit.
+  Untitled or modified buffers continue to use their existing recovery
+  ownership. A hint never selects a recovery record or authorizes an edit.
+  Preserve the scroll fallback independently. Reject absent or invalid
+  geometry without extra layout, a second parser or a whole-file scan.
+* At the first current Markdown frame, allow Preview Only to consume
+  the restored source position directly. Keep the editor's pending
+  position for a later return to split. A newer scroll, layout, active
+  tab, edit, explicit jump or text replacement must win. Split windows
+  still read their mounted editor.
+* Verify the first visible Preview, later split view, independent
+  selection, exact disk bytes, another wheel gesture, changed or
+  shortened files and older session admission. Keep the first failed
+  restore and the successful same-session controls. Test the ordinary
+  app again on a disposable Mac before proposing the state row.
