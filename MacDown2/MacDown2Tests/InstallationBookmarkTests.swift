@@ -140,3 +140,33 @@ extension InstallationStartupTests {
         #expect(sourceSession.loadSession()?.tabs.map(\.folderRootBookmark) == grants)
     }
 }
+
+extension InstallationBookmarkTests {
+    @Test func staleGrantCannotFollowAnotherFolderAtTheSameName() throws {
+        let fixture = try InstallationStartupTests.Fixture()
+        defer { fixture.cleanup() }
+        let grants = TestFileTreeStore()
+        let prefs = FileTreePreferences(store: grants)
+        let first = fixture.old.appendingPathComponent("selected", isDirectory: true)
+        let moved = fixture.old.appendingPathComponent("original", isDirectory: true)
+        let files = FileManager.default
+        try files.createDirectory(at: first, withIntermediateDirectories: false)
+        let identity = try #require(FileTreeRootIdentity(url: first))
+        let live = RecentFolderRoots(preferences: prefs, preservesUnavailableBookmarks: true)
+        live.record(first)
+        let saved = grants.recentRootBookmarks
+        try #require(saved.count == 1)
+        try files.moveItem(at: first, to: moved)
+        try files.createDirectory(at: first, withIntermediateDirectories: false)
+        try #require(FileTreeRootIdentity(url: first) != identity)
+        #expect(live.resolve(first) == nil)
+        #expect(grants.recentRootBookmarks == saved)
+        let restarted = RecentFolderRoots(preferences: prefs, preservesUnavailableBookmarks: true)
+        #expect(restarted.roots == [first])
+        #expect(restarted.resolve(first) == nil)
+        #expect(grants.recentRootBookmarks == saved)
+        try files.removeItem(at: first)
+        let selected = try #require(restarted.resolve(first))
+        #expect(FileTreeRootIdentity(url: selected.accessURL) == identity)
+    }
+}

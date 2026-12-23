@@ -5,9 +5,9 @@ import Testing
 import Workspace
 
 extension SessionViewStateRoundTripTests {
-    @Test(arguments: [false, true], [false, true])
+    @Test(arguments: [false, true], [0, 1, 2])
     func unavailableFolderSurvivesPublicationWithoutAuthorizingItsAlias(
-        hasAlias: Bool, duringSave: Bool
+        hasAlias: Bool, scenario: Int
     ) async throws {
         let files = FileManager.default
         let parent = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -17,7 +17,15 @@ extension SessionViewStateRoundTripTests {
         let file = parent.appendingPathComponent("notes.md")
         let bytes = Data("hello\r\n日本語".utf8)
         try bytes.write(to: file)
-        let opaque = Data("unresolvable".utf8)
+        let duringSave = scenario == 1
+        let opaque: Data
+        if scenario == 2 {
+            opaque = try alias.bookmarkData(options: .withSecurityScope)
+            try files.moveItem(at: alias, to: parent.appendingPathComponent("moved", isDirectory: true))
+            try files.createDirectory(at: alias, withIntermediateDirectories: false)
+        } else {
+            opaque = Data("unresolvable".utf8)
+        }
         let record = TabRecord(id: UUID(), fileURL: file, folderRootBookmark: opaque,
                                folderRootAlias: hasAlias ? alias : nil)
         let store = MemorySessionStore()
