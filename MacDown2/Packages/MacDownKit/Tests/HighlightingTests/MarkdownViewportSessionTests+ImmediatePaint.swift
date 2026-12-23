@@ -88,7 +88,8 @@ extension MarkdownViewportSessionTests {
         session.begin()
         await session.waitForPendingParse()
         painter.paintVisible()
-        try #require(!session.visibleTokens().isEmpty)
+        let visible = try #require(system.visibleUTF16Range)
+        try #require(hasRedRenderingAttributes(system.textView, in: visible))
         try #require(!painter.refreshScheduled)
         let readback = PresentationNotificationReadback()
         let observer = readback.observe(storage)
@@ -108,11 +109,13 @@ extension MarkdownViewportSessionTests {
         }
         try #require(readback.ranges.count == 1)
         #expect(session.visibleTokens().isEmpty)
+        #expect(!hasRedRenderingAttributes(system.textView, in: visible))
         #expect(painter.validationPassCount == 2)
         hold.continuation.finish()
         await session.waitForPendingParse()
         #expect(readback.ranges.count == 2)
         #expect(painter.validationPassCount == 3)
+        #expect(hasRedRenderingAttributes(system.textView, in: visible))
         #expect(storage.string.hasPrefix("# Hxeading"))
         try expectCurrentTokens(session, system: system, registry: GrammarRegistry())
     }

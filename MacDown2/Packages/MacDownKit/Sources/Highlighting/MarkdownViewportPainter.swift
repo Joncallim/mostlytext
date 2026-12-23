@@ -75,8 +75,10 @@ final class MarkdownViewportPainter {
         }
         editedRange = textSystem.isPerformingProgrammaticTextUpdate || textSystem.isApplyingMultiRangeTransaction
             ? nil : newRange
+        // The session already owns the deferred plain paint and the
+        // finished parse. A second request here can invalidate TextKit's
+        // layout just before a ready result repaints the same paragraphs.
         styler.didChangeContent(in: NSRange(location: newRange.location, length: oldLength), delta: delta)
-        scheduleRefresh()
     }
 
     private func invalidateMalformedEdit(postLength: Int) {
