@@ -123,6 +123,16 @@ extension EditorTextSystem {
         textView.frame.size.height = needed
     }
 
+    /// At document end there is no following fragment to enumerate. Use
+    /// the insertion segment instead, so the jump still owns its correction
+    /// when the last paragraph finishes wrapping at a new width.
+    func animationTarget(for range: NSRange, in scroll: NSScrollView) -> CGFloat? {
+        if range.location > 0, range.location == textView.textStorage?.length {
+            return insertionRect(range, in: scroll)?.minY
+        }
+        return layoutFragmentFrame(atUTF16Location: range.location)?.minY
+    }
+
     /// Return a target only after the clip accepts this animation. The caller
     /// retains responsibility for synchronous completion on cancellation.
     func startAnimation(

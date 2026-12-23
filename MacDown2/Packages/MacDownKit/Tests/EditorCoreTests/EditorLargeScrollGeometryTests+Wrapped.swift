@@ -80,6 +80,16 @@ extension EditorLargeScrollGeometryTests {
             system.revealSelection(utf16Range: end, flash: false, animated: true) { done.resume() }
         }
         try await verifyEndTyping(system, scroll: scroll, model: model)
+
+        // A reader can scroll away while leaving the insertion at the end.
+        // The same resize must not bring it back into view.
+        let clip = scroll.contentView
+        clip.scroll(to: NSPoint(x: clip.bounds.minX, y: 600))
+        scroll.reflectScrolledClipView(clip)
+        let reading = clip.bounds.origin
+        try cycleStatusHeight(in: scroll)
+        #expect(clip.bounds.origin == reading)
+        #expect(system.textView.selectedRange().location == source.utf16.count + 2)
     }
 
     /// In split view, computing the status counts gives the scroll view

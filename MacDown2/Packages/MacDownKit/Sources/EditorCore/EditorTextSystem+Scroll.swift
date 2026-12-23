@@ -161,14 +161,14 @@ public extension EditorTextSystem {
         retainNavigationFrame(to: clamped.location)
         guard isCurrent() else { return }
 
-        if animated, let scrollView, let targetFrame = layoutFragmentFrame(atUTF16Location: clamped.location) {
+        if animated, let scrollView, let targetY = animationTarget(for: clamped, in: scrollView) {
             guard isCurrent() else { return }
             // Both a caret and a nonempty Find result can move while wrapping settles.
             if reveal != nil {
                 pendingCaretJump = EditorCaretJump(range: clamped, revision: revision)
             }
             awaitingAnimation = animateScroll(
-                toY: targetFrame.minY, in: scrollView, current: isCurrent, completion: completion
+                toY: targetY, in: scrollView, current: isCurrent, completion: completion
             )
         } else if isCurrent() {
             textView.scrollRangeToVisible(clamped)
