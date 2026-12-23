@@ -124,17 +124,8 @@ struct DocumentEditorSplitView: View {
                 headingSession.invalidate()
                 mathDisplay = nil
                 let newText = source.text
-                // #35: only the format that can actually consume the result
-                // pays for it. Before this gate, every keystroke in ANY
-                // format (a Python file, a JSON file, plain text) built a
-                // full swift-markdown AST/SourceMap AND ran a full JSON
-                // analysis, discarding whichever (or both) outputs the
-                // active format's preview/outline never reads — confirmed
-                // by `previewPane`'s own switch (only `.markdown` reads
-                // `parseSession`, only `.jsonOutline` reads `jsonSession`)
-                // and `refreshOutline`/`refreshJSONOutline`'s existing
-                // format gates, which already tolerate `document`/`result`
-                // staying `nil` for a format they don't apply to.
+                // #35. Preview and Outline consume only their own format.
+                // Skip Markdown and JSON analysis on unrelated edits.
                 if isMarkdown {
                     parseSession.textDidChange(newText)
                 }
@@ -207,15 +198,8 @@ struct DocumentEditorSplitView: View {
 
                 if previewLayout.showsPreview {
                     previewPane
-                        // `.contain` (not the default) matters here: without it,
-                        // this identifier silently overrides every more-specific
-                        // identifier `previewPane`'s own content sets further down
-                        // (e.g. `noPreviewPane`, `htmlPreviewModeToggle`) — SwiftUI
-                        // propagates an ancestor's `.accessibilityIdentifier` onto
-                        // descendant AX elements that don't resolve to their own
-                        // distinct accessibility element, and `.contain` is what
-                        // stops that by making this wrapper a real element of its
-                        // own rather than a transparent pass-through.
+                        // Keep the pane identifier from overwriting the
+                        // identifiers on controls such as htmlPreviewModeToggle.
                         .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("previewPane")
                         .frame(width: PreviewPaneWidths.previewWidth(in: geometry.size.width, layout: previewLayout))

@@ -29,26 +29,18 @@ public final class EditorTextSystem {
         stack.layoutManager
     }
 
-    /// Per-tab undo manager, independent of every other tab. `EditorTextView` hands
-    /// this to AppKit (`NSTextView.undoManager` would otherwise be the WINDOW's), so
-    /// Cmd-Z in one tab can never undo — or desynchronise the line index of —
-    /// another tab that shares the window (tabbed documents).
+    /// EditorTextView supplies its own undo manager so a window-level
+    /// undo cannot desynchronize a different tab's text and line index.
     public let undoManager = UndoManager()
 
     private let stack: TextKitStack
     private var lastAppliedConfiguration: EditorConfiguration?
     private var lastAppliedOverscroll: OverscrollState?
-    /// Not `private`: `EditorTextSystem+Content.swift`'s `setText`/
-    /// `replaceTextFromExternal` also reset this on a whole-document
-    /// replacement.
+    /// A whole-document replacement resets both measurements in
+    /// EditorTextSystem+Content and advances the same revision as noteTextEdit().
     var lastFrameSyncSignature: FrameSyncSignature?
-    /// Not `private`: see `lastFrameSyncSignature`'s note above.
     var measuredContentHeight: CGFloat = 0
     var frameSyncTask: Task<Void, Never>?
-    /// Not `private`: `EditorTextSystem+Content.swift`'s `setText`/
-    /// `replaceTextFromExternal` bump this on every whole-document
-    /// replacement, mirroring the incremental-edit path's own bump in
-    /// `noteTextEdit()` below.
     var editRevision: UInt64 = 0
     var lastExternalReplacementText: String?
     /// `true` while no `EditorView` hosts this system (Preview Only, between mounts): its text view has no delegate,
