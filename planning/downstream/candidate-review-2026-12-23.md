@@ -26,3 +26,5 @@ These are reproducible hypotheses until the before and after results are recorde
 ### Additional directory comparison
 
 The sidebar reader also receives lexical paths from a directory listing. Exercise the same two spellings as distinct entries supplied to the rescan diff, including the removal of only one spelling. Keep folder path hints separate from file identity. A synthetic listing does not establish which volume formats can store both names.
+
+The first fixture used the public URL initializer. Foundation converted both paths to the same bytes. That fixture stopped at its distinct-path prerequisite and never reached the diff. The actual reader retains both names but the lexical URLs still collapse. Treat an ambiguous listing as a retryable read error before presenting or operating on those rows. The public diff should invalidate all entries when given ambiguous input directly. Choosing either name for display could point an action at the other.

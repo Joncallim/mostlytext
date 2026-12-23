@@ -15,17 +15,34 @@ import Testing
     #expect(result.map(\.name) == ["folder", "f2.md", "f10.md"])
 }
 
-@Test func diffRetainsBothUnicodeSpellingsFromOneListing() throws {
-    let composed = entry("é.md")
-    let decomposed = entry("e\u{301}.md")
-    try #require(composed.url.path == decomposed.url.path)
-    try #require(!composed.url.path.utf8.elementsEqual(decomposed.url.path.utf8))
-    let listing = [composed, decomposed]
-    let initial = FileTreeDiff.diff(old: [], new: listing)
-    #expect(initial.added.map { Array($0.url.path.utf8) } == listing.map { Array($0.url.path.utf8) })
-    let removed = FileTreeDiff.diff(old: listing, new: [composed])
-    #expect(removed.removed.map { Array($0.url.path.utf8) } == [Array(decomposed.url.path.utf8)])
-    #expect(removed.added.isEmpty && removed.changed.isEmpty)
+@MainActor
+@Test func ambiguousListingCannotCreateTwoRowsForOnePath() async throws {
+    let root = URL(fileURLWithPath: "/tmp/ambiguous-sidebar", isDirectory: true).standardizedFileURL
+    let entries = ["é.md", "e\u{301}.md"].map {
+        DirectoryEntry(normalizedLexicalParent: root, name: $0, isDirectory: false,
+                       isHidden: false, isPackage: false, isSymbolicLink: false)
+    }
+    try #require(entries[0].url.path == entries[1].url.path)
+    try #require(!entries[0].name.utf8.elementsEqual(entries[1].name.utf8))
+    let model = FileTreeModel(
+        reader: StaticReader(contents: [root: entries]), watcher: TestWatching(),
+        preferences: FileTreePreferences(store: MemoryPreferenceStore()), supportedExtensions: ["md"]
+    )
+    defer { model.dispose() }
+    await model.setRoot(root)
+    #expect(model.rows.isEmpty)
+    guard case .rootUnreadable = model.availability else {
+        Issue.record("An ambiguous listing should use the retryable read error")
+        return
+    }
+}
+
+@Test func diffInvalidatesAmbiguousInputInsteadOfChoosingOneEntry() {
+    let item = entry("test.md")
+    let diff = FileTreeDiff.diff(old: [item, item], new: [item])
+    #expect(diff.removed == [item, item])
+    #expect(diff.added == [item])
+    #expect(diff.changed.isEmpty)
 }
 
 @Test func diffReportsAttributeChanges() {
