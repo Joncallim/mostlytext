@@ -84,6 +84,7 @@ struct SidebarMoveLifetimeTests {
         let file = folder.appendingPathComponent("A.md")
         let owner = try await window(coordinator, document: file, folder: folder)
         coordinator.recentFolderRoots.record(folder)
+        try #require(await owner.fileTreeModel.reveal(file))
         let start = try #require(owner.model.activeDocument)
         let directory = direction == "folder"
         let source = directory ? folder : file
@@ -101,8 +102,61 @@ struct SidebarMoveLifetimeTests {
         let newRoot = directory ? target : folder
         #expect(owner.model.folderURL == newRoot)
         #expect(owner.fileTreeModel.root == newRoot)
+        #expect(owner.fileTreeModel.selectedRootIsCurrent)
+        if directory {
+            #expect(owner.folderSearchModel.root == newRoot)
+            #expect(owner.fileTreeModel.selectedURL == newFile)
+            #expect(owner.fileTreeModel.rows.contains { $0.entry.url == newFile })
+        }
         #expect(coordinator.recentFolderRoots.roots.first == newRoot)
         #expect(try Data(contentsOf: newFile) == Data("baseline".utf8))
         try await verifySession(coordinator, file: newFile, epoch: after.recoveryEpoch)
+    }
+
+    @Test func newRootChoiceAtTheSameNameKeepsItsOwnSelection() async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let tree = try FolderSearchModelTests.TempTree(["old/A.md": "original"])
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let root = tree.root.appendingPathComponent("old", isDirectory: true)
+        let moved = tree.root.appendingPathComponent("moved", isDirectory: true)
+        let source = root.appendingPathComponent("A.md")
+        let owner = try await window(coordinator, document: source, folder: root)
+        coordinator.recentFolderRoots.record(root)
+        let move = try SidebarMove(from: root, coordinator: coordinator)
+        try FileManager.default.moveItem(at: root, to: moved)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        let other = root.appendingPathComponent("other.md")
+        try Data("new folder".utf8).write(to: other)
+        await owner.setFileTreeRoot(root)
+        coordinator.recentFolderRoots.record(root)
+        try #require(await owner.fileTreeModel.reveal(other))
+        await move.finish(at: moved)
+        #expect(owner.model.activeDocument?.fileURL == moved.appendingPathComponent("A.md"))
+        #expect(owner.model.folderURL == root)
+        #expect(owner.fileTreeModel.root == root)
+        #expect(owner.fileTreeModel.selectedRootIsCurrent)
+        #expect(owner.fileTreeModel.selectedURL == other)
+        #expect(owner.folderSearchModel.root == root)
+        #expect(coordinator.recentFolderRoots.roots.first == root)
+    }
+
+    @Test func replacementAtTheDestinationDoesNotInheritTheDraft() async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let tree = try FolderSearchModelTests.TempTree(["A.md": "baseline"])
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let source = tree.root.appendingPathComponent("A.md")
+        let target = tree.root.appendingPathComponent("B.md")
+        let owner = try await window(coordinator, document: source, folder: tree.root)
+        let move = try SidebarMove(from: source, coordinator: coordinator)
+        owner.model.tabStore.updateActiveDocument { $0.updatingText(draft) }
+        let original = try #require(owner.model.activeDocument)
+        try FileManager.default.moveItem(at: source, to: target)
+        try Data("other".utf8).write(to: target, options: .atomic)
+        await move.finish(at: target)
+        #expect(owner.model.activeDocument?.recoveryEpoch == original.recoveryEpoch)
+        #expect(owner.model.activeDocument?.fileURL == source)
+        #expect(owner.model.activeDocument?.text.isExactlyEqual(to: draft) == true)
+        #expect(try Data(contentsOf: target) == Data("other".utf8))
+        try await verifySession(coordinator, file: source, epoch: original.recoveryEpoch)
     }
 }

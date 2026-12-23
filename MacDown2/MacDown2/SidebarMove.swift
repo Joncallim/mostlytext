@@ -42,12 +42,23 @@ struct SidebarMove {
                 accepted.append(window)
             }
         }
-        guard !accepted.isEmpty, Self.identity(at: destination) == object else { return }
+        if !accepted.isEmpty {
+            await updateFolders(in: coordinator, windows: accepted, destination: destination)
+        }
+    }
+
+    private func updateFolders(
+        in coordinator: WindowCoordinator,
+        windows accepted: [Recipient],
+        destination: URL
+    ) async {
         for window in accepted {
             guard let owner = window.live(in: coordinator) else { continue }
-            window.remapFolder(in: owner, from: source, to: destination)
             owner.externalFileController.synchronize(with: owner.model.activeDocument)
+            guard Self.identity(at: destination) == object else { return }
+            await window.remapFolder(in: owner, from: source, to: destination)
         }
+        guard Self.identity(at: destination) == object else { return }
         updateRecents(destination)
         coordinator.scheduleSaveSession()
     }
@@ -66,6 +77,7 @@ struct SidebarMove {
         private let folderRevision: UInt
         private let request: UInt
         private let tree: FileTreeOperationContext
+        private let rootIdentity: FileTreeRootIdentity?
         private let lifetimes: [UUID: UUID]
 
         init(_ owner: WindowController) {
@@ -73,6 +85,7 @@ struct SidebarMove {
             folderRevision = owner.model.folderAssociationRevision
             request = owner.workspaceRootRequestGeneration
             tree = owner.fileTreeModel.beginOperation()
+            rootIdentity = owner.fileTreeModel.selectedRootIdentity
             lifetimes = owner.model.tabStore.tabs.reduce(into: [:]) {
                 $0[$1.id] = $1.document.recoveryEpoch
             }
@@ -88,12 +101,38 @@ struct SidebarMove {
             return controller
         }
 
-        func remapFolder(in owner: WindowController, from old: URL, to new: URL) {
+        func remapFolder(in owner: WindowController, from old: URL, to new: URL) async {
             guard owner.model.folderAssociationRevision == folderRevision,
-                  owner.workspaceRootRequestGeneration == request,
-                  owner.fileTreeModel.isCurrent(tree) else { return }
+                  owner.workspaceRootRequestGeneration == request else { return }
+            let model = owner.fileTreeModel
+            guard let root = owner.model.folderURL, let updated = moving(root, from: old, to: new) else {
+                let current = SidebarMove.identity(at: old)
+                if model.isCurrent(tree), current == nil || current == SidebarMove.identity(at: new) {
+                    model.itemWasRenamed(from: old, to: new)
+                }
+                return
+            }
+
+            // A rename of a watched root can legitimately tear down its
+            // watcher. A new root choice changes the window request. Check
+            // that request and the physical folder, then reopen its index.
+            guard let rootIdentity, model.root == root,
+                  FileTreeRootIdentity(url: updated) == rootIdentity else { return }
+            let selected = model.selectedURL.flatMap { moving($0, from: old, to: new) }
             owner.model.remapFolderRoot(from: old, to: new)
-            owner.fileTreeModel.itemWasRenamed(from: old, to: new)
+            await owner.setFileTreeRoot(updated)
+            if let selected, owner.workspaceRootRequestGeneration == request &+ 1,
+               model.root == updated, model.selectedURL == nil,
+               model.selectedRootIdentity == rootIdentity, !owner.isClosed {
+                await model.reveal(selected)
+            }
+        }
+
+        private func moving(_ url: URL, from old: URL, to new: URL) -> URL? {
+            let prefix = old.pathComponents
+            guard url.pathComponents.starts(with: prefix) else { return nil }
+            let suffix = url.pathComponents.dropFirst(prefix.count).joined(separator: "/")
+            return suffix.isEmpty ? new : new.appendingPathComponent(suffix, isDirectory: url.hasDirectoryPath)
         }
     }
 }
