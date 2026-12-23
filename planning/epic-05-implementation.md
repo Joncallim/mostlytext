@@ -773,6 +773,14 @@ points and offset 1,007,004 was outside [1,005,100, 1,005,404). A
 live scroll must still release that lower bound.
 
 
+When AppKit repeats a selection notification for the original unmarked
+insertion, leave its measured position intact. Cancel it as soon as the
+reader moves, even if they return to the same place. A repeated redraw
+can carry the measurement only within one storage, parser and presentation
+generation. The [Debug failure](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8000681065)
+and the [independent Release control](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8000586298)
+require the same geometry checks before and after this change.
+
 If layout is missing on the final publication, clear the old paint and
 use the existing coverage task for one fresh measurement under the same
 parser and presentation ownership. Only a successful redraw can schedule
