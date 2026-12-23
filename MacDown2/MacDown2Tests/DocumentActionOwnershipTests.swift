@@ -21,7 +21,11 @@ struct DocumentActionOwnershipTests {
         defer { coordinator.controllers.forEach { $0.close() } }
         await coordinator.openDocument(at: url, folderRoot: root, folderAccessURL: root)
         let controller = try #require(coordinator.controllerForDocument(url: url))
-        await controller.setFileTreeRoot(root)
+        // Opening the document already installed this folder. A second
+        // request can be superseded by the window's activation refresh.
+        try #require(controller.workspaceRootRequestGeneration == 1)
+        try #require(controller.workspaceTreeRootAppliedGeneration == controller.workspaceRootRequestGeneration)
+        try #require(controller.folderSearchModel.root == root.standardizedFileURL)
         let origin = try FolderSearchOrigin(
             controller: controller, generation: controller.workspaceRootRequestGeneration,
             lexicalRoot: #require(controller.fileTreeModel.root),
