@@ -16,7 +16,7 @@ extension SessionViewStateRoundTripTests {
         try await settleInitialMonitoring(of: coordinator)
         let url = directory.appendingPathComponent("focused.md")
         try Data("second".utf8).write(to: url)
-        await coordinator.openDocument(at: url)
+        await coordinator.openDocument(at: url, useAmbientWindow: false)
         let focused = try #require(coordinator.controllerForDocument(url: url))
         let window = try #require(focused.window)
         try #require(first !== focused && coordinator.controllers.first === first)

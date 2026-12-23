@@ -118,6 +118,38 @@ struct ExternalFileControllerSaveAsNoticeTests {
         #expect(fixture.editor.textView.string == "next edit")
     }
 
+    @Test(arguments: [true, false])
+    func identicalReturningBytesRetireTheObsoleteDecision(conflict: Bool) async throws {
+        let helper = ExternalSourceFidelityTests()
+        let mine = "recovered\r\ne\u{301}"
+        let fixture = try helper.fixture(original: "initial")
+        defer { fixture.close() }
+        fixture.model.tabStore.updateActiveDocument { $0.updatingText(mine) }
+        fixture.editor.textView.string = mine
+        fixture.editor.selectedRange = NSRange(location: 2, length: 4)
+        let controller = fixture.controller
+        let document = try #require(fixture.model.activeDocument)
+        if conflict {
+            try Data("external".utf8).write(to: fixture.url)
+            try controller.handle(.available(document.fileStore.readSnapshot(from: fixture.url)))
+            try await helper.waitUntil("disk conflict") { controller.notice == .conflict }
+        } else {
+            try FileManager.default.removeItem(at: fixture.url)
+            controller.handle(.unavailable(fixture.url, .missingOrMoved))
+            try await helper.waitUntil("missing file") { controller.notice == .unavailable(.missingOrMoved) }
+        }
+        try Data(mine.utf8).write(to: fixture.url)
+        try controller.handle(.available(document.fileStore.readSnapshot(from: fixture.url)))
+        try await helper.waitUntil("same local bytes return") { fixture.model.activeDocument?.state == .clean }
+        #expect(controller.notice == .none)
+        #expect(controller.latestExternalSnapshot == nil)
+        #expect(fixture.model.activeDocument?.backingState == .available)
+        #expect(fixture.model.activeDocument?.pendingExternalRevision == nil)
+        #expect(fixture.editor.text.isExactlyEqual(to: mine))
+        #expect(fixture.editor.selectedRange == NSRange(location: 2, length: 4))
+        #expect(try Data(contentsOf: fixture.url) == Data(mine.utf8))
+    }
+
     @Test func queuedSourceObservationCannotInvalidateTheSaveAsDestination() async throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
