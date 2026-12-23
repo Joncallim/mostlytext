@@ -182,6 +182,34 @@ the first selection and close without presentation. Do not extend the
 delay to New, Open, the selected document or the separate Welcome
 refresh. Recheck that a newer writer keeps keyboard focus.
 
+### What the first presentation owns
+
+A reader can leave an old tab untouched until after a formatter writes
+to it. In a 12,000-row test both unchanged and replaced documents
+restored near 50,000 points instead of 100,000. The clip at mount still
+has a placeholder height. Carry a valid pixel-only request through the
+same attachment, cancellation and selection checks as a paragraph. Use
+the current, possibly clamped, selection after replacement. Clamp to the
+measured range and never infer a paragraph from an old pixel offset.
+A later wheel, selection, marked edit or replacement wins.
+
+In the private 18-tab app the selected middle tab opened at the saved
+720-point width. Resizing it and quitting lost the change. Give the
+selected window first opportunity to use AppKit's shared frame name.
+Keep registration, tab order and the returned first document in file
+order. A newer window must keep its own claim. Preserve the component
+test ban on reading or writing AppKit's frame preferences. Verify a real
+resize and a second launch in the disposable profile.
+
+First display must expose the same sidebar action as the original
+window. SwiftUI supplied its own extra action when attaching the
+controller later. Keep the existing labelled action and suppress the
+automatic one using the system toolbar API. Check selection by the
+native group, typed replacement and undo, a close before display and
+separate presentation without focus. A plain AppKit control shows that
+ordering a newly detached tab can make it key. Do not force a different
+focus policy in the app.
+
 ## Active composition during external changes (MostlyText #12 and #19)
 
 The live baseline `ff83bd2a` and the combined editor branches share the affected controller, monitor and binding.
