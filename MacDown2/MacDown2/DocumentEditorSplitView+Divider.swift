@@ -5,6 +5,10 @@ import Workspace
 /// text insets and a short line when the sidebar narrows the document.
 /// Resizing never changes the tab's stored preference.
 enum DocumentSplit {
+    // At minimum height, Find can scroll within 64 points above the
+    // document. Both the status strip and text still have room to draw.
+    static let minimumHeight: CGFloat = 164
+    static let minimumReadingHeight: CGFloat = 100
     static let minimumPaneWidth: CGFloat = 96
     static let minimumWidth = minimumPaneWidth * 2 + dividerWidth
 

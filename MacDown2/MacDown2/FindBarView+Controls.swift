@@ -46,13 +46,13 @@ struct FindBarViewport<Content: View>: View {
 
     var body: some View {
         // Leave room for editable text and the status bar in a short window.
-        let limit = max(0, availableHeight * 0.6)
+        let limit = max(0, availableHeight - DocumentSplit.minimumReadingHeight)
         ScrollView(.vertical) {
             content
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(height: min(contentHeight ?? limit, limit))
+        .frame(height: min(contentHeight ?? 64, limit))
     }
 }
 

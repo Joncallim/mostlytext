@@ -207,6 +207,7 @@ struct DocumentEditorSplitView: View {
                 }
             }
         }
+        .frame(minHeight: DocumentSplit.minimumHeight)
         .onChange(of: previewLayout.showsEditor) { _, _ in
             if previewLayout.showsPreview, PreviewRouter.previewKind(for: document.format) == .markdown {
                 scrollController.previewWidthDidChange()
