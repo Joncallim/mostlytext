@@ -54,3 +54,30 @@ unsupported non-UUID JSON. A file review can identify only a single
 regular file. Revalidate its original directory, identity and contents
 before offering it to Finder. A refused or changed path cannot be used
 to move or write anything. No other catalog behavior should change.
+
+## Preserve dormant folder access without granting it
+
+During the integrated test (`48a05de9`) a restored tab lost two fields
+on autosave and normal quit. The guest held a valid 1,020-character
+base64 bookmark from signed build 7. The local Release executable had
+no team ID. At resolution the guest bookmark agent logged that it could
+not get a bundle identifier for the process. The tree remained empty,
+which is safe. The coordinator then rebuilt the session from the empty
+tree and dropped the bookmark and its display alias. Signing differences
+are a plausible trigger, not proof that all resolution failures share it.
+
+Use #486's folder-selection authority in the current integration. Retain
+an unresolved bookmark and optional alias as passive, per-tab session
+data only. Never open a folder, start access, create a bookmark from the
+alias or use a different identity when resolution fails. Restore still
+resolves through the security-scoped API on a later launch. A new folder
+request, explicit clearing, changed association or different tab must
+supersede passive data. A resolved tree continues through the identity
+checks that prevent a replaced path from acquiring authority.
+
+The earlier design for removing deleted **recent** folders does not
+govern this tab's session data. No change to recents, source migration,
+catalog permissions, sidebar access or the on-disk version. Reproduce
+the failed session round trip with an unresolvable token, both with and
+without an alias. Verify a real guest session and an authorized signed
+reader, as well as explicit changes and the existing retargeting tests.

@@ -243,7 +243,7 @@ extension WindowCoordinator {
                 // The editor's true primary selection, not AppKit's topmost range:
                 // with several selections they differ (#183 F23).
                 let selectedRange = system?.selectionSet.primaryRange
-                let folder = controller.sessionFolderBookmark()
+                let folder = controller.sessionFolderBookmark(for: tab.id)
                 return ControllerTabSnapshot(
                     controller: controller,
                     tab: TabSnapshot(

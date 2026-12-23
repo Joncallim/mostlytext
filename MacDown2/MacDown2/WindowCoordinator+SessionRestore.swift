@@ -337,6 +337,11 @@ extension WindowCoordinator {
                     // bookmark without changing the session schema.
                     scheduleSaveSession()
                 }
+            } else {
+                // Access can be temporarily unavailable to this process.
+                // Preserve the original bytes for a later launch without
+                // opening, indexing or minting access from the alias.
+                controller.unresolvedSessionFolder = .init(tabID: tab.id, data: bookmark, alias: tab.folderRootAlias)
             }
         }
     }

@@ -8125,7 +8125,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:16"
+        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:21"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -9125,7 +9125,7 @@
       },
       "callsites": [
         "MacDown2/MacDown2/WindowController+Encoding.swift:81",
-        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:49"
+        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:54"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -9623,7 +9623,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:51"
+        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:56"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -14243,7 +14243,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:20"
+        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:25"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -14278,7 +14278,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:14"
+        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:19"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -14348,7 +14348,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:26"
+        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:31"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -14491,7 +14491,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:24"
+        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:29"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -14561,7 +14561,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:22"
+        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:27"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -15426,7 +15426,7 @@
       },
       "callsites": [
         "MacDown2/MacDown2/FileSaveFailurePresentation.swift:17",
-        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:17"
+        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:22"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -15461,7 +15461,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:18"
+        "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift:23"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -16066,8 +16066,8 @@
         "MacDown2/MacDown2/ExportCoordinator.swift:104",
         "MacDown2/MacDown2/WindowController+Close.swift:76",
         "MacDown2/MacDown2/WindowController+Encoding.swift:52",
-        "MacDown2/MacDown2/WindowController.swift:138",
-        "MacDown2/MacDown2/WindowController.swift:216",
+        "MacDown2/MacDown2/WindowController.swift:140",
+        "MacDown2/MacDown2/WindowController.swift:218",
         "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift:27"
       ],
       "callsite_evidence": "direct_literal_static_match",
@@ -23781,7 +23781,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/JSONSupport/JSONOutlineBuilder.swift:93"
+        "MacDown2/Packages/MacDownKit/Sources/JSONSupport/JSONOutlineBuilder.swift:96"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -24351,7 +24351,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/JSONSupport/JSONOutlineBuilder.swift:92"
+        "MacDown2/Packages/MacDownKit/Sources/JSONSupport/JSONOutlineBuilder.swift:95"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -25711,7 +25711,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift:204"
+        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift:214"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -25813,7 +25813,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift:173"
+        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift:183"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -26293,7 +26293,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+Saving.swift:218"
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+Saving.swift:214"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"

@@ -55,6 +55,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     /// When the workspace index was last re-walked (`refreshWorkspaceIndex`).
     var lastWorkspaceIndexRefresh: Date?
     var lastWorkspaceIndexRefreshRoot: URL?
+    var unresolvedSessionFolder: UnresolvedSessionFolder?
     /// Root-request identity prevents an older A → B → A completion from
     /// claiming freshness for the latest request that happens to use the same URL.
     var workspaceRootSelection: SelectedFolder?
