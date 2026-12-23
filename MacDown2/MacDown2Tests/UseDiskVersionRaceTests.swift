@@ -42,6 +42,7 @@ struct UseDiskVersionRaceTests {
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         let coordinator = WindowCoordinator(
             sessionStore: WorkspaceSessionStore(fileURL: directory.appendingPathComponent("session")),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,

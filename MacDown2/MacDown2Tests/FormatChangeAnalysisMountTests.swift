@@ -82,7 +82,8 @@ struct FormatChangeAnalysisMountTests {
         let url = root.appendingPathComponent("format-change." + suffix)
         let text = #"{"a": 1}"#
         try Data(text.utf8).write(to: url)
-        try model.tabStore.newTab(document: FileDocument(fileURL: url).load())
+        let document = try FileDocument(fileURL: url, recoveryBuffer: coordinator.recoveryBuffer).load()
+        model.tabStore.newTab(document: document)
         let tab = try #require(model.tabStore.activeTab)
         let harness = Harness(
             hosting: NSHostingView(rootView: AnyView(EmptyView())),

@@ -32,6 +32,7 @@ final class PreviewProductionFixture {
         self.preferences = preferences
         let coordinator = WindowCoordinator(
             sessionStore: WorkspaceSessionStore(fileURL: folder.appendingPathComponent("session.json")),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),

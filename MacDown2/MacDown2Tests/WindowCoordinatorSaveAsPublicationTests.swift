@@ -31,7 +31,8 @@ struct WindowCoordinatorSaveAsPublicationTests {
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let panel = FakeFilePanelProvider()
         panel.nextSaveURL = destinationURL
@@ -63,12 +64,14 @@ struct WindowCoordinatorSaveAsPublicationTests {
         let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             sessionStore: sessions,
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
 
         let result = await coordinator.saveSessionResult()

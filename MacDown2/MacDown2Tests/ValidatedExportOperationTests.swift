@@ -39,11 +39,14 @@ struct ValidatedExportOperationTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         func makeController(_ name: String) throws -> WindowController {
             let model = coordinator.makeWindowModel()
@@ -246,7 +249,9 @@ struct ValidatedExportOperationTests {
         #expect(result == nil)
         #expect(!coordinator.isExporting(first.model))
     }
+}
 
+extension ValidatedExportOperationTests {
     @Test func closeAfterContributionWorkRevokesPublication() async throws {
         let item = try fixture()
         let coordinator = item.coordinator
@@ -274,9 +279,7 @@ struct ValidatedExportOperationTests {
             #expect(!coordinator.isExporting(first.model))
         }
     }
-}
 
-extension ValidatedExportOperationTests {
     @Test func closeBeforeTaskStartsNeverPresentsTheSheet() async throws {
         let item = try fixture()
         let coordinator = item.coordinator

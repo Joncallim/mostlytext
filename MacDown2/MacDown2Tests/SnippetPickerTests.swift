@@ -60,12 +60,15 @@ struct SnippetPickerTests {
     private func makeFixture(text: String) throws -> Fixture {
         let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let model = coordinator.makeWindowModel()
         model.tabStore.newTab(document: FileDocument(text: text))

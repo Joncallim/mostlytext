@@ -41,6 +41,7 @@ struct DeletedDocumentDiscardTests {
         let defaults = try #require(UserDefaults(suiteName: "discard-deleted-\(UUID().uuidString)"))
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
             recoveryBuffer: buffer,
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),

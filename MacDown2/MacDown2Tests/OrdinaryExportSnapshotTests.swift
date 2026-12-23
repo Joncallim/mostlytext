@@ -130,13 +130,15 @@ struct OrdinaryExportSnapshotTests {
         themeController.setAppearance(.light)
         let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
             recoveryBuffer: RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("recovery")),
             themeController: themeController,
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: settings
+            appSettings: settings,
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let exporter = ExportCoordinator(
             coordinator: coordinator,

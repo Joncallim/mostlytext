@@ -315,6 +315,7 @@ extension WorkspaceIndexRefreshBehaviorTests {
         try FileManager.default.createDirectory(at: stateDirectory, withIntermediateDirectories: true)
         let coordinator = WindowCoordinator(
             sessionStore: WorkspaceSessionStore(fileURL: stateDirectory.appendingPathComponent("session.json")),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
