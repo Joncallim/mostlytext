@@ -7,7 +7,7 @@ final class EditorAttachmentScrollView: NSScrollView {
     /// matching contraction should restore their top, not reveal the caret.
     private struct ClampedReader {
         let top: CGFloat
-        let expanded: NSRect
+        let viewport: NSRect
         let revision: UInt64
     }
 
@@ -17,6 +17,14 @@ final class EditorAttachmentScrollView: NSScrollView {
     func cancelResizeCorrection() {
         resizeGeneration &+= 1
         reader = nil
+    }
+
+    func selectionDidChange(in view: NSTextView) {
+        // AppKit can repeat an unchanged selection while the clip tiles.
+        // Explicit navigation already cancels even at the same coordinates.
+        if !isEndInsertion(view) {
+            cancelResizeCorrection()
+        }
     }
 
     override func viewDidMoveToWindow() {
@@ -62,41 +70,47 @@ final class EditorAttachmentScrollView: NSScrollView {
 
         let current = clip.bounds
         guard current.height > 0, current.width == prior.width, isCurrent() else { return }
-        let held = previous.flatMap { anchor in
-            anchor.revision == revision && anchor.expanded == prior ? anchor.top : nil
+        var held = previous.flatMap { anchor in
+            anchor.revision == revision && anchor.viewport.size == prior.size &&
+                samePosition(anchor.viewport, prior) ? anchor.top : nil
         }
-        if current.height > prior.height, current.minY < prior.minY, held != nil || end > prior.maxY + 0.5 {
-            reader = ClampedReader(top: held ?? prior.minY, expanded: current, revision: revision)
-            return
+        if current.height > prior.height, end > prior.maxY + 0.5, held == nil {
+            held = max(0, prior.minY)
         }
-        guard current.height < prior.height, current.origin == prior.origin,
-              let desired = held ?? endOffset(in: system, prior: prior, height: current.height, end: end),
+        // AppKit can pass through a page that fits, or through the exact
+        // scroll limit, before reaching the final height. Keep the reader's
+        // top while it is indistinguishable from that limit.
+        defer {
+            let visible = clip.bounds
+            if let held, visible.maxY + 0.5 >= view.frame.maxY, isCurrent() {
+                reader = ClampedReader(top: held, viewport: visible, revision: revision)
+            }
+        }
+        guard current.height < prior.height, samePosition(prior, current),
+              let desired = held ?? endOffset(prior: prior, current: current, end: end, view: view),
               desired > current.minY else { return }
         let bounds = current.offsetBy(dx: 0, dy: desired - current.minY)
         let targetY = clip.constrainBoundsRect(bounds).minY
         guard targetY > current.minY, clip.bounds == current, isCurrent() else { return }
         clip.scroll(to: NSPoint(x: current.minX, y: targetY))
-        guard contentView === clip, documentView === view else { return }
-        reflectScrolledClipView(clip)
-        // AppKit may restore the height in several smaller steps.
-        if let held, targetY + 0.5 < held, isCurrent() {
-            reader = ClampedReader(top: held, expanded: clip.bounds, revision: revision)
+        if contentView === clip, documentView === view {
+            reflectScrolledClipView(clip)
         }
     }
 
+    private func samePosition(_ first: NSRect, _ second: NSRect) -> Bool {
+        // The top inset can appear and disappear during the same resize.
+        first.minX == second.minX && abs(max(0, first.minY) - max(0, second.minY)) <= 0.5
+    }
+
     private func endOffset(
-        in system: EditorTextSystem, prior: NSRect, height: CGFloat, end: CGFloat
+        prior: NSRect, current: NSRect, end: CGFloat, view: EditorTextView
     ) -> CGFloat? {
-        if prior.minY <= 0 {
-            // A page that fitted before tiling has a frame padded to the
-            // viewport. Follow its measured text, never that padding.
-            guard let signature = system.lastFrameSyncSignature, signature.editRevision == system.editRevision,
-                  signature.width == system.textView.frame.width, system.measuredContentHeight <= prior.maxY + 0.5
-            else { return nil }
-            return min(end, system.measuredContentHeight) - height
-        }
-        // The clip can extend beyond the frame by the bottom content inset.
-        return end <= prior.maxY + 0.5 ? prior.maxY - height : nil
+        guard end <= prior.maxY + 0.5 else { return nil }
+        // Previously fitting pages have a padded frame. Use its actual
+        // post-tile edge, even when an edit invalidated the height meter.
+        let edge = prior.minY <= 0 ? min(prior.maxY, view.frame.maxY) : prior.maxY
+        return edge - current.height
     }
 
     private func ownsEndInsertion(_ view: EditorTextView, _ system: EditorTextSystem) -> Bool {
@@ -104,8 +118,12 @@ final class EditorAttachmentScrollView: NSScrollView {
               system.canApplyCommandEdit, !system.isApplyingMultiRangeTransaction,
               !system.isRestoringReadingPosition, system.pendingExternalViewport == nil,
               system.pendingScrollOffset == nil, system.sourceReveal == nil, system.pendingCaretJump == nil,
-              system.redrawAnchor == nil, view.selectedRanges.count == 1,
-              let length = view.textStorage?.length, length > 0 else { return false }
+              system.redrawAnchor == nil else { return false }
+        return isEndInsertion(view)
+    }
+
+    private func isEndInsertion(_ view: NSTextView) -> Bool {
+        guard view.selectedRanges.count == 1, let length = view.textStorage?.length, length > 0 else { return false }
         return view.selectedRange() == NSRange(location: length, length: 0)
     }
 }

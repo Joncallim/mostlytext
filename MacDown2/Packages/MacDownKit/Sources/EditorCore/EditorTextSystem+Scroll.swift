@@ -271,7 +271,7 @@ public extension EditorTextSystem {
     }
 
     internal func cancelExternalViewportForChangedSelection() {
-        (scrollView as? EditorAttachmentScrollView)?.cancelResizeCorrection()
+        (scrollView as? EditorAttachmentScrollView)?.selectionDidChange(in: textView)
         cancelRedrawForChangedSelection()
         if let jump = pendingCaretJump, selectedRange != jump.range {
             pendingCaretJump = nil
