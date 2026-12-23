@@ -20,6 +20,29 @@ public final class EditorTextView: NSTextView {
     /// `TextKitStack`), never the reverse.
     weak var owningSystem: EditorTextSystem?
 
+    /// TextKit sometimes changes its extra row back to the system font
+    /// after an animation. Do not clip the visible row before the clip
+    /// view sees the resize. Never grow the frame or look up distant text.
+    override public func setFrameSize(_ newSize: NSSize) {
+        var size = newSize
+        let current = frame.size
+        if size.width == current.width, size.height < current.height, !checkingLastRow,
+           let system = owningSystem, !system.isDetachedFromEditorView, window != nil {
+            let revision = system.contentRevision
+            checkingLastRow = true
+            let minimum = system.visibleEmptyRowExtent
+            checkingLastRow = false
+            // The lookup may have delivered a more recent resize.
+            guard frame.size == current, system.contentRevision == revision else { return }
+            if let minimum {
+                size.height = max(size.height, min(current.height, minimum))
+            }
+        }
+        super.setFrameSize(size)
+    }
+
+    private var checkingLastRow = false
+
     /// The owning tab's own undo manager rather than the window's shared one.
     override public var undoManager: UndoManager? {
         owningSystem?.undoManager ?? super.undoManager
