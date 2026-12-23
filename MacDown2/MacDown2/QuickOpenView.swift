@@ -157,6 +157,9 @@ struct QuickOpenRowView: View {
     }
 
     static func accessibilityLabel(for path: IndexedPath, locale: Locale) -> String {
+        if path.relativePath.utf8.elementsEqual(path.basename.utf8) {
+            return path.basename
+        }
         let bundle = ViewLocalizationBundle.resolve(locale: locale, in: .main)
         return String(localized: "\(path.basename), \(path.relativePath)", bundle: bundle, locale: locale)
     }
