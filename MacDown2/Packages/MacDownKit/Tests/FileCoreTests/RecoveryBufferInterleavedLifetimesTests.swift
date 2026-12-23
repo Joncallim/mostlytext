@@ -83,7 +83,7 @@ struct RecoveryBufferInterleavedLifetimesTests {
         try #require(try await buffer.saveCurrentLifetime(content: original, for: "A", version: 1, epoch: source))
         try #require(await buffer.migrateWithOutcome(
             from: "A", to: "B", content: original, version: 2,
-            sourceEpoch: source, destEpoch: dest
+            sourceEpoch: source, destinationEpoch: dest
         ).isComplete)
         let restarted = RecoveryBuffer(
             recoveryDirectory: directory,
