@@ -82,6 +82,51 @@ failed run and require independent review before merge. This engineering
 pass cannot substitute for the final signed external-change matrix or
 the repeated release suites under [Release Hardening](RELEASE_HARDENING.md).
 
+### Decision after the two-tab experiment
+
+The [original mounted failure](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-8000609484)
+had nine failed assertions. The editor initially clipped 4,425.03 points
+to 3,720 in Split. The final text container was 269 points wide instead
+of the initial 351. With identical settled viewport sizes, delaying the
+pixel request until after layout or repeating it after layout still
+failed five assertions each. Both returned the middle reader to offset
+665 instead of 702 in the source even though the clip was at 2,234
+points in both windows. TextKit estimates the height of text outside the
+visible region. An absolute pixel coordinate is not stable across mounts.
+
+An isolated diagnostic applied the measured source fragment and its local
+displacement after layout. It restored the three source locations, 1,449,
+702 and 1,449. All six remaining failures compared the old absolute pixel
+value, including its copy after saving again. The correct position at 702
+now needed 2,348.12 points. In editor only, the second pass hit the
+measured end of the shorter document frame. The regression must require
+the same visible source, local displacement within one point or the
+measured end clamp, the correct tail visibility, identical selection and
+bytes, and the *current* clip value in the next session. Retain the
+original nine failures and rerun this stronger source check before repair.
+
+* Store an optional editor hint in its own bounded key in the existing
+  reading preferences suite. Keep the main installation preferences,
+  session record and Preview-only hint unchanged. Reject invalid values.
+  Bind a hint to the tab, recovery lifetime, exact source digest, selection
+  and canonical pixel fallback. Do digest work away from the main thread.
+  Preserve matching deferred Welcome records. Revalidate the reread file.
+* Capture the current primary selection, raw offset and source fragment
+  together after recovery work and before the synchronous publication.
+  Publish hints only for a successful session. Losing all hints is safe.
+  Older sessions, changed content or a bad hint retain normal pixel
+  behavior. Never persist document text or a path in the reading suite.
+* Reuse the editor's bounded viewport correction on the live mount.
+  Cancel stale work on navigation, editing, composition or detachment.
+  Recheck ownership after asking TextKit for geometry. Constrain to the
+  current clip and fragment. Hold intermediate editor scroll reports
+  until the correction has settled and explicitly notify the existing
+  Preview alignment owner. Preserve newer gestures in either pane.
+* Qualify the fallback, key limits, mid-save scroll, changed recovery
+  content, input races and the original mixed source. Review startup
+  efficiency independently after correctness. No change to admission or
+  the signed-candidate gates.
+
 ## Active composition during external changes (MostlyText #12 and #19)
 
 The live baseline `ff83bd2a` and the combined editor branches share the affected controller, monitor and binding.
