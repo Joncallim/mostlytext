@@ -58,6 +58,9 @@ struct FindBarLayoutTests {
         let query = try #require(field(in: host, matching: find.query))
         #expect(query.visibleRect.width >= 64)
         #expect(scrollView.contentView.bounds.height >= 22)
+        let roomForText = scrollView.contentView.visibleRect.width - 2 * editor.textView.textContainerInset.width
+        #expect(roomForText >= 16)
+        #expect(model.tabStore.activeTab?.previewLayout == .split(fraction: 0.15))
         #expect(editor.text == source)
     }
 
