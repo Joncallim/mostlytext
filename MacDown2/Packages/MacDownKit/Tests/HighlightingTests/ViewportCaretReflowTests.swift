@@ -63,6 +63,42 @@ struct ViewportCaretReflowTests {
         }
     }
 
+    @Test("A missing viewport can defer final coverage once without keeping the insertion alive",
+          arguments: [true, false])
+    func missingViewportDuringFinalPaint(restored: Bool) async throws {
+        let source = "## Final\n" + String(repeating: "ordinary paragraph\n", count: 53000)
+        try await withEditor(source: source) { system, highlighter, _ in
+            let session = try #require(highlighter.viewportSession)
+            let painter = try #require(highlighter.viewportPainter)
+            let scroll = try #require(system.scrollView)
+            await session.waitForPendingParse()
+            let publish = try #require(session.onPublication)
+            session.onPublication = nil
+            defer { session.onPublication = publish }
+            let insertion = NSRange(location: 3, length: 0)
+            system.selectedRange = insertion
+            system.textView.insertText("z", replacementRange: insertion)
+            painter.refreshAfterPublication(.invalidated)
+            painter.paintVisible()
+            try #require(system.redrawAnchor != nil)
+            await session.waitForPendingParse()
+            let before = painter.validationPassCount
+            // Keep the physical text view and responder mounted while making
+            // the editor's geometry temporarily unavailable to the painter.
+            system.scrollView = nil
+            defer { system.scrollView = scroll }
+            painter.refreshAfterPublication(.parsed)
+            try #require(painter.validationPassCount == before)
+            if restored { system.scrollView = scroll }
+            for _ in 0 ..< 100 where system.redrawAnchor != nil {
+                await Task.yield()
+            }
+            #expect(system.redrawAnchor == nil)
+            #expect(!painter.hasPendingCoverageCheck)
+            #expect(painter.validationPassCount == before + (restored ? 1 : 0))
+        }
+    }
+
     private func withEditor(source: String,
                             perform: (EditorTextSystem, NeonSyntaxHighlighter, ReflowSource) async throws -> Void)
         async throws {
