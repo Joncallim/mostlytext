@@ -98,6 +98,28 @@ import Testing
     #expect(recents.roots == [alias.standardizedFileURL])
 }
 
+@MainActor
+@Test func earlierFolderMoveCannotRefreshAReplacementGrant() throws {
+    let parent = temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: parent) }
+    let first = parent.appendingPathComponent("folder", isDirectory: true)
+    let moved = parent.appendingPathComponent("moved", isDirectory: true)
+    try FileManager.default.createDirectory(at: first, withIntermediateDirectories: false)
+    let settings = FileTreePreferences(store: MemoryPreferenceStore())
+    let recents = RecentFolderRoots(preferences: settings)
+    recents.record(first)
+    let deliver = recents.prepareRemap(from: first)
+    try FileManager.default.moveItem(at: first, to: moved)
+    try FileManager.default.createDirectory(at: first, withIntermediateDirectories: false)
+    recents.record(first)
+    try #require(recents.roots == [first])
+    deliver(moved)
+    let reopened = RecentFolderRoots(preferences: settings)
+    #expect(recents.roots == [first])
+    #expect(reopened.roots == [first])
+    #expect(reopened.resolve(first)?.accessURL == first.resolvingSymlinksInPath().standardizedFileURL)
+}
+
 @Test func tenThousandEntryListingArrangementAndFlatteningBenchmark() throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     defer { try? FileManager.default.removeItem(at: root) }

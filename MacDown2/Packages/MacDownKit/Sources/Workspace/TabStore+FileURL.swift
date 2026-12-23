@@ -38,14 +38,18 @@ public extension TabStore {
     /// Applies an in-app move/rename to an open document. External watcher
     /// events deliberately do not call this; that is E18 territory.
     @discardableResult
-    func documentWasRenamed(from old: URL, to new: URL) async -> Bool {
+    func documentWasRenamed(
+        from old: URL, to new: URL,
+        admitting: @MainActor (WorkspaceTab, URL) -> Bool = { _, _ in true }
+    ) async -> Bool {
         let oldRoot = old.standardizedFileURL
         let newRoot = new.standardizedFileURL
         var changes: [RenameChange] = []
         for (index, tab) in tabs.enumerated() {
             let document = tab.document
             guard let fileURL = document.fileURL?.standardizedFileURL,
-                  let remapped = remappedFileURL(fileURL, from: oldRoot, to: newRoot)
+                  let remapped = remappedFileURL(fileURL, from: oldRoot, to: newRoot),
+                  admitting(tab, remapped)
             else { continue }
             do {
                 let replacement = try await document.renamed(to: remapped, preparedBy: document.recoveryBuffer)
@@ -53,7 +57,7 @@ public extension TabStore {
                 // Epoch minting suspends. If the tab changed while it was
                 // suspended, retain the current identity rather than publish
                 // this stale replacement over the user's newer text.
-                guard isCurrentRenameSource(document, at: index) else { continue }
+                guard isCurrentRenameSource(document, at: index), admitting(tabs[index], remapped) else { continue }
                 changes.append(RenameChange(index: index, document: document, replacement: replacement))
             } catch {
                 return false

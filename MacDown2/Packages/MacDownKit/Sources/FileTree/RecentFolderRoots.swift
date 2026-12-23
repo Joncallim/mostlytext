@@ -93,28 +93,41 @@ public final class RecentFolderRoots {
         storeBookmarks([])
     }
 
+    /// Capture the grants that exist before an asynchronous move. Recording
+    /// another folder at the vacated path must not transfer its permission.
+    public func prepareRemap(from old: URL) -> @MainActor (URL) -> Void {
+        let captured = Set(bookmarks)
+        return { [weak self] new in
+            self?.remap(from: old, to: new, including: captured)
+        }
+    }
+
     public func remap(from old: URL, to new: URL) {
+        remap(from: old, to: new, including: Set(bookmarks))
+    }
+
+    private func remap(from old: URL, to new: URL, including captured: Set<Data>) {
         let oldComponents = old.standardizedFileURL.pathComponents
+        var updated = roots
         var changed = false
-        roots = roots.map { root in
-            let components = root.standardizedFileURL.pathComponents
-            guard components.starts(with: oldComponents) else { return root }
-            changed = true
+        for index in roots.indices where captured.contains(bookmarks[index]) {
+            let components = roots[index].standardizedFileURL.pathComponents
+            guard components.starts(with: oldComponents) else { continue }
             let suffix = components.dropFirst(oldComponents.count).joined(separator: "/")
-            return suffix.isEmpty
+            let target = suffix.isEmpty
                 ? new.standardizedFileURL
                 : new.appendingPathComponent(suffix, isDirectory: true).standardizedFileURL
+            // Preserve the last grant if refreshing it fails. Leave unrelated
+            // entries untouched even if another directory now has their name.
+            let physical = target.resolvingSymlinksInPath().standardizedFileURL
+            if let refreshed = try? physical.bookmarkData(options: .withSecurityScope) {
+                bookmarks[index] = stored(bookmark: refreshed, lexicalURL: target)
+            }
+            updated[index] = target
+            changed = true
         }
         if changed {
-            // A root move invalidates an old path bookmark. Keep it until the
-            // replacement succeeds, so a bookmark generation failure cannot
-            // discard the last valid access grant.
-            for index in roots.indices {
-                let physical = roots[index].resolvingSymlinksInPath().standardizedFileURL
-                if let refreshed = try? physical.bookmarkData(options: .withSecurityScope) {
-                    bookmarks[index] = stored(bookmark: refreshed, lexicalURL: roots[index])
-                }
-            }
+            roots = updated
             save()
         }
     }
