@@ -127,6 +127,14 @@ struct SecuredHTMLPreviewNativeTests {
         try await Task.sleep(for: .milliseconds(350))
         #expect(try Self.requireReadableExplanation(in: fixture.host) === fallback)
         #expect(fixture.host.subviews.compactMap { $0 as? WKWebView }.isEmpty)
+        let saved = fixture.document.updatingText("<title>Saved again</title>").markClean()
+        let tab = fixture.tabID
+        fixture.owner.setCurrentPreviewDocument { (tab, saved) }
+        coordinator.update(host: fixture.host, document: saved, tabID: tab, owner: fixture.owner)
+        let next = try await fixture.page(title: "Saved again")
+        #expect(next !== page)
+        coordinator.webViewWebContentProcessDidTerminate(page)
+        #expect(fixture.host.subviews.contains(next))
     }
 
     @Test func disposingSavedPageRetiresItsWindowLoadWithoutClosingTheFolderGrant() async throws {

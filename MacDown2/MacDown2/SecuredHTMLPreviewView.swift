@@ -57,6 +57,7 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
         private var page: SecuredHTMLPage?
         private weak var pageOwner: PreviewResourceWindowState?
         private var scheduled: SecuredHTMLIdentity?
+        private var exhausted: SecuredHTMLIdentity?
         private var reloadTask: Task<Void, Never>?
         private var disposed = false
 
@@ -82,6 +83,8 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
             }
             guard page?.identity != identity, scheduled != identity else { return }
             cancelScheduled()
+            // A SwiftUI refresh after a crash must not renew the retry budget.
+            guard exhausted != identity else { return }
             scheduled = identity
             let source = document.text
             reloadTask = Task { @MainActor [weak self, weak host, weak owner] in
@@ -121,6 +124,7 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
                 }
                 return
             }
+            exhausted = nil
             retireCurrent()
             host.subviews.forEach { $0.removeFromSuperview() }
             do {
@@ -238,8 +242,11 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-            guard page?.webView === webView, page?.crashReloads == 0,
-                  scheduled == nil else { return }
+            guard page?.webView === webView else { return }
+            guard page?.crashReloads == 0, scheduled == nil else {
+                failDirectLoad(in: webView)
+                return
+            }
             page?.crashReloads += 1
             guard let navigation = webView.reload() else {
                 failDirectLoad(in: webView)
@@ -261,6 +268,9 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
 
         private func failDirectLoad(in webView: WKWebView) {
             guard page?.webView === webView else { return }
+            if page?.crashReloads == 1 {
+                exhausted = page?.identity
+            }
             let host = webView.superview
             retireCurrent()
             if let host {
