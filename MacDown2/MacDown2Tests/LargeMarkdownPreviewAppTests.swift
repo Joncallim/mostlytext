@@ -269,7 +269,9 @@ private extension LargeMarkdownPreviewAppTests {
         print("Line jump after timeout top=\(top) selected=\(selected) caretVisible=\(caretIsVisible(in: editor)) " +
             "headingMidY=\(String(describing: heading?.midY)) minimumMidY=\(viewport.maxY - viewport.height / 3)")
     }
+}
 
+extension LargeMarkdownPreviewAppTests {
     static func previewScrollIfPresent(
         in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem
     ) -> NSScrollView? {
@@ -297,13 +299,13 @@ private extension LargeMarkdownPreviewAppTests {
         visit(mounted.content, depth: 0)
         return result.count == 1 ? result[0] : nil
     }
-
-    static func hasRenderedViewportText(_ text: String, in scroll: NSScrollView) -> Bool {
-        HeadingNativeHarness.renderedViewportTextFrame(text, in: scroll) != nil
-    }
 }
 
 private extension LargeMarkdownPreviewAppTests {
+    static func hasRenderedViewportText(_ text: String, in scroll: NSScrollView) -> Bool {
+        HeadingNativeHarness.renderedViewportTextFrame(text, in: scroll) != nil
+    }
+
     /// The second block of page 195 exposed a self-sustaining layout pass
     /// when its preceding page fed a rounded height back into the stack.
     func checkPageBoundary(

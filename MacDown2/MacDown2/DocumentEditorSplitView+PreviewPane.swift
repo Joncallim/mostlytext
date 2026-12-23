@@ -1,11 +1,35 @@
 import AppKit
 import AppSettings
+import EditorCore
+import FileCore
+import MarkdownEngine
 import OutlineUI
 import Preview
 import SwiftUI
 import Themes
 
 extension DocumentEditorSplitView {
+    /// Read the live, clamped viewport. A saved pixel offset or a caret
+    /// need not identify the top visible line in this window.
+    func alignRestoredPreview() {
+        markdownPreviewNavigation?.alignWhenReady(tabID: tab.id, scroll: scrollController) {
+            guard let live = model.tabStore.activeTab, live.id == tab.id,
+                  case .split = live.previewLayout ?? Self.defaultPreviewLayout(from: appSettings?.previewExport),
+                  PreviewRouter.previewKind(for: live.document.format) == .markdown,
+                  let editor = editorStore.existingSystem(for: identity),
+                  editor.textView.window != nil, editor.canApplyCommandEdit,
+                  let session = parseStore.existingSession(for: identity),
+                  let parsed = session.document, let source = session.publishedText,
+                  let frame = previewDisplayCache.frame,
+                  frame == PreviewResourceParsedFrame(parserIdentity: session.identity, document: parsed),
+                  let top = editor.viewportSnapshot().topVisibleUTF16Offset,
+                  live.document.text.isExactlyEqual(to: source), editor.text.isExactlyEqual(to: source)
+            else { return false }
+            scrollController.restoreInitialEditorLine(parsed.sourceMap.line(atUTF16Offset: top))
+            return true
+        }
+    }
+
     @ViewBuilder
     var previewPane: some View {
         switch PreviewRouter.previewKind(for: document.format) {
@@ -27,6 +51,10 @@ extension DocumentEditorSplitView {
             }
             .onAppear {
                 markdownPreviewNavigation?.mounted = (tab.id, scrollController)
+                alignRestoredPreview()
+            }
+            .onChange(of: previewDisplayCache.frameID) { _, _ in
+                alignRestoredPreview()
             }
             .onDisappear {
                 if let navigation = markdownPreviewNavigation, navigation.mounted?.scroll === scrollController {

@@ -34,7 +34,7 @@ struct SessionViewStateRoundTripTests {
         }
     }
 
-    private func makeCoordinator(sessions: MemorySessionStore, recovery: RecoveryBuffer) -> WindowCoordinator {
+    func makeCoordinator(sessions: MemorySessionStore, recovery: RecoveryBuffer) -> WindowCoordinator {
         let preferences = FileTreePreferences()
         return WindowCoordinator(
             sessionStore: sessions,

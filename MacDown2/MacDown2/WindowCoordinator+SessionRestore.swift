@@ -2,6 +2,7 @@ import AppKit
 import EditorCore
 import FileCore
 import Foundation
+import Preview
 import Workspace
 
 /// The per-tab half of launch-time session restore. Split out of
@@ -208,6 +209,12 @@ extension WindowCoordinator {
     func makeRestoredController(tab: WorkspaceTab) -> WindowController {
         let model = makeWindowModel()
         model.tabStore.newTab(id: tab.id, document: tab.document)
+        // Hosting can mount a default split synchronously. Switching to
+        // Preview Only afterwards detaches that editor and loses the
+        // restored offset before the user first shows it.
+        if let previewLayout = tab.previewLayout {
+            model.tabStore.setPreviewLayout(previewLayout, for: tab.id)
+        }
         return makeWindowController(model: model)
     }
 
@@ -219,10 +226,10 @@ extension WindowCoordinator {
             textSystem.selectedRange = NSRange(location: cursorPosition, length: length)
         }
         if let scrollOffset = tab.scrollOffset {
+            if scrollOffset > 0, PreviewRouter.previewKind(for: tab.document.format) == .markdown {
+                controller.markdownPreviewNavigation.restoringTabID = tab.id
+            }
             textSystem.scrollOffset = CGFloat(scrollOffset)
-        }
-        if let previewLayout = tab.previewLayout {
-            controller.model.tabStore.setPreviewLayout(previewLayout, for: tab.id)
         }
         if let previewMode = tab.previewMode {
             controller.model.tabStore.setPreviewMode(previewMode, for: tab.id)

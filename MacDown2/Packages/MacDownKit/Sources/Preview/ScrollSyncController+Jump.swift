@@ -123,6 +123,15 @@ public extension ScrollSyncController {
         jumpHold = nil
     }
 
+    /// Use the restored editor only before either pane navigates. The map
+    /// can arrive before the editor attaches (publish now) or after it
+    /// (layout will resolve the retained line as usual).
+    func restoreInitialEditorLine(_ line: Int) {
+        guard line > 1, lastVisibleSourceLine == nil, pendingHeadingJump == nil, !isJumping else { return }
+        lastVisibleSourceLine = line
+        reanchorPreviewAfterContentChange()
+    }
+
     /// Resolve against the newly committed source map, even when no child
     /// has reported a height yet. Paged layout can mount this block directly.
     internal func restoredPreviewTarget() -> PreviewBlockTarget? {
