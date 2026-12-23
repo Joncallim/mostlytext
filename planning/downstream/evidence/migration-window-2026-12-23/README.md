@@ -81,3 +81,13 @@ catalog permissions, sidebar access or the on-disk version. Reproduce
 the failed session round trip with an unresolvable token, both with and
 without an alias. Verify a real guest session and an authorized signed
 reader, as well as explicit changes and the existing retargeting tests.
+
+### Publication ordering
+
+The coordinator also suspends while persisting recovery. A folder choice
+can change during that gap without starting another save. Test a replacement
+and an explicit clear at the existing recovery hook. Prepare document data
+before the suspension as today. Resolve the two folder fields from each
+still-current controller only at the last synchronous publication step,
+after document, identity and order checks. Keep pending Welcome records
+unmodified. Retain the same path/selection checks and no extra access.

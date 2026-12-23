@@ -5,8 +5,10 @@ import Testing
 import Workspace
 
 extension SessionViewStateRoundTripTests {
-    @Test(arguments: [false, true])
-    func unavailableFolderSurvivesPublicationWithoutAuthorizingItsAlias(hasAlias: Bool) async throws {
+    @Test(arguments: [false, true], [false, true])
+    func unavailableFolderSurvivesPublicationWithoutAuthorizingItsAlias(
+        hasAlias: Bool, duringSave: Bool
+    ) async throws {
         let files = FileManager.default
         let parent = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer { try? files.removeItem(at: parent) }
@@ -42,17 +44,31 @@ extension SessionViewStateRoundTripTests {
         if hasAlias {
             let replacement = parent.appendingPathComponent("selected", isDirectory: true)
             try files.createDirectory(at: replacement, withIntermediateDirectories: true)
-            controller.model.setFolderRoot(replacement)
-            await controller.enqueueFileTreeRoot(replacement).value
+            await changeFolder(to: replacement, on: controller, coordinator: owner, duringSave: duringSave)
             try #require(await owner.saveSessionResult().persisted)
             let chosen = try #require(store.session?.tabs.first)
             #expect(chosen.folderRootAlias == replacement.standardizedFileURL)
             #expect(chosen.folderRootBookmark != nil && chosen.folderRootBookmark != opaque)
         }
-        controller.model.setFolderRoot(nil)
-        await controller.enqueueFileTreeRoot(nil).value
+        await changeFolder(to: nil, on: controller, coordinator: owner, duringSave: duringSave)
         try #require(await owner.saveSessionForTermination().persisted)
         let cleared = try #require(store.session?.tabs.first)
         #expect(cleared.folderRootAlias == nil && cleared.folderRootBookmark == nil)
+    }
+
+    private func changeFolder(to url: URL?, on controller: WindowController, coordinator: WindowCoordinator,
+                              duringSave: Bool) async {
+        let change: @MainActor () async -> Void = {
+            controller.model.setFolderRoot(url)
+            await controller.enqueueFileTreeRoot(url).value
+        }
+        if duringSave {
+            coordinator.afterSessionRecoveryPersisted = {
+                coordinator.afterSessionRecoveryPersisted = nil
+                await change()
+            }
+        } else {
+            await change()
+        }
     }
 }

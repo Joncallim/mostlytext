@@ -293,6 +293,15 @@ extension DocumentActionOwnershipTests {
 extension LaunchRestoreSettlingTests {
     @Test(arguments: [false, true], [false, true])
     func savingSessionCannotAuthorizeARetargetedFolderAlias(retarget: Bool, queued: Bool) async throws {
+        try await verifyFolderAlias(retarget: retarget, queued: queued, duringWrite: false)
+    }
+
+    @Test(arguments: [false, true])
+    func retargetDuringRecoveryRetiresBothCapturedFolderFields(queued: Bool) async throws {
+        try await verifyFolderAlias(retarget: true, queued: queued, duringWrite: true)
+    }
+
+    private func verifyFolderAlias(retarget: Bool, queued: Bool, duringWrite: Bool) async throws {
         let (coordinator, directory) = try await makeCoordinatorWithADirtySession()
         defer {
             coordinator.controllers.forEach { $0.close() }
@@ -320,13 +329,23 @@ extension LaunchRestoreSettlingTests {
             try #require(owner.fileTreeModel.selectedRootIsCurrent)
         }
         if retarget {
-            try files.removeItem(at: alias)
-            try files.createSymbolicLink(at: alias, withDestinationURL: replacement)
-            try #require(!owner.fileTreeModel.selectedRootIsCurrent)
+            try retargetFolderAlias(alias, to: replacement, duringWrite: duringWrite, coordinator: coordinator)
+            if !duringWrite {
+                try #require(!owner.fileTreeModel.selectedRootIsCurrent)
+            }
         }
         let result = await coordinator.saveSessionForTermination()
         try #require(result.persisted)
         let saved = try #require(coordinator.sessionStore.loadSession()?.tabs.first)
+        if duringWrite {
+            #expect(saved.folderRootBookmark == nil && saved.folderRootAlias == nil)
+        }
+        try verifySavedFolder(saved, alias: alias, chosen: chosen, replacement: replacement, retarget: retarget)
+        #expect(owner.model.activeDocument?.text == "unsaved")
+    }
+
+    private func verifySavedFolder(_ saved: TabRecord, alias: URL, chosen: URL, replacement: URL,
+                                   retarget: Bool) throws {
         if let bookmark = saved.folderRootBookmark {
             var stale = false
             let resolved = try URL(resolvingBookmarkData: bookmark, options: [.withSecurityScope],
@@ -340,6 +359,25 @@ extension LaunchRestoreSettlingTests {
             #expect(retarget)
             #expect(saved.folderRootAlias == nil)
         }
-        #expect(owner.model.activeDocument?.text == "unsaved")
+    }
+
+    private func retargetFolderAlias(_ alias: URL, to replacement: URL, duringWrite: Bool,
+                                     coordinator: WindowCoordinator) throws {
+        let change = {
+            try FileManager.default.removeItem(at: alias)
+            try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: replacement)
+        }
+        if duringWrite {
+            coordinator.afterSessionRecoveryPersisted = {
+                coordinator.afterSessionRecoveryPersisted = nil
+                do {
+                    try change()
+                } catch {
+                    Issue.record(error)
+                }
+            }
+        } else {
+            try change()
+        }
     }
 }

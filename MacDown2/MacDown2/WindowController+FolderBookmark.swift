@@ -1,5 +1,6 @@
 import FileTree
 import Foundation
+import Workspace
 
 extension WindowController {
     /// Data to carry across a failed resolution. Neither this opaque
@@ -8,6 +9,17 @@ extension WindowController {
         let tabID: UUID
         let data: Data
         let alias: URL?
+    }
+
+    /// Recovery can suspend. A folder request, explicit clear or change
+    /// on disk may arrive during that gap without another session save.
+    /// Obtain the live reference once, after verifying the tab at commit.
+    func recordWithCurrentFolder(_ original: TabRecord) -> TabRecord {
+        var record = original
+        let folder = sessionFolderBookmark(for: record.id)
+        record.folderRootBookmark = folder?.data
+        record.folderRootAlias = folder?.alias
+        return record
     }
 
     /// The path shown in the sidebar is not authority to bookmark its

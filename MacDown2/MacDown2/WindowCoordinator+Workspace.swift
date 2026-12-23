@@ -187,7 +187,8 @@ extension WindowCoordinator {
                 return .pendingRecoveryCleanup(pending)
             }
             let pending = deferredWelcomeFiles?.records ?? []
-            let session = WorkspaceSession(tabs: snapshot.map(\.tab.record) + pending, activeTabID: activeID)
+            let records = snapshot.map { $0.controller.recordWithCurrentFolder($0.tab.record) }
+            let session = WorkspaceSession(tabs: records + pending, activeTabID: activeID)
             return commitSession(session, sequence: sequence, stdin: stdin)
         }
         return .sessionPublicationFailed
@@ -243,7 +244,6 @@ extension WindowCoordinator {
                 // The editor's true primary selection, not AppKit's topmost range:
                 // with several selections they differ (#183 F23).
                 let selectedRange = system?.selectionSet.primaryRange
-                let folder = controller.sessionFolderBookmark(for: tab.id)
                 return ControllerTabSnapshot(
                     controller: controller,
                     tab: TabSnapshot(
@@ -260,9 +260,7 @@ extension WindowCoordinator {
                             previewMode: tab.previewMode,
                             syntaxOverride: tab.syntaxOverride,
                             encoding: tab.document.encoding,
-                            baseSHA256: tab.document.baselineSHA256,
-                            folderRootBookmark: folder?.data,
-                            folderRootAlias: folder?.alias
+                            baseSHA256: tab.document.baselineSHA256
                         ),
                         documentID: tab.document.id,
                         documentText: tab.document.text,
