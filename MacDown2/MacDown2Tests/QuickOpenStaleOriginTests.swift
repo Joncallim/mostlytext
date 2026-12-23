@@ -21,7 +21,7 @@ import Workspace
 @Suite("Quick Open stale origin")
 struct QuickOpenStaleOriginTests {
     private static func makeCoordinatorAndController() -> (WindowCoordinator, WindowController) {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),

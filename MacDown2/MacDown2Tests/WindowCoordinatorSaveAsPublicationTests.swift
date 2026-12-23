@@ -22,7 +22,7 @@ struct WindowCoordinatorSaveAsPublicationTests {
 
         let sessions = ToggleSessionStore()
         let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             sessionStore: sessions,
             recoveryBuffer: recovery,
@@ -60,7 +60,7 @@ struct WindowCoordinatorSaveAsPublicationTests {
 
     @Test func saveSessionReportsFailureWhenNoControllerCanOwnAnUnverifiedPublication() async {
         let sessions = ToggleSessionStore()
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             sessionStore: sessions,
             themeController: ThemeController(),

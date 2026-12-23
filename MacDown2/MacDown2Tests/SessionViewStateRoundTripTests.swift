@@ -35,7 +35,7 @@ struct SessionViewStateRoundTripTests {
     }
 
     func makeCoordinator(sessions: MemorySessionStore, recovery: RecoveryBuffer) -> WindowCoordinator {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         return WindowCoordinator(
             sessionStore: sessions,
             recoveryBuffer: recovery,
@@ -59,7 +59,7 @@ struct SessionViewStateRoundTripTests {
         let sessions = MemorySessionStore()
         let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
         let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
 
         let model = coordinator.makeWindowModel()
         let document = try FileDocument(fileURL: fileURL, recoveryBuffer: recovery).load()
@@ -112,7 +112,7 @@ struct SessionViewStateRoundTripTests {
             coordinator: coordinator,
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences()
+            fileTreePreferences: FileTreePreferences.isolated()
         )
         coordinator.controllers = [controller]
         let system = try #require(controller.editorStore.existingSystem(for: tabID.uuidString))
@@ -163,7 +163,7 @@ extension SessionViewStateRoundTripTests {
             coordinator: coordinator,
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences()
+            fileTreePreferences: FileTreePreferences.isolated()
         )
         coordinator.controllers = [controller]
         return coordinator

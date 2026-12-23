@@ -39,7 +39,7 @@ struct LaunchSessionConsumptionTests {
     @Test func theLaunchSessionIsHandedOutOnlyOnce() {
         let session = WorkspaceSession(tabs: [], activeTabID: nil)
         let store = StubSessionStore(session: session)
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             sessionStore: store,
             recoveryBuffer: RecoveryBuffer(recoveryDirectory: FileManager.default.temporaryDirectory

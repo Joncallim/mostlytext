@@ -58,7 +58,7 @@ struct SnippetPickerTests {
     }
 
     private func makeFixture(text: String) throws -> Fixture {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),

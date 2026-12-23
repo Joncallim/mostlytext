@@ -17,7 +17,7 @@ import Workspace
 @Suite("Command palette stale origin (finding #5)")
 struct CommandPaletteStaleOriginTests {
     private static func makeCoordinatorAndController() -> (WindowCoordinator, WindowController) {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),

@@ -71,9 +71,9 @@ struct CommandPaletteModelTests {
         let coordinator = WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences(),
-            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences()),
-            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences()),
+            fileTreePreferences: FileTreePreferences.isolated(),
+            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences.isolated()),
+            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences.isolated()),
             appSettings: AppSettingsModel()
         )
 
@@ -99,9 +99,9 @@ struct CommandPaletteModelTests {
         let coordinator = WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences(),
-            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences()),
-            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences()),
+            fileTreePreferences: FileTreePreferences.isolated(),
+            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences.isolated()),
+            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences.isolated()),
             appSettings: AppSettingsModel()
         )
 
@@ -174,9 +174,9 @@ struct CommandPaletteModelTests {
         let coordinator = WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences(),
-            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences()),
-            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences()),
+            fileTreePreferences: FileTreePreferences.isolated(),
+            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences.isolated()),
+            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences.isolated()),
             appSettings: AppSettingsModel()
         )
 

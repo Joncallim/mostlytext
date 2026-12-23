@@ -28,7 +28,7 @@ import Workspace
 @Suite("WindowCoordinator recent files")
 struct WindowCoordinatorRecentFileTests {
     private static func makeCoordinatorAndController() -> (WindowCoordinator, WindowController) {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),

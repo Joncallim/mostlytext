@@ -37,7 +37,7 @@ struct ValidatedExportOperationTests {
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("validated-operation-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,

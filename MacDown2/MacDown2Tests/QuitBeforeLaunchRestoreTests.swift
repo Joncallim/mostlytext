@@ -29,7 +29,7 @@ struct QuitBeforeLaunchRestoreTests {
     }
 
     private func coordinator(store: RecordingStore) -> WindowCoordinator {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         return WindowCoordinator(
             sessionStore: store,
             recoveryBuffer: RecoveryBuffer(recoveryDirectory: FileManager.default.temporaryDirectory

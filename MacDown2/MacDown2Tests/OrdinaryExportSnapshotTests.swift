@@ -128,7 +128,7 @@ struct OrdinaryExportSnapshotTests {
         let settings = AppSettingsModel(store: store)
         let themeController = ThemeController(preferenceStore: OrdinaryExportThemeStore())
         themeController.setAppearance(.light)
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             recoveryBuffer: RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("recovery")),
             themeController: themeController,

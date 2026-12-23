@@ -17,7 +17,7 @@ struct DocumentCommandTargetTests {
     }
 
     @Test func dismissedPanelFallsBackToTheManagedMainDocument() throws {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),

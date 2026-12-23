@@ -91,3 +91,32 @@ before the suspension as today. Resolve the two folder fields from each
 still-current controller only at the last synchronous publication step,
 after document, identity and order checks. Keep pending Welcome records
 unmodified. Retain the same path/selection checks and no extra access.
+
+### Keep test windows away from the installed recent lists
+
+An earlier test run changed the disposable guest's Recent Folders before
+the blocked-launch check. The defaults file changed at 02:40:34 UTC,
+before the 02:41:44 launch. Save the interrupted comparison. The old
+recovery-fence digest also predated the previous normal startup. Verify
+that separate timestamp (02:10:41), preserve the newer fences, then
+compare the retry with the original supported preferences restored.
+
+The controlled reproduction adds an opaque four-byte record to a fresh
+guest fixture. The encoding round trip passed but cleared that array
+when constructing a coordinator. Test windows used the default store
+and the ordinary pruning policy. The production app already requests
+preservation for the active installation. Supply a new memory store to
+each test fixture instead. Leave deliberate persistence tests on their
+explicit stores. There is no change to installed retention policy.
+
+| Run | Observed |
+|---|---|
+| Before, one encoding round trip | Reported success in 0.252 seconds. The guest preference comparison failed at the recent roots array. |
+| After, same selection plus installation checks | 5 tests passed in 0.293 seconds. Guest preferences identical. |
+| After, 21 foreground suites | 146 tests passed in 111.687 seconds. Guest preferences and session remained byte-identical. |
+
+The exported XML preference digest with the test record was
+`ffe8e8254e28b6464ae29a0f3d59d4e5b2bdea15d33df6c04352bb678c42ba6a`.
+Before the fix it reverted to
+`1691d9b6d4feb5392565f47f1968ff9916177d19b7d3b8a151f9c004f7650b61`.
+The guest was reset to that original, unseeded fixture after verification.

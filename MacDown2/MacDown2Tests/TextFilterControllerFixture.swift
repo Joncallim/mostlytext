@@ -16,7 +16,7 @@ extension TextFilterCoordinatorTests {
         text: String = "one two", mountWorkspace: Bool = true,
         workspaceStateStore: (any WorkspaceStateStoring)? = nil
     ) throws -> Fixture {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             // A prior window's debounced save must not become this fixture's launch session.
             sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),

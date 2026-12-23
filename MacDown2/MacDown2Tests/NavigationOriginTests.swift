@@ -13,7 +13,7 @@ import Workspace
 @Suite("Navigation origin (#183 F19)")
 struct NavigationOriginTests {
     private func makeController() -> (WindowCoordinator, WindowController) {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),

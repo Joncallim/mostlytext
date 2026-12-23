@@ -30,7 +30,7 @@ struct GoToLinePanelTests {
     }
 
     private func makeFixture(text: String = "one\ntwo\nthree\nfour\nfive") throws -> Fixture {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
@@ -191,7 +191,7 @@ struct GoToLinePanelTests {
     }
 
     @Test func jumpDoesNothingIfThereIsNoOriginController() {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let orphanCoordinator = WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),

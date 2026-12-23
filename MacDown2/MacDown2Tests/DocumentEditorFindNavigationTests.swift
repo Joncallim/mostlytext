@@ -42,7 +42,7 @@ struct DocumentEditorFindNavigationTests {
     }
 
     static func makeCoordinator() -> WindowCoordinator {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         return WindowCoordinator(
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),

@@ -60,7 +60,7 @@ final class FolderSearchGate: @unchecked Sendable {
 @MainActor
 enum FolderSearchTestSupport {
     static func makeCoordinator() -> WindowCoordinator {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         return WindowCoordinator(
             // A prior window's debounced save must not become this fixture's launch session.
             sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),

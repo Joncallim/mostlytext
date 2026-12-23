@@ -138,7 +138,7 @@ struct FolderSearchNavigationTests {
 
     @Test func newerNavigationSurvivesActualPreviewOnlyToEditorMount() async throws {
         let coordinator = FolderSearchTestSupport.makeCoordinator()
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let model = coordinator.makeWindowModel()
         model.tabStore.newTab(document: FileDocument(text: "line one\nline two\nline three"))
         let tabID = try #require(model.tabStore.activeTab?.id)

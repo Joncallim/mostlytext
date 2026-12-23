@@ -10,7 +10,7 @@ import Themes
 @MainActor
 struct OrdinaryExportProgressTests {
     @Test func cancellationRevokesPublicationAndKeepsThePhaseVisibleUntilCleanup() throws {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,

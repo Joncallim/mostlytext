@@ -22,7 +22,7 @@ struct OrdinaryExportOriginTests {
     }
 
     @Test func panelReadsLatestValueFromOriginalDocumentOnly() throws {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
@@ -58,7 +58,7 @@ struct OrdinaryExportOriginTests {
     }
 
     @Test func changingToAnotherTabCannotBorrowTheOldExportPanel() throws {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
@@ -87,7 +87,7 @@ struct OrdinaryExportOriginTests {
     }
 
     @Test func closingOriginCompletesDiagnosticSessionWithoutFinderReveal() async throws {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
