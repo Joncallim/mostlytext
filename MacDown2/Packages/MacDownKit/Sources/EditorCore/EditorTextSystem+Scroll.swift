@@ -259,6 +259,7 @@ public extension EditorTextSystem {
     /// New input supersedes both late jump corrections and disk reload passes.
     /// Keep unrelated session offsets and frame-height synchronization intact.
     internal func cancelPendingExternalViewport() {
+        (scrollView as? EditorAttachmentScrollView)?.cancelResizeCorrection()
         redrawAnchor = nil
         pendingCaretJump = nil
         sourceReveal = nil
@@ -270,6 +271,7 @@ public extension EditorTextSystem {
     }
 
     internal func cancelExternalViewportForChangedSelection() {
+        (scrollView as? EditorAttachmentScrollView)?.cancelResizeCorrection()
         cancelRedrawForChangedSelection()
         if let jump = pendingCaretJump, selectedRange != jump.range {
             pendingCaretJump = nil
