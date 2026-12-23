@@ -37,7 +37,7 @@ struct FindBarView: View {
     var body: some View {
         let copy = FindBarLocalizedCopy(locale: locale)
         VStack(spacing: 6) {
-            HStack(spacing: 10) {
+            FindBarLine {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
@@ -66,7 +66,7 @@ struct FindBarView: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
-                .frame(minWidth: 200, maxWidth: 320)
+                .frame(minWidth: 0, maxWidth: .infinity)
 
                 optionToggle("Aa", isOn: $model.options.isCaseSensitive,
                              help: copy.caseSensitive)
@@ -93,44 +93,44 @@ struct FindBarView: View {
                     statusLabel
                 }
 
-                Spacer(minLength: 0)
+                HStack(spacing: 8) {
+                    Button {
+                        navigate(model.findPrevious)
+                    } label: {
+                        Image(systemName: "chevron.up")
+                    }
+                    .disabled(model.isSearching || model.matchCount == 0)
+                    .help("Find Previous")
+                    .accessibilityIdentifier("findBarPreviousButton")
 
-                Button {
-                    navigate(model.findPrevious)
-                } label: {
-                    Image(systemName: "chevron.up")
+                    Button {
+                        navigate(model.findNext)
+                    } label: {
+                        Image(systemName: "chevron.down")
+                    }
+                    .disabled(model.isSearching || model.matchCount == 0)
+                    .help("Find Next")
+                    .accessibilityIdentifier("findBarNextButton")
+
+                    Button {
+                        selectAllMatches()
+                    } label: {
+                        Image(systemName: "selection.pin.in.out")
+                    }
+                    .disabled(model.isSearching || model.matchCount == 0)
+                    .help("Select All Matches")
+                    .accessibilityIdentifier("findBarSelectAllButton")
+
+                    Divider().frame(height: 16)
+
+                    Button {
+                        onClose()
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .help("Close (Esc)")
+                    .accessibilityIdentifier("findBarCloseButton")
                 }
-                .disabled(model.isSearching || model.matchCount == 0)
-                .help("Find Previous")
-                .accessibilityIdentifier("findBarPreviousButton")
-
-                Button {
-                    navigate(model.findNext)
-                } label: {
-                    Image(systemName: "chevron.down")
-                }
-                .disabled(model.isSearching || model.matchCount == 0)
-                .help("Find Next")
-                .accessibilityIdentifier("findBarNextButton")
-
-                Button {
-                    selectAllMatches()
-                } label: {
-                    Image(systemName: "selection.pin.in.out")
-                }
-                .disabled(model.isSearching || model.matchCount == 0)
-                .help("Select All Matches")
-                .accessibilityIdentifier("findBarSelectAllButton")
-
-                Divider().frame(height: 16)
-
-                Button {
-                    onClose()
-                } label: {
-                    Image(systemName: "xmark")
-                }
-                .help("Close (Esc)")
-                .accessibilityIdentifier("findBarCloseButton")
             }
 
             replaceRow
@@ -205,7 +205,7 @@ struct FindBarView: View {
     /// replace" toggle — the simplest complete shape for this slice, and a
     /// standard one: e.g. Sublime Text's default Find bar does the same).
     private var replaceRow: some View {
-        HStack(spacing: 10) {
+        FindBarLine {
             HStack(spacing: 6) {
                 Image(systemName: "arrow.turn.down.right")
                     .foregroundStyle(.secondary)
@@ -228,7 +228,7 @@ struct FindBarView: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
-            .frame(minWidth: 200, maxWidth: 320)
+            .frame(minWidth: 0, maxWidth: .infinity)
 
             Button("Replace") {
                 replaceCurrent()
@@ -243,8 +243,6 @@ struct FindBarView: View {
             .buttonStyle(.bordered)
             .disabled(model.matchCount == 0 || model.isSearching)
             .accessibilityIdentifier("findBarReplaceAllButton")
-
-            Spacer(minLength: 0)
         }
     }
 
@@ -254,7 +252,7 @@ struct FindBarView: View {
             Text(errorMessage(for: error, locale: locale))
                 .font(.caption)
                 .foregroundStyle(.red)
-                .lineLimit(1)
+                .lineLimit(2)
                 .accessibilityIdentifier("findBarError")
         } else if model.query.isEmpty {
             EmptyView()
