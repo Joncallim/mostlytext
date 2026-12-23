@@ -4,6 +4,69 @@ import AppKit
 import Testing
 
 extension MarkdownViewportSessionTests {
+    @Test func losingOwnershipInsideDeferredLayoutCannotLaunchAnOldParse() async throws {
+        let system = EditorTextSystem(identity: UUID().uuidString, initialText: "# Heading\n\nbody\n",
+                                      configuration: .default)
+        let scroll = ViewportReadCounter(frame: .zero)
+        system.scrollView = scroll
+        let storage = try #require(system.textView.textStorage)
+        let session = MarkdownViewportSession(textSystem: system, registry: GrammarRegistry())
+        let gate = HighlightingStorageGate()
+        gate.install(on: storage)
+        defer {
+            scroll.onNextRead = nil
+            session.tearDown()
+            gate.uninstall(from: storage)
+        }
+        gate.didProcessCharacterEditWithGeometry = { range, delta, _ in
+            session.didEdit(range: range, delta: delta, postSource: storage.mutableString)
+        }
+        session.begin()
+        await session.waitForPendingParse()
+        let parses = session.fullParseCount
+        storage.replaceCharacters(in: NSRange(location: 12, length: 0), with: "x")
+        var invalidated = false
+        scroll.onNextRead = {
+            invalidated = true
+            session.tearDown()
+        }
+        await session.waitForPendingParse()
+        #expect(invalidated)
+        #expect(session.fullParseCount == parses)
+        #expect(session.localParseCount == 0)
+        #expect(session.pendingParseForTesting == nil)
+        #expect(storage.string == "# Heading\n\nbxody\n")
+    }
+
+    @Test func equalLengthEditsBeforeLayoutPublishOnlyTheLatestRevision() async throws {
+        let fixture = makePaintFixture()
+        let session = fixture.session
+        let storage = try #require(fixture.system.textView.textStorage)
+        let gate = HighlightingStorageGate()
+        gate.install(on: storage)
+        defer {
+            session.tearDown()
+            gate.uninstall(from: storage)
+            fixture.window.close()
+        }
+        gate.didProcessCharacterEditWithGeometry = { range, delta, _ in
+            session.didEdit(range: range, delta: delta, postSource: storage.mutableString)
+        }
+        session.begin()
+        await session.waitForPendingParse()
+        let initial = storage.string
+        let count = session.fullParseCount
+        let emphasis = (initial as NSString).range(of: "**bold**")
+        storage.replaceCharacters(in: NSRange(location: emphasis.location + 2, length: 4), with: "word")
+        storage.replaceCharacters(in: emphasis, with: "`strong`")
+        #expect(session.visibleTokens().isEmpty)
+        await session.waitForPendingParse()
+        #expect(storage.string == initial.replacingOccurrences(of: "**bold**", with: "`strong`"))
+        #expect(session.localParseCount == 0)
+        #expect(session.fullParseCount == count + 1)
+        try expectCurrentTokens(session, system: fixture.system, registry: GrammarRegistry())
+    }
+
     @Test func synchronousPaintReadsTheVisibleParagraphsOnce() async throws {
         let fixture = makePaintFixture()
         let system = fixture.system
@@ -89,6 +152,43 @@ extension MarkdownViewportSessionTests {
         #expect(session.application(for: moved, measured: current) == .noChange)
         session.tearDown()
         #expect(session.application(for: moved) == .noChange)
+    }
+
+    @Test func deferredCoverageCannotRepaintAfterPresentationChangeOrTeardown() async throws {
+        let fixture = makePaintFixture()
+        let session = fixture.session
+        let scroll = fixture.scroll
+        let system = fixture.system
+        let painter = MarkdownViewportPainter(textSystem: system, session: session) { _ in
+            [.foregroundColor: NSColor.systemRed]
+        }
+        defer { painter.tearDown(); session.tearDown(); fixture.window.close() }
+        session.begin()
+        await session.waitForPendingParse()
+        let first = try #require(system.visibleUTF16Range)
+        let readback = PresentationNotificationReadback()
+        let observer = try readback.observe(#require(system.textView.textStorage))
+        defer { NotificationCenter.default.removeObserver(observer) }
+        painter.refreshAfterPublication(.parsed)
+        try #require(painter.hasPendingCoverageCheck)
+        scroll.contentView.postsBoundsChangedNotifications = false
+        scroll.contentView.setBoundsOrigin(NSPoint(x: 0, y: 550))
+        let second = try #require(system.visibleUTF16Range)
+        try #require(NSIntersectionRange(first, second).length == 0)
+        session.invalidatePresentation()
+        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
+            await Task.yield()
+        }
+        #expect(!painter.hasPendingCoverageCheck)
+        #expect(painter.validationPassCount == 1)
+        #expect(readback.ranges == [first])
+
+        painter.refreshAfterPublication(.parsed)
+        try #require(painter.hasPendingCoverageCheck)
+        painter.tearDown()
+        #expect(!painter.hasPendingCoverageCheck)
+        #expect(painter.validationPassCount == 2)
+        #expect(readback.ranges == [first, second])
     }
 
     private struct PaintFixture {

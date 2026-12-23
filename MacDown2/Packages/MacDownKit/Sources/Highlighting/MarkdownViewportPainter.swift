@@ -13,6 +13,11 @@ final class MarkdownViewportPainter {
     private let styler: TextSystemStyler<TextViewSystemInterface>
     private var scrollObserver: NSObjectProtocol?
     private var refreshScheduled = false
+    private var pendingCoverage: MarkdownViewportSession.PaintViewport?
+    var hasPendingCoverageCheck: Bool {
+        pendingCoverage != nil
+    }
+
     private var needsViewportRedraw = false
     private var isActive = true
     private var lastPaintedRange: NSRange?
@@ -124,7 +129,7 @@ final class MarkdownViewportPainter {
             refreshScheduled = false
             needsViewportRedraw = true
             attachScrollObserverIfNeeded()
-            paintVisible()
+            paintVisible(checkCoverage: true)
             // Layout may briefly have no visible range. Preserve one deferred
             // attempt without starting a retry loop or touching marked text.
             if needsViewportRedraw, !textSystem.textView.hasMarkedText() {
@@ -150,6 +155,7 @@ final class MarkdownViewportPainter {
     func tearDown() {
         guard isActive else { return }
         isActive = false
+        pendingCoverage = nil
         styler.deactivate()
         if let scrollObserver {
             NotificationCenter.default.removeObserver(scrollObserver)
@@ -157,8 +163,12 @@ final class MarkdownViewportPainter {
         }
     }
 
-    func paintVisible() {
+    func paintVisible(checkCoverage: Bool = false) {
         guard isActive, let viewport = session.paintViewport(), isActive else { return }
+        apply(viewport, checkCoverage: checkCoverage)
+    }
+
+    private func apply(_ viewport: MarkdownViewportSession.PaintViewport, checkCoverage: Bool) {
         guard let visible = viewport.range else {
             clearLastPaintedRange()
             return
@@ -182,9 +192,33 @@ final class MarkdownViewportPainter {
             needsViewportRedraw = false
             // Notify TextKit about presentation only, using the same mechanism
             // as full-mode recovery but limiting it to the bounded viewport.
+            // Install before notifying storage. A reentrant publication must
+            // be free to replace this ticket with its newer measurement.
+            if checkCoverage {
+                checkSettledCoverage(after: viewport)
+            }
             storage.beginEditing()
             storage.edited(.editedAttributes, range: visible, changeInLength: 0)
             storage.endEditing()
+        }
+    }
+
+    /// Undo and Redo can move the bottom TextKit fragment without changing
+    /// the clip bounds. Compare once after publication. A stable layout needs
+    /// no second validation, and a corrective redraw never schedules itself.
+    private func checkSettledCoverage(after viewport: MarkdownViewportSession.PaintViewport) {
+        let scheduled = pendingCoverage != nil
+        pendingCoverage = viewport
+        guard !scheduled else { return }
+        Task { @MainActor [weak self] in
+            await Task.yield()
+            guard let self, isActive, let previous = pendingCoverage else { return }
+            pendingCoverage = nil
+            guard let settled = session.paintViewport(after: previous), isActive,
+                  let visible = settled.range, visible != lastPaintedRange
+            else { return }
+            needsViewportRedraw = true
+            apply(settled, checkCoverage: false)
         }
     }
 
