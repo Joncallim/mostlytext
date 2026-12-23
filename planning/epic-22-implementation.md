@@ -2000,3 +2000,15 @@ Retain its identity for retry only after reading back the exact bytes
 for that unpublished successor. The previous session remains authoritative
 until the ownership ledger commits. A cleanup retry must still compare
 the current pending operation and recheck the file it proposes to remove.
+
+### Keep line numbers legible when a pending replacement wins
+
+A replacement can arrive before SwiftUI has redrawn the editor. If Undo
+or Redo adopts it, there is no replay of the old document and no history
+notification on which to rely. The same applies if an ordinary edit
+finds a new model. After accepting the replacement, size the current
+line-number gutter from the rebuilt index, in the same order used for a
+normal model push. Do not synthesize an Undo, republish text or wait
+for another render. Test both growing and shrinking digit counts with
+a writable document binding, as well as normal Undo and Redo and
+observer removal on teardown.

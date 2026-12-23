@@ -125,22 +125,27 @@ struct EditorViewRealMountTests {
         )
         #expect(system.textView.undoManager === system.undoManager)
 
-        assertUndoRedoDrivesGutter(system: system, gutter: gutter)
+        assertUndoRedoDrivesGutter(system: system, gutter: gutter, document: mounted.document)
         try assertDismantleLeavesNoObserver(mounted: mounted, scrollView: scrollView, system: system)
     }
 
     /// Edit past a digit boundary, then undo/redo, asserting the gutter
     /// tracks each direction without any extra prompting.
-    private func assertUndoRedoDrivesGutter(system: EditorTextSystem, gutter: EditorGutterView) {
+    private func assertUndoRedoDrivesGutter(system: EditorTextSystem, gutter: EditorGutterView,
+                                            document: Support.Document) {
         let grownText = (1 ... 200).map { "line \($0)" }.joined(separator: "\n")
         system.textView.insertText(
             grownText,
             replacementRange: NSRange(location: 0, length: (system.text as NSString).length)
         )
-        gutter.updateThickness()
+        #expect(document.text == grownText)
+        #expect(system.undoManager.canUndo)
         let thicknessAfterGrowing = gutter.ruleThickness
 
         system.undoManager.undo()
+        #expect(document.text == "a")
+        #expect(system.text == document.text)
+        #expect(system.undoManager.canRedo)
         #expect(
             gutter.ruleThickness < thicknessAfterGrowing,
             "gutter did not shrink after undo through the real makeNSView-mounted path"
@@ -149,10 +154,51 @@ struct EditorViewRealMountTests {
         // Redo must grow it back too -- proving the fix isn't
         // one-directional (e.g. an observer that only happens to fire once).
         system.undoManager.redo()
+        #expect(document.text == grownText)
+        #expect(system.text == document.text)
         #expect(
             gutter.ruleThickness == thicknessAfterGrowing,
             "gutter did not grow back after redo through the real makeNSView-mounted path"
         )
+    }
+
+    enum Action: CaseIterable {
+        case undo, redo, typing
+    }
+
+    @Test("Adopting a replacement before the next render resizes the ruler immediately", arguments: Action.allCases)
+    func replacementBeforeRender(_ action: Action) throws {
+        let grows = action == .redo
+        let mounted = Support.mount(initialText: "a")
+        defer { Support.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        let scroll = try #require(Support.findScrollView(in: mounted.hostingView))
+        let gutter = try #require(scroll.verticalRulerView as? EditorGutterView)
+        let small = gutter.ruleThickness
+        let lines = (1 ... 200).map { "line \($0)" }.joined(separator: "\n")
+        system.textView.insertText(lines, replacementRange: NSRange(location: 0, length: 1))
+        try #require(mounted.document.text == lines)
+        let large = gutter.ruleThickness
+        try #require(large > small)
+        if grows {
+            system.undoManager.undo()
+            try #require(system.undoManager.canRedo)
+            try #require(gutter.ruleThickness == small)
+        }
+        // The new model has arrived but SwiftUI has not pushed it yet.
+        let next = grows ? "new \(lines)" : "new"
+        mounted.document.text = next
+        switch action {
+        case .undo: system.undoManager.undo()
+        case .redo: system.undoManager.redo()
+        case .typing: system.textView.insertText("z", replacementRange: NSRange(location: 1, length: 0))
+        }
+        #expect(system.text == next)
+        #expect(mounted.document.text == next)
+        #expect(!system.undoManager.canRedo)
+        #expect(!system.undoManager.canUndo)
+        #expect(system.lineIndex.lineCount == (grows ? 200 : 1))
+        #expect(gutter.ruleThickness == (grows ? large : small))
     }
 
     /// Calls the REAL `EditorView.dismantleNSView(_:coordinator:)`
