@@ -34,6 +34,7 @@ enum EditorViewRealMountSupport {
         store: EditorTextSystemStore = EditorTextSystemStore(),
         identity: String = UUID().uuidString,
         contentRect: NSRect = NSRect(x: 0, y: 0, width: 400, height: 300),
+        configuration: EditorConfiguration = .default,
         onLayoutChange: (() -> Void)? = nil
     ) -> Mounted {
         // An immutable getter would present the original text as an
@@ -43,7 +44,7 @@ enum EditorViewRealMountSupport {
         let hostingView = NSHostingView(rootView: EditorView(
             text: document.binding,
             identity: identity,
-            configuration: .default,
+            configuration: configuration,
             store: store,
             onLayoutChange: onLayoutChange
         ))
