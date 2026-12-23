@@ -7,21 +7,21 @@
     "Computed string flows, SwiftUI implicit keys, Info.plist/project.yml OS labels, built-in snippet and format names require separate policy and native audit.",
     "Catalog and translation quality, language overrides, accessibility layout, and final string freeze require independent evidence."
   ],
-  "production_swift_inputs_scanned": 840,
+  "production_swift_inputs_scanned": 842,
   "source_sha256": {
-    "MacDown2/MacDown2/ExportCoordinator.swift": "e39b75f91ee7f11b312b1655a46ed4c974498d10cc8f4c1e1b8a16d8896b988a",
+    "MacDown2/MacDown2/ExportCoordinator.swift": "6987563537c880afd18fcc13fc9054d7e928ed0932249252ae408cc79b3763e7",
     "MacDown2/MacDown2/FirstRunWindowController.swift": "b8737772a8974cab6944c2b6c63bd711d35b24d47d99f4179b14085b1ebf4dbf",
     "MacDown2/MacDown2/FolderReplaceSheet.swift": "ef0d20e0448602df314e8e591b033903baf16e209561db95c519080da7d517d1",
     "MacDown2/MacDown2/LegacyImportWindowController.swift": "abbfcb684a54584327b66e3541c9a24f9b37ac728383ed608e2e217a92805e96",
     "MacDown2/MacDown2/NSFilePanelProvider.swift": "a4cec8001c642390c4096882c706342c4a16c232509d6ccacb2bf7fca1de0684",
     "MacDown2/MacDown2/TextFilterCommands.swift": "33b3b68df3e05e39af21455bd65738a8b837faf169386359bccaf2cb255ad675",
-    "MacDown2/MacDown2/TextFilterCoordinator.swift": "33f029c218e26b05153192b02ed0c0acfbafbc41c1522452cb841c74d926bd1f",
+    "MacDown2/MacDown2/TextFilterCoordinator.swift": "2ba51e3a76d3bcbbfd51258de6906fc9196c8117ad754754068c06b549bbd0ac",
     "MacDown2/MacDown2/ThemeExportDocument.swift": "6384ff057496e0c505f04c70bbb5ef77d4bdada0ede2ebd4e7ab9afecec553c4",
     "MacDown2/MacDown2/ValidatedExportPanel.swift": "80a277a6cd22ba769f20ca731686dff72fc198150c49c522f0c115344853526a",
     "MacDown2/MacDown2/WindowController+Close.swift": "8cd435991ebb6cfa47461a7dcc41aae4c25ed2517109129c7e26165005c1d05e",
     "MacDown2/MacDown2/WindowController+Encoding.swift": "264e9afbb0b3ab4e1402f8e42cf5409aad0d83130e1e3f60ae0f806d6935979d",
     "MacDown2/MacDown2/WindowController.swift": "191521f94a4491a5b63fcf5ba919e788e9f30a690c3993bbdf7f0c615566b7a3",
-    "MacDown2/MacDown2/WindowCoordinator+FileTree.swift": "a6853cc78dba70b06fdb26faed3415702991839476bd5e2cdc0d595b39b01dc5",
+    "MacDown2/MacDown2/WindowCoordinator+FileTree.swift": "e73c259febc98cc40a02d447ef539cb90de2843162f875b2b425c503eab6a108",
     "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift": "1db1f5d1f44842ec3a3b5031b8f41dc1f9ffe9c4b0071a107e9f268600affdf1",
     "MacDown2/MacDown2/WindowCoordinator+OpenWithEncoding.swift": "032de76f1322ca9c960d8376e063ed54ed20e3064d3015f4865af445ee3e1331",
     "MacDown2/MacDown2/WindowCoordinator+RevealActiveFile.swift": "c6212d87fbd3a285d198b7951bb0016da4245b9e9bff626c4e66017bf3dded01",
@@ -33,28 +33,28 @@
   "sites": [
     {
       "path": "MacDown2/MacDown2/ExportCoordinator.swift",
-      "line": 104,
+      "line": 109,
       "kind": "filename_fallback",
       "literal": "\"Untitled\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/ExportCoordinator.swift",
-      "line": 154,
+      "line": 159,
       "kind": "appkit_property",
       "literal": "\"Export\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/ExportCoordinator.swift",
-      "line": 155,
+      "line": 160,
       "kind": "appkit_property",
       "literal": "\"Choose where to export this document.\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/ExportCoordinator.swift",
-      "line": 296,
+      "line": 297,
       "kind": "appkit_property",
       "literal": "\"Export Failed\"",
       "route": "localized"
@@ -306,35 +306,35 @@
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+FileTree.swift",
-      "line": 229,
+      "line": 219,
       "kind": "appkit_property",
       "literal": "\"File Moved to Trash\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+FileTree.swift",
-      "line": 230,
+      "line": 220,
       "kind": "appkit_property",
       "literal": "\"This document has unsaved changes.\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+FileTree.swift",
-      "line": 231,
+      "line": 221,
       "kind": "appkit_button",
       "literal": "\"Save As…\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+FileTree.swift",
-      "line": 232,
+      "line": 222,
       "kind": "appkit_button",
       "literal": "\"Close Without Saving\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+FileTree.swift",
-      "line": 233,
+      "line": 223,
       "kind": "appkit_button",
       "literal": "\"Keep Open\"",
       "route": "localized"
