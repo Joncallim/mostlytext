@@ -169,15 +169,13 @@ extension WindowCoordinator {
         let navigationRevision = folderSearchNavigationDidChange()
         let requestGeneration = folderSearchRequestGate.begin()
         let requestToken = FolderSearchRequestToken()
-        let target: FolderRevealTarget?
+        var target: FolderRevealTarget?
         if let owner = controllerForDocument(url: url), let id = owner.model.tabStore.tabID(forFileURL: url) {
             guard owner.editorStore.existingSystem(for: id.uuidString)?.textView.hasMarkedText() != true else { return }
             target = FolderRevealTarget(controller: owner, tabID: id)
             if let origin, origin.presentedResult != nil {
                 guard let target, await origin.containsHit(range, in: owner, target: target) else { return }
             }
-        } else {
-            target = nil
         }
         // A live tab alone does not prove its focus succeeded. A newer
         // root or row selection can supersede the folder step during a read.
@@ -186,6 +184,7 @@ extension WindowCoordinator {
                                          token: requestToken, origin: origin)
         }
         guard isCurrent() else { return }
+        var admitted: FolderRevealTarget?
         var opened: WindowController?
         await withTaskCancellationHandler {
             await openDocument(
@@ -193,9 +192,14 @@ extension WindowCoordinator {
                 folderSelectionURL: url, relativeTo: origin?.controller.window,
                 shouldContinue: isCurrent,
                 useAmbientWindow: origin == nil,
-                admitting: {
-                    target?.hasSameFolder(in: $0) != false && origin?.selection?.admits($0) != false
-                        && origin?.admitsResult(in: $0, target: target) != false
+                admitting: { owner in
+                    guard target?.hasSameFolder(in: owner) != false, origin?.selection?.admits(owner) != false,
+                          origin?.admitsResult(in: owner, target: target) != false,
+                          let id = owner.model.tabStore.tabID(forFileURL: url) else { return false }
+                    // Showing a new window can synchronously start an edit.
+                    // Remember what was admitted before making it key.
+                    admitted = FolderRevealTarget(controller: owner, tabID: id)
+                    return admitted != nil
                 },
                 didOpen: { opened = $0 }
             )
@@ -205,7 +209,7 @@ extension WindowCoordinator {
         guard isCurrent(), let controller = opened, controllerForDocument(url: url) === controller,
               let tabID = controller.model.tabStore.tabID(forFileURL: url),
               origin?.selection?.admits(controller) != false,
-              target?.isCurrent(in: controller, for: tabID) != false,
+              admitted?.isCurrent(in: controller, for: tabID) == true,
               let latest = FolderRevealTarget(controller: controller, tabID: tabID)
         else { return }
 

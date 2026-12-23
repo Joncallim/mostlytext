@@ -33,7 +33,8 @@ extension FolderSearchModel {
 }
 
 extension FolderSearchOrigin {
-    /// Recheck only the clicked file and stop at the original result cap.
+    /// Recheck only the clicked file and respect the folder search budget.
+    /// Earlier edits can change the number of hits before this exact range.
     /// This includes regex and whole-word context outside the selected span.
     /// Do not retain a second copy of every matching file in the sidebar.
     func containsHit(_ range: NSRange, in owner: WindowController, target: FolderRevealTarget) async -> Bool {
@@ -42,7 +43,7 @@ extension FolderSearchOrigin {
               let text = owner.model.activeDocument?.text else { return false }
         let query = controller.folderSearchModel.query
         let options = controller.folderSearchModel.scope.options
-        let limit = row.match.matches.count
+        let limit = WorkspaceSearchEngine.defaultMaxMatches
         let check = Task.detached(priority: .userInitiated) {
             let matches = try? TextSearchEngine.matches(in: text, query: query, options: options, matchLimit: limit)
             return matches?.contains { $0.range == range } == true
