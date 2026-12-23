@@ -9,9 +9,14 @@ import Themes
 @MainActor
 @Suite("Caret visibility during Markdown redraw", .serialized)
 struct ViewportCaretReflowTests {
-    @Test(arguments: [false, true])
-    func finalColourCannotDisplaceTheVisibleInsertionPoint(readerScrolled: Bool) async throws {
-        let source = String(repeating: "plain words ", count: 25) + "\n\n## Final\n\n"
+    enum Scenario: CaseIterable {
+        case paragraph, wrapped, readerScroll, focusChange
+    }
+
+    @Test(arguments: Scenario.allCases)
+    func finalColourCannotDisplaceTheVisibleInsertionPoint(_ scenario: Scenario) async throws {
+        let marker = scenario == .wrapped ? "Final" : "\n\n## Final"
+        let source = String(repeating: "plain words ", count: 25) + marker + "\n\n"
             + String(repeating: "ordinary paragraph\n", count: 53000)
         let model = ReflowSource(source)
         let store = EditorTextSystemStore()
@@ -36,11 +41,11 @@ struct ViewportCaretReflowTests {
             for: identity, textSystem: system, languageID: "markdown", theme: BundledThemes.light
         ) as? NeonSyntaxHighlighter)
         try #require(window.makeFirstResponder(view))
-        try await checkReflow(system, highlighter: highlighter, model: model, readerScrolled: readerScrolled)
+        try await checkReflow(system, highlighter: highlighter, model: model, scenario: scenario)
     }
 
     private func checkReflow(_ system: EditorTextSystem, highlighter: NeonSyntaxHighlighter,
-                             model: ReflowSource, readerScrolled: Bool) async throws {
+                             model: ReflowSource, scenario: Scenario) async throws {
         let source = model.text
         let view = system.textView
         let scroll = try #require(view.enclosingScrollView)
@@ -58,6 +63,7 @@ struct ViewportCaretReflowTests {
         let publish = try #require(session.onPublication)
         let clip = scroll.contentView.bounds
         var displaced: NSRange?
+        var wrappedCaret: CGRect?
         defer { session.onPublication = publish }
         session.onPublication = { reason in
             publish(reason)
@@ -66,23 +72,44 @@ struct ViewportCaretReflowTests {
             // Reflow a preceding paragraph during the same publication turn.
             container.size.width = 100
             displaced = system.visibleUTF16Range
-            if readerScrolled {
-                system.scrollOffset = clip.minY
+            switch scenario {
+            case .paragraph: break
+            case .wrapped: wrappedCaret = system.insertionRect(view.selectedRange(), in: scroll)
+            case .readerScroll: system.scrollOffset = clip.minY
+            case .focusChange: view.window?.makeFirstResponder(nil)
             }
         }
         view.insertText("z", replacementRange: insertion)
         await session.waitForPendingParse()
         let shifted = try #require(displaced)
-        try #require(NSMaxRange(shifted) <= insertion.location)
+        if scenario == .wrapped {
+            let moved = try #require(wrappedCaret)
+            try #require(moved.minY > clip.maxY)
+            try #require(NSLocationInRange(insertion.location, shifted))
+        } else {
+            try #require(NSMaxRange(shifted) <= insertion.location)
+        }
         for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
             await Task.yield()
         }
         try #require(!painter.hasPendingCoverageCheck)
-        let final = try #require(system.visibleUTF16Range)
-        #expect(NSLocationInRange(insertion.location + 1, final) == !readerScrolled)
+        try verifyPosition(system, insertion: insertion, scenario: scenario)
         #expect(view.selectedRange() == NSRange(location: insertion.location + 1, length: 0))
         #expect(model.text == (source as NSString).replacingCharacters(in: insertion, with: "z"))
         #expect(view.string == model.text)
+    }
+
+    private func verifyPosition(_ system: EditorTextSystem, insertion: NSRange, scenario: Scenario) throws {
+        let view = system.textView
+        let scroll = try #require(view.enclosingScrollView)
+        let final = try #require(system.visibleUTF16Range)
+        if scenario == .wrapped {
+            let caret = try #require(system.insertionRect(view.selectedRange(), in: scroll))
+            #expect(caret.minY >= scroll.contentView.bounds.minY)
+            #expect(caret.maxY <= scroll.contentView.bounds.maxY)
+        } else {
+            #expect(NSLocationInRange(insertion.location + 1, final) == (scenario == .paragraph))
+        }
     }
 }
 

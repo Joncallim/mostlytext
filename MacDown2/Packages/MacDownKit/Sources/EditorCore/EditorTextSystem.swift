@@ -113,6 +113,7 @@ public final class EditorTextSystem {
     /// (session restore); applied by `applyPendingScrollOffset()` once it does.
     var pendingScrollOffset: CGFloat?
     var pendingCaretJump: EditorCaretJump?
+    weak var redrawAnchor: EditorRedrawAnchor?
     var sourceReveal: EditorSourceReveal?
     var pendingExternalViewport: EditorViewportSnapshot?
     var pendingExternalViewportRevision: UInt64?
@@ -386,6 +387,7 @@ public final class EditorTextSystem {
     func prepareForDeallocation() {
         frameSyncTask?.cancel()
         frameSyncTask = nil
+        redrawAnchor = nil
         pendingCaretJump = nil
         sourceReveal = nil
         textView.delegate = nil

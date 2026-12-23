@@ -334,6 +334,25 @@ struct EditorSourceRevealTests {
         }
     }
 
+    @Test("Reentrant scroll cancels a visible end-of-file insertion before capture finishes")
+    func redrawAtDocumentEnd() throws {
+        try withWindow { system, scroll, _ in
+            let view = system.textView
+            try #require(view.window?.makeFirstResponder(view) == true)
+            system.setText(String(view.string.dropLast()))
+            let end = (view.string as NSString).length
+            let insertion = NSRange(location: end, length: 0)
+            system.revealSelection(utf16Range: insertion, flash: false)
+            let range = try #require(system.visibleUTF16Range)
+            try #require(NSMaxRange(range) == end)
+            let edit = NSRange(location: end - 1, length: 1)
+            #expect(system.visibleInsertion(after: edit, in: range) != nil)
+            scroll.onNextRead = { system.cancelPendingExternalViewport() }
+            #expect(system.visibleInsertion(after: edit, in: range) == nil)
+            #expect(scroll.onNextRead == nil)
+        }
+    }
+
     private func withWindow(
         _ test: (EditorTextSystem, SourceRevealScrollView, NSRange) throws -> Void
     ) throws {

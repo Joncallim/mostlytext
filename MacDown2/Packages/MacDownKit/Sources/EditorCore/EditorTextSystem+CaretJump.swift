@@ -99,24 +99,9 @@ extension EditorTextSystem {
         guard pendingCaretJump === jump, scrollView === scroll, scroll.documentView === textView,
               !isDetachedFromEditorView, textView.window != nil,
               editRevision == jump.revision, selectedRange == jump.range, !textView.hasMarkedText(),
-              let location = contentStorage.location(contentStorage.documentRange.location,
-                                                     offsetBy: jump.range.location),
-              let range = NSTextRange(location: location, end: location)
+              let caret = insertionRect(jump.range, in: scroll), pendingCaretJump === jump
         else { return false }
-
-        // Use the actual insertion segment, which can be on a wrapped row
-        // well below its paragraph's origin. Resolve just this one location.
-        var segment: CGRect?
-        layoutManager.enumerateTextSegments(
-            in: range, type: .selection, options: [.rangeNotRequired]
-        ) { _, frame, _, _ in
-            segment = frame
-            return false
-        }
-        guard let segment else { return false }
         let clip = scroll.contentView
-        let inset = textView.textContainerOrigin
-        let caret = clip.convert(segment.offsetBy(dx: inset.x, dy: inset.y), from: textView)
         if let origin = EditorCaretJump.correction(for: caret, in: clip.bounds) {
             let bounds = CGRect(origin: origin, size: clip.bounds.size)
             clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
@@ -128,5 +113,26 @@ extension EditorTextSystem {
             caretJumpSettledObserver?()
         }
         return true
+    }
+
+    func insertionRect(_ insertion: NSRange, in scroll: NSScrollView) -> CGRect? {
+        guard let location = contentStorage.location(contentStorage.documentRange.location,
+                                                     offsetBy: insertion.location),
+            let range = NSTextRange(location: location, end: location)
+        else { return nil }
+
+        // Use the actual insertion segment, which can be on a wrapped row
+        // well below its paragraph's origin. Resolve just this one location.
+        var segment: CGRect?
+        layoutManager.enumerateTextSegments(
+            in: range, type: .selection, options: [.rangeNotRequired]
+        ) { _, frame, _, _ in
+            segment = frame
+            return false
+        }
+        guard let segment else { return nil }
+        let clip = scroll.contentView
+        let inset = textView.textContainerOrigin
+        return clip.convert(segment.offsetBy(dx: inset.x, dy: inset.y), from: textView)
     }
 }
