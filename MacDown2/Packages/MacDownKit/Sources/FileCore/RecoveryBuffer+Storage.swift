@@ -196,6 +196,16 @@ extension RecoveryBuffer {
         ) else {
             return .failed(.verificationFailed(recoveryFenceURL))
         }
+        // A restarted session can acknowledge a same-file handoff before
+        // the originating workspace gets a chance to retire its snapshot.
+        // Keep the redirect for retry if deleting that exact old file fails.
+        if source.documentID.utf8.elementsEqual(destination.documentID.utf8) {
+            guard source.epoch != destination.epoch, isRetired(source) else {
+                return .failed(.verificationFailed(recoveryFenceURL))
+            }
+            let cleanup = removeRecoveryFile(at: recoveryURL(for: source.documentID, epoch: source.epoch))
+            guard cleanup.isAbsent else { return cleanup }
+        }
         do {
             var candidate = fenceLedger
             candidate.migrations.removeValue(forKey: source.fenceKey)

@@ -114,31 +114,37 @@ package extension RecoveryBuffer {
         else { return false }
         let current = fenceLedger.currentByDocument[documentDigest(id)]
         let version = document.mutationGeneration
+        let clean = document.state == .clean
+        let url = recoveryURL(for: id, epoch: nextEpoch)
         if current == nextEpoch {
             let recorded = RecoveryMigrationRecord(destinationDocumentID: id, destinationEpoch: nextEpoch)
             guard fenceLedger.migrations[previous.fenceKey] == recorded else { return false }
-            if try hasRecordedSnapshot(content: document.text, for: id, version: version,
-                                       epoch: document.recoveryEpoch) {
-                return true
+            if clean {
+                guard canRemoveSource(id, version: version, epoch: nextEpoch) else { return false }
+                return try !Self.recoveryItemExists(url)
             }
-            return try saveCurrentLifetime(
-                content: document.text, for: id, version: version, epoch: document.recoveryEpoch
-            )
+            return try hasRecordedSnapshot(content: document.text, for: id, version: version,
+                                           epoch: document.recoveryEpoch) ||
+                saveCurrentLifetime(content: document.text, for: id, version: version, epoch: document.recoveryEpoch)
         }
+        let kind: RecoveryMutation.Kind = clean ? .remove : .persist
         guard current == nil || current == from,
               fenceLedger.migrations[previous.fenceKey] == nil,
               canRemoveSource(id, version: version, epoch: from),
-              canApply(version, kind: .persist, for: id, epoch: nextEpoch)
+              canApply(version, kind: kind, for: id, epoch: nextEpoch)
         else { return false }
 
-        // Both the new bytes and their verification must precede the single
-        // ledger commit that redirects the previous session and fences it.
-        let url = recoveryURL(for: id, epoch: nextEpoch)
-        try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
-        try DurableFileWriter.write(Data(document.text.utf8), to: url)
-        guard try Self.readExactUTF8(at: url).isExactlyEqual(to: document.text),
-              try authorizeLifetime(id, epoch: nextEpoch, maySupersede: true, preceding: previous) else { return false }
-        record(version, kind: .persist, for: id, epoch: nextEpoch)
+        // The old session must also find the first edit *after* a clean
+        // handoff, even when publishing the new session fails.
+        if clean {
+            guard try !Self.recoveryItemExists(url) else { return false }
+        } else {
+            try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
+            try DurableFileWriter.write(Data(document.text.utf8), to: url)
+            guard try Self.readExactUTF8(at: url).isExactlyEqual(to: document.text) else { return false }
+        }
+        guard try authorizeLifetime(id, epoch: nextEpoch, maySupersede: true, preceding: previous) else { return false }
+        record(version, kind: kind, for: id, epoch: nextEpoch)
         activateLifetime(id, epoch: nextEpoch)
         return true
     }

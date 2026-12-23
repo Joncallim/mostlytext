@@ -59,6 +59,15 @@ extension WorkspaceModel {
         source document: FileDocument,
         context: SaveContext
     ) async -> SaveAsRecoveryOutcome {
+        if document.id == replacement.id {
+            guard await persistDestinationDraft(replacement, from: document) else {
+                enqueueSaveAsRetry(.persist(for: replacement), source: document,
+                                   replacement: replacement, context: context, phase: .publishDestination)
+                lastError = .recoveryCleanupRequired(replacement.fileURL ?? URL(fileURLWithPath: replacement.id))
+                return .failed
+            }
+            return .readyToPublish
+        }
         if replacement.state == .clean {
             let destinationCleanup = await replacement.recoveryBuffer.removeWithOutcome(
                 for: replacement.id, version: replacement.mutationGeneration, epoch: replacement.recoveryEpoch
@@ -66,17 +75,6 @@ extension WorkspaceModel {
             guard destinationCleanup.isAbsent else {
                 registerPendingRecovery(.remove(for: replacement))
                 lastError = recoveryCleanupError(destinationCleanup, document: replacement)
-                return .failed
-            }
-            return .readyToPublish
-        }
-        if document.id == replacement.id {
-            // Same path, new recovery lifetime. Removing this dirty version
-            // would fence out the session's write of exactly that revision.
-            guard await persistDestinationDraft(replacement, from: document) else {
-                enqueueSaveAsRetry(.persist(for: replacement), source: document,
-                                   replacement: replacement, context: context, phase: .publishDestination)
-                lastError = .recoveryCleanupRequired(replacement.fileURL ?? URL(fileURLWithPath: replacement.id))
                 return .failed
             }
             return .readyToPublish
@@ -120,10 +118,10 @@ extension WorkspaceModel {
     /// duplicate write; verify the immutable bytes instead of treating the
     /// no-op as an unsafe recovery failure.
     func recoverySnapshotIsDurable(for document: FileDocument, from source: FileDocument? = nil) async -> Bool {
-        guard document.state != .clean else { return true }
         if let source, document.id == source.id, document.recoveryEpoch != source.recoveryEpoch {
             return await persistDestinationDraft(document, from: source)
         }
+        guard document.state != .clean else { return true }
         if await document.persistRecovery() {
             return true
         }
@@ -145,9 +143,22 @@ extension WorkspaceModel {
     func preserveEditedCleanupDocument(for pending: PendingRecoveryCleanupAction) async -> Bool {
         // Publishing the same path retires the previous epoch only. The
         // active successor can keep edits and its existing redirect.
-        if pending.kind == .publishSession, let continuation = pendingSaveAsRecoveryContinuations[pending],
+        if let continuation = pendingSaveAsRecoveryContinuations[pending],
            continuation.source.id == continuation.replacement.id {
-            return true
+            if pending.kind == .publishSession {
+                return true
+            }
+            // The session already names this epoch. Acknowledgement only
+            // removes a redirect. Preserve edits in the published epoch.
+            if pending.kind == .acknowledgeMigration,
+               let tab = tabStore.tabs.first(where: { isSameDocumentLifetime($0.document, continuation.replacement) }) {
+                let current = tab.document
+                guard await recoverySnapshotIsDurable(for: current), isCurrent(current, inTab: tab.id) else {
+                    lastError = .recoveryCleanupRequired(current.fileURL ?? URL(fileURLWithPath: current.id))
+                    return false
+                }
+                return true
+            }
         }
         // The edited document may be in ANY tab: a user who switched away after the failed cleanup must not have the
         // newer, unsaved recovery payload deleted by the replay just because its tab is not the active one.

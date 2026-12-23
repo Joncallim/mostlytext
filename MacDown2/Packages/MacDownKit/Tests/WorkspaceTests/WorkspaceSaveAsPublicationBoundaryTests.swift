@@ -14,6 +14,7 @@ private struct SameFileSaveAs {
     let barrier = SavePublicationBarrier()
 
     let failMarker = OSAllocatedUnfairLock(initialState: false)
+    let failRemoval = OSAllocatedUnfairLock(initialState: false)
 
     init(directory: URL) async throws {
         url = directory.appendingPathComponent("source.md")
@@ -22,7 +23,13 @@ private struct SameFileSaveAs {
         let failMarker = failMarker
         let recovery = RecoveryBuffer(
             recoveryDirectory: recoveryDirectory,
-            hooks: .init(beforeMarkerWrite: { _ in
+            hooks: .init(beforeRecoveryRemoval: { [failRemoval] _ in
+                try failRemoval.withLock { armed in
+                    guard armed else { return }
+                    armed = false
+                    throw POSIXError(.EACCES)
+                }
+            }, beforeMarkerWrite: { _ in
                 try failMarker.withLock { armed in
                     guard armed else { return }
                     armed = false
@@ -177,6 +184,52 @@ func savingAsTheSamePathPreservesANewerDraftAcrossRestart(failSession: Bool) asy
     #expect(reopened.activeDocument?.text == "edited after acknowledgement failed")
     #expect(reopened.activeDocument?.recoveryEpoch == saved.recoveryEpoch)
     #expect(try FileStore().read(from: fixture.url).content == "published")
+}
+
+@MainActor
+@Test func cleanupAfterRepeatedSessionAndRemovalFailuresEventuallyFinishes() async throws {
+    let directory = temporaryDirectory()
+    defer { cleanup(directory) }
+    let fixture = try await SameFileSaveAs(directory: directory)
+    try await fixture.save(lateEdit: false, allowSession: false)
+    let model = fixture.model
+    try #require(model.hasPendingRecoveryCleanup)
+    fixture.setPublication(allowed: true)
+    fixture.failRemoval.withLock { $0 = true }
+    await model.retryRecoveryCleanup()
+    try #require(model.hasPendingRecoveryCleanup)
+    let saved = try #require(model.activeDocument)
+    model.tabStore.updateActiveDocument { $0.updatingText("late edit before removal retry") }
+    _ = await model.tabStore.saveSession()
+    await model.retryRecoveryCleanup()
+    #expect(!model.hasPendingRecoveryCleanup)
+    #expect(model.lastError == nil)
+    let fresh = RecoveryBuffer(recoveryDirectory: fixture.recoveryDirectory)
+    let reopened = TabStore(sessionStore: fixture.canonical, recoveryBuffer: fresh)
+    await reopened.restoreSessionIfNeeded()
+    #expect(reopened.activeDocument?.text == "late edit before removal retry")
+    #expect(reopened.activeDocument?.recoveryEpoch == saved.recoveryEpoch)
+    #expect(try FileStore().read(from: fixture.url).content == "published")
+}
+
+@MainActor
+@Test func restartingWithAPublishedSuccessorRetiresOnlyTheSupersededSnapshot() async throws {
+    let directory = temporaryDirectory()
+    defer { cleanup(directory) }
+    let fixture = try await SameFileSaveAs(directory: directory)
+    try await fixture.save(lateEdit: false, allowSession: false)
+    let saved = try #require(fixture.model.activeDocument)
+    let previous = fixture.source
+    let oldFile = await previous.recoveryBuffer.recoveryLocation(for: previous.id, epoch: previous.recoveryEpoch)
+    try #require(FileManager.default.fileExists(atPath: oldFile.path))
+    try #require(fixture.canonical.saveSessionVerified(fixture.model.tabStore.currentSession()))
+    let fresh = RecoveryBuffer(recoveryDirectory: fixture.recoveryDirectory)
+    let reopened = TabStore(sessionStore: fixture.canonical, recoveryBuffer: fresh)
+    await reopened.restoreSessionIfNeeded()
+    #expect(reopened.activeDocument?.recoveryEpoch == saved.recoveryEpoch)
+    #expect(!FileManager.default.fileExists(atPath: oldFile.path))
+    #expect(try await fresh.load(for: previous.id, epoch: previous.recoveryEpoch) == nil)
+    #expect(try await fresh.load(for: saved.id, epoch: saved.recoveryEpoch) == "edited during Save As")
 }
 
 @MainActor

@@ -62,9 +62,11 @@ extension WorkspaceModel {
         completePendingRecovery(action)
         registerPendingRecovery(publicationAction, continuation: publishedContinuation)
         guard await replayRecoveryAction(publicationAction) else { return false }
-        guard await completePublishedSaveAsRecoveryContinuation(publishedContinuation) else { return false }
+        guard await acknowledgePublishedSaveAsRecovery(publishedContinuation) else { return false }
+        // Retirement records its own retry. Once the redirect has been
+        // acknowledged, never replay publication against the removed link.
         completePendingRecovery(publicationAction)
-        return true
+        return await retireFormerSaveAsSource(continuation.source, replacing: replacement)
     }
 
     private func replayRecoveryAction(_ pending: PendingRecoveryCleanupAction) async -> Bool {
@@ -149,7 +151,7 @@ extension WorkspaceModel {
         return replacement
     }
 
-    private func completePublishedSaveAsRecoveryContinuation(
+    private func acknowledgePublishedSaveAsRecovery(
         _ continuation: SaveAsRecoveryContinuation
     ) async -> Bool {
         let replacement = continuation.replacement
@@ -168,7 +170,7 @@ extension WorkspaceModel {
                 return false
             }
         }
-        return await retireFormerSaveAsSource(continuation.source, replacing: replacement)
+        return true
     }
 
     func enqueueSaveAsRetry(
