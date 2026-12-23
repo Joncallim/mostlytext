@@ -4,7 +4,7 @@ The baseline for the fresh #8 review is main at `5a8ae576` with the pending edit
 
 ## Admission of installation state
 
-The JSON scanner deliberately distinguishes keys by their UTF-16 sequence. A Swift dictionary of strings considers some such keys equal. Installation admission currently assumes the two definitions of uniqueness agree. Try composed and decomposed keys in a session, the sidebar filter, recent folders, recent documents and the recovery ledger. Run each potential trap in its own guest process. Keep the original bytes and reject an unsupported session on both the read and write paths. Reject unknown structured preferences before relocation. Do not reinterpret malformed JSON records as opaque bookmarks. Keep old binary bookmarks intact.
+The JSON scanner deliberately distinguishes keys by their UTF-16 sequence. A Swift dictionary of strings considers some such keys equal. Installation admission at the review baseline assumed the two definitions of uniqueness agreed. Try composed and decomposed keys in a session, the sidebar filter, recent folders, recent documents and the recovery ledger. Run each potential trap in its own guest process. Keep the original bytes and reject an unsupported session on both the read and write paths. Reject unknown structured preferences before relocation. Do not reinterpret malformed JSON records as opaque bookmarks. Keep old binary bookmarks intact.
 
 Limit the change to admission. Match object keys by their exact decoded spelling, including re-encoded comparisons. Preserve the schema, salvage policy, user-facing JSON parser, formatting and diagnostics. The normal JSON fixture containing both names must still succeed. No added access to files or migration decisions.
 
@@ -21,7 +21,7 @@ Extend the existing raw omission fixture with wrappers emitted by the passive re
 * Match command activation and wait to the focused live document, including a no-file invocation. Preserve window reopening. A text filter accepting only a single selection must refuse ambiguous multi-selection before sending or applying anything. Exercise both orientations including an empty primary.
 * On a second failure of the secured HTML preview, require a visible fallback. Retire only the affected load, preserve folder permission and stop automatic reloading at the existing limit. Keep ordinary Preview and stale callbacks isolated.
 
-These are reproducible hypotheses until the before and after results are recorded. Use the narrowest existing owner for each change. Preserve the earlier signed and hosted failures. The review does not change release scope, permissions or publication status.
+The [integrated review and guest evidence](evidence/document-ownership-2026-12-23/README.md) record the failures, repairs, unsuccessful controls and proof limits. The earlier signed and hosted failures remain separate. The review does not change release scope, permissions or publication status.
 
 ### Additional directory comparison
 
@@ -59,4 +59,4 @@ A guest check of a moved folder on 23 December returned the replacement at the o
 
 ### Editing a rescued draft
 
-Reading the previous draft can succeed even though its old recovery lifetime is retired. Require a second edit and another restart under the original path. Keep the launch read free of writes. A redirect proves where to read, never who may write to a different document. Follow a chain returning to a current source lifetime. For a draft reached at a different ID, give the recorded source a fresh lifetime only when it can do so without claiming another owner's recovery. Keep the earlier session usable on a second failed session write. Write and verify the new draft before changing its recovery redirect. Preserve the different document's bytes and reject delayed saves from a stale owner.
+Reading the previous draft can succeed even though its old recovery lifetime is retired. Require a second edit and another restart under the original path. Keep the launch read free of writes to draft ownership. The existing on-load ledger repair still runs. A redirect proves where to read, never who may write to a different document. Follow a chain returning to a current source lifetime. For a draft reached at a different ID, give the recorded source a fresh lifetime only when it can do so without claiming another owner's recovery. Keep the earlier session usable on a second failed session write. Write and verify the new draft before changing its recovery redirect. Preserve the different document's bytes and reject delayed saves from a stale owner.
