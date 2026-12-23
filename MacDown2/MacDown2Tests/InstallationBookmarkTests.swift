@@ -163,10 +163,17 @@ extension InstallationBookmarkTests {
         #expect(grants.recentRootBookmarks == saved)
         let restarted = RecentFolderRoots(preferences: prefs, preservesUnavailableBookmarks: true)
         #expect(restarted.roots == [first.standardizedFileURL])
-        #expect(restarted.resolve(first) == nil)
+        let entry = try #require(restarted.roots.first)
+        #expect(restarted.resolve(entry) == nil)
         #expect(grants.recentRootBookmarks == saved)
         try files.removeItem(at: first)
-        let selected = try #require(restarted.resolve(first))
+        let persisted = try #require(try JSONSerialization.jsonObject(with: saved[0]) as? [String: Any])
+        let encoded = try #require(persisted["bookmark"] as? String)
+        let bookmark = try #require(Data(base64Encoded: encoded))
+        var stale = false
+        let resolved = FolderBookmark.resolve(bookmark, stale: &stale)
+        #expect(resolved.flatMap { FileTreeRootIdentity(url: $0) } == identity)
+        let selected = try #require(restarted.resolve(entry))
         #expect(FileTreeRootIdentity(url: selected.accessURL) == identity)
     }
 }
