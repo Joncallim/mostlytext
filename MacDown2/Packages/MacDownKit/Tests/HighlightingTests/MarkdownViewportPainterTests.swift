@@ -65,8 +65,8 @@ struct MarkdownViewportPainterTests {
         painter.paintVisible()
         try #require(hasRedRenderingAttributes(system.textView, in: bold))
 
-        // The synchronous storage callback schedules the next paint; it must
-        // still remember where TextKit moved the old rendering attributes.
+        // Track where TextKit moved the old rendering attributes immediately.
+        // The session will request the next paint after the storage callback.
         let prefix = String(repeating: "x", count: 800)
         let insertion = NSRange(location: 3, length: 0)
         system.textView.insertText(prefix, replacementRange: insertion)
@@ -314,26 +314,27 @@ private extension MarkdownViewportPainterTests {
         }
         #expect(painted == expected, "Mounted viewport paint differs from a fresh full parse")
     }
+}
 
-    func hasRedRenderingAttributes(_ textView: NSTextView, in visible: NSRange) -> Bool {
-        guard let layout = textView.textLayoutManager,
-              let content = layout.textContentManager
-        else { return false }
-        var found = false
-        layout
-            .enumerateRenderingAttributes(from: content.documentRange.location,
-                                          reverse: false) { _, attributes, range in
-                let location = content.offset(from: content.documentRange.location, to: range.location)
-                let length = content.offset(from: range.location, to: range.endLocation)
-                if NSIntersectionRange(NSRange(location: location, length: length), visible).length > 0,
-                   let color = attributes[.foregroundColor] as? NSColor,
-                   color.isEqual(NSColor.systemRed) {
-                    found = true
-                }
-                return !found
+@MainActor
+func hasRedRenderingAttributes(_ textView: NSTextView, in visible: NSRange) -> Bool {
+    guard let layout = textView.textLayoutManager,
+          let content = layout.textContentManager
+    else { return false }
+    var found = false
+    layout
+        .enumerateRenderingAttributes(from: content.documentRange.location,
+                                      reverse: false) { _, attributes, range in
+            let location = content.offset(from: content.documentRange.location, to: range.location)
+            let length = content.offset(from: range.location, to: range.endLocation)
+            if NSIntersectionRange(NSRange(location: location, length: length), visible).length > 0,
+               let color = attributes[.foregroundColor] as? NSColor,
+               color.isEqual(NSColor.systemRed) {
+                found = true
             }
-        return found
-    }
+            return !found
+        }
+    return found
 }
 
 @MainActor
