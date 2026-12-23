@@ -255,6 +255,10 @@ at the end of a real resize. Use the same name only if a different
 window in this group still owns it. Leave independent windows, hidden
 siblings and the named window's own autosave alone.
 
+The selected tab and sibling rule above supersedes the two earlier
+experiments. Both resize directions, tab restoration and the interrupted
+handoffs are covered in the [guest results](downstream/evidence/session-reopen-2026-12-23/README.md).
+
 ## Active composition during external changes (MostlyText #12 and #19)
 
 The live baseline `ff83bd2a` and the combined editor branches share the affected controller, monitor and binding.
