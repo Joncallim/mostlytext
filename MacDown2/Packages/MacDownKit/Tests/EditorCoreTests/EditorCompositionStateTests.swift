@@ -75,12 +75,7 @@ extension EditorCompositionStateTests {
         try #require(window.makeFirstResponder(view))
         system.selectedRange = NSRange(location: source.utf16.count, length: 0)
         func settle(_ suffix: String) async throws {
-            // Return to the actual app event loop between gestures. A
-            // nested run loop can keep one event's undo group open.
-            for _ in 0 ..< 100 where system.undoManager.groupingLevel > 0 {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            try #require(system.undoManager.groupingLevel == 0)
+            try await waitForUndoBoundary(in: system, window: window)
             let expected = source + suffix
             #expect(system.text.utf8.elementsEqual(expected.utf8))
             #expect(model.text.utf8.elementsEqual(expected.utf8))
@@ -114,6 +109,30 @@ extension EditorCompositionStateTests {
         view.setMarkedText("β", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
         view.unmarkText()
         try await settle("X日本Yβ")
+        try #require(system.undoManager.canUndo)
+        system.undoManager.undo()
+        try await settle("X日本Y")
+        try #require(system.undoManager.canRedo)
+        system.undoManager.redo()
+        try await settle("X日本Yβ")
+    }
+
+    private func waitForUndoBoundary(in system: EditorTextSystem, window: NSWindow) async throws {
+        // Direct text input can leave a sleeping application with no next
+        // event to close its automatic undo group. Wake the outer event
+        // loop without closing a group on the editor's behalf.
+        if NSApp.isRunning, system.undoManager.groupingLevel > 0,
+           let boundary = NSEvent.otherEvent(
+               with: .applicationDefined, location: .zero, modifierFlags: [],
+               timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+               context: nil, subtype: 0, data1: 0, data2: 0
+           ) {
+            NSApp.postEvent(boundary, atStart: false)
+        }
+        for _ in 0 ..< 100 where system.undoManager.groupingLevel > 0 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(system.undoManager.groupingLevel == 0)
     }
 
     @Test(arguments: [false, true], [false, true])
