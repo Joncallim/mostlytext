@@ -68,6 +68,25 @@ struct FindBarLayoutTests {
         #expect(DocumentSplit.dragged(.defaultMode, in: 1000, by: -100) == .split(fraction: 0.4))
     }
 
+    @Test func aShortDocumentWindowReservesSpaceBelowFind() throws {
+        typealias Harness = DocumentEditorFindNavigationTests
+        let model = Harness.makeCoordinator().makeWindowModel()
+        let source = "canary"
+        model.tabStore.newTab(document: FileDocument(text: source, recoveryBuffer: .isolatedForTest()))
+        let tab = try #require(model.tabStore.activeTab)
+        let searches = EditorFindModelStore()
+        let find = searches.model(for: tab.id.uuidString)
+        find.query = source
+        find.isActive = true
+        let split = Harness.makeSplit(
+            model: model, tab: tab, text: source, editorStore: EditorTextSystemStore(), findStore: searches
+        )
+        // Hosting can propose less height than the window's initial minimum.
+        let host = NSHostingController(rootView: split)
+        let actual = host.sizeThatFits(in: CGSize(width: 193, height: 96))
+        #expect(actual.height >= 164)
+    }
+
     @Test func theSmallestSplitKeepsBothTheQueryAndSourceInView() throws {
         typealias Harness = DocumentEditorFindNavigationTests
         let coordinator = Harness.makeCoordinator()
@@ -96,6 +115,7 @@ struct FindBarLayoutTests {
         let query = try #require(field(in: host, matching: find.query))
         #expect(query.visibleRect.width >= 64)
         #expect(scrollView.contentView.bounds.height >= 22)
+        #expect(scrollView.contentView.visibleRect.height >= 48)
         let roomForText = scrollView.contentView.visibleRect.width - 2 * editor.textView.textContainerInset.width
         #expect(roomForText >= 16)
         #expect(model.tabStore.activeTab?.previewLayout == .split(fraction: 0.15))
