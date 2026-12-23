@@ -160,6 +160,103 @@ struct EditorSourceRevealTests {
             #expect(searches == 1)
         }
     }
+}
+
+extension EditorSourceRevealTests {
+    private func restoreLine(_ system: EditorTextSystem) throws {
+        system.restoreReadingPosition(EditorViewportSnapshot(
+            selectedRange: system.selectedRange, scrollOffset: 250,
+            topVisibleUTF16Offset: 400, topVisibleFragmentOffset: 2
+        ))
+        try #require(system.isRestoringReadingPosition)
+    }
+
+    @Test("A session restore waits for usable bounds, then reports the measured line")
+    func waitsForUsableBounds() async throws {
+        try await withWindow(line: "row\n") { system, scroll, _ in
+            let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+            var reports: [Int] = []
+            coordinator.onScrollChange = { reports.append($0) }
+            let clip = scroll.contentView
+            let extent = clip.bounds.size
+            clip.setBoundsSize(.zero)
+            try restoreLine(system)
+            await system.frameSyncTask?.value
+            try #require(clip.bounds.isEmpty && system.isRestoringReadingPosition)
+            clip.setBoundsSize(extent)
+            coordinator.scrollViewDidScroll(Notification(name: NSView.boundsDidChangeNotification, object: clip))
+            await system.frameSyncTask?.value
+            #expect(!system.isRestoringReadingPosition)
+            #expect(system.topVisibleUTF16Offset == 400)
+            #expect(reports == [400])
+        }
+    }
+
+    @Test("A single mouse wheel movement wins even when its bounds arrive first")
+    func wheelDuringReading() async throws {
+        try await withWindow(line: "row\n") { system, scroll, _ in
+            let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+            var reports: [Int] = []
+            coordinator.onScrollChange = { reports.append($0) }
+            try restoreLine(system)
+            let clip = scroll.contentView
+            clip.scroll(to: NSPoint(x: 0, y: 700))
+            let line = system.topVisibleUTF16Offset
+            try #require(line > 0 && line != 400)
+            coordinator.scrollViewDidScroll(Notification(name: NSView.boundsDidChangeNotification, object: clip))
+            #expect(reports.isEmpty)
+            coordinator.userDidScroll(Notification(name: NSScrollView.didLiveScrollNotification, object: scroll))
+            await system.frameSyncTask?.value
+            #expect(!system.isRestoringReadingPosition)
+            #expect(system.topVisibleUTF16Offset == line)
+            #expect(reports == [line])
+        }
+    }
+
+    @Test("Navigation during the final clip read supersedes session layout")
+    func navigationInsideRestore() async throws {
+        try await withWindow(line: "row\n") { system, scroll, _ in
+            try restoreLine(system)
+            scroll.onNextRead = { system.scrollOffset = 0 }
+            let settling = system.applyPendingExternalViewport()
+            #expect(scroll.onNextRead == nil)
+            #expect(!settling)
+            await system.frameSyncTask?.value
+            #expect(system.scrollOffset == 0)
+            #expect(!system.isRestoringReadingPosition)
+        }
+    }
+
+    @Test("A new scroll during mount wins over a pending pixel fallback")
+    func navigationInsideOffset() async throws {
+        try await withWindow(line: "row\n") { system, scroll, _ in
+            system.pendingScrollOffset = 600
+            scroll.onNextRead = { system.scrollOffset = 320 }
+            system.applyPendingScrollOffset()
+            #expect(scroll.onNextRead == nil)
+            #expect(system.scrollOffset == 320)
+            #expect(system.pendingScrollOffset == nil)
+        }
+    }
+
+    @Test("A direct composition takes over even when the selection does not move")
+    func compositionDuringRestore() async throws {
+        try await withWindow(line: "row\n") { system, _, _ in
+            let view = system.textView
+            try #require(view.window?.makeFirstResponder(view) == true)
+            let insertion = NSRange(location: 0, length: 0)
+            system.selectedRange = insertion
+            try restoreLine(system)
+            let range = NSRange(location: NSNotFound, length: 0)
+            view.setMarkedText("拼", selectedRange: insertion, replacementRange: range)
+            try #require(view.hasMarkedText() && system.selectedRange == insertion)
+            #expect(!system.isRestoringReadingPosition)
+            view.setMarkedText("", selectedRange: insertion, replacementRange: range)
+            await system.frameSyncTask?.value
+            #expect(!view.hasMarkedText() && !system.isRestoringReadingPosition)
+            #expect(system.scrollOffset == 0)
+        }
+    }
 
     private func withWindow(
         line: String = String(repeating: "plain words ", count: 15) + "\n",

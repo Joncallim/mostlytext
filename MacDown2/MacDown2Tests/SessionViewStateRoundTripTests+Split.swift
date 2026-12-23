@@ -91,7 +91,7 @@ extension SessionViewStateRoundTripTests {
         #expect(try Data(contentsOf: url) == Data(expected.utf8))
     }
 
-    private func present(
+    func present(
         _ tab: WorkspaceTab, in coordinator: WindowCoordinator
     ) throws -> HeadingNativeHarness.Mounted {
         let (restored, presented) = coordinator.restore(tabs: [tab])
