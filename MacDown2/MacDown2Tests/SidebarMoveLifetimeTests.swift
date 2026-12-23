@@ -36,7 +36,7 @@ struct SidebarMoveLifetimeTests {
         let result = await coordinator.saveSessionResult()
         try #require(result.persisted)
         let session = try #require(coordinator.sessionStore.loadSession())
-        let saved = try #require(session.tabs.first)
+        let saved = try #require(session.tabs.first { $0.fileURL == file })
         #expect(saved.fileURL == file)
         #expect(saved.documentRecoveryEpoch == epoch)
         let buffer = try await coordinator.recoveryBuffer.load(for: file.absoluteString, epoch: epoch)
@@ -158,5 +158,36 @@ struct SidebarMoveLifetimeTests {
         #expect(owner.model.activeDocument?.text.isExactlyEqual(to: draft) == true)
         #expect(try Data(contentsOf: target) == Data("other".utf8))
         try await verifySession(coordinator, file: source, epoch: original.recoveryEpoch)
+    }
+
+    @Test func destinationOpenedBeforeDeliveryKeepsBothDrafts() async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let tree = try FolderSearchModelTests.TempTree(["A.md": "baseline"])
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let file = tree.root.appendingPathComponent("A.md")
+        let target = tree.root.appendingPathComponent("B.md")
+        let first = try await window(coordinator, document: file, folder: tree.root)
+        // Hold the independent Finder move path. This test delivers only
+        // the sidebar completion after the destination has its own owner.
+        first.externalFileController.dispose()
+        first.model.tabStore.updateActiveDocument { $0.updatingText(draft) }
+        let source = try #require(first.model.activeDocument)
+        let move = try SidebarMove(from: file, coordinator: coordinator)
+        try FileManager.default.moveItem(at: file, to: target)
+        let second = try await window(coordinator, document: target, folder: tree.root)
+        second.model.tabStore.updateActiveDocument { $0.updatingText("different draft") }
+        let destination = try #require(second.model.activeDocument)
+        try #require(first.model.activeDocument?.fileURL == file)
+        try #require(await coordinator.saveSessionResult().persisted)
+        await move.finish(at: target)
+        #expect(coordinator.controllerForDocument(url: target) === second)
+        #expect(first.model.activeDocument?.fileURL == file)
+        #expect(first.model.activeDocument?.recoveryEpoch == source.recoveryEpoch)
+        #expect(second.model.activeDocument?.fileURL == target)
+        #expect(second.model.activeDocument?.recoveryEpoch == destination.recoveryEpoch)
+        #expect(try Data(contentsOf: target) == Data("baseline".utf8))
+        try await verifySession(coordinator, file: file, epoch: source.recoveryEpoch)
+        let other = try await coordinator.recoveryBuffer.load(for: destination.id, epoch: destination.recoveryEpoch)
+        #expect(other == "different draft")
     }
 }

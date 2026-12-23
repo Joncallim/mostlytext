@@ -213,6 +213,39 @@ extension OrdinaryExportSnapshotTests {
         try checkNoPublication(in: fixture)
     }
 
+    @Test func sourceDirectoryIsBoundBeforePanelApproval() async throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let parent = fixture.directory.appendingPathComponent("current", isDirectory: true)
+        let original = fixture.directory.appendingPathComponent("original", isDirectory: true)
+        try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
+        let source = parent.appendingPathComponent("draft.md")
+        try Data("![image](photo.png)".utf8).write(to: source)
+        try Data([1]).write(to: parent.appendingPathComponent("photo.png"))
+        let loaded = try await FileDocument.create(
+            fileURL: source, recoveryBuffer: fixture.coordinator.recoveryBuffer
+        ).load()
+        let model = fixture.coordinator.makeWindowModel()
+        model.tabStore.newTab(document: loaded)
+        let owner = fixture.coordinator.makeWindowController(model: model)
+        fixture.coordinator.controllers = [owner]
+        defer { fixture.coordinator.removeController(owner); owner.close() }
+        let origin = try #require(OrdinaryExportOrigin.capture(controller: owner))
+        try FileManager.default.moveItem(at: parent, to: original)
+        try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
+        try FileManager.default.linkItem(at: original.appendingPathComponent("draft.md"), to: source)
+        try Data([2]).write(to: parent.appendingPathComponent("photo.png"))
+        let parser = GatedExportParseExecutor(holdFirst: false)
+        let accepted = try fixture.exporter.acceptExport(
+            origin: origin, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded)
+        )
+        await #expect(throws: ExportError.self) {
+            try await fixture.exporter.exportAcceptedDocument(accepted, engine: parser)
+        }
+        #expect(await parser.callsSnapshot().isEmpty)
+        try checkNoPublication(in: fixture)
+    }
+
     private func checkNoPublication(in fixture: Fixture) throws {
         let assets = fixture.outputURL.deletingPathExtension().appendingPathExtension("assets")
         #expect(!FileManager.default.fileExists(atPath: fixture.outputURL.path))
