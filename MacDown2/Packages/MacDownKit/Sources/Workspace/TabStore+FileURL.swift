@@ -185,7 +185,6 @@ public extension TabStore {
             }
         }
         return false
-        return false
     }
 
     private func publishRenameSession() async -> Bool {
