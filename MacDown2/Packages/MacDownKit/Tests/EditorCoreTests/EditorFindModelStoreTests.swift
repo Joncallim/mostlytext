@@ -9,6 +9,19 @@ import Testing
 @MainActor
 @Suite("EditorFindModelStore (Slice 5a)")
 struct EditorFindModelStoreTests {
+    @Test func canonicallyEquivalentLiteralQueryNotifiesTheView() {
+        let model = EditorFindModel(query: "\u{212B}")
+        let invalidated = InvalidationFlag()
+        withObservationTracking {
+            _ = model.query
+        } onChange: {
+            invalidated.set()
+        }
+        model.query = "Å"
+        #expect(invalidated.isSet)
+        #expect(model.query.utf8.elementsEqual("Å".utf8))
+    }
+
     @Test("store caches and reuses models by identity")
     func storeReusesByIdentity() {
         let store = EditorFindModelStore()

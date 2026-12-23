@@ -110,8 +110,7 @@ struct DocumentEditorFindNavigationTests {
             onRememberQuery: { split.findStore.rememberQuery($0) },
             onClearRecentQueries: { split.findStore.clearRecentQueries() },
             text: text,
-            resolvedText: { text },
-            resolvedSelection: { system.selectedRange },
+            editor: { system },
             initialAnchor: 0,
             onMatchesChanged: { reveal, navigationToken in
                 split.applyFindHighlights(
@@ -144,7 +143,9 @@ struct DocumentEditorFindNavigationTests {
         #expect(await findModel.updateMatches(in: text, preferringLocationNear: 0))
         return findModel
     }
+}
 
+extension DocumentEditorFindNavigationTests {
     @Test func staleFindCompletionCannotMoveNewerFolderSearchSelection() async throws {
         let coordinator = Self.makeCoordinator()
         let model = coordinator.makeWindowModel()
@@ -193,6 +194,96 @@ struct DocumentEditorFindNavigationTests {
             navigationCoordinator: coordinator
         )
         #expect(system.selectedRange == selectedByCurrent)
+    }
+}
+
+extension DocumentEditorFindNavigationTests {
+    @Test func delayedAndMarkedFindResultsCannotConsumeFreshNavigation() async throws {
+        let coordinator = Self.makeCoordinator()
+        let model = coordinator.makeWindowModel()
+        let text = "old old"
+        model.tabStore.newTab(document: FileDocument(text: text))
+        let tab = try #require(model.tabStore.activeTab)
+        let identity = tab.id.uuidString
+        let editors = EditorTextSystemStore()
+        let store = EditorFindModelStore()
+        let split = Self.makeSplit(model: model, tab: tab, text: text, editorStore: editors, findStore: store)
+        let (_, window) = Self.mountInWindow(AnyView(EditorView(
+            text: .constant(text), identity: identity, configuration: .default, store: editors
+        )))
+        defer { window.contentView = nil; window.close() }
+        let system = try #require(editors.existingSystem(for: identity))
+        let find = await Self.activeFindModel(in: store, identity: identity, query: "old", text: text)
+        let (bar, signals) = Self.makeFindBar(
+            findModel: find,
+            text: text,
+            system: system,
+            split: split,
+            coordinator: coordinator
+        )
+        let token = coordinator.folderSearchNavigationDidChange()
+        let request = find.beginSearch(in: text)
+        bar.navigate(find.findNext)
+        #expect(find.currentIndex == 0)
+        #expect(coordinator.folderSearchNavigationIsCurrent(token))
+        #expect(await request.value)
+
+        bar.recomputeMatches(anchor: 0, navigationToken: token)
+        system.selectedRange = NSRange(location: 5, length: 0)
+        #expect(await Self.waitForSignal(signals))
+        #expect(system.selectedRange == NSRange(location: 5, length: 0))
+        #expect(coordinator.folderSearchNavigationIsCurrent(token))
+
+        system.setText("old! old")
+        let afterReplacement = find.beginSearch(in: system.text, preferringLocationNear: 4)
+        bar.refreshAfterTextChange()
+        #expect(await afterReplacement.value)
+        #expect(find.currentMatch?.range.location == 5)
+        #expect(find.currentIndex == 1)
+        _ = find.findPrevious()
+        system.setText("new new!")
+        let caret = NSRange(location: 7, length: 0)
+        system.selectedRange = caret
+        split.applyFindHighlights(find, navigationToken: token, navigationCoordinator: coordinator)
+        #expect(system.selectedRange == caret)
+        bar.navigate(find.findNext)
+        #expect(find.currentIndex == 0)
+        #expect(coordinator.folderSearchNavigationIsCurrent(token))
+
+        try await Self.verifyMarkedFind(find, system: system, bar: bar, split: split, coordinator: coordinator)
+    }
+
+    private static func verifyMarkedFind(
+        _ find: EditorFindModel,
+        system: EditorTextSystem,
+        bar: FindBarView,
+        split: DocumentEditorSplitView,
+        coordinator: WindowCoordinator
+    ) async throws {
+        let token = coordinator.folderSearchNavigationDidChange()
+        let stale = try #require(find.replaceAllTransaction(with: "wrong"))
+        system.textView.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0),
+                                      replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(system.textView.hasMarkedText())
+        let composing = system.selectedRange
+        let generation = find.searchGeneration
+        split.applyFindReplacement(stale, model: find)
+        #expect(find.searchGeneration == generation)
+        #expect(!find.isSearching)
+        find.query = "new"
+        #expect(await find.updateMatches(in: system.text))
+        bar.navigate(find.findNext)
+        split.applyFindHighlights(find, navigationToken: token, navigationCoordinator: coordinator)
+        try split.applySelectAllMatches(#require(find.selectionSetForAllMatches), navigationCoordinator: coordinator)
+        #expect(system.textView.hasMarkedText())
+        #expect(system.selectedRange == composing)
+        #expect(coordinator.folderSearchNavigationIsCurrent(token))
+        coordinator.toggleFind(find, in: system)
+        #expect(!find.isActive)
+        coordinator.toggleFind(find, in: system)
+        #expect(!find.isActive)
+        #expect(find.pendingRevealNavigationToken == nil)
+        #expect(system.textView.hasMarkedText())
     }
 
     @Test func cachedFindBarRemountRefreshDoesNotRevealOverNewerSelection() async throws {

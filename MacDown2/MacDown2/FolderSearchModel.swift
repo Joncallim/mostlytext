@@ -43,6 +43,7 @@ final class FolderSearchModel {
     /// not borrow the new run's folder when it is clicked.
     struct PresentedResult: Identifiable {
         let match: FolderSearchMatch
+        let slot: Int
         let generation: Int
         let accessRoot: URL
         let lexicalRoot: URL
@@ -56,6 +57,10 @@ final class FolderSearchModel {
         didSet { scheduleSearch() }
     }
 
+    var scope = FolderSearchScope() {
+        didSet { scheduleSearch() }
+    }
+
     private(set) var results: [FolderSearchMatch] = []
     private(set) var presentedResults: [PresentedResult] = []
     private(set) var isSearching = false
@@ -65,6 +70,9 @@ final class FolderSearchModel {
     /// review. A later path reuse cannot silently authorize a different root.
     @ObservationIgnored private(set) var publicationRoot: FileStoreRootAuthority?
     private(set) var rootUnavailable = false
+    /// A display snapshot only. Opening or editing requires the controller's
+    /// current root request and the index actor's publication checks.
+    var indexState: WorkspaceFileIndex.State = .empty
     /// The folder as the user opened it (a symlink path stays a symlink path),
     /// used to name files that are opened from results so they carry the same
     /// identity as the same file opened from the sidebar; `root` is the
@@ -78,9 +86,23 @@ final class FolderSearchModel {
         didSet { replacementDidChange() }
     }
 
-    var isReplaceVisible = false
-    var isConfirmingReplace = false
-    var excludedPaths: Set<String> = []
+    var isReplaceVisible = false {
+        didSet {
+            if !isReplaceVisible {
+                replaceConfirmation = nil
+            }
+        }
+    }
+
+    var replaceConfirmation: FolderReplaceConfirmation?
+    var isConfirmingReplace: Bool {
+        replaceConfirmation != nil
+    }
+
+    var excludedPaths: Set<String> = [] {
+        didSet { replaceConfirmation = nil }
+    }
+
     var expandedPaths: Set<String> = []
     var previews: [String: ReplacementFilePreview] = [:]
     var isReplacing = false
@@ -104,44 +126,49 @@ final class FolderSearchModel {
     var replaceGeneration = 0
     var previewGeneration = 0
 
+    private struct Request: Sendable {
+        let query: String
+        let scope: FolderSearchScope
+        let authority: FileStoreRootAuthority?
+    }
+
     private let performSearch: @Sendable (
         URL,
-        String,
+        Request,
         @escaping @Sendable (FolderSearchMatch) async -> Void
     ) async -> FolderSearchOutcome
-    /// Coalesces rapid keystrokes into far fewer real `WorkspaceSearchEngine
-    /// .search` calls — unlike `QuickOpenModel.scheduleQuery()`, which this
-    /// class otherwise mirrors, each call here is genuine disk I/O and
-    /// regex matching (per `WorkspaceSearchEngine.search`'s own doc
-    /// comment, cancellation is only checked between/around files, never
-    /// mid-file), not an in-memory scan — an independent review of this
-    /// slice found that without a debounce, every keystroke still does at
-    /// least one real file's worth of I/O and matching before its search is
-    /// cancelled. `setRoot(_:)` re-runs the current query WITHOUT this
-    /// debounce (`scheduleSearch(debounced: false)`), matching
-    /// `QuickOpenModel.refresh()`'s own "one real scan per opening, not
-    /// delayed like a keystroke" precedent — opening a folder is a discrete
-    /// action, not a burst of rapid edits to coalesce.
+    /// Coalesce keystrokes before beginning actual disk I/O and regex
+    /// matching. Opening a different root always skips the debounce.
     private let debounce: Duration
+    // The engine still hands off each file in order. A SwiftUI List would
+    // diff its whole tree for every file in a dense search. Show the first
+    // file immediately and keep at most one delayed flush per burst.
+    @ObservationIgnored private var activeReview: FolderReplaceSelection?
+    @ObservationIgnored private var pathsInRun: Set<String> = []
+    @ObservationIgnored private var pendingRows: [PresentedResult] = []
+    @ObservationIgnored private var pendingExclusions: Set<String> = []
+    @ObservationIgnored private var publicationTask: Task<Void, Never>?
+    @ObservationIgnored private var publicationDelay: Duration = .milliseconds(100)
     private var generation = 0
     private var currentTask: Task<Void, Never>?
 
     init(
         index: WorkspaceFileIndex,
-        filter: FolderSearchFilter = FolderSearchFilter(),
         debounce: Duration = .milliseconds(150)
     ) {
         let engine = WorkspaceSearchEngine()
         let replaceEngine = Self.makeReplaceEngine()
         performReplace = replaceEngine.run
         performPreview = replaceEngine.preview
-        performSearch = { root, query, onMatch in
-            await engine.search(
+        performSearch = { root, request, onMatch in
+            guard let authority = request.authority else { return .indexUnavailable }
+            return await engine.search(
                 root: root,
                 index: index,
-                query: query,
-                options: SearchOptions(),
-                filter: filter,
+                rootAuthority: authority,
+                query: request.query,
+                options: request.scope.options,
+                filter: request.scope.filter,
                 onMatch: onMatch
             )
         }
@@ -163,9 +190,13 @@ final class FolderSearchModel {
         ) async -> FolderSearchOutcome,
         debounce: Duration = .zero,
         performReplace: FolderReplaceRunner? = nil,
-        performPreview: FolderReplacePreviewBuilder? = nil
+        performPreview: FolderReplacePreviewBuilder? = nil,
+        publicationDelay: Duration = .milliseconds(100)
     ) {
-        self.performSearch = performSearch
+        self.publicationDelay = publicationDelay
+        self.performSearch = { root, request, onMatch in
+            await performSearch(root, request.query, onMatch)
+        }
         self.debounce = debounce
         let real = Self.makeReplaceEngine()
         self.performReplace = performReplace ?? real.run
@@ -183,16 +214,33 @@ final class FolderSearchModel {
             retireReplaceRun()
             publicationRoot = root.flatMap { try? FileStoreRootAuthority(root: $0) }
         }
+        if root == nil {
+            indexState = .empty
+        }
         self.root = root
         rootUnavailable = false
         self.lexicalRoot = root == nil ? nil : (lexicalRoot ?? root)
-        scheduleSearch(debounced: false)
+        let resumed = root != nil && root == activeReview?.root ? activeReview : nil
+        scheduleSearch(debounced: false, reviewedIncludedResults: resumed)
+    }
+
+    /// A second automatic refresh may interrupt a partial result batch,
+    /// even with Replace hidden. Keep earlier choices for unseen rows and
+    /// apply any choices the user made to the already visible rows.
+    private var reviewToKeep: FolderReplaceSelection? {
+        guard let root else { return activeReview }
+        guard activeReview != nil || isReplaceVisible || isConfirmingReplace || isReplacing
+            || !excludedPaths.isEmpty else { return nil }
+        return reviewedSelection(at: root, resuming: isSearching ? activeReview : nil)
     }
 
     /// A watcher can revoke the root's access scope without an explicit
     /// folder switch. Keep its terminal state distinct from an empty search;
     /// the access callback may fire twice while the tree tears down.
-    func rootAccessWasRevoked() {
+    func rootAccessWasRevoked(keepingReview: Bool = false) {
+        indexState = .empty
+        let review = keepingReview ? reviewToKeep : nil
+        defer { activeReview = review }
         guard root != nil else { return }
         setRoot(nil)
         rootUnavailable = true
@@ -212,32 +260,30 @@ final class FolderSearchModel {
         // an included write target. Retain inclusion only for a result whose
         // path and reviewed revision still match; new or changed results start
         // excluded until the user chooses them. The old confirmation closes.
-        let preservingReview = isReplaceVisible || isConfirmingReplace || !excludedPaths.isEmpty
-        let included: [String: FolderSearchMatch]? = preservingReview
-            ? Dictionary(uniqueKeysWithValues: results.filter { !excludedPaths.contains($0.relativePath) }
-                .map { ($0.relativePath, $0) })
-            : nil
-        scheduleSearch(debounced: false, keepingReplaceSummary: true, reviewedIncludedResults: included)
+        scheduleSearch(debounced: false, keepingReplaceSummary: true, reviewedIncludedResults: reviewToKeep)
     }
 
     func scheduleSearch(
         debounced: Bool = true,
         keepingReplaceSummary: Bool = false,
-        reviewedIncludedResults: [String: FolderSearchMatch]? = nil
+        reviewedIncludedResults: FolderReplaceSelection? = nil
     ) {
         generation += 1
         let thisGeneration = generation
         currentTask?.cancel()
         currentTask = nil
+        discardBatch()
+        activeReview = reviewedIncludedResults
+        pathsInRun.removeAll(keepingCapacity: true)
         results = []
         presentedResults = []
         outcome = nil
         resetReplaceReview(keepingSummary: keepingReplaceSummary)
 
-        let currentQuery = query
-        guard let root, !currentQuery.isEmpty else {
+        let request = Request(query: query, scope: scope, authority: publicationRoot)
+        guard let root, !request.query.isEmpty else {
             isSearching = false
-            if rootUnavailable, !currentQuery.isEmpty {
+            if rootUnavailable, !request.query.isEmpty {
                 outcome = .indexUnavailable
             }
             return
@@ -255,30 +301,91 @@ final class FolderSearchModel {
                 }
                 guard generation == thisGeneration else { return }
             }
-            let searchOutcome = await performSearch(root, currentQuery) { @MainActor [weak self] match in
-                guard let self, generation == thisGeneration else { return }
-                if let reviewedIncludedResults,
-                   reviewedIncludedResults[match.relativePath]?.revision != match.revision {
-                    excludedPaths.insert(match.relativePath)
-                }
-                results.append(match)
-                presentedResults.append(PresentedResult(
-                    match: match,
-                    generation: thisGeneration,
-                    accessRoot: root,
-                    lexicalRoot: lexicalRoot
-                ))
+            let searchOutcome = await performSearch(root, request) { @MainActor [weak self] match in
+                guard let self, generation == thisGeneration, isSearching else { return }
+                receive(match, root: root, lexicalRoot: lexicalRoot)
             }
             guard generation == thisGeneration else { return }
+            publishBatch()
             outcome = searchOutcome
             isSearching = false
         }
     }
+}
 
+private extension FolderSearchModel {
+    func receive(_ match: FolderSearchMatch, root: URL, lexicalRoot: URL) {
+        guard pathsInRun.insert(match.relativePath).inserted else {
+            refuseAmbiguousPaths()
+            return
+        }
+        if let activeReview, !activeReview.includes(match) {
+            pendingExclusions.insert(match.relativePath)
+        }
+        enqueue(PresentedResult(
+            match: match,
+            slot: presentedResults.count + pendingRows.count,
+            generation: generation,
+            accessRoot: root,
+            lexicalRoot: lexicalRoot
+        ))
+    }
+
+    /// String equality groups canonically equivalent names. A filesystem
+    /// can still expose distinct files. Never let two entries share a row,
+    /// checkbox, preview or write plan. Late emissions are generation gated.
+    private func refuseAmbiguousPaths() {
+        generation += 1
+        currentTask?.cancel()
+        currentTask = nil
+        discardBatch()
+        presentedResults = []
+        results = []
+        resetReplaceReview(keepingSummary: true)
+        outcome = .indexUnavailable
+        isSearching = false
+    }
+
+    private func enqueue(_ row: PresentedResult) {
+        pendingRows.append(row)
+        if presentedResults.isEmpty || pendingRows.count >= 256 {
+            publishBatch()
+        } else if publicationTask == nil {
+            let delay = publicationDelay
+            let expected = row.generation
+            publicationTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: delay)
+                guard !Task.isCancelled, let self, generation == expected else { return }
+                publicationTask = nil
+                publishBatch()
+            }
+        }
+    }
+
+    private func publishBatch() {
+        guard !pendingRows.isEmpty else { return }
+        if !pendingExclusions.isEmpty {
+            excludedPaths.formUnion(pendingExclusions)
+        }
+        results.append(contentsOf: pendingRows.map(\.match))
+        presentedResults.append(contentsOf: pendingRows)
+        discardBatch()
+    }
+
+    private func discardBatch() {
+        publicationTask?.cancel()
+        publicationTask = nil
+        pendingRows.removeAll(keepingCapacity: true)
+        pendingExclusions.removeAll(keepingCapacity: true)
+    }
+}
+
+extension FolderSearchModel {
     func isCurrentResult(_ result: PresentedResult) -> Bool {
         generation == result.generation
             && root == result.accessRoot
             && (lexicalRoot ?? root) == result.lexicalRoot
-            && presentedResults.contains { $0.id == result.id && $0.match == result.match }
+            && presentedResults.indices.contains(result.slot)
+            && presentedResults[result.slot].match == result.match
     }
 }

@@ -76,6 +76,7 @@ struct WorkspaceIndexRootPublicationTests {
         let controller = fixture.controller
 
         await controller.setFileTreeRoot(rootA)
+        #expect(controller.folderSearchModel.indexState == .ready(count: 1))
         let oldOrigin = try #require(controller.currentQuickOpenOrigin)
         #expect(oldOrigin.lexicalRoot == rootA.standardizedFileURL)
 
@@ -92,6 +93,7 @@ struct WorkspaceIndexRootPublicationTests {
         }
         #expect(controller.fileTreeModel.rootAccessURL == rootA.standardizedFileURL)
         #expect(controller.currentQuickOpenOrigin == nil)
+        #expect(controller.folderSearchModel.indexState == .empty)
         beforeTree.release()
         guard await gate.waitUntilBlocked() else {
             gate.release()
@@ -104,15 +106,19 @@ struct WorkspaceIndexRootPublicationTests {
         // published row. Opening a panel in this interval must not pair that
         // row with B's root, even if B has a file of the same name.
         #expect(controller.fileTreeModel.rootAccessURL == rootB.standardizedFileURL)
+        #expect(controller.folderSearchModel.indexState == .building)
         let stale = await controller.workspaceFileIndex.querySnapshot("same", limit: 10)
         #expect(stale.paths.map(\.relativePath) == ["same.md"])
         #expect(controller.currentQuickOpenOrigin == nil)
 
         gate.release()
         await change.value
+        #expect(controller.folderSearchModel.indexState == .ready(count: 1))
         let newOrigin = try #require(controller.currentQuickOpenOrigin)
         #expect(newOrigin.lexicalRoot == rootB.standardizedFileURL)
         #expect(newOrigin.generation != oldOrigin.generation)
+        await controller.setFileTreeRoot(nil)
+        #expect(controller.folderSearchModel.indexState == .empty)
     }
 
     @Test func changingRootRetiresOldSearchRowsBeforeRebuildAwaits() async throws {

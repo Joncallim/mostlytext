@@ -26,10 +26,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     let themeController: ThemeController
     let outlineController: OutlineController
     let fileTreeModel: FileTreeModel
-    /// One index per window, mirroring `fileTreeModel`'s own per-window
-    /// scope (EPIC-22 §6.15, Slice 6a) — kept in sync with
-    /// `fileTreeModel.root` exclusively through `setFolderRoot(_:accessURL:)`
-    /// below, never mutated directly by any other call site.
+    /// The window's index follows the selected root through WindowController+WorkspaceIndex.
     let workspaceFileIndex: WorkspaceFileIndex
     let previewResourceState = PreviewResourceWindowState() // Window-local authority for renderer load tokens.
     let markdownPreviewNavigation = MarkdownPreviewNavigation()
@@ -259,6 +256,8 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     func windowWillClose(_: Notification) {
         isClosed = true
         stopWorkspaceEvents()
+        // Revoke pending write confirmations before releasing access to the root.
+        folderSearchModel.setRoot(nil)
         coordinator?.commandReceiver?.documentClosed(commandDocumentLifetime)
         revokeValidatedExports()
         previewResourceState.close()
@@ -371,11 +370,7 @@ private extension WindowController {
         model.setFolderAssociationWillChange(invalidate)
         fileTreeModel.setRootAccessWillChange { [weak self] in
             invalidate()
-            self?.stopWorkspaceEvents()
-            // A vanished or replaced folder scope must retire the old
-            // search rows synchronously, before a watcher or root rebuild
-            // can leave them actionable against a different folder.
-            self?.folderSearchModel.rootAccessWasRevoked()
+            self?.invalidateWorkspaceIndex()
         }
     }
 }

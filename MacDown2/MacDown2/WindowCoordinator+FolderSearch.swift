@@ -28,11 +28,37 @@ struct FolderSearchRequestGate {
     }
 }
 
+/// A row selected before a file load or layout pass must yield to a
+/// newer edit. A window can already be dirty when the row is selected.
+struct FolderRevealTarget {
+    let tabID: UUID
+    let generation: UInt
+    let epoch: UUID
+    let editorRevision: UInt64?
+
+    @MainActor
+    init?(controller: WindowController, tabID: UUID) {
+        guard let tab = controller.model.tabStore.tabs.first(where: { $0.id == tabID }) else { return nil }
+        self.tabID = tabID
+        generation = tab.document.mutationGeneration
+        epoch = tab.document.recoveryEpoch
+        editorRevision = controller.editorStore.existingSystem(for: tabID.uuidString)?.contentRevision
+    }
+
+    @MainActor
+    func isCurrent(in controller: WindowController, for id: UUID) -> Bool {
+        guard tabID == id, let live = Self(controller: controller, tabID: id) else { return false }
+        return generation == live.generation && epoch == live.epoch
+            && (editorRevision == nil || editorRevision == live.editorRevision)
+    }
+}
+
 struct PendingFolderSearchReveal {
     let generation: UInt
     let navigationRevision: UInt
     let range: NSRange
     let controllerID: ObjectIdentifier
+    let target: FolderRevealTarget?
     let originControllerID: ObjectIdentifier?
     let originGeneration: UInt?
     let originLexicalRoot: URL?
@@ -44,6 +70,7 @@ struct PendingFolderSearchReveal {
         navigationRevision: UInt,
         range: NSRange,
         controllerID: ObjectIdentifier,
+        target: FolderRevealTarget? = nil,
         originControllerID: ObjectIdentifier? = nil,
         originGeneration: UInt? = nil,
         originLexicalRoot: URL? = nil,
@@ -54,6 +81,7 @@ struct PendingFolderSearchReveal {
         self.navigationRevision = navigationRevision
         self.range = range
         self.controllerID = controllerID
+        self.target = target
         self.originControllerID = originControllerID
         self.originGeneration = originGeneration
         self.originLexicalRoot = originLexicalRoot
@@ -109,7 +137,7 @@ struct FolderSearchOrigin {
 /// file tree already route through) rather than inventing a third opening
 /// mechanism, per §6.15's own precedent.
 extension WindowCoordinator {
-    /// `range` is the first match's own UTF-16 range in `relativePath`'s
+    /// `range` is the selected match's original UTF-16 range in `relativePath`'s
     /// text, as read at search time. If the file is already open and has
     /// been edited since, the live buffer may no longer agree with that
     /// range — `revealSelection` clamps against the live text length
@@ -130,6 +158,13 @@ extension WindowCoordinator {
         let navigationRevision = folderSearchNavigationDidChange()
         let requestGeneration = folderSearchRequestGate.begin()
         let requestToken = FolderSearchRequestToken()
+        let target: FolderRevealTarget?
+        if let owner = controllerForDocument(url: url), let id = owner.model.tabStore.tabID(forFileURL: url) {
+            guard owner.editorStore.existingSystem(for: id.uuidString)?.textView.hasMarkedText() != true else { return }
+            target = FolderRevealTarget(controller: owner, tabID: id)
+        } else {
+            target = nil
+        }
         await withTaskCancellationHandler {
             await openDocument(
                 at: url,
@@ -154,20 +189,35 @@ extension WindowCoordinator {
             return
         }
         guard let controller = controllerForDocument(url: url),
-              let tabID = controller.model.tabStore.tabID(forFileURL: url)
+              let tabID = controller.model.tabStore.tabID(forFileURL: url),
+              target?.isCurrent(in: controller, for: tabID) != false,
+              let latest = FolderRevealTarget(controller: controller, tabID: tabID)
         else { return }
 
+        revealFolderMatch(
+            latest, in: controller, generation: requestGeneration,
+            range: range, origin: origin
+        )
+    }
+
+    private func revealFolderMatch(
+        _ target: FolderRevealTarget, in controller: WindowController, generation: UInt,
+        range: NSRange, origin: FolderSearchOrigin?
+    ) {
+        let tabID = target.tabID
+        let navigation = folderSearchNavigationRevision
         if !attemptFolderSearchReveal(
             tabID: tabID,
-            generation: requestGeneration,
+            generation: generation,
             range: range,
             controller: controller
         ) {
             pendingFolderSearchReveals[tabID] = PendingFolderSearchReveal(
-                generation: requestGeneration,
-                navigationRevision: navigationRevision,
+                generation: generation,
+                navigationRevision: navigation,
                 range: range,
                 controllerID: ObjectIdentifier(controller),
+                target: target,
                 originControllerID: origin.map { ObjectIdentifier($0.controller) },
                 originGeneration: origin?.generation,
                 originLexicalRoot: origin?.lexicalRoot,
@@ -193,6 +243,7 @@ extension WindowCoordinator {
               })
         else { return }
         pendingFolderSearchReveals.removeValue(forKey: tabUUID)
+        guard pending.target?.isCurrent(in: controller, for: tabUUID) != false else { return }
         if attemptFolderSearchReveal(
             tabID: tabUUID,
             generation: pending.generation,
@@ -256,10 +307,13 @@ extension WindowCoordinator {
         range: NSRange,
         controller: WindowController
     ) -> Bool {
+        // Marked text is a newer editing intent. Consume the request,
+        // including on an unmounted view, so layout cannot replay it later.
+        guard let textSystem = controller.editorStore.existingSystem(for: tabID.uuidString) else { return false }
+        guard !textSystem.textView.hasMarkedText() else { return true }
         guard folderSearchRequestGate.owns(generation),
               controller.window?.isVisible == true,
               controller.model.tabStore.activeTabID == tabID,
-              let textSystem = controller.editorStore.existingSystem(for: tabID.uuidString),
               textSystem.textView.window != nil,
               !textSystem.textView.bounds.isEmpty,
               folderSearchRequestGate.owns(generation)
@@ -269,14 +323,16 @@ extension WindowCoordinator {
     }
 
     /// Whether any window has `url` open with edits not yet on disk (dirty,
-    /// mid-close-prompt, or in an unresolved external-change conflict).
+    /// composing marked text, mid-close-prompt or in an external-change conflict).
     /// Replace in Folder must never rewrite such a file underneath its
     /// in-memory buffer.
     func hasUnsavedOpenDocument(at url: URL) -> Bool {
         controllers.contains { controller in
             controller.model.tabStore.tabs.contains { tab in
-                tab.document.state != .clean
-                    && (tab.document.fileURL.map { PhysicalFileIdentity.matches($0, url) } ?? false)
+                guard tab.document.state != .clean
+                    || controller.editorStore.existingSystem(for: tab.id.uuidString)?.textView.hasMarkedText() == true,
+                    let fileURL = tab.document.fileURL else { return false }
+                return PhysicalFileIdentity.matches(fileURL, url)
             }
         }
     }

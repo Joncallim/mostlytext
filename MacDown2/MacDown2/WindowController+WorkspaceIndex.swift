@@ -52,8 +52,7 @@ extension WindowController {
               let root = fileTreeModel.rootAccessURL
         else { return }
         guard fileTreeModel.selectedRootIsCurrent else {
-            stopWorkspaceEvents()
-            retireWorkspaceResults()
+            invalidateWorkspaceIndex()
             return
         }
         if workspaceEventRoot != root {
@@ -67,8 +66,10 @@ extension WindowController {
         }
         workspaceIndexBuildGeneration &+= 1
         let build = workspaceIndexBuildGeneration
-        guard let indexState = await rebuildWorkspaceIndexWithMonitoring(root: root, request: request, build: build)
+        guard let indexState = await rebuildWorkspaceIndexWithMonitoring(root: root, request: request, build: build),
+              ownsWorkspaceIndexBuild(root: root, request: request, build: build)
         else { return }
+        folderSearchModel.indexState = indexState
         if case .ready = indexState {
             lastWorkspaceIndexRefresh = Date()
             lastWorkspaceIndexRefreshRoot = root
@@ -97,6 +98,7 @@ extension WindowController {
         -> WorkspaceFileIndex.State? {
         var monitoringRescans = 0
         while true {
+            folderSearchModel.indexState = .building
             await workspaceFileIndex.rebuild(root: root)
             guard ownsWorkspaceIndexBuild(root: root, request: request, build: build) else { return nil }
             let monitoring = await workspaceFileIndex.monitoringSnapshot()
@@ -115,7 +117,7 @@ extension WindowController {
             // The target could change after the walk but before the expanded
             // stream starts. Keep old rows inert and scan once under the new
             // coverage before publishing an actionable result.
-            retireWorkspaceResults()
+            retireWorkspaceResults(keepingReview: true)
             monitoringRescans += 1
             if monitoringRescans < 3 {
                 continue
@@ -126,8 +128,13 @@ extension WindowController {
     }
 
     private func ownsWorkspaceIndexBuild(root: URL, request: UInt, build: UInt) -> Bool {
-        !isClosed && workspaceRootRequestGeneration == request
-            && workspaceIndexBuildGeneration == build && fileTreeModel.rootAccessURL == root
+        guard !isClosed, workspaceRootRequestGeneration == request,
+              workspaceIndexBuildGeneration == build, fileTreeModel.rootAccessURL == root else { return false }
+        guard fileTreeModel.selectedRootIsCurrent else {
+            invalidateWorkspaceIndex()
+            return false
+        }
+        return true
     }
 
     /// Reserve a root request at the user's choice, before an unstructured
@@ -225,8 +232,9 @@ extension WindowController {
         let build = workspaceIndexBuildGeneration
         guard let indexState = await rebuildWorkspaceIndexWithMonitoring(
             root: indexRoot, request: request, build: build
-        )
+        ), ownsWorkspaceIndexBuild(root: indexRoot, request: request, build: build)
         else { return }
+        folderSearchModel.indexState = indexState
         if case .ready = indexState {
             lastWorkspaceIndexRefresh = Date()
             lastWorkspaceIndexRefreshRoot = indexRoot
@@ -281,8 +289,7 @@ extension WindowController {
         guard !isClosed, workspaceRootRequestGeneration == request,
               fileTreeModel.rootAccessURL == root else { return }
         if event == .rootChanged || !fileTreeModel.selectedRootIsCurrent {
-            stopWorkspaceEvents()
-            retireWorkspaceResults()
+            invalidateWorkspaceIndex(keepingReview: fileTreeModel.selectedRootIsCurrent)
         }
         workspaceEventDebounceTask?.cancel()
         workspaceEventDebounceTask = Task { @MainActor [weak self] in
@@ -307,11 +314,20 @@ extension WindowController {
         }
     }
 
-    private func retireWorkspaceResults() {
+    /// The root stream and the tree scope can be lost independently. A
+    /// suspended walk must not reattach either to a reused path. An event
+    /// for an external target can leave the original selected root intact.
+    func invalidateWorkspaceIndex(keepingReview: Bool = false) {
+        workspaceIndexBuildGeneration &+= 1
+        stopWorkspaceEvents()
+        retireWorkspaceResults(keepingReview: keepingReview)
+    }
+
+    private func retireWorkspaceResults(keepingReview: Bool) {
         lastWorkspaceIndexRefresh = nil
         lastWorkspaceIndexRefreshRoot = nil
         lastWorkspaceIndexRefreshGeneration = nil
         coordinator?.closeQuickOpenIfOrigin(self)
-        folderSearchModel.rootAccessWasRevoked()
+        folderSearchModel.rootAccessWasRevoked(keepingReview: keepingReview)
     }
 }

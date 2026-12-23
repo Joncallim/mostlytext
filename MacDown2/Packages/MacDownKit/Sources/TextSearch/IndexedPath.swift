@@ -1,3 +1,4 @@
+import FileCore
 import Foundation
 
 /// One indexed path under a workspace root — the fixed record
@@ -14,6 +15,7 @@ public struct IndexedPath: Sendable, Equatable, Hashable {
     /// (`allPaths(includeHidden:)`, opt-in) can both read the same single
     /// walk's result rather than needing two separate directory walks.
     public let isHidden: Bool
+    let indexedParent: IndexedDirectoryIdentity?
     /// Folded and decomposed once at construction (index-build time, which
     /// happens far less often than every Quick Open keystroke), not
     /// recomputed on every `query(_:)` call — see
@@ -23,6 +25,11 @@ public struct IndexedPath: Sendable, Equatable, Hashable {
     let foldedBasename: FuzzyPathScore.FoldedText
 
     public init(relativePath: String, basename: String, isHidden: Bool = false) {
+        self.init(relativePath: relativePath, basename: basename, isHidden: isHidden, indexedParent: nil)
+    }
+
+    init(relativePath: String, basename: String, isHidden: Bool, indexedParent: IndexedDirectoryIdentity?) {
+        self.indexedParent = indexedParent
         self.relativePath = relativePath
         self.basename = basename
         self.isHidden = isHidden

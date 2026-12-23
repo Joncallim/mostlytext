@@ -27,8 +27,7 @@ extension DocumentEditorSplitView {
                     onRememberQuery: { findStore.rememberQuery($0) },
                     onClearRecentQueries: { findStore.clearRecentQueries() },
                     text: text,
-                    resolvedText: { editorStore.existingSystem(for: identity)?.text ?? text },
-                    resolvedSelection: { editorStore.existingSystem(for: identity)?.selectedRange },
+                    editor: { editorStore.existingSystem(for: identity) },
                     initialAnchor: editorStore.existingSystem(for: identity)?.selectedRange.location ?? 0,
                     onMatchesChanged: { reveal, navigationToken in
                         applyFindHighlights(findModel, reveal: reveal, navigationToken: navigationToken)
@@ -40,12 +39,14 @@ extension DocumentEditorSplitView {
                 )
                 // The "In Selection" domain follows every edit while Find is open.
                 .onAppear {
-                    editorStore.existingSystem(for: identity)?.textChangeObserver = { [weak findModel] change in
-                        findModel?.noteTextChange(change)
+                    let system = editorStore.existingSystem(for: identity)
+                    // Keep tracking unscoped reloads in Preview Only. The model and
+                    // editor are tab-owned, and neither is retained by this observer.
+                    system?.textChangeObserver = { [weak findModel, weak system] change in
+                        guard let findModel, findModel.isActive else { return }
+                        system?.setFindHighlights(matches: [], currentIndex: nil)
+                        findModel.noteTextChange(change)
                     }
-                }
-                .onDisappear {
-                    editorStore.existingSystem(for: identity)?.textChangeObserver = nil
                 }
             }
 
@@ -193,9 +194,11 @@ extension DocumentEditorSplitView {
         navigationToken: UInt? = nil,
         navigationCoordinator: WindowCoordinator? = nil
     ) {
-        // A result that lands after the bar was dismissed must not re-highlight or reselect.
-        guard model.isActive, let system = editorStore.existingSystem(for: identity) else { return }
-        system.setFindHighlights(ranges: model.matches.map(\.range), currentIndex: model.currentIndex)
+        // An edit or IME update can precede SwiftUI's next search, even at equal length.
+        guard model.isActive, let system = editorStore.existingSystem(for: identity),
+              system.canApplyCommandEdit, model.matchesAreCurrent(forLiveText: system.text)
+        else { return }
+        system.setFindHighlights(matches: model.matches, currentIndex: model.currentIndex)
         if reveal,
            let navigationToken,
            (navigationCoordinator ?? coordinator)?.folderSearchNavigationIsCurrent(navigationToken) == true,
@@ -204,15 +207,9 @@ extension DocumentEditorSplitView {
         }
     }
 
-    /// Hides the Find bar and clears its highlighting — the model's own
-    /// query/options/matches are left untouched so reopening Find on this
-    /// tab (via `findStore`'s per-identity caching) restores exactly where
-    /// the user left off.
+    /// Preserve the query and anchor, then release the old hit list.
     func closeFindBar(_ model: EditorFindModel) {
         model.isActive = false
-        model.pendingRevealNavigationToken = nil
-        model.cancelPendingSearch()
-        model.clearSearchDomain()
         editorStore.existingSystem(for: identity)?.setFindHighlights(ranges: [], currentIndex: nil)
     }
 
@@ -226,22 +223,24 @@ extension DocumentEditorSplitView {
     /// what was just replaced has shifted and the replacement text itself
     /// may have changed which text still matches at all.
     func applyFindReplacement(_ transaction: EditorEditTransaction, model: EditorFindModel) {
-        guard let system = editorStore.existingSystem(for: identity) else { return }
-        // The matches were computed against the text as of the last SwiftUI change pass; an active IME composition
-        // (or one committed in this very click) changes the text without posting one, so applying now would write at
-        // stale offsets (`にほんabarfoo`). Refuse, and search the live text so the next click works.
-        guard system.canApplyCommandEdit, model.matchesAreCurrent(forLiveText: system.text) else {
-            Task { await model.updateMatches(in: system.text, preferringLocationNear: nil) }
-            return
+        guard model.isActive, let system = editorStore.existingSystem(for: identity),
+              system.canApplyCommandEdit, !model.isSearching else { return }
+        // Refuse stale offsets and refresh only from committed text. A marked
+        // or detached editor never contributes a provisional search snapshot.
+        let current = model.matchesAreCurrent(forLiveText: system.text)
+        if current {
+            system.apply(transaction)
         }
-        system.apply(transaction)
-        let anchor = transaction.resultingSelection?.primaryRange.location
-        let navigationToken = coordinator?.folderSearchNavigationDidChange()
+        let anchor = current ? transaction.resultingSelection?.primaryRange.location : nil
+        let navigationToken = current ? coordinator?.folderSearchNavigationDidChange() : nil
+        let target = FindRevealTarget(system)
+        system.setFindHighlights(matches: [], currentIndex: nil)
+        let request = model.beginSearch(in: system.text, preferringLocationNear: anchor)
+        let generation = model.searchGeneration
         Task {
-            guard await model.updateMatches(in: system.text, preferringLocationNear: anchor),
-                  model.isActive
-            else { return }
-            applyFindHighlights(model, navigationToken: navigationToken)
+            guard await request.value, model.isActive, generation == model.searchGeneration else { return }
+            let reveal = current && target.stillCurrent(in: editorStore.existingSystem(for: identity))
+            applyFindHighlights(model, reveal: reveal, navigationToken: navigationToken)
         }
     }
 
@@ -255,7 +254,7 @@ extension DocumentEditorSplitView {
         _ selection: EditorSelectionSet,
         navigationCoordinator: WindowCoordinator? = nil
     ) {
-        guard let system = editorStore.existingSystem(for: identity) else { return }
+        guard let system = editorStore.existingSystem(for: identity), system.canApplyCommandEdit else { return }
         // Installing a multi-selection is itself a user-driven navigation
         // intent. Invalidate any folder-search open that is still suspended
         // on file/root work before it can resume and collapse this selection.
