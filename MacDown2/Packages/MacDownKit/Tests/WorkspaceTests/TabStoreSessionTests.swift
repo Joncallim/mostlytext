@@ -192,6 +192,25 @@ struct TabStoreSessionTests {
         #expect(changed.scrollOffset == 30)
     }
 
+    @Test func interruptedNewerDraftNeverInheritsAnOlderParagraph() async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let epoch = UUID()
+        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let record = TabRecord(
+            id: UUID(), untitledDocumentID: "draft", documentRecoveryEpoch: epoch,
+            cursorPosition: 1, scrollOffset: 30, previewSourceOffset: 4, previewLayout: .previewOnly
+        )
+        let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: recovery)
+        try await recovery.save(content: "ab\r\ncd", for: "draft", version: 1, epoch: epoch)
+        #expect(try await store.restoreTab(from: record)?.previewSourceOffset == 4)
+        try await recovery.save(content: "ef\r\ngh", for: "draft", version: 2, epoch: epoch)
+        let changed = try #require(await store.restoreTab(from: record))
+        #expect(changed.document.text == "ef\r\ngh")
+        #expect(changed.previewSourceOffset == nil)
+        #expect(changed.scrollOffset == 30)
+    }
+
     @Test func previewLayoutIsClampedWhenStored() {
         let store = TabStore(sessionStore: FakeSessionStore())
         store.newTab()

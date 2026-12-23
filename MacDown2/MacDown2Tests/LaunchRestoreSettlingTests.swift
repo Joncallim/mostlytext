@@ -186,7 +186,7 @@ extension LaunchRestoreSettlingTests {
 
 extension LaunchRestoreSettlingTests {
     func whileWelcomeIsVisible(
-        twoClean: Bool = false,
+        twoClean: Bool = false, reading: Bool = false,
         _ run: (WindowCoordinator, URL, URL) async throws -> Void
     ) async throws {
         let (coordinator, root) = try await makeCoordinatorWithADirtySession()
@@ -198,7 +198,15 @@ extension LaunchRestoreSettlingTests {
         let clean = root.appendingPathComponent("other.md")
         try Data("other".utf8).write(to: clean)
         let dirty = try #require(coordinator.launchSession?.tabs.first)
-        let cleanTab = TabRecord(id: UUID(), fileURL: clean, documentRecoveryEpoch: UUID())
+        var cleanTab = TabRecord(id: UUID(), fileURL: clean, documentRecoveryEpoch: UUID())
+        if reading {
+            try Data("ab\r\ncd".utf8).write(to: clean)
+            cleanTab.baseSHA256 = try FileDocument(fileURL: clean, recoveryBuffer: coordinator.recoveryBuffer)
+                .load().baselineSHA256
+            cleanTab.previewLayout = .previewOnly
+            cleanTab.previewSourceOffset = 4
+            cleanTab.scrollOffset = 17
+        }
         var tabs = [dirty, cleanTab]
         if twoClean {
             let second = root.appendingPathComponent("second.md")
@@ -320,10 +328,10 @@ extension LaunchRestoreSettlingTests {
     }
 
     @Test func welcomeRefreshesCleanFilesWithoutReopeningRecovery() async throws {
-        try await whileWelcomeIsVisible { coordinator, clean, recovery in
+        try await whileWelcomeIsVisible(reading: true) { coordinator, clean, recovery in
             await coordinator.settleLaunchRestoration()
             try #require(coordinator.controllers.count == 1)
-            try Data("updated".utf8).write(to: clean)
+            try Data("ef\r\ngh".utf8).write(to: clean, options: .atomic)
             try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: recovery.path)
             defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: recovery.path) }
             coordinator.firstRunWindow?.close()
@@ -332,7 +340,12 @@ extension LaunchRestoreSettlingTests {
             await coordinator.awaitLaunchRestore()
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: recovery.path)
             #expect(coordinator.controllers.count == 2)
-            #expect(coordinator.controllerForDocument(url: clean)?.model.activeDocument?.text == "updated")
+            let restored = try #require(coordinator.controllerForDocument(url: clean))
+            #expect(restored.model.activeDocument?.text == "ef\r\ngh")
+            let tab = try #require(restored.model.tabStore.activeTab)
+            let editor = try #require(restored.editorStore.existingSystem(for: tab.id.uuidString))
+            #expect(editor.hiddenPreviewSourceOffset == nil)
+            #expect(editor.scrollOffset == 17)
             #expect(await coordinator.saveSession())
         }
     }

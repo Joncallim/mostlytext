@@ -58,6 +58,10 @@ extension SessionViewStateRoundTripTests {
         )
         defer { MathPreviewLiveSourceTests.dispose(fixture) }
         let window = try #require(presented)
+        NSApp.activate()
+        coordinator.activate(controller: controller, activeID: tab.id)
+        window.makeKey()
+        try #require(NSApp.keyWindow === window)
         let content = try #require(window.contentView)
         let mounted = HeadingNativeHarness.Mounted(fixture: fixture, window: window, content: content, source: source)
         let editor = try #require(controller.editorStore.existingSystem(for: tab.id.uuidString))
@@ -84,9 +88,10 @@ extension SessionViewStateRoundTripTests {
         let bytes = try JSONEncoder().encode(#require(sessions.session))
         let admission = WorkspaceSessionAdmission.decode(bytes)
         #expect(admission.permitsPublication)
-        #expect(admission.session?.tabs.first?.previewSourceOffset == expectedOffset)
+        let decoded = try #require(admission.session)
+        #expect(decoded.tabs.first?.previewSourceOffset == expectedOffset)
         let reopened = MemorySessionStore()
-        reopened.session = try #require(admission.session)
+        reopened.session = decoded
         return reopened
     }
 
@@ -107,6 +112,10 @@ extension SessionViewStateRoundTripTests {
         )
         defer { MathPreviewLiveSourceTests.dispose(fixture) }
         let window = try #require(presented)
+        NSApp.activate()
+        coordinator.activate(controller: controller, activeID: tab.id)
+        window.makeKey()
+        try #require(NSApp.keyWindow === window)
         let content = try #require(window.contentView)
         let mounted = HeadingNativeHarness.Mounted(
             fixture: fixture, window: window, content: content, source: tab.document.text
@@ -121,6 +130,41 @@ extension SessionViewStateRoundTripTests {
         try await requireAlignedViewport(in: mounted, editor: editor, minimum: 77)
         #expect(editor.topVisibleUTF16Offset / ("## Section 0000\r\n\r\n" as NSString).length == 80)
         #expect(editor.selectedRange == selection)
+        try await checkLaterReading(in: mounted, editor: editor, sessions: sessions)
+        #expect(editor.selectedRange == selection)
+    }
+
+    private func checkLaterReading(
+        in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem, sessions: MemorySessionStore
+    ) async throws {
+        let controller = mounted.fixture.controller
+        let coordinator = mounted.fixture.coordinator
+        let id = mounted.fixture.tabID
+        let width = ("## Section 0000\r\n\r\n" as NSString).length
+        controller.model.tabStore.setPreviewLayout(.previewOnly, for: id)
+        try await HeadingNativeHarness.wait(in: mounted, stage: "second detach") {
+            editor.isDetachedFromEditorView && editor.textView.window == nil
+        }
+        try await requireAlignedViewport(in: mounted, editor: editor, minimum: 77, previewSection: 80)
+        #expect(await coordinator.saveSessionResult().persisted)
+        #expect(sessions.session?.tabs.first?.previewSourceOffset == 80 * width)
+        let scroll = try #require(controller.markdownPreviewNavigation.mounted?.scroll)
+        scroll.queueHeadingJump(toLine: 41, animated: false) { true }
+        try await requireAlignedViewport(in: mounted, editor: editor, minimum: 18, previewSection: 20)
+        #expect(await coordinator.saveSessionResult().persisted)
+        #expect(sessions.session?.tabs.first?.previewSourceOffset == 20 * width)
+        scroll.queueHeadingJump(toLine: 87, animated: false) { false }
+        try await HeadingNativeHarness.wait(in: mounted, stage: "rejected heading") {
+            scroll.headingJumpID == nil && !scroll.isJumping
+        }
+        #expect(await coordinator.saveSessionResult().persisted)
+        #expect(sessions.session?.tabs.first?.previewSourceOffset == 20 * width)
+        coordinator.afterSessionRecoveryPersisted = {
+            scroll.previewVisibleBlockDidChange(index: 62, offsetWithinBlock: 0)
+        }
+        defer { coordinator.afterSessionRecoveryPersisted = nil }
+        #expect(await coordinator.saveSessionResult().persisted)
+        #expect(sessions.session?.tabs.first?.previewSourceOffset == 62 * width)
     }
 
     private func preparePanes(

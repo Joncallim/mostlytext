@@ -190,3 +190,40 @@ encode a line number in the pixel field.
   shortened files and older session admission. Keep the first failed
   restore and the successful same-session controls. Test the ordinary
   app again on a disposable Mac before proposing the state row.
+
+### Keep the recovery format stable
+
+The initial optional session key in `f5aa19cd` fixed both mounted
+cases. However, an earlier private build protects unknown session keys
+by refusing startup. And an epoch alone identifies a document lifetime,
+not the exact current draft. The second review also found that a
+position sampled before the recovery wait can trail the latest scroll.
+This revision supersedes the optional session key above.
+
+Keep this optional hint with the existing per-installation workspace
+view state. Leave the version-one document session and its admission
+rules unchanged. A missing, stale, incompatible or malformed reading
+hint must be harmless. It may never deny launch, authorize a new file,
+choose a recovery payload, change a selection, alter the published
+session, or cause a user save to fail. Store only the tab identifier,
+document lifetime, source fingerprint already produced by the Markdown
+parser and bounded source position. Limit the data size and discard
+records for closed tabs. Do not write document content or paths here.
+
+Read the current rendered position after the recovery wait. Include
+a validated heading jump and a second switch to Preview Only without
+requiring another wheel gesture. An unconsumed or rejected jump must
+not change the position. Retain the last hint for an admitted tab
+awaiting Welcome dismissal or a current frame. Only publish after a
+successful session write. On restore use the existing displayed-frame
+and exact-source checks before applying the hint. Require the same
+document lifetime and source fingerprint. A newer draft, a replacement
+during Welcome or an edit before display can therefore invalidate
+the hint even when every line has the same length. No new parse or
+source hash should run in the UI callback.
+
+Keep the original mounted test's visible sections and exact selection
+checks, exercise all five interleavings, and verify old session bytes,
+the presentation-store round trip and the on-disk result after quit.
+This UI preference is best effort. As with a scroll update before the
+next autosave, interrupting the app may lose the most recent scroll.
