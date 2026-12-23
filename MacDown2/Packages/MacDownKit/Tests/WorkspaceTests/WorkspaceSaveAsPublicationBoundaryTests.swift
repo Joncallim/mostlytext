@@ -136,13 +136,13 @@ func savingAsTheSamePathPreservesANewerDraftAcrossRestart(failSession: Bool) asy
 }
 
 @MainActor
-@Test(arguments: ["no interruption", "ownership", "removal"])
+@Test(arguments: ["no interruption", "ownership", "repeated ownership", "removal"])
 func revertingToThePublishedBytesRetiresOnlyTheInterveningDraft(failure: String) async throws {
     let directory = temporaryDirectory()
     defer { cleanup(directory) }
     let fixture = try await SameFileSaveAs(directory: directory)
     let model = fixture.model
-    if failure == "ownership" {
+    if failure.hasSuffix("ownership") {
         fixture.failMarker.withLock { $0 = true }
     } else {
         model.onSaveAsRecoveryFinalized = { [weak model, fail = fixture.failRemoval] in
@@ -155,7 +155,14 @@ func revertingToThePublishedBytesRetiresOnlyTheInterveningDraft(failure: String)
     try await fixture.save(lateEdit: false, allowSession: true)
     if failure != "no interruption" {
         try #require(model.hasPendingRecoveryCleanup)
-        if failure == "ownership" {
+        if failure == "repeated ownership" {
+            model.tabStore.updateActiveDocument { $0.updatingText("second draft") }
+            fixture.failMarker.withLock { $0 = true }
+            await model.retryRecoveryCleanup()
+            try #require(model.hasPendingRecoveryCleanup)
+            #expect(model.activeDocument?.text == "second draft")
+        }
+        if failure.hasSuffix("ownership") {
             model.tabStore.updateActiveDocument { $0.updatingText("published") }
         }
         await model.retryRecoveryCleanup()

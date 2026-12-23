@@ -65,13 +65,26 @@ struct EditorCompositionModelReplacementTests {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
         system.textView.insertText("你好", replacementRange: unset)
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+        if let replacement {
+            #expect(system.text == replacement)
+            #expect(!system.undoManager.canUndo)
+            #expect(!system.undoManager.canRedo)
+            system.selectedRange = NSRange(location: replacement.utf16.count, length: 0)
+            system.textView.insertText("!", replacementRange: unset)
+            #expect(system.text == replacement + "!")
+            system.undoManager.undo()
+            #expect(system.text == replacement)
+            #expect(!system.undoManager.canUndo)
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+        }
         return model.text
     }
 
     @Test func aModelReplacementDuringACompositionIsNotRevertedByTheCommit() {
         let result = commitComposition(replacingModelWith: "EXTERNAL VERSION FROM DISK")
 
-        #expect(result.contains("EXTERNAL VERSION FROM DISK"), "model after commit: \(result)")
+        #expect(result == "EXTERNAL VERSION FROM DISK", "model after commit: \(result)")
+        #expect(commitComposition(replacingModelWith: "z") == "z")
     }
 
     /// Control: without a model replacement the commit is published as before.
