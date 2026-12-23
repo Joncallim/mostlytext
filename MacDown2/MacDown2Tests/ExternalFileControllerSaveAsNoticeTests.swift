@@ -135,8 +135,17 @@ struct ExternalFileControllerSaveAsNoticeTests {
             try await helper.waitUntil("disk conflict") { controller.notice == .conflict }
         } else {
             try FileManager.default.removeItem(at: fixture.url)
-            controller.handle(.unavailable(fixture.url, .missingOrMoved))
-            try await helper.waitUntil("missing file") { controller.notice == .unavailable(.missingOrMoved) }
+            let expected = try #require(document.fileURL)
+            let result = await DocumentFileProbe().observe(
+                expectedURL: expected, priorFileObjectID: document.lastKnownRevision?.fileObjectID,
+                decoding: document.encoding.decodingPolicy
+            )
+            try #require(result == .missing(expected))
+            controller.handle(result)
+            try await helper.waitUntil("missing file") {
+                fixture.model.activeDocument?.backingState == .unavailable(.missingOrMoved)
+            }
+            #expect(controller.notice == .unavailable(.missingOrMoved))
         }
         try Data(mine.utf8).write(to: fixture.url)
         try controller.handle(.available(document.fileStore.readSnapshot(from: fixture.url)))

@@ -62,7 +62,9 @@ extension SessionViewStateRoundTripTests {
         #expect(published.activeTabID == id)
         let second = MemorySessionStore()
         let data = try JSONEncoder().encode(published)
-        second.session = try #require(WorkspaceSessionAdmission.decode(data).session)
+        let admitted = WorkspaceSessionAdmission.decode(data)
+        let reloaded = try #require(admitted.session)
+        second.session = reloaded
         _ = try await reopenAndRead(second, recovery, id, scenario, previous: saved)
         #expect(try Data(contentsOf: last) == Data(source.utf8))
     }
