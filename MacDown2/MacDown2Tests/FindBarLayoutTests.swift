@@ -53,7 +53,9 @@ struct FindBarLayoutTests {
                 await Task.yield()
                 labels.removeAll()
                 found = findState(name, in: window.title, labels: &labels)
-                if found == enabled { break }
+                if found == enabled {
+                    break
+                }
                 try await Task.sleep(for: .milliseconds(20))
             } while ContinuousClock.now < deadline
             #expect(found == enabled, "Find option values in \(labels)")
@@ -77,7 +79,9 @@ struct FindBarLayoutTests {
             let text = attribute(kAXTitleAttribute, in: node) as? String
             let value = attribute(kAXValueAttribute, in: node) as? NSNumber
             labels.append("\(label ?? "-") \(text ?? "-") \(value?.stringValue ?? "-")")
-            if label == name || text == name { return value?.boolValue }
+            if label == name || text == name {
+                return value?.boolValue
+            }
             if let children = attribute(kAXChildrenAttribute, in: node) as? [AXUIElement] {
                 nodes.append(contentsOf: children)
             }

@@ -61,13 +61,13 @@ struct FindBarView: View {
                                 return .ignored
                             }
                         }
-                    recentSearchMenu
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, 5)
                 .padding(.vertical, 4)
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
                 .frame(minWidth: 0, maxWidth: .infinity)
 
+                recentSearchMenu
                 optionToggle("Aa", isOn: $model.options.isCaseSensitive,
                              help: copy.caseSensitive)
                 optionToggle(
@@ -93,50 +93,46 @@ struct FindBarView: View {
                     statusLabel
                 }
 
-                HStack(spacing: 8) {
-                    Button {
-                        navigate(model.findPrevious)
-                    } label: {
-                        Image(systemName: "chevron.up")
-                    }
-                    .disabled(model.isSearching || model.matchCount == 0)
-                    .help("Find Previous")
-                    .accessibilityIdentifier("findBarPreviousButton")
-
-                    Button {
-                        navigate(model.findNext)
-                    } label: {
-                        Image(systemName: "chevron.down")
-                    }
-                    .disabled(model.isSearching || model.matchCount == 0)
-                    .help("Find Next")
-                    .accessibilityIdentifier("findBarNextButton")
-
-                    Button {
-                        selectAllMatches()
-                    } label: {
-                        Image(systemName: "selection.pin.in.out")
-                    }
-                    .disabled(model.isSearching || model.matchCount == 0)
-                    .help("Select All Matches")
-                    .accessibilityIdentifier("findBarSelectAllButton")
-
-                    Divider().frame(height: 16)
-
-                    Button {
-                        onClose()
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .help("Close (Esc)")
-                    .accessibilityIdentifier("findBarCloseButton")
+                Button {
+                    navigate(model.findPrevious)
+                } label: {
+                    Image(systemName: "chevron.up")
                 }
+                .disabled(model.isSearching || model.matchCount == 0)
+                .help("Find Previous")
+                .accessibilityIdentifier("findBarPreviousButton")
+
+                Button {
+                    navigate(model.findNext)
+                } label: {
+                    Image(systemName: "chevron.down")
+                }
+                .disabled(model.isSearching || model.matchCount == 0)
+                .help("Find Next")
+                .accessibilityIdentifier("findBarNextButton")
+
+                Button {
+                    selectAllMatches()
+                } label: {
+                    Image(systemName: "selection.pin.in.out")
+                }
+                .disabled(model.isSearching || model.matchCount == 0)
+                .help("Select All Matches")
+                .accessibilityIdentifier("findBarSelectAllButton")
+
+                Button {
+                    onClose()
+                } label: {
+                    Image(systemName: "xmark")
+                }
+                .help("Close (Esc)")
+                .accessibilityIdentifier("findBarCloseButton")
             }
 
             replaceRow
         }
         .buttonStyle(.borderless)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .background(.bar)
         .overlay(alignment: .bottom) { Divider() }
@@ -225,21 +221,35 @@ struct FindBarView: View {
                         }
                     }
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, 5)
             .padding(.vertical, 4)
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
             .frame(minWidth: 0, maxWidth: .infinity)
 
-            Button("Replace") {
+            Button {
                 replaceCurrent()
+            } label: {
+                ViewThatFits(in: .horizontal) {
+                    Text("Replace").fixedSize()
+                    Image(systemName: "arrow.turn.down.right")
+                }
             }
+            .accessibilityLabel("Replace")
+            .help("Replace")
             .buttonStyle(.bordered)
             .disabled(model.currentMatch == nil || model.isSearching)
             .accessibilityIdentifier("findBarReplaceButton")
 
-            Button("Replace All") {
+            Button {
                 replaceAll()
+            } label: {
+                ViewThatFits(in: .horizontal) {
+                    Text("Replace All").fixedSize()
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                }
             }
+            .accessibilityLabel("Replace All")
+            .help("Replace All")
             .buttonStyle(.bordered)
             .disabled(model.matchCount == 0 || model.isSearching)
             .accessibilityIdentifier("findBarReplaceAllButton")
