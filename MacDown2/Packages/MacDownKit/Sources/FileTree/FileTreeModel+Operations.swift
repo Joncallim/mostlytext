@@ -260,7 +260,13 @@ public extension FileTreeModel {
 
     func contents(_ url: URL) async throws(FileTreeOperationError) -> [DirectoryEntry] {
         do {
-            return try await Task.detached { try self.reader.contents(of: url) }.value
+            return try await Task.detached {
+                let entries = try self.reader.contents(of: url)
+                // Distinct display names can share a normalized lexical path.
+                // Neither row would be safe to offer for a file operation.
+                guard FileTreeDiff.index(entries) != nil else { throw CocoaError(.fileReadInvalidFileName) }
+                return entries
+            }.value
         } catch {
             throw operationError(error)
         }
