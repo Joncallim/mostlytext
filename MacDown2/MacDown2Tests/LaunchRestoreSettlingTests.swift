@@ -59,7 +59,7 @@ struct LaunchRestoreSettlingTests {
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
             appSettings: AppSettingsModel(store: UserDefaultsAppSettingsStore(defaults: defaults)),
-            workspaceStateStore: WorkspaceStateStore(defaults: defaults)
+            workspaceStateStore: WorkspaceStateStore(defaults: defaults, readingDefaults: defaults)
         )
         return (coordinator, root)
     }

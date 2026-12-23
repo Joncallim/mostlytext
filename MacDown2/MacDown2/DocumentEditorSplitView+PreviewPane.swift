@@ -25,13 +25,12 @@ extension DocumentEditorSplitView {
                   frame == PreviewResourceParsedFrame(parserIdentity: session.identity, document: parsed),
                   live.document.text.isExactlyEqual(to: source)
             else { return false }
-            let line: Int
             switch live.previewLayout ?? Self.defaultPreviewLayout(from: appSettings?.previewExport) {
             case .split:
                 guard editor.textView.window != nil, editor.canApplyCommandEdit,
                       let offset = editor.viewportSnapshot().topVisibleUTF16Offset,
                       editor.text.isExactlyEqual(to: source) else { return false }
-                line = parsed.sourceMap.line(atUTF16Offset: offset)
+                scrollController.restoreInitialEditorLine(parsed.sourceMap.line(atUTF16Offset: offset))
             case .previewOnly:
                 // A pixel fallback can still align a later split. Only a
                 // matching hint may navigate before the editor is visible.
@@ -41,12 +40,11 @@ extension DocumentEditorSplitView {
                       hint.line > 0, hint.line <= parsed.sourceMap.lineCount,
                       navigation.matchesHiddenEditor(editor, frame: frame, source: source)
                 else { return true }
-                line = hint.line
-                rememberPreviewLine(line, in: editor)
+                rememberPreviewLine(hint.line, in: editor)
+                scrollController.restoreInitialPreviewLine(hint.line)
             case .editorOnly:
                 return false
             }
-            scrollController.restoreInitialEditorLine(line)
             return true
         }
     }

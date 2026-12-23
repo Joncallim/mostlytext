@@ -46,6 +46,20 @@ struct ScrollSyncControllerTests {
         #expect(editor.restoredPreviewTarget()?.blockIndex == 0)
     }
 
+    @Test func aSavedFirstLineSurvivesWithoutIssuingAScrollOrOverridingANewerJump() {
+        let controller = ScrollSyncController(map: restoreMap())
+        controller.restoreInitialPreviewLine(1)
+        #expect(controller.lastVisibleSourceLine == 1)
+        #expect(controller.targetPreviewBlock == nil)
+        #expect(controller.targetPreviewFraction == nil)
+        controller.restoreInitialPreviewLine(5)
+        #expect(controller.lastVisibleSourceLine == 1)
+        controller.queueHeadingJump(toLine: 3, animated: false) { true }
+        #expect(controller.consumeHeadingJump()?.block.blockIndex == 1)
+        controller.restoreInitialPreviewLine(1)
+        #expect(controller.lastVisibleSourceLine == 3)
+    }
+
     @Test func initialPositionCannotConsumeAJumpOrMoveAClampedViewport() {
         let controller = ScrollSyncController(map: restoreMap())
         controller.restoreInitialEditorLine(1)

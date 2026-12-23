@@ -311,19 +311,20 @@ private extension AppDelegate {
                 "recovery",
                 isDirectory: true
             ))
-            workspaceStateStore = WorkspaceStateStore(defaults: defaults)
+            workspaceStateStore = WorkspaceStateStore(defaults: defaults, readingDefaults: defaults)
         } else if let locations = startup.locations {
             sessionStore = WorkspaceSessionStore(fileURL: locations.session)
             guard let launchRecovery else { preconditionFailure("Startup must admit draft recovery") }
             recoveryBuffer = launchRecovery.buffer
-            guard let workspaceDefaults = UserDefaults(suiteName: ApplicationStorageLocations.workspaceDomain) else {
+            guard let store = WorkspaceStateStore(workspaceDomain: ApplicationStorageLocations.workspaceDomain) else {
                 preconditionFailure("The compiled workspace domain must be available")
             }
-            workspaceStateStore = WorkspaceStateStore(defaults: workspaceDefaults)
+            workspaceStateStore = store
         } else {
             sessionStore = WorkspaceSessionStore()
             recoveryBuffer = .shared
-            workspaceStateStore = WorkspaceStateStore()
+            workspaceStateStore = WorkspaceStateStore(workspaceDomain: WorkspaceStateStore.defaultSuiteName)
+                ?? WorkspaceStateStore()
         }
     }
 }

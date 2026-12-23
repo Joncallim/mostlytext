@@ -10,7 +10,7 @@ struct WorkspaceStateStoreTests {
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         let key = "previewReadingPositionsV1"
-        let store = WorkspaceStateStore(defaults: defaults)
+        let store = WorkspaceStateStore(defaults: defaults, readingDefaults: defaults)
         let first = UUID()
         let second = UUID()
         let epoch = UUID()
@@ -19,7 +19,8 @@ struct WorkspaceStateStoreTests {
         #expect(store.previewReadingPositions.isEmpty)
         #expect(defaults.object(forKey: key) == nil)
         store.previewReadingPositions = [first: hint, second: hint]
-        #expect(WorkspaceStateStore(defaults: defaults).previewReadingPositions == [first: hint, second: hint])
+        let reopened = WorkspaceStateStore(defaults: defaults, readingDefaults: defaults)
+        #expect(reopened.previewReadingPositions == [first: hint, second: hint])
         store.previewReadingPositions = [second: hint]
         #expect(store.previewReadingPositions == [second: hint])
         let encoded = try #require(defaults.data(forKey: key))
@@ -37,6 +38,9 @@ struct WorkspaceStateStoreTests {
             #expect(WorkspaceStateStore.admitsInstallationPreferences([key: data]))
             #expect(defaults.data(forKey: key) == data)
         }
+        let unavailable = WorkspaceStateStore(defaults: defaults)
+        unavailable.previewReadingPositions = [first: hint]
+        #expect(unavailable.previewReadingPositions.isEmpty)
         store.previewReadingPositions = [:]
         #expect(defaults.object(forKey: key) == nil)
     }

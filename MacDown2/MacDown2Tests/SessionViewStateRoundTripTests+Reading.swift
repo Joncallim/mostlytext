@@ -46,7 +46,7 @@ extension SessionViewStateRoundTripTests {
                 try #require(await coordinator.saveSessionResult().persisted)
                 #expect(sessions.workspaceState.previewReadingPositions[id]?.line == 1)
                 let next = MemorySessionStore()
-                next.session = try #require(sessions.session)
+                next.session = sessions.session
                 next.workspaceState.previewReadingPositions = sessions.workspaceState.previewReadingPositions
                 sessions = next
             }
@@ -59,16 +59,29 @@ extension SessionViewStateRoundTripTests {
         let workspace = "app.mostlytext.tests.workspace.\(UUID().uuidString)"
         let publisher = try InstallationPreferencesPublisher(applicationDomain: app, workspaceDomain: workspace)
         let defaults = try #require(UserDefaults(suiteName: workspace))
-        defer { defaults.removePersistentDomain(forName: workspace) }
-        var store = WorkspaceStateStore(defaults: defaults)
+        defer {
+            defaults.removePersistentDomain(forName: workspace)
+            defaults.removePersistentDomain(forName: workspace + ".reading")
+        }
+        var store = try #require(WorkspaceStateStore(workspaceDomain: workspace))
         store.sidebarVisible = false
         let initial = try publisher.snapshot().digests
-        let hint = PreviewReadingPosition(recoveryEpoch: UUID(), sourceSHA256: String(repeating: "0", count: 64), line: 2)
+        let hint = PreviewReadingPosition(
+            recoveryEpoch: UUID(),
+            sourceSHA256: String(repeating: "0", count: 64),
+            line: 2
+        )
         let hints = Dictionary(uniqueKeysWithValues: (0 ..< 4600).map { _ in (UUID(), hint) })
         store.previewReadingPositions = hints
         #expect(store.previewReadingPositions == hints)
         let after = try publisher.snapshot().digests
         #expect(after == initial)
+        let reading = try #require(UserDefaults(suiteName: workspace + ".reading"))
+        reading.set(Data(repeating: 0, count: 1_048_577), forKey: "previewReadingPositionsV1")
+        #expect(store.previewReadingPositions.isEmpty)
+        #expect(try publisher.snapshot().digests == initial)
         #expect(!store.sidebarVisible)
+        defaults.set(Data(repeating: 0, count: 1_048_577), forKey: "unknown")
+        #expect(throws: LegacyPreferenceSnapshotError.tooLarge) { try publisher.snapshot() }
     }
 }

@@ -136,6 +136,17 @@ public extension ScrollSyncController {
         reanchorPreviewAfterContentChange()
     }
 
+    /// A reader who explicitly saved the first line is already at the
+    /// destination. Retain that line across later saves, even when the
+    /// hidden editor still has an older, nonzero pixel fallback.
+    func restoreInitialPreviewLine(_ line: Int) {
+        if line == 1, acceptsInitialPosition {
+            lastVisibleSourceLine = 1
+        } else {
+            restoreInitialEditorLine(line)
+        }
+    }
+
     /// Switching between split and Preview alone changes the block heights.
     /// Keep the last accepted source anchor unless an explicit jump owns it.
     func previewWidthDidChange() {

@@ -46,9 +46,19 @@ public struct WorkspaceStateStore: WorkspaceStateStoring {
     public static let defaultSuiteName = "com.joncallim.macdown2.workspace"
 
     private let defaults: UserDefaults
+    private let readingDefaults: UserDefaults?
 
-    public init(defaults: UserDefaults? = nil) {
+    public init(defaults: UserDefaults? = nil, readingDefaults: UserDefaults? = nil) {
         self.defaults = defaults ?? UserDefaults(suiteName: Self.defaultSuiteName) ?? UserDefaults.standard
+        self.readingDefaults = readingDefaults
+    }
+
+    /// Even an optional key in the installation domain would count against
+    /// its whole-domain migration budget. Keep these hints separate. Loss of
+    /// the secondary suite must not make the main store unavailable.
+    public init?(workspaceDomain: String) {
+        guard let primary = UserDefaults(suiteName: workspaceDomain) else { return nil }
+        self.init(defaults: primary, readingDefaults: UserDefaults(suiteName: workspaceDomain + ".reading"))
     }
 
     public static func admitsInstallationPreferences(_ domain: [String: Any]) -> Bool {
@@ -120,7 +130,7 @@ public struct WorkspaceStateStore: WorkspaceStateStoring {
     /// admission. Even a damaged value must leave the workspace usable.
     public var previewReadingPositions: [UUID: PreviewReadingPosition] {
         get {
-            guard let data = defaults.data(forKey: Keys.previewReadingPositions),
+            guard let data = readingDefaults?.data(forKey: Keys.previewReadingPositions),
                   data.count <= 1_048_576, let text = String(data: data, encoding: .utf8),
                   case .valid = JSONParser.parse(text),
                   let decoded = try? JSONDecoder().decode([String: PreviewReadingPosition].self, from: data)
@@ -133,14 +143,15 @@ public struct WorkspaceStateStore: WorkspaceStateStoring {
             return positions
         }
         nonmutating set {
+            guard let readingDefaults else { return }
             if newValue.isEmpty {
-                defaults.removeObject(forKey: Keys.previewReadingPositions)
+                readingDefaults.removeObject(forKey: Keys.previewReadingPositions)
                 return
             }
             let positions = Dictionary(uniqueKeysWithValues: newValue.map { ($0.key.uuidString, $0.value) })
             guard positions.values.allSatisfy(\.valid),
                   let data = try? JSONEncoder().encode(positions), data.count <= 1_048_576 else { return }
-            defaults.set(data, forKey: Keys.previewReadingPositions)
+            readingDefaults.set(data, forKey: Keys.previewReadingPositions)
         }
     }
 
