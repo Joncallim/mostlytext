@@ -20,6 +20,68 @@
 
 ---
 
+## Reopening a split after saving or reloading a file (MostlyText #12)
+
+**Owner summary.** When I quit at the end of a document, opening the same
+window should show the end. If I scroll away without moving the cursor,
+I should return to the place I was reading. This includes a document that
+has just changed on disk. Restoring a busy workspace must preserve my tab
+order and avoid interrupting a new document. This repair keeps native
+tabs and the present file and recovery rules. It adds no new preference.
+
+**Observed problem.** On [the 18-tab launch](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-7999467700)
+the saved cursor was correct but the visible lines moved from 187–203 to
+148–170. Comparing Preview to an already displaced editor misses this.
+The same guest also spent time selecting and resizing intermediate windows.
+These are separate observations. The startup sample does not prove a cause
+for the earlier automation failure.
+
+**Baseline and scope.** Main at `5a8ae5762c7ab73f63a62b515c8175f1cdf80a94`
+has the native session loader. The working dependency is the editor and
+session work through `de6bcdd0e324cbf696b5776b93081de61e75bff5` on #491.
+It already preserves the top source fragment across a live reload and
+stores Preview-only reading hints by recovery lifetime. The original
+replacement contract below covers neither early window geometry nor a
+second publication after a cold start. Use the app's existing session
+snapshot, the editor's own layout and the established Preview navigation
+direction. No additional authority to reopen a file, wait for a watcher,
+access a folder or publish recovery can come from a view hint.
+
+**First experiment.** Reopen the [same 1,773-byte mixed-ending fixture](downstream/evidence/document-save-2026-12-23/reflow.md)
+in the mounted session suite. Compare a settled source row and visible
+tail before and after the round trip, independently of the caret and the
+Preview pane. Include a reader away from the insertion, a short window
+following a tall one, a real native tab group and a second session save.
+Measure the initial requested and actual origins, editor width and
+height, layout completion and later replacement. Separate an early
+clamp from a changed wrap width or a later command. Keep the initial
+failure and decide which state to carry before changing production code.
+
+**Ownership and limits.** `WindowCoordinator` owns launch order,
+`WindowController` owns window lifetime and `EditorTextSystem` owns the
+attached clip view. Prefer a single bounded correction within those
+owners, using the current layout. A new gesture, explicit navigation,
+composition, replacement, newer session or closed window must supersede
+a stale correction. Preserve a deliberate scroll away from the selection.
+No repeating timers, forced caret reveal, global focus changes, fallback
+to untrusted file paths, new session format or dependency. If a position
+cannot be represented safely, keep the existing bounded fallback and
+revisit the design. Keep Preview-only, recovery, external-change and
+launch precedence rules in force. Any startup optimization must preserve
+the native tab strip, file monitoring, edit readiness and session snapshot
+of background documents.
+
+**Qualification.** Start with the named mounted regression in
+`SessionViewStateRoundTripTests`. Then cover split, editor only, Preview
+only, late input, reopen after disk changes, quit during restore, Welcome,
+tab order and a newer New or Open operation. Use the locked build and
+relevant suites from AGENTS.md. Recheck the ordinary optimized app in the
+disposable guest with the same window, ruler, sidebar and saved files.
+Measure restore work and responsiveness separately. Retain the first
+failed run and require independent review before merge. This engineering
+pass cannot substitute for the final signed external-change matrix or
+the repeated release suites under [Release Hardening](RELEASE_HARDENING.md).
+
 ## Active composition during external changes (MostlyText #12 and #19)
 
 The live baseline `ff83bd2a` and the combined editor branches share the affected controller, monitor and binding.
