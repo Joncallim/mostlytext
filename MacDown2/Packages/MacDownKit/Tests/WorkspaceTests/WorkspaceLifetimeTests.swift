@@ -331,52 +331,6 @@ extension WorkspaceLifetimeTests {
         }
         await model.retryRecoveryCleanup()
     }
-
-    @Test func savingAsTheSamePathPreservesANewerDraftAcrossRestart() async throws {
-        let directory = temporaryDirectory()
-        defer { cleanup(directory) }
-        let sourceURL = directory.appendingPathComponent("source.md")
-        let destinationURL = sourceURL
-        try "disk".write(to: sourceURL, atomically: true, encoding: .utf8)
-
-        let recoveryDirectory = directory.appendingPathComponent("Recovery")
-        let recovery = RecoveryBuffer(recoveryDirectory: recoveryDirectory)
-        let barrier = SavePublicationBarrier()
-        let fileStore = FileStore(afterBaselineVerification: { _ in barrier.arriveAndWait() })
-        let initial = try await FileDocument.create(
-            fileURL: sourceURL,
-            fileStore: fileStore,
-            recoveryBuffer: recovery
-        )
-        let document = try initial.load().updatingText("published")
-        #expect(await document.persistRecovery())
-
-        let panel = FakeFilePanelProvider()
-        panel.nextSaveURL = destinationURL
-        let sessions = FakeSessionStore()
-        let store = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
-        store.newTab(document: document)
-        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore(), panel: panel)
-        let saveAs = Task { @MainActor in await model.saveAs() }
-        _ = await barrier.waitForFirstPublication()
-        model.tabStore.updateActiveDocument { $0.updatingText("edited after publication") }
-        barrier.allowPublication()
-        await saveAs.value
-
-        let replacement = try #require(model.activeDocument)
-        #expect(replacement.id == document.id)
-        #expect(replacement.recoveryEpoch != document.recoveryEpoch)
-        #expect(replacement.state == .dirty)
-        #expect(!model.hasPendingRecoveryCleanup)
-        #expect(model.lastError == nil)
-        #expect(try FileStore().read(from: sourceURL).content == "published")
-        let restarted = RecoveryBuffer(recoveryDirectory: recoveryDirectory)
-        #expect(try await restarted.load(for: replacement.id, epoch: replacement.recoveryEpoch) == replacement.text)
-        let restored = TabStore(sessionStore: sessions, recoveryBuffer: restarted)
-        await restored.restoreSessionIfNeeded()
-        #expect(restored.activeDocument?.text == "edited after publication")
-        #expect(restored.activeDocument?.state == .dirty)
-    }
 }
 
 @MainActor

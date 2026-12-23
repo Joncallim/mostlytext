@@ -4,6 +4,118 @@ import Testing
 @testable import Workspace
 
 @MainActor
+private struct SameFileSaveAs {
+    let url: URL
+    let recoveryDirectory: URL
+    let source: FileDocument
+    let model: WorkspaceModel
+    let canonical = FakeSessionStore()
+    let barrier = SavePublicationBarrier()
+
+    init(directory: URL) async throws {
+        url = directory.appendingPathComponent("source.md")
+        recoveryDirectory = directory.appendingPathComponent("Recovery")
+        try "disk".write(to: url, atomically: true, encoding: .utf8)
+        let recovery = RecoveryBuffer(recoveryDirectory: recoveryDirectory)
+        let barrier = barrier
+        let fileStore = FileStore(afterBaselineVerification: { _ in barrier.arriveAndWait() })
+        let initial = try await FileDocument.create(fileURL: url, fileStore: fileStore, recoveryBuffer: recovery)
+        let source = try initial.load().updatingText("published")
+        self.source = source
+        try #require(await source.persistRecovery())
+        let store = TabStore(sessionStore: NonPublishingSessionStore(), recoveryBuffer: recovery)
+        store.newTab(document: source)
+        canonical.saveSession(store.currentSession())
+        let panel = FakeFilePanelProvider()
+        panel.nextSaveURL = url
+        model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore(), panel: panel)
+    }
+
+    func save(lateEdit: Bool, allowSession: Bool) async throws {
+        if lateEdit {
+            model.onSaveAsRecoveryFinalized = { [weak model] in
+                model?.tabStore.updateActiveDocument { $0.updatingText("edited during Save As") }
+            }
+        }
+        setPublication(allowed: allowSession)
+        let saveAs = Task { @MainActor in await model.saveAs() }
+        #expect(await barrier.waitForFirstPublication())
+        if !lateEdit {
+            model.tabStore.updateActiveDocument { $0.updatingText("edited during Save As") }
+        }
+        barrier.allowPublication()
+        await saveAs.value
+    }
+
+    func setPublication(allowed: Bool) {
+        model.setSaveAsSessionPublisher { [weak model, canonical] in
+            guard allowed, let model else { return false }
+            return canonical.saveSessionVerified(model.tabStore.currentSession())
+        }
+    }
+}
+
+@MainActor
+@Test(arguments: [false, true])
+func frozenSessionRestoresDraftAfterSavingToTheSameFile(lateEdit: Bool) async throws {
+    let directory = temporaryDirectory()
+    defer { cleanup(directory) }
+    let fixture = try await SameFileSaveAs(directory: directory)
+    try await fixture.save(lateEdit: lateEdit, allowSession: false)
+    let source = fixture.source
+    try #require(fixture.model.hasPendingRecoveryCleanup)
+    let adopted = try #require(fixture.model.activeDocument)
+    #expect(adopted.recoveryEpoch != source.recoveryEpoch)
+    #expect(try FileStore().read(from: fixture.url).content == "published")
+    let fresh = RecoveryBuffer(recoveryDirectory: fixture.recoveryDirectory)
+    #expect(try await fresh.load(for: source.id, epoch: source.recoveryEpoch) == "edited during Save As")
+    let restored = TabStore(sessionStore: fixture.canonical, recoveryBuffer: fresh)
+    await restored.restoreSessionIfNeeded()
+    let live = try #require(restored.activeDocument)
+    #expect(live.text == "edited during Save As")
+    #expect(live.recoveryEpoch == adopted.recoveryEpoch)
+    #expect(live.state != .clean)
+    let edited = live.updatingText("after restart")
+    #expect(await edited.persistRecovery())
+    #expect(try await fresh.load(for: adopted.id, epoch: adopted.recoveryEpoch) == "after restart")
+    #expect(try FileStore().read(from: fixture.url).content == "published")
+}
+
+@MainActor
+@Test(arguments: [false, true])
+func savingAsTheSamePathPreservesANewerDraftAcrossRestart(failSession: Bool) async throws {
+    let directory = temporaryDirectory()
+    defer { cleanup(directory) }
+    let fixture = try await SameFileSaveAs(directory: directory)
+    try await fixture.save(lateEdit: false, allowSession: !failSession)
+    let model = fixture.model
+    if failSession {
+        try #require(model.hasPendingRecoveryCleanup)
+        model.tabStore.updateActiveDocument { $0.updatingText("edited after session failure") }
+        fixture.setPublication(allowed: true)
+        await model.retryRecoveryCleanup()
+        #expect(!model.hasPendingRecoveryCleanup)
+        await model.retryRecoveryCleanup()
+    }
+    let replacement = try #require(model.activeDocument)
+    #expect(replacement.id == fixture.source.id)
+    #expect(replacement.recoveryEpoch != fixture.source.recoveryEpoch)
+    #expect(replacement.state == .dirty)
+    #expect(!model.hasPendingRecoveryCleanup)
+    #expect(model.lastError == nil)
+    #expect(try FileStore().read(from: fixture.url).content == "published")
+    let fresh = RecoveryBuffer(recoveryDirectory: fixture.recoveryDirectory)
+    #expect(try await fresh.load(for: replacement.id, epoch: replacement.recoveryEpoch) == replacement.text)
+    #expect(try await fresh.load(for: fixture.source.id, epoch: fixture.source.recoveryEpoch) == nil)
+    let restored = TabStore(sessionStore: fixture.canonical, recoveryBuffer: fresh)
+    await restored.restoreSessionIfNeeded()
+    let expected = failSession ? "edited after session failure" : "edited during Save As"
+    #expect(replacement.text == expected)
+    #expect(restored.activeDocument?.text == expected)
+    #expect(restored.activeDocument?.state == .dirty)
+}
+
+@MainActor
 @Test func dirtySaveAsKeepsRedirectUntilItsCanonicalSessionIsVerified() async throws {
     let directory = temporaryDirectory()
     defer { cleanup(directory) }

@@ -1924,3 +1924,22 @@ effective syntax that produced its choices. Recheck that identity and the
 snippet scope before reading the clipboard or changing the editor. Changing
 syntax or replacing the document invalidates the choice. A normal edit in
 the same document still targets the current selection.
+
+### Restoring a saved path after a session write failure · 23 December 2026
+
+The previous session can still name the source epoch when Save As keeps
+the path. A separate recovery write alone has been demonstrated to leave
+that session reading the disk text and missing the later edit. The two
+epochs must remain distinct. The existing file move guard against
+migrating an ID to itself stays in place.
+
+Only a new epoch minted by this buffer for the same document may take
+over its recorded predecessor. Write and verify the new draft first.
+Publish its ownership and exact predecessor redirect together in the
+existing ledger. Keep the old session recoverable until the new session
+is verified. A retry of session publication must persist the current
+draft and keep its epoch. A temporary launch store cannot acknowledge
+the new identity. Follow a same-path redirect to the current epoch when
+restoring its draft, with no search for another lifetime by name.
+Verify the original frozen session, an edit after restart and a retry
+after more typing. Preserve the disk baseline and conflict checks.
