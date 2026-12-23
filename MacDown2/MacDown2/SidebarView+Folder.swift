@@ -121,7 +121,7 @@ extension SidebarView {
         }
     }
 
-    private var folderFilterMenu: some View {
+    var folderFilterMenu: some View {
         Menu("Folder Options") {
             Toggle("Show Hidden Files", isOn: filterBinding(\.showsHiddenFiles))
             Toggle("Supported Files Only", isOn: filterBinding(\.supportedFilesOnly))

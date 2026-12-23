@@ -47,7 +47,7 @@ struct SidebarLayoutTests {
             folderSearchModel: search
         )
         let field = FolderSearchView(model: search, reviewWindow: { nil }, onOpen: { _, _ in })
-        for controls in [AnyView(sidebar.folderContent), AnyView(field)] {
+        for controls in [AnyView(sidebar.folderContent), AnyView(sidebar.folderFilterMenu), AnyView(field)] {
             // Simulate a sidebar row's one-line environment after its insets
             // and disclosure indicator have taken their share of the width.
             let host = NSHostingController(rootView: VStack {
