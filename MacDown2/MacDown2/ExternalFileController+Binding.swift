@@ -37,13 +37,7 @@ extension ExternalFileController {
         // A successful Save As can publish a healthy destination before
         // rebinding. Its first observation may be a no-op. Retire the old
         // choice here, while a cancelled or failed save keeps it intact.
-        if let document, document.backingState == .available, document.state != .conflict {
-            latestExternalSnapshot = nil
-            switch notice {
-            case .unavailable, .conflict: notice = .none
-            default: break
-            }
-        }
+        retireResolvedDecision(for: document)
 
         if let move = pendingMove,
            move.source.id != document?.id || move.source.recoveryEpoch != document?.recoveryEpoch {
@@ -69,6 +63,18 @@ extension ExternalFileController {
         }
 
         bind(fileURL: fileURL.standardizedFileURL, document: document, generation: generation)
+    }
+
+    /// A watcher can reconcile an identical disk version without replacing
+    /// editor text or rebinding. Only retire file decisions. A pending
+    /// recovery or monitoring failure has an independent lifecycle.
+    func retireResolvedDecision(for document: FileDocument?) {
+        guard let document, document.backingState == .available, document.state != .conflict else { return }
+        latestExternalSnapshot = nil
+        switch notice {
+        case .unavailable, .conflict: notice = .none
+        default: break
+        }
     }
 
     private func updateExistingBinding(with document: FileDocument?) -> Bool {

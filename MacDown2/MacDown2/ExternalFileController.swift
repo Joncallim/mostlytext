@@ -181,8 +181,11 @@ final class ExternalFileController {
 
     private func applyAvailable(_ snapshot: FileSnapshot, to document: FileDocument, model: WorkspaceModel) {
         let reconciliation = document.reconcilingExternalSnapshot(snapshot)
-        guard reconciliation.disposition != .noChange else { return }
         let replacement = reconciliation.document
+        guard reconciliation.disposition != .noChange else {
+            retireResolvedDecision(for: replacement)
+            return
+        }
         let textChanged = !replacement.text.isExactlyEqual(to: document.text)
         if textChanged, deferReloadForComposition() {
             return
@@ -190,9 +193,9 @@ final class ExternalFileController {
         model.tabStore.updateActiveDocument { _ in replacement }
         updateMonitorRevision(from: replacement)
 
+        retireResolvedDecision(for: replacement)
         switch reconciliation.disposition {
         case .reloaded, .localNowMatchesDisk:
-            latestExternalSnapshot = nil
             if textChanged {
                 replaceEditorText(with: replacement.text)
                 showTransient(.reloaded)
@@ -204,12 +207,8 @@ final class ExternalFileController {
             noticeTask?.cancel()
             notice = .conflict
         case .conflictClearedToDirty, .metadataAdvanced, .noChange:
-            latestExternalSnapshot = nil
             if replacement.state == .clean {
                 removeRecovery(for: replacement)
-            }
-            if replacement.state != .conflict, case .conflict = notice {
-                notice = .none
             }
         case .backingUnavailable:
             break
