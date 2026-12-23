@@ -46,10 +46,15 @@ extension WorkspaceModel {
             completePendingRecovery(action)
             return await retireFormerSaveAsSource(continuation.source, replacing: continuation.replacement)
         }
-        if action.kind != .publishSession {
+        // A pending draft is persisted below from the latest live source.
+        // An earlier interrupted retry may already have secured that draft.
+        // Replaying its stale generation first would block all later retries.
+        if action.kind != .publishSession, action.kind != .persist {
             guard await replayRecoveryAction(action) else { return false }
         }
-        guard let replacement = await prepareSaveAsRecoveryContinuation(continuation) else { return false }
+        guard let replacement = await prepareSaveAsRecoveryContinuation(continuation, action: action) else {
+            return false
+        }
         let publicationAction = PendingRecoveryCleanupAction.publishSession(for: replacement)
         let publishedContinuation = continuation
             .withReplacement(replacement)
@@ -109,7 +114,9 @@ extension WorkspaceModel {
         }
     }
 
-    private func prepareSaveAsRecoveryContinuation(_ continuation: SaveAsRecoveryContinuation) async -> FileDocument? {
+    private func prepareSaveAsRecoveryContinuation(
+        _ continuation: SaveAsRecoveryContinuation, action: PendingRecoveryCleanupAction
+    ) async -> FileDocument? {
         // The owning tab, active or not: a retry must not stay stuck until the user happens to activate that tab.
         guard let tab = tabStore.tabs.first(where: {
             isSameDocumentLifetime($0.document, continuation.source)
@@ -124,7 +131,20 @@ extension WorkspaceModel {
         guard await recoverySnapshotIsDurable(for: replacement) else { return nil }
         await afterRecoveryRetryPersistence?()
         // Durability was awaited: if the live document changed meanwhile, publishing `replacement` would overwrite it.
-        guard isCurrent(current, inTab: tab.id) else { return nil }
+        guard isCurrent(current, inTab: tab.id) else {
+            // The destination generation just persisted can be ahead of the
+            // still-open source. Rebase another retry on that durable version
+            // so a fresh edit never reuses its sequence number.
+            if isSameDocumentLifetime(current, continuation.source),
+               documentLifetimeIsOpen(with: current),
+               pendingRecoveryCleanupActions.contains(where: { $0 == action && $0.hasSamePayload(as: action) }) {
+                completePendingRecovery(action)
+                registerPendingRecovery(
+                    .persist(for: replacement), continuation: continuation.withReplacement(replacement)
+                )
+            }
+            return nil
+        }
         tabStore.updateDocument(inTab: tab.id) { _ in replacement }
         return replacement
     }

@@ -29,7 +29,8 @@ extension EditorTextSystem {
                 profile: languageEditingProfile
             )
         }
-        guard let plan = Self.commandPlan(selection: selection, outcomes: outcomes, length: source.length) else {
+        guard let plan = Self.commandPlan(selection: selection, outcomes: outcomes, length: source.length),
+              !EditorLineTransforms.createsCRLFPair(plan.replacements, in: source) else {
             return false
         }
         guard !plan.replacements.isEmpty else {

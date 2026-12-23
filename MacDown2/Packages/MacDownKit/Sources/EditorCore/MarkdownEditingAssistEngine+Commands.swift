@@ -8,6 +8,7 @@ extension MarkdownEditingAssistEngine {
         text: NSString,
         selection: NSRange
     ) -> EditingAssistOutcome {
+        guard EditorLineTransforms.containsWholeBreaks(selection, in: text) else { return .passthrough }
         switch command {
         case .bold:
             return toggleInline(
@@ -53,6 +54,8 @@ extension MarkdownEditingAssistEngine {
                 location: selection.location - delimiter.utf16.count,
                 length: selection.length + delimiter.utf16.count * 2
             )
+            let change = TextReplacement(range: stripRange, replacementText: content)
+            guard !EditorLineTransforms.createsCRLFPair([change], in: text) else { return .passthrough }
             return .edit(EditingAssistEdit(
                 replacementRange: stripRange,
                 replacementString: content,
@@ -86,6 +89,8 @@ extension MarkdownEditingAssistEngine {
             && !isSurrounded(selection: selection, by: "**", in: text)
         if isTripleSurrounded || isSingleSurrounded {
             let stripRange = NSRange(location: selection.location - 1, length: selection.length + 2)
+            let change = TextReplacement(range: stripRange, replacementText: content)
+            guard !EditorLineTransforms.createsCRLFPair([change], in: text) else { return .passthrough }
             return .edit(EditingAssistEdit(
                 replacementRange: stripRange,
                 replacementString: content,

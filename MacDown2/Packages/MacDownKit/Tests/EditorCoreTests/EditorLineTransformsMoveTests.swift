@@ -158,6 +158,8 @@ struct EditorLineTransformsMoveTests {
         let applied = LineTransformTestSupport.applied(transaction, to: text as String)
 
         #expect(applied?.text == "BBB\r\nCCC\r\nAAA\r\nDDD")
+        // The original nine units reach the CR before the final LF.
+        #expect(applied?.selection == NSRange(location: 0, length: 10))
     }
 
     @Test("moving a line up in a bare-CR (classic Mac OS 9) document preserves every CR terminator")

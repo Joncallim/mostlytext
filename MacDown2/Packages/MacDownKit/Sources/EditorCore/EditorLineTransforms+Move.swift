@@ -61,7 +61,8 @@ extension EditorLineTransforms {
             let finalDelta = terminatorWidth(after: newSeparatorLine, lineIndex: lineIndex, text: text)
                 - terminatorWidth(after: group.endLine, lineIndex: lineIndex, text: text)
             for index in group.memberIndices {
-                let original = selection.ranges[index]
+                guard let original = movingSelection(selection.ranges[index], in: text,
+                                                     finalBreakChanges: finalDelta != 0) else { return nil }
                 let offset = original.location - blockStart
                 let start = newBlockStart + offset
                 let includesBreak = original.length > 0 && NSMaxRange(original) == oldEnd
@@ -90,6 +91,34 @@ extension EditorLineTransforms {
                 bundle: .module
             )
         )
+    }
+
+    private static func dividesCRLF(_ position: Int, in text: NSString) -> Bool {
+        position > 0 && position < text.length && text.character(at: position - 1) == 13
+            && text.character(at: position) == 10
+    }
+
+    static func containsWholeBreaks(_ range: NSRange, in text: NSString) -> Bool {
+        !dividesCRLF(range.location, in: text) && !dividesCRLF(NSMaxRange(range), in: text)
+    }
+
+    /// Preserve a partial selection of an unchanged CRLF as a selection of
+    /// the whole break. There is no half-break column at a narrower destination.
+    private static func movingSelection(_ range: NSRange, in text: NSString, finalBreakChanges: Bool) -> NSRange? {
+        if containsWholeBreaks(range, in: text) {
+            return range
+        }
+        guard !finalBreakChanges else { return nil }
+        let start = dividesCRLF(range.location, in: text) ? range.location - 1 : range.location
+        guard range.length > 0 else { return NSRange(location: start, length: 0) }
+        let end = NSMaxRange(range)
+        return NSRange(location: start, length: end - start + (dividesCRLF(end, in: text) ? 1 : 0))
+    }
+
+    /// The trailing separator can be selected even when a line command
+    /// replaces only the content. Its width is unchanged by the edit.
+    static func selectedSuffix(of selection: NSRange, beyond content: NSRange) -> Int {
+        max(0, NSMaxRange(selection) - NSMaxRange(content))
     }
 
     private static func terminatorWidth(after line: Int, lineIndex: EditorLineIndex, text: NSString) -> Int {

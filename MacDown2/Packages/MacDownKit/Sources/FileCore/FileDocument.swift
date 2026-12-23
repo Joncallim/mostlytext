@@ -231,7 +231,9 @@ public struct FileDocument: Sendable {
     public func rebindingSavedDestination(from saved: FileDocument) -> FileDocument {
         var copy = saved
         copy.text = text
-        copy.state = text.isExactlyEqual(to: saved.text) ? .clean : .dirty
+        // A retry may carry a dirty recovery draft for the destination. A
+        // match against that draft says nothing about the bytes on disk.
+        copy.state = saved.state == .clean && text.isExactlyEqual(to: saved.text) ? .clean : .dirty
         // Preserve the fact that this is a post-save local transition while
         // making it newer than both inputs for recovery ordering.
         copy.mutationGeneration = max(mutationGeneration, saved.mutationGeneration)

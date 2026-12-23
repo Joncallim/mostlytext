@@ -319,13 +319,15 @@ extension WorkspaceLifetimeTests {
 
     private func retryDraft(model: WorkspaceModel, editDuringRetry: Bool) async {
         if editDuringRetry {
-            model.afterRecoveryRetryPersistence = {
-                model.tabStore.updateActiveDocument { $0.updatingText("typed during retry") }
+            for value in ["intermediate", "another edit", "typed during retry"] {
+                model.afterRecoveryRetryPersistence = {
+                    model.tabStore.updateActiveDocument { $0.updatingText(value) }
+                }
+                await model.retryRecoveryCleanup()
+                model.afterRecoveryRetryPersistence = nil
+                #expect(model.hasPendingRecoveryCleanup)
+                #expect(model.activeDocument?.text == value)
             }
-            await model.retryRecoveryCleanup()
-            model.afterRecoveryRetryPersistence = nil
-            #expect(model.hasPendingRecoveryCleanup)
-            #expect(model.activeDocument?.text == "typed during retry")
         }
         await model.retryRecoveryCleanup()
     }

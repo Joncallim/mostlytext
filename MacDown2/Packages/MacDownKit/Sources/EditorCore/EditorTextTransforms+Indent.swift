@@ -152,7 +152,7 @@ extension EditorTextTransforms {
                 rangeLocation: groupRange.location,
                 lineLengths: lineLengths,
                 deltas: lineDeltas,
-                newLength: newLength
+                newLength: newLength + EditorLineTransforms.selectedSuffix(of: original, beyond: groupRange)
             )
             // `remappedSelection` returns a position RELATIVE to
             // `rangeLocation` (confirmed by direct probe against the real,

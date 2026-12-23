@@ -52,13 +52,24 @@ extension WorkspaceModel {
         source document: FileDocument,
         context: SaveContext
     ) async -> SaveAsRecoveryOutcome {
-        if replacement.state == .clean || document.id == replacement.id {
+        if replacement.state == .clean {
             let destinationCleanup = await replacement.recoveryBuffer.removeWithOutcome(
                 for: replacement.id, version: replacement.mutationGeneration, epoch: replacement.recoveryEpoch
             )
             guard destinationCleanup.isAbsent else {
                 registerPendingRecovery(.remove(for: replacement))
                 lastError = recoveryCleanupError(destinationCleanup, document: replacement)
+                return .failed
+            }
+            return .readyToPublish
+        }
+        if document.id == replacement.id {
+            // Same path, new recovery lifetime. Removing this dirty version
+            // would fence out the session's write of exactly that revision.
+            guard await replacement.persistRecovery() else {
+                enqueueSaveAsRetry(.persist(for: replacement), source: document,
+                                   replacement: replacement, context: context, phase: .publishDestination)
+                lastError = .recoveryCleanupRequired(replacement.fileURL ?? URL(fileURLWithPath: replacement.id))
                 return .failed
             }
             return .readyToPublish
