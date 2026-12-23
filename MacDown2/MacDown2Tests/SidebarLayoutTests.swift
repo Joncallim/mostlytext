@@ -10,6 +10,26 @@ import Workspace
 
 @MainActor
 struct SidebarLayoutTests {
+    @Test(arguments: ["fr", "pl"])
+    func folderReplaceActionWrapsWithoutTakingSpaceFromTheField(_ language: String) {
+        /// The search field and options already wrap independently. Measure
+        /// only the additional room requested by revealing the replacement row.
+        func height(at width: CGFloat, replacing: Bool) -> CGFloat {
+            let model = FolderSearchModel(index: WorkspaceFileIndex())
+            model.isReplaceVisible = replacing
+            let host = NSHostingController(rootView: VStack {
+                FolderSearchView(model: model, reviewWindow: { nil }, onOpen: { _, _ in })
+            }.lineLimit(1).environment(\.locale, Locale(identifier: language)))
+            return host.sizeThatFits(in: CGSize(width: width, height: 500)).height
+        }
+        func additionalHeight(at width: CGFloat) -> CGFloat {
+            height(at: width, replacing: true) - height(at: width, replacing: false)
+        }
+        let wide = additionalHeight(at: 336)
+        #expect(wide > 0)
+        #expect(additionalHeight(at: 84) > wide)
+    }
+
     @Test(arguments: ["en", "fr", "pl", "ja"])
     func folderActionsAndSearchUseAnotherLineBeforeClipping(_ language: String) {
         let model = WorkspaceModel(tabStore: TabStore(sessionStore: NoOpSessionStore()))
