@@ -296,6 +296,9 @@ extension WindowCoordinator {
     func makeRestoredController(tab: WorkspaceTab) -> WindowController {
         let model = makeWindowModel()
         model.tabStore.newTab(id: tab.id, document: tab.document)
+        if tab.isPinned {
+            model.tabStore.togglePin(tab.id)
+        }
         // Hosting can mount a default split synchronously. Switching to
         // Preview Only afterwards detaches that editor and loses the
         // restored offset before the user first shows it.
