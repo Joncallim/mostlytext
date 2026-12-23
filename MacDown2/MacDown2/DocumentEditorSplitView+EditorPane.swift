@@ -16,16 +16,19 @@ extension DocumentEditorSplitView {
             ?? NSRange(location: 0, length: 0)
     }
 
-    var editorPane: some View {
-        VStack(spacing: 0) {
-            // EPIC-22 §6.14, Slice 5a: an inline docked bar, not a floating
-            // panel — see `FindBarView`'s own doc comment. Reading the
-            // model via `findStore.existingModel(for:)` rather than always
-            // calling `findStore.model(for:)` means a tab that has never
-            // had Find opened never allocates one, matching
-            // `editorStore.existingSystem(for:)`'s own lazy convention used
-            // just below for the status bar.
-            if let findModel = findStore.existingModel(for: identity), findModel.isActive {
+    /// Keep the fields in this document even at a 15% source split.
+    /// The caller still removes the dock in Preview Only.
+    @ViewBuilder
+    func findDock(visible: Bool, height: CGFloat) -> some View {
+        // EPIC-22 §6.14, Slice 5a: an inline docked bar, not a floating
+        // panel — see `FindBarView`'s own doc comment. Reading the
+        // model via `findStore.existingModel(for:)` rather than always
+        // calling `findStore.model(for:)` means a tab that has never
+        // had Find opened never allocates one, matching
+        // `editorStore.existingSystem(for:)`'s own lazy convention used
+        // just below for the status bar.
+        if visible, let findModel = findStore.existingModel(for: identity), findModel.isActive {
+            FindBarViewport(availableHeight: height) {
                 FindBarView(
                     model: findModel,
                     recentQueries: findStore.recentQueries,
@@ -59,7 +62,11 @@ extension DocumentEditorSplitView {
                     }
                 }
             }
+        }
+    }
 
+    var editorPane: some View {
+        VStack(spacing: 0) {
             EditorView(
                 text: $text,
                 identity: identity,

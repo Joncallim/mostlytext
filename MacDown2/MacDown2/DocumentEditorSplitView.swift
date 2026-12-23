@@ -186,23 +186,29 @@ struct DocumentEditorSplitView: View {
     /// modifiers kept in `body`) so the compiler can type-check each chain.
     private var splitContent: some View {
         GeometryReader { geometry in
-            HStack(spacing: 0) {
-                if previewLayout.showsEditor {
-                    editorPane
-                        .frame(width: PreviewPaneWidths.editorWidth(in: geometry.size.width, layout: previewLayout))
-                }
+            VStack(spacing: 0) {
+                findDock(visible: previewLayout.showsEditor, height: geometry.size.height)
+                HStack(spacing: 0) {
+                    if previewLayout.showsEditor {
+                        editorPane
+                            .frame(width: PreviewPaneWidths.editorWidth(in: geometry.size.width, layout: previewLayout))
+                    }
 
-                if previewLayout.showsEditor, previewLayout.showsPreview {
-                    divider(in: geometry)
-                }
+                    if previewLayout.showsEditor, previewLayout.showsPreview {
+                        divider(in: geometry)
+                    }
 
-                if previewLayout.showsPreview {
-                    previewPane
-                        // Keep the pane identifier from overwriting the
-                        // identifiers on controls such as htmlPreviewModeToggle.
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("previewPane")
-                        .frame(width: PreviewPaneWidths.previewWidth(in: geometry.size.width, layout: previewLayout))
+                    if previewLayout.showsPreview {
+                        previewPane
+                            // Keep the pane identifier from overwriting the
+                            // identifiers on controls such as htmlPreviewModeToggle.
+                            .accessibilityElement(children: .contain)
+                            .accessibilityIdentifier("previewPane")
+                            .frame(width: PreviewPaneWidths.previewWidth(
+                                in: geometry.size.width,
+                                layout: previewLayout
+                            ))
+                    }
                 }
             }
         }

@@ -37,6 +37,25 @@ extension FindBarView {
     }
 }
 
+/// Keep a single set of controls when the document shrinks. Measure inside
+/// the vertical scroll view so the ideal height is independent of its limit.
+struct FindBarViewport<Content: View>: View {
+    let availableHeight: CGFloat
+    @ViewBuilder let content: Content
+    @State private var contentHeight: CGFloat?
+
+    var body: some View {
+        // Leave room for editable text and the status bar in a short window.
+        let limit = max(0, availableHeight * 0.6)
+        ScrollView(.vertical) {
+            content
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: min(contentHeight ?? limit, limit))
+    }
+}
+
 /// Lay out a single editable field and its controls without replacing the
 /// field (and its first responder) when the editor pane changes width.
 struct FindBarLine: Layout {
