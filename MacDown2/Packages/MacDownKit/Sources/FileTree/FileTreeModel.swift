@@ -171,7 +171,10 @@ public final class FileTreeModel {
 
     public func collapse(_ url: URL) {
         let key = url.standardizedFileURL
-        expanded.remove(key)
+        if expanded.remove(key) != nil {
+            // Folding a parent also supersedes a reveal reading its child.
+            revealRevision &+= 1
+        }
         reloadTokens.removeValue(forKey: key)
         rescanTasks.removeValue(forKey: key)?.cancel()
         cancelWatcher(at: key)
@@ -331,7 +334,7 @@ public extension FileTreeModel {
         // URL equality alone can walk past a root without its directory marker.
         var parent = root
         for index in prefix.count ..< path.count {
-            let child = parent.appendingPathComponent(path[index], isDirectory: index < path.count - 1)
+            let child = index == path.count - 1 ? target : parent.appendingPathComponent(path[index], isDirectory: true)
             guard current(), await loadForReveal(child, in: parent, whileCurrent: current), current()
             else { return .superseded }
             guard findEntry(child) != nil else { return .unavailable }
@@ -356,7 +359,8 @@ public extension FileTreeModel {
         // may predate the file selected by a newer workspace index.
         let token = reloadTokens[parent]
         let listing = try? await contents(parent)
-        guard whileCurrent(), reloadTokens[parent] == token else { return false }
+        guard whileCurrent(), reloadTokens[parent] == token,
+              parent == root || findEntry(parent) != nil else { return false }
         guard let listing else { return true }
         // A successful read takes precedence over an older outstanding read.
         reloadTokens.removeValue(forKey: parent)

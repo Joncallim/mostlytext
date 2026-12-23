@@ -103,14 +103,15 @@ func suspendedRevealChecksCallerAuthorityBeforeSelecting(userExpands: Bool) asyn
 }
 
 @MainActor
-@Test func aNewerSelectionOwnsTheTreeAfterAnIntermediateDirectoryRead() async {
+@Test(arguments: [false, true])
+func aNewerSelectionOwnsTheTreeAfterAnIntermediateDirectoryRead(collapse: Bool) async {
     let root = URL(fileURLWithPath: "/tmp/reveal-selection", isDirectory: true)
     let outer = root.appendingPathComponent("outer", isDirectory: true)
     let inner = outer.appendingPathComponent("inner", isDirectory: true)
     let selected = root.appendingPathComponent("choice.md")
     let target = inner.appendingPathComponent("draft.md")
     let reader = BlockingReader(
-        blockedURL: outer,
+        blockedURL: collapse ? inner : outer,
         contentsByURL: [root: [directory(outer), file(selected)], outer: [directory(inner)], inner: [file(target)]]
     )
     let model = FileTreeModel(
@@ -119,6 +120,10 @@ func suspendedRevealChecksCallerAuthorityBeforeSelecting(userExpands: Bool) asyn
     )
     defer { model.dispose() }
     await model.setRoot(root)
+    if collapse {
+        await model.expand(outer)
+        #expect(model.containsCurrentNode(inner))
+    }
     let reveal = Task { await model.revealResult(target, shouldSelect: { true }) }
     let clock = ContinuousClock()
     let deadline = clock.now + .seconds(5)
@@ -131,8 +136,12 @@ func suspendedRevealChecksCallerAuthorityBeforeSelecting(userExpands: Bool) asyn
         Issue.record("The directory read never reached the barrier")
         return
     }
-    model.selectedURL = selected
-    model.selectedURL = nil
+    if collapse {
+        model.collapse(outer)
+    } else {
+        model.selectedURL = selected
+        model.selectedURL = nil
+    }
     reader.release.signal()
     #expect(await reveal.value == .superseded)
     #expect(model.selectedURL == nil)
@@ -140,6 +149,7 @@ func suspendedRevealChecksCallerAuthorityBeforeSelecting(userExpands: Bool) asyn
     #expect(!model.containsCurrentNode(inner))
     #expect(model.watchedDirectoryCount == 1)
     #expect(!model.expanded.contains(outer))
+    #expect(!model.expanded.contains(inner))
 }
 
 @MainActor
@@ -164,6 +174,11 @@ func suspendedRevealChecksCallerAuthorityBeforeSelecting(userExpands: Bool) asyn
     #expect(model.watchedDirectoryCount == 2)
     await model.rescanExpandedDirectories()
     #expect(model.visibleSelection == target)
+    let hidden = child.appendingPathComponent(".private.md")
+    try Data("hidden".utf8).write(to: hidden)
+    #expect(await model.revealResult(hidden, shouldSelect: { true }) == .unavailable)
+    #expect(model.visibleSelection == target)
+    #expect(!model.containsCurrentNode(hidden))
 }
 
 @MainActor
