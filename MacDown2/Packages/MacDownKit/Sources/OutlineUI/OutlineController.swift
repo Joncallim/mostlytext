@@ -139,6 +139,19 @@ public final class OutlineController {
             isMarkdown: isMarkdown,
             formatName: formatName
         )
+        apply(document, availability: newAvailability, documentIdentity: documentIdentity)
+    }
+
+    /// The app has an active file whose format never produces a Markdown parse.
+    /// Distinguish it from a document that's still loading, and discard the
+    /// previous tab's outline, navigation state and source map together.
+    public func showUnsupportedFormat(_ name: String, documentIdentity: UUID) {
+        apply(nil, availability: .unsupportedFormat(formatName: name), documentIdentity: documentIdentity)
+    }
+
+    private func apply(
+        _ document: MarkdownDocument?, availability newAvailability: OutlineAvailability, documentIdentity: UUID?
+    ) {
         let sameDocument = documentIdentity == lastDocumentIdentity
         guard document?.revision != lastAppliedRevision || newAvailability != availability || !sameDocument else {
             return
@@ -147,7 +160,7 @@ public final class OutlineController {
         markdownRebuildCount += 1
         lastDocumentIdentity = documentIdentity
 
-        let newHeadings = isMarkdown ? (document?.headings ?? []) : []
+        let newHeadings = newAvailability == .ready ? (document?.headings ?? []) : []
         let newItems = OutlineTree.build(from: newHeadings)
         let validIDs = OutlineTree.allIDs(newItems)
 

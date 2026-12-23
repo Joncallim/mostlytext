@@ -61,9 +61,7 @@ struct DocumentEditorSplitView: View {
         jsonAnalysisStore.session(for: identity)
     }
 
-    /// D7: gates the outline on format, not just its label — a Python or
-    /// shell file's `# comment` lines are still parsed as Markdown headings
-    /// by `parseSession`, and this is what keeps them out of the sidebar.
+    /// Only Markdown formats may submit text to the Markdown parser.
     private var isMarkdown: Bool {
         PreviewRouter.previewKind(for: document.format) == .markdown
     }
@@ -312,27 +310,6 @@ struct DocumentEditorSplitView: View {
         )
     }
 
-    /// D2: no parse of its own — a pure readout of the same `parseSession`
-    /// the preview already reads.
-    private func refreshOutline() {
-        outlineController.update(
-            document: parseSession.document,
-            isMarkdown: isMarkdown,
-            formatName: document.format.displayName(locale: locale),
-            documentIdentity: parseSession.identity
-        )
-    }
-
-    /// E11: a pure readout of the JSON analysis session. The format gate
-    /// lives in the controller (`formatID == "json"`), so a Save As away
-    /// from JSON clears the channel.
-    private func refreshJSONOutline() {
-        outlineController.updateJSON(
-            result: jsonSession.result,
-            formatID: document.format.id
-        )
-    }
-
     /// Save As invalidation: a persisted preview mode the new format cannot
     /// display is dropped (back to the format default) and the session is
     /// re-saved so the stale mode is not restored after relaunch.
@@ -344,6 +321,32 @@ struct DocumentEditorSplitView: View {
 }
 
 private extension DocumentEditorSplitView {
+    /// D2: no parse of its own — a pure readout of the same `parseSession`
+    /// the preview already reads.
+    func refreshOutline() {
+        let name = document.format.displayName(locale: locale)
+        if !isMarkdown, !isJSON {
+            outlineController.showUnsupportedFormat(name, documentIdentity: parseSession.identity)
+            return
+        }
+        outlineController.update(
+            document: parseSession.document,
+            isMarkdown: isMarkdown,
+            formatName: name,
+            documentIdentity: parseSession.identity
+        )
+    }
+
+    /// E11: a pure readout of the JSON analysis session. The format gate
+    /// lives in the controller (`formatID == "json"`), so a Save As away
+    /// from JSON clears the channel.
+    func refreshJSONOutline() {
+        outlineController.updateJSON(
+            result: jsonSession.result,
+            formatID: document.format.id
+        )
+    }
+
     /// Save As can change format and document lifetime without changing the
     /// tab or a single byte. Cancel the original task and check again on return.
     struct AnalysisOwner: Equatable {

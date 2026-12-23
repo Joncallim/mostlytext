@@ -294,3 +294,41 @@ struct OutlineControllerTests {
         #expect(controller.currentItemID == expected)
     }
 }
+
+extension OutlineControllerTests {
+    @Test func knownUnsupportedFormatRetiresAParsedOutlineEvenWithoutAnotherParse() async throws {
+        let controller = OutlineController()
+        let session = MarkdownParseSession()
+        let parsed = try #require(await session.parseNow("# Heading\n## Child\n"))
+        controller.update(
+            document: parsed,
+            isMarkdown: true,
+            formatName: "Markdown",
+            documentIdentity: session.identity
+        )
+        controller.referenceOffsetDidChange(1)
+        controller.selectedItemID = 0
+        controller.collapsedItemIDs = [0]
+        controller.activate(0)
+        try #require(controller.pendingJumpLineRange != nil)
+        try #require(controller.currentItemID != nil)
+
+        controller.showUnsupportedFormat("Plain Text", documentIdentity: session.identity)
+        let revision = controller.markdownRebuildCount
+        #expect(controller.availability == .unsupportedFormat(formatName: "Plain Text"))
+        #expect(controller.items.isEmpty && controller.collapsedItemIDs.isEmpty)
+        #expect(controller.selectedItemID == nil)
+        #expect(controller.pendingJumpLineRange == nil)
+        controller.referenceOffsetDidChange(1)
+        controller.activate(0, from: revision - 1)
+        #expect(controller.currentItemID == nil)
+        #expect(controller.pendingJumpLineRange == nil)
+
+        controller.showUnsupportedFormat("Plain Text", documentIdentity: session.identity)
+        #expect(controller.markdownRebuildCount == revision)
+        controller.showUnsupportedFormat("Texte brut", documentIdentity: session.identity)
+        #expect(controller.availability == .unsupportedFormat(formatName: "Texte brut"))
+        controller.update(document: nil, isMarkdown: true, formatName: "Markdown", documentIdentity: session.identity)
+        #expect(controller.availability == .notParsed)
+    }
+}
