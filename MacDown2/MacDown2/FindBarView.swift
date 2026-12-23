@@ -183,6 +183,7 @@ struct FindBarView: View {
                     .textFieldStyle(.plain)
                     .accessibilityIdentifier("findBarReplaceField")
                     .onKeyPress(phases: .down) { press in
+                        guard !hasMarkedInput else { return .ignored }
                         switch press.key {
                         case .return:
                             replaceCurrent()
