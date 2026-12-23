@@ -109,6 +109,7 @@ public extension EditorTextSystem {
         preserving snapshot: EditorViewportSnapshot,
         clearUndo: Bool
     ) {
+        let continuesReading = pendingReadingPosition == snapshot
         cancelPendingExternalViewport()
         isPerformingProgrammaticTextUpdate = true
         defer { isPerformingProgrammaticTextUpdate = false }
@@ -137,6 +138,17 @@ public extension EditorTextSystem {
             pendingExternalViewport = snapshot
         }
         pendingExternalViewportRevision = editRevision
+        if continuesReading, let position = pendingExternalViewport {
+            // Another formatter write may arrive before any clip has
+            // settled. Rebind the request to the new revision and to the
+            // actual selection after a possible shrink.
+            pendingExternalViewport = EditorViewportSnapshot(
+                selectedRange: selectedRange, scrollOffset: position.scrollOffset,
+                topVisibleUTF16Offset: position.topVisibleUTF16Offset,
+                topVisibleFragmentOffset: position.topVisibleFragmentOffset
+            )
+            readingRequest = UUID()
+        }
         if clearUndo {
             history.resetForReplacement()
         }
