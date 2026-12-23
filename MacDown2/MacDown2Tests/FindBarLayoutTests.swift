@@ -50,6 +50,24 @@ struct FindBarLayoutTests {
         }
     }
 
+    @Test func aDragAgainstTheLimitCannotChangeTheStoredSplit() {
+        let left = PreviewLayoutMode.split(fraction: 0.15)
+        let right = PreviewLayoutMode.split(fraction: 0.85)
+        for requested in [left, right] {
+            for travel: CGFloat in [-10, 0, 10] {
+                #expect(DocumentSplit.dragged(requested, in: 193, by: travel) == requested)
+            }
+            let outward: CGFloat = requested == left ? -10 : 10
+            for travel: CGFloat in [0, outward] {
+                let result = DocumentSplit.dragged(requested, in: 420, by: travel)
+                #expect(DocumentSplit.displayed(result, in: 1000) == requested)
+            }
+        }
+        let moved = DocumentSplit.dragged(left, in: 420, by: 9)
+        #expect(moved == .split(fraction: 0.25))
+        #expect(DocumentSplit.dragged(.defaultMode, in: 1000, by: -100) == .split(fraction: 0.4))
+    }
+
     @Test func theSmallestSplitKeepsBothTheQueryAndSourceInView() throws {
         typealias Harness = DocumentEditorFindNavigationTests
         let coordinator = Harness.makeCoordinator()

@@ -16,6 +16,11 @@ enum DocumentSplit {
         guard requested < reserve || requested > usable - reserve else { return layout }
         return .split(fraction: min(max(reserve, requested), usable - reserve) / width)
     }
+
+    static func dragged(_ layout: PreviewLayoutMode, in width: CGFloat, by travel: CGFloat) -> PreviewLayoutMode {
+        guard width > 0, case let .split(origin) = displayed(layout, in: width) else { return layout }
+        return PreviewLayoutMode.split(fraction: origin + travel / width).clamped()
+    }
 }
 
 extension DocumentEditorSplitView {
