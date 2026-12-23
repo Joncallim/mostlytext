@@ -7,27 +7,28 @@
     "Computed string flows, SwiftUI implicit keys, Info.plist/project.yml OS labels, built-in snippet and format names require separate policy and native audit.",
     "Catalog and translation quality, language overrides, accessibility layout, and final string freeze require independent evidence."
   ],
-  "production_swift_inputs_scanned": 800,
+  "production_swift_inputs_scanned": 830,
   "source_sha256": {
     "MacDown2/MacDown2/ExportCoordinator.swift": "1e9ae02533ef1cdc7b01dd640381bffb9b951be05dd33efbb1b907295ab8eb72",
     "MacDown2/MacDown2/FirstRunWindowController.swift": "b8737772a8974cab6944c2b6c63bd711d35b24d47d99f4179b14085b1ebf4dbf",
-    "MacDown2/MacDown2/LegacyImportWindowController.swift": "d39f33bf027f93975ee61088ae362951ff651f32b35f7f99612a10c31763fc9f",
+    "MacDown2/MacDown2/FolderReplaceSheet.swift": "ef0d20e0448602df314e8e591b033903baf16e209561db95c519080da7d517d1",
+    "MacDown2/MacDown2/LegacyImportWindowController.swift": "abbfcb684a54584327b66e3541c9a24f9b37ac728383ed608e2e217a92805e96",
     "MacDown2/MacDown2/NSFilePanelProvider.swift": "40c5ceeaa392ac98e58ac5623493ead8f2e2e17c6f0f35f9e0bfc959d35aa09d",
-    "MacDown2/MacDown2/TextFilterCommands.swift": "c05b98d7fd461944903bbdee02891aedd061c06b92a1ce4949e1c26de86239e8",
-    "MacDown2/MacDown2/TextFilterCoordinator.swift": "0bf87b3333b7cc60b140c374e51dda7955b7e7c8068d1d5cc66bb16ba556269d",
+    "MacDown2/MacDown2/TextFilterCommands.swift": "33b3b68df3e05e39af21455bd65738a8b837faf169386359bccaf2cb255ad675",
+    "MacDown2/MacDown2/TextFilterCoordinator.swift": "33f029c218e26b05153192b02ed0c0acfbafbc41c1522452cb841c74d926bd1f",
     "MacDown2/MacDown2/ThemeExportDocument.swift": "6384ff057496e0c505f04c70bbb5ef77d4bdada0ede2ebd4e7ab9afecec553c4",
     "MacDown2/MacDown2/ValidatedExportPanel.swift": "80a277a6cd22ba769f20ca731686dff72fc198150c49c522f0c115344853526a",
-    "MacDown2/MacDown2/WindowController+Close.swift": "0af2d94c527de29dc79b6ef109fcd01fbd897322b7edd269dffa40e74dfbc825",
-    "MacDown2/MacDown2/WindowController+Encoding.swift": "2ba41bc64d32efed071cfb053f578d94a9d0620cafb34277b985eaf13f609111",
-    "MacDown2/MacDown2/WindowController.swift": "e6d3867de766a66abe21a686346fc8f360ff7b11850dc0b091c30f0d03236e19",
-    "MacDown2/MacDown2/WindowCoordinator+FileTree.swift": "6b20a3ecbacf6095b6e82c6e7ef7d2b68126f734a46c0f49f13c52c42a8944c4",
-    "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift": "f2879d6414dedd434589982055c423afd57a6ec3ffbc06bb4eafae2015a8e999",
+    "MacDown2/MacDown2/WindowController+Close.swift": "8cd435991ebb6cfa47461a7dcc41aae4c25ed2517109129c7e26165005c1d05e",
+    "MacDown2/MacDown2/WindowController+Encoding.swift": "264e9afbb0b3ab4e1402f8e42cf5409aad0d83130e1e3f60ae0f806d6935979d",
+    "MacDown2/MacDown2/WindowController.swift": "98cdea2640e3288a74b06cd7e416be12077c8a86152ed9f86de645e1f218642e",
+    "MacDown2/MacDown2/WindowCoordinator+FileTree.swift": "a6853cc78dba70b06fdb26faed3415702991839476bd5e2cdc0d595b39b01dc5",
+    "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift": "1db1f5d1f44842ec3a3b5031b8f41dc1f9ffe9c4b0071a107e9f268600affdf1",
     "MacDown2/MacDown2/WindowCoordinator+OpenWithEncoding.swift": "032de76f1322ca9c960d8376e063ed54ed20e3064d3015f4865af445ee3e1331",
     "MacDown2/MacDown2/WindowCoordinator+RevealActiveFile.swift": "c6212d87fbd3a285d198b7951bb0016da4245b9e9bff626c4e66017bf3dded01",
     "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift": "e486575e272df847e56eddf87dd0f5213eef608dba8552517505c1a791fc1539",
     "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorGutterView.swift": "a17ffee42e46223a9bcf3b28e62789146c5ccae985ee4da22f82ec87e4204193",
-    "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift": "49785315052793e222fdecd99d4effe05e3ac1179529b0370ac8f2b9d7a541e4",
-    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+Saving.swift": "3f56d568356d2df4c8e076049ebbb8737a9c0cab3eaf171d6a2efe53e459f02f"
+    "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift": "735a0ba6832bb5ed021d3d225ba102923f50e89fae8cbbf391469b7157a53638",
+    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+Saving.swift": "149096538c01c99bb5ee76364231cfc37123ab87da14d28b440bc615fb47c9b3"
   },
   "sites": [
     {
@@ -63,6 +64,27 @@
       "line": 28,
       "kind": "appkit_property",
       "literal": "\"Welcome to MostlyText\"",
+      "route": "localized"
+    },
+    {
+      "path": "MacDown2/MacDown2/FolderReplaceSheet.swift",
+      "line": 23,
+      "kind": "appkit_property",
+      "literal": "\"This rewrites the files on disk and cannot be undone. Files open with unsaved changes are skipped.\"",
+      "route": "localized"
+    },
+    {
+      "path": "MacDown2/MacDown2/FolderReplaceSheet.swift",
+      "line": 28,
+      "kind": "appkit_button",
+      "literal": "\"Cancel\"",
+      "route": "localized"
+    },
+    {
+      "path": "MacDown2/MacDown2/FolderReplaceSheet.swift",
+      "line": 30,
+      "kind": "appkit_button",
+      "literal": "\"Replace\"",
       "route": "localized"
     },
     {
@@ -123,7 +145,7 @@
     },
     {
       "path": "MacDown2/MacDown2/TextFilterCoordinator.swift",
-      "line": 177,
+      "line": 152,
       "kind": "appkit_property",
       "literal": "\"\\\"\\(commandName)\\\" Failed\"",
       "route": "localized"
@@ -284,56 +306,56 @@
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+FileTree.swift",
-      "line": 252,
+      "line": 229,
       "kind": "appkit_property",
       "literal": "\"File Moved to Trash\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+FileTree.swift",
-      "line": 253,
+      "line": 230,
       "kind": "appkit_property",
       "literal": "\"This document has unsaved changes.\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+FileTree.swift",
-      "line": 254,
+      "line": 231,
       "kind": "appkit_button",
       "literal": "\"Save As…\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+FileTree.swift",
-      "line": 255,
+      "line": 232,
       "kind": "appkit_button",
       "literal": "\"Close Without Saving\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+FileTree.swift",
-      "line": 256,
+      "line": 233,
       "kind": "appkit_button",
       "literal": "\"Keep Open\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift",
-      "line": 43,
+      "line": 48,
       "kind": "appkit_property",
       "literal": "\"Couldn't Open \\\"\\(url.lastPathComponent)\\\"\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift",
-      "line": 49,
+      "line": 54,
       "kind": "appkit_button",
       "literal": "\"OK\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift",
-      "line": 51,
+      "line": 56,
       "kind": "appkit_button",
       "literal": "\"Open With Encoding…\"",
       "route": "localized"
@@ -410,14 +432,14 @@
     },
     {
       "path": "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift",
-      "line": 175,
+      "line": 178,
       "kind": "replace_error",
       "literal": "\"An external change could not be restored; its bytes were kept at \\(recovery.path)\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift",
-      "line": 180,
+      "line": 183,
       "kind": "replace_error",
       "literal": "\"The replacement could not be confirmed. Check the file before retrying.\"",
       "route": "localized"
@@ -431,7 +453,7 @@
     },
     {
       "path": "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+Saving.swift",
-      "line": 217,
+      "line": 213,
       "kind": "workspace_save_name",
       "literal": "\"Untitled\"",
       "route": "localized"

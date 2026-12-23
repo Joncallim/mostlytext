@@ -91,6 +91,9 @@ final class TextFilterProcessSession: @unchecked Sendable {
         // Reap the group leader only once this whole invocation is
         // completely done needing to address it by pid/pgid — on every
         // exit path, success or throw.
+        // The owner can close or supersede a filter between its main-actor
+        // input check and this worker. Never spawn an already cancelled task.
+        guard !Task.isCancelled else { throw TextFilterError.cancelled }
         defer { processGroup.reapLeader() }
 
         installReadabilityHandlers()
@@ -105,12 +108,18 @@ final class TextFilterProcessSession: @unchecked Sendable {
             // a failed F_SETNOSIGPIPE would leave the entire MacDown process
             // exposed to SIGPIPE when a command exits without reading stdin.
             try processGroup.configureParentStdinWriteDescriptor(pipes)
+            if Task.isCancelled {
+                teardownHandlers()
+                throw TextFilterError.cancelled
+            }
             try processGroup.spawn(
                 executableURL: command.executableURL,
                 workingDirectoryURL: context.workingDirectoryURL,
                 environment: context.environment,
                 pipes: pipes
             )
+        } catch TextFilterError.cancelled {
+            throw TextFilterError.cancelled
         } catch {
             teardownHandlers()
             throw TextFilterError.launchFailed(underlying: "\(error)")

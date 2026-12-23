@@ -211,6 +211,14 @@ struct LargeMarkdownPreviewAppTests {
         if !settled, stage == "go-to-line-40000", let editor, let preview {
             Self.describeLineJump(editor, preview: preview, window: mounted.window)
         }
+        if !settled, stage == "far-heading", let editor, let preview {
+            let target = (mounted.source as NSString).range(of: "## Section 12479", options: .literal)
+            let counts = Self.tableRowCounts(in: mounted.content)
+            print("Last heading key=\(NSApp.keyWindow === mounted.window) rows=\(counts) " +
+                "selection=\(editor.selectedRange) expected=\(target) " +
+                "windows=\(mounted.fixture.coordinator.controllers.count)")
+            _ = HeadingNativeHarness.renderedViewportTextFrame("Section 12479", in: preview, diagnostic: true)
+        }
         try #require(settled, "The rendered viewport did not satisfy the requested check by the deadline")
     }
 }
@@ -269,7 +277,9 @@ private extension LargeMarkdownPreviewAppTests {
         print("Line jump after timeout top=\(top) selected=\(selected) caretVisible=\(caretIsVisible(in: editor)) " +
             "headingMidY=\(String(describing: heading?.midY)) minimumMidY=\(viewport.maxY - viewport.height / 3)")
     }
+}
 
+extension LargeMarkdownPreviewAppTests {
     static func previewScrollIfPresent(
         in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem
     ) -> NSScrollView? {
@@ -297,13 +307,13 @@ private extension LargeMarkdownPreviewAppTests {
         visit(mounted.content, depth: 0)
         return result.count == 1 ? result[0] : nil
     }
-
-    static func hasRenderedViewportText(_ text: String, in scroll: NSScrollView) -> Bool {
-        HeadingNativeHarness.renderedViewportTextFrame(text, in: scroll) != nil
-    }
 }
 
 private extension LargeMarkdownPreviewAppTests {
+    static func hasRenderedViewportText(_ text: String, in scroll: NSScrollView) -> Bool {
+        HeadingNativeHarness.renderedViewportTextFrame(text, in: scroll) != nil
+    }
+
     /// The second block of page 195 exposed a self-sustaining layout pass
     /// when its preceding page fed a rounded height back into the stack.
     func checkPageBoundary(

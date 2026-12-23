@@ -37,13 +37,16 @@ struct ValidatedExportOperationTests {
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("validated-operation-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         func makeController(_ name: String) throws -> WindowController {
             let model = coordinator.makeWindowModel()
@@ -51,7 +54,7 @@ struct ValidatedExportOperationTests {
             let source = "# \(name)\n\n[TOC]\n"
             try source.write(to: url, atomically: true, encoding: .utf8)
             let document = FileDocument(
-                fileURL: url, text: source
+                fileURL: url, text: source, recoveryBuffer: coordinator.recoveryBuffer
             )
             model.tabStore.newTab(document: document)
             return WindowController(
@@ -246,7 +249,9 @@ struct ValidatedExportOperationTests {
         #expect(result == nil)
         #expect(!coordinator.isExporting(first.model))
     }
+}
 
+extension ValidatedExportOperationTests {
     @Test func closeAfterContributionWorkRevokesPublication() async throws {
         let item = try fixture()
         let coordinator = item.coordinator
@@ -274,9 +279,7 @@ struct ValidatedExportOperationTests {
             #expect(!coordinator.isExporting(first.model))
         }
     }
-}
 
-extension ValidatedExportOperationTests {
     @Test func closeBeforeTaskStartsNeverPresentsTheSheet() async throws {
         let item = try fixture()
         let coordinator = item.coordinator

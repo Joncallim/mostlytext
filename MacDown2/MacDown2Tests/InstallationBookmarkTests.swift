@@ -7,15 +7,17 @@ import Testing
 @Suite("Migration bookmark retention and future state admission")
 @MainActor
 struct InstallationBookmarkTests {
-    private final class Preferences: FileTreePreferenceStoring {
-        var filter = FileTreeFilter()
-        var opensOnSingleClick = false
-        var recentRootBookmarks: [Data] = []
-        var recentFileBookmarks: [Data] = []
+    @Test func independentWindowFixturesDoNotSharePreferences() {
+        let first = FileTreePreferences.isolated()
+        first.filter.showsHiddenFiles = true
+        first.opensOnSingleClick = true
+        let second = FileTreePreferences.isolated()
+        #expect(!second.filter.showsHiddenFiles)
+        #expect(!second.opensOnSingleClick)
     }
 
     @Test func unresolvedStructuredAndOpaqueBookmarksSurviveLoadingAndRefusal() throws {
-        let stored = Preferences()
+        let stored = TestFileTreeStore()
         let lexical = URL(fileURLWithPath: "/private/mostlytext-unavailable-\(UUID().uuidString)")
         let record = try JSONSerialization.data(withJSONObject: [
             "bookmark": Data([0, 1, 2]).base64EncodedString(),

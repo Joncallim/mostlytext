@@ -58,17 +58,20 @@ struct SnippetPickerTests {
     }
 
     private func makeFixture(text: String) throws -> Fixture {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let model = coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: text))
+        model.tabStore.newTab(document: FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer))
         let tabID = try #require(model.tabStore.activeTab).id
         let controller = WindowController(
             model: model,
@@ -131,7 +134,9 @@ struct SnippetPickerTests {
     @Test func insertIsRefusedWhenTheActiveTabChangedSinceThePickerOpened() throws {
         let fixture = try makeFixture(text: "x")
         let openedFor = try #require(fixture.controller.model.tabStore.activeTab).id
-        fixture.controller.model.tabStore.newTab(document: FileDocument(text: "other"))
+        fixture.controller.model.tabStore.newTab(
+            document: FileDocument(text: "other", recoveryBuffer: fixture.coordinator.recoveryBuffer)
+        )
 
         let inserted = fixture.coordinator.insertSnippet(
             Snippet(id: "t", name: "T", body: "!"),

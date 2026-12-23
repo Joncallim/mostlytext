@@ -67,10 +67,13 @@ public final class EditorTextSystem {
     /// `textDidChange` edit callback. The mounted highlighter uses this to
     /// discard any pre-composition parse and request a fresh visible paint.
     public var compositionEndedObserver: (() -> Void)?
+    /// True only while repairing the binding after unmarking or clearing the marked range.
+    var isPublishingCompositionEnd = false
     /// The final layout of a long caret jump can reveal text without a new
     /// clip bounds notification. Let the viewport painter recheck that text.
     package var caretJumpSettledObserver: (() -> Void)?
     let metricsStore = EditorDocumentMetricsStore()
+    var needsMetricsAfterComposition = false
     let contentHeightMeter = ContentHeightMeter()
     /// Prevents a disk-driven replacement from flowing back through the
     /// editor binding as a user edit. Setter is `internal` (not `private`)
@@ -98,6 +101,7 @@ public final class EditorTextSystem {
     var lineIndexNeedsRebuild = false
     /// The original replacements of a spliced transaction, reported to observers instead of the one wide edit.
     var transactionEditsToReport: [TextReplacement]?
+    var pendingLineEndingEdit: EditorLineEndingMap?
     /// Validated against the old storage before a spliced native edit. A true value permits shifting existing
     /// line starts instead of scanning the entire new document when no replacement can change line boundaries.
     var splicedEditPreservesLineBoundaries = false

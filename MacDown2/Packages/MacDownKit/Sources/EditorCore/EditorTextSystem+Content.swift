@@ -31,6 +31,35 @@ public extension EditorTextSystem {
         scheduleFrameHeightSync()
     }
 
+    /// Prefer a source anchor over the last raw offset on a new mount.
+    /// Let the normal frame pass settle after the actual width is known.
+    internal func restoreViewportOnMount() {
+        if applyPendingExternalViewport() {
+            scheduleFrameHeightSync()
+        } else {
+            applyPendingScrollOffset()
+        }
+    }
+
+    /// Preview can be the only mounted pane. Keep its latest accepted line
+    /// for this text revision without making a selection or laying out an
+    /// invisible editor. A delayed parse may still describe another revision.
+    func rememberPreviewPosition(line: Int, utf16Offset: Int, sourceLength: Int) {
+        guard scrollView == nil, !lineIndexNeedsRebuild,
+              sourceLength == lineIndex.utf16Length,
+              line > 0, line <= lineIndex.lineCount,
+              lineIndex.lineStartOffsets[line - 1] == utf16Offset
+        else { return }
+        let fallback = scrollOffset
+        cancelPendingExternalViewport()
+        pendingScrollOffset = fallback
+        pendingExternalViewport = EditorViewportSnapshot(
+            selectedRange: selectedRange, scrollOffset: fallback,
+            topVisibleUTF16Offset: utf16Offset
+        )
+        pendingExternalViewportRevision = editRevision
+    }
+
     /// Captures the selection and vertical viewport before an external reload.
     func viewportSnapshot() -> EditorViewportSnapshot {
         let sourceLocation: Int?
@@ -45,6 +74,13 @@ public extension EditorTextSystem {
                 to: fragment.rangeInElement.location
             )
             fragmentOffset = scrollOffset - fragment.layoutFragmentFrame.minY - textView.textContainerInset.height
+        } else if scrollView == nil, pendingExternalViewportRevision == editRevision,
+                  let anchor = pendingExternalViewport?.topVisibleUTF16Offset,
+                  anchor >= 0, anchor <= lineIndex.utf16Length {
+            // A clean reload while reading Preview must carry the most
+            // recent accepted source anchor through the replacement.
+            sourceLocation = anchor
+            fragmentOffset = pendingExternalViewport?.topVisibleFragmentOffset
         } else {
             // An unavailable fragment is not a source anchor at zero. Keep
             // the raw-offset fallback for editors without visible layout.
@@ -82,7 +118,16 @@ public extension EditorTextSystem {
         storedSelectionSet = nil
         textView.setSelectedRange(clampedToLiveText(snapshot.selectedRange))
         pendingScrollOffset = max(0, snapshot.scrollOffset)
-        pendingExternalViewport = snapshot
+        if let offset = snapshot.topVisibleUTF16Offset, offset < 0 || offset > lineIndex.utf16Length {
+            // The reader's paragraph was removed. Drop its location, but
+            // keep the raw fallback owned by this reload so new input or
+            // a revision change can still cancel it before layout.
+            pendingExternalViewport = EditorViewportSnapshot(
+                selectedRange: snapshot.selectedRange, scrollOffset: snapshot.scrollOffset
+            )
+        } else {
+            pendingExternalViewport = snapshot
+        }
         pendingExternalViewportRevision = editRevision
         if clearUndo {
             undoManager.removeAllActions()

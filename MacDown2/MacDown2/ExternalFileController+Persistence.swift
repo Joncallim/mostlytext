@@ -139,62 +139,46 @@ extension ExternalFileController {
         resumeCloseWhenComplete: Bool = false
     ) {
         let previous = recoveryTail
+        let move = resumeMoveWhenComplete && matchesPendingMoveRetry(action) ? pendingMove : nil
         recoveryTail = Task { [weak self] in
             if let previous {
                 _ = await previous.result
             }
             guard let self else { return }
-            guard canExecuteRecoveryRetry(action, resumesPendingMove: resumeMoveWhenComplete) else {
-                await abandonStaleMoveRetry(action)
+            if let move {
+                await retryMove(move)
                 return
             }
             await performRecovery(action)
-            if resumeMoveWhenComplete, recoveryRetryAction == nil {
-                await resumePendingMove(after: action)
-            }
             if resumeCloseWhenComplete, recoveryRetryAction == nil {
                 await resumePendingClose(after: action)
             }
         }
     }
 
-    /// A failed move migration captures the complete document state that made
-    /// the source lifetime safe to retire. Replaying it after an edit would
-    /// retire recovery for text the migration never persisted. Recheck on the
-    /// serialized recovery lane, immediately before executing the retry.
-    private func canExecuteRecoveryRetry(
-        _ action: RecoveryAction,
-        resumesPendingMove: Bool
-    ) -> Bool {
-        guard resumesPendingMove, case .migrate = action else { return true }
-        guard let pendingMove else { return true }
-        guard matchesPendingMoveRetry(action), let model else { return false }
-        return isCurrent(pendingMove.context, in: model)
-    }
-
-    /// A stale move retry must not remain as a permanently inert button. The
-    /// retained source recovery was never migrated, so preserve the current
-    /// text and surface the normal unavailable/Save As path instead.
-    private func abandonStaleMoveRetry(_ action: RecoveryAction) async {
-        guard case .migrate = action, pendingMove != nil else { return }
-        pendingMove = nil
-        recoveryRetryAction = nil
+    /// A failed move may already have published its durable redirect or
+    /// retired its source. Never retry a new draft on a fenced lifetime.
+    func abandonStaleMoveRetry() async {
         guard let model, let current = model.activeDocument else { return }
         let replacement = current.markingBackingUnavailable(.missingOrMoved)
         model.tabStore.updateActiveDocument { _ in replacement }
         latestExternalSnapshot = nil
         noticeTask?.cancel()
         notice = .unavailable(.missingOrMoved)
-        if await recoveryExecutor.persist(replacement) {
+        let generation = lifecycleGeneration
+        let redirects = try? await replacement.recoveryBuffer.pendingMigrations()
+        let redirected = redirects?.contains {
+            $0.sourceDocumentID == replacement.id && $0.sourceEpoch == replacement.recoveryEpoch.uuidString.lowercased()
+        } ?? true
+        guard isCurrentRecoveryAction(id: replacement.id, epoch: replacement.recoveryEpoch, generation: generation),
+              let live = model.activeDocument else { return }
+        if !redirected, live.state != .clean, await recoveryExecutor.persist(live) {
             coordinator?.scheduleSaveSession()
-        } else {
-            let retry = RecoveryAction.persist(replacement, lifecycleGeneration)
-            recoveryRetryAction = retry
-            notice = await .recoveryCleanup(replacement.recoveryBuffer.recoveryLocation(
-                for: replacement.id,
-                epoch: replacement.recoveryEpoch
-            ))
+            return
         }
+        guard isCurrentRecoveryAction(id: replacement.id, epoch: replacement.recoveryEpoch, generation: generation)
+        else { return }
+        await preserveCurrentDocumentAfterStaleInitialMove(in: model)
     }
 
     private func performRecovery(_ action: RecoveryAction) async {

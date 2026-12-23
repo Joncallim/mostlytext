@@ -128,15 +128,17 @@ struct OrdinaryExportSnapshotTests {
         let settings = AppSettingsModel(store: store)
         let themeController = ThemeController(preferenceStore: OrdinaryExportThemeStore())
         themeController.setAppearance(.light)
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
             recoveryBuffer: RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("recovery")),
             themeController: themeController,
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: settings
+            appSettings: settings,
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let exporter = ExportCoordinator(
             coordinator: coordinator,
@@ -174,7 +176,7 @@ extension OrdinaryExportSnapshotTests {
         let original = Data("# Already saved output".utf8)
         try original.write(to: fixture.outputURL)
         let model = fixture.coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: ""))
+        model.tabStore.newTab(document: FileDocument(text: "", recoveryBuffer: fixture.coordinator.recoveryBuffer))
         let controller = fixture.coordinator.makeWindowController(model: model)
         fixture.coordinator.controllers = [controller]
         defer {
@@ -295,7 +297,9 @@ extension OrdinaryExportSnapshotTests {
         let fixture = try makeFixture()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let model = fixture.coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: "# Frozen source"))
+        model.tabStore.newTab(
+            document: FileDocument(text: "# Frozen source", recoveryBuffer: fixture.coordinator.recoveryBuffer)
+        )
         let controller = fixture.coordinator.makeWindowController(model: model)
         fixture.coordinator.controllers = [controller]
         defer { fixture.coordinator.removeController(controller); controller.close() }

@@ -80,8 +80,11 @@ struct ReplacementPlanRangeBoundsTests {
             relativePath: "a.md", revision: revision,
             matches: ranges.map { SearchMatch(range: $0) }, replacementText: "X"
         )
+        // Equal contents do not authorize a write to a different file.
+        let second = try FileStore().readRevision(from: tree.root.appendingPathComponent("b.md"))
+        try #require(second.fileObjectID != revision.fileObjectID)
         let valid = ReplacementPlan(
-            relativePath: "b.md", revision: revision,
+            relativePath: "b.md", revision: second,
             matches: [SearchMatch(range: NSRange(location: 0, length: 3))], replacementText: "bar"
         )
         #expect(invalid.applying(to: "foo") == nil)
