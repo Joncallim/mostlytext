@@ -6,6 +6,7 @@ import FileTree
 import Foundation
 import Highlighting
 @testable import MacDown2
+import Observation
 import Preview
 import SwiftUI
 import Testing
@@ -269,6 +270,21 @@ extension FolderSearchNavigationTests {
 }
 
 extension FolderSearchNavigationTests {
+    /// Let the mounted bar own its search. A second request from the test
+    /// can be retired by onAppear even when the correct matches arrive.
+    private func waitForMountedMatches(_ model: EditorFindModel, text: String) async -> Bool {
+        let ready = AsyncStream<Void>.makeStream()
+        let observer = Task {
+            let current = Observations { model.matchesAreCurrent(forLiveText: text) }
+            for await settled in current where settled {
+                ready.continuation.yield(())
+                return
+            }
+        }
+        defer { observer.cancel(); ready.continuation.finish() }
+        return await FolderSearchGate.waitForEntry(ready.stream)
+    }
+
     @Test func selectAllMatchesInvalidatesSuspendedExistingWindowFolderSearch() async throws {
         let coordinator = FolderSearchTestSupport.makeCoordinator()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -292,9 +308,12 @@ extension FolderSearchNavigationTests {
         let findModel = controller.findStore.model(for: identity)
         findModel.query = "cat"
         findModel.isActive = true
-        #expect(await findModel.updateMatches(in: text, preferringLocationNear: 0))
+        try #require(await waitForMountedMatches(findModel, text: text))
+        try #require(findModel.matchesAreCurrent(forLiveText: system.text))
         let selection = try #require(findModel.selectionSetForAllMatches)
         #expect(selection.isMultiple)
+        #expect(selection.ranges == [NSRange(location: 0, length: 3), NSRange(location: 8, length: 3)])
+        #expect(selection.primaryIndex == 0)
 
         let split = FolderSearchTestSupport.makeSplit(controller: controller, tab: tab, text: text)
 
