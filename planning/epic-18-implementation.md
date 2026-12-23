@@ -247,6 +247,14 @@ check that a newer user action between them can override the pending
 position. Preserve the current request only while its selection and
 revision still match.
 
+**Selected tab and other tabs.** With registration moved, the selected
+window saved a resize to 723 points and reopened at 723. Resizing a
+sibling after switching to it still reopened at 723. AppKit manages
+the named window. For an active sibling, keep just the missing handoff
+at the end of a real resize. Use the same name only if a different
+window in this group still owns it. Leave independent windows, hidden
+siblings and the named window's own autosave alone.
+
 ## Active composition during external changes (MostlyText #12 and #19)
 
 The live baseline `ff83bd2a` and the combined editor branches share the affected controller, monitor and binding.
