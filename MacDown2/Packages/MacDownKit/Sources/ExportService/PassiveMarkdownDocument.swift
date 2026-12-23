@@ -50,7 +50,7 @@ public struct PassiveMarkdownDocument: Sendable {
     }
 
     /// cmark replaces raw blocks and inline tags with inert comments. Empty
-    /// paragraph wrappers around those comments still leave Finder blank.
+    /// headings, paragraphs, quotes and lists around them still leave Finder blank.
     /// Look only for this narrow output grammar. Ordinary replies exit on
     /// their first visible token, without copying the full HTML string.
     private static func containsOnlyOmissions(_ rendered: String) -> Bool {
@@ -65,10 +65,9 @@ public struct PassiveMarkdownDocument: Sendable {
                 if bytes.starts(with: omission) {
                     sawOmission = true
                     bytes = bytes.dropFirst(omission.count)
-                } else if bytes.starts(with: "<p>".utf8) {
-                    bytes = bytes.dropFirst(3)
-                } else if bytes.starts(with: "</p>".utf8) {
-                    bytes = bytes.dropFirst(4)
+                } else if let end = bytes.prefix(32).firstIndex(of: 62),
+                          let tag = String(bytes: bytes[...end], encoding: .utf8), isWrapper(tag) {
+                    bytes = bytes[bytes.index(after: end)...]
                 } else {
                     return false
                 }
@@ -77,5 +76,23 @@ public struct PassiveMarkdownDocument: Sendable {
             }
         }
         return sawOmission
+    }
+
+    /// Only skip exact, non-content tags emitted by the passive renderer.
+    /// Keep rules, images, escaped code and any unfamiliar contribution.
+    private static func isWrapper(_ tag: String) -> Bool {
+        switch tag {
+        case "<p>", "</p>", "<blockquote>", "</blockquote>", "<br />",
+             "<h1>", "</h1>", "<h2>", "</h2>", "<h3>", "</h3>",
+             "<h4>", "</h4>", "<h5>", "</h5>", "<h6>", "</h6>",
+             "<ul>", "</ul>", "<ol>", "</ol>", "<li>", "</li>",
+             "<strong>", "</strong>", "<em>", "</em>", "<del>", "</del>":
+            return true
+        default:
+            let prefix = "<ol start=\""
+            guard tag.hasPrefix(prefix), tag.hasSuffix("\">") else { return false }
+            let digits = tag.dropFirst(prefix.count).dropLast(2)
+            return (1 ... 9).contains(digits.utf8.count) && digits.utf8.allSatisfy { (48 ... 57).contains($0) }
+        }
     }
 }
