@@ -357,7 +357,7 @@ public final class EditorTextSystem {
     }
 
     private var layoutHeight: CGFloat {
-        let usage = layoutManager.usageBoundsForTextContainer.maxY
+        let usage = max(layoutManager.usageBoundsForTextContainer.maxY, visibleTrailingHeight ?? 0)
         let candidate = usage + textView.textContainerInset.height * 2
         return usage >= 0 && candidate.isFinite && candidate >= 0 ? candidate : 0
     }

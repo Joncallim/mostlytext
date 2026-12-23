@@ -134,6 +134,11 @@ extension EditorLargeScrollGeometryTests {
             #expect(ordinary > 0 && abs(ordinary - trailing) < 1)
             let required = last[2].y + system.textView.textContainerInset.height
             let reachable = system.textView.bounds.maxY
+            let extra = system.visibleTrailingHeight
+            print("FINAL_EXTRA edge=\(String(describing: extra))")
+            if let extra {
+                #expect(reachable >= extra + system.textView.textContainerInset.height)
+            }
             #expect(reachable >= required, "The last line number must fit inside the document frame")
             print(
                 "FINAL_BASELINE row=\(last[2].y) origin=\(system.textView.textContainerInset.height) end=\(reachable)"

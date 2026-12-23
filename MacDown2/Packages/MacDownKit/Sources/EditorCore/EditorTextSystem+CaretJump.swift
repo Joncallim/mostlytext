@@ -172,6 +172,14 @@ extension EditorTextSystem {
             guard isCurrent() else { return false }
             scroll.reflectScrolledClipView(clip)
         }
+        // Reflow can finish after the previous frame sync. Leave room
+        // for the final empty row without scrolling past the match.
+        if isCurrent(), let tail = visibleTrailingHeight {
+            let required = tail + textView.textContainerInset.height * 2
+            if required.isFinite, required > textView.frame.height, isCurrent() {
+                textView.frame.size.height = required
+            }
+        }
         if final, isCurrent() {
             // Reflow may have changed the visible paragraphs at the same scroll offset.
             invalidateCurrentLinePresentation()

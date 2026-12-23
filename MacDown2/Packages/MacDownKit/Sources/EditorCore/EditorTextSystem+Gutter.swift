@@ -67,7 +67,7 @@ public extension EditorTextSystem {
             let offset = contentStorage.offset(from: documentStart, to: fragment.rangeInElement.location)
             body(offset, baselineY)
             if let extra = trailingEmptyLine(in: fragment, startingAt: offset), offset != lineIndex.utf16Length {
-                body(lineIndex.utf16Length, frame.minY + extra.typographicBounds.minY + extra.glyphOrigin.y)
+                body(lineIndex.utf16Length, frame.minY + extra.baseline)
             }
             return true
         }
