@@ -120,3 +120,75 @@ The exported XML preference digest with the test record was
 Before the fix it reverted to
 `1691d9b6d4feb5392565f47f1968ff9916177d19b7d3b8a151f9c004f7650b61`.
 The guest was reset to that original, unseeded fixture after verification.
+
+### Guest storage follow-up
+
+A separate review found that default workspace, session and recovery
+stores could still read or update the legacy profile even after the recent
+lists were isolated. The command palette test passed in 0.333 seconds and
+changed the guest's sidebar from visible to hidden. The recent-file tests
+passed 6/6 and reordered retired records in the recovery ledger. The
+normalized records matched. Use in-memory workspace and session stores
+unless a test deliberately supplies a backing store. Use a temporary
+recovery directory and pass its buffer to documents mounted in test
+windows. Adding a document to a tab preserves its own buffer.
+
+At `316fe404`, 148 tests across 22 foreground suites left 170 files
+and both exported preference domains byte-identical. Review identified
+another path in documents created outside the coordinator. A focused
+11-test encoding, close and validated-export run passed in 8.292 seconds
+yet left **six additional files** and replaced the existing ledger. Its
+inode changed from 686236 to 693707. The only change in the main
+preference export was AppKit's `NSOSPLastRootDirectory` panel history.
+Keep the new ledger as the baseline and check contents, file identity and
+modification times. Never roll back a recovery fence for a green result.
+
+After binding the documents to temporary buffers, the same 11 tests
+passed in 6.691 seconds. A broader serial run passed 291 tests across 45
+suites in 187.083 seconds. All 176 files kept the same inode, modification
+time and contents. The file-list SHA-256 stayed
+`c404667fd97e12c01c376f647621acd01136b4aef41dbaae2ef7bb2096790e72`.
+Both workspace and installed session remained byte-identical. Only
+AppKit's panel history varied. Restored the guest's initial preferences
+after comparing the exports. Independent review confirmed the shared-store
+paths were fixed and identified a callback lifetime risk. After capturing
+just the recovery buffer, all 11 Use Disk race tests passed in 2.426
+seconds with the same file and preference checks.
+
+These are Swift Testing runs in a disposable foreground guest using the
+Debug app sources, lockfile and a test entry point. The 11-case controls
+also run directly as guest processes. Building the small harness required
+adding omitted test support files. A first filter on an older harness
+matched zero cases and did not count. The broader run used the test inputs
+of `b32cc49b`, followed by the race suite on `056ea0ef`. The main suite
+and the secured Preview fixture also need the regular hosted app tests.
+
+### Installed guest and session results
+
+- A rejected file in an otherwise supported catalog is sufficient to
+  reproduce the [signed build 7 crash](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7976118016).
+  At the first correction, the English blocked window tolerated two
+  retries. Reveal selected only the identified file. Escape still quit
+  normally. French, Japanese, Polish, doubled text and right-to-left
+  launches also held the window open. These are layout and interaction
+  checks, with no claim about translation quality or VoiceOver.
+- The unresolved-folder test failed three assertions across two variants
+  before retention. The 50-test run passed after the change. A background
+  process then failed four focus preconditions. With the same guest
+  executable in front, all 65 tests passed. Holding recovery open during
+  a change exposed six more failures. After moving the final folder lookup,
+  all ten parameter combinations passed, followed by three foreground
+  runs of 92 tests across 14 suites (65.714, 103.753 and 73.360 seconds).
+- Locked arm64 Release integration at `50b564b1e135cd548d5936b3d3a524c5564e2f49`
+  included this production fix through `2c2af457` and the concurrent editor,
+  Preview, file, updater and language changes. Executable SHA-256
+  `97836c241024dad3765a983990e9bbd837f9dbc1d702fdc7803325ed5435a0e5`.
+  The guest blocked safely through two retries, then restored three tabs
+  after removing only the original unversioned test file. Autosave,
+  quit and relaunch preserved the unavailable folder's data. The
+  [earlier signed reader](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7976914086)
+  then opened the same folder and indexed five entries including a hidden
+  Markdown file. This tests round-trip compatibility across identities.
+  The repaired executable was ad hoc. Repeat rejection, retry and folder
+  access on the final signed app. The separate [private update](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7975223995)
+  used a supported catalog.
