@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import EditorCore
 @testable import MacDown2
 import SwiftUI
@@ -28,7 +29,10 @@ struct FindBarLayoutTests {
         }
     }
 
-    @Test func eachOptionExposesItsFullNameAndState() throws {
+    @Test func aFindOptionExposesItsFullNameAndState() async throws {
+        let app = AXUIElementCreateApplication(ProcessInfo.processInfo.processIdentifier)
+        var role: CFTypeRef?
+        try #require(AXUIElementCopyAttributeValue(app, kAXRoleAttribute as CFString, &role) == .success)
         let name = "Regular Expression"
         let control = bar()
         let host = NSHostingView(rootView: control.optionToggle(".*", isOn: .constant(false), help: name))
@@ -37,14 +41,16 @@ struct FindBarLayoutTests {
         window.isReleasedWhenClosed = false
         window.animationBehavior = .none
         window.contentView = host
-        window.orderFront(nil)
+        window.makeKeyAndOrderFront(nil)
         defer { window.close() }
         for enabled in [false, true] {
             host.rootView = control.optionToggle(".*", isOn: .constant(enabled), help: name)
             host.layoutSubtreeIfNeeded()
             host.display()
-            let children = host.accessibilityChildren() ?? []
-            let option = try #require(children.compactMap { $0 as? any NSAccessibilityProtocol }.first)
+            await Task.yield()
+            let children = (host.accessibilityChildren() ?? []) + NSAccessibility.unignoredChildren(from: [host])
+            let options = children.compactMap { $0 as? any NSAccessibilityProtocol }
+            let option = try #require(options.first, "No option in \(children)")
             #expect(option.accessibilityLabel() == name || option.accessibilityTitle() == name)
             #expect((option.accessibilityValue() as? NSNumber)?.boolValue == enabled)
         }
