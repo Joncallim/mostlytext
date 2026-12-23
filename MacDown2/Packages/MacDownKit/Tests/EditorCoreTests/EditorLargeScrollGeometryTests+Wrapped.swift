@@ -132,6 +132,12 @@ extension EditorLargeScrollGeometryTests {
             let ordinary = last[1].y - last[0].y
             let trailing = last[2].y - last[1].y
             #expect(ordinary > 0 && abs(ordinary - trailing) < 1)
+            let required = last[2].y + system.textView.textContainerInset.height
+            let reachable = system.textView.bounds.maxY
+            #expect(reachable >= required, "The last line number must fit inside the document frame")
+            print(
+                "FINAL_BASELINE row=\(last[2].y) origin=\(system.textView.textContainerInset.height) end=\(reachable)"
+            )
         }
         let bounds = scroll.contentView.bounds
         print("FIND clip=\(bounds) caret=\(caret) frame=\(system.textView.frame)")
