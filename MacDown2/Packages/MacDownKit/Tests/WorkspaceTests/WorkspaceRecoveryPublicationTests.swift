@@ -161,8 +161,10 @@ func batchRenameRollsBackCompletedRecoveryMigrationsOnLaterFailure(editDuringMov
 }
 
 @MainActor
-@Test(arguments: [false, true])
-func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(revokeDuringRefresh: Bool) async throws {
+@Test(arguments: [false, true], [false, true])
+func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
+    revokeDuringRefresh: Bool, failPublication: Bool
+) async throws {
     let directory = temporaryDirectory()
     defer { cleanup(directory) }
     let failure = FailOnSourceRemoval(invocations: [2, 3])
@@ -189,6 +191,10 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(revokeDuri
     store.newTab(document: first)
     store.newTab(document: second)
 
+    try #require(await store.saveSession())
+    if failPublication {
+        store.setRenameSessionPublisher { false }
+    }
     var checks = 0
     // Preparation, replacement, pre-refresh and finally after the new
     // recovery copy. Only the last check loses the destination.
@@ -202,6 +208,12 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(revokeDuri
     let expected = [revokeDuringRefresh ? oldFolder : newFolder, oldFolder]
     #expect(store.tabs.map { $0.document.fileURL?.deletingLastPathComponent() } == expected)
     #expect(store.tabs.map(\.document.text) == ["first draft", "second draft"])
+    if failPublication {
+        let restarted = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let saved = try await restarted.load(for: first.id, epoch: first.recoveryEpoch)
+        #expect(saved == "first draft")
+        return
+    }
     if revokeDuringRefresh {
         let refused = newFolder.appendingPathComponent("first.md")
         #expect(try await recovery.load(for: refused.absoluteString) == nil)
