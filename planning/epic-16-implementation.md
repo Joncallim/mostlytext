@@ -182,3 +182,39 @@ baseline in the release evidence then; earlier catalog snapshots are historical
 and no final baseline is claimed here. Any subsequent application string or UI
 change reopens the affected extraction, translation, layout and exact-artifact
 checks in the current guide.
+
+### Live file notice choices and mounted layout checks on 23 December
+
+On main `5a8ae5762c7ab73f63a62b515c8175f1cdf80a94`, the action row
+in `ExternalFileStatusView` assumed all the translated buttons could
+share one line with the explanation. The [combined French
+check](https://github.com/Joncallim/mostlytext/issues/3#issuecomment-7991735495)
+showed both competing disk choices truncated at 700 points. A second
+assumption also failed. A nonblank bitmap could be a placeholder for
+a native control in the editor, Settings or a list. The latter two
+showed a prohibition symbol in place of the entire view.
+
+Keep the repair inside the existing SwiftUI notice and E16 app tests.
+The format, backing identity, authority, composition policy, retry,
+save and conflict decisions still belong to the window and controller.
+Never duplicate an action while changing layout. Keep the existing
+names, accessibility identifiers, source order and button closures.
+Wrap after the explanation or between actions when space is short.
+Keep all the options reachable in a short window and leave usable
+document space. Avoid measuring the file, synchronous I/O or a new
+persistent layout state. Sizing is bounded by one message and at most
+three actions. Use only the existing local catalog and native controls.
+
+First capture the failed French width using the mounted view. Exercise
+the reference and narrow widths, short windows, all four languages,
+right-to-left layout, long paths and all actionable file warnings.
+Verify actual control names and extents, review the rendered images and
+repeat a conflict with a disposable document. Reuse the app's
+accessibility traversal, private defaults and document fixtures.
+Use an AppKit host for views containing native elements. A missing
+control, image or resource fails the check. Keep the diagnostic result
+if the host cannot provide a real surface. Reject any layout change
+that alters a decision or transfers focus on its own. Run the affected
+app tests and the catalog and sink checks before integrating. Retain
+VoiceOver listening, signed app and final language review as separate
+acceptance requirements.
