@@ -91,6 +91,10 @@ struct ContentAreaView: View {
                 outlineController: outlineController
             )
             .id(identity)
+            // The split uses a GeometryReader. Leave space for the status
+            // rows, a persistent scroller and a padded line of text before
+            // the higher-priority notice takes its share of a short window.
+            .frame(minHeight: 112)
         }
     }
 
@@ -101,6 +105,8 @@ struct ContentAreaView: View {
 
             Text(verbatim: title(for: document))
                 .font(.system(size: 13, weight: .semibold))
+                .truncationMode(.middle)
+                .help(Text(verbatim: title(for: document)))
 
             if document.fileURL == nil {
                 Text("— Save As… ⌘⇧S to name this document")
@@ -130,6 +136,9 @@ struct ContentAreaView: View {
                 .padding(.vertical, 2)
                 .background(.quaternary, in: Capsule())
         }
+        // A narrow detail column must not turn the title and format into
+        // multiple lines that displace the editor and Find controls.
+        .lineLimit(1)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(.ultraThinMaterial)
