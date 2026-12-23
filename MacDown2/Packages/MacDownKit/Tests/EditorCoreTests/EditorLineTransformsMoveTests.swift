@@ -246,7 +246,7 @@ struct EditorLineTransformsMoveTests {
                 let input = "aa\(first)bb\(second)cc"
                 let text = input as NSString
                 let index = EditorLineIndex(text: text)
-                let up = EditorLineTransforms.moveLinesUpTransaction(
+                let upward = EditorLineTransforms.moveLinesUpTransaction(
                     text: text,
                     lineIndex: index,
                     selection: EditorSelectionSet(single: text.range(of: "bb" + second))
@@ -257,7 +257,7 @@ struct EditorLineTransformsMoveTests {
                     selection: EditorSelectionSet(single: text.range(of: "aa" + first))
                 )
 
-                let movedUp = try #require(LineTransformTestSupport.applied(up, to: input))
+                let movedUp = try #require(LineTransformTestSupport.applied(upward, to: input))
                 let movedDown = try #require(LineTransformTestSupport.applied(down, to: input))
                 #expect(movedUp.text == "bb\(first)aa\(second)cc")
                 #expect(movedDown.text == movedUp.text)

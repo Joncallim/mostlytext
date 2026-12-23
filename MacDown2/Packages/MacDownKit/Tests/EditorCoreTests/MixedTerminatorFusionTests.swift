@@ -160,7 +160,8 @@ struct MixedTerminatorFusionTests {
             Issue.record("Expected a heading")
             return
         }
-        #expect(edit.replacementString.utf8.elementsEqual("## \r\n".utf8))
+        let output = (text as NSString).replacingCharacters(in: edit.replacementRange, with: edit.replacementString)
+        #expect(output.utf8.elementsEqual("a\n## \r\nb".utf8))
         #expect(edit.resultingSelection == NSRange(location: 5, length: 0))
     }
 

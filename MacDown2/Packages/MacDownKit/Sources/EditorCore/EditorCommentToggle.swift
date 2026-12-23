@@ -60,7 +60,7 @@ enum EditorCommentToggle {
 
         // Removing a comment marker can leave a `\r` directly before an unrelated `\n` (mixed endings), which would
         // be read back as one `\r\n`, dropping a line.
-        guard !EditorLineTransforms.createsCRLFPair(replacements, in: text) else { return nil }
+        guard !EditorLineTransforms.mergesLineBreaks(replacements, in: text) else { return nil }
 
         return EditorLineTransforms.makeTransaction(
             replacements: replacements,

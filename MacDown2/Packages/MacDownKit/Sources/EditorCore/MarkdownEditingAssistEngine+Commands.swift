@@ -122,43 +122,40 @@ extension MarkdownEditingAssistEngine {
         let realCount = pieces.count - (hasSyntheticTrailing ? 1 : 0)
         let realLines = Array(pieces.prefix(realCount))
 
-        // Paragraph on a blank single line is a deliberate no-op.
-        if level == 0, realCount == 1,
-           realLines[0].rangeOfCharacter(from: .whitespacesAndNewlines.inverted) == nil
-        // swiftlint:disable:next opening_brace
-        {
-            return .handledNoChange
+        let prefix = level > 0 ? String(repeating: "#", count: level) + " " : ""
+        let action = level > 0 ? String(localized: "Heading", bundle: .module)
+            : String(localized: "Paragraph", bundle: .module)
+        if realLines.count == 1, isBlankLine(realLines[0]) {
+            guard level > 0 else { return .handledNoChange }
+            // Replace only the blank content. Keep its original separator, including a
+            // selected CRLF pair, outside the edit and place the caret after the prefix.
+            let end = lineContentEnd(of: range.location, in: text)
+            return .edit(EditingAssistEdit(
+                replacementRange: NSRange(location: range.location, length: end - range.location),
+                replacementString: prefix,
+                resultingSelection: NSRange(location: range.location + prefix.utf16.count, length: 0),
+                undoActionName: action
+            ))
         }
 
-        var deltas: [Int] = []
-        var resultingSelection: NSRange?
-        let newLines = realLines.map { line -> String in
-            let isBlank = line.rangeOfCharacter(from: .whitespacesAndNewlines.inverted) == nil
-            if isBlank {
-                if realCount > 1 {
-                    // Skip whitespace-only lines inside a multi-line selection.
-                    deltas.append(0)
-                    return line
-                }
-                // Blank single line: insert the heading prefix so typing can
-                // begin immediately.
-                let prefix = String(repeating: "#", count: level) + " "
-                resultingSelection = NSRange(location: range.location + prefix.utf16.count, length: 0)
-                deltas.append(prefix.utf16.count - line.utf16.count)
-                return prefix
-            }
-            let stripped = strippedATXPrefix(line)
-            let newLine = level > 0 ? String(repeating: "#", count: level) + " " + stripped : stripped
-            deltas.append(newLine.utf16.count - line.utf16.count)
-            return newLine
+        let newLines = realLines.map { line in
+            isBlankLine(line) ? line : prefix + strippedATXPrefix(line)
         }
-
+        let deltas = zip(realLines, newLines).map { $1.utf16.count - $0.utf16.count }
         let newContent = EditorLineTransforms.joinLogicalLines(
             hasSyntheticTrailing ? newLines + [""] : newLines,
             separators: separators
         )
 
-        let selectionRange = resultingSelection ?? absoluteRemappedSelection(
+        if level == 0 {
+            let change = TextReplacement(range: range, replacementText: newContent)
+            // Decline the command for all selections if removing the heading joins two lines.
+            if EditorLineTransforms.mergesLineBreaks([change], in: text) {
+                return .passthrough
+            }
+        }
+
+        let selectionRange = absoluteRemappedSelection(
             original: selection,
             rangeLocation: range.location,
             lineLengths: realLines.map(\.utf16.count),
@@ -170,26 +167,22 @@ extension MarkdownEditingAssistEngine {
             replacementRange: range,
             replacementString: newContent,
             resultingSelection: selectionRange,
-            undoActionName: level > 0 ? String(localized: "Heading", bundle: .module) : String(
-                localized: "Paragraph",
-                bundle: .module
-            )
+            undoActionName: action
         ))
+    }
+
+    private static func isBlankLine(_ line: String) -> Bool {
+        line.rangeOfCharacter(from: .whitespacesAndNewlines.inverted) == nil
     }
 
     /// Removes one existing ATX heading prefix (`#` 1...6 followed by at least
     /// one space/tab). Returns the line unchanged when no prefix is present.
     private static func strippedATXPrefix(_ line: String) -> String {
-        var hashCount = 0
-        for character in line {
-            guard character == "#", hashCount < 6 else { break }
-            hashCount += 1
-        }
-        guard hashCount > 0 else { return line }
-        let start = line.index(line.startIndex, offsetBy: hashCount)
-        guard start < line.endIndex else { return line }
-        let after = line[start]
-        guard after == " " || after == "\t" else { return line }
-        return String(line[line.index(after: start)...])
+        let scalars = line.unicodeScalars
+        let hashes = scalars.prefix(6).prefix { $0 == "#" }
+        guard !hashes.isEmpty else { return line }
+        let tail = scalars.dropFirst(hashes.count)
+        guard tail.first == " " || tail.first == "\t" else { return line }
+        return String(tail.dropFirst())
     }
 }

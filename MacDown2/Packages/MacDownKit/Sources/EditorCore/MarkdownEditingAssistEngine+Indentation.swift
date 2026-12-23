@@ -17,10 +17,17 @@ extension MarkdownEditingAssistEngine {
         let width = profile.defaultIndentWidth ?? configuration.indentationWidth
 
         if shift {
-            if selection.length > 0 {
-                return unindentSelectedLines(text: text, selection: selection, width: width)
+            let outcome = selection.length > 0
+                ? unindentSelectedLines(text: text, selection: selection, width: width)
+                : collapsedUnindent(text: text, caret: selection.location, width: width)
+            if case let .edit(edit) = outcome {
+                let change = TextReplacement(range: edit.replacementRange, replacementText: edit.replacementString)
+                // Refuse the entire edit, including AppKit's default handling of Shift-Tab.
+                if EditorLineTransforms.mergesLineBreaks([change], in: text) {
+                    return .handledNoChange
+                }
             }
-            return collapsedUnindent(text: text, caret: selection.location, width: width)
+            return outcome
         }
 
         if selection.length > 0 {
@@ -67,24 +74,23 @@ extension MarkdownEditingAssistEngine {
             selection: selection,
             undoActionName: String(localized: "Unindent", bundle: .module)
         ) { lines in
-            var deltas: [Int] = []
-            let processed = lines.map { line in
-                if line.hasPrefix("\t") {
-                    deltas.append(-1)
-                    return String(line.dropFirst())
-                }
-                let leadingSpaces = line.prefix { $0 == " " }.count
-                let remove = min(leadingSpaces, width)
-                deltas.append(-remove)
-                return String(line.dropFirst(remove))
-            }
-            return (processed, deltas)
+            unindentedLines(lines, width: width)
         }
     }
 
-    /// Splits the selected logical line range into real lines, applies a
-    /// per-line transform producing per-line UTF-16 deltas, and replaces the
-    /// whole range once with a remapped selection.
+    /// A following combining mark can share a grapheme with an inserted space.
+    /// Only remove the actual ASCII indentation, for both Shift-Tab and Decrease Indent.
+    static func unindentedLines(_ lines: [String], width: Int) -> (lines: [String], deltas: [Int]) {
+        var deltas: [Int] = []
+        let processed = lines.map { line -> String in
+            let scalars = line.unicodeScalars
+            let removed = scalars.first == "\t" ? 1 : scalars.prefix(width).prefix { $0 == " " }.count
+            deltas.append(-removed)
+            return String(scalars.dropFirst(removed))
+        }
+        return (processed, deltas)
+    }
+
     static func transformSelectedLines(
         text: NSString,
         selection: NSRange,
