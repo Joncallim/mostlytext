@@ -231,6 +231,22 @@ provisional clip. Retain the current clamping and revision checks.
 Test both transitions, a remount during teardown, and a scroll that
 should override the old request.
 
+**Revised after tracing the ordinary group.** The explicit end-of-resize
+attempt also failed. The key window changed from 720 to 859 points.
+At both boundaries zero of 18 windows held the shared autosave name.
+The installed AppKit NSWindowController.h documents that assigning its
+window at initialization applies the controller's own name to that
+window. Register the name *after* the controller receives its window.
+Remove the extra resize delegate and retest normal AppKit saving,
+including the case where a sibling becomes active. Keep the existing
+isolation exclusion. The private tracing code stays outside the branch.
+
+The first clean replacement can itself be superseded before any layout
+finishes. Exercise several successive revisions without yielding and
+check that a newer user action between them can override the pending
+position. Preserve the current request only while its selection and
+revision still match.
+
 ## Active composition during external changes (MostlyText #12 and #19)
 
 The live baseline `ff83bd2a` and the combined editor branches share the affected controller, monitor and binding.
