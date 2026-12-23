@@ -5,6 +5,7 @@ import FileCore
 @testable import MacDown2
 import SwiftUI
 import Testing
+import TextSearch
 import Workspace
 
 @MainActor
@@ -120,6 +121,42 @@ struct FindBarLayoutTests {
         #expect(roomForText >= 16)
         #expect(model.tabStore.activeTab?.previewLayout == .split(fraction: 0.15))
         #expect(editor.text == source)
+    }
+
+    @Test func changingFolderSearchWidthPreservesTheFieldEditorAndMarkedText() async throws {
+        let model = FolderSearchModel(index: WorkspaceFileIndex())
+        model.query = "map"
+        let view = FolderSearchView(model: model, reviewWindow: { nil }, onOpen: { _, _ in })
+        let (host, window) = DocumentEditorFindNavigationTests.mountInWindow(AnyView(
+            VStack { view }.environment(\.locale, Locale(identifier: "pl"))
+        ))
+        defer { window.contentView = nil; window.close() }
+        let query = try #require(field(in: host, matching: "map"))
+        try #require(window.makeFirstResponder(query))
+        let editor = try #require(query.currentEditor() as? NSTextView)
+        editor.setMarkedText("地図", selectedRange: NSRange(location: 1, length: 0),
+                             replacementRange: NSRange(location: 1, length: 1))
+        try #require(editor.hasMarkedText())
+        let selection = editor.selectedRange()
+        let marked = editor.markedRange()
+        let text = editor.string
+
+        for width: CGFloat in [116, 430] {
+            window.setContentSize(NSSize(width: width, height: 300))
+            host.layoutSubtreeIfNeeded()
+            // Wait for the field width to cross the compact prompt breakpoint.
+            for _ in 0 ..< 100 where (query.visibleRect.width < 140) != (width < 140) {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            try #require((query.visibleRect.width < 140) == (width < 140))
+            #expect(query.visibleRect.width >= 64)
+            #expect(window.firstResponder === editor)
+            #expect(query.currentEditor() === editor)
+            #expect(editor.hasMarkedText())
+            #expect(editor.markedRange() == marked)
+            #expect(editor.selectedRange() == selection)
+            #expect(editor.string.utf8.elementsEqual(text.utf8))
+        }
     }
 
     private func field(in view: NSView, matching value: String) -> NSTextField? {

@@ -205,6 +205,24 @@ struct OutlineActionOwnershipTests {
 }
 
 extension OutlineActionOwnershipTests {
+    /// On a 1,024-point display the whole sidebar fits before x = 148.
+    /// Match the table beside the editor, never the JSON preview table.
+    private func visibleSidebar(in view: NSView?, before edge: CGFloat) -> NSTableView? {
+        guard let view, !view.isHiddenOrHasHiddenAncestor, !view.visibleRect.isEmpty else { return nil }
+        if let table = view as? NSTableView, table.numberOfRows > 0 {
+            let frame = table.convert(table.visibleRect, to: nil)
+            if frame.minX >= 0, frame.maxX <= edge + 1 {
+                return table
+            }
+        }
+        for child in view.subviews {
+            if let sidebar = visibleSidebar(in: child, before: edge) {
+                return sidebar
+            }
+        }
+        return nil
+    }
+
     @Test(arguments: ["md", "json"])
     func revealingTheSidebarFocusesTheListInsteadOfLeavingReturnInTheEditor(_ format: String) async throws {
         let json = format == "json"
@@ -218,7 +236,7 @@ extension OutlineActionOwnershipTests {
             @MainActor func leftEdge() -> CGFloat {
                 editor.convert(editor.visibleRect, to: nil).minX
             }
-            try await waitFor { leftEdge() > 150 }
+            try await waitFor { visibleSidebar(in: window.contentView, before: leftEdge()) != nil }
             let visible = leftEdge()
             try #require(window.makeFirstResponder(editor))
             window.makeKey()
@@ -227,12 +245,15 @@ extension OutlineActionOwnershipTests {
             coordinator.focusOutline(in: owner)
             try await waitFor { window.firstResponder is NSTableView }
             let mounted = try #require(window.firstResponder as? NSTableView)
+            try #require(mounted === visibleSidebar(in: window.contentView, before: leftEdge()))
+            let sidebarWidth = mounted.visibleRect.width
+            try #require(sidebarWidth > 0)
             try #require(window.makeFirstResponder(editor))
             owner.model.sidebarVisible = false
             // During the split animation the editor expands before the table
             // has really been hidden. A request then tests a visible list.
             try await waitFor {
-                leftEdge() < visible - 100 &&
+                leftEdge() <= visible - sidebarWidth + 1 &&
                     (mounted.window == nil || mounted.isHiddenOrHasHiddenAncestor || mounted.visibleRect.isEmpty)
             }
             try #require(window.firstResponder === editor)
@@ -241,6 +262,7 @@ extension OutlineActionOwnershipTests {
             try await waitFor { leftEdge() >= visible - 1 }
             try await waitFor { window.firstResponder is NSTableView }
             let table = try #require(window.firstResponder as? NSTableView)
+            #expect(table === visibleSidebar(in: window.contentView, before: leftEdge()))
             #expect(table.window === window)
             #expect(!table.isHiddenOrHasHiddenAncestor)
             #expect(table.selectedRow >= 0)
