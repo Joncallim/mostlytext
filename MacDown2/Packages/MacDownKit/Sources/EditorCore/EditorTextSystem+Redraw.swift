@@ -26,6 +26,16 @@ package final class EditorRedrawAnchor {
     }
 }
 
+extension EditorTextSystem {
+    /// TextKit may report less height between the plain and coloured
+    /// redraws than the current insertion actually needs. Shrinking the
+    /// document frame would move the clip itself before colour returns.
+    var activeRedrawHeight: CGFloat {
+        guard let anchor = redrawAnchor, ownsRedraw(anchor) else { return 0 }
+        return min(textView.frame.height, anchor.bounds.maxY)
+    }
+}
+
 package extension EditorTextSystem {
     /// TextKit can widen a one-character edit to its paragraph. An insertion
     /// may also be at the end of storage. Require the *actual* caret to be

@@ -372,7 +372,7 @@ public final class EditorTextSystem {
     /// stale-large one (carried over from a since-resized/edited signature)
     /// are equally wrong.
     func applyMeasuredFrameHeight(scrollView: NSScrollView) {
-        let neededHeight = max(measuredContentHeight, scrollView.bounds.height)
+        let neededHeight = max(measuredContentHeight, scrollView.bounds.height, activeRedrawHeight)
         if textView.frame.height != neededHeight {
             textView.frame.size.height = neededHeight
         }
