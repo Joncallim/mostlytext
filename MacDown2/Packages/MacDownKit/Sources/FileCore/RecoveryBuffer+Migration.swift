@@ -152,6 +152,25 @@ package extension RecoveryBuffer {
         return true
     }
 
+    /// An interrupted ownership write can leave the new draft in its
+    /// private file. A retry may remember those exact bytes as the next
+    /// cleanup target, but must never treat this as a published handoff.
+    func hasStagedSuccessor(_ document: FileDocument, replacing source: FileDocument) throws -> Bool {
+        try loadFenceLedgerIfNeeded()
+        let id = document.id
+        let previous = source.recoveryEpoch.uuidString.lowercased()
+        let epoch = document.recoveryEpoch.uuidString.lowercased()
+        let current = fenceLedger.currentByDocument[documentDigest(id)]
+        guard source.recoveryBuffer === self, document.recoveryBuffer === self,
+              source.id.utf8.elementsEqual(id.utf8), previous != epoch, document.state != .clean,
+              liveEpochs[epoch] == .minted, current == nil || current == previous,
+              latestMutations[RecoveryLifetime(documentID: id, epoch: epoch)] == nil,
+              canApply(document.mutationGeneration, kind: .persist, for: id, epoch: epoch)
+        else { return false }
+        let url = recoveryURL(for: id, epoch: epoch)
+        return try Self.readExactUTF8(at: url).isExactlyEqual(to: document.text)
+    }
+
     /// The writer's bytes won again after an intervening edit. A clean
     /// successor must fence out the discarded version too. If the ledger
     /// write failed, only an exact staged snapshot can authorize removal.

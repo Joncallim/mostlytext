@@ -161,6 +161,9 @@ func revertingToThePublishedBytesRetiresOnlyTheInterveningDraft(failure: String)
             await model.retryRecoveryCleanup()
             try #require(model.hasPendingRecoveryCleanup)
             #expect(model.activeDocument?.text == "second draft")
+            let fresh = RecoveryBuffer(recoveryDirectory: fixture.recoveryDirectory)
+            #expect(try await fresh.load(for: fixture.source.id, epoch: fixture.source.recoveryEpoch) == "published")
+            #expect(try FileStore().read(from: fixture.url).content == "published")
         }
         if failure.hasSuffix("ownership") {
             model.tabStore.updateActiveDocument { $0.updatingText("published") }

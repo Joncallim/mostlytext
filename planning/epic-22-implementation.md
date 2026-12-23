@@ -1975,3 +1975,28 @@ access. Keep the existing parser, WebKit policy and authority checks.
   the last saved page while dirty, explain how to use Source. No WebKit
   load may use unsaved HTML. Recheck saved page replacement, stale
   callbacks, permission state, and both narrow and ordinary panes.
+
+### Replacing text at an Undo boundary · 23 December 2026
+
+A reload may already be in the document model when a user presses Undo.
+The private composition history exposed two assumptions that failed in
+the mounted editor. Waiting for the inner edit callback allowed AppKit
+to replay a range in shorter text. Clearing the tab's Undo group from
+inside that callback could also interrupt an active group.
+
+Keep one history per text system. Check for a pending model replacement
+before beginning either direction of replay, using the same agreement
+between storage and model as an edit. If a replacement wins, display
+it and discard the old history. For a replacement delivered from inside
+an action, clear history when the enclosing operation returns. Never
+publish an inverse from a displaced marked insertion. Keep the binding
+weakly reachable through the current view delegate. Do not retain a
+window or a detached coordinator. Test the actual tab manager and both
+ordinary input and a marked commit. Verify the binding, index, selection,
+next edit and empty old history after replacement.
+
+A second failed Save As ownership write may stage a different draft.
+Retain its identity for retry only after reading back the exact bytes
+for that unpublished successor. The previous session remains authoritative
+until the ownership ledger commits. A cleanup retry must still compare
+the current pending operation and recheck the file it proposes to remove.

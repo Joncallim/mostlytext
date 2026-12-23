@@ -194,7 +194,12 @@ import Testing
     let afterFailure = RecoveryBuffer(recoveryDirectory: directory)
     #expect(try await afterFailure.load(for: id, epoch: epoch) == "original")
     #expect(try await afterFailure.load(for: id) == "original")
+    #expect(try await buffer.hasStagedSuccessor(draft, replacing: source))
+    // Canonically equal strings with different bytes must not authorize cleanup.
+    let otherBytes = draft.updatingText("next é\r\n")
+    #expect(try await !(buffer.hasStagedSuccessor(otherBytes, replacing: source)))
     try #require(try await buffer.persistSuccessor(draft, replacing: source))
+    #expect(try await !(buffer.hasStagedSuccessor(draft, replacing: source)))
     #expect(try await buffer.persistSuccessor(draft, replacing: source))
     let newest = try await draft.updatingText("newest").withFreshRecoveryLifetime(preparedBy: buffer)
     try #require(try await buffer.persistSuccessor(newest, replacing: draft))

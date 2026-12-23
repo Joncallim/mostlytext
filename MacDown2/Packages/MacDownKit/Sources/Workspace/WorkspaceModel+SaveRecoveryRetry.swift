@@ -138,25 +138,42 @@ extension WorkspaceModel {
         }
         guard await recoverySnapshotIsDurable(
             for: replacement, from: continuation.source, staged: continuation.replacement
-        ) else { return nil }
+        ) else {
+            // The file write and the ownership handoff can fail separately.
+            // Keep a verified newer staged snapshot across multiple attempts.
+            if isSameDocumentLifetime(current, continuation.source),
+               await (try? replacement.recoveryBuffer.hasStagedSuccessor(
+                   replacement, replacing: continuation.source
+               )) == true {
+                retainRetrySnapshot(replacement, for: current, action: action, continuation: continuation)
+            }
+            return nil
+        }
         await afterRecoveryRetryPersistence?()
         // Durability was awaited: if the live document changed meanwhile, publishing `replacement` would overwrite it.
         guard isCurrent(current, inTab: tab.id) else {
             // The destination generation just persisted can be ahead of the
             // still-open source. Rebase another retry on that durable version
             // so a fresh edit never reuses its sequence number.
-            if isSameDocumentLifetime(current, continuation.source),
-               documentLifetimeIsOpen(with: current),
-               pendingRecoveryCleanupActions.contains(where: { $0 == action && $0.hasSamePayload(as: action) }) {
-                completePendingRecovery(action)
-                registerPendingRecovery(
-                    .persist(for: replacement), continuation: continuation.withReplacement(replacement)
-                )
-            }
+            retainRetrySnapshot(replacement, for: current, action: action, continuation: continuation)
             return nil
         }
         tabStore.updateDocument(inTab: tab.id) { _ in replacement }
         return replacement
+    }
+
+    private func retainRetrySnapshot(
+        _ replacement: FileDocument, for current: FileDocument,
+        action: PendingRecoveryCleanupAction, continuation: SaveAsRecoveryContinuation
+    ) {
+        guard isSameDocumentLifetime(current, continuation.source),
+              documentLifetimeIsOpen(with: current),
+              pendingRecoveryCleanupActions.contains(where: { $0 == action && $0.hasSamePayload(as: action) })
+        else { return }
+        completePendingRecovery(action)
+        registerPendingRecovery(
+            .persist(for: replacement), continuation: continuation.withReplacement(replacement)
+        )
     }
 
     private func acknowledgePublishedSaveAsRecovery(
