@@ -24,7 +24,6 @@ import Testing
 @Suite("EditorView real makeNSView path", .serialized)
 struct EditorViewRealMountTests {
     private typealias Support = EditorViewRealMountSupport
-    private typealias Mounted = Support.Mounted
 
     @Test func attachmentCallbackRunsAfterSameSizeWindowAttachment() async throws {
         let store = EditorTextSystemStore()
@@ -126,7 +125,7 @@ struct EditorViewRealMountTests {
         #expect(system.textView.undoManager === system.undoManager)
 
         assertUndoRedoDrivesGutter(system: system, gutter: gutter, document: mounted.document)
-        try assertDismantleLeavesNoObserver(mounted: mounted, scrollView: scrollView, system: system)
+        try assertDismantleLeavesNoObserver(scrollView: scrollView, system: system)
     }
 
     /// Edit past a digit boundary, then undo/redo, asserting the gutter
@@ -201,33 +200,9 @@ struct EditorViewRealMountTests {
         #expect(gutter.ruleThickness == (grows ? large : small))
     }
 
-    /// Calls the REAL `EditorView.dismantleNSView(_:coordinator:)`
-    /// directly, rather than trying to force SwiftUI's own view-identity
-    /// switch to trigger it: empirically, in this headless test process
-    /// (no live `NSApplication` run loop driving an actual display-link
-    /// update cycle), switching a hosted branch and pumping the run loop
-    /// does NOT reliably make `NSHostingView` tear down the outgoing
-    /// `NSViewRepresentable` at all -- confirmed by a first version of this
-    /// test, which found `coordinator.gutterView` still non-nil afterward.
-    /// `dismantleNSView`'s body never reads `self` (only its two
-    /// parameters), so calling it on a throwaway `EditorView` value with
-    /// the REAL `scrollView`/`coordinator` is not a workaround; it
-    /// exercises the exact same production code SwiftUI would call.
-    ///
-    /// A first version of the leak assertion itself only checked the
-    /// ALREADY-mounted `gutter`'s `ruleThickness` afterward, which an
-    /// independent hostile review correctly flagged as unable to
-    /// distinguish "the observer was removed" from "the observer is still
-    /// registered but harmlessly no-ops", since `dismantleNSView`
-    /// unconditionally sets `coordinator.gutterView = nil` REGARDLESS of
-    /// whether `removeObserver` also ran -- `Coordinator.undoManagerDidChange`'s
-    /// entire body is `gutterView?.updateThickness()`, so that version
-    /// would have passed even with `removeObserver` deleted entirely. This
-    /// version reassigns a FRESH `gutterView` onto the same coordinator
-    /// after dismantle, restoring a non-nil target so a still-registered
-    /// observer would have something to visibly act on.
+    /// Dispatch through the representable protocol and give any leaked
+    /// observers a live ruler. Nil references alone would mask a callback.
     private func assertDismantleLeavesNoObserver(
-        mounted _: Mounted,
         scrollView: NSScrollView,
         system: EditorTextSystem
     ) throws {
@@ -240,30 +215,24 @@ struct EditorViewRealMountTests {
 
         #expect(coordinator.gutterView == nil, "dismantleNSView did not clear the coordinator's gutterView")
 
-        // Grow the document (directly against `system`, bypassing the now
-        // fully detached view) so a real `updateThickness()` call WOULD
-        // produce a different thickness than this scratch gutter's own
-        // freshly-computed one, giving a leaked observer something to
-        // visibly change.
+        try #require(coordinator.system === system)
+        try #require(system.lineIndex.lineCount == 200)
         let scratchScrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
         let scratchGutter = EditorGutterView(scrollView: scratchScrollView, system: system)
         coordinator.gutterView = scratchGutter
-        system.textView.insertText(
-            (1 ... 500).map { "line \($0)" }.joined(separator: "\n"),
-            replacementRange: NSRange(location: 0, length: (system.text as NSString).length)
-        )
         let thicknessBeforeSyntheticNotifications = scratchGutter.ruleThickness
+        // The detached editor no longer has an editing delegate. Set the
+        // text directly so the index really crosses a digit boundary.
+        system.setText("a")
+        try #require(system.lineIndex.lineCount == 1)
+        try #require(scratchGutter.ruleThickness == thicknessBeforeSyntheticNotifications)
 
         NotificationCenter.default.post(name: .NSUndoManagerDidUndoChange, object: system.undoManager)
         NotificationCenter.default.post(name: .NSUndoManagerDidRedoChange, object: system.undoManager)
 
-        #expect(
-            scratchGutter.ruleThickness == thicknessBeforeSyntheticNotifications,
-            """
-            a synthetic undo/redo notification still reached the coordinator after dismantle -- the \
-            NotificationCenter observer was not actually removed, only masked by gutterView being nil
-            """
-        )
+        #expect(scratchGutter.ruleThickness == thicknessBeforeSyntheticNotifications)
+        scratchGutter.updateThickness()
+        #expect(scratchGutter.ruleThickness < thicknessBeforeSyntheticNotifications)
     }
 
     @Test func gutterResizesAfterAModelTextPushAcrossADigitBoundaryGrowing() throws {
