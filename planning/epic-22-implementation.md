@@ -826,6 +826,8 @@ The first Release check of this change opened the intended nested file with the 
 
 For explicit workspace navigation, use the existing file tree’s scoped reveal only after document choice, when a nested node is missing. Keep the tree’s filters, root access and directory watchers. Leave the sidebar visibility and section preferences alone. A hidden or unavailable row need not become visible and must not gain a new action. The document still has to pass the existing admission test. Before publishing a new tab or focusing an existing one, recheck caller, window and destination identity after asynchronous work. Never assign a selection in a replacement workspace. No changes to indexing, path permissions or persisted state.
 
+A bounded Foundation control also showed that URL equality misses a root without its directory marker and then visits the filesystem root repeatedly. Walk at most the number of intermediate path components under the validated root. Recheck reveal authority before entering each directory and when selecting. An expired request must not start another read or watcher.
+
 Exercise new and reused tabs under a direct and linked directory, a stale request and normal root changes. Recheck the selected row after a refresh, then repeat the installed interaction in the ordinary Release build. Preserve the earlier failure. Revert the destination reveal with its call sites if necessary.
 
 ### 6.16 Folder search + safe replace (Slice 7) — design pass, baseline and contract, decided before implementation

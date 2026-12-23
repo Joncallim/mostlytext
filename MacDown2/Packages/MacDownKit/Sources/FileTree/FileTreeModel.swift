@@ -34,8 +34,23 @@ public final class FileTreeModel {
 
     public internal(set) var availability: FolderAvailability = .noRoot
     public internal(set) var rows: [FileTreeRow] = []
-    public var selectedURL: URL?
-    public var renamingURL: URL?
+    public var selectedURL: URL? {
+        didSet {
+            if oldValue != selectedURL {
+                revealRevision &+= 1
+            }
+        }
+    }
+
+    public var renamingURL: URL? {
+        didSet {
+            if oldValue != renamingURL {
+                revealRevision &+= 1
+            }
+        }
+    }
+
+    @ObservationIgnored private var revealRevision: UInt = 0
     public var pendingOpenURL: URL?
     public internal(set) var lastOperationError: FileTreeOperationError?
     public var watchedDirectoryCount: Int {
@@ -247,28 +262,6 @@ public final class FileTreeModel {
         }
     }
 
-    @discardableResult
-    public func reveal(_ url: URL, shouldSelect: @MainActor () -> Bool = { true }) async -> Bool {
-        let target = url.standardizedFileURL
-        let context = beginOperation()
-        guard let root, target.pathComponents.starts(with: root.pathComponents), target != root else { return false }
-        var ancestor = target.deletingLastPathComponent()
-        var ancestors: [URL] = []
-        while ancestor != root {
-            ancestors.append(ancestor); ancestor = ancestor.deletingLastPathComponent()
-        }
-        for directory in ancestors.reversed() {
-            await expand(directory)
-            // A replacement root can publish the same path while an older
-            // directory read is suspended. That old reveal must not select
-            // a node in the new root generation.
-            guard isCurrent(context) else { return false }
-        }
-        guard isCurrent(context), findEntry(target) != nil, shouldSelect() else { return false }
-        selectedURL = target
-        return true
-    }
-
     func reload(_ url: URL, isRoot: Bool = false, expectedGeneration: UInt) async {
         guard generation == expectedGeneration, !isDisposed, !rootIsTerminal else { return }
         let key = url.standardizedFileURL
@@ -306,5 +299,31 @@ public final class FileTreeModel {
         if !diff.isEmpty || !wasLoaded {
             rebuildRows()
         }
+    }
+}
+
+public extension FileTreeModel {
+    @discardableResult
+    func reveal(_ url: URL, shouldSelect: @MainActor () -> Bool = { true }) async -> Bool {
+        let target = url.standardizedFileURL
+        let context = beginOperation()
+        guard let root else { return false }
+        let path = target.pathComponents
+        let prefix = root.pathComponents
+        guard path.count > prefix.count, path.starts(with: prefix), shouldSelect() else { return false }
+        revealRevision &+= 1
+        let revision = revealRevision
+        // The same directory can have a URL with or without a trailing slash.
+        // URL equality alone can walk past the root and never terminate.
+        var ancestor = root
+        for component in path.dropFirst(prefix.count).dropLast() {
+            ancestor.appendPathComponent(component, isDirectory: true)
+            await expand(ancestor)
+            // A selected row, another reveal or a new root owns later reads.
+            guard isCurrent(context), revision == revealRevision, shouldSelect() else { return false }
+        }
+        guard findEntry(target) != nil else { return false }
+        selectedURL = target
+        return true
     }
 }

@@ -74,3 +74,76 @@ import Testing
     #expect(model.selectedURL == nil)
     #expect(model.rows.contains(where: { $0.entry.url == target }))
 }
+
+@MainActor
+@Test func expiredRevealDoesNotLoadAnUnopenedDirectory() async {
+    let root = URL(fileURLWithPath: "/tmp/reveal-cancelled", isDirectory: true)
+    let child = root.appendingPathComponent("nested", isDirectory: true)
+    let target = child.appendingPathComponent("draft.md")
+    let model = FileTreeModel(
+        reader: StaticReader(contents: [root: [directory(child)], child: [file(target)]]),
+        watcher: TestWatching(), preferences: FileTreePreferences(store: MemoryPreferenceStore()),
+        supportedExtensions: ["md"]
+    )
+    defer { model.dispose() }
+    await model.setRoot(root)
+    let initial = model.watchedDirectoryCount
+    #expect(await !model.reveal(target, shouldSelect: { false }))
+    #expect(!model.containsCurrentNode(target))
+    #expect(model.watchedDirectoryCount == initial)
+    #expect(model.selectedURL == nil)
+}
+
+@MainActor
+@Test func aNewerSelectionOwnsTheTreeAfterAnIntermediateDirectoryRead() async {
+    let root = URL(fileURLWithPath: "/tmp/reveal-selection", isDirectory: true)
+    let outer = root.appendingPathComponent("outer", isDirectory: true)
+    let inner = outer.appendingPathComponent("inner", isDirectory: true)
+    let selected = root.appendingPathComponent("choice.md")
+    let target = inner.appendingPathComponent("draft.md")
+    let reader = BlockingReader(
+        blockedURL: outer,
+        contentsByURL: [root: [directory(outer), file(selected)], outer: [directory(inner)], inner: [file(target)]]
+    )
+    let model = FileTreeModel(
+        reader: reader, watcher: TestWatching(),
+        preferences: FileTreePreferences(store: MemoryPreferenceStore()), supportedExtensions: ["md"]
+    )
+    defer { model.dispose() }
+    await model.setRoot(root)
+    let reveal = Task { await model.reveal(target) }
+    let clock = ContinuousClock()
+    let deadline = clock.now + .seconds(5)
+    while !reader.didStart, clock.now < deadline {
+        try? await Task.sleep(for: .milliseconds(1))
+    }
+    guard reader.didStart else {
+        reader.release.signal()
+        _ = await reveal.value
+        Issue.record("The directory read never reached the barrier")
+        return
+    }
+    model.selectedURL = selected
+    model.selectedURL = nil
+    reader.release.signal()
+    #expect(await !reveal.value)
+    #expect(model.selectedURL == nil)
+    #expect(!model.containsCurrentNode(target))
+}
+
+@MainActor
+@Test func revealingUnderARootWithoutATrailingSlashStopsAtThatRoot() async {
+    let root = URL(fileURLWithPath: "/tmp/reveal-no-slash", isDirectory: false)
+    let folder = root.appendingPathComponent("folder", isDirectory: true)
+    let target = folder.appendingPathComponent("draft.md")
+    let model = FileTreeModel(
+        reader: StaticReader(contents: [root: [directory(folder)], folder: [file(target)]]),
+        watcher: TestWatching(), preferences: FileTreePreferences(store: MemoryPreferenceStore()),
+        supportedExtensions: ["md"]
+    )
+    defer { model.dispose() }
+    await model.setRoot(root)
+    #expect(await model.reveal(target))
+    #expect(model.visibleSelection == target)
+    #expect(model.watchedDirectoryCount == 2)
+}

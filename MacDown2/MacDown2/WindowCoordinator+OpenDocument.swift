@@ -161,8 +161,6 @@ extension WindowCoordinator {
             await useExisting(existing)
             return
         }
-        controller.fileTreeModel.selectedURL = folderSelectionURL
-        controller.fileTreeModel.renamingURL = folderRenameURL
         guard admitting?(controller) ?? true else { controller.window?.close(); return }
         deferredWelcomeFiles?.consume(url)
         addController(controller, addingAsTab: true, keyWindow: keyWindow, useAmbientWindow: useAmbientWindow,
@@ -190,6 +188,12 @@ extension WindowCoordinator {
         let controller = makeWindowController(model: model)
         if let root = folder.root {
             await controller.setFileTreeRoot(root, accessURL: folder.accessURL)
+            guard shouldContinue?() ?? true,
+                  await folder.selectRow(in: controller, whileCurrent: { shouldContinue?() ?? true })
+            else {
+                controller.window?.close()
+                return nil
+            }
         }
         if shouldContinue != nil {
             await afterFolderSearchRootRebuild?()

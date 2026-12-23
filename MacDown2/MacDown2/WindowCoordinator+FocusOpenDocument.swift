@@ -7,6 +7,38 @@ struct FolderOpenContext {
     let accessURL: URL?
     let selectionURL: URL?
     let renameURL: URL?
+
+    /// A nested URL cannot be selected before its parent rows exist.
+    /// Load through the destination's own tree and keep the original
+    /// document and folder authoritative across those reads.
+    @MainActor
+    func selectRow(in controller: WindowController, whileCurrent: @MainActor () -> Bool) async -> Bool {
+        let tree = controller.fileTreeModel
+        if let selectionURL, !tree.containsCurrentNode(selectionURL) {
+            let context = tree.beginOperation()
+            let rootRequest = controller.workspaceRootRequestGeneration
+            let association = controller.model.folderAssociationRevision
+            let document = controller.model.tabStore.activeIdentityRevision
+            func current() -> Bool {
+                !Task.isCancelled && !controller.isClosed && tree.isCurrent(context)
+                    && tree.root == root?.standardizedFileURL && tree.selectedRootIsCurrent
+                    && controller.workspaceRootRequestGeneration == rootRequest
+                    && controller.workspaceTreeRootAppliedGeneration == rootRequest
+                    && controller.model.folderAssociationRevision == association
+                    && controller.model.tabStore.activeIdentityRevision == document
+                    && whileCurrent()
+            }
+            let revealed = await tree.reveal(selectionURL, shouldSelect: current)
+            guard current() else { return false }
+            // Filtering may hide a valid document. Do not start a rename
+            // or attach an action to an invisible path.
+            guard revealed else { return true }
+        } else {
+            tree.selectedURL = selectionURL
+        }
+        tree.renamingURL = renameURL
+        return true
+    }
 }
 
 extension WindowCoordinator {
@@ -56,8 +88,10 @@ extension WindowCoordinator {
            existing.fileTreeModel.root == root, existing.model.folderURL == root,
            existing.workspaceRootRequestGeneration == existing.workspaceTreeRootAppliedGeneration,
            existing.fileTreeModel.selectedRootIsCurrent {
-            existing.fileTreeModel.selectedURL = folder.selectionURL
-            existing.fileTreeModel.renamingURL = folder.renameURL
+            guard await folder.selectRow(in: existing, whileCurrent: {
+                (shouldContinue?() ?? true) && existing.window === window
+                    && coordinator.controllers.contains { $0 === existing }
+            }) else { return }
         }
         // Applying a folder root above may also have yielded to a new editor.
         guard newerKeyWindow(than: applicationOpenGeneration) == nil else {
