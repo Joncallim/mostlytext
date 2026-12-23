@@ -67,8 +67,8 @@ public extension EditorTextSystem {
         } else {
             // The lower edge may be in the blank area below the final text
             // fragment. Walk only a bounded number of nearby fragments and
-            // use EOF only when the actual final fragment ends above that
-            // edge. An unresolved mid-document layout remains unavailable.
+            // accept a final fragment touching that edge, including an
+            // empty final row. Never infer EOF from an unresolved point.
             var finalEnd: Int?
             var count = 0
             layoutManager.enumerateTextLayoutFragments(
@@ -81,13 +81,13 @@ public extension EditorTextSystem {
                 guard count <= 512, candidate >= start,
                       candidate - start <= 65536,
                       candidate <= length,
-                      fragment.layoutFragmentFrame.maxY <= bottom.y
+                      fragment.layoutFragmentFrame.minY <= bottom.y
                 else { return false }
                 if candidate == length {
                     finalEnd = candidate
                     return false
                 }
-                return true
+                return fragment.layoutFragmentFrame.maxY <= bottom.y
             }
             guard let finalEnd else { return nil }
             end = finalEnd
@@ -132,7 +132,7 @@ public extension EditorTextSystem {
     }
 
     /// Select and reveal a clamped range. Resolve layout before scrolling
-    /// or flashing the native find indicator. Animated outline jumps use a
+    /// or flashing the native find indicator. Animated Find and outline jumps use a
     /// separate correction while Preview suppresses scroll feedback. With
     /// no scroll view or fragment, fall back to an immediate reveal.
     func revealSelection(
@@ -140,23 +140,40 @@ public extension EditorTextSystem {
         completion: (@MainActor @Sendable () -> Void)? = nil
     ) {
         cancelPendingExternalViewport()
-        syncFrameHeightToContent()
+        let revision = editRevision
         let clamped = clampedToLiveText(range)
+        let reveal = beginSourceReveal(at: clamped.location)
+        var awaitingAnimation = false
+        defer {
+            finishSourceReveal(reveal)
+            if !awaitingAnimation {
+                completion?()
+            }
+        }
+        func isCurrent() -> Bool {
+            reveal.map(ownsReveal) ?? (editRevision == revision)
+        }
+        syncFrameHeightToContent()
+        guard isCurrent() else { return }
         textView.setSelectedRange(clamped)
+        guard isCurrent() else { return }
         ensureLayout(for: clamped)
+        guard isCurrent() else { return }
         retainNavigationFrame(to: clamped.location)
+        guard isCurrent() else { return }
 
         if animated, let scrollView, let targetFrame = layoutFragmentFrame(atUTF16Location: clamped.location) {
-            if clamped.length == 0, lineIndex.utf16Length > ContentHeightMeter.estimationThreshold {
-                pendingCaretJump = EditorCaretJump(range: clamped, revision: editRevision)
+            guard isCurrent() else { return }
+            // Both a caret and a nonempty Find result can move while wrapping settles.
+            if reveal != nil {
+                pendingCaretJump = EditorCaretJump(range: clamped, revision: revision)
             }
+            awaitingAnimation = true
             animateScroll(toY: targetFrame.minY, in: scrollView, completion: completion)
-        } else {
+        } else if isCurrent() {
             textView.scrollRangeToVisible(clamped)
-            completion?()
         }
-
-        if flash {
+        if flash, isCurrent() {
             textView.showFindIndicator(for: clamped)
         }
     }
@@ -242,32 +259,6 @@ public extension EditorTextSystem {
             }
             completion?()
         }
-    }
-
-    private func ensureLayout(for range: NSRange) {
-        let documentStart = contentStorage.documentRange.location
-        guard let start = contentStorage.location(documentStart, offsetBy: range.location),
-              let end = contentStorage.location(start, offsetBy: range.length),
-              let textRange = NSTextRange(location: start, end: end)
-        else {
-            return
-        }
-        layoutManager.ensureLayout(for: textRange)
-    }
-
-    /// TextKit 2 may estimate an offscreen fragment beyond the current frame
-    /// on a very large source. The frame must cover the observed target before
-    /// AppKit clamps an explicit scroll or outline reveal against its height.
-    private func retainNavigationFrame(to location: Int) {
-        guard (textView.textStorage?.length ?? 0) > ContentHeightMeter.estimationThreshold,
-              let scrollView,
-              let target = layoutFragmentFrame(atUTF16Location: location)
-        else { return }
-        let needed = target.maxY + textView.textContainerInset.height
-            + scrollView.contentView.bounds.height
-        guard needed.isFinite, needed > measuredContentHeight else { return }
-        measuredContentHeight = needed
-        textView.frame.size.height = needed
     }
 
     /// Apply a pending offset after the editor mounts or a replacement settles.

@@ -40,6 +40,7 @@ extension EditorLargeScrollGeometryTests {
         case trailingFragment
         case changedLayout
         case interrupted
+        case interruptedFind
     }
 
     private func verifyWrappedDocument(_ source: String, journey: WrappedJourney, target: NSRange) async throws {
@@ -84,8 +85,8 @@ extension EditorLargeScrollGeometryTests {
             try await verifyLowerEdge(system, scroll: scroll, target: target)
         case .changedLayout:
             try await verifyResizing(system, window: window, scroll: scroll, target: target)
-        case .interrupted:
-            try verifySupersession(system, model: model, target: target)
+        case .interrupted, .interruptedFind:
+            try await verifySupersession(system, model: model, target: target, find: journey == .interruptedFind)
         }
         #expect(system.text.utf8.elementsEqual(source.utf8))
         model.text = "short\n"
@@ -176,7 +177,9 @@ extension EditorLargeScrollGeometryTests {
         try await verifyFind(system, scroll: scroll, target: target)
     }
 
-    private func verifySupersession(_ system: EditorTextSystem, model: WrappedSource, target: NSRange) throws {
+    private func verifySupersession(
+        _ system: EditorTextSystem, model: WrappedSource, target: NSRange, find: Bool
+    ) async throws {
         system.textView.frame.size.height = 230
         var interrupted = false
         model.didLayout = {
@@ -186,7 +189,16 @@ extension EditorLargeScrollGeometryTests {
             system.scrollOffset = 0
         }
         defer { model.didLayout = nil }
-        system.scrollToVisible(utf16Range: target)
+        if find {
+            let before = system.selectedRange
+            await withCheckedContinuation { finished in
+                system.revealSelection(utf16Range: target, flash: false, animated: true) { finished.resume() }
+            }
+            #expect(system.selectedRange == before)
+            #expect(system.pendingCaretJump == nil)
+        } else {
+            system.scrollToVisible(utf16Range: target)
+        }
         try #require(interrupted)
         #expect(system.scrollOffset < 100)
         #expect(system.sourceReveal == nil)

@@ -96,21 +96,52 @@ extension EditorTextSystem {
         observer.onScrollChange?(top)
     }
 
-    /// Runs within the explicit animation's existing Preview echo hold.
+    func ensureLayout(for range: NSRange) {
+        let documentStart = contentStorage.documentRange.location
+        guard let start = contentStorage.location(documentStart, offsetBy: range.location),
+              let end = contentStorage.location(start, offsetBy: range.length),
+              let textRange = NSTextRange(location: start, end: end)
+        else {
+            return
+        }
+        layoutManager.ensureLayout(for: textRange)
+    }
+
+    /// TextKit 2 may estimate an offscreen fragment beyond the current frame
+    /// on a very large source. The frame must cover the observed target before
+    /// AppKit clamps an explicit scroll or outline reveal against its height.
+    func retainNavigationFrame(to location: Int) {
+        guard (textView.textStorage?.length ?? 0) > ContentHeightMeter.estimationThreshold,
+              let scrollView,
+              let target = layoutFragmentFrame(atUTF16Location: location)
+        else { return }
+        let needed = target.maxY + textView.textContainerInset.height
+            + scrollView.contentView.bounds.height
+        guard needed.isFinite, needed > measuredContentHeight else { return }
+        measuredContentHeight = needed
+        textView.frame.size.height = needed
+    }
+
+    /// Check the start of the original selection, even for a multiline hit.
     /// No selection change, text edit or ordinary frame sync starts this work.
     func settleCaretJump(_ jump: EditorCaretJump, in scroll: NSScrollView, final: Bool) -> Bool {
-        guard pendingCaretJump === jump, scrollView === scroll, scroll.documentView === textView,
-              !isDetachedFromEditorView, textView.window != nil,
-              editRevision == jump.revision, selectedRange == jump.range, !textView.hasMarkedText(),
-              let caret = insertionRect(jump.range, in: scroll), pendingCaretJump === jump
-        else { return false }
+        func isCurrent() -> Bool {
+            scroll.documentView === textView && scrollView === scroll && textView.window != nil &&
+                !isDetachedFromEditorView && editRevision == jump.revision && selectedRange == jump.range &&
+                !textView.hasMarkedText() && pendingCaretJump === jump
+        }
+
+        guard isCurrent(), let caret = insertionRect(jump.range, in: scroll), isCurrent() else { return false }
         let clip = scroll.contentView
         if let origin = EditorCaretJump.correction(for: caret, in: clip.bounds) {
             let bounds = CGRect(origin: origin, size: clip.bounds.size)
-            clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+            let constrained = clip.constrainBoundsRect(bounds)
+            guard isCurrent() else { return false }
+            clip.scroll(to: constrained.origin)
+            guard isCurrent() else { return false }
             scroll.reflectScrolledClipView(clip)
         }
-        if final, pendingCaretJump === jump {
+        if final, isCurrent() {
             // Reflow may have changed the visible paragraphs at the same scroll offset.
             invalidateCurrentLinePresentation()
             caretJumpSettledObserver?()
