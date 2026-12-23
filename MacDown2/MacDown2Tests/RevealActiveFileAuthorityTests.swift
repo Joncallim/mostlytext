@@ -50,7 +50,7 @@ struct RevealActiveFileAuthorityTests {
         coordinator.controllers = [controller]
         let window = try #require(controller.window)
         let url = URL(fileURLWithPath: "/tmp/reveal-reused-document.md")
-        let first = FileDocument(fileURL: url, text: "first")
+        let first = FileDocument(fileURL: url, text: "first", recoveryBuffer: coordinator.recoveryBuffer)
         controller.model.tabStore.newTab(document: first)
         let request = try #require(RevealRequestAuthority(for: url, controller: controller))
         return Fixture(coordinator: coordinator, controller: controller, window: window,
@@ -76,7 +76,9 @@ struct RevealActiveFileAuthorityTests {
     @Test func delayedRevealCannotFollowReusedDocumentIDOrTabABA() throws {
         let fixture = try makeFixture()
         defer { fixture.cleanUp() }
-        let second = FileDocument(fileURL: fixture.url, text: "second")
+        let second = FileDocument(
+            fileURL: fixture.url, text: "second", recoveryBuffer: fixture.coordinator.recoveryBuffer
+        )
         try #require(fixture.first.id == second.id && fixture.first.recoveryEpoch != second.recoveryEpoch)
         fixture.controller.model.tabStore.newTab(document: second)
         #expect(!fixture.coordinator.revealRequestIsCurrent(

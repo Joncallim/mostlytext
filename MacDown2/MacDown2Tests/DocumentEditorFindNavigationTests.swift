@@ -154,7 +154,7 @@ extension DocumentEditorFindNavigationTests {
         let coordinator = Self.makeCoordinator()
         let model = coordinator.makeWindowModel()
         let text = "old result\nnew result"
-        model.tabStore.newTab(document: FileDocument(text: text))
+        model.tabStore.newTab(document: FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer))
         let tab = try #require(model.tabStore.activeTab)
         let identity = tab.id.uuidString
         let editorStore = EditorTextSystemStore()
@@ -206,7 +206,7 @@ extension DocumentEditorFindNavigationTests {
         let coordinator = Self.makeCoordinator()
         let model = coordinator.makeWindowModel()
         let text = "old old"
-        model.tabStore.newTab(document: FileDocument(text: text))
+        model.tabStore.newTab(document: FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer))
         let tab = try #require(model.tabStore.activeTab)
         let identity = tab.id.uuidString
         let editors = EditorTextSystemStore()
@@ -294,7 +294,7 @@ extension DocumentEditorFindNavigationTests {
         let coordinator = Self.makeCoordinator()
         let model = coordinator.makeWindowModel()
         let text = "old result\nnew result"
-        model.tabStore.newTab(document: FileDocument(text: text))
+        model.tabStore.newTab(document: FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer))
         let tab = try #require(model.tabStore.activeTab)
         let identity = tab.id.uuidString
         let editorStore = EditorTextSystemStore()

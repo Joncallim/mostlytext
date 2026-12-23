@@ -34,7 +34,7 @@ struct OrdinaryExportOriginTests {
             workspaceStateStore: TestWorkspaceStateStore()
         )
         let model = coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: "before panel"))
+        model.tabStore.newTab(document: FileDocument(text: "before panel", recoveryBuffer: coordinator.recoveryBuffer))
         let controller = WindowController(
             model: model, coordinator: coordinator,
             themeController: coordinator.themeController,
@@ -55,7 +55,9 @@ struct OrdinaryExportOriginTests {
         model.tabStore.updateActiveDocument { $0.updatingText("later edit") }
         #expect(accepted.text == "edited during panel")
 
-        model.tabStore.updateActiveDocument { _ in FileDocument(text: "replacement") }
+        model.tabStore.updateActiveDocument { _ in
+            FileDocument(text: "replacement", recoveryBuffer: coordinator.recoveryBuffer)
+        }
         #expect(throws: CancellationError.self) { try origin.documentAfterPanel() }
         #expect(throws: CancellationError.self) { try origin.publicationLease.withPublicationCutoff {} }
     }
@@ -73,7 +75,7 @@ struct OrdinaryExportOriginTests {
             workspaceStateStore: TestWorkspaceStateStore()
         )
         let model = coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: "A"))
+        model.tabStore.newTab(document: FileDocument(text: "A", recoveryBuffer: coordinator.recoveryBuffer))
         let controller = WindowController(
             model: model, coordinator: coordinator,
             themeController: coordinator.themeController,
@@ -87,7 +89,7 @@ struct OrdinaryExportOriginTests {
         }
 
         let origin = try #require(OrdinaryExportOrigin.capture(controller: controller))
-        model.tabStore.newTab(document: FileDocument(text: "B"))
+        model.tabStore.newTab(document: FileDocument(text: "B", recoveryBuffer: coordinator.recoveryBuffer))
         #expect(throws: CancellationError.self) { try origin.documentAfterPanel() }
         #expect(throws: CancellationError.self) { try origin.publicationLease.withPublicationCutoff {} }
     }
@@ -105,7 +107,7 @@ struct OrdinaryExportOriginTests {
             workspaceStateStore: TestWorkspaceStateStore()
         )
         let model = coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: "A"))
+        model.tabStore.newTab(document: FileDocument(text: "A", recoveryBuffer: coordinator.recoveryBuffer))
         let controller = WindowController(
             model: model, coordinator: coordinator,
             themeController: coordinator.themeController,

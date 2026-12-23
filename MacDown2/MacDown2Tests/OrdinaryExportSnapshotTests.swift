@@ -176,7 +176,7 @@ extension OrdinaryExportSnapshotTests {
         let original = Data("# Already saved output".utf8)
         try original.write(to: fixture.outputURL)
         let model = fixture.coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: ""))
+        model.tabStore.newTab(document: FileDocument(text: "", recoveryBuffer: fixture.coordinator.recoveryBuffer))
         let controller = fixture.coordinator.makeWindowController(model: model)
         fixture.coordinator.controllers = [controller]
         defer {
@@ -297,7 +297,9 @@ extension OrdinaryExportSnapshotTests {
         let fixture = try makeFixture()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let model = fixture.coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: "# Frozen source"))
+        model.tabStore.newTab(
+            document: FileDocument(text: "# Frozen source", recoveryBuffer: fixture.coordinator.recoveryBuffer)
+        )
         let controller = fixture.coordinator.makeWindowController(model: model)
         fixture.coordinator.controllers = [controller]
         defer { fixture.coordinator.removeController(controller); controller.close() }

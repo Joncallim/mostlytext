@@ -38,7 +38,7 @@ struct CloseAfterRetireTests {
             workspaceStateStore: WorkspaceStateStore(defaults: defaults)
         )
         let model = coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: "one"))
+        model.tabStore.newTab(document: FileDocument(text: "one", recoveryBuffer: coordinator.recoveryBuffer))
         let controller = WindowController(
             model: model,
             coordinator: coordinator,

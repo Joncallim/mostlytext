@@ -31,7 +31,9 @@ struct DocumentCommandTargetTests {
         )
         func makeController(_ name: String) -> WindowController {
             let model = coordinator.makeWindowModel()
-            model.tabStore.newTab(document: FileDocument(text: "# \(name)\n"))
+            model.tabStore.newTab(
+                document: FileDocument(text: "# \(name)\n", recoveryBuffer: coordinator.recoveryBuffer)
+            )
             return WindowController(
                 model: model, coordinator: coordinator,
                 themeController: coordinator.themeController,

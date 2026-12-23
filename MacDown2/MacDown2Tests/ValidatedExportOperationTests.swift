@@ -54,7 +54,7 @@ struct ValidatedExportOperationTests {
             let source = "# \(name)\n\n[TOC]\n"
             try source.write(to: url, atomically: true, encoding: .utf8)
             let document = FileDocument(
-                fileURL: url, text: source
+                fileURL: url, text: source, recoveryBuffer: coordinator.recoveryBuffer
             )
             model.tabStore.newTab(document: document)
             return WindowController(

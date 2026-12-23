@@ -43,7 +43,7 @@ struct GoToLinePanelTests {
             workspaceStateStore: TestWorkspaceStateStore()
         )
         let model = coordinator.makeWindowModel()
-        let document = FileDocument(text: text)
+        let document = FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer)
         model.tabStore.newTab(document: document)
         let tabID = try #require(model.tabStore.activeTab).id
         let controller = WindowController(

@@ -39,7 +39,9 @@ struct ReopenWithEncodingTests {
             workspaceStateStore: WorkspaceStateStore(defaults: defaults)
         )
         let model = coordinator.makeWindowModel()
-        try model.tabStore.newTab(document: FileDocument(fileURL: url).load())
+        try model.tabStore.newTab(
+            document: FileDocument(fileURL: url, recoveryBuffer: coordinator.recoveryBuffer).load()
+        )
         let controller = WindowController(
             model: model,
             coordinator: coordinator,

@@ -232,7 +232,9 @@ extension UseDiskVersionRaceTests {
         model.tabStore.updateActiveDocument { _ in conflicted }
         #expect(await conflicted.persistRecovery())
         controller.afterUseExternalRecoveryCleanup = {
-            model.tabStore.newTab(document: FileDocument(text: "new active tab"))
+            model.tabStore.newTab(
+                document: FileDocument(text: "new active tab", recoveryBuffer: fixture.coordinator.recoveryBuffer)
+            )
         }
 
         let result = await controller.applyConflictResolution(
@@ -265,7 +267,9 @@ extension UseDiskVersionRaceTests {
         model.tabStore.updateActiveDocument { _ in conflicted }
         #expect(await conflicted.persistRecovery())
         controller.afterUseExternalRecoveryCleanup = {
-            model.tabStore.newTab(document: FileDocument(text: "new active tab"))
+            model.tabStore.newTab(
+                document: FileDocument(text: "new active tab", recoveryBuffer: fixture.coordinator.recoveryBuffer)
+            )
         }
         // The tab switch can enqueue unrelated recovery writes. Fail the reasserted inactive draft,
         // not whichever asynchronous persist happens to reach the executor first.
@@ -297,7 +301,9 @@ extension UseDiskVersionRaceTests {
         let originalID = try #require(model.activeDocument?.id)
         let original = try #require(model.activeDocument)
         fixture.controller.externalFileController.afterUseExternalRecoveryCleanup = {
-            model.tabStore.newTab(document: FileDocument(text: "other tab text"))
+            model.tabStore.newTab(
+                document: FileDocument(text: "other tab text", recoveryBuffer: fixture.coordinator.recoveryBuffer)
+            )
         }
 
         let result = await fixture.controller.externalFileController.reopenWithEncoding(.isoLatin1) { _ in true }
