@@ -38,6 +38,12 @@ public final class EditorTextView: NSTextView {
                 size.height = max(size.height, min(current.height, minimum))
             }
         }
+        // The last-row lookup can itself resize the view. This floor needs
+        // no layout and protects those nested calls as well as the outer one.
+        if size.width == current.width, size.height < current.height,
+           let floor = owningSystem?.redrawScrollerFloor, floor > 0, floor > size.height {
+            size.height = min(current.height, floor)
+        }
         super.setFrameSize(size)
     }
 

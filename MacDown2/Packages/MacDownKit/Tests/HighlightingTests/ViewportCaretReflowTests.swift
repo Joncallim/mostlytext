@@ -33,11 +33,24 @@ struct ViewportCaretReflowTests {
         try await runReflow(scenario, order: order)
     }
 
-    private func runReflow(_ scenario: Scenario, order: NotificationOrder) async throws {
+    @Test("A legacy scrollbar can hide and reappear while the edited paragraph reflows",
+          arguments: Scenario.allCases)
+    func autoHidingScroller(_ scenario: Scenario) async throws {
+        try await runReflow(scenario, order: .original, legacyScroller: true)
+    }
+
+    private func runReflow(_ scenario: Scenario, order: NotificationOrder, legacyScroller: Bool = false) async throws {
         let marker = scenario == .wrapped ? "Final" : "\n\n## Final"
         let source = String(repeating: "plain words ", count: 25) + marker + "\n\n"
             + String(repeating: "ordinary paragraph\n", count: 53000)
         try await withEditor(source: source) { system, highlighter, model in
+            if legacyScroller {
+                let scroll = try #require(system.textView.enclosingScrollView)
+                try #require(scroll.autohidesScrollers)
+                scroll.scrollerStyle = .legacy
+                scroll.tile()
+                try #require(scroll.scrollerStyle == .legacy)
+            }
             try await checkReflow(system, highlighter: highlighter, model: model, scenario: scenario, order: order)
         }
     }

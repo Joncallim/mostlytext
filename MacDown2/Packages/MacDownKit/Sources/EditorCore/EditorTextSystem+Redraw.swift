@@ -8,6 +8,7 @@ package final class EditorRedrawAnchor {
     fileprivate weak var clip: NSClipView?
     fileprivate weak var window: NSWindow?
     fileprivate var bounds: CGRect = .zero
+    fileprivate var scrollerFloor: CGFloat = 0
     fileprivate let insertion: NSRange
     fileprivate let revision: UInt64
 
@@ -35,6 +36,17 @@ extension EditorTextSystem {
         if textView.selectedRanges.count != 1 || selectedRange != anchor.insertion || textView.hasMarkedText() {
             redrawAnchor = nil
         }
+    }
+
+    /// Called from inside TextKit's frame setter. Use the captured clip
+    /// directly. Asking the scroll view to lay out here can reenter sizing.
+    var redrawScrollerFloor: CGFloat {
+        guard let anchor = redrawAnchor, anchor.scrollerFloor > 0,
+              anchor.revision == editRevision, anchor.clip?.bounds == anchor.bounds,
+              anchor.window?.firstResponder === textView, !isDetachedFromEditorView,
+              !isPerformingProgrammaticTextUpdate, !isApplyingMultiRangeTransaction
+        else { return 0 }
+        return anchor.scrollerFloor
     }
 
     /// TextKit may report less height between the plain and coloured
@@ -69,10 +81,18 @@ package extension EditorTextSystem {
         let clip = scrollView.contentView
         anchor.clip = clip
         anchor.bounds = clip.bounds
+        let reservesWidth = scrollView.scrollerStyle == .legacy && scrollView.autohidesScrollers &&
+            scrollView.hasVerticalScroller
         guard ownsRedraw(anchor), let caret = insertionRect(insertion, in: scrollView),
               anchor.shows(caret),
               ownsRedraw(anchor)
         else { return nil }
+        // A legacy scrollbar occupies layout width. If a transient estimate
+        // fits exactly, hiding it rewraps the document before we can recover
+        // the edited line. Keep a point of scrollable content for this edit.
+        if reservesWidth {
+            anchor.scrollerFloor = max(anchor.bounds.maxY, anchor.bounds.height + 1)
+        }
         return anchor
     }
 
