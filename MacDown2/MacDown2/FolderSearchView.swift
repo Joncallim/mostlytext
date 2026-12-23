@@ -8,14 +8,19 @@ import TextSearch
 struct FolderSearchView: View {
     @Environment(\.locale) private var locale
     @Bindable var model: FolderSearchModel
+    @State private var compactPrompt = true
     let reviewWindow: () -> NSWindow?
     let onOpen: (FolderSearchModel.PresentedResult, Int) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             FindBarLine {
-                TextField("Search in Folder…", text: $model.query)
+                // Change only the prompt as the available field width changes.
+                // The same field must keep its editor, selection and marked text.
+                TextField("Search in Folder…", text: $model.query, prompt: compactPrompt ? Text("Search") : nil)
                     .textFieldStyle(.plain)
+                    .onGeometryChange(for: Bool.self) { $0.size.width < 140 } action: { compactPrompt = $0 }
+                    .help("Search in Folder…")
                     .padding(.vertical, 4)
                     .disabled(model.isReplacing)
                     .accessibilityLabel("Folder search")

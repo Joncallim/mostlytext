@@ -33,7 +33,6 @@ struct DocumentEditorSplitView: View {
 
     @Environment(\.windowCoordinator) var coordinator
     @Environment(\.markdownPreviewNavigation) var markdownPreviewNavigation
-    /// Not `private`: read by DocumentEditorSplitView+EditorPane.swift.
     @Environment(\.appSettings) var appSettings
     @Environment(\.locale) var locale
 
@@ -52,7 +51,6 @@ struct DocumentEditorSplitView: View {
     @State var headingSession = HeadingPreviewSession()
     @State var mathDisplay: MathPreviewDisplay?
 
-    /// Not `private`: read by DocumentEditorSplitView+EditorPane.swift.
     var parseSession: MarkdownParseSession {
         parseStore.session(for: identity)
     }
@@ -76,7 +74,6 @@ struct DocumentEditorSplitView: View {
         tab.previewLayout ?? Self.defaultPreviewLayout(from: appSettings?.previewExport)
     }
 
-    /// Not `private`: read by DocumentEditorSplitView+EditorPane.swift.
     var editorConfiguration: EditorConfiguration {
         var config = EditorConfiguration.default
         if let editorSettings = appSettings?.editor {
@@ -85,19 +82,9 @@ struct DocumentEditorSplitView: View {
             config.showsInvisibles = editorSettings.showsInvisibles
         }
         config.scrollsPastEnd = false
-        // EPIC-22 §6.11, Slice 4a: every format now gets a real, profile-
-        // driven assist configuration — general mechanics (structural
-        // pairing, Tab/Shift-Tab indent, Smart Home, Return-maintains-
-        // indentation) for every format, Markdown's own additional behaviors
-        // (list/blockquote continuation, symmetric delimiter pairing) only
-        // for the exact Markdown format id. `WindowController` eagerly
-        // creates a text system with `.default` (still `.disabled`) before
-        // this format-specific configuration arrives, so a document can
-        // never receive a transient assist configuration meant for a
-        // different format.
-        // The per-document Syntax Mode override (Slice 9d) governs editing
-        // behaviour only; preview and outline gates keep using the file's
-        // real `document.format`.
+        // A syntax override changes editing assists. Preview and Outline keep
+        // using the file format. New text systems start with assists disabled
+        // until this view applies the tab's actual configuration.
         let syntaxFormatID = tab.syntaxFormat.id
         let isMarkdown = syntaxFormatID == "markdown"
         config.editingAssists = Self.assistConfiguration(from: appSettings?.editor, isMarkdown: isMarkdown)
@@ -154,7 +141,10 @@ struct DocumentEditorSplitView: View {
                 refreshRenderedPreviewBlocks()
             }
             .onChange(of: locale.identifier) { _, _ in
-                refreshOutline()
+                // Only the unsupported-format message stores a localized name.
+                if !isMarkdown, !isJSON {
+                    refreshOutline()
+                }
                 refreshRenderedPreviewBlocks()
             }
             .task(id: contributionTaskID) {
@@ -240,13 +230,18 @@ struct DocumentEditorSplitView: View {
     /// debounce) and refresh both outline channels. Split out of `.task(id:)`
     /// so the compiler can type-check the view body.
     private func loadInitialContent() async {
-        // #35: mirrors the exact-source change gate above — a non-Markdown,
-        // non-JSON document (or a JSON document, for the Markdown side, and
-        // vice versa) never reaches either parser, on open or on any later
-        // edit.
+        // Only send each parser the formats it supports, just as on edit.
         guard !Task.isCancelled, ownedDocument != nil else { return }
         if isMarkdown {
             let parser = parseSession
+            // Save As can keep the tab and text while changing the format.
+            // Retire the old explanation before the first parse suspends.
+            if case .unsupportedFormat = outlineController.availability {
+                outlineController.update(
+                    document: nil, isMarkdown: true,
+                    formatName: document.format.displayName(locale: locale), documentIdentity: parser.identity
+                )
+            }
             parser.setOptions(Self.markdownParseOptions(from: appSettings?.markdown))
             await parser.parseNow(text)
             guard !Task.isCancelled, ownedDocument != nil,
@@ -324,6 +319,7 @@ private extension DocumentEditorSplitView {
     /// D2: no parse of its own — a pure readout of the same `parseSession`
     /// the preview already reads.
     func refreshOutline() {
+        guard ownedDocument != nil else { return }
         let name = document.format.displayName(locale: locale)
         if !isMarkdown, !isJSON {
             outlineController.showUnsupportedFormat(name, documentIdentity: parseSession.identity)
