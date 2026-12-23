@@ -30,19 +30,23 @@ public extension EditorTextSystem {
         pendingReadingPosition ?? viewportSnapshot()
     }
 
+    /// A formatter may have moved a line break without removing the old
+    /// offset. The exact end of a shortened document has no fragment.
+    internal func hasReadingAnchor(_ snapshot: EditorViewportSnapshot) -> Bool {
+        guard let location = snapshot.topVisibleUTF16Offset, location >= 0,
+              !lineIndexNeedsRebuild, location < lineIndex.utf16Length,
+              let inset = snapshot.topVisibleFragmentOffset, inset.isFinite else { return false }
+        let line = lineIndex.line(atUTF16Offset: location)
+        return lineIndex.lineStartOffsets[line - 1] == location
+    }
+
     /// The caller has validated the document lifetime and source. A
     /// fragment may only start at a real line boundary in this revision.
     func restoreReadingPosition(_ snapshot: EditorViewportSnapshot) {
         guard !textView.hasMarkedText(), snapshot.selectedRange == selectedRange,
               snapshot.scrollOffset > 0, snapshot.scrollOffset.isFinite else { return }
-        if let location = snapshot.topVisibleUTF16Offset {
-            guard location >= 0, location < lineIndex.utf16Length, !lineIndexNeedsRebuild,
-                  let inset = snapshot.topVisibleFragmentOffset, inset.isFinite else { return }
-            let line = lineIndex.line(atUTF16Offset: location)
-            guard lineIndex.lineStartOffsets[line - 1] == location else { return }
-        } else if snapshot.topVisibleFragmentOffset != nil {
-            return
-        }
+        let pixelsOnly = snapshot.topVisibleUTF16Offset == nil && snapshot.topVisibleFragmentOffset == nil
+        guard pixelsOnly || hasReadingAnchor(snapshot) else { return }
         cancelPendingExternalViewport()
         readingRequest = UUID()
         pendingExternalViewport = snapshot

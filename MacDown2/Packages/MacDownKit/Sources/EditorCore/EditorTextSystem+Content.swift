@@ -127,7 +127,17 @@ public extension EditorTextSystem {
         storedSelectionSet = nil
         textView.setSelectedRange(clampedToLiveText(snapshot.selectedRange))
         pendingScrollOffset = max(0, snapshot.scrollOffset)
-        if let offset = snapshot.topVisibleUTF16Offset, offset < 0 || offset > lineIndex.utf16Length {
+        if continuesReading {
+            // Another write may precede first layout. Keep a current
+            // selection and fall back to pixels if the paragraph moved.
+            let anchored = hasReadingAnchor(snapshot)
+            pendingExternalViewport = EditorViewportSnapshot(
+                selectedRange: selectedRange, scrollOffset: snapshot.scrollOffset,
+                topVisibleUTF16Offset: anchored ? snapshot.topVisibleUTF16Offset : nil,
+                topVisibleFragmentOffset: anchored ? snapshot.topVisibleFragmentOffset : nil
+            )
+            readingRequest = UUID()
+        } else if let offset = snapshot.topVisibleUTF16Offset, offset < 0 || offset > lineIndex.utf16Length {
             // The reader's paragraph was removed. Drop its location, but
             // keep the raw fallback owned by this reload so new input or
             // a revision change can still cancel it before layout.
@@ -138,17 +148,6 @@ public extension EditorTextSystem {
             pendingExternalViewport = snapshot
         }
         pendingExternalViewportRevision = editRevision
-        if continuesReading, let position = pendingExternalViewport {
-            // Another formatter write may arrive before any clip has
-            // settled. Rebind the request to the new revision and to the
-            // actual selection after a possible shrink.
-            pendingExternalViewport = EditorViewportSnapshot(
-                selectedRange: selectedRange, scrollOffset: position.scrollOffset,
-                topVisibleUTF16Offset: position.topVisibleUTF16Offset,
-                topVisibleFragmentOffset: position.topVisibleFragmentOffset
-            )
-            readingRequest = UUID()
-        }
         if clearUndo {
             history.resetForReplacement()
         }
