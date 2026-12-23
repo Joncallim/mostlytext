@@ -2,6 +2,7 @@ import AppSettings
 import FileCore
 import FileTree
 import Foundation
+@testable import MacDown2
 import Testing
 import Workspace
 
