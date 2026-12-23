@@ -6,8 +6,9 @@ import Testing
 extension EditorLargeScrollGeometryTests {
     /// Find selected the final match while the scroll view clamped hundreds of
     /// lines earlier. This source is well below the whole-document estimate.
-    @Test("A wrapped document exposes its tail to both the scrollbar and navigation")
-    func measuredDocumentReachesItsTailAndReleasesOldHeight() async throws {
+    @Test("A wrapped document exposes its tail to both the scrollbar and navigation",
+          arguments: WrappedJourney.allCases)
+    private func measuredDocumentReachesItsTailAndReleasesOldHeight(_ journey: WrappedJourney) async throws {
         let block = """
         # Heading with `code`
 
@@ -28,16 +29,25 @@ extension EditorLargeScrollGeometryTests {
             + String(repeating: block, count: 253) + "\n## Tail zebra\n\n"
         try #require(source.utf8.count == 49418)
         try #require(source.utf16.count < ContentHeightMeter.estimationThreshold)
-        try await verifyWrappedDocument(source, target: (source as NSString).range(of: "zebra"))
+        try await verifyWrappedDocument(source, journey: journey, target: (source as NSString).range(of: "zebra"))
     }
 
-    private func verifyWrappedDocument(_ source: String, target: NSRange) async throws {
+    private enum WrappedJourney: CaseIterable, Sendable {
+        case manual
+        case find
+        case changedLayout
+        case interrupted
+    }
+
+    private func verifyWrappedDocument(_ source: String, journey: WrappedJourney, target: NSRange) async throws {
         let model = WrappedSource(source)
         let identity = UUID().uuidString
         let store = EditorTextSystemStore()
+        var configuration = EditorConfiguration.default
+        configuration.scrollsPastEnd = false
         let host = NSHostingView(rootView: EditorView(
             text: Binding(get: { model.text }, set: { model.text = $0 }),
-            identity: identity, configuration: .default, store: store
+            identity: identity, configuration: configuration, store: store, onLayoutChange: { model.didLayout?() }
         ))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 230),
                               styleMask: [.titled], backing: .buffered, defer: false)
@@ -52,6 +62,26 @@ extension EditorLargeScrollGeometryTests {
         scroll.layoutSubtreeIfNeeded()
         system.syncFrameHeightToContent()
         let height = system.textView.frame.height
+        switch journey {
+        case .manual:
+            try await verifyManual(system, scroll: scroll, target: target)
+        case .find:
+            try await verifyFind(system, scroll: scroll, target: target)
+        case .changedLayout:
+            try await verifyResizing(system, window: window, scroll: scroll, target: target)
+        case .interrupted:
+            try verifySupersession(system, model: model, target: target)
+        }
+        #expect(system.text.utf8.elementsEqual(source.utf8))
+        model.text = "short\n"
+        system.setText(model.text)
+        scroll.layoutSubtreeIfNeeded()
+        system.syncFrameHeightToContent()
+        #expect(system.textView.frame.height < height / 2)
+    }
+
+    private func verifyManual(_ system: EditorTextSystem, scroll: NSScrollView, target: NSRange) async throws {
+        let height = system.textView.frame.height
         let clip = scroll.contentView
         clip.scroll(to: NSPoint(x: clip.bounds.minX, y: height - clip.bounds.height))
         scroll.reflectScrolledClipView(clip)
@@ -64,19 +94,66 @@ extension EditorLargeScrollGeometryTests {
         let revealed = try await visibleTail(system: system, scroll: scroll, tail: target)
         #expect(revealed.map { NSIntersectionRange($0, target) == target } == true, "Requested match must be visible")
         #expect(system.selectedRange == first)
-        #expect(system.text.utf8.elementsEqual(source.utf8))
+    }
 
-        model.text = "short\n"
-        system.setText(model.text)
-        scroll.layoutSubtreeIfNeeded()
+    private func verifyFind(_ system: EditorTextSystem, scroll: NSScrollView, target: NSRange) async throws {
+        await withCheckedContinuation { finished in
+            system.revealSelection(utf16Range: target, flash: false, animated: true) { finished.resume() }
+        }
+        #expect(system.selectedRange == target)
+        let visible = try await visibleTail(system: system, scroll: scroll, tail: target)
+        #expect(visible.map { NSIntersectionRange($0, target) == target } == true, "Find must show its selection")
+    }
+
+    private func verifyResizing(
+        _ system: EditorTextSystem, window: NSWindow, scroll: NSScrollView, target: NSRange
+    ) async throws {
+        var config = EditorConfiguration.default
+        config.scrollsPastEnd = false
+        config.font = .monospacedSystemFont(ofSize: 24, weight: .regular)
+        system.apply(config)
         system.syncFrameHeightToContent()
-        #expect(system.textView.frame.height < height / 2)
+        let tall = system.textView.frame.height
+        config.font = EditorConfiguration.default.font
+        system.apply(config)
+        system.syncFrameHeightToContent()
+        let narrow = system.textView.frame.height
+        #expect(narrow < tall * 0.75)
+        let width = system.textView.frame.width
+        window.setContentSize(NSSize(width: 910, height: 230))
+        window.contentView?.layoutSubtreeIfNeeded()
+        system.scheduleFrameHeightSync()
+        await system.frameSyncTask?.value
+        try #require(system.textView.frame.width > width)
+        #expect(system.textView.frame.height < narrow)
+        window.setContentSize(NSSize(width: 440, height: 230))
+        window.contentView?.layoutSubtreeIfNeeded()
+        try #require(system.textView.frame.width <= width)
+        try await verifyFind(system, scroll: scroll, target: target)
+    }
+
+    private func verifySupersession(_ system: EditorTextSystem, model: WrappedSource, target: NSRange) throws {
+        system.textView.frame.size.height = 230
+        var interrupted = false
+        model.didLayout = {
+            guard system.textView.frame.height > 230 else { return }
+            model.didLayout = nil
+            interrupted = true
+            system.scrollOffset = 0
+        }
+        defer { model.didLayout = nil }
+        system.scrollToVisible(utf16Range: target)
+        try #require(interrupted)
+        #expect(system.scrollOffset < 100)
+        #expect(system.sourceReveal == nil)
     }
 }
 
 @MainActor
 private final class WrappedSource {
     var text: String
+    var didLayout: (() -> Void)?
+
     init(_ text: String) {
         self.text = text
     }

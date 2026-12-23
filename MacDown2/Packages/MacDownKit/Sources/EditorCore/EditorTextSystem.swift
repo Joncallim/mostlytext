@@ -337,14 +337,8 @@ public final class EditorTextSystem {
         // paragraph meter's height on a very large source. Its current usage
         // bound is a layout-owned lower bound for the scroll frame, including
         // after undo/redo. Do not carry it between text/width revisions.
-        let observedHeight: CGFloat
-        if string.length > ContentHeightMeter.estimationThreshold {
-            let usage = layoutManager.usageBoundsForTextContainer.maxY
-            let candidate = usage + textView.textContainerInset.height * 2
-            observedHeight = usage >= 0 && candidate.isFinite && candidate >= 0 ? candidate : 0
-        } else {
-            observedHeight = 0
-        }
+        let estimatesWholeText = string.length > ContentHeightMeter.estimationThreshold
+        let observedHeight = estimatesWholeText ? layoutHeight : 0
         guard signature != lastFrameSyncSignature else {
             measuredContentHeight = max(measuredContentHeight, observedHeight)
             applyMeasuredFrameHeight(scrollView: scrollView)
@@ -362,13 +356,25 @@ public final class EditorTextSystem {
         applyMeasuredFrameHeight(scrollView: scrollView)
     }
 
+    private var layoutHeight: CGFloat {
+        let usage = layoutManager.usageBoundsForTextContainer.maxY
+        let candidate = usage + textView.textContainerInset.height * 2
+        return usage >= 0 && candidate.isFinite && candidate >= 0 ? candidate : 0
+    }
+
     /// Grow or shrink to the current measurement. Checking the clip can
     /// reenter navigation, so read the measurement only after that check.
     func applyMeasuredFrameHeight(scrollView: NSScrollView) {
         let revision = editRevision
+        // Even individual paragraph measurements can underestimate wrapping.
+        // Use the mounted layout for this pass only. Caching its old height
+        // would prevent a newly widened or shortened source from shrinking.
+        let mounted = textView.window != nil && !isDetachedFromEditorView
+        let measured = (textView.textStorage?.length ?? 0) <= ContentHeightMeter.estimationThreshold
+        let liveHeight = mounted && measured ? layoutHeight : 0
         let floor = activeRedrawHeight
         guard revision == editRevision, self.scrollView === scrollView else { return }
-        let height = max(measuredContentHeight, scrollView.bounds.height, floor)
+        let height = max(measuredContentHeight, scrollView.bounds.height, floor, liveHeight)
         if textView.frame.height != height {
             textView.frame.size.height = height
         }
