@@ -193,11 +193,7 @@ struct ExportCoordinator {
                         url: url, format: selectionModel.format, style: selectionModel.style
                     )
                     session.finish(Result {
-                        let document = try origin.documentAfterPanel()
-                        try origin.didFreezeInputs()
-                        return try acceptExport(
-                            document: document, selection: selection, publicationLease: origin.publicationLease
-                        )
+                        try acceptExport(origin: origin, selection: selection)
                     })
                 }
             }
@@ -328,6 +324,12 @@ extension ExportCoordinator {
         let parseOptions: MarkdownParseOptions
         let admission: ExportDestinationAdmission
         let registration: UUID
+    }
+
+    func acceptExport(origin: OrdinaryExportOrigin, selection: ExportSelection) throws -> AcceptedExport {
+        let document = try origin.documentAfterPanel()
+        try origin.didFreezeInputs()
+        return try acceptExport(document: document, selection: selection, publicationLease: origin.publicationLease)
     }
 
     func acceptExport(

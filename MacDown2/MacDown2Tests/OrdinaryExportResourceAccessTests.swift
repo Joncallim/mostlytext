@@ -125,3 +125,104 @@ extension OrdinaryExportSnapshotTests {
         #expect(try String(contentsOf: output, encoding: .utf8).contains("Source"))
     }
 }
+
+extension OrdinaryExportSnapshotTests {
+    @Test func differentDirectoryAtTheOriginalPathCannotSupplyImages() async throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let parent = fixture.directory.appendingPathComponent("source", isDirectory: true)
+        let old = fixture.directory.appendingPathComponent("original", isDirectory: true)
+        try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
+        let file = parent.appendingPathComponent("draft.md")
+        let image = parent.appendingPathComponent("photo.png")
+        let markdown = Data("![source](photo.png)".utf8)
+        try markdown.write(to: file)
+        try Data([1]).write(to: image)
+        let document = try FileDocument(fileURL: file, recoveryBuffer: fixture.coordinator.recoveryBuffer).load()
+        let parser = GatedExportParseExecutor(holdFirst: false)
+        let accepted = try fixture.exporter.acceptExport(
+            document: document,
+            selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded),
+            publicationLease: ExportLifetimeLease()
+        )
+        await #expect(throws: ExportError.self) {
+            try await fixture.exporter.exportAcceptedDocument(accepted, engine: parser, openResourceAccess: { root in
+                do {
+                    try FileManager.default.moveItem(at: parent, to: old)
+                    try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
+                    // Even the same physical Markdown file cannot grant the replacement parent.
+                    try FileManager.default.linkItem(at: old.appendingPathComponent("draft.md"), to: file)
+                    try Data([2]).write(to: image)
+                } catch { Issue.record(error) }
+                return try? ExportResourceAccess(openingDirectory: root)
+            })
+        }
+        #expect(await parser.callsSnapshot().isEmpty)
+        #expect(try Data(contentsOf: image) == Data([2]))
+        #expect(try Data(contentsOf: old.appendingPathComponent("photo.png")) == Data([1]))
+        #expect(try Data(contentsOf: file) == markdown)
+        try checkNoPublication(in: fixture)
+        fixture.exporter.documentProtections.documentsWillPublish(urls: [fixture.outputURL], identities: [])
+        try accepted.publicationLease.checkActive()
+    }
+
+    @Test(arguments: [true, false])
+    func saveAsOrFolderReplacementBeforeAcquisitionRevokesTheExport(saveAs: Bool) async throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let source = fixture.directory.appendingPathComponent("source.md")
+        let copy = fixture.directory.appendingPathComponent("second.md")
+        let contents = Data("# Saved source".utf8)
+        try contents.write(to: source)
+        let original = try await FileDocument.create(
+            fileURL: source, recoveryBuffer: fixture.coordinator.recoveryBuffer
+        ).load()
+        let model = fixture.coordinator.makeWindowModel()
+        model.tabStore.newTab(document: original)
+        let owner = fixture.coordinator.makeWindowController(model: model)
+        fixture.coordinator.controllers = [owner]
+        defer { fixture.coordinator.removeController(owner); owner.close() }
+        let origin = try #require(OrdinaryExportOrigin.capture(controller: owner))
+        let accepted = try fixture.exporter.acceptExport(
+            origin: origin, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded)
+        )
+        let parser = GatedExportParseExecutor(holdFirst: false)
+        let signal = DispatchSemaphore(value: 0)
+        await #expect(throws: CancellationError.self) {
+            try await fixture.exporter.exportAcceptedDocument(accepted, engine: parser, openResourceAccess: { root in
+                Task { @MainActor in
+                    if saveAs {
+                        await model.saveAs(to: copy, expecting: original)
+                    } else {
+                        model.setFolderRoot(root)
+                    }
+                    signal.signal()
+                }
+                #expect(signal.wait(timeout: .now() + 10) == .success)
+                return try? ExportResourceAccess(openingDirectory: root)
+            })
+        }
+        #expect(model.activeDocument?.fileURL == (saveAs ? copy : source))
+        #expect(try Data(contentsOf: source) == contents)
+        if saveAs {
+            #expect(try Data(contentsOf: copy) == contents)
+        } else {
+            #expect(model.folderURL == source.deletingLastPathComponent())
+        }
+        #expect(await parser.callsSnapshot().isEmpty)
+        try checkNoPublication(in: fixture)
+    }
+
+    private func checkNoPublication(in fixture: Fixture) throws {
+        let assets = fixture.outputURL.deletingPathExtension().appendingPathExtension("assets")
+        #expect(!FileManager.default.fileExists(atPath: fixture.outputURL.path))
+        if FileManager.default.fileExists(atPath: assets.path) {
+            let names = try FileManager.default.contentsOfDirectory(atPath: assets.path)
+            for name in names where name.hasSuffix(".png") {
+                let bytes = try Data(contentsOf: assets.appendingPathComponent(name))
+                #expect(bytes != Data([2]))
+            }
+            #expect(names.isEmpty)
+        }
+    }
+}
