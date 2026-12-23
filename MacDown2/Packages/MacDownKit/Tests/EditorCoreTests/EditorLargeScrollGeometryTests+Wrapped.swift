@@ -33,8 +33,8 @@ extension EditorLargeScrollGeometryTests {
     }
 
     @Test("Typing into the last empty line keeps the entire insertion visible",
-          arguments: [NSScroller.Style.legacy, .overlay])
-    func typingAtVisibleEnd(_ style: NSScroller.Style) async throws {
+          arguments: [NSScroller.Style.legacy, .overlay], [false, true])
+    func typingAtVisibleEnd(_ style: NSScroller.Style, settled: Bool) async throws {
         let source = (1 ... 202).map { line in
             let body = switch line {
             case 185: "## Locate here"
@@ -49,12 +49,12 @@ extension EditorLargeScrollGeometryTests {
         let store = EditorTextSystemStore()
         var config = EditorConfiguration.default
         config.scrollsPastEnd = false
-        config.font = .monospacedSystemFont(ofSize: 16, weight: .regular)
+        config.font = try #require(NSFont(name: "Menlo", size: 16))
         let host = NSHostingView(rootView: EditorView(
             text: Binding(get: { model.text }, set: { model.text = $0 }),
             identity: identity, configuration: config, store: store
         ))
-        let frame = NSRect(x: 0, y: 0, width: 438, height: 516)
+        let frame = NSRect(x: 0, y: 0, width: 438, height: 518)
         let window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.animationBehavior = .none
@@ -68,11 +68,31 @@ extension EditorLargeScrollGeometryTests {
         scroll.scrollerStyle = style
         scroll.tile()
         system.syncFrameHeightToContent()
+        // The first jump can arrive immediately after the scroller changes
+        // the wrapping width, or later in an already displayed editor.
+        if settled {
+            await system.frameSyncTask?.value
+            scroll.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+        }
         let end = NSRange(location: source.utf16.count, length: 0)
         await withCheckedContinuation { done in
             system.revealSelection(utf16Range: end, flash: false, animated: true) { done.resume() }
         }
         try await verifyEndTyping(system, scroll: scroll, model: model)
+    }
+
+    /// In split view, computing the status counts gives the scroll view
+    /// an extra 17 points before the second row returns. Use both real
+    /// viewport heights from the window trace and let AppKit tile them.
+    private func cycleStatusHeight(in scroll: NSScrollView) throws {
+        let window = try #require(scroll.window)
+        for height: CGFloat in [535, 518] {
+            window.setContentSize(NSSize(width: 438, height: height))
+            window.contentView?.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+            try #require(scroll.contentView.bounds.height == height)
+        }
     }
 
     private func verifyEndTyping(_ system: EditorTextSystem, scroll: NSScrollView, model: WrappedSource) async throws {
@@ -85,8 +105,9 @@ extension EditorLargeScrollGeometryTests {
         print("END_BEFORE \(before) clip=\(clip) frame=\(view.frame)")
         try #require(before.maxY <= clip.maxY && before.minY >= clip.minY)
         for character in ["z", "q"] {
-            view.insertText(character, replacementRange: view.selectedRange())
+            view.insertText(character, replacementRange: NSRange(location: NSNotFound, length: 0))
             expected += character
+            try cycleStatusHeight(in: scroll)
             await system.frameSyncTask?.value
             scroll.layoutSubtreeIfNeeded()
             view.window?.displayIfNeeded()
