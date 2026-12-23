@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import EditorCore
 @testable import MacDown2
 import SwiftUI
@@ -33,8 +34,9 @@ struct FindBarLayoutTests {
         let name = "Regular Expression"
         let control = bar()
         let host = NSHostingView(rootView: control.optionToggle(".*", isOn: .constant(false), help: name))
-        let frame = NSRect(x: 0, y: 0, width: 96, height: 42)
+        let frame = NSRect(x: 0, y: 0, width: 180, height: 52)
         let window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.title = UUID().uuidString
         window.isReleasedWhenClosed = false
         window.animationBehavior = .none
         window.contentView = host
@@ -44,17 +46,42 @@ struct FindBarLayoutTests {
             host.rootView = control.optionToggle(".*", isOn: .constant(enabled), help: name)
             host.layoutSubtreeIfNeeded()
             host.display()
-            await Task.yield()
-            let options = HeadingNativeHarness.nodes(in: host).compactMap { $0 as? any NSAccessibilityProtocol }
-            let metadata = options.map { item in
-                let value = item.accessibilityValue() as? NSNumber
-                return "\(item.accessibilityRole()?.rawValue ?? "-") \(item.accessibilityLabel() ?? "-") "
-                    + "\(item.accessibilityTitle() ?? "-") \(value?.stringValue ?? "-")"
-            }
-            let option = try #require(options.first {
-                $0.accessibilityLabel() == name || $0.accessibilityTitle() == name
-            }, "Expected the full option name in \(metadata)")
-            #expect((option.accessibilityValue() as? NSNumber)?.boolValue == enabled)
+            let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+            var labels: [String] = []
+            var found: Bool?
+            repeat {
+                await Task.yield()
+                labels.removeAll()
+                found = findState(name, in: window.title, labels: &labels)
+                if found == enabled { break }
+                try await Task.sleep(for: .milliseconds(20))
+            } while ContinuousClock.now < deadline
+            #expect(found == enabled, "Find option values in \(labels)")
         }
+    }
+
+    private func findState(_ name: String, in title: String, labels: inout [String]) -> Bool? {
+        func attribute(_ key: String, in element: AXUIElement) -> CFTypeRef? {
+            var value: CFTypeRef?
+            return AXUIElementCopyAttributeValue(element, key as CFString, &value) == .success ? value : nil
+        }
+        let app = AXUIElementCreateApplication(ProcessInfo.processInfo.processIdentifier)
+        AXUIElementSetMessagingTimeout(app, 0.5)
+        guard let windows = attribute(kAXWindowsAttribute, in: app) as? [AXUIElement],
+              let window = windows.first(where: { attribute(kAXTitleAttribute, in: $0) as? String == title })
+        else { return nil }
+        var nodes = [window]
+        for _ in 0 ..< 48 {
+            guard let node = nodes.popLast() else { break }
+            let label = attribute(kAXDescriptionAttribute, in: node) as? String
+            let text = attribute(kAXTitleAttribute, in: node) as? String
+            let value = attribute(kAXValueAttribute, in: node) as? NSNumber
+            labels.append("\(label ?? "-") \(text ?? "-") \(value?.stringValue ?? "-")")
+            if label == name || text == name { return value?.boolValue }
+            if let children = attribute(kAXChildrenAttribute, in: node) as? [AXUIElement] {
+                nodes.append(contentsOf: children)
+            }
+        }
+        return nil
     }
 }
