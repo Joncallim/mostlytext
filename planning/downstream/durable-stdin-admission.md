@@ -22,25 +22,20 @@ Create a managed FileDocument, mark it dirty even when empty and verify recovery
 Then construct an ordinary window model/controller, but keep it in a separate
 private staging pool: it is not a visible/current document or a Close All target.
 
-All ordinary canonical session snapshots and their current-generation comparison
-include staged controllers. Invalidate older captured session snapshots when a
-stage is registered or withdrawn; never allow an older autosave to erase the
-restoration reference. Use the existing recovery-first, conditional/read-back
-verified canonical publisher. The stage's document ID, epoch, exact text,
-mutation and encoding remain fixed until publication is proven.
+Only a command-specific publication may include its own staged controller.
+Ordinary autosaves and Quit enumerate the visible controller pool. Resource
+protection still considers the hidden stages. Keep the stage's document ID,
+epoch, exact text, mutation and encoding fixed throughout preparation.
 
-After a successful verified publication, recheck admission/termination and stage
-ownership. Bind its stable logical lifetime, move it into the ordinary controller
-pool and show it synchronously, without suspension across binding/exposure. The
-receipt may then acknowledge. Additional file paths use the existing open path;
-if stdin cannot be admitted, reject before opening any associated files.
+Recheck admission, termination and stage ownership after asynchronous work.
+Verify the conditional canonical publication, bind the logical lifetime and
+show the window in one main-actor turn. Only then may the receipt acknowledge.
+Reject an unadmitted input before opening any associated file paths.
 
-Quit suspends receipt admission before its recovery/session snapshot. A staged
-source is included if it was already registered; an input still preparing may
-not create a new stage after suspension. A cancelled Quit resumes normal work;
-a confirmed safe Quit never permits another binding. Successful Save As uses
-the existing durable source/destination transition and keeps the logical CLI
-lifetime. Cancelled close remains pending; confirmed retirement completes wait.
+Quit suspends admission before taking its snapshot. Cancellation resumes
+normal work. A confirmed safe Quit prevents another binding. Successful
+Save As keeps the logical CLI lifetime. Cancelled close keeps the wait
+pending until confirmed retirement.
 
 ## Failure and recovery limits
 

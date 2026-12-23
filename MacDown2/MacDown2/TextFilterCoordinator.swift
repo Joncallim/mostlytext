@@ -186,7 +186,9 @@ struct TextFilterCoordinator {
               coordinator.controllers.contains(where: { $0 === controller }),
               let window = controller.window, let activeTab = controller.model.tabStore.activeTab,
               let textSystem = controller.editorStore.existingSystem(for: activeTab.id.uuidString),
-              textSystem.canApplyCommandEdit
+              // The filter protocol accepts one input and replacement range.
+              // AppKit can report just the primary caret for a column selection.
+              textSystem.canApplyCommandEdit, !textSystem.selectionSet.isMultiple
         else { return nil }
         return TextFilterEditingTarget(
             controller: controller,
