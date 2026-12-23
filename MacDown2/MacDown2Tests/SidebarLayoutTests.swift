@@ -14,20 +14,27 @@ struct SidebarLayoutTests {
     func folderReplaceActionWrapsWithoutTakingSpaceFromTheField(_ language: String) {
         /// The search field and options already wrap independently. Measure
         /// only the additional room requested by revealing the replacement row.
-        func height(at width: CGFloat, replacing: Bool) -> CGFloat {
+        func size(at width: CGFloat, visible: Bool, running: Bool = false) -> CGSize {
             let model = FolderSearchModel(index: WorkspaceFileIndex())
-            model.isReplaceVisible = replacing
+            model.isReplaceVisible = visible
+            if running {
+                model.isReplacing = true
+                model.replaceCompleted = 123
+                model.replaceTotal = 456
+            }
             let host = NSHostingController(rootView: VStack {
                 FolderSearchView(model: model, reviewWindow: { nil }, onOpen: { _, _ in })
             }.lineLimit(1).environment(\.locale, Locale(identifier: language)))
-            return host.sizeThatFits(in: CGSize(width: width, height: 500)).height
+            return host.sizeThatFits(in: CGSize(width: width, height: 500))
         }
-        func additionalHeight(at width: CGFloat) -> CGFloat {
-            height(at: width, replacing: true) - height(at: width, replacing: false)
-        }
-        let wide = additionalHeight(at: 336)
+        let wide = size(at: 336, visible: true).height - size(at: 336, visible: false).height
+        let narrow = size(at: 84, visible: true)
+        let running = size(at: 84, visible: true, running: true)
         #expect(wide > 0)
-        #expect(additionalHeight(at: 84) > wide)
+        #expect(narrow.width <= 84)
+        #expect(narrow.height - size(at: 84, visible: false).height > wide)
+        #expect(running.width <= 84)
+        #expect(running.height > narrow.height)
     }
 
     @Test(arguments: ["en", "fr", "pl", "ja"])
