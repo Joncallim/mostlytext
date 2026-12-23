@@ -1,8 +1,24 @@
 import CoreFoundation
+import FileCore
 import Foundation
 import JSONSupport
 
 public enum FileTreeInstallationAdmission {
+    /// A lexical name can be reused. Never remint access from that hint
+    /// alone or prompt for access while evaluating an old installation.
+    static func resolvedPath(_ bookmark: Data?, alias: URL?) -> URL? {
+        guard let bookmark else { return nil }
+        var stale = false
+        guard let url = try? URL(resolvingBookmarkData: bookmark,
+                                 options: [.withSecurityScope, .withoutUI, .withoutMounting],
+                                 relativeTo: nil, bookmarkDataIsStale: &stale),
+            url.isFileURL, let object = PhysicalFileIdentity(url: url).fileObjectID
+        else { return nil }
+        guard let alias else { return url }
+        guard alias.isFileURL, PhysicalFileIdentity(url: alias).fileObjectID == object else { return nil }
+        return alias
+    }
+
     public static func admits(_ domain: [String: Any]) -> Bool {
         if let raw = domain["fileTree.filter"] {
             guard let data = raw as? Data, let fields = fields(data),

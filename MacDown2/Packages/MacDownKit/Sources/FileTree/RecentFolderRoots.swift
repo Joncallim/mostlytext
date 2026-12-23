@@ -194,16 +194,23 @@ public final class RecentFolderRoots {
         }
     }
 
+    /// The stored name is a display preference, not authority to replace a
+    /// missing bookmark. Preserve a usable alias only for the same folder.
+    public static func installationFolder(bookmark: Data?, alias: URL?) -> URL? {
+        guard let folder = FileTreeInstallationAdmission.resolvedPath(bookmark, alias: alias),
+              FileTreeRootIdentity(url: folder) != nil else { return nil }
+        return folder
+    }
+
     /// Refresh grants only for already-created descendants of the new owned
     /// installation. Outside or unresolved bookmarks remain byte-identical.
     public static func relocatedInstallationBookmarks(_ values: [Data],
                                                       map: (URL) throws -> URL?) throws -> [Data] {
         try values.map { data in
             let stored = try? JSONDecoder().decode(StoredRoot.self, from: data)
-            var stale = false
-            let old = stored?.lexicalURL ?? (try? URL(resolvingBookmarkData: data, options: [.withSecurityScope],
-                                                      relativeTo: nil, bookmarkDataIsStale: &stale))
-            guard let old, let new = try map(old) else { return data }
+            guard let old = installationFolder(bookmark: stored?.bookmark ?? data, alias: stored?.lexicalURL),
+                  let new = try map(old), FileTreeRootIdentity(url: new) != nil
+            else { return data }
             return try JSONEncoder().encode(StoredRoot(bookmark: new.bookmarkData(options: .withSecurityScope),
                                                        lexicalURL: new))
         }

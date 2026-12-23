@@ -281,13 +281,12 @@ public final class RecentFileDocuments {
     public static func relocatedInstallationBookmarks(_ values: [Data],
                                                       map: (URL) throws -> URL?) throws -> [Data] {
         try values.map { data in
-            // A legacy bookmark or a reused source path cannot prove the
-            // mapped file came from the recorded object. Never mint an
-            // identity for that path; preserve the original record instead.
+            // Require the live grant and the recorded file fingerprint.
             guard let stored = try? JSONDecoder().decode(StoredDocument.self, from: data),
                   let expected = stored.fingerprint,
-                  Fingerprint(of: stored.lexicalURL) == expected,
-                  let new = try map(stored.lexicalURL)
+                  let path = FileTreeInstallationAdmission.resolvedPath(stored.bookmark, alias: stored.lexicalURL),
+                  Fingerprint(of: path) == expected,
+                  let new = try map(path)
             else { return data }
             return try JSONEncoder().encode(StoredDocument(bookmark: new.bookmarkData(options: .withSecurityScope),
                                                            lexicalURL: new, fingerprint: Fingerprint(of: new)))

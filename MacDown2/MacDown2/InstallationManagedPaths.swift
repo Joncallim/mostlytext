@@ -1,5 +1,6 @@
 import AppSettings
 import FileCore
+import FileTree
 import Foundation
 import Workspace
 
@@ -32,8 +33,11 @@ enum InstallationManagedPaths {
                 session.tabs[index].fileURL = new
                 changed = true
             }
-            if let new = try mappedFolder(original, from: source, to: locations.dataDirectory) {
+            if let folder = RecentFolderRoots.installationFolder(
+                bookmark: original.folderRootBookmark, alias: original.folderRootAlias
+            ), let new = mapped(folder, from: source, to: locations.dataDirectory) {
                 try validateOwned(new, beneath: locations.dataDirectory)
+                guard FileTreeRootIdentity(url: new) != nil else { continue }
                 session.tabs[index].folderRootAlias = new
                 session.tabs[index].folderRootBookmark = try new.bookmarkData(options: .withSecurityScope)
                 changed = true
@@ -42,17 +46,6 @@ enum InstallationManagedPaths {
         if changed, !store.publishInstallationSession(session, expecting: snapshot.rawDigest) {
             throw LegacyMigrationFailure.transactionExists
         }
-    }
-
-    private static func mappedFolder(_ record: TabRecord, from source: URL, to destination: URL) throws -> URL? {
-        if let alias = record.folderRootAlias {
-            return mapped(alias, from: source, to: destination)
-        }
-        guard let bookmark = record.folderRootBookmark else { return nil }
-        var stale = false
-        guard let resolved = try? URL(resolvingBookmarkData: bookmark, options: [.withSecurityScope, .withoutUI],
-                                      relativeTo: nil, bookmarkDataIsStale: &stale) else { return nil }
-        return mapped(resolved, from: source, to: destination)
     }
 
     static func mapped(_ url: URL, from source: URL, to destination: URL) -> URL? {
