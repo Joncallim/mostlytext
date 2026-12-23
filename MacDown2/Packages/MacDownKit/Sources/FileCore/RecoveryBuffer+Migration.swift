@@ -101,7 +101,9 @@ package extension RecoveryBuffer {
     /// Save As can replace the file at its original URL. Keep the old session
     /// usable until its successor has been verified. Unlike a rename, the
     /// document ID is unchanged and the two drafts have distinct epoch files.
-    func persistSuccessor(_ document: FileDocument, replacing source: FileDocument) throws -> Bool {
+    func persistSuccessor(
+        _ document: FileDocument, replacing source: FileDocument, staged: FileDocument? = nil
+    ) throws -> Bool {
         try loadFenceLedgerIfNeeded()
         let id = document.id
         let from = source.recoveryEpoch.uuidString.lowercased()
@@ -120,8 +122,9 @@ package extension RecoveryBuffer {
             let recorded = RecoveryMigrationRecord(destinationDocumentID: id, destinationEpoch: nextEpoch)
             guard fenceLedger.migrations[previous.fenceKey] == recorded else { return false }
             if clean {
-                guard canRemoveSource(id, version: version, epoch: nextEpoch) else { return false }
-                return try !Self.recoveryItemExists(url)
+                guard try clearSupersededDraft(document, staged: nil) else { return false }
+                record(version, kind: .remove, for: id, epoch: nextEpoch)
+                return true
             }
             return try hasRecordedSnapshot(content: document.text, for: id, version: version,
                                            epoch: document.recoveryEpoch) ||
@@ -137,7 +140,7 @@ package extension RecoveryBuffer {
         // The old session must also find the first edit *after* a clean
         // handoff, even when publishing the new session fails.
         if clean {
-            guard try !Self.recoveryItemExists(url) else { return false }
+            guard try clearSupersededDraft(document, staged: staged) else { return false }
         } else {
             try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
             try DurableFileWriter.write(Data(document.text.utf8), to: url)
@@ -146,6 +149,29 @@ package extension RecoveryBuffer {
         guard try authorizeLifetime(id, epoch: nextEpoch, maySupersede: true, preceding: previous) else { return false }
         record(version, kind: kind, for: id, epoch: nextEpoch)
         activateLifetime(id, epoch: nextEpoch)
+        return true
+    }
+
+    /// The writer's bytes won again after an intervening edit. A clean
+    /// successor must fence out the discarded version too. If the ledger
+    /// write failed, only an exact staged snapshot can authorize removal.
+    private func clearSupersededDraft(_ document: FileDocument, staged: FileDocument?) throws -> Bool {
+        let id = document.id
+        let version = document.mutationGeneration
+        let epoch = document.recoveryEpoch.uuidString.lowercased()
+        let url = recoveryURL(for: id, epoch: epoch)
+        guard canRemoveSource(id, version: version, epoch: epoch) else { return false }
+        if try Self.recoveryItemExists(url) {
+            if let previous = latestMutations[RecoveryLifetime(documentID: id, epoch: epoch)] {
+                guard previous.kind == .persist, version > previous.version else { return false }
+            } else {
+                guard let staged, staged.recoveryBuffer === self, staged.recoveryEpoch == document.recoveryEpoch,
+                      staged.id.utf8.elementsEqual(id.utf8), staged.mutationGeneration < version,
+                      staged.state != .clean, try Self.readExactUTF8(at: url).isExactlyEqual(to: staged.text)
+                else { return false }
+            }
+            guard removeRecoveryFile(at: url).isAbsent, try !Self.recoveryItemExists(url) else { return false }
+        }
         return true
     }
 

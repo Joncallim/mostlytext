@@ -165,6 +165,11 @@ func revertingToThePublishedBytesRetiresOnlyTheInterveningDraft(failure: String)
     #expect(adopted.state == .clean)
     #expect(adopted.text == "published")
     #expect(adopted.recoveryEpoch != fixture.source.recoveryEpoch)
+    try #require(adopted.mutationGeneration > 0)
+    #expect(try await !(adopted.recoveryBuffer.saveCurrentLifetime(
+        content: "edited during Save As", for: adopted.id,
+        version: adopted.mutationGeneration - 1, epoch: adopted.recoveryEpoch
+    )))
     #expect(try await adopted.recoveryBuffer.load(for: adopted.id, epoch: adopted.recoveryEpoch) == nil)
     let fresh = RecoveryBuffer(recoveryDirectory: fixture.recoveryDirectory)
     let reopened = TabStore(sessionStore: fixture.canonical, recoveryBuffer: fresh)

@@ -229,11 +229,16 @@ public struct FileDocument: Sendable {
     /// URL, format, and disk revision; this descendant contributes the newer
     /// text and remains dirty when it differs from the published text.
     public func rebindingSavedDestination(from saved: FileDocument) -> FileDocument {
+        rebindingSavedDestination(from: saved, publishedText: saved.state == .clean ? saved.text : nil)
+    }
+
+    /// An interrupted handoff may already be carrying a newer, dirty
+    /// destination. Only the snapshot submitted to the writer establishes
+    /// whether later typing restored the published bytes.
+    package func rebindingSavedDestination(from saved: FileDocument, publishedText: String?) -> FileDocument {
         var copy = saved
         copy.text = text
-        // A retry may carry a dirty recovery draft for the destination. A
-        // match against that draft says nothing about the bytes on disk.
-        copy.state = saved.state == .clean && text.isExactlyEqual(to: saved.text) ? .clean : .dirty
+        copy.state = publishedText.map { text.isExactlyEqual(to: $0) } == true ? .clean : .dirty
         // Preserve the fact that this is a post-save local transition while
         // making it newer than both inputs for recovery ordering.
         copy.mutationGeneration = max(mutationGeneration, saved.mutationGeneration)

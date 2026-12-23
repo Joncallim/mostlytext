@@ -47,9 +47,13 @@ extension WorkspaceModel {
             .pendingExternalRevision
     }
 
-    func persistDestinationDraft(_ replacement: FileDocument, from source: FileDocument) async -> Bool {
+    func persistDestinationDraft(
+        _ replacement: FileDocument, from source: FileDocument, staged: FileDocument? = nil
+    ) async -> Bool {
         if replacement.id == source.id, replacement.recoveryEpoch != source.recoveryEpoch {
-            return await (try? replacement.recoveryBuffer.persistSuccessor(replacement, replacing: source)) == true
+            return await (try? replacement.recoveryBuffer.persistSuccessor(
+                replacement, replacing: source, staged: staged
+            )) == true
         }
         return await replacement.persistRecovery()
     }
@@ -117,9 +121,11 @@ extension WorkspaceModel {
     /// at this exact version. `saveCurrentLifetime` correctly rejects that
     /// duplicate write; verify the immutable bytes instead of treating the
     /// no-op as an unsafe recovery failure.
-    func recoverySnapshotIsDurable(for document: FileDocument, from source: FileDocument? = nil) async -> Bool {
+    func recoverySnapshotIsDurable(
+        for document: FileDocument, from source: FileDocument? = nil, staged: FileDocument? = nil
+    ) async -> Bool {
         if let source, document.id == source.id, document.recoveryEpoch != source.recoveryEpoch {
-            return await persistDestinationDraft(document, from: source)
+            return await persistDestinationDraft(document, from: source, staged: staged)
         }
         guard document.state != .clean else { return true }
         if await document.persistRecovery() {

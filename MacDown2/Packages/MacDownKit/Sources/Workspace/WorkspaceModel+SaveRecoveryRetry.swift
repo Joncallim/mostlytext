@@ -125,12 +125,20 @@ extension WorkspaceModel {
                 || isSameDocumentLifetime($0.document, continuation.replacement)
         }) else { return nil }
         let current = tab.document
-        let replacement = isSameDocumentLifetime(current, continuation.source)
-            ? (isCurrent(continuation.source, inTab: tab.id)
-                ? continuation.replacement
-                : current.rebindingSavedDestination(from: continuation.replacement))
-            : current
-        guard await recoverySnapshotIsDurable(for: replacement, from: continuation.source) else { return nil }
+        let replacement: FileDocument = if !isSameDocumentLifetime(current, continuation.source) {
+            current
+        } else if isCurrent(continuation.source, inTab: tab.id) {
+            continuation.replacement
+        } else if continuation.source.id == continuation.replacement.id {
+            current.rebindingSavedDestination(
+                from: continuation.replacement, publishedText: continuation.source.text
+            )
+        } else {
+            current.rebindingSavedDestination(from: continuation.replacement)
+        }
+        guard await recoverySnapshotIsDurable(
+            for: replacement, from: continuation.source, staged: continuation.replacement
+        ) else { return nil }
         await afterRecoveryRetryPersistence?()
         // Durability was awaited: if the live document changed meanwhile, publishing `replacement` would overwrite it.
         guard isCurrent(current, inTab: tab.id) else {
