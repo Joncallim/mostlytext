@@ -82,6 +82,7 @@ struct WorkspaceShellView: View {
                 outlineController: outlineController,
                 externalFileController: externalFileController
             )
+            .frame(minWidth: DocumentSplit.minimumWidth)
         }
         .navigationSplitViewStyle(.balanced)
         .focusedSceneValue(\.previewLayout, activePreviewLayout)

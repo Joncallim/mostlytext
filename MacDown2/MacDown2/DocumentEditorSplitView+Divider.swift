@@ -1,26 +1,38 @@
 import SwiftUI
 import Workspace
 
-/// The draggable divider between editor and preview. Split out of
-/// `DocumentEditorSplitView.swift` to stay under the type-body-length lint
-/// budget, matching `DocumentEditorSplitView+AppSettings.swift`'s reason for
-/// existing — that file uses static, parameter-driven conversions to avoid
-/// needing any instance access; this one genuinely needs drag state, so
-/// `dragOriginFraction`, `currentSplitFraction`, and `coordinator` are
-/// internal (not `private`) in the main file instead.
+/// Apply the requested split whenever it fits. Leave room for the ruler,
+/// text insets and a short line when the sidebar narrows the document.
+/// Resizing never changes the tab's stored preference.
+enum DocumentSplit {
+    static let minimumPaneWidth: CGFloat = 96
+    static let minimumWidth = minimumPaneWidth * 2 + dividerWidth
+
+    static func displayed(_ layout: PreviewLayoutMode, in width: CGFloat) -> PreviewLayoutMode {
+        guard case let .split(fraction) = layout, width > dividerWidth else { return layout }
+        let usable = width - dividerWidth
+        let reserve = min(minimumPaneWidth, usable / 2)
+        let requested = width * fraction
+        guard requested < reserve || requested > usable - reserve else { return layout }
+        return .split(fraction: min(max(reserve, requested), usable - reserve) / width)
+    }
+}
+
 extension DocumentEditorSplitView {
-    func divider(in geometry: GeometryProxy) -> some View {
+    func divider(in geometry: GeometryProxy, layout: PreviewLayoutMode) -> some View {
         Rectangle()
             .fill(.separator)
             .frame(width: dividerWidth)
             .contentShape(Rectangle())
             .gesture(
-                DragGesture(minimumDistance: 0)
+                // The divider itself moves during a drag. A local translation
+                // would count that movement against the next pointer sample.
+                DragGesture(minimumDistance: 0, coordinateSpace: .global)
                     .onChanged { value in
                         let total = geometry.size.width
                         guard total > 0 else { return }
                         if dragOriginFraction == nil {
-                            guard let currentSplitFraction else {
+                            guard case let .split(currentSplitFraction) = layout else {
                                 assertionFailure("Drag origin captured in non-split layout")
                                 return
                             }

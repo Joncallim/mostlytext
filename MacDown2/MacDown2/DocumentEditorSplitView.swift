@@ -78,13 +78,6 @@ struct DocumentEditorSplitView: View {
         tab.previewLayout ?? Self.defaultPreviewLayout(from: appSettings?.previewExport)
     }
 
-    var currentSplitFraction: Double? {
-        switch previewLayout {
-        case let .split(fraction): fraction
-        case .editorOnly, .previewOnly: nil
-        }
-    }
-
     /// Not `private`: read by DocumentEditorSplitView+EditorPane.swift.
     var editorConfiguration: EditorConfiguration {
         var config = EditorConfiguration.default
@@ -186,19 +179,20 @@ struct DocumentEditorSplitView: View {
     /// modifiers kept in `body`) so the compiler can type-check each chain.
     private var splitContent: some View {
         GeometryReader { geometry in
+            let displayed = DocumentSplit.displayed(previewLayout, in: geometry.size.width)
             VStack(spacing: 0) {
-                findDock(visible: previewLayout.showsEditor, height: geometry.size.height)
+                findDock(visible: displayed.showsEditor, height: geometry.size.height)
                 HStack(spacing: 0) {
-                    if previewLayout.showsEditor {
+                    if displayed.showsEditor {
                         editorPane
-                            .frame(width: PreviewPaneWidths.editorWidth(in: geometry.size.width, layout: previewLayout))
+                            .frame(width: PreviewPaneWidths.editorWidth(in: geometry.size.width, layout: displayed))
                     }
 
-                    if previewLayout.showsEditor, previewLayout.showsPreview {
-                        divider(in: geometry)
+                    if displayed.showsEditor, displayed.showsPreview {
+                        divider(in: geometry, layout: displayed)
                     }
 
-                    if previewLayout.showsPreview {
+                    if displayed.showsPreview {
                         previewPane
                             // Keep the pane identifier from overwriting the
                             // identifiers on controls such as htmlPreviewModeToggle.
@@ -206,7 +200,7 @@ struct DocumentEditorSplitView: View {
                             .accessibilityIdentifier("previewPane")
                             .frame(width: PreviewPaneWidths.previewWidth(
                                 in: geometry.size.width,
-                                layout: previewLayout
+                                layout: displayed
                             ))
                     }
                 }

@@ -5,6 +5,7 @@ import FileCore
 @testable import MacDown2
 import SwiftUI
 import Testing
+import Workspace
 
 @MainActor
 @Suite("Find controls in the editor pane", .serialized)
@@ -27,6 +28,25 @@ struct FindBarLayoutTests {
                 #expect(narrow.width <= width, "Find controls overflow in \(language)")
                 #expect(narrow.height > wide.height, "Controls should wrap in \(language)")
             }
+        }
+    }
+
+    @Test func resizingKeepsTheRequestedSplitWhenItFits() {
+        for mode in [PreviewLayoutMode.editorOnly, .previewOnly] {
+            #expect(DocumentSplit.displayed(mode, in: 144) == mode)
+        }
+        for requested in [0.15, 0.25, 0.5, 0.85] {
+            let mode = PreviewLayoutMode.split(fraction: requested)
+            for total: CGFloat in [144, 193, 250.5, 420, 1000] {
+                let displayed = DocumentSplit.displayed(mode, in: total)
+                let editor = PreviewPaneWidths.editorWidth(in: total, layout: displayed)
+                let preview = PreviewPaneWidths.previewWidth(in: total, layout: displayed)
+                let minimum = min((total - dividerWidth) / 2, 96)
+                #expect(editor >= minimum - 0.001)
+                #expect(preview >= minimum - 0.001)
+                #expect(abs(editor + preview + dividerWidth - total) < 0.001)
+            }
+            #expect(DocumentSplit.displayed(mode, in: 1000) == mode)
         }
     }
 
