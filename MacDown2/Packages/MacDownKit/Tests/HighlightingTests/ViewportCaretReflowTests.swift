@@ -89,13 +89,46 @@ struct ViewportCaretReflowTests {
             defer { system.scrollView = scroll }
             painter.refreshAfterPublication(.parsed)
             try #require(painter.validationPassCount == before)
-            if restored { system.scrollView = scroll }
+            if restored {
+                system.scrollView = scroll
+            }
             for _ in 0 ..< 100 where system.redrawAnchor != nil {
                 await Task.yield()
             }
             #expect(system.redrawAnchor == nil)
             #expect(!painter.hasPendingCoverageCheck)
             #expect(painter.validationPassCount == before + (restored ? 1 : 0))
+        }
+    }
+
+    @Test("An edit that never had layout cannot arm a new height guard on a later theme redraw")
+    func unmeasuredEditExpiresAfterPublication() async throws {
+        let source = "## Final\n" + String(repeating: "ordinary paragraph\n", count: 53000)
+        try await withEditor(source: source) { system, highlighter, _ in
+            let session = try #require(highlighter.viewportSession)
+            let painter = try #require(highlighter.viewportPainter)
+            let scroll = try #require(system.scrollView)
+            await session.waitForPendingParse()
+            let insertion = NSRange(location: 3, length: 0)
+            system.selectedRange = insertion
+            system.textView.insertText("z", replacementRange: insertion)
+            system.scrollView = nil
+            defer { system.scrollView = scroll }
+            painter.refreshAfterPublication(.invalidated)
+            painter.paintVisible()
+            await session.waitForPendingParse()
+            for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
+                await Task.yield()
+            }
+            try #require(!painter.hasPendingCoverageCheck)
+            system.scrollView = scroll
+            let before = painter.validationPassCount
+            session.invalidatePresentation()
+            painter.paintVisible()
+            #expect(painter.validationPassCount == before + 1)
+            #expect(system.redrawAnchor == nil)
+            #expect(system.selectedRange == NSRange(location: 4, length: 0))
+            #expect(system.textView.window?.firstResponder === system.textView)
         }
     }
 
