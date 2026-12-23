@@ -159,6 +159,29 @@ visibility. Check off-screen controls before any broader change.
 A session without a source anchor must retain its clamped fallback.
 Never infer the reader's position from the insertion alone.
 
+### Decision after separating native selection
+
+In the four-tab mounted control all four windows took keyboard focus
+before the saved tab became key again. With the selection repair only
+the saved window became key on all three paths. In the ordinary 18-tab
+Release app the selected document was the first one presented, but
+there was still a long wait before its source position appeared. The
+new 9-second sample contained 675 main-thread samples in restore. Of
+those, 447 were in controller construction and 215 in attaching siblings.
+The construction stacks include 298 samples under the AppKit window
+factory that installs the content controller.
+
+For this multi-document launch path only, delay installing the inactive
+windows' SwiftUI content. Prepare it before the window becomes key or
+main, or when the window becomes visible by another route. Discard
+unpresented content on close. Preserve native frame size and keep the
+actual editor, file, selection, pin, dirty state, watcher and session
+writer attached to the document even if its view never appears. Verify
+a real atomic edit to an unseen sibling, publication before visiting it,
+the first selection and close without presentation. Do not extend the
+delay to New, Open, the selected document or the separate Welcome
+refresh. Recheck that a newer writer keeps keyboard focus.
+
 ## Active composition during external changes (MostlyText #12 and #19)
 
 The live baseline `ff83bd2a` and the combined editor branches share the affected controller, monitor and binding.

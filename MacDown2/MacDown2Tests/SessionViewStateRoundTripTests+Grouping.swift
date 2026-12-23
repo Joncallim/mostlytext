@@ -56,6 +56,8 @@ extension SessionViewStateRoundTripTests {
         #expect(group.windows == windows)
         #expect(owners.map(\.model.tabStore.activeTabID) == records.map(\.id))
 
+        try requireDeferredSiblings(owners, selected: selected, records: records)
+
         // The user can quit immediately without visiting any other tabs.
         #expect(await coordinator.saveSessionResult().persisted)
         #expect(sessions.session?.activeTabID == records[selected].id)
@@ -81,6 +83,43 @@ extension SessionViewStateRoundTripTests {
         }
     }
 
+    private func requireDeferredSiblings(
+        _ owners: [WindowController], selected: Int, records: [TabRecord]
+    ) throws {
+        for (index, owner) in owners.enumerated() where index != selected {
+            // A hidden document still has an editor, but its presentation
+            // must not force layout while AppKit sizes the whole group.
+            let identity = records[index].id.uuidString
+            let system = try #require(owner.editorStore.existingSystem(for: identity))
+            #expect(system.textView.window == nil)
+            #expect(system.isDetachedFromEditorView)
+            #expect(!system.canApplyCommandEdit)
+        }
+    }
+
+    private func replaceWhileHidden(
+        in owner: WindowController, url: URL, editor: EditorTextSystem
+    ) async throws {
+        let replacement = editor.text + "Written by the formatter\r\n"
+        let bytes = Data(replacement.utf8)
+        try bytes.write(to: url, options: .atomic)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(6))
+        while ContinuousClock.now < deadline {
+            if let document = owner.model.activeDocument, document.state == .clean,
+               document.text.utf8.elementsEqual(replacement.utf8), editor.text.utf8.elementsEqual(replacement.utf8) {
+                break
+            }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let document = try #require(owner.model.activeDocument)
+        #expect(document.state == .clean && document.text.utf8.elementsEqual(replacement.utf8))
+        #expect(try Data(contentsOf: url) == bytes)
+        #expect(editor.text.utf8.elementsEqual(replacement.utf8))
+        #expect(editor.textView.window == nil)
+        #expect(editor.selectedRange == NSRange(location: 4, length: 1))
+        #expect(editor.scrollOffset > 0)
+    }
+
     private func visitRestoredSibling(
         of selected: Int, records: [TabRecord], in coordinator: WindowCoordinator, sessions: MemorySessionStore
     ) async throws {
@@ -95,6 +134,10 @@ extension SessionViewStateRoundTripTests {
             try await Task.sleep(for: .milliseconds(15))
         }
         #expect(owner.externalFileController.boundURL?.standardizedFileURL == url.standardizedFileURL)
+        await owner.externalFileController.bindTask?.value
+        if selected == 1 {
+            try await replaceWhileHidden(in: owner, url: url, editor: editor)
+        }
         window.tabGroup?.selectedWindow = window
         window.makeKeyAndOrderFront(nil)
         try await settleReadingWindow(window, editor)
