@@ -161,16 +161,27 @@ func batchRenameRollsBackCompletedRecoveryMigrationsOnLaterFailure(editDuringMov
 }
 
 @MainActor
-@Test(arguments: [false, true], [false, true])
+@Test(arguments: [false, true], [0, 1, 2])
 func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
-    revokeDuringRefresh: Bool, failPublication: Bool
+    failPublication: Bool, failurePoint: Int
 ) async throws {
     let directory = temporaryDirectory()
     defer { cleanup(directory) }
-    let failure = FailOnSourceRemoval(invocations: [2, 3])
+    let revokeDuringCheck = failurePoint == 1
+    let afterRemoval = failurePoint == 2
+    let failure = FailOnSourceRemoval(invocations: afterRemoval ? [2] : [2, 3])
+    let removed = FailOnSourceRemoval(invocation: 2)
+    let hooks = RecoveryBufferHooks(
+        beforeRecoveryRemoval: { _ in try failure.check() },
+        afterSourceRemoval: {
+            _ in if afterRemoval {
+                try removed.check()
+            }
+        }
+    )
     let recovery = RecoveryBuffer(
         recoveryDirectory: directory.appendingPathComponent("Recovery"),
-        hooks: RecoveryBufferHooks(beforeRecoveryRemoval: { _ in try failure.check() })
+        hooks: hooks
     )
     let sessions = FakeSessionStore()
     let store = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
@@ -196,16 +207,17 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
         store.setRenameSessionPublisher { false }
     }
     var checks = 0
-    // Preparation, replacement, pre-refresh and finally after the new
-    // recovery copy. Only the last check loses the destination.
+    // Revoke only at the final check after verifying the fallback draft.
     let completed = await store.documentWasRenamed(from: oldFolder, to: newFolder) { tab, _ in
         guard tab.document.id == first.id else { return true }
         checks += 1
-        return !revokeDuringRefresh || checks < 4
+        return !revokeDuringCheck || checks < 4
     }
     #expect(!completed)
-    #expect(checks >= 4)
-    let expected = [revokeDuringRefresh ? oldFolder : newFolder, oldFolder]
+    if revokeDuringCheck {
+        #expect(checks >= 4)
+    }
+    let expected = [revokeDuringCheck || afterRemoval ? oldFolder : newFolder, oldFolder]
     #expect(store.tabs.map { $0.document.fileURL?.deletingLastPathComponent() } == expected)
     #expect(store.tabs.map(\.document.text) == ["first draft", "second draft"])
     if failPublication {
@@ -214,9 +226,11 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
         #expect(saved == "first draft")
         return
     }
-    if revokeDuringRefresh {
+    if revokeDuringCheck || afterRemoval {
         let refused = newFolder.appendingPathComponent("first.md")
         #expect(try await recovery.load(for: refused.absoluteString) == nil)
+    } else {
+        #expect(try await recovery.load(for: first.id) == nil)
     }
     let restoredStore = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
     await restoredStore.restoreSessionIfNeeded()
