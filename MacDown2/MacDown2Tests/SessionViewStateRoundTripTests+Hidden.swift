@@ -7,7 +7,8 @@ import Testing
 import Workspace
 
 extension SessionViewStateRoundTripTests {
-    enum FirstDisplay: CaseIterable { case active, hidden, formatterBefore, formatterDuring }
+    enum FirstDisplay: CaseIterable { case active, hidden, formatterBefore, formatterDuring, formatterBurst, returnToTop
+    }
 
     @Test("A legacy deep scroll survives first display", arguments: FirstDisplay.allCases)
     func groupingKeepsLegacyPosition(_ visit: FirstDisplay) async throws {
@@ -46,33 +47,41 @@ extension SessionViewStateRoundTripTests {
             }
             #expect(editor.scrollOffset == 100_000)
             window.tabGroup?.selectedWindow = window
-            if visit == .formatterDuring {
-                try reloadBeforeLayout(body: body, in: owner, url: url, editor: editor)
+            if [.formatterDuring, .formatterBurst, .returnToTop].contains(visit) {
+                try reloadBeforeLayout(body: body, in: owner, url: url, editor: editor, visit: visit)
             }
         }
         try await settleReadingWindow(window, editor)
         let clip = try #require(editor.textView.enclosingScrollView?.contentView)
         try #require(editor.textView.frame.height - clip.bounds.height > 100_000)
-        #expect(abs(editor.scrollOffset - 100_000) < 1)
+        let expected: CGFloat = visit == .returnToTop ? 0 : 100_000
+        #expect(abs(editor.scrollOffset - expected) < 1)
         #expect(editor.selectedRange == NSRange(location: 4, length: 1))
         #expect(try Data(contentsOf: url) == Data(editor.text.utf8))
         #expect(owner.model.activeDocument?.state == .clean)
     }
 
     private func reloadBeforeLayout(body: String, in owner: WindowController,
-                                    url: URL, editor: EditorTextSystem) throws {
-        let document = try #require(owner.model.activeDocument)
-        let text = body + "From the formatter\r\n"
-        try Data(text.utf8).write(to: url, options: .atomic)
-        let snapshot = try document.fileStore.readSnapshot(from: url)
+                                    url: URL, editor: EditorTextSystem, visit: FirstDisplay) throws {
         try #require(editor.textView.window === owner.window && editor.isRestoringReadingPosition)
-        // Deliver the already-read bytes synchronously. Dispatching the
-        // monitor may let the first layout win even in a broken build.
-        try #require(editor.scrollOffset != 100_000)
-        let result = document.reconcilingExternalSnapshot(snapshot)
-        try #require(result.disposition == .reloaded)
-        owner.model.tabStore.updateActiveDocument { _ in result.document }
-        owner.externalFileController.replaceEditorText(with: result.document.text)
-        #expect(editor.text.utf8.elementsEqual(text.utf8))
+        for pass in 1 ... (visit == .formatterDuring ? 1 : 3) {
+            let document = try #require(owner.model.activeDocument)
+            let text = body + "From the formatter \(pass)\r\n"
+            try Data(text.utf8).write(to: url, options: .atomic)
+            let snapshot = try document.fileStore.readSnapshot(from: url)
+            // Deliver the already-read bytes synchronously. Dispatching the
+            // monitor may let the first layout win even in a broken build.
+            if pass == 1 {
+                try #require(editor.scrollOffset != 100_000)
+            }
+            let result = document.reconcilingExternalSnapshot(snapshot)
+            try #require(result.disposition == .reloaded)
+            owner.model.tabStore.updateActiveDocument { _ in result.document }
+            owner.externalFileController.replaceEditorText(with: result.document.text)
+            #expect(editor.text.utf8.elementsEqual(text.utf8))
+            if pass == 1, visit == .returnToTop {
+                editor.scrollOffset = 0
+            }
+        }
     }
 }
