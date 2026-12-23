@@ -91,10 +91,32 @@ struct EditorSourceRevealTests {
         }
     }
 
+    @Test("A mounted large viewport resolves full paragraphs without a second search for the clip edges")
+    func resolvesHighlightViewportInPlace() throws {
+        let line = String(repeating: "wrapped café 📖 ", count: 11) + "\r\n"
+        try withWindow(line: line) { system, scroll, tail in
+            for offset in [0, tail.location / 2, tail.location, 0] {
+                system.scrollToVisible(utf16Range: NSRange(location: offset, length: 1))
+                scroll.layoutSubtreeIfNeeded()
+                system.layoutManager.textViewportLayoutController.layoutViewport()
+                var searches = 0
+                let measured = system.highlightViewport(limit: 65536) {
+                    searches += 1
+                    return system.visibleUTF16Range
+                }
+                let expected = try #require(system.visibleUTF16Range)
+                #expect(measured == expected)
+                #expect(searches == 0, "Resolved range at offset \(offset) should use the laid-out paragraphs")
+                #expect(system.highlightViewport(limit: expected.length - 1) == nil)
+            }
+        }
+    }
+
     private func withWindow(
+        line: String = String(repeating: "plain words ", count: 15) + "\n",
         _ test: (EditorTextSystem, SourceRevealScrollView, NSRange) throws -> Void
     ) throws {
-        let source = String(repeating: String(repeating: "plain words ", count: 15) + "\n", count: 5800)
+        let source = String(repeating: line, count: 5800)
             + "\n## Destination\n"
         let system = EditorTextSystem(identity: UUID().uuidString, initialText: source, configuration: .default)
         let scroll = SourceRevealScrollView(frame: NSRect(x: 0, y: 0, width: 800, height: 320))

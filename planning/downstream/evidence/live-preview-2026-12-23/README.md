@@ -32,3 +32,23 @@ parses. Include two canonically equal spellings with different bytes,
 CRLF and a non-BMP character. Check held and cancelled requests and the
 ordinary editor. Keep the existing 1.0 limits and the 1.0.1 follow-up
 for edit-to-highlight latency. No claim of meeting 50 ms here.
+
+## Bound the work for a current highlight request
+
+The large-file trace also shows two independent point queries in the
+colouring path. A point below the final paragraph can cost more than the
+visible paragraph work itself. The editor can start from TextKit’s current
+viewport instead, within the existing highlighting window. Use that
+location only as a hint. Require fresh laid-out paragraph frames covering
+the real clip from its upper edge through the lower edge, or the end of
+storage. Bound the walk by both fragments and UTF-16 units. Use the
+existing point queries on a miss. Keep the existing admission, parse,
+styling, notification, revision, selection and visible rectangle checks.
+Navigation, session restoration and the gutter retain their existing
+coordinate lookup. Do not cache a range across edits or layout passes.
+
+Compare the ordinary highlight request with the point lookup on the
+same window, including wrapped paragraphs, line endings and the last
+screen. Verify the common path does not query points again, the cap is
+respected and a changed or unavailable layout cannot authorize a paint.
+Measure the complete edit separately from the synchronous viewport work.
