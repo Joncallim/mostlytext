@@ -126,7 +126,8 @@ struct CloseSheetContextTests {
         let plain = try #require(formats.first { $0.id == "plaintext" })
         let json = try #require(formats.first { $0.id == "json" })
         let markdown = try #require(formats.first { $0.id == "markdown" })
-        let panel = NSFilePanelProvider.savePanel(defaultName: "Source.txt", format: plain)
+        let panel = NSSavePanel()
+        NSFilePanelProvider.configureSavePanel(panel, defaultName: "Source.txt", format: plain)
         let types = panel.allowedContentTypes
         #expect(panel.nameFieldStringValue == "Source.txt")
         #expect(types.first == plain.utType)
@@ -138,10 +139,21 @@ struct CloseSheetContextTests {
         #expect(Set(types).count == types.count)
         #expect(!panel.allowsOtherFileTypes)
 
-        let second = NSFilePanelProvider.savePanel(defaultName: "Mixed.json", format: json)
+        let second = NSSavePanel()
+        NSFilePanelProvider.configureSavePanel(second, defaultName: "Mixed.json", format: json)
         #expect(second.allowedContentTypes.first == json.utType)
         #expect(second.allowedContentTypes.contains(markdown.utType))
         #expect(!second.allowsOtherFileTypes)
+    }
+
+    @Test func savePanelShowsTheRealSuffixWhenTheStemAlsoLooksLikeAnExtension() throws {
+        let markdown = try #require(FileFormatRegistry.defaultFormats.first { $0.id == "markdown" })
+        let panel = NSSavePanel()
+        panel.isExtensionHidden = true
+        NSFilePanelProvider.configureSavePanel(panel, defaultName: "Mixed.json.md", format: markdown)
+        #expect(!panel.isExtensionHidden)
+        #expect(panel.nameFieldStringValue == "Mixed.json.md")
+        #expect(panel.allowedContentTypes.first == markdown.utType)
     }
 
     @Test func aDisposedExplicitPanelOriginCancelsInsteadOfGoingModal() {

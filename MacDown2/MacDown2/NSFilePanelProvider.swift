@@ -209,11 +209,12 @@ final class NSFilePanelProvider: FilePanelProviding {
     }
 
     func chooseSaveLocation(defaultName: String, format: FileFormat) async -> URL? {
-        await present(Self.savePanel(defaultName: defaultName, format: format))
+        let panel = NSSavePanel()
+        Self.configureSavePanel(panel, defaultName: defaultName, format: format)
+        return await present(panel)
     }
 
-    static func savePanel(defaultName: String, format: FileFormat) -> NSSavePanel {
-        let panel = NSSavePanel()
+    static func configureSavePanel(_ panel: NSSavePanel, defaultName: String, format: FileFormat) {
         panel.nameFieldStringValue = defaultName
         // The first type supplies the default extension. Restricting the list to it alone
         // lets AppKit turn an explicit name like Mixed.json into Mixed.json.txt.
@@ -224,7 +225,6 @@ final class NSFilePanelProvider: FilePanelProviding {
             seen.insert($0).inserted
         }
         panel.canCreateDirectories = true
-        return panel
     }
 
     private func present(
