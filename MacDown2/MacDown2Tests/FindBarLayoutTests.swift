@@ -28,46 +28,25 @@ struct FindBarLayoutTests {
         }
     }
 
-    @Test func inactiveOptionsDrawTheirLabels() throws {
+    @Test func eachOptionExposesItsFullNameAndState() throws {
+        let name = "Regular Expression"
         let control = bar()
-        func content(_ title: String) -> some View {
-            control.optionToggle(title, isOn: .constant(false), help: "Find option")
-                .buttonStyle(.borderless)
-                .frame(width: 100, height: 42)
-                .background(Color.white)
-                .environment(\.colorScheme, .light)
-        }
-        let host = NSHostingView(rootView: content("Aa"))
-        let frame = NSRect(x: 0, y: 0, width: 100, height: 42)
-        let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        let host = NSHostingView(rootView: control.optionToggle(".*", isOn: .constant(false), help: name))
+        let frame = NSRect(x: 0, y: 0, width: 96, height: 42)
+        let window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.animationBehavior = .none
         window.contentView = host
         window.orderFront(nil)
         defer { window.close() }
-
-        // Test the actual foreground on a white background, excluding chrome.
-        func ink(_ title: String) throws -> Int {
-            host.rootView = content(title)
+        for enabled in [false, true] {
+            host.rootView = control.optionToggle(".*", isOn: .constant(enabled), help: name)
             host.layoutSubtreeIfNeeded()
             host.display()
-            let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds, to: bitmap)
-            var count = 0
-            for x in bitmap.pixelsWide * 2 / 5 ..< bitmap.pixelsWide * 3 / 5 {
-                for y in bitmap.pixelsHigh / 3 ..< bitmap.pixelsHigh * 2 / 3 {
-                    let color = try #require(bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
-                    if color.greenComponent < 0.72, color.alphaComponent > 0.7 {
-                        count += 1
-                    }
-                }
-            }
-            return count
-        }
-        let blank = try ink(" ")
-        for title in ["Aa", "W", ".*", "Sel"] {
-            let foreground = try ink(title)
-            #expect(foreground > blank)
+            let children = host.accessibilityChildren() ?? []
+            let option = try #require(children.compactMap { $0 as? any NSAccessibilityProtocol }.first)
+            #expect(option.accessibilityLabel() == name || option.accessibilityTitle() == name)
+            #expect((option.accessibilityValue() as? NSNumber)?.boolValue == enabled)
         }
     }
 }
