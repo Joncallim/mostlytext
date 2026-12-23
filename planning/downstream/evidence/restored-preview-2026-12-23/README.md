@@ -165,6 +165,8 @@ Preview positions with the same hidden editor. Keep that offset as a
 fallback. Do not lay out the hidden editor, change the selection or
 encode a line number in the pixel field.
 
+### First implementation, superseded below
+
 * Add an optional UTF-16 source offset to the existing version-one tab
   record. Publish it only for Markdown read in Preview Only. Only the
   hidden editor's pending source anchor for the current text revision
@@ -245,3 +247,98 @@ editor still has a nonzero pixel fallback, quitting Preview at the top
 twice must keep that explicit position. Record the accepted first
 line without issuing a scroll. The existing rule for a clamped
 *visible editor* at line one remains unchanged.
+
+## Reopen and quit again, 23 December 2026 UTC
+
+The saved first failure is on [#12](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-7982085518).
+The mounted regression in `d58aaed1` also showed Preview returning to
+zero and split returning to section 34 instead of section 80. The initial
+correction in `f5aa19cd` passed nine modes but changed the session schema.
+The final implementation leaves the original session format intact.
+
+Two independent reviews checked recovery publication, installation
+admission, the active tab and parser, layout, navigation and the failure
+controls. They found additional cases. These were reproduced and reviewed
+again after the fixes.
+
+| Before | Reproduction | Passing change |
+|---|---|---|
+| `8cc98d91` | A replacement during Welcome kept offset 4. A newer recovery payload in the same lifetime could do the same. | `b1438f03` checks the exact displayed source. The newer draft stays dirty with its own text. |
+| `8cc98d91` | A second detach at section 80 lost the saved position. A successful jump to 20, a rejected jump and movement to 62 during recovery all saved no position. | `b1438f03` saves lines 161, 41, 41 and 125. A refused session write leaves the previous hint unchanged. |
+| `6cbf2017` | Quit at line 1 with a 1,500 point fallback. The next save dropped the line. Showing split after another launch put the editor at UTF-16 offset 606. | `87ebaf67` retains the top and selection (410, 2), without a synthetic scroll. |
+| `6cbf2017` | 4,600 valid positions made the whole workspace snapshot throw `tooLarge`. | `87ebaf67` keeps the authoritative digest unchanged. A 1,048,577 byte optional value is ignored. An oversized primary value still fails. |
+
+**First runs.** Inactive direct test launches failed the window focus
+assertion before exercising navigation. The first two-launch fixture
+also mounted a tab without consuming its pending session. This produced a
+save refusal and a selection mismatch. The retained regressions use the
+app's actual launch restoration for each new session. Launch Services
+started the test app in front, with the same focus assertions. Earlier
+logs and the subsequent passes are separately indexed.
+
+### Execution
+
+Product and test source `87ebaf6701bd79004050ad8b6e8985c346244098`,
+MacDown2 tree `e02af3bf104c2255f918ab4a9536e8532357748d`.
+The locked Debug harness ran the real windows in the isolated macOS
+guest. It links the selected Swift Testing sources with the app and
+uses a test entry point instead of normal startup. The first four
+methods passed, including the ten opening variants, followed by 69
+tests in nine suites. To repeat the selection in the serial app lane,
+include `SessionViewStateRoundTripTests`, `LaunchRestoreSettlingTests`
+and `LargeMarkdownPreviewAppTests`. Include the Preview package
+`ScrollSync`, `QueuedHeadingJumpTests` and `PreviewBlockSourceAnchorTests`
+controls. The harness archive SHA-256 was
+`0705c828d9f2303713585bb408b84136ba70456d543fd4709cd72f305d10eb75`.
+
+The Release package build used `swift test --force-resolved-versions
+--no-parallel -c release` with Workspace state, session admission,
+tab restore, jump, scroll and legacy snapshot tests. 44 passed.
+The isolated guest ran the same built test binary serially with
+Workspace, scroll, block anchors, queued jumps and legacy snapshot
+coverage. 328 passed in 56 suites. Ten more editor performance and
+100-caret tests passed. The 1,000,000 byte 100-caret insert measured
+9.786 ms, including the mounted edit and excluding highlighting.
+Test executable SHA-256
+`41222b88a225c3bb3ec8a25cd41f9788e9d8a3fe723dec20c0d4db2b0782f448`.
+
+### Ordinary Release app
+
+Used the integrated product tree `3e5afd8255e2271b556c19ea8951819a45a2ef9b`
+under MacDown2. Recreate it by merging the product source above with
+`eb7d8da4`, `79b7d20e` and `4b433a4a`, in order. The locked arm64 app
+and CLI builds passed. Both compliance modes reported zero unverified
+items. All 388 regular files matched the transfer manifest, SHA-256
+`3ae3fd9eae76dd9b838bf479484cd1e51d7c6a561d01cb5c8dcab5cf05fdf0b9`.
+Executable SHA-256
+`adbbc68fe9311430312cae0935dc570711c4bf4060cd894e6be1b58aefb54978`.
+
+1. On the disposable Mac, reopen the five-tab French session. In
+   `CleanRestore.md`, the editor and Preview start at 145. The caret
+   is on line 150, UTF-16 (4850, 0). Hide the editor, wheel to 201,
+   atomically append the test heading, then atomically restore the
+   exact 10,366 byte CRLF file. Position 201 and the document lifetime
+   remain stable. The hint digest matches each new revision.
+2. Quit without showing the editor. After launch finishes, Preview
+   shows heading 201. Showing split places it first in both panes.
+   Hide the editor and quit again without a wheel gesture. Preview
+   again shows 201 after all tabs reopen.
+3. Wheel to the first line. Quit and relaunch twice, without another
+   scroll. Both launches show the first heading while the fallback
+   remains at 4,757.95 points. Show split. Both panes begin at the
+   first heading, the caret remains at (4850, 0), and the hint is gone.
+   Delayed inspection confirms the result.
+
+| Saved state | SHA-256 |
+|---|---|
+| Original file and restored file | `6eee7bd4cd7bf06ed8fb353d2aa244ebd93bf0ae2906be6b49fb1f4db7cdbf60` |
+| Atomic replacement | `e31a302621601bae409382e0723f0aab07b34732a01dc25e98f1393a1cb62756` |
+| Quit at 201 | `93584e74e4a54882983bd5b385ca4ec8df54d99d2d0fd03ed074522c5dbaf278` |
+| Second detach | `f72688b5859b3a6061fca8fc43f8289cc369d0ad3e7224be92936adb465d15e2` |
+| Quit at line 1 | `3c93f0d2085810855497ed0ab922cc600147c378391740508349a315b29f4e15` |
+| Repeat at line 1 | `7ac299b64a0a4542b907b0e9f12df419b4d57eacd6c66be9e485d333574129d9` |
+
+[Local proof digests](relaunch.sha256) cover the controls, reviews,
+build logs, session observations and images. The Release app used
+ordinary startup in the guest. Signed-candidate qualification, conflict
+coverage beyond these cases and highlight painting are separate checks.
