@@ -210,6 +210,27 @@ separate presentation without focus. A plain AppKit control shows that
 ordering a newly detached tab can make it key. Do not force a different
 focus policy in the app.
 
+### Finishing a resize and changing panes during first layout
+
+Choosing the selected controller first did not make AppKit persist the
+reader's next resize. In the ordinary Release app, the native group
+reopened at 720 points again after a drag to about 860. Save the shared
+frame once at the end of a live resize of the key document in the group
+that owns that name. Keep the isolation guard, skip full screen and never
+write from a hidden tab, an automatic grouping resize or a closing window.
+Test a repeated real drag, switch tabs and launch again. Avoid a new
+preference or an observer on every layout change.
+
+A temporary switch to Preview can happen before the first frame pass.
+Keep the valid request with its document across that transition and
+check the current view again after reading the clip. Do not carry an old
+view's callbacks across the change. Explicit navigation or a newer
+revision must still win. A clean external reload during attachment should
+take its starting point from the active request in preference to the
+provisional clip. Retain the current clamping and revision checks.
+Test both transitions, a remount during teardown, and a scroll that
+should override the old request.
+
 ## Active composition during external changes (MostlyText #12 and #19)
 
 The live baseline `ff83bd2a` and the combined editor branches share the affected controller, monitor and binding.
