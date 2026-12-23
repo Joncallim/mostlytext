@@ -14,6 +14,7 @@ final class OrdinaryExportOrigin {
     private let documentID: String
     private let recoveryEpoch: UUID
     let publicationLease: ExportLifetimeLease
+    let sourceDirectory: ExportResourceAccess.SourceDirectory?
     let operationID = UUID()
     let initialDocument: FileDocument
 
@@ -24,6 +25,7 @@ final class OrdinaryExportOrigin {
         documentID = document.id
         recoveryEpoch = document.recoveryEpoch
         initialDocument = document
+        sourceDirectory = .init(observingParentOf: document.fileURL)
         publicationLease = controller.makeExportLifetimeLease(ordinary: true)
     }
 
@@ -47,13 +49,12 @@ final class OrdinaryExportOrigin {
         !isCancelled && presentableWindow != nil
     }
 
-    /// Called synchronously after the accepted source value is captured and
-    /// before directory acquisition or rendering can suspend. Later Save As
-    /// cannot retarget these frozen inputs.
-    func didFreezeInputs() throws {
-        try publicationLease.checkActive()
-        guard let controller, presentableWindow != nil,
-              controller.model.tabStore.activeTabID == tabID else { throw CancellationError() }
+    /// Until the actual resource directory is held, a Save As or scope
+    /// change must revoke the ordinary export just like a window close.
+    func didFreezeInputs(_ snapshot: OrdinaryExportSnapshot) throws {
+        _ = try documentAfterPanel()
+        guard let controller, snapshot.documentID == documentID,
+              snapshot.recoveryEpoch == recoveryEpoch else { throw CancellationError() }
         controller.freezeOrdinaryExportLease(publicationLease, tabID: tabID)
     }
 

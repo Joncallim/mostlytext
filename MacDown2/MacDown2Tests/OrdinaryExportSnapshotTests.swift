@@ -257,19 +257,12 @@ extension OrdinaryExportSnapshotTests {
         let tab = model.tabStore.activeTabID
         let origin = try #require(OrdinaryExportOrigin.capture(controller: controller))
         let accepted = try origin.documentAfterPanel()
-        try origin.didFreezeInputs()
-        let snapshot = await OrdinaryExportSnapshot(
-            document: accepted,
-            theme: BundledThemes.light,
-            parseOptions: .default
+        let approval = try fixture.exporter.acceptExport(
+            origin: origin, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded)
         )
-        try origin.publicationLease.checkActive()
         let parser = GatedExportParseExecutor()
         let operation = Task { @MainActor in
-            try await fixture.exporter.performExport(
-                snapshot: snapshot, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded),
-                engine: parser, publicationLease: origin.publicationLease
-            )
+            try await fixture.exporter.exportAcceptedDocument(approval, engine: parser)
         }
         await parser.waitForFirstCall()
         await model.saveAs(to: newURL, expecting: accepted)
@@ -304,16 +297,12 @@ extension OrdinaryExportSnapshotTests {
         fixture.coordinator.controllers = [controller]
         defer { fixture.coordinator.removeController(controller); controller.close() }
         let origin = try #require(OrdinaryExportOrigin.capture(controller: controller))
-        try origin.didFreezeInputs()
-        let snapshot = try await OrdinaryExportSnapshot(document: origin.documentAfterPanel(),
-                                                        theme: BundledThemes.light, parseOptions: .default)
-        try origin.publicationLease.checkActive()
+        let approval = try fixture.exporter.acceptExport(
+            origin: origin, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded)
+        )
         let parser = GatedExportParseExecutor()
         let operation = Task { @MainActor in
-            try await fixture.exporter.performExport(
-                snapshot: snapshot, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded),
-                engine: parser, publicationLease: origin.publicationLease
-            )
+            try await fixture.exporter.exportAcceptedDocument(approval, engine: parser)
         }
         await parser.waitForFirstCall()
         controller.windowWillClose(Notification(name: NSWindow.willCloseNotification, object: controller.window))

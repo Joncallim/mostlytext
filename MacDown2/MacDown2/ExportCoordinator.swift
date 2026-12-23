@@ -324,18 +324,21 @@ extension ExportCoordinator {
         let parseOptions: MarkdownParseOptions
         let admission: ExportDestinationAdmission
         let registration: UUID
+        let origin: OrdinaryExportOrigin?
+        let sourceDirectory: ExportResourceAccess.SourceDirectory?
     }
 
     func acceptExport(origin: OrdinaryExportOrigin, selection: ExportSelection) throws -> AcceptedExport {
-        let document = try origin.documentAfterPanel()
-        try origin.didFreezeInputs()
-        return try acceptExport(document: document, selection: selection, publicationLease: origin.publicationLease)
+        try acceptExport(
+            document: origin.documentAfterPanel(), selection: selection,
+            publicationLease: origin.publicationLease, origin: origin
+        )
     }
 
     func acceptExport(
         document: FileCore.FileDocument,
         selection: ExportSelection,
-        publicationLease: ExportLifetimeLease
+        publicationLease: ExportLifetimeLease, origin: OrdinaryExportOrigin? = nil
     ) throws -> AcceptedExport {
         try publicationLease.checkActive()
         let admission = try ExportDestinationAdmission(
@@ -344,11 +347,17 @@ extension ExportCoordinator {
         )
         let source = ExportProtectedFileIdentity(document: document)
         try admission.checkNoFileAliases(protectedExportFileIdentities + (source.map { [$0] } ?? []))
+        let directory: ExportResourceAccess.SourceDirectory? = if let origin {
+            origin.sourceDirectory
+        } else {
+            .init(observingParentOf: document.fileURL)
+        }
         return AcceptedExport(
             document: document, selection: selection, publicationLease: publicationLease,
             theme: themeController.current,
             parseOptions: DocumentEditorSplitView.markdownParseOptions(from: appSettings.markdown),
-            admission: admission, registration: documentProtections.register(admission, lease: publicationLease)
+            admission: admission, registration: documentProtections.register(admission, lease: publicationLease),
+            origin: origin, sourceDirectory: directory
         )
     }
 
@@ -369,6 +378,11 @@ extension ExportCoordinator {
             openResourceAccess: openResourceAccess
         )
         try Task.checkCancellation()
+        try accepted.publicationLease.checkActive()
+        if let access = snapshot.resourceAccess, accepted.sourceDirectory?.matches(access) != true {
+            throw ExportError.invalidSourceSnapshot
+        }
+        try accepted.origin?.didFreezeInputs(snapshot)
         return try await performRegisteredExport(
             snapshot: snapshot, selection: accepted.selection, authorization: accepted.admission,
             engine: engine, publicationLease: accepted.publicationLease,
