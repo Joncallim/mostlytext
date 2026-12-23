@@ -112,11 +112,15 @@ extension EditorLargeScrollGeometryTests {
         config.scrollsPastEnd = false
         config.font = .monospacedSystemFont(ofSize: 24, weight: .regular)
         system.apply(config)
-        system.syncFrameHeightToContent()
+        window.contentView?.layoutSubtreeIfNeeded()
+        system.scheduleFrameHeightSync()
+        await system.frameSyncTask?.value
         let tall = system.textView.frame.height
         config.font = EditorConfiguration.default.font
         system.apply(config)
-        system.syncFrameHeightToContent()
+        window.contentView?.layoutSubtreeIfNeeded()
+        system.scheduleFrameHeightSync()
+        await system.frameSyncTask?.value
         let narrow = system.textView.frame.height
         #expect(narrow < tall * 0.75)
         let width = system.textView.frame.width
@@ -125,6 +129,7 @@ extension EditorLargeScrollGeometryTests {
         system.scheduleFrameHeightSync()
         await system.frameSyncTask?.value
         try #require(system.textView.frame.width > width)
+        print("WRAPPED tall=\(tall) narrow=\(narrow) wide=\(system.textView.frame.height)")
         #expect(system.textView.frame.height < narrow)
         window.setContentSize(NSSize(width: 440, height: 230))
         window.contentView?.layoutSubtreeIfNeeded()

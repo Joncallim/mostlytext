@@ -48,8 +48,10 @@ extension EditorTextSystem {
     /// Reserve this reveal before the first viewport read. Resolving
     /// visible fragments can itself call back into the editor.
     func beginSourceReveal(at offset: Int) -> EditorSourceReveal? {
-        guard let length = textView.textStorage?.length, length > ContentHeightMeter.estimationThreshold,
-              offset < length, let scrollView,
+        // Reapplying the frame can synchronously start a newer navigation
+        // even when the meter measured the document paragraph by paragraph.
+        guard let length = textView.textStorage?.length, length > 0,
+              offset <= length, let scrollView,
               !isDetachedFromEditorView, textView.window != nil, !textView.hasMarkedText()
         else { return nil }
         let reveal = EditorSourceReveal(scroll: scrollView, revision: editRevision)
@@ -62,7 +64,8 @@ extension EditorTextSystem {
     func locateDistantParagraph(at offset: Int, for reveal: EditorSourceReveal) -> Bool {
         // NSScrollView.documentView itself reads the clip view. Check
         // the mount only after installing the cancellable request.
-        guard ownsReveal(reveal) else { return false }
+        guard ownsReveal(reveal), let length = textView.textStorage?.length,
+              length > ContentHeightMeter.estimationThreshold, offset < length else { return false }
         if let visible = visibleUTF16Range, NSLocationInRange(offset, visible) {
             return false
         }

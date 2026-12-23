@@ -807,3 +807,18 @@ replacement, and width and font changes. Compare settled visible styles
 after holding a real language lookup during a rename, Replace All with
 undo and redo, composition and a syntax switch. Preserve the original
 bounded replay and its unknown historical trigger.
+
+The first correction made both tail checks pass. Two additional controls
+at `c6e29d1e` exposed problems. During frame expansion, a new request
+for offset zero was overwritten by the older jump to 76,692.5. Reserve
+the existing source request before touching the frame for every mounted
+nonempty source. Keep the costly distant paragraph relocation on the
+existing very large path. A later request cancels the old one even when
+the text revision did not change.
+
+After a font change, the old test compared a synchronous measurement
+before layout with a scheduled one after widening. Compare all three at
+the same point after layout and the scheduled frame update. Read the
+current layout as a temporary lower bound in a mounted measured document.
+Never add this extra height to the paragraph cache. Keep the independent
+first Find animation from the top, without any preceding tail lookup.
