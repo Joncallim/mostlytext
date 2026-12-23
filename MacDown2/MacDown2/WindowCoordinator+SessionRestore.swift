@@ -49,7 +49,7 @@ extension WindowCoordinator {
                 deferredWelcomeFiles = DeferredWelcomeFiles(clean: clean, session: session)
             }
             guard !unsaved.isEmpty else { return }
-            _ = restore(tabs: unsaved)
+            _ = restore(tabs: unsaved, selectedID: tempStore.activeTabID)
             updateKeyModel()
         }
         unsavedRestoreTask = task
@@ -86,7 +86,7 @@ extension WindowCoordinator {
             return
         }
 
-        let (firstController, _) = restore(tabs: tempStore.tabs)
+        let (firstController, _) = restore(tabs: tempStore.tabs, selectedID: tempStore.activeTabID)
         activate(controller: firstController, activeID: tempStore.activeTabID)
         updateKeyModel()
     }
@@ -210,40 +210,37 @@ extension WindowCoordinator {
         tabs.filter { $0.document.state == .dirty || $0.document.state == .conflict }
     }
 
-    func restore(tabs: [WorkspaceTab]) -> (WindowController?, NSWindow?) {
-        var firstController: WindowController?
-        var firstWindow: NSWindow?
-        var previousWindow: NSWindow?
-
-        // The frozen launch session predates every New Document request.
-        // Insert in order immediately before the newer key tab. Showing
-        // these windows one by one would transfer typing to a restored draft.
-        let front = newerKeyWindow(than: 0)
-        for tab in tabs {
+    func restore(tabs: [WorkspaceTab], selectedID: UUID? = nil) -> (WindowController?, NSWindow?) {
+        // Establish every owner before presenting the saved window. Making
+        // each sibling key in turn can redirect a queued keystroke, rebuild
+        // the tab strip and trigger work meant only for a visible document.
+        let restored = tabs.map { tab in
             let controller = makeRestoredController(tab: tab)
             controllers.append(controller)
-            scheduleSaveSession()
             applyRestoredState(controller: controller, tab: tab)
-
-            if firstController == nil {
-                firstController = controller
-                firstWindow = controller.window
-            }
-            if let front, let window = controller.window {
-                front.addTabbedWindow(window, ordered: .below)
-            } else if previousWindow == nil {
-                controller.showWindow(nil)
-            } else if let previousWindow, let newWindow = controller.window {
-                // After the PREVIOUS tab, not the first: AppKit inserts a tab right after
-                // the receiver, so chaining everything off the first window reversed the
-                // restored order (A B C D came back A D C B).
-                Self.attach(newWindow, after: previousWindow)
-                controller.showWindow(nil)
-            }
-            previousWindow = controller.window
+            return controller
         }
-
-        return (firstController, firstWindow)
+        guard let first = restored.first else { return (nil, nil) }
+        scheduleSaveSession()
+        if let front = newerKeyWindow(than: 0) {
+            // A later New Document still owns focus and sits after these tabs.
+            for window in restored.compactMap(\.window) {
+                front.addTabbedWindow(window, ordered: .below)
+            }
+        } else {
+            let selected = tabs.firstIndex { $0.id == selectedID } ?? 0
+            restored[selected].showWindow(nil)
+            if let host = restored[selected].window {
+                for window in restored[..<selected].compactMap(\.window) {
+                    host.addTabbedWindow(window, ordered: .below)
+                }
+                // AppKit inserts immediately after the receiver.
+                for window in restored[(selected + 1)...].compactMap(\.window).reversed() {
+                    Self.attach(window, after: host)
+                }
+            }
+        }
+        return (first, first.window)
     }
 
     static func attach(_ window: NSWindow, after previous: NSWindow) {
