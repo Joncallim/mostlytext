@@ -40,7 +40,7 @@ struct DocumentEditorSplitView: View {
     /// Not `private`: read by DocumentEditorSplitView+Divider.swift, split
     /// out to stay under the type-body-length lint budget (matches
     /// DocumentEditorSplitView+AppSettings.swift's same reason).
-    @State var dragOriginFraction: Double?
+    @GestureState var dividerTravel: CGFloat = 0
     /// Caret-only movement must refresh the status bar even when the text is
     /// unchanged. No notification is delivered for a pre-existing selection.
     @State var reportedSelection: NSRange?
@@ -179,7 +179,8 @@ struct DocumentEditorSplitView: View {
     /// modifiers kept in `body`) so the compiler can type-check each chain.
     private var splitContent: some View {
         GeometryReader { geometry in
-            let displayed = DocumentSplit.displayed(previewLayout, in: geometry.size.width)
+            let proposed = DocumentSplit.dragged(previewLayout, in: geometry.size.width, by: dividerTravel)
+            let displayed = DocumentSplit.displayed(proposed, in: geometry.size.width)
             VStack(spacing: 0) {
                 findDock(visible: displayed.showsEditor, height: geometry.size.height)
                 HStack(spacing: 0) {
@@ -189,7 +190,7 @@ struct DocumentEditorSplitView: View {
                     }
 
                     if displayed.showsEditor, displayed.showsPreview {
-                        divider(in: geometry, layout: displayed)
+                        divider(in: geometry, layout: previewLayout)
                     }
 
                     if displayed.showsPreview {

@@ -18,8 +18,13 @@ enum DocumentSplit {
     }
 
     static func dragged(_ layout: PreviewLayoutMode, in width: CGFloat, by travel: CGFloat) -> PreviewLayoutMode {
-        guard width > 0, case let .split(origin) = displayed(layout, in: width) else { return layout }
-        return PreviewLayoutMode.split(fraction: origin + travel / width).clamped()
+        let initial = displayed(layout, in: width)
+        guard travel != 0, width > dividerWidth, case let .split(origin) = initial else { return layout }
+        let proposal = PreviewLayoutMode.split(fraction: origin + travel / width).clamped()
+        let result = displayed(proposal, in: width)
+        // A drag into an already constrained edge must not replace the
+        // preference that will be used when the window gets wider.
+        return result == initial ? layout : result
     }
 }
 
@@ -33,25 +38,15 @@ extension DocumentEditorSplitView {
                 // The divider itself moves during a drag. A local translation
                 // would count that movement against the next pointer sample.
                 DragGesture(minimumDistance: 0, coordinateSpace: .global)
-                    .onChanged { value in
-                        let total = geometry.size.width
-                        guard total > 0 else { return }
-                        if dragOriginFraction == nil {
-                            guard case let .split(currentSplitFraction) = layout else {
-                                assertionFailure("Drag origin captured in non-split layout")
-                                return
-                            }
-                            dragOriginFraction = currentSplitFraction
-                        }
-                        let fraction = (dragOriginFraction ?? 0.5) + value.translation.width / total
-                        model.tabStore.setPreviewLayout(
-                            .split(fraction: fraction),
-                            for: tab.id
-                        )
-                        coordinator?.scheduleSaveSession()
+                    .updating($dividerTravel) { value, travel, _ in
+                        travel = value.translation.width
                     }
-                    .onEnded { _ in
-                        dragOriginFraction = nil
+                    .onEnded { value in
+                        let result = DocumentSplit.dragged(layout, in: geometry.size.width, by: value.translation.width)
+                        guard result != layout, model.tabStore.activeTabID == tab.id,
+                              model.tabStore.activeTab?.previewLayout == tab.previewLayout else { return }
+                        model.tabStore.setPreviewLayout(result, for: tab.id)
+                        coordinator?.scheduleSaveSession()
                     }
             )
             .accessibilityLabel("Resize editor and preview")
