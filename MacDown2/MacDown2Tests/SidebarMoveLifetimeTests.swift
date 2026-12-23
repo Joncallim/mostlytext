@@ -160,7 +160,8 @@ struct SidebarMoveLifetimeTests {
         try await verifySession(coordinator, file: source, epoch: original.recoveryEpoch)
     }
 
-    @Test func destinationOpenedBeforeDeliveryKeepsBothDrafts() async throws {
+    @Test(arguments: [true, false])
+    func destinationOpenedBeforeDeliveryKeepsBothDrafts(dirty: Bool) async throws {
         let coordinator = FolderSearchTestSupport.makeCoordinator()
         let tree = try FolderSearchModelTests.TempTree(["A.md": "baseline"])
         defer { coordinator.controllers.forEach { $0.close() } }
@@ -170,7 +171,9 @@ struct SidebarMoveLifetimeTests {
         // Hold the independent Finder move path. This test delivers only
         // the sidebar completion after the destination has its own owner.
         first.externalFileController.dispose()
-        first.model.tabStore.updateActiveDocument { $0.updatingText(draft) }
+        if dirty {
+            first.model.tabStore.updateActiveDocument { $0.updatingText(draft) }
+        }
         let source = try #require(first.model.activeDocument)
         let move = try SidebarMove(from: file, coordinator: coordinator)
         try FileManager.default.moveItem(at: file, to: target)
@@ -186,7 +189,12 @@ struct SidebarMoveLifetimeTests {
         #expect(second.model.activeDocument?.fileURL == target)
         #expect(second.model.activeDocument?.recoveryEpoch == destination.recoveryEpoch)
         #expect(try Data(contentsOf: target) == Data("baseline".utf8))
-        try await verifySession(coordinator, file: file, epoch: source.recoveryEpoch)
+        if dirty {
+            try await verifySession(coordinator, file: file, epoch: source.recoveryEpoch)
+        } else {
+            #expect(first.model.activeDocument?.text == "baseline")
+            #expect(first.model.activeDocument?.state == .clean)
+        }
         let other = try await coordinator.recoveryBuffer.load(for: destination.id, epoch: destination.recoveryEpoch)
         #expect(other == "different draft")
     }
