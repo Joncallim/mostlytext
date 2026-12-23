@@ -66,24 +66,11 @@ struct EditorCompositionStateTests {
 }
 
 extension EditorCompositionStateTests {
-    private func bind(_ system: EditorTextSystem, to source: String)
-        -> (EditorView.Coordinator, EditingAssistIntegrationSupport.PublicationCounter) {
-        let delegate = support.makeCoordinator(system: system)
-        let (binding, model) = support.makeBinding()
-        model.value = source
-        delegate.textBinding = binding
-        delegate.noteSynced(source)
-        return (delegate, model)
-    }
-
     @Test func repeatedMarkedEditsStaySeparateFromTypingAndReplayInBothDirections() async throws {
         let source = "👩🏻‍💻\r\n"
-        let (system, window) = mounted(source)
-        let (delegate, model) = bind(system, to: source)
-        defer {
-            window.orderOut(nil)
-            withExtendedLifetime(delegate) {}
-        }
+        let model = CompositionReplacementModel(source)
+        let (system, window) = mountCompositionEditor(model)
+        defer { window.orderOut(nil) }
         let view = system.textView
         try #require(window.makeFirstResponder(view))
         system.selectedRange = NSRange(location: source.utf16.count, length: 0)
@@ -96,7 +83,7 @@ extension EditorCompositionStateTests {
             try #require(system.undoManager.groupingLevel == 0)
             let expected = source + suffix
             #expect(system.text.utf8.elementsEqual(expected.utf8))
-            #expect(model.value.utf8.elementsEqual(expected.utf8))
+            #expect(model.text.utf8.elementsEqual(expected.utf8))
             #expect(system.lineIndex == EditorLineIndex(text: expected as NSString))
             #expect(!view.hasMarkedText())
             #expect(view.undoManager === system.undoManager)
@@ -132,12 +119,9 @@ extension EditorCompositionStateTests {
     @Test(arguments: [false, true], [false, true])
     func aPendingReloadPreemptsTheNextReplay(redo: Bool, marked: Bool) throws {
         let source = "hello world"
-        let (system, window) = mounted(source)
-        let (delegate, model) = bind(system, to: source)
-        defer {
-            window.orderOut(nil)
-            withExtendedLifetime(delegate) {}
-        }
+        let model = CompositionReplacementModel(source)
+        let (system, window) = mountCompositionEditor(model)
+        defer { window.orderOut(nil) }
         let view = system.textView
         try #require(window.makeFirstResponder(view))
         system.selectedRange = NSRange(location: 5, length: 0)
@@ -145,30 +129,30 @@ extension EditorCompositionStateTests {
             view.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0), replacementRange: unset)
         }
         view.insertText("你好", replacementRange: unset)
-        try #require(model.value == "hello你好 world")
+        try #require(model.text == "hello你好 world")
         if redo {
             system.undoManager.undo()
-            try #require(model.value == source)
+            try #require(model.text == source)
             try #require(system.undoManager.canRedo)
         }
         // The reload is visible to the binding just before the editor's
         // pending render. An inverse must never address the new storage.
-        model.value = "z"
+        model.text = "z"
         if redo {
             system.undoManager.redo()
         } else {
             system.undoManager.undo()
         }
-        #expect(model.value == "z")
+        #expect(model.text == "z")
         #expect(system.text == "z")
         #expect(!system.undoManager.canRedo)
         #expect(!system.undoManager.canUndo)
         #expect(system.lineIndex == EditorLineIndex(text: "z"))
         system.selectedRange = NSRange(location: 1, length: 0)
         view.insertText("!", replacementRange: unset)
-        #expect(model.value == "z!")
+        #expect(model.text == "z!")
         system.undoManager.undo()
-        #expect(model.value == "z")
+        #expect(model.text == "z")
         #expect(!system.undoManager.canUndo)
     }
 
