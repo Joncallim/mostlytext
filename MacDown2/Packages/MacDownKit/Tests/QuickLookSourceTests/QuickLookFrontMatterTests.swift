@@ -77,7 +77,10 @@ struct QuickLookFrontMatterTests {
         #expect(!inline.contains("<i>"))
     }
 
-    @Test(arguments: ["<h1>Hi</h1>\n\n<div>Example</div>", "<i></i>", "<span aria-hidden=\"true\"></span>"])
+    @Test(arguments: [
+        "<h1>Hi</h1>\n\n<div>Example</div>", "<i></i>", "<span aria-hidden=\"true\"></span>",
+        "> <div>Example</div>", "# <i></i>", "> - **<i></i>**", "2. <span></span>",
+    ])
     func omittedRawHTMLCannotReplaceTheReadableSourceWithAnEmptyReply(markup: String) async throws {
         for metadata in ["", "---\nauthor: Private\n---\n", "---\ntitle: Metadata\n---\n"] {
             let source = metadata + markup
@@ -94,6 +97,17 @@ struct QuickLookFrontMatterTests {
             let html = try #require(String(data: mixed, encoding: .utf8))
             #expect(html.contains("<strong>Visible</strong>"))
             #expect(!html.contains("<div>Example</div>"))
+        }
+    }
+
+    @Test func rawOmissionDoesNotHideAVisibleElement() async throws {
+        for (source, visible) in [("---", "<hr"), ("![alt](image.png)", "<img"), ("`x`", "<code>x</code>")] {
+            let prepared = try await PassiveMarkdownDocument(source: "> <div>hidden</div>\n\n" + source)
+            let rendered = QuickLookSourceFallback.renderedReplyHTML(
+                for: prepared, contributions: [], sourceGeneration: 1
+            )
+            let text = try #require(rendered.flatMap { String(data: $0, encoding: .utf8) })
+            #expect(text.contains(visible))
         }
     }
 
