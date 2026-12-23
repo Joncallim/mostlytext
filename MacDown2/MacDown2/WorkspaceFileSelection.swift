@@ -9,6 +9,7 @@ struct WorkspaceFileSelection {
     let url: URL
     private let file: SelectedFileIdentity
     private let parent: FileTreeRootIdentity
+    private var searchedDigest: String?
 
     init?(_ url: URL) {
         guard let parent = FileTreeRootIdentity(url: url.deletingLastPathComponent()),
@@ -27,6 +28,7 @@ struct WorkspaceFileSelection {
         self.init(row.lexicalRoot.appendingPathComponent(row.match.relativePath))
         guard row.match.revision.fileObjectID == file.fileObjectID,
               row.match.matchesIndexedParent(under: row.lexicalRoot) else { return nil }
+        searchedDigest = row.match.revision.sha256
     }
 
     var isCurrent: Bool {
@@ -36,6 +38,10 @@ struct WorkspaceFileSelection {
 
     @MainActor
     func admits(_ controller: WindowController) -> Bool {
-        isCurrent && controller.model.activeDocument?.lastKnownRevision?.fileObjectID == file.fileObjectID
+        guard isCurrent, let revision = controller.model.activeDocument?.lastKnownRevision,
+              revision.fileObjectID == file.fileObjectID else { return false }
+        // An in-place edit keeps the inode. A newly opened document must
+        // still be based on the bytes the user saw in this search row.
+        return searchedDigest == nil || searchedDigest == revision.sha256
     }
 }

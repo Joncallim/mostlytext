@@ -154,15 +154,8 @@ struct FolderSearchOrigin {
 /// file tree already route through) rather than inventing a third opening
 /// mechanism, per §6.15's own precedent.
 extension WindowCoordinator {
-    /// `range` is the selected match's original UTF-16 range in `relativePath`'s
-    /// text, as read at search time. If the file is already open and has
-    /// been edited since, the live buffer may no longer agree with that
-    /// range — `revealSelection` clamps against the live text length
-    /// (`EditorTextSystem`'s own existing behavior, shared with Go to
-    /// Line), so a now-stale range degrades to "select somewhere near the
-    /// end" rather than crashing or silently doing nothing; a precise
-    /// re-search-on-open is Slice 7c/polish scope, not required for a
-    /// correct (if occasionally imprecise) result here.
+    /// A disk range may no longer be a hit in an existing editor. Retain
+    /// valid hits in edited documents without clamping a stale selection.
     func openFolderSearchResult(
         relativePath: String,
         root: URL,
@@ -180,39 +173,36 @@ extension WindowCoordinator {
         if let owner = controllerForDocument(url: url), let id = owner.model.tabStore.tabID(forFileURL: url) {
             guard owner.editorStore.existingSystem(for: id.uuidString)?.textView.hasMarkedText() != true else { return }
             target = FolderRevealTarget(controller: owner, tabID: id)
+            if let origin, origin.presentedResult != nil {
+                guard let target, await origin.containsHit(range, in: owner, target: target) else { return }
+            }
         } else {
             target = nil
         }
         // A live tab alone does not prove its focus succeeded. A newer
         // root or row selection can supersede the folder step during a read.
+        let isCurrent = { [self] in
+            folderSearchRequestIsCurrent(requestGeneration, navigationRevision: navigationRevision,
+                                         token: requestToken, origin: origin)
+        }
+        guard isCurrent() else { return }
         var opened: WindowController?
         await withTaskCancellationHandler {
             await openDocument(
-                at: url,
-                folderRoot: root,
-                folderAccessURL: folderAccessURL,
-                folderSelectionURL: url,
-                relativeTo: origin?.controller.window,
-                shouldContinue: { [self] in
-                    folderSearchRequestIsCurrent(
-                        requestGeneration, navigationRevision: navigationRevision,
-                        token: requestToken, origin: origin
-                    )
-                },
+                at: url, folderRoot: root, folderAccessURL: folderAccessURL,
+                folderSelectionURL: url, relativeTo: origin?.controller.window,
+                shouldContinue: isCurrent,
                 useAmbientWindow: origin == nil,
                 admitting: {
                     target?.hasSameFolder(in: $0) != false && origin?.selection?.admits($0) != false
+                        && origin?.admitsResult(in: $0, target: target) != false
                 },
                 didOpen: { opened = $0 }
             )
         } onCancel: {
             requestToken.cancel()
         }
-        guard folderSearchRequestIsCurrent(
-            requestGeneration, navigationRevision: navigationRevision,
-            token: requestToken, origin: origin
-        ) else { return }
-        guard let controller = opened, controllerForDocument(url: url) === controller,
+        guard isCurrent(), let controller = opened, controllerForDocument(url: url) === controller,
               let tabID = controller.model.tabStore.tabID(forFileURL: url),
               origin?.selection?.admits(controller) != false,
               target?.isCurrent(in: controller, for: tabID) != false,
@@ -351,6 +341,10 @@ extension WindowCoordinator {
               !textSystem.textView.bounds.isEmpty,
               folderSearchRequestGate.owns(generation)
         else { return false }
+        // An editor can be mounted while a different model revision is
+        // waiting for view synchronization. Never reveal another text's range.
+        guard let document = controller.model.activeDocument,
+              textSystem.text.isExactlyEqual(to: document.text) else { return true }
         textSystem.revealSelection(utf16Range: range, flash: true, animated: true)
         return true
     }
