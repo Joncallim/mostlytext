@@ -1,5 +1,4 @@
 import AppKit
-import QuartzCore
 
 // MARK: - Selection / scroll (session restore seam)
 
@@ -168,8 +167,9 @@ public extension EditorTextSystem {
             if reveal != nil {
                 pendingCaretJump = EditorCaretJump(range: clamped, revision: revision)
             }
-            awaitingAnimation = true
-            animateScroll(toY: targetFrame.minY, in: scrollView, completion: completion)
+            awaitingAnimation = animateScroll(
+                toY: targetFrame.minY, in: scrollView, current: isCurrent, completion: completion
+            )
         } else if isCurrent() {
             textView.scrollRangeToVisible(clamped)
         }
@@ -196,7 +196,7 @@ public extension EditorTextSystem {
     /// controller's echo-suppression window during a jump is sized against
     /// it, so a mismatch here would let a mid-animation frame slip through
     /// and be misread as a fresh, genuine scroll.
-    private static let jumpAnimationDuration: TimeInterval = 0.2
+    internal static let jumpAnimationDuration: TimeInterval = 0.2
 
     /// Forces one layout fragment for the requested location. A distant
     /// fragment's absolute position can change as its neighbors are laid out.
@@ -216,19 +216,13 @@ public extension EditorTextSystem {
     /// Animates the scroll view's clip view to `targetY`, clamped to the
     /// document's actual scrollable range.
     private func animateScroll(
-        toY targetY: CGFloat, in scrollView: NSScrollView, completion: (@MainActor @Sendable () -> Void)?
-    ) {
+        toY targetY: CGFloat, in scrollView: NSScrollView, current: () -> Bool,
+        completion: (@MainActor @Sendable () -> Void)?
+    ) -> Bool {
         let jump = pendingCaretJump
-        scrollView.contentView.wantsLayer = true
-        let maxY = max(0, textView.frame.height - scrollView.contentView.bounds.height)
-        let target = NSPoint(x: scrollView.contentView.bounds.origin.x, y: min(max(0, targetY), maxY))
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = Self.jumpAnimationDuration
-            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            scrollView.contentView.animator().setBoundsOrigin(target)
-            scrollView.reflectScrolledClipView(scrollView.contentView)
-        }
-        guard completion != nil || jump != nil else { return }
+        guard let target = startAnimation(to: targetY, in: scrollView, jump: jump, current: current)
+        else { return false }
+        guard completion != nil || jump != nil else { return true }
         // Late frames on busy machines can outlast the nominal duration.
         // Wait for the target or a stationary clip before releasing the hold.
         Task { @MainActor [weak self, weak scrollView] in
@@ -259,6 +253,7 @@ public extension EditorTextSystem {
             }
             completion?()
         }
+        return true
     }
 
     /// Apply a pending offset after the editor mounts or a replacement settles.

@@ -142,6 +142,7 @@ extension EditorLargeScrollGeometryTests {
             let resolved = system.visibleUTF16Range
             print("LOWER_EDGE \(last) bottom=\(clip.bounds.maxY) range=\(String(describing: resolved))")
             #expect(resolved.map { NSIntersectionRange($0, target) == target } == true)
+            #expect(resolved.map { NSMaxRange($0) } == end)
         }
     }
 

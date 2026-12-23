@@ -1,4 +1,5 @@
 import AppKit
+import QuartzCore
 
 /// The animation's original y coordinate can be wrong once TextKit lays out
 /// the destination. Keep the source position valid for this explicit jump
@@ -120,6 +121,36 @@ extension EditorTextSystem {
         guard needed.isFinite, needed > measuredContentHeight else { return }
         measuredContentHeight = needed
         textView.frame.size.height = needed
+    }
+
+    /// Return a target only after the clip accepts this animation. The caller
+    /// retains responsibility for synchronous completion on cancellation.
+    func startAnimation(
+        to targetY: CGFloat, in scrollView: NSScrollView, jump: EditorCaretJump?, current: () -> Bool
+    ) -> NSPoint? {
+        let clip = scrollView.contentView
+        clip.wantsLayer = true
+        let maxY = max(0, textView.frame.height - clip.bounds.height)
+        let target = NSPoint(x: clip.bounds.origin.x, y: min(max(0, targetY), maxY))
+        var started = false
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = Self.jumpAnimationDuration
+            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            let animator = clip.animator()
+            // Resolving the clip can synchronously switch to a different request.
+            guard scrollView.contentView === clip, current(),
+                  jump.map({ selectedRange == $0.range && pendingCaretJump === $0 }) ?? true else { return }
+            started = true
+            animator.setBoundsOrigin(target)
+            scrollView.reflectScrolledClipView(clip)
+        }
+        guard started else {
+            if let jump, pendingCaretJump === jump {
+                pendingCaretJump = nil
+            }
+            return nil
+        }
+        return target
     }
 
     /// Check the start of the original selection, even for a multiline hit.

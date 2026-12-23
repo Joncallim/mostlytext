@@ -8,8 +8,8 @@ import Testing
 @MainActor
 struct EditorSourceRevealTests {
     @Test("Navigation during the first viewport read cancels the longer jump")
-    func replacesRevealBeforeLayout() throws {
-        try withWindow { system, scroll, tail in
+    func replacesRevealBeforeLayout() async throws {
+        try await withWindow { system, scroll, tail in
             var interrupted = false
             scroll.onNextRead = {
                 interrupted = true
@@ -22,9 +22,35 @@ struct EditorSourceRevealTests {
         }
     }
 
+    @Test("A newer scroll during animation setup wins and releases the original completion")
+    func interruptedAnimationSetup() async throws {
+        try await withWindow { system, scroll, tail in
+            var interrupted = false
+            var completions = 0
+            @MainActor func onRead() {
+                guard system.pendingCaretJump != nil else {
+                    scroll.onNextRead = onRead
+                    return
+                }
+                interrupted = true
+                system.scrollOffset = 0
+            }
+            scroll.onNextRead = onRead
+            system.revealSelection(utf16Range: tail, flash: false, animated: true) {
+                completions += 1
+            }
+            try #require(interrupted)
+            #expect(completions == 1)
+            try await Task.sleep(for: .milliseconds(450))
+            #expect(system.scrollOffset < 100)
+            #expect(completions == 1)
+            #expect(system.pendingCaretJump == nil)
+        }
+    }
+
     @Test("An invalidated position cannot be reported at the end of a jump")
-    func cancellationInsideFinalRead() throws {
-        try withWindow { system, scroll, _ in
+    func cancellationInsideFinalRead() async throws {
+        try await withWindow { system, scroll, _ in
             let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
             var reports = 0
             coordinator.onScrollChange = { _ in reports += 1 }
@@ -44,8 +70,8 @@ struct EditorSourceRevealTests {
     }
 
     @Test("An old request cannot swallow the new editor's bounds notification")
-    func anotherMountReportsImmediately() throws {
-        try withWindow { system, scroll, _ in
+    func anotherMountReportsImmediately() async throws {
+        try await withWindow { system, scroll, _ in
             let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
             var reports = 0
             coordinator.onScrollChange = { _ in reports += 1 }
@@ -61,8 +87,8 @@ struct EditorSourceRevealTests {
     }
 
     @Test("Reentrant scroll cancels a visible end-of-file insertion before capture finishes")
-    func redrawAtDocumentEnd() throws {
-        try withWindow { system, scroll, _ in
+    func redrawAtDocumentEnd() async throws {
+        try await withWindow { system, scroll, _ in
             let view = system.textView
             try #require(view.window?.makeFirstResponder(view) == true)
             system.setText(String(view.string.dropLast()))
@@ -92,9 +118,9 @@ struct EditorSourceRevealTests {
     }
 
     @Test("A mounted large viewport resolves full paragraphs without a second search for the clip edges")
-    func resolvesHighlightViewportInPlace() throws {
+    func resolvesHighlightViewportInPlace() async throws {
         let line = String(repeating: "wrapped café 📖 ", count: 11) + "\r\n"
-        try withWindow(line: line) { system, scroll, tail in
+        try await withWindow(line: line) { system, scroll, tail in
             for offset in [0, tail.location / 2, tail.location, 0] {
                 system.scrollToVisible(utf16Range: NSRange(location: offset, length: 1))
                 scroll.layoutSubtreeIfNeeded()
@@ -113,8 +139,8 @@ struct EditorSourceRevealTests {
     }
 
     @Test("The highlight budget counts paragraphs walked from a stale viewport")
-    func staleViewportCannotHideOversizeWork() throws {
-        try withWindow { system, scroll, _ in
+    func staleViewportCannotHideOversizeWork() async throws {
+        try await withWindow { system, scroll, _ in
             let controller = system.layoutManager.textViewportLayoutController
             controller.layoutViewport()
             let clip = scroll.contentView
@@ -137,8 +163,8 @@ struct EditorSourceRevealTests {
 
     private func withWindow(
         line: String = String(repeating: "plain words ", count: 15) + "\n",
-        _ test: (EditorTextSystem, SourceRevealScrollView, NSRange) throws -> Void
-    ) throws {
+        _ test: @MainActor (EditorTextSystem, SourceRevealScrollView, NSRange) async throws -> Void
+    ) async throws {
         let source = String(repeating: line, count: 5800)
             + "\n## Destination\n"
         let system = EditorTextSystem(identity: UUID().uuidString, initialText: source, configuration: .default)
@@ -160,13 +186,13 @@ struct EditorSourceRevealTests {
         scroll.layoutSubtreeIfNeeded()
         system.syncFrameHeightToContent()
         try #require(system.scrollView === scroll && system.textView.window === window)
-        try test(system, scroll, (source as NSString).range(of: "## Destination"))
+        try await test(system, scroll, (source as NSString).range(of: "## Destination"))
     }
 }
 
 @MainActor
 private final class SourceRevealScrollView: NSScrollView {
-    var onNextRead: (() -> Void)?
+    var onNextRead: (@MainActor () -> Void)?
 
     override var contentView: NSClipView {
         get {

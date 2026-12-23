@@ -842,3 +842,10 @@ move a new selection. Retain the original completion and Preview ownership
 rules. Also cover the last line where TextKit returns no hit at the lower
 edge despite a resolved final fragment spanning that edge. Verify a bounded
 walk using live geometry. Never assume EOF for an unresolved interior point.
+
+The independent re-review found a second cancellation point between installing
+the animation request and setting the animator's origin. The mounted read
+hook at `8729e6f1` requested zero there. The old command returned without
+releasing its hold and the clip moved to 331,497.5. Keep one clip for setup.
+Check ownership after resolving it and the animator. A refused start must
+release exactly once, without putting work on the delayed completion path.
