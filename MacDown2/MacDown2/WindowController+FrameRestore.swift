@@ -10,6 +10,19 @@ extension WindowController {
         defaults.string(forKey: "NSWindow Frame \(name)") != nil
     }
 
+    /// AppKit can leave the group's autosave record unchanged when the
+    /// user resizes a restored tab. Never save intermediate grouping frames.
+    func windowDidEndLiveResize(_ notification: Notification) {
+        #if !UITEST_ISOLATED
+            guard !isClosed, let window, notification.object as AnyObject === window,
+                  window.isKeyWindow, window.isVisible, !window.styleMask.contains(.fullScreen),
+                  (window.tabbedWindows ?? [window]).contains(where: {
+                      $0.frameAutosaveName == Self.frameAutosaveName
+                  }) else { return }
+            window.saveFrame(usingName: Self.frameAutosaveName)
+        #endif
+    }
+
     /// Restores the saved frame, or gives a window with none (first launch, or an autosave name already in use by
     /// another window) the default size. Setting the size unconditionally shrank a restored window and re-saved that.
     static func restoreFrame(of window: NSWindow) {
