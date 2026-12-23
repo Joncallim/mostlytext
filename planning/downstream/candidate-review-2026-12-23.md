@@ -1,0 +1,24 @@
+# What can act on a document at release time?
+
+The baseline for the fresh #8 review is main at `5a8ae576` with the pending editor, update and language branches combined in a private worktree. The combined source is `44bcc882a3d7f8a9278d589067a470ba2ff56194` (tree `8bb151f39d41773c745822588d2bf2b0aeb56c2f`). This is a source review and an engineering rehearsal. The public candidate remains separate. See the [reopen controls](evidence/session-reopen-2026-12-23/README.md) for the earlier changes to restoration.
+
+## Admission of installation state
+
+The JSON scanner deliberately distinguishes keys by their UTF-16 sequence. A Swift dictionary of strings considers some such keys equal. Installation admission currently assumes the two definitions of uniqueness agree. Try composed and decomposed keys in a session, the sidebar filter, recent folders, recent documents and the recovery ledger. Run each potential trap in its own guest process. Keep the original bytes and reject an unsupported session on both the read and write paths. Reject unknown structured preferences before relocation. Do not reinterpret malformed JSON records as opaque bookmarks. Keep old binary bookmarks intact.
+
+Limit the change to admission. Match object keys by their exact decoded spelling, including re-encoded comparisons. Preserve the schema, salvage policy, user-facing JSON parser, formatting and diagnostics. The normal JSON fixture containing both names must still succeed. No added access to files or migration decisions.
+
+## Passive Quick Look
+
+Extend the existing raw omission fixture with wrappers emitted by the passive renderer. When omissions are the only content inside quotes, headings or lists, return the existing escaped source. Check metadata, nested formatting, a visible sibling, rules, code and images. Stay within the existing one-pass bounded scan of trusted generated markup. No browser, DOM round trip, new fetch or second Markdown parse.
+
+## Pending document operations
+
+* Before renaming from the sidebar, identify what is being moved. A delayed callback must never rebind a tab for a newly created file at the vacated path. Exercise replacement and recovery alongside normal file, folder and case-only moves and cross-window updates. Keep the retained root and its existing guards.
+* A folder hit must still refer to the searched text as well as the correct object. Test a dirty open file and an in-place edit before opening. Preserve dirty bytes and selection on rejection. No automatic replacement or reset of the view.
+* A succeeded Save As starts a different file binding. Remove the previous file's conflict only after the write and the binding change. Preserve the banner on failure and exercise a real new conflict.
+* Keep the live export lease strict until the approved directory is acquired. Compare a held access opening against replacement at the same path, a Save As while held and the existing post-freeze snapshot control. Keep output exclusion, cancellation and local resource restrictions.
+* Match command activation and wait to the focused live document, including a no-file invocation. Preserve window reopening. A text filter accepting only a single selection must refuse ambiguous multi-selection before sending or applying anything. Exercise both orientations including an empty primary.
+* On a second failure of the secured HTML preview, require a visible fallback. Retire only the affected load, preserve folder permission and stop automatic reloading at the existing limit. Keep ordinary Preview and stale callbacks isolated.
+
+These are reproducible hypotheses until the before and after results are recorded. Use the narrowest existing owner for each change. Preserve the earlier signed and hosted failures. The review does not change release scope, permissions or publication status.
