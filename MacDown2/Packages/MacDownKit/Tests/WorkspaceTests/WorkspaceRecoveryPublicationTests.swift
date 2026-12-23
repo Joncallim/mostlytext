@@ -161,7 +161,8 @@ func batchRenameRollsBackCompletedRecoveryMigrationsOnLaterFailure(editDuringMov
 }
 
 @MainActor
-@Test func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails() async {
+@Test(arguments: [false, true])
+func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(revokeDuringRefresh: Bool) async throws {
     let directory = temporaryDirectory()
     defer { cleanup(directory) }
     let failure = FailOnSourceRemoval(invocations: [2, 3])
@@ -188,13 +189,26 @@ func batchRenameRollsBackCompletedRecoveryMigrationsOnLaterFailure(editDuringMov
     store.newTab(document: first)
     store.newTab(document: second)
 
-    #expect(await !(store.documentWasRenamed(from: oldFolder, to: newFolder)))
-    #expect(store.tabs.map { $0.document.fileURL?.deletingLastPathComponent() } == [newFolder, oldFolder])
+    var checks = 0
+    // Preparation, replacement, pre-refresh and finally after the new
+    // recovery copy. Only the last check loses the destination.
+    let completed = await store.documentWasRenamed(from: oldFolder, to: newFolder) { tab, _ in
+        guard tab.document.id == first.id else { return true }
+        checks += 1
+        return !revokeDuringRefresh || checks < 4
+    }
+    #expect(!completed)
+    #expect(checks >= 4)
+    let expected = [revokeDuringRefresh ? oldFolder : newFolder, oldFolder]
+    #expect(store.tabs.map { $0.document.fileURL?.deletingLastPathComponent() } == expected)
     #expect(store.tabs.map(\.document.text) == ["first draft", "second draft"])
-
+    if revokeDuringRefresh {
+        let refused = newFolder.appendingPathComponent("first.md")
+        #expect(try await recovery.load(for: refused.absoluteString) == nil)
+    }
     let restoredStore = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
     await restoredStore.restoreSessionIfNeeded()
-    #expect(restoredStore.tabs.map { $0.document.fileURL?.deletingLastPathComponent() } == [newFolder, oldFolder])
+    #expect(restoredStore.tabs.map { $0.document.fileURL?.deletingLastPathComponent() } == expected)
     #expect(restoredStore.tabs.map(\.document.text) == ["first draft", "second draft"])
 }
 
