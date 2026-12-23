@@ -115,8 +115,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
             recoveryExecutor: recoveryExecutor
         )
 
-        // Eagerly create the text system and parse session for the active tab so session-save can read cursor/scroll
-        // state and the preview can render immediately once SwiftUI mounts the view.
+        // A hidden tab still owns its editor and parse session so saving never needs to mount the view.
         let shell = WorkspaceShellView(
             model: model,
             editorStore: editorStore,
@@ -137,12 +136,13 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         let hostingController: NSViewController = initialContentController ?? NSHostingController(rootView: shell)
         let window = DocumentWindow.make(content: hostingController, restoringInBackground: restoringInBackground)
         window.coordinator = coordinator
-        Self.restoreFrame(of: window)
         window.title = model.activeDocument?.fileURL?.lastPathComponent ?? String(localized: "Untitled")
         window.minSize = NSSize(width: 400, height: 300)
         window.tabbingMode = .preferred
 
         super.init(window: window)
+        // Assigning the controller's window resets its frame autosave name.
+        Self.restoreFrame(of: window)
         installPreviewIdentityInvalidation()
         makeSessionsForActiveTab()
         externalFileController.attach(owner: self)
