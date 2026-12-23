@@ -234,8 +234,12 @@ extension DocumentEditorSplitView {
 
     /// Preserve the query and anchor, then release the old hit list.
     func closeFindBar(_ model: EditorFindModel) {
+        let system = editorStore.existingSystem(for: identity)
+        if let system {
+            FindQueryInput.returnFocus(for: model, to: system)
+        }
         model.isActive = false
-        editorStore.existingSystem(for: identity)?.setFindHighlights(ranges: [], currentIndex: nil)
+        system?.setFindHighlights(ranges: [], currentIndex: nil)
     }
 
     /// Applies a Replace/Replace All transaction `FindBarView` built

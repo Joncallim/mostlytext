@@ -56,6 +56,22 @@ struct FindQueryInput: NSViewRepresentable {
         return field.currentEditor() === window.firstResponder
     }
 
+    /// Restore keyboard ownership before SwiftUI removes the field editor.
+    /// An active Find model alone is insufficient. The user may have moved
+    /// to a different field since opening the dock.
+    static func returnFocus(for model: EditorFindModel, to system: EditorTextSystem) {
+        let source = system.textView
+        guard model.isActive, let window = source.window, window.isKeyWindow, window.attachedSheet == nil,
+              system.canApplyCommandEdit, source.isEditable, !source.isHiddenOrHasHiddenAncestor,
+              !isComposing(in: window), let root = window.contentView,
+              let field = query(in: root, for: model), !field.isHiddenOrHasHiddenAncestor,
+              let receiver = window.firstResponder as? NSView,
+              receiver === field.currentEditor() || field.enclosingScrollView
+              .map({ receiver.isDescendant(of: $0) }) == true
+        else { return }
+        window.makeFirstResponder(source)
+    }
+
     private static func query(in root: NSView, for model: EditorFindModel) -> QueryField? {
         if let field = root as? QueryField, field.owner === model {
             return field

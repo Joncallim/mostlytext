@@ -32,6 +32,7 @@ extension WindowCoordinator {
         if model.isActive {
             // Removing the bar cannot end composition in another field.
             guard origin?.firstResponder === system.textView || !FindQueryInput.isComposing(in: origin) else { return }
+            FindQueryInput.returnFocus(for: model, to: system)
             model.isActive = false
         } else {
             guard let window = origin, window.isKeyWindow, window.attachedSheet == nil,
