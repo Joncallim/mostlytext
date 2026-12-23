@@ -87,12 +87,21 @@ public enum ExportService {
         contributions: [ExportDerivedContribution],
         sourceGeneration: UInt
     ) -> String {
+        renderPassiveBody(
+            markdown, startOffset: 0, containers: [], contributions: contributions, sourceGeneration: sourceGeneration
+        )
+    }
+
+    static func renderPassiveBody(
+        _ markdown: String, startOffset: Int, containers: [Range<Int>],
+        contributions: [ExportDerivedContribution], sourceGeneration: UInt
+    ) -> String {
         guard !contributions.isEmpty else { return renderPassiveMarkdownFragment(markdown) }
         // Bound each producer fragment before the sanitizer copies it. The
         // shared composer accounts for the aggregate only after placement,
         // so stale or overlapping failures cannot starve later valid items.
         let singleLimit = 1 << 20
-        let sourceLength = markdown.utf16.count
+        let sourceLength = startOffset + markdown.utf16.count
         let passiveContributions = contributions.compactMap { item -> ExportDerivedContribution? in
             // Do not charge items the shared composer will reject before
             // placement. An invalid early result must not starve a later
@@ -102,7 +111,7 @@ public enum ExportService {
                   // published targets. Keep a TOC-like item's authored
                   // source instead of presenting links it cannot honor.
                   !item.requiresHeadingNavigation,
-                  item.sourceRange.lowerBound >= 0,
+                  item.sourceRange.lowerBound >= startOffset,
                   item.sourceRange.lowerBound < item.sourceRange.upperBound,
                   item.sourceRange.upperBound <= sourceLength,
                   !item.diagnostics.contains(where: { $0.severity == .error })
@@ -122,11 +131,12 @@ public enum ExportService {
         }
         let derived = DerivedContentComposer.compose(
             bodyText: markdown,
-            bodyStartOffset: 0,
-            sourceUTF16Length: markdown.utf16.count,
+            bodyStartOffset: startOffset,
+            sourceUTF16Length: sourceLength,
             contributions: passiveContributions,
             sourceGeneration: sourceGeneration,
             budget: .passiveQuickLook,
+            containerRanges: containers,
             namespaceSVGIDs: true
         )
         guard let rendered = try? CMarkGFM.render(

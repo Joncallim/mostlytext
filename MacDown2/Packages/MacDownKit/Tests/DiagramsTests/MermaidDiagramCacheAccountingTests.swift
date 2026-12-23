@@ -20,10 +20,10 @@ private actor SlowRenderer: MermaidDiagramRendering {
 private actor PNGCountingRenderer: MermaidDiagramRendering {
     private(set) var callCount = 0
 
-    func render(_: MermaidFence, context _: MermaidRenderContext) -> RenderedMermaidDiagram {
+    func render(_ fence: MermaidFence, context _: MermaidRenderContext) -> RenderedMermaidDiagram {
         callCount += 1
         return RenderedMermaidDiagram(
-            svg: "<svg/>", pngData: Data(repeating: 0, count: 80),
+            svg: "<svg/>", pngData: Data(repeating: 0, count: fence.source == "large" ? 81 : 80),
             naturalWidth: 10, naturalHeight: 10
         )
     }
@@ -64,6 +64,22 @@ struct MermaidDiagramCacheAccountingTests {
         _ = try await cache.render(second, context: context)
         #expect(await cache.count == 1)
         _ = try await cache.render(first, context: context)
+        #expect(await renderer.callCount == 3)
+    }
+
+    @Test func aOneByteOversizedRasterDoesNotFlushThePreviousDiagram() async throws {
+        let renderer = PNGCountingRenderer()
+        let cache = MermaidDiagramCache(
+            budget: .init(maxEntries: 8, maxAggregateSVGBytes: 86), renderer: renderer
+        )
+        for source in ["small", "large", "large", "small"] {
+            let diagram = try await cache.render(
+                MermaidFence(source: source, sourceRange: 0 ..< source.utf16.count),
+                context: .neutralLight
+            )
+            #expect(diagram.pngData?.count == (source == "large" ? 81 : 80))
+            #expect(await cache.count == 1)
+        }
         #expect(await renderer.callCount == 3)
     }
 }

@@ -114,6 +114,14 @@ jobs:
               fixture = text.replace(heading, heading + '_' + suffix.upper(), 1)
               source.with_suffix('.' + suffix).write_text(fixture, encoding='utf-8')
           PY
+          cat > "$RUNNER_TEMP/mostlytext-production-metadata.md" <<'MARKDOWN'
+          ---
+          title: MOSTLYTEXT_QUICKLOOK_TITLE
+          author: METADATA_NOT_BODY
+          ---
+
+          **MOSTLYTEXT_QUICKLOOK_BODY**
+          MARKDOWN
           cat > "$RUNNER_TEMP/mostlytext-production-graphviz.md" <<'MARKDOWN'
           # MOSTLYTEXT_GRAPHVIZ_QUICKLOOK
 
@@ -203,7 +211,11 @@ jobs:
           python3 .github/scripts/sample-quicklook-processes.py \
             "$RUNNER_TEMP/production-quicklook-process-rss.tsv" &
           sampler=$!
-          trap 'kill "$sampler" 2>/dev/null || true' EXIT
+          log stream --level debug --style compact \
+            --predicate 'subsystem == "app.mostlytext.quicklook" && category == "reply"' \
+            > "$RUNNER_TEMP/production-quicklook-prepared.log" 2>&1 &
+          timing=$!
+          trap 'kill "$sampler" "$timing" 2>/dev/null || true' EXIT
           open -R "$RUNNER_TEMP/mostlytext-production-quicklook.md"
           python3 .github/scripts/run-owned-app-tests.py "$RUNNER_TEMP/production-quicklook/owned" \
             "$provider/Contents/MacOS/MostlyTextQuickLook" -- \
@@ -214,8 +226,8 @@ jobs:
             -parallel-testing-enabled NO -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120 \
             test-without-building 2>&1 | tee "$RUNNER_TEMP/production-quicklook-finder.log"
-          kill "$sampler" 2>/dev/null || true
-          wait "$sampler" 2>/dev/null || true
+          kill "$sampler" "$timing" 2>/dev/null || true
+          wait "$sampler" "$timing" 2>/dev/null || true
           trap - EXIT
       - name: Preserve first Finder outcome
         if: always()

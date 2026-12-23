@@ -91,13 +91,6 @@
             try data.write(to: directory.appendingPathComponent(name + ".json"), options: .atomic)
         }
 
-        private func writeCase(_ name: String, result: [String: Any], to directory: URL) throws {
-            let data = try JSONSerialization.data(withJSONObject: [
-                "engine": "d2", "case": name, "configuration": "Release", "result": result,
-            ], options: [.prettyPrinted, .sortedKeys])
-            try data.write(to: directory.appendingPathComponent(name + ".json"), options: .atomic)
-        }
-
         @Test func measureMermaid() async throws {
             let directory = try verifyHost()
             let renderer = MermaidWebRenderer()
@@ -140,6 +133,8 @@
             try write("mermaid", ordinary: ordinary, stress: stress, dense: dense,
                       additional: additional, to: directory)
             #expect(ordinary["outcome"] as? String == "rendered")
+            #expect(stress["outcome"] as? String == "rendered")
+            #expect(dense["outcome"] as? String == "rendered")
             #expect(wide["outcome"] as? String == "rendered")
             #expect(tall["outcome"] as? String == "rendered")
             #expect(vectorOnly["vectorOnlyWide"]?["outcome"] as? String == "rendered")
@@ -189,6 +184,14 @@
             try write("d2", ordinary: ordinary, stress: stress, dense: dense,
                       additional: additional, to: directory)
             #expect(ordinary["outcome"] as? String == "rendered")
+            #expect(stress["outcome"] as? String == "rendered")
+            // D2 0.1.33 reaches Dagre's stack limit on the 512-edge chain.
+            // The separate real-page test checks recovery after this refusal.
+            #expect(dense["error"] as? String == "rendererUnavailable")
+            for name in ["mermaid", "d2", "graphviz"] {
+                let contribution = try #require(mixed[name] as? [String: Any])
+                #expect(contribution["outcome"] as? String == "rendered")
+            }
             #expect((oversized["error"] as? String)?.contains("sourceTooLarge") == true)
             #expect((outputLimit["error"] as? String)?.contains("outputTooLarge") == true)
             #expect((deadline["error"] as? String)?.contains("timedOut") == true)
@@ -261,11 +264,23 @@
             try write("graphviz", ordinary: ordinary, stress: stress, dense: dense,
                       additional: additional, to: directory)
             #expect(ordinary["outcome"] as? String == "rendered")
+            #expect(stress["outcome"] as? String == "rendered")
+            #expect(dense["outcome"] as? String == "rendered")
+            #expect(wide["outcome"] as? String == "rendered")
+            #expect(tall["outcome"] as? String == "rendered")
             #expect((oversized["error"] as? String)?.contains("sourceTooLarge") == true)
         }
     }
 
     private extension DiagramBudgetProbeTests {
+        func writeCase(_ name: String, result: [String: Any], to directory: URL) throws {
+            let data = try JSONSerialization.data(withJSONObject: [
+                "engine": "d2", "case": name, "configuration": "Release", "result": result,
+            ], options: [.prettyPrinted, .sortedKeys])
+            try data.write(to: directory.appendingPathComponent(name + ".json"), options: .atomic)
+            #expect(result["outcome"] as? String == "rendered")
+        }
+
         func mermaidDenseSource(edges: Int) -> String {
             "graph TD\n" + (0 ..< edges).map {
                 let child = $0 % 15 + 1

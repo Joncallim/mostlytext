@@ -93,6 +93,7 @@ struct DerivedContentContainerTests {
         for (markdown, fence) in [
             ("- ```mermaid\n  graph TD\n  ```\n- next\n", "- ```mermaid\n  graph TD\n  ```"),
             ("1. ```mermaid\n   graph TD\n   ```\n2. next\n", "1. ```mermaid\n   graph TD\n   ```"),
+            ("- ~~~dot\n  digraph {}\n  ~~~\n- next\n", "- ~~~dot\n  digraph {}\n  ~~~\n"),
         ] {
             let prepared = try await prepare(markdown, replacing: fence, with: "<svg>diagram</svg>")
 

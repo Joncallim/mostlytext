@@ -16,7 +16,7 @@ public actor GraphvizWebRenderer: GraphvizDiagramRendering {
 
     public init(
         poolSize: Int = 2,
-        timeout: Duration = .seconds(5),
+        timeout: Duration = DiagramWebKitPool.defaultScriptTimeout,
         maxOutputBytes: Int = GraphvizWebRenderer.defaultMaxOutputBytes
     ) {
         self.poolSize = poolSize

@@ -7,6 +7,105 @@ import Testing
 
 @MainActor
 struct MermaidPoolGenerationTests {
+    @Test func preparationDoesNotLoseLaterFencesAfterOneLoadFailure() async {
+        let attempts = Mutex(0)
+        let pool = DiagramWebKitPool(poolSize: 1, timeout: .seconds(1)) {
+            attempts.withLock { $0 += 1 }
+            throw DiagramPoolError.pageUnavailable
+        }
+        let renderer = MermaidWebRenderer(pool: pool, makePool: { pool })
+        let empty = MermaidFence(source: "", sourceRange: 0 ..< 8)
+        let oversized = MermaidFence(
+            source: String(repeating: "a", count: DiagramSourceBudget.maximumUTF8Bytes + 1),
+            sourceRange: 8 ..< 65573
+        )
+        let first = MermaidFence(source: "graph TD;A-->B", sourceRange: 65573 ..< 65608)
+        let next = MermaidFence(source: "graph LR;C-->D", sourceRange: 65608 ..< 65643)
+        let skipped = await renderer.prepareBatch([oversized, empty])
+        #expect(skipped.isEmpty)
+        #expect(attempts.withLock { $0 } == 0)
+
+        let remaining = await renderer.prepareBatch([oversized, empty, first, next])
+        #expect(attempts.withLock { $0 } == 1)
+        #expect(remaining.map(\.sourceRange) == [next.sourceRange])
+        for fence in remaining {
+            _ = try? await renderer.render(fence, context: .neutralLight)
+        }
+        #expect(attempts.withLock { $0 } == 2)
+        await renderer.shutdown()
+    }
+
+    @Test func cancelledPreparationDoesNotStartAReplacement() async {
+        let attempts = Mutex(0)
+        let pool = DiagramWebKitPool(poolSize: 1, timeout: .seconds(1)) {
+            attempts.withLock { $0 += 1 }
+            throw CancellationError()
+        }
+        let renderer = MermaidWebRenderer(pool: pool, makePool: { pool })
+        let fences = [
+            MermaidFence(source: "graph TD; A-->B", sourceRange: 0 ..< 17),
+            MermaidFence(source: "graph TD; C-->D", sourceRange: 18 ..< 35),
+        ]
+        let cancelled = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return await renderer.prepareBatch(fences)
+        }
+        #expect(await cancelled.value.isEmpty)
+        #expect(attempts.withLock { $0 } == 0)
+        #expect(await renderer.prepareBatch(fences).isEmpty)
+        #expect(attempts.withLock { $0 } == 1)
+        await renderer.shutdown()
+    }
+
+    @Test func preparationLoadsOnceAndLeavesEvaluationToOrderedRendering() async throws {
+        let (bundle, directory) = try makeHarnessBundle()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let pages = MermaidPageRegistry()
+        let pool = DiagramWebKitPool(poolSize: 1, timeout: .seconds(2)) {
+            let page = try await DiagramHarnessPage.make(harnessResourceName: "harness", bundle: bundle)
+            await pages.add(page)
+            return page
+        }
+        let renderer = MermaidWebRenderer(pool: pool, makePool: { pool })
+        let hold = MermaidFence(source: "hold", sourceRange: 0 ..< 4)
+        let next = MermaidFence(source: "graph LR; C-->D", sourceRange: 5 ..< 29)
+        let ready = await renderer.prepareBatch([hold, next])
+        #expect(ready.map(\.sourceRange) == [hold.sourceRange, next.sourceRange])
+        #expect(pages.count == 1)
+        #expect(pages.activeCount == 1)
+        let result = try await renderer.render(next, context: .neutralLight)
+        #expect(result.pngData == Data([1, 2, 3]))
+        #expect(pages.count == 1)
+        await renderer.shutdown()
+        #expect(pages.activeCount == 0)
+    }
+
+    @Test func aLaterFenceRendersAfterPageCreationFailedOnce() async throws {
+        let (bundle, directory) = try makeHarnessBundle()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let attempts = Mutex(0)
+        let pool = DiagramWebKitPool(poolSize: 1, timeout: .seconds(2)) {
+            let first = attempts.withLock { count in
+                count += 1
+                return count == 1
+            }
+            if first {
+                throw DiagramPoolError.pageUnavailable
+            }
+            return try await DiagramHarnessPage.make(harnessResourceName: "harness", bundle: bundle)
+        }
+        let renderer = MermaidWebRenderer(pool: pool, makePool: { pool })
+        let first = MermaidFence(source: "hold", sourceRange: 0 ..< 4)
+        let next = MermaidFence(source: "graph LR; C-->D", sourceRange: 5 ..< 29)
+        let ready = await renderer.prepareBatch([first, next])
+        #expect(ready.map(\.sourceRange) == [next.sourceRange])
+        let remaining = try #require(ready.first)
+        let result = try await renderer.render(remaining, context: .neutralLight)
+        #expect(result.pngData == Data([1, 2, 3]))
+        #expect(attempts.withLock { $0 } == 2)
+        await renderer.shutdown()
+    }
+
     @Test func repeatedTimeoutAndShutdownRetireEveryPage() async throws {
         let (bundle, directory) = try makeHarnessBundle()
         defer { try? FileManager.default.removeItem(at: directory) }
