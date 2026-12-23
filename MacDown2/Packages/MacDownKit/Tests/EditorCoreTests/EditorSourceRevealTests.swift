@@ -173,17 +173,16 @@ extension EditorSourceRevealTests {
 
     @Test("A session restore waits for usable bounds, then reports the measured line")
     func waitsForUsableBounds() async throws {
-        try await withWindow(line: "row\n") { system, scroll, _ in
+        try await withWindow(line: "row\n", controlsBounds: true) { system, scroll, _ in
             let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
             var reports: [Int] = []
             coordinator.onScrollChange = { reports.append($0) }
-            let clip = scroll.contentView
-            let extent = clip.bounds.size
-            clip.setBoundsSize(.zero)
+            let clip = try #require(scroll.contentView as? ReadingClipView)
+            clip.pendingLayout = true
             try restoreLine(system)
             await system.frameSyncTask?.value
             try #require(clip.bounds.isEmpty && system.isRestoringReadingPosition)
-            clip.setBoundsSize(extent)
+            clip.pendingLayout = false
             coordinator.scrollViewDidScroll(Notification(name: NSView.boundsDidChangeNotification, object: clip))
             await system.frameSyncTask?.value
             #expect(!system.isRestoringReadingPosition)
@@ -260,6 +259,7 @@ extension EditorSourceRevealTests {
 
     private func withWindow(
         line: String = String(repeating: "plain words ", count: 15) + "\n",
+        controlsBounds: Bool = false,
         _ test: @MainActor (EditorTextSystem, SourceRevealScrollView, NSRange) async throws -> Void
     ) async throws {
         let source = String(repeating: line, count: 5800)
@@ -269,6 +269,9 @@ extension EditorSourceRevealTests {
         let window = NSWindow(contentRect: scroll.frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.animationBehavior = .none
+        if controlsBounds {
+            scroll.contentView = ReadingClipView(frame: scroll.bounds)
+        }
         window.contentView = scroll
         scroll.documentView = system.textView
         system.scrollView = scroll
@@ -299,5 +302,17 @@ private final class SourceRevealScrollView: NSScrollView {
             return super.contentView
         }
         set { super.contentView = newValue }
+    }
+}
+
+/// AppKit can tile a zero-sized clip again before the delayed frame pass.
+/// Control one observation without changing its window or document view.
+@MainActor
+private final class ReadingClipView: NSClipView {
+    var pendingLayout = false
+
+    override var bounds: NSRect {
+        get { pendingLayout ? .zero : super.bounds }
+        set { super.bounds = newValue }
     }
 }

@@ -56,6 +56,14 @@ extension SessionViewStateRoundTripTests {
             #expect(record.cursorPosition == end)
             #expect(record.selectionLength == 0)
             #expect(sessions.workspaceState.editorReadingPositions[tab.id] == nil)
+
+            // A second publication can begin while the same IME still owns
+            // provisional text. The canonical record still names the old text.
+            try #require(view.hasMarkedText())
+            try #require(await coordinator.saveSessionResult().persisted)
+            #expect(sessions.session?.tabs.first?.cursorPosition == end)
+            #expect(sessions.session?.tabs.first?.selectionLength == 0)
+            #expect(sessions.workspaceState.editorReadingPositions[tab.id] == nil)
         }
     }
 
