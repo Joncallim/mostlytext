@@ -113,14 +113,26 @@ extension EditorLargeScrollGeometryTests {
     }
 
     private func verifyFind(
-        _ system: EditorTextSystem, scroll: NSScrollView, target: NSRange, change: () -> Void = {}
+        _ system: EditorTextSystem, scroll: NSScrollView, target: NSRange, change: (() -> Void)? = nil
     ) async throws {
         await withCheckedContinuation { finished in
             system.revealSelection(utf16Range: target, flash: false, animated: true) { finished.resume() }
-            change()
+            change?()
         }
         #expect(system.selectedRange == target)
         let caret = try #require(system.insertionRect(target, in: scroll))
+        if change != nil {
+            // The last two empty rows must have separate line numbers
+            // after a font change while Find moves the selection.
+            var gutter: [(offset: Int, y: CGFloat)] = []
+            system.enumerateVisibleLineFragments { gutter.append(($0, $1)) }
+            let last = Array(gutter.suffix(3))
+            let length = system.lineIndex.utf16Length
+            try #require(last.map(\.offset) == [length - 15, length - 1, length])
+            let ordinary = last[1].y - last[0].y
+            let trailing = last[2].y - last[1].y
+            #expect(ordinary > 0 && abs(ordinary - trailing) < 1)
+        }
         let bounds = scroll.contentView.bounds
         print("FIND clip=\(bounds) caret=\(caret) frame=\(system.textView.frame)")
         #expect(caret.minY >= bounds.minY)

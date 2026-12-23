@@ -67,6 +67,47 @@ extension FindBarLayoutTests {
         #expect(editor.text.utf8.elementsEqual(source.utf8))
     }
 
+    @Test(arguments: [true, false])
+    func dismissingFindReturnsKeyboardControlToItsSource(_ escape: Bool) async throws {
+        let source = "alpha route beta"
+        let test = try mountFind(source)
+        defer { test.close() }
+        let range = (source as NSString).range(of: "route")
+        test.editor.selectedRange = range
+        test.coordinator.toggleFind(test.find, in: test.editor)
+        let input = try #require(test.window.firstResponder as? NSTextView)
+        try #require(input !== test.editor.textView)
+        if escape {
+            input.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
+        } else {
+            test.coordinator.toggleFind(test.find, in: test.editor)
+        }
+        try #require(!test.find.isActive)
+        #expect(test.window.firstResponder === test.editor.textView)
+        test.window.contentView?.layoutSubtreeIfNeeded()
+        await Task.yield()
+        #expect(test.window.firstResponder === test.editor.textView)
+        #expect(test.editor.selectedRange == range)
+        let destination = try #require(test.window.firstResponder as? NSTextView)
+        destination.moveLeft(nil)
+        #expect(test.editor.selectedRange == NSRange(location: range.location, length: 0))
+        #expect(test.editor.text.utf8.elementsEqual(source.utf8))
+    }
+
+    @Test func hidingFindLeavesUnrelatedInputAlone() throws {
+        let test = try mountFind("alpha")
+        defer { test.close() }
+        test.coordinator.toggleFind(test.find, in: test.editor)
+        try #require(test.find.isActive)
+        let other = NSTextField(frame: NSRect(x: 0, y: 0, width: 120, height: 28))
+        test.window.contentView?.addSubview(other)
+        try #require(test.window.makeFirstResponder(other))
+        let input = try #require(other.currentEditor())
+        test.coordinator.toggleFind(test.find, in: test.editor)
+        #expect(!test.find.isActive)
+        #expect(test.window.firstResponder === input)
+    }
+
     @Test func aDetachedSourceCannotArmFindForTheNextMount() throws {
         let test = try mountFind("absent zebra")
         defer { test.close() }

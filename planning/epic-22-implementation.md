@@ -1819,3 +1819,18 @@ the old word instead. Read the live primary UTF-16 range once when opening,
 before capturing the selection domain. Preserve the old query at a caret.
 Keep history private to the window and retain the existing size limit
 on remembered queries. A remount must never read a new seed.
+
+### Hand keyboard control back when Find closes
+
+The normal Release build at combined source `554668c6` hid Find on Escape but
+left the selected match inactive. Left Arrow did nothing. In the mounted
+test at `0d1c34ad`, both Escape and a second Command-F left the field editor
+in charge immediately and the window in charge once the dock disappeared.
+The unrelated text field control worked.
+
+Return keyboard input synchronously while this document's bar can still
+be identified. Only return it from that bar to its mounted, editable
+source in the same key window. Leave another field, a sheet, a different
+document and marked text alone. Preserve the match, search anchor, undo
+history and authored bytes. Verify the very next arrow key as well as
+the responder after remount. Do not queue a later focus change.

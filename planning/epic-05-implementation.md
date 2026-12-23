@@ -849,3 +849,21 @@ hook at `8729e6f1` requested zero there. The old command returned without
 releasing its hold and the clip moved to 331,497.5. Keep one clip for setup.
 Check ownership after resolving it and the animator. A refused start must
 release exactly once, without putting work on the delayed completion path.
+
+### Keep the final empty line distinct when focus changes
+
+After finding the last heading on `554668c6`, lines 3,298 and 3,299
+overlapped. A private measurement of that fixture showed a 22.8 point
+row followed by a synthesized 14 point row starting at 14. Their
+baselines were just 6.2 points apart. Moving the insertion point to the
+end restored the ordinary 22.8 point stride. A short file worked at
+three scales. The existing mounted font change during the wrapped jump
+reproduced a 21.6 point stride followed by just 6.4 points.
+
+Use the adjacent native row to resolve an overlapping synthesized row
+only at the actual final empty line. Keep gutter, active line and
+scrollable extent consistent. Preserve ordinary and wrapped baselines,
+the native caret, the empty document, editing, selection and other
+owners. No full-document layout or attributed text edits during drawing.
+Check the final three labels against their real UTF-16 offsets and verify
+the original Find and return journey in an ordinary window.
