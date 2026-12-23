@@ -140,11 +140,13 @@ import Testing
     try FileManager.default.createDirectory(at: replacement, withIntermediateDirectories: false)
     try #require(FileTreeRootIdentity(url: replacement) != expected)
     deliver(moved)
-    let reopened = try #require(try recents.resolve(#require(recents.roots.first)))
+    let stored = try #require(recents.roots.first)
+    let reopened = try #require(recents.resolve(stored))
     #expect(FileTreeRootIdentity(url: reopened.accessURL) == expected)
     #expect(reopened.lexicalURL.standardizedFileURL == displaced.standardizedFileURL)
     let restored = RecentFolderRoots(preferences: settings)
-    let next = try #require(try restored.resolve(#require(restored.roots.first)))
+    let restoredName = try #require(restored.roots.first)
+    let next = try #require(restored.resolve(restoredName))
     #expect(FileTreeRootIdentity(url: next.accessURL) == expected)
 }
 
