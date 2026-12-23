@@ -14,6 +14,7 @@ final class MarkdownViewportPainter {
     private var scrollObserver: NSObjectProtocol?
     private(set) var refreshScheduled = false
     private var editedRange: NSRange?
+    private var editTicket: MarkdownParseAuthority.Ticket?
     /// Keep the active clip tall enough between the plain and styled
     /// redraw. Only the final pass can correct a displaced caret.
     private var pendingInsertion: EditorRedrawAnchor?
@@ -55,6 +56,7 @@ final class MarkdownViewportPainter {
     func didEdit(newRange: NSRange, delta: Int) {
         guard isActive else { return }
         pendingInsertion = nil
+        editTicket = session.paintTicket
         let postLength = textSystem.textView.textStorage?.length ?? 0
         let (oldLength, overflow) = newRange.length.subtractingReportingOverflow(delta)
         guard !overflow, oldLength >= 0,
@@ -134,7 +136,13 @@ final class MarkdownViewportPainter {
         guard isActive else { return }
         switch publication {
         case .invalidated:
-            pendingInsertion = nil
+            // A queued redraw can measure the edit before the session's
+            // plain paint request arrives. Only a different presentation
+            // should retire this edit before the final colour pass.
+            if editTicket != session.paintTicket {
+                editedRange = nil
+                pendingInsertion = nil
+            }
             scheduleRefresh(redrawVisibleText: true)
         case .parsed:
             refreshScheduled = false

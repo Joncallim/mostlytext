@@ -51,6 +51,10 @@ final class MarkdownViewportSession {
     }
 
     var onPublication: ((Publication) -> Void)?
+    var paintTicket: MarkdownParseAuthority.Ticket? {
+        authority.ticket()
+    }
+
     private(set) var selectedWindowCount = 0
     private(set) var matchedWindowCount = 0
     private(set) var unpairedWindowCount = 0
