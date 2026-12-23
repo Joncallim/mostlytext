@@ -113,7 +113,10 @@ struct QuickOpenView: View {
                 }
             }
         }
+        // A short empty state can shrink the hosting panel permanently.
+        // Keep its intended height while results leave and return.
         .frame(width: 480)
+        .frame(minHeight: 360, alignment: .top)
         .background(.regularMaterial)
         .onAppear {
             model.refresh()

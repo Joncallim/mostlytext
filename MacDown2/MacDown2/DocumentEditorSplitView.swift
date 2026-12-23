@@ -41,13 +41,9 @@ struct DocumentEditorSplitView: View {
     /// out to stay under the type-body-length lint budget (matches
     /// DocumentEditorSplitView+AppSettings.swift's same reason).
     @State var dragOriginFraction: Double?
-    /// Drives `EditorStatusBarView`'s line/column and selection-count
-    /// display. Updated by `EditorView`'s `onSelectionChange` callback — a
-    /// dedicated `@State` because a caret move alone (no text edit) does not
-    /// change `$text`, so nothing else in this view's body would otherwise
-    /// trigger a re-render for it. Not `private`: read by
-    /// DocumentEditorSplitView+EditorPane.swift.
-    @State var statusBarSelection = NSRange(location: 0, length: 0)
+    /// Caret-only movement must refresh the status bar even when the text is
+    /// unchanged. No notification is delivered for a pre-existing selection.
+    @State var reportedSelection: NSRange?
     @State private var previewBlocks: [PreviewBlock]?
     @State private var previewBlocksFrame: PreviewResourceParsedFrame?
     @State var previewContributionSession = PreviewContributionSession()
@@ -120,7 +116,7 @@ struct DocumentEditorSplitView: View {
 
     var body: some View {
         splitContent
-            .task(id: identity) {
+            .task(id: analysisOwner) {
                 await loadInitialContent()
             }
             .onChange(of: SourceAnalysisText(text)) { _, source in
@@ -128,17 +124,8 @@ struct DocumentEditorSplitView: View {
                 headingSession.invalidate()
                 mathDisplay = nil
                 let newText = source.text
-                // #35: only the format that can actually consume the result
-                // pays for it. Before this gate, every keystroke in ANY
-                // format (a Python file, a JSON file, plain text) built a
-                // full swift-markdown AST/SourceMap AND ran a full JSON
-                // analysis, discarding whichever (or both) outputs the
-                // active format's preview/outline never reads — confirmed
-                // by `previewPane`'s own switch (only `.markdown` reads
-                // `parseSession`, only `.jsonOutline` reads `jsonSession`)
-                // and `refreshOutline`/`refreshJSONOutline`'s existing
-                // format gates, which already tolerate `document`/`result`
-                // staying `nil` for a format they don't apply to.
+                // #35. Preview and Outline consume only their own format.
+                // Skip Markdown and JSON analysis on unrelated edits.
                 if isMarkdown {
                     parseSession.textDidChange(newText)
                 }
@@ -164,14 +151,9 @@ struct DocumentEditorSplitView: View {
                 attachHighlighter()
             }
             .onChange(of: document.format.id) { _, _ in
-                // Save As format transitions re-gate both outline channels so
-                // a stale Markdown outline never survives a move to JSON (and
-                // vice versa), and invalidate a persisted preview mode the new
-                // format cannot display. A format that gains a parser must
-                // also START its analysis: the text did not change, so nothing
-                // else would (#183 F05).
+                // The keyed task also starts the new parser when the text
+                // itself did not change during Save As (#183 F05).
                 resetInvalidPreviewMode()
-                Task { await loadInitialContent() }
             }
             .onChange(of: parseSession.document) { _, _ in
                 refreshPreviewBlocks()
@@ -188,7 +170,7 @@ struct DocumentEditorSplitView: View {
                 await refreshPreviewContributions()
                 refreshRenderedPreviewBlocks()
             }
-            .onChange(of: jsonSession.result) { _, _ in
+            .onChange(of: jsonSession.completedAnalysisCount) { _, _ in
                 refreshJSONOutline()
             }
             .onChange(of: appSettings?.markdown) { _, newValue in
@@ -216,57 +198,45 @@ struct DocumentEditorSplitView: View {
 
                 if previewLayout.showsPreview {
                     previewPane
-                        // `.contain` (not the default) matters here: without it,
-                        // this identifier silently overrides every more-specific
-                        // identifier `previewPane`'s own content sets further down
-                        // (e.g. `noPreviewPane`, `htmlPreviewModeToggle`) — SwiftUI
-                        // propagates an ancestor's `.accessibilityIdentifier` onto
-                        // descendant AX elements that don't resolve to their own
-                        // distinct accessibility element, and `.contain` is what
-                        // stops that by making this wrapper a real element of its
-                        // own rather than a transparent pass-through.
+                        // Keep the pane identifier from overwriting the
+                        // identifiers on controls such as htmlPreviewModeToggle.
                         .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("previewPane")
                         .frame(width: PreviewPaneWidths.previewWidth(in: geometry.size.width, layout: previewLayout))
                 }
             }
         }
+        .onChange(of: previewLayout.showsEditor) { _, _ in
+            if previewLayout.showsPreview, PreviewRouter.previewKind(for: document.format) == .markdown {
+                scrollController.previewWidthDidChange()
+            }
+        }
         .onChange(of: scrollController.targetSourceLine) { _, line in
             guard let line, let sourceMap = parseSession.document?.sourceMap else { return }
             let range = sourceMap.utf16Range(ofLines: line ... line)
             coordinator?.folderSearchNavigationDidChange()
-            editorStore.existingSystem(for: identity)?.scrollToVisible(utf16Range: range)
+            let editor = editorStore.existingSystem(for: identity)
+            if previewLayout.showsEditor {
+                editor?.scrollToVisible(utf16Range: range)
+            } else if let editor {
+                rememberPreviewLine(line, in: editor)
+            }
             scrollController.targetSourceLine = nil
         }
         .onChange(of: outlineController.pendingJumpLineRange) { _, lineRange in
-            guard let lineRange, let sourceMap = parseSession.document?.sourceMap else { return }
-            let range = sourceMap.utf16Range(ofLines: lineRange)
-            // Both sides are told the same source line directly, rather than
-            // the editor deriving its target and the preview reading back
-            // where the editor landed — see `ScrollSyncController.jump(toLine:)`
-            // for why that round trip is fragile for a jump this large.
-            scrollController.jump(toLine: lineRange.lowerBound)
-            coordinator?.folderSearchNavigationDidChange()
-            // Late animation frames on a busy machine must not drive Preview.
-            if let system = editorStore.existingSystem(for: identity) {
-                let hold = scrollController.holdJumpUntilEditorSettles()
-                let scroll = scrollController
-                system.revealSelection(utf16Range: range, flash: true, animated: true) { [weak scroll] in
-                    scroll?.releaseJumpHold(hold)
-                }
-            }
-            outlineController.pendingJumpLineRange = nil
+            guard lineRange != nil else { return }
+            followMarkdownOutline()
         }
         .onChange(of: outlineController.pendingJSONJumpSourceRange) { _, sourceRange in
             guard sourceRange != nil else { return }
-            let system = isJSON ? editorStore.existingSystem(for: identity) : nil
+            let system = isJSON ? outlineTarget()?.editor : nil
             guard let range = outlineController.consumeJSONJump(forLiveText: system?.text), let system else { return }
             coordinator?.folderSearchNavigationDidChange()
             system.revealSelection(utf16Range: NSRange(range), flash: true, animated: true)
         }
     }
 
-    /// Initial content load: parse both sessions immediately (bypassing the
+    /// Initial content load: parse the active format immediately (bypassing the
     /// debounce) and refresh both outline channels. Split out of `.task(id:)`
     /// so the compiler can type-check the view body.
     private func loadInitialContent() async {
@@ -274,14 +244,21 @@ struct DocumentEditorSplitView: View {
         // non-JSON document (or a JSON document, for the Markdown side, and
         // vice versa) never reaches either parser, on open or on any later
         // edit.
+        guard !Task.isCancelled, ownedDocument != nil else { return }
         if isMarkdown {
-            parseSession.setOptions(Self.markdownParseOptions(from: appSettings?.markdown))
-            await parseSession.parseNow(text)
+            let parser = parseSession
+            parser.setOptions(Self.markdownParseOptions(from: appSettings?.markdown))
+            await parser.parseNow(text)
+            guard !Task.isCancelled, ownedDocument != nil,
+                  parseStore.existingSession(for: identity) === parser else { return }
             refreshPreviewBlocks()
         }
         refreshOutline()
         if isJSON {
-            await jsonSession.analyzeNow(text)
+            let analyzer = jsonSession
+            await analyzer.analyzeNow(text)
+            guard !Task.isCancelled, ownedDocument != nil,
+                  jsonAnalysisStore.existingSession(for: identity) === analyzer else { return }
         }
         refreshJSONOutline()
     }
@@ -360,5 +337,56 @@ struct DocumentEditorSplitView: View {
         guard let mode = tab.previewMode, !PreviewRouter.supports(mode, for: document.format) else { return }
         model.tabStore.setPreviewMode(nil, for: tab.id)
         coordinator?.scheduleSaveSession()
+    }
+}
+
+private extension DocumentEditorSplitView {
+    /// Save As can change format and document lifetime without changing the
+    /// tab or a single byte. Cancel the original task and check again on return.
+    struct AnalysisOwner: Equatable {
+        let tab: String
+        let lifetime: UUID
+        let format: String
+    }
+
+    var analysisOwner: AnalysisOwner {
+        AnalysisOwner(tab: identity, lifetime: document.recoveryEpoch, format: document.format.id)
+    }
+
+    var ownedDocument: FileCore.FileDocument? {
+        guard model.tabStore.activeTabID?.uuidString == identity, let live = model.activeDocument,
+              live.recoveryEpoch == document.recoveryEpoch, live.format.id == document.format.id
+        else { return nil }
+        return live
+    }
+
+    /// A late action in a previous tab must never target the new text view.
+    func outlineTarget() -> (text: String, editor: EditorTextSystem?)? {
+        guard let live = ownedDocument else { return nil }
+        guard previewLayout.showsEditor else { return (live.text, nil) }
+        guard let system = editorStore.existingSystem(for: identity),
+              system.canApplyCommandEdit, live.text.isExactlyEqual(to: system.text)
+        else { return nil }
+        return (live.text, system)
+    }
+
+    func followMarkdownOutline() {
+        let target = isMarkdown ? outlineTarget() : nil
+        guard let lines = outlineController.consumeMarkdownJump(in: parseSession, forLiveText: target?.text),
+              let map = parseSession.document?.sourceMap else { return }
+        // Both panes use the same admitted source. Hold late editor frames
+        // until the reveal has settled so they cannot drive Preview back.
+        scrollController.jump(toLine: lines.lowerBound)
+        coordinator?.folderSearchNavigationDidChange()
+        if let editor = target?.editor {
+            let hold = scrollController.holdJumpUntilEditorSettles()
+            let scroll = scrollController
+            let range = map.utf16Range(ofLines: lines)
+            editor.revealSelection(utf16Range: range, flash: true, animated: true) { [weak scroll] in
+                scroll?.releaseJumpHold(hold)
+            }
+        } else if !previewLayout.showsEditor, let target {
+            rememberOutlineSelection(map.utf16Range(ofLines: lines), matching: target.text)
+        }
     }
 }

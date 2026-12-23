@@ -176,3 +176,33 @@ struct HeadingPreviewNavigationTests {
         #expect(system.selectionSet == original && prepared.scroll.headingJumpID == nil)
     }
 }
+
+extension HeadingPreviewNavigationTests {
+    @Test(arguments: [false, true])
+    func headingReconversionOwnsTheSelectionAndCancelsDeferredReveal(deferred: Bool) async throws {
+        let prepared = try await prepare()
+        defer { MathPreviewLiveSourceTests.dispose(prepared.fixture) }
+        let system = try #require(prepared.fixture.controller.editorStore
+            .existingSystem(for: prepared.fixture.tabID.uuidString))
+        let window = try activate(prepared)
+        let view = system.textView
+        try #require(window.makeFirstResponder(view))
+        if deferred {
+            navigate(prepared)
+            try #require(prepared.scroll.headingJumpID != nil)
+        }
+        let original = view.string
+        view.setMarkedText("[TOC]", selectedRange: .init(location: 1, length: 0),
+                           replacementRange: .init(location: 0, length: 5))
+        try #require(view.hasMarkedText() && view.string == original)
+        let selection = system.selectionSet
+        let range = view.markedRange()
+        if !deferred {
+            navigate(prepared)
+        }
+        #expect(prepared.scroll.consumeHeadingJump() == nil)
+        #expect(view.hasMarkedText() && view.markedRange() == range)
+        #expect(system.selectionSet == selection && window.firstResponder === view)
+        #expect(view.string.utf8.elementsEqual(original.utf8))
+    }
+}

@@ -50,15 +50,17 @@ struct PaletteOriginTargetingTests {
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: rootDirectory, withIntermediateDirectories: true)
         let recoveryBuffer = RecoveryBuffer(recoveryDirectory: rootDirectory.appendingPathComponent("Recovery"))
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
             recoveryBuffer: recoveryBuffer,
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let controllerA = WindowController(
             model: coordinator.makeWindowModel(),
@@ -108,9 +110,9 @@ struct PaletteOriginTargetingTests {
         try FileManager.default.createDirectory(at: dirA, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: dirB, withIntermediateDirectories: true)
         fixture.controllerA.model.setFolderRoot(dirA)
-        await fixture.controllerA.fileTreeModel.setRoot(dirA)
+        await fixture.controllerA.setFileTreeRoot(dirA)
         fixture.controllerB.model.setFolderRoot(dirB)
-        await fixture.controllerB.fileTreeModel.setRoot(dirB)
+        await fixture.controllerB.setFileTreeRoot(dirB)
 
         let controllersBefore = fixture.coordinator.controllers.count
         fixture.coordinator.createInFolder(isDirectory: false, controller: fixture.controllerA)

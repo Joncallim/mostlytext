@@ -29,26 +29,18 @@ public final class EditorTextSystem {
         stack.layoutManager
     }
 
-    /// Per-tab undo manager, independent of every other tab. `EditorTextView` hands
-    /// this to AppKit (`NSTextView.undoManager` would otherwise be the WINDOW's), so
-    /// Cmd-Z in one tab can never undo — or desynchronise the line index of —
-    /// another tab that shares the window (tabbed documents).
+    /// EditorTextView supplies its own undo manager so a window-level
+    /// undo cannot desynchronize a different tab's text and line index.
     public let undoManager = UndoManager()
 
     private let stack: TextKitStack
     private var lastAppliedConfiguration: EditorConfiguration?
     private var lastAppliedOverscroll: OverscrollState?
-    /// Not `private`: `EditorTextSystem+Content.swift`'s `setText`/
-    /// `replaceTextFromExternal` also reset this on a whole-document
-    /// replacement.
+    /// A whole-document replacement resets both measurements in
+    /// EditorTextSystem+Content and advances the same revision as noteTextEdit().
     var lastFrameSyncSignature: FrameSyncSignature?
-    /// Not `private`: see `lastFrameSyncSignature`'s note above.
     var measuredContentHeight: CGFloat = 0
     var frameSyncTask: Task<Void, Never>?
-    /// Not `private`: `EditorTextSystem+Content.swift`'s `setText`/
-    /// `replaceTextFromExternal` bump this on every whole-document
-    /// replacement, mirroring the incremental-edit path's own bump in
-    /// `noteTextEdit()` below.
     var editRevision: UInt64 = 0
     var lastExternalReplacementText: String?
     /// `true` while no `EditorView` hosts this system (Preview Only, between mounts): its text view has no delegate,
@@ -67,10 +59,13 @@ public final class EditorTextSystem {
     /// `textDidChange` edit callback. The mounted highlighter uses this to
     /// discard any pre-composition parse and request a fresh visible paint.
     public var compositionEndedObserver: (() -> Void)?
+    /// True only while repairing the binding after unmarking or clearing the marked range.
+    var isPublishingCompositionEnd = false
     /// The final layout of a long caret jump can reveal text without a new
     /// clip bounds notification. Let the viewport painter recheck that text.
     package var caretJumpSettledObserver: (() -> Void)?
     let metricsStore = EditorDocumentMetricsStore()
+    var needsMetricsAfterComposition = false
     let contentHeightMeter = ContentHeightMeter()
     /// Prevents a disk-driven replacement from flowing back through the
     /// editor binding as a user edit. Setter is `internal` (not `private`)
@@ -98,6 +93,7 @@ public final class EditorTextSystem {
     var lineIndexNeedsRebuild = false
     /// The original replacements of a spliced transaction, reported to observers instead of the one wide edit.
     var transactionEditsToReport: [TextReplacement]?
+    var pendingLineEndingEdit: EditorLineEndingMap?
     /// Validated against the old storage before a spliced native edit. A true value permits shifting existing
     /// line starts instead of scanning the entire new document when no replacement can change line boundaries.
     var splicedEditPreservesLineBoundaries = false

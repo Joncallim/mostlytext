@@ -29,6 +29,7 @@ struct ReopenWithEncodingTests {
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         let coordinator = WindowCoordinator(
             sessionStore: WorkspaceSessionStore(fileURL: directory.appendingPathComponent("session")),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
@@ -38,7 +39,9 @@ struct ReopenWithEncodingTests {
             workspaceStateStore: WorkspaceStateStore(defaults: defaults)
         )
         let model = coordinator.makeWindowModel()
-        try model.tabStore.newTab(document: FileDocument(fileURL: url).load())
+        try model.tabStore.newTab(
+            document: FileDocument(fileURL: url, recoveryBuffer: coordinator.recoveryBuffer).load()
+        )
         let controller = WindowController(
             model: model,
             coordinator: coordinator,

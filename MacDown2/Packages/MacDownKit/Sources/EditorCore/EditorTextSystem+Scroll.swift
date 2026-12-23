@@ -270,8 +270,7 @@ public extension EditorTextSystem {
         textView.frame.size.height = needed
     }
 
-    /// Applies any pending scroll offset once the text view is inside a scroll
-    /// view. Called by ``EditorView`` after mounting the text view.
+    /// Apply a pending offset after the editor mounts or a replacement settles.
     internal func applyPendingScrollOffset() {
         guard let scrollView, let offset = pendingScrollOffset else { return }
         var origin = scrollView.contentView.bounds.origin
@@ -303,32 +302,32 @@ public extension EditorTextSystem {
         cancelPendingExternalViewport()
     }
 
-    /// Restore by source location once replacement layout is available.
-    /// A raw offset alone can be clamped as the frame changes. Returns
-    /// whether a final post-selection pass is needed.
+    /// Restore by source location after layout, or bound the saved clip offset.
+    /// Returns whether a final post-selection pass is needed.
     @discardableResult
     internal func applyPendingExternalViewport() -> Bool {
         guard let snapshot = pendingExternalViewport else { return false }
         guard pendingExternalViewportRevision == editRevision else {
             pendingExternalViewport = nil
             pendingExternalViewportRevision = nil
-            // The raw offset belongs to the same superseded disk reload;
-            // falling back to it would still move the reader after an edit.
+            // A superseded reload also loses its raw fallback.
             pendingScrollOffset = nil
             return false
         }
         guard let scrollView else { return false }
 
+        let maxY = max(0, textView.frame.height - scrollView.contentView.bounds.height)
         guard let location = snapshot.topVisibleUTF16Offset,
               let frame = layoutFragmentFrame(atUTF16Location: location)
         else {
+            // NSClipView.scroll(to:) can leave a shorter document off screen.
+            pendingScrollOffset = pendingScrollOffset.map { min($0, maxY) }
             pendingExternalViewport = nil
             pendingExternalViewportRevision = nil
             return false
         }
 
         pendingScrollOffset = nil
-        let maxY = max(0, textView.frame.height - scrollView.contentView.bounds.height)
         var origin = scrollView.contentView.bounds.origin
         // The lookup point is already converted from the clip view, while
         // the fragment frame itself begins inside NSTextView's vertical inset.
@@ -354,13 +353,10 @@ public extension EditorTextSystem {
     /// this fire *during* `NSTextView`'s own handling, before it has finished
     /// updating its layout; measuring then reads a half-updated state.
     ///
-    /// This deliberately does **not** scroll. An earlier version called
-    /// `scrollRangeToVisible(selection)` here, which meant every selection
-    /// change — including ones the user never initiated — yanked the viewport
-    /// back to the caret, so scrolling away from the caret and releasing
-    /// snapped straight back to it. `NSTextView` already scrolls to follow the
-    /// caret on its own; all it ever needed from us was a frame tall enough
-    /// to have somewhere to scroll to.
+    /// Apply only an outstanding viewport request. Never reveal the
+    /// selection just because the frame changed. That used to pull the
+    /// reader back to the caret whenever a scroll ended. NSTextView
+    /// already follows the caret during normal typing.
     func scheduleFrameHeightSync() {
         frameSyncTask?.cancel()
         frameSyncTask = Task { @MainActor [weak self] in

@@ -9,8 +9,13 @@ struct EditorExternalViewportIntentTests {
         case offset, scroll, reveal, selection, multipleSelection
     }
 
-    private func pendingReload() throws -> (EditorTextSystem, NSScrollView) {
-        let text = String(repeating: "A line that makes the editor scroll.\n", count: 160)
+    enum Reload: CaseIterable, Sendable {
+        case beforeLayout, afterLayout, removedAnchor
+    }
+
+    private func pendingReload(_ reload: Reload = .beforeLayout) throws -> (EditorTextSystem, NSScrollView) {
+        let line = "A line that makes the editor scroll.\n"
+        let text = String(repeating: line, count: 160)
         let system = EditorTextSystem(identity: UUID().uuidString, initialText: text, configuration: .default)
         let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 420, height: 180))
         scroll.documentView = system.textView
@@ -19,17 +24,24 @@ struct EditorExternalViewportIntentTests {
         system.syncFrameHeightToContent()
         system.scrollOffset = 1000
         let viewport = system.viewportSnapshot()
-        try #require(viewport.topVisibleUTF16Offset != nil)
-        system.replaceTextFromExternal(text, preserving: viewport, clearUndo: true)
+        let top = try #require(viewport.topVisibleUTF16Offset)
+        let replacement = reload == .removedAnchor ? String(repeating: line, count: 24) : text
+        system.replaceTextFromExternal(replacement, preserving: viewport, clearUndo: true)
         system.frameSyncTask?.cancel()
+        if reload == .removedAnchor {
+            try #require(top > replacement.utf16.count)
+            // The new file still scrolls, so a stale offset could move it.
+            system.syncFrameHeightToContent()
+            try #require(system.textView.frame.height > scroll.contentView.bounds.height)
+        }
         return (system, scroll)
     }
 
-    @Test("new navigation supersedes either reload pass", arguments: Navigation.allCases, [false, true])
-    func navigationSupersedesReload(navigation: Navigation, afterFirstPass: Bool) throws {
-        let (system, scroll) = try pendingReload()
+    @Test("new navigation supersedes either reload pass", arguments: Navigation.allCases, Reload.allCases)
+    func navigationSupersedesReload(navigation: Navigation, reload: Reload) throws {
+        let (system, scroll) = try pendingReload(reload)
         defer { withExtendedLifetime(scroll) {} }
-        if afterFirstPass {
+        if reload == .afterLayout {
             system.syncFrameHeightToContent()
             #expect(system.applyPendingExternalViewport())
         }
@@ -49,6 +61,21 @@ struct EditorExternalViewportIntentTests {
         }
         #expect(system.pendingExternalViewport == nil)
         #expect(system.pendingExternalViewportRevision == nil)
+        #expect(system.pendingScrollOffset == nil)
+    }
+
+    @Test("a removed source anchor still restores a clamped offset without new input")
+    func removedAnchorFallsBackToTheClip() throws {
+        let (system, scroll) = try pendingReload(.removedAnchor)
+        defer { withExtendedLifetime(scroll) {} }
+        let offset = try #require(system.pendingScrollOffset)
+        let maxY = system.textView.frame.height - scroll.contentView.bounds.height
+        try #require(offset > maxY && maxY > 0)
+        #expect(system.pendingExternalViewport?.topVisibleUTF16Offset == nil)
+        #expect(system.pendingExternalViewport?.topVisibleFragmentOffset == nil)
+        #expect(!system.applyPendingExternalViewport())
+        system.applyPendingScrollOffset()
+        #expect(abs(system.scrollOffset - maxY) <= 1)
         #expect(system.pendingScrollOffset == nil)
     }
 

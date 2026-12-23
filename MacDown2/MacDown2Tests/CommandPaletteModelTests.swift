@@ -69,12 +69,15 @@ struct CommandPaletteModelTests {
     @Test func invokingSelectedAppCommandDispatchesToAppHandler() {
         let model = CommandPaletteModel(appCommands: Self.sampleAppCommands, discoverTextFilters: { [] })
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences(),
-            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences()),
-            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences()),
-            appSettings: AppSettingsModel()
+            fileTreePreferences: FileTreePreferences.isolated(),
+            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences.isolated()),
+            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences.isolated()),
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
 
         var invokedAppCommandID: String?
@@ -97,12 +100,15 @@ struct CommandPaletteModelTests {
         // before they can select a row.
         model.refreshRows()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences(),
-            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences()),
-            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences()),
-            appSettings: AppSettingsModel()
+            fileTreePreferences: FileTreePreferences.isolated(),
+            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences.isolated()),
+            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences.isolated()),
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
 
         var invokedFilterID: String?
@@ -172,12 +178,15 @@ struct CommandPaletteModelTests {
         // dispatch the row the user actually saw and selected.
         discoveredCommands = []
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences(),
-            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences()),
-            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences()),
-            appSettings: AppSettingsModel()
+            fileTreePreferences: FileTreePreferences.isolated(),
+            recentFolderRoots: RecentFolderRoots(preferences: FileTreePreferences.isolated()),
+            recentFileDocuments: RecentFileDocuments(preferences: FileTreePreferences.isolated()),
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
 
         var invokedFilterID: String?

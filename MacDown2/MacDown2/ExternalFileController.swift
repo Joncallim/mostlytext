@@ -1,3 +1,4 @@
+import Combine
 import EditorCore
 import FileCore
 import Foundation
@@ -34,6 +35,7 @@ final class ExternalFileController {
     @ObservationIgnored weak var coordinator: WindowCoordinator?
     @ObservationIgnored weak var owner: WindowController?
     @ObservationIgnored var boundURL: URL?
+    @ObservationIgnored var compositionRefresh: AnyCancellable?
     @ObservationIgnored var noticeTask: Task<Void, Never>?
     @ObservationIgnored var bindTask: Task<Void, Never>?
     @ObservationIgnored var bindRetryTask: Task<Void, Never>?
@@ -42,11 +44,14 @@ final class ExternalFileController {
     @ObservationIgnored var bindRetryAttempt = 0
     @ObservationIgnored var recoveryTail: Task<Void, Never>?
     @ObservationIgnored var recoveryRetryAction: RecoveryAction?
+    @ObservationIgnored var preparingMoveGeneration: UInt?
     @ObservationIgnored var pendingMove: PendingMove?
     @ObservationIgnored var pendingClose: PendingClose?
     @ObservationIgnored var onInitialMoveRecoveryPrepared: (@MainActor () async -> Void)?
     @ObservationIgnored var lifecycleGeneration: UInt = 0
     @ObservationIgnored var disposed = false
+    /// Test seam: an edit after rebinding, before the move returns to the conflict command.
+    @ObservationIgnored var afterMovePublication: (@MainActor () -> Void)?
     /// Test seam: runs right after the recovery cleanup of a Use-Disk-Version reload returns, before it revalidates.
     @ObservationIgnored var afterUseExternalRecoveryCleanup: (@MainActor () async -> Void)?
     /// Test seam: models a document transition while a conflict's fresh disk snapshot is awaited.
@@ -124,6 +129,9 @@ final class ExternalFileController {
         switch observation {
         case let .available(snapshot):
             guard snapshot.revision.url.standardizedFileURL == boundURL else { return false }
+            if await recoverReturnedSourceIfNeeded(snapshot.revision.url, in: model) {
+                return false
+            }
             applyAvailable(snapshot, to: document, model: model)
             return true
         case let .moved(snapshot):
@@ -155,6 +163,7 @@ final class ExternalFileController {
     func dispose() {
         guard !disposed else { return }
         disposed = true
+        compositionRefresh = nil
         lifecycleGeneration &+= 1
         bindTask?.cancel()
         bindRetryTask?.cancel()
@@ -175,6 +184,9 @@ final class ExternalFileController {
         guard reconciliation.disposition != .noChange else { return }
         let replacement = reconciliation.document
         let textChanged = !replacement.text.isExactlyEqual(to: document.text)
+        if textChanged, deferReloadForComposition() {
+            return
+        }
         model.tabStore.updateActiveDocument { _ in replacement }
         updateMonitorRevision(from: replacement)
 
@@ -191,12 +203,7 @@ final class ExternalFileController {
             persistRecovery(for: replacement)
             noticeTask?.cancel()
             notice = .conflict
-        case .conflictClearedToDirty:
-            latestExternalSnapshot = nil
-            if replacement.state != .conflict, case .conflict = notice {
-                notice = .none
-            }
-        case .metadataAdvanced, .noChange:
+        case .conflictClearedToDirty, .metadataAdvanced, .noChange:
             latestExternalSnapshot = nil
             if replacement.state == .clean {
                 removeRecovery(for: replacement)
@@ -210,48 +217,6 @@ final class ExternalFileController {
         coordinator?.scheduleSaveSession()
     }
 
-    func applyMove(_ snapshot: FileSnapshot, to document: FileDocument, model: WorkspaceModel) async {
-        let context = OperationContext(document: document, generation: lifecycleGeneration)
-        if let coordinator, let owner {
-            if coordinator.controllerForDocument(url: snapshot.revision.url, excluding: owner) != nil {
-                applyUnavailable(.moveCollidesWithOpenDocument, to: document, model: model)
-                return
-            }
-        }
-
-        let rebound: FileDocument
-        do {
-            rebound = try await document.renamed(
-                to: snapshot.revision.url,
-                preparedBy: document.recoveryBuffer
-            )
-        } catch {
-            applyUnavailable(.readFailed("Unable to prepare recovery for the moved file."), to: document, model: model)
-            return
-        }
-        let reconciliation = rebound.reconcilingExternalSnapshot(snapshot)
-        let replacement = reconciliation.document
-        pendingMove = PendingMove(
-            context: context,
-            source: document,
-            replacement: replacement,
-            snapshot: snapshot
-        )
-        // `renamed(to:preparedBy:)` suspended to mint an epoch. Do not use a
-        // source snapshot an intervening edit has already superseded.
-        guard isCurrent(context, in: model) else {
-            pendingMove = nil
-            return
-        }
-        guard await prepareMoveRecovery(from: document, to: replacement) else { return }
-        await onInitialMoveRecoveryPrepared?()
-        guard isCurrent(context, in: model) else {
-            await preserveCurrentDocumentAfterStaleInitialMove(in: model)
-            return
-        }
-        await resumePendingMove()
-    }
-
     func applyUnavailable(_ issue: FileBackingIssue, to document: FileDocument, model: WorkspaceModel) {
         let replacement = document.markingBackingUnavailable(issue)
         model.tabStore.updateActiveDocument { _ in replacement }
@@ -260,6 +225,10 @@ final class ExternalFileController {
         noticeTask?.cancel()
         notice = .unavailable(issue)
         coordinator?.scheduleSaveSession()
+    }
+
+    var boundEditor: EditorTextSystem? {
+        editorStore.existingSystem(for: identity)
     }
 
     func replaceEditorText(with text: String) {
@@ -319,67 +288,5 @@ extension ExternalFileController {
             && document.lastKnownRevision == context.lastKnownRevision
             && document.backingState == context.backingState
             && document.encoding == context.encoding
-    }
-
-    func resumePendingMove(after action: RecoveryAction? = nil) async {
-        guard let pendingMove,
-              let model,
-              isCurrent(pendingMove.context, in: model),
-              action.map(matchesPendingMoveRetry) ?? true
-        else { return }
-
-        self.pendingMove = nil
-        let replacement = pendingMove.replacement
-        let snapshot = pendingMove.snapshot
-        model.tabStore.updateActiveDocument { _ in replacement }
-        synchronize(with: replacement)
-        coordinator?.remapFolderRootsAfterAcceptedMove(
-            from: pendingMove.source.fileURL ?? snapshot.revision.url,
-            to: snapshot.revision.url
-        )
-
-        if !replacement.text.isExactlyEqual(to: pendingMove.source.text) {
-            replaceEditorText(with: replacement.text)
-        }
-        if replacement.state == .conflict {
-            latestExternalSnapshot = snapshot
-            noticeTask?.cancel()
-            notice = .conflict
-        } else {
-            latestExternalSnapshot = nil
-            showTransient(.moved(snapshot.revision.url))
-        }
-
-        // Publish the accepted identity before clearing its migration redirect.
-        // If the session write fails, retaining the redirect remains the safe
-        // crash-recovery outcome.
-        if await model.tabStore.saveSession(), pendingMove.source.state != .clean {
-            _ = await pendingMove.source.recoveryBuffer.acknowledgeMigration(
-                from: pendingMove.source.id,
-                sourceEpoch: pendingMove.source.recoveryEpoch,
-                to: replacement.id,
-                destinationEpoch: replacement.recoveryEpoch
-            )
-        }
-        coordinator?.scheduleSaveSession()
-    }
-
-    func matchesPendingMoveRetry(_ action: RecoveryAction) -> Bool {
-        guard let pendingMove else { return false }
-        switch action {
-        case let .migrate(_, oldID, sourceEpoch, document, ownerID, ownerEpoch, generation):
-            return oldID == pendingMove.source.id
-                && sourceEpoch == pendingMove.source.recoveryEpoch
-                && document.id == pendingMove.replacement.id
-                && ownerID == pendingMove.source.id
-                && ownerEpoch == pendingMove.source.recoveryEpoch
-                && generation == pendingMove.context.generation
-        case let .remove(_, id, _, epoch, generation):
-            return id == pendingMove.source.id
-                && epoch == pendingMove.source.recoveryEpoch
-                && generation == pendingMove.context.generation
-        case .persist, .retire:
-            return false
-        }
     }
 }

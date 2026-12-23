@@ -46,16 +46,9 @@ struct SidebarView: View {
         .listStyle(.sidebar)
         .navigationSplitViewColumnWidth(min: 180, ideal: 220)
         .focused($outlineFocused)
-        .onChange(of: outlineController.focusRequestID) { _, _ in
-            outlineFocused = true
-            // FocusState is applied by SwiftUI on the next update pass. Wait
-            // for that pass before invalidating command validation so the
-            // formatting menu observes the actual first responder, not the
-            // pre-focus state.
-            Task { @MainActor in
-                await Task.yield()
-                coordinator?.commandStateDidChange()
-            }
+        .background { outlineFocusMarker }
+        .onChange(of: outlineFocused) { _, _ in
+            coordinator?.commandStateDidChange()
         }
         .onKeyPress(.return) { handleSidebarReturn() }
         .alert(
@@ -161,6 +154,10 @@ struct SidebarView: View {
         .accessibilityIdentifier(identifier)
     }
 
+    private func reviewWindow() -> NSWindow? {
+        coordinator?.controllers.first { $0.folderSearchModel === folderSearchModel && !$0.isClosed }?.window
+    }
+
     /// Mirrors the `ForEach.onMove` offset convention `Workspace.reorder`
     /// implements: `toOffset` is an insertion point in the pre-move ordering.
     /// Moving `index` up by one is "insert before `index - 1`"; moving it
@@ -192,12 +189,11 @@ struct SidebarView: View {
             // NEW root that happens to share that path -- silently opening
             // the wrong file, rather than the file the user actually saw
             // and clicked.
-            FolderSearchView(model: folderSearchModel) { presented in
-                guard folderSearchModel.isCurrentResult(presented),
+            FolderSearchView(model: folderSearchModel, reviewWindow: reviewWindow) { presented, index in
+                guard let range = folderSearchModel.matchRange(in: presented, at: index),
                       let root = folderSearchModel.root,
                       root == presented.accessRoot,
                       folderSearchModel.lexicalRoot == presented.lexicalRoot,
-                      let firstMatch = presented.match.matches.first,
                       let originController = coordinator?.controllers.first(where: {
                           $0.folderSearchModel === folderSearchModel
                       })
@@ -219,7 +215,7 @@ struct SidebarView: View {
                         // would give it; access is still the physical root.
                         root: presented.lexicalRoot,
                         folderAccessURL: root,
-                        range: firstMatch.range,
+                        range: range,
                         origin: origin
                     )
                 }
@@ -294,15 +290,13 @@ struct SidebarView: View {
     func activateFileTreeURL(_ url: URL) {
         guard let row = fileTreeModel.rows.first(where: { $0.id == url }) else { return }
         if row.entry.isDirectory, !row.entry.isPackage {
-            Task { await fileTreeModel.toggleExpansion(url) }
-        } else {
+            let context = fileTreeModel.beginOperation()
             Task {
-                await coordinator?.openDocument(
-                    at: url,
-                    folderRoot: fileTreeModel.root,
-                    folderAccessURL: fileTreeModel.rootAccessURL
-                )
+                guard fileTreeModel.isCurrent(context), fileTreeModel.selectedRootIsCurrent else { return }
+                await fileTreeModel.toggleExpansion(url)
             }
+        } else {
+            coordinator?.openTreeItem(url, in: fileTreeModel)
         }
     }
 }
@@ -327,11 +321,31 @@ private extension SidebarView {
             activateFileTreeURL(url)
         } else if isJSON, let jsonSelected = outlineController.jsonSelectedItemID {
             outlineController.activateJSON(jsonSelected)
-        } else if let selectedItemID = outlineController.selectedItemID {
+        } else if !isJSON, let selectedItemID = outlineController.selectedItemID {
             outlineController.activate(selectedItemID)
         } else {
             return .ignored
         }
         return .handled
+    }
+}
+
+private extension SidebarView {
+    @ViewBuilder
+    var outlineFocusMarker: some View {
+        if let owner = coordinator?.controllers.first(where: { $0.model === model }),
+           let id = owner.outlineListFocus.pending {
+            OutlineListReadiness { [weak owner] window in
+                guard let owner, owner.outlineListFocus.take(id, in: owner, window: window) else { return }
+                outlineFocused = true
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onChange(of: model.sidebarVisible, initial: true) { [weak owner] _, visible in
+                if !visible {
+                    owner?.outlineListFocus.cancel()
+                }
+            }
+        }
     }
 }

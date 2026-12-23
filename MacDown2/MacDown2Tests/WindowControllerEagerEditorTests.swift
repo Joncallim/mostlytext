@@ -52,6 +52,8 @@ struct WindowControllerEagerEditorTests {
         let defaults = try #require(UserDefaults(suiteName: "eager-editor-\(UUID().uuidString)"))
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
@@ -61,7 +63,8 @@ struct WindowControllerEagerEditorTests {
             workspaceStateStore: WorkspaceStateStore(defaults: defaults)
         )
         let model = coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: "a\r\nb\r\n"))
+        let document = FileDocument(text: "a\r\nb\r\n", recoveryBuffer: coordinator.recoveryBuffer)
+        model.tabStore.newTab(document: document)
         let tabID = try #require(model.tabStore.activeTab?.id)
         model.tabStore.setPreviewLayout(layout, for: tabID)
         let controller = WindowController(

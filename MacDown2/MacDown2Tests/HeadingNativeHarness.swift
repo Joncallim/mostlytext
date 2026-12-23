@@ -21,7 +21,13 @@ enum HeadingNativeHarness {
 
     private struct PresentationUnavailable: Error {}
 
-    private struct SidebarState: WorkspaceStateStoring {
+    private final class SidebarState: WorkspaceStateStoring {
+        var previewReadingPositions: [UUID: PreviewReadingPosition] = [:]
+
+        init(sidebarVisible: Bool) {
+            self.sidebarVisible = sidebarVisible
+        }
+
         var sidebarVisible: Bool
         var sidebarSectionExpanded = ["outline": true]
         var sidebarSectionOrder: [String] = []
@@ -44,6 +50,7 @@ enum HeadingNativeHarness {
                 MathPreviewLiveSourceTests.dispose(fixture)
             }
         }
+        #expect(fixture.coordinator.launchSession == nil, "Each mounted fixture must begin without prior tabs")
         fixture.controller.model.tabStore.setPreviewLayout(layout, for: fixture.tabID)
         let application = NSApplication.shared
         if !NSRunningApplication.current.isFinishedLaunching {
@@ -100,6 +107,8 @@ enum HeadingNativeHarness {
             mounted.content.layoutSubtreeIfNeeded()
             mounted.window.displayIfNeeded()
             if await condition() {
+                try #require(NSApp.keyWindow === mounted.window)
+                try #require(mounted.fixture.coordinator.controllers.count == 1)
                 return
             }
             try await Task.sleep(for: .milliseconds(10))

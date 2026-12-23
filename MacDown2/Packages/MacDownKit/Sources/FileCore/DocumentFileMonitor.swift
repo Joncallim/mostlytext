@@ -293,3 +293,12 @@ public actor DocumentFileMonitor {
         healthCallback?(.failed)
     }
 }
+
+public extension DocumentFileMonitor {
+    /// Re-read an observation the editor could not yet accept. A late request from a
+    /// retired window binding must not disturb an in-flight read, even at the same URL.
+    func requestRefresh(expectedURL: URL, bindingToken: UInt) {
+        guard self.bindingToken == bindingToken, boundURL == expectedURL.standardizedFileURL else { return }
+        received(.changed, generation: generation)
+    }
+}

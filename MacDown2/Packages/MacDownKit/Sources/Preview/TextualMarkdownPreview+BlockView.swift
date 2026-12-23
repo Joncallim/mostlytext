@@ -67,34 +67,6 @@ struct BlockView: View {
         return PreviewMarkupParser(baseURL: linkResolver.baseURL, syntaxExtensions: [])
     }
 
-    /// `block.source` for a `.codeBlock` includes both fence delimiter
-    /// lines (confirmed against `PreviewBlock.blocks(from:text:)`'s own
-    /// slicing) — stripped here via the same helper `MermaidFenceScanner`
-    /// uses for Export, so both paths recover identical diagram source from
-    /// differently-produced but identically-sliced text.
-    private var mermaidFenceSource: String? {
-        guard case let .codeBlock(language) = block.kind,
-              let language, language.caseInsensitiveCompare("mermaid") == .orderedSame
-        else { return nil }
-        return MermaidFenceContent.stripDelimiters(from: block.source)
-    }
-
-    private var d2FenceSource: String? {
-        guard case let .codeBlock(language) = block.kind,
-              let language, language.caseInsensitiveCompare("d2") == .orderedSame
-        else { return nil }
-        return D2FenceContent.stripDelimiters(from: block.source)
-    }
-
-    private static let graphvizLanguages: Set<String> = ["dot", "graphviz"]
-
-    private var graphvizFenceSource: String? {
-        guard case let .codeBlock(language) = block.kind,
-              let language, Self.graphvizLanguages.contains(language.lowercased())
-        else { return nil }
-        return GraphvizFenceContent.stripDelimiters(from: block.source)
-    }
-
     var body: some View {
         Group {
             if let nativeTOC {
@@ -106,11 +78,11 @@ struct BlockView: View {
                 // of its own and is documented to freeze/crash on inputs
                 // around 100 KB (see ``PreviewBlock/oversizeByteThreshold``).
                 OversizeTextView(source: block.source)
-            } else if let mermaidFenceSource, let mermaidFenceView {
+            } else if let mermaidFenceSource = block.mermaidFenceSource, let mermaidFenceView {
                 mermaidFenceView(mermaidFenceSource)
-            } else if let d2FenceSource, let d2FenceView {
+            } else if let d2FenceSource = block.d2FenceSource, let d2FenceView {
                 d2FenceView(d2FenceSource)
-            } else if let graphvizFenceSource, let graphvizFenceView {
+            } else if let graphvizFenceSource = block.graphvizFenceSource, let graphvizFenceView {
                 graphvizFenceView(graphvizFenceSource)
             } else {
                 // `baseURL` resolves relative image sources (e.g.
@@ -228,5 +200,30 @@ extension ThemeColor {
 extension Array {
     subscript(safe index: Int) -> Element? {
         indices.contains(index) ? self[index] : nil
+    }
+}
+
+extension PreviewBlock {
+    var mermaidFenceSource: String? {
+        guard case let .codeBlock(language) = kind,
+              let language, language.caseInsensitiveCompare("mermaid") == .orderedSame
+        else { return nil }
+        return codeBlockContent ?? MermaidFenceContent.stripDelimiters(from: source)
+    }
+
+    var d2FenceSource: String? {
+        guard case let .codeBlock(language) = kind,
+              let language, language.caseInsensitiveCompare("d2") == .orderedSame
+        else { return nil }
+        return codeBlockContent ?? D2FenceContent.stripDelimiters(from: source)
+    }
+
+    private static let graphvizLanguages: Set<String> = ["dot", "graphviz"]
+
+    var graphvizFenceSource: String? {
+        guard case let .codeBlock(language) = kind,
+              let language, Self.graphvizLanguages.contains(language.lowercased())
+        else { return nil }
+        return codeBlockContent ?? GraphvizFenceContent.stripDelimiters(from: source)
     }
 }
