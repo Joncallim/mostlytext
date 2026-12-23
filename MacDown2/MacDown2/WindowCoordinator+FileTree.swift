@@ -179,16 +179,6 @@ extension WindowCoordinator {
         openFolder(resolution.lexicalURL, accessURL: resolution.accessURL)
     }
 
-    func documentWasRenamed(from old: URL, to new: URL) async {
-        var published = false
-        for controller in controllers {
-            guard await controller.model.tabStore.documentWasRenamed(from: old, to: new) else { continue }
-            published = true
-        }
-        guard published else { return }
-        remapFolderRootsAfterAcceptedMove(from: old, to: new)
-    }
-
     /// A document identity is already durably migrated by the external-file
     /// controller. Propagate only the shared root/session identities; do not
     /// ask `TabStore` to migrate the same recovery lifetime again.

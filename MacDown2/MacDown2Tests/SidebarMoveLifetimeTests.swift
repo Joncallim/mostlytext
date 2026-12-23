@@ -20,7 +20,12 @@ struct SidebarMoveLifetimeTests {
         model.setFolderRoot(folder)
         let owner = coordinator.makeWindowController(model: model)
         coordinator.controllers.append(owner)
+        var bound = false
+        owner.externalFileController.afterObservationContextHandled = { _ in bound = true }
+        defer { owner.externalFileController.afterObservationContextHandled = nil }
         await owner.setFileTreeRoot(folder)
+        await owner.externalFileController.bindTask?.value
+        try await ExternalSourceFidelityTests().waitUntil("initial document observation") { bound }
         try #require(owner.model.tabStore.tabs.count == 1)
         try #require(owner.model.activeDocument?.fileURL == url)
         try #require(await coordinator.saveSessionResult().persisted)
@@ -49,7 +54,7 @@ struct SidebarMoveLifetimeTests {
         let destination = directory ? tree.root.appendingPathComponent("new", isDirectory: true)
             : oldFolder.appendingPathComponent("B.md")
         let movedFile = directory ? destination.appendingPathComponent("A.md") : destination
-        let deliver = { (url: URL) in await coordinator.documentWasRenamed(from: source, to: url) }
+        let move = try SidebarMove(from: source, coordinator: coordinator)
         try FileManager.default.moveItem(at: source, to: destination)
         try FileManager.default.createDirectory(at: oldFolder, withIntermediateDirectories: true)
         try Data("new owner".utf8).write(to: file)
@@ -57,7 +62,7 @@ struct SidebarMoveLifetimeTests {
         coordinator.recentFolderRoots.record(oldFolder)
         owner.model.tabStore.updateActiveDocument { $0.updatingText(draft) }
         let before = try #require(owner.model.activeDocument)
-        await deliver(destination)
+        await move.finish(at: destination)
         let after = try #require(owner.model.activeDocument)
         #expect(after.fileURL == file)
         #expect(after.recoveryEpoch == before.recoveryEpoch)
@@ -85,10 +90,10 @@ struct SidebarMoveLifetimeTests {
         let target = directory ? tree.root.appendingPathComponent("new", isDirectory: true)
             : folder.appendingPathComponent(direction == "case" ? "a.md" : "B.md")
         let newFile = directory ? target.appendingPathComponent("A.md") : target
-        let deliver = { (url: URL) in await coordinator.documentWasRenamed(from: source, to: url) }
+        let move = try SidebarMove(from: source, coordinator: coordinator)
         try FileManager.default.moveItem(at: source, to: target)
         owner.model.tabStore.updateActiveDocument { $0.updatingText(draft) }
-        await deliver(target)
+        await move.finish(at: target)
         let after = try #require(owner.model.activeDocument)
         #expect(after.fileURL == newFile)
         #expect(after.recoveryEpoch != start.recoveryEpoch)

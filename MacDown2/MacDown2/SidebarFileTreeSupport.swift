@@ -12,8 +12,7 @@ struct FileTreeRowView: View {
     let isRenaming: Bool
     let opensOnSingleClick: Bool
     let activate: (URL) -> Void
-    let didRename: (URL, URL) -> Void
-    let didMove: (URL, URL) -> Void
+    @Environment(\.windowCoordinator) private var coordinator
     let didCreate: (URL, Bool, FileTreeOperationContext) -> Void
     @State private var newName = ""
     @State private var renameSubmitted = false
@@ -101,8 +100,9 @@ struct FileTreeRowView: View {
                             }
                             continue
                         }
+                        let move = try SidebarMove(from: source, coordinator: coordinator)
                         let result = try await model.move(source, intoDirectory: destination, context: context)
-                        didMove(source, result.url)
+                        await move.finish(at: result.url)
                     } catch {
                         if model.isCurrent(context) {
                             model.recordOperationError(error)
@@ -176,8 +176,9 @@ struct FileTreeRowView: View {
         Task {
             defer { renameSubmitted = false }
             do {
+                let move = try SidebarMove(from: old, coordinator: coordinator)
                 let result = try await model.rename(old, to: newName, context: context)
-                didRename(old, result.url)
+                await move.finish(at: result.url)
                 if result.isCurrent {
                     model.renamingURL = nil
                 }

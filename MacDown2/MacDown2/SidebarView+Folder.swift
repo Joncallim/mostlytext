@@ -69,11 +69,7 @@ extension SidebarView {
                     isRenaming: fileTreeModel.renamingURL == row.entry.url,
                     opensOnSingleClick: fileTreeModel.preferences.opensOnSingleClick,
                     activate: activateFileTreeURL,
-                    didRename: { old, new in
-                        Task { await coordinator?.documentWasRenamed(from: old, to: new) }
-                    }, didMove: { old, new in
-                        Task { await coordinator?.documentWasRenamed(from: old, to: new) }
-                    }, didCreate: createdItem
+                    didCreate: createdItem
                 )
                 .tag(SidebarSelection.file(row.id))
                 // The row remains a discoverable accessibility container,
@@ -176,8 +172,9 @@ extension SidebarView {
                         continue
                     }
                     do {
+                        let move = try SidebarMove(from: source, coordinator: coordinator)
                         let result = try await fileTreeModel.move(source, intoDirectory: root, context: context)
-                        await coordinator?.documentWasRenamed(from: source, to: result.url)
+                        await move.finish(at: result.url)
                     } catch {
                         if fileTreeModel.isCurrent(context) {
                             fileTreeModel.recordOperationError(error)
