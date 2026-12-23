@@ -136,6 +136,46 @@ func savingAsTheSamePathPreservesANewerDraftAcrossRestart(failSession: Bool) asy
 }
 
 @MainActor
+@Test(arguments: ["no interruption", "ownership", "removal"])
+func revertingToThePublishedBytesRetiresOnlyTheInterveningDraft(failure: String) async throws {
+    let directory = temporaryDirectory()
+    defer { cleanup(directory) }
+    let fixture = try await SameFileSaveAs(directory: directory)
+    let model = fixture.model
+    if failure == "ownership" {
+        fixture.failMarker.withLock { $0 = true }
+    } else {
+        model.onSaveAsRecoveryFinalized = { [weak model, fail = fixture.failRemoval] in
+            if failure == "removal" {
+                fail.withLock { $0 = true }
+            }
+            model?.tabStore.updateActiveDocument { $0.updatingText("published") }
+        }
+    }
+    try await fixture.save(lateEdit: false, allowSession: true)
+    if failure != "no interruption" {
+        try #require(model.hasPendingRecoveryCleanup)
+        if failure == "ownership" {
+            model.tabStore.updateActiveDocument { $0.updatingText("published") }
+        }
+        await model.retryRecoveryCleanup()
+    }
+    #expect(!model.hasPendingRecoveryCleanup)
+    let adopted = try #require(model.activeDocument)
+    #expect(adopted.state == .clean)
+    #expect(adopted.text == "published")
+    #expect(adopted.recoveryEpoch != fixture.source.recoveryEpoch)
+    #expect(try await adopted.recoveryBuffer.load(for: adopted.id, epoch: adopted.recoveryEpoch) == nil)
+    let fresh = RecoveryBuffer(recoveryDirectory: fixture.recoveryDirectory)
+    let reopened = TabStore(sessionStore: fixture.canonical, recoveryBuffer: fresh)
+    await reopened.restoreSessionIfNeeded()
+    #expect(reopened.activeDocument?.text == "published")
+    #expect(reopened.activeDocument?.state == .clean)
+    #expect(reopened.activeDocument?.recoveryEpoch == adopted.recoveryEpoch)
+    #expect(try FileStore().read(from: fixture.url).content == "published")
+}
+
+@MainActor
 @Test func cleanHandoffProtectsTheFirstEditUntilSessionPublication() async throws {
     let directory = temporaryDirectory()
     defer { cleanup(directory) }
