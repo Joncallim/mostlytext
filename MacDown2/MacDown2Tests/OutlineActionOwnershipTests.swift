@@ -64,6 +64,24 @@ struct OutlineActionOwnershipTests {
         }
     }
 
+    @Test func textDocumentExplainsTheMissingOutlineWithoutParsingCommentsAsHeadings() async throws {
+        let source = "# A comment\r\ncafé\r\n"
+        try await withEditor("example.txt", text: source) { _, owner, system, key, _ in
+            let outline = owner.outlineController
+            try await waitFor { outline.markdownRebuildCount > 0 }
+            let format = try #require(owner.model.activeDocument?.format)
+            #expect(outline.availability == .unsupportedFormat(formatName: format.displayName(locale: .current)))
+            #expect(outline.items.isEmpty)
+            #expect(outline.currentItemID == nil)
+            #expect(outline.jsonAvailability == .notParsed)
+            let parser = owner.parseStore.session(for: key)
+            #expect(!parser.isParsing)
+            #expect(parser.document == nil)
+            #expect(owner.model.activeDocument?.text.utf8.elementsEqual(source.utf8) == true)
+            #expect(system.text.utf8.elementsEqual(source.utf8))
+        }
+    }
+
     @Test func equalWidthCanonicalJSONEditRefreshesTheDisplayedAnalysis() async throws {
         let initial = #"{"k":"Å","other":1}"#
         let edited = #"{"k":"Å","other":1}"#
