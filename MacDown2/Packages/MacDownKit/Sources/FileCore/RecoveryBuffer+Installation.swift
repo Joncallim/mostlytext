@@ -30,9 +30,9 @@ public extension RecoveryBuffer {
     private static func retainsMembers(_ before: JSONNode, after: JSONNode) -> Bool {
         switch (before.value, after.value) {
         case let (.object(left), .object(right)):
-            let fields = Dictionary(uniqueKeysWithValues: right.map { ($0.key, $0.value) })
+            let fields = Dictionary(uniqueKeysWithValues: right.map { (Array($0.key.utf8), $0.value) })
             return left.allSatisfy { field in
-                guard let value = fields[field.key] else { return false }
+                guard let value = fields[Array(field.key.utf8)] else { return false }
                 return retainsMembers(field.value, after: value)
             }
         case let (.array(left), .array(right)):

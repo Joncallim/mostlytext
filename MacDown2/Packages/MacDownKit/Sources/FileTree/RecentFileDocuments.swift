@@ -390,3 +390,10 @@ public final class RecentFileDocuments {
         store.recentFileBookmarks = bookmarks
     }
 }
+
+extension RecentFileDocuments {
+    nonisolated static func admitsStructuredBookmark(_ data: Data) -> Bool {
+        let record = try? JSONDecoder().decode(StoredDocument.self, from: data)
+        return record?.lexicalURL.isFileURL == true
+    }
+}

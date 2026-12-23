@@ -216,3 +216,10 @@ public final class RecentFolderRoots {
         store.recentRootBookmarks = bookmarks
     }
 }
+
+extension RecentFolderRoots {
+    nonisolated static func admitsStructuredBookmark(_ data: Data) -> Bool {
+        let record = try? JSONDecoder().decode(StoredRoot.self, from: data)
+        return record?.lexicalURL.isFileURL == true
+    }
+}
