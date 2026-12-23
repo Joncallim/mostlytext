@@ -1,3 +1,4 @@
+import AppKit
 import CommandBridge
 import FileCore
 import Foundation
@@ -6,6 +7,36 @@ import Testing
 import Workspace
 
 extension SessionViewStateRoundTripTests {
+    @Test func activationWaitFollowsTheFocusedDocumentUntilItCloses() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let coordinator = try coordinatorWithOneTab(sessions: MemorySessionStore(), directory: directory)
+        defer { coordinator.controllers.forEach { $0.window?.close() } }
+        let first = try #require(coordinator.controllers.first)
+        try await settleInitialMonitoring(of: coordinator)
+        let url = directory.appendingPathComponent("focused.md")
+        try Data("second".utf8).write(to: url)
+        await coordinator.openDocument(at: url)
+        let focused = try #require(coordinator.controllerForDocument(url: url))
+        let window = try #require(focused.window)
+        try #require(first !== focused && coordinator.controllers.first === first)
+        window.animationBehavior = .none
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate()
+        try await waitForCommand { NSApp.keyWindow === window }
+        let receiver = coordinator.makeCommandReceiver()
+        let request = try CommandOpenRequest(paths: [], wait: true)
+        let mailbox = CommandReplyMailbox()
+        try receiver.submit(CommandValidatedInput(request: request, bytes: nil), subscriber: UUID(), mailbox: mailbox)
+        try await waitForCommand { mailbox.snapshot?.events.isEmpty == false }
+        #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
+        #expect(mailbox.snapshot?.isTerminal == false)
+        #expect(NSApp.keyWindow === window)
+        window.close()
+        #expect(!first.isClosed)
+        #expect(mailbox.snapshot?.events.last == .finished(requestID: request.id))
+    }
+
     @Test func commandAliasesShareOneWindowAndSaveAsDoesNotFinishTheWait() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -125,6 +156,14 @@ extension CommandStdinIntegrationTests {
             #expect(mailbox.snapshot?.events == [.rejected(requestID: request.id, reason: .recoveryUnavailable)])
             #expect(fixture.coordinator.controllers.isEmpty)
             #expect(store.base.loadSession()?.tabs.count == 1)
+            if observation == "partial" || observation == "unreadable" {
+                // Refusal cannot erase a write that actually reached its destination.
+                store.observation = nil
+                let restart = TabStore(sessionStore: store.base, recoveryBuffer: fixture.recovery)
+                await restart.restoreSessionIfNeeded()
+                let restored = try #require(restart.activeTab?.document)
+                #expect(Data(restored.text.utf8) == bytes)
+            }
         }
     }
 

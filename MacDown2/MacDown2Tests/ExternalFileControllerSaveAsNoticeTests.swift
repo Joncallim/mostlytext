@@ -72,6 +72,52 @@ struct ExternalFileControllerSaveAsNoticeTests {
         #expect(controller.notice == .none)
     }
 
+    @Test func saveAsRetiresOnlyThePreviousConflictAndSnapshot() async throws {
+        let helper = ExternalSourceFidelityTests()
+        let fixture = try helper.fixture(original: "original\r\n")
+        defer { fixture.close() }
+        let controller = fixture.controller
+        let model = fixture.model
+        let destination = fixture.directory.appendingPathComponent("new.md")
+        let local = "mine e\u{301}\r\n"
+        model.tabStore.updateActiveDocument { $0.updatingText(local) }
+        fixture.editor.textView.string = local
+        fixture.editor.selectedRange = NSRange(location: 2, length: 2)
+        try Data("theirs".utf8).write(to: fixture.url)
+        let initial = try #require(model.activeDocument)
+        let old = try initial.fileStore.readSnapshot(from: fixture.url)
+        controller.handle(.available(old))
+        try await helper.waitUntil("conflict at source") { controller.notice == .conflict }
+        let conflict = try #require(model.activeDocument)
+        await model.saveAs(to: fixture.directory.appendingPathComponent("missing/failed.md"), expecting: conflict)
+        controller.synchronize(with: model.activeDocument)
+        #expect(model.activeDocument?.state == .conflict)
+        #expect(controller.notice == .conflict)
+        #expect(controller.latestExternalSnapshot?.revision == old.revision)
+
+        await model.saveAs(to: destination, expecting: conflict)
+        let saved = try #require(model.activeDocument)
+        try #require(saved.fileURL == destination && saved.state == .clean)
+        controller.synchronize(with: saved)
+        await controller.bindTask?.value
+        #expect(controller.notice == .none)
+        #expect(controller.latestExternalSnapshot == nil)
+        #expect(try Data(contentsOf: fixture.url) == Data("theirs".utf8))
+        #expect(try Data(contentsOf: destination) == Data(local.utf8))
+        #expect(fixture.editor.selectedRange == NSRange(location: 2, length: 2))
+
+        model.tabStore.updateActiveDocument { $0.updatingText("next edit") }
+        fixture.editor.textView.string = "next edit"
+        try Data("new disk".utf8).write(to: destination)
+        let current = try saved.fileStore.readSnapshot(from: destination)
+        controller.handle(.available(current))
+        try await helper.waitUntil("conflict at destination") {
+            controller.latestExternalSnapshot?.revision == current.revision && controller.notice == .conflict
+        }
+        #expect(model.activeDocument?.state == .conflict)
+        #expect(fixture.editor.textView.string == "next edit")
+    }
+
     @Test func queuedSourceObservationCannotInvalidateTheSaveAsDestination() async throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)

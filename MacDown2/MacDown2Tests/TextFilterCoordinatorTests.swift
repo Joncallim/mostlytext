@@ -323,3 +323,56 @@ struct TextFilterCoordinatorTests {
         #expect(await spy.isEmpty, "a superseded in-flight task must not surface an alert")
     }
 }
+
+extension TextFilterCoordinatorTests {
+    @Test(arguments: [0, 1])
+    func mixedCaretsNeverAuthorizeFilteringTheWholeFile(_ primary: Int) throws {
+        let fixture = try Self.makeController(text: "one two\nx")
+        defer { fixture.controller.window?.close() }
+        let filter = fixture.coordinator.textFilterCoordinator
+        let editor = try #require(fixture.controller.editorStore.existingSystem(for: fixture.tabID.uuidString))
+        let word = NSRange(location: 4, length: 3)
+        for other in [NSRange(location: 9, length: 0), NSRange(location: 8, length: 1)] {
+            let request = EditorSelectionSet(ranges: [word, other], primaryIndex: primary)
+            editor.selectionSet = request
+            try #require(editor.selectionSet == request)
+            let captured = filter.editingTarget(for: fixture.controller)
+            #expect(captured?.selection == nil)
+            #expect(editor.text == "one two\nx")
+            #expect(editor.selectionSet == request)
+        }
+    }
+
+    @Test func addingAnotherSelectionBeforeFilterCompletionDiscardsOutput() async throws {
+        let directory = try Self.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fixture = try Self.makeController(text: "one two")
+        defer { fixture.controller.window?.close() }
+        let editor = try #require(fixture.controller.editorStore.existingSystem(for: fixture.tabID.uuidString))
+        let selected = NSRange(location: 0, length: 3)
+        editor.selectionSet = .init(single: selected)
+        let target = try Self.target(controller: fixture.controller, tabID: fixture.tabID)
+        let gate = directory.appendingPathComponent("go")
+        let ready = directory.appendingPathComponent("ready")
+        let command = try Self.makeCommand("""
+        #!/bin/sh
+        touch "\(ready.path)"
+        while [ ! -f "\(gate.path)" ]; do sleep 0.02; done
+        cat | tr 'a-z' 'A-Z'
+        """, in: directory)
+        let task = Task { await fixture.coordinator.textFilterCoordinator.run(command, against: target) }
+        defer { task.cancel() }
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while !FileManager.default.fileExists(atPath: ready.path), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(FileManager.default.fileExists(atPath: ready.path))
+        let multiple = EditorSelectionSet(ranges: [selected, .init(location: 4, length: 3)], primaryIndex: 0)
+        editor.selectionSet = multiple
+        try Data().write(to: gate)
+        await task.value
+        #expect(editor.text == "one two")
+        #expect(editor.selectionSet == multiple)
+        #expect(!editor.undoManager.canUndo)
+    }
+}

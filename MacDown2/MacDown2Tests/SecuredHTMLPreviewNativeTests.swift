@@ -88,6 +88,47 @@ struct SecuredHTMLPreviewNativeTests {
         #expect(fixture.owner.hasGrant(for: fixture.document))
     }
 
+    @Test func secondProcessLossRetiresThePageAndKeepsTheExplanationUntilANewSave() async throws {
+        let fixture = try HTMLResponseEncodingFixture()
+        defer { fixture.dispose() }
+        let selection = try #require(PreviewResourceFolderSelection.fixture(
+            documentURL: fixture.documentURL, folderURL: fixture.folder
+        ))
+        let origin = try #require(fixture.owner.beginSelection(for: fixture.document))
+        try await fixture.owner.install(selection, from: origin) { fixture.document }
+        let coordinator = fixture.coordinator
+        func update() {
+            coordinator.update(
+                host: fixture.host,
+                document: fixture.document,
+                tabID: fixture.tabID,
+                owner: fixture.owner
+            )
+        }
+        update()
+        let page = try await fixture.page(title: "Fixture")
+        let handler = try #require(page.configuration.urlSchemeHandler(
+            forURLScheme: HTMLPreviewNavigationPolicy.previewURLScheme
+        ) as? BoundedHTMLPreviewHandler)
+        let token = try #require(handler.load.grant)
+        coordinator.webViewWebContentProcessDidTerminate(page)
+        let retry = try #require(coordinator.pendingNavigation(in: page))
+        try await fixture.wait { coordinator.pendingNavigation(in: page) == nil && !page.isLoading }
+        try #require(fixture.owner.owns(token, for: .html))
+        coordinator.webViewWebContentProcessDidTerminate(page)
+        coordinator.webView(page, didFinish: retry)
+        #expect(coordinator.pendingNavigation(in: page) == nil)
+        #expect(!fixture.host.subviews.contains(page))
+        #expect(token.isRevoked)
+        #expect(!fixture.owner.owns(token, for: .html))
+        #expect(fixture.owner.hasGrant(for: fixture.document))
+        let fallback = try Self.requireReadableExplanation(in: fixture.host)
+        update()
+        try await Task.sleep(for: .milliseconds(350))
+        #expect(try Self.requireReadableExplanation(in: fixture.host) === fallback)
+        #expect(fixture.host.subviews.compactMap { $0 as? WKWebView }.isEmpty)
+    }
+
     @Test func disposingSavedPageRetiresItsWindowLoadWithoutClosingTheFolderGrant() async throws {
         let fixture = try HTMLResponseEncodingFixture()
         defer { fixture.dispose() }
