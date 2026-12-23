@@ -50,7 +50,42 @@ extension WorkspaceIndexRefreshBehaviorTests {
         #expect(await controller.workspaceFileIndex.query("map").map(\.relativePath) == ["Map.md"])
         #expect(model.results.map(\.relativePath) == ["Map.md"])
         #expect(model.query == "map")
+        #expect(model.selectedResult == nil)
+        model.moveSelection(by: 1)
+        #expect(model.selectedResult?.path.relativePath == "Map.md")
         #expect(fixture.coordinator.quickOpen === panel)
+    }
+
+    @Test func onlyANewQueryResetsALostChoiceEvenAcrossEmptyRefreshes() async throws {
+        let root = try tempRoot([])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let index = WorkspaceFileIndex()
+        await index.rebuild(root: root)
+        let model = QuickOpenModel(index: index)
+        model.query = "map"
+        await model.pendingQueryForTesting?.value
+        #expect(model.results.isEmpty)
+        let old = root.appendingPathComponent("Maple.md")
+        try Data().write(to: old)
+        await index.rebuild(root: root)
+        model.refresh()
+        await model.pendingQueryForTesting?.value
+        #expect(model.selectedResult?.path.relativePath == "Maple.md")
+
+        try FileManager.default.removeItem(at: old)
+        await index.rebuild(root: root)
+        model.refresh()
+        await model.pendingQueryForTesting?.value
+        #expect(model.results.isEmpty)
+        try Data().write(to: root.appendingPathComponent("Map.md"))
+        await index.rebuild(root: root)
+        model.refresh()
+        await model.pendingQueryForTesting?.value
+        #expect(model.results.map(\.relativePath) == ["Map.md"])
+        #expect(model.selectedResult == nil)
+        model.query = "map."
+        await model.pendingQueryForTesting?.value
+        #expect(model.selectedResult?.path.relativePath == "Map.md")
     }
 
     @Test func aDeferredClickCannotFollowAChangedQueryOrReusedRow() async throws {
