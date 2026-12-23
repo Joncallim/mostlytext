@@ -11,14 +11,9 @@ import Testing
 import Themes
 import Workspace
 
-/// EPIC-16 16D: pseudo-localization / layout resilience evidence, and 16C's
-/// "at least one shipped non-English locale" acceptance criterion, in the
-/// same deterministic-render style as `RenderedStateEvidenceTests` (E15) --
-/// real production views, `ImageRenderer`, no mock views, no golden-image
-/// baseline. Each render is asserted non-blank and, where the layout has a
-/// fixed/narrow frame, personally inspected (see `RELEASE_EVIDENCE.md`'s E16
-/// row) rather than pixel-diffed against a baseline.
-///
+/// Mount production views so the evidence includes native controls.
+/// The nonblank checks supplement the frame, label and content checks.
+/// Review the PNGs for clipping and contrast in each supported locale.
 /// Locale is forced with `.environment(\.locale:)`, which is how SwiftUI
 /// resolves `Text()`/`LocalizedStringKey` against a specific locale's
 /// `Localizable.xcstrings` entries independent of the host machine's system
@@ -46,70 +41,16 @@ struct PseudoLocalizationLayoutTests {
     private static let pseudoLongLabel =
         "Ẋẋṫřëmëľÿ Ŀõñģ Ṗšëüďõ-Ŀõçäľïžëď Ŀäбëľ Ẅïṫḧ Ṁüçḧ Ṁõřë Ṫëẍṫ Ṫḧäñ Ëñģľïšḧ"
 
-    private struct RenderResult {
-        let width: Int
-        let height: Int
-        let nonBlank: Bool
-    }
-
-    @discardableResult
     private static func renderPNG(
-        _ view: some View,
-        named name: String,
-        size: CGSize = CGSize(width: 900, height: 600),
-        scale: CGFloat = 2
-    ) throws -> RenderResult {
-        try FileManager.default.createDirectory(at: evidenceDirectory, withIntermediateDirectories: true)
-        let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height))
-        renderer.scale = scale
-        guard let cgImage = renderer.cgImage else {
-            Issue.record("ImageRenderer produced no image for \(name)")
-            return RenderResult(width: 0, height: 0, nonBlank: false)
-        }
-        guard let pngData = NSBitmapImageRep(cgImage: cgImage).representation(using: .png, properties: [:]) else {
-            Issue.record("Could not encode PNG for \(name)")
-            return RenderResult(width: cgImage.width, height: cgImage.height, nonBlank: false)
-        }
-        try pngData.write(to: evidenceDirectory.appendingPathComponent("\(name).png"))
-        return RenderResult(width: cgImage.width, height: cgImage.height, nonBlank: isVisuallyNonBlank(cgImage))
-    }
-
-    private static func isVisuallyNonBlank(_ cgImage: CGImage) -> Bool {
-        guard let data = cgImage.dataProvider?.data, let ptr = CFDataGetBytePtr(data) else { return false }
-        let length = CFDataGetLength(data)
-        guard length >= 4 else { return false }
-        let first = (ptr[0], ptr[1], ptr[2])
-        var index = 0
-        while index + 4 <= length {
-            if (ptr[index], ptr[index + 1], ptr[index + 2]) != first {
-                return true
-            }
-            index += 4 * 37
-        }
-        return false
-    }
-
-    private static func makeContentAreaFixture(layout: PreviewLayoutMode, text: String) -> ContentAreaView {
-        let model = WorkspaceModel(tabStore: TabStore())
-        model.newDocument()
-        model.tabStore.updateActiveDocument { $0.edited(text: text) }
-        if let activeTabID = model.tabStore.activeTabID {
-            model.tabStore.setPreviewLayout(layout, for: activeTabID)
-        }
-        return ContentAreaView(
-            model: model,
-            editorStore: EditorTextSystemStore(),
-            findStore: EditorFindModelStore(),
-            highlightStore: SyntaxHighlightStore(),
-            parseStore: MarkdownParseStore(),
-            jsonAnalysisStore: JSONAnalysisStore(),
-            themeController: ThemeController(),
-            outlineController: OutlineController(),
-            externalFileController: ExternalFileController(
-                model: model,
-                editorStore: EditorTextSystemStore(),
-                identity: model.tabStore.activeTabID?.uuidString ?? "loc-evidence"
-            )
+        _ view: some View, named name: String, size: CGSize = CGSize(width: 900, height: 600),
+        previewHeading: String? = nil, verify: (NSView) throws -> Void = { _ in }
+    ) async throws -> MountedViewCapture {
+        try await MountedViewCapture.capture(
+            view,
+            size: size,
+            url: evidenceDirectory.appendingPathComponent("\(name).png"),
+            previewHeading: previewHeading,
+            verify: verify
         )
     }
 
@@ -142,7 +83,7 @@ struct PseudoLocalizationLayoutTests {
         #expect(prompt != "Search in Folder…")
 
         let document = FileCore.FileDocument(fileURL: URL(fileURLWithPath: "/tmp/french-layout.md"))
-        let model = WorkspaceModel(tabStore: TabStore())
+        let model = WorkspaceModel(tabStore: TabStore(sessionStore: NoOpSessionStore()))
         let notice = PreviewResourcesNotice(model: model, document: document)
             .environment(\.locale, Locale(identifier: "fr"))
         let narrow = ImageRenderer(content: notice.frame(width: 228))
@@ -154,19 +95,21 @@ struct PseudoLocalizationLayoutTests {
     }
 
     @Test(arguments: ["fr", "pl", "ja"])
-    func populatedEditorRendersInLocale(_ localeIdentifier: String) throws {
-        let view = Self.makeContentAreaFixture(layout: .split(fraction: 0.5), text: Self.sampleMarkdown)
-        let result = try Self.renderPNG(
-            view.environment(\.locale, Locale(identifier: localeIdentifier)),
-            named: "loc-\(localeIdentifier)-01-populated-editor"
+    func populatedEditorRendersInLocale(_ localeIdentifier: String) async throws {
+        let fixture = try MountedEditor(layout: .split(fraction: 0.5), text: Self.sampleMarkdown)
+        defer { fixture.dispose() }
+        let result = try await Self.renderPNG(
+            fixture.view.environment(\.locale, Locale(identifier: localeIdentifier)),
+            named: "loc-\(localeIdentifier)-01-populated-editor", previewHeading: "Rendered State Evidence",
+            verify: fixture.verifyEditor
         )
         #expect(result.nonBlank, "\(localeIdentifier) populated editor+preview rendered a uniformly blank image")
     }
 
     @Test(arguments: ["fr", "pl", "ja"])
-    func firstRunWelcomeRendersInLocale(_ localeIdentifier: String) throws {
+    func firstRunWelcomeRendersInLocale(_ localeIdentifier: String) async throws {
         let view = FirstRunView(onStartWriting: {}, onOpenSample: {})
-        let result = try Self.renderPNG(
+        let result = try await Self.renderPNG(
             view.environment(\.locale, Locale(identifier: localeIdentifier)),
             named: "loc-\(localeIdentifier)-02-first-run",
             size: CGSize(width: 560, height: 460)
@@ -195,27 +138,24 @@ struct PseudoLocalizationLayoutTests {
     }
 
     @Test(arguments: ["fr", "pl", "ja"])
-    func settingsRendersInLocale(_ localeIdentifier: String) throws {
-        let view = SettingsView()
-        let result = try Self.renderPNG(
-            view.environment(\.locale, Locale(identifier: localeIdentifier)),
-            named: "loc-\(localeIdentifier)-03-settings",
-            size: SettingsView.contentSize
+    func settingsRendersInLocale(_ localeIdentifier: String) async throws {
+        let result = try await MountedViewCapture.settings(
+            locale: Locale(identifier: localeIdentifier),
+            url: Self.evidenceDirectory.appendingPathComponent("loc-\(localeIdentifier)-03-settings.png")
         )
         #expect(result.nonBlank, "\(localeIdentifier) settings view rendered a uniformly blank image")
     }
 
     @Test(arguments: ["fr", "pl", "ja"])
-    func externalFileNoticesRenderInLocale(_ localeIdentifier: String) throws {
-        let model = WorkspaceModel(tabStore: TabStore())
-        model.newDocument()
+    func externalFileNoticesRenderInLocale(_ localeIdentifier: String) async throws {
+        let model = WorkspaceModel(tabStore: TabStore(sessionStore: NoOpSessionStore()))
         let controller = ExternalFileController(
             model: model,
             editorStore: EditorTextSystemStore(),
             identity: "loc-evidence-\(localeIdentifier)"
         )
         controller.notice = .conflict
-        let result = try Self.renderPNG(
+        let result = try await Self.renderPNG(
             ExternalFileStatusView(controller: controller).environment(\.locale, Locale(identifier: localeIdentifier)),
             named: "loc-\(localeIdentifier)-04-external-file-conflict",
             size: CGSize(width: 700, height: 80)
@@ -272,23 +212,15 @@ struct PseudoLocalizationLayoutTests {
     /// translation to verify the row grows/wraps rather than clipping
     /// silently. Personally inspect the PNG for actual truncation --
     /// `nonBlank` alone cannot detect clipped-but-still-drawn text.
-    @Test func shortcutHintHandlesVeryLongLabel() throws {
+    @Test func shortcutHintHandlesVeryLongLabel() async throws {
         let view = HStack {
             Text(Self.pseudoLongLabel)
             Spacer()
             Text("⌘⇧⌥N")
         }
         .padding(8)
-        // Explicit opaque background: `ImageRenderer` otherwise produces a
-        // transparent canvas, and premultiplied-alpha black-on-transparent
-        // text shares the same RGB channels as the transparent background,
-        // so the RGB-only `isVisuallyNonBlank` sampler below would see no
-        // difference even though real text was drawn. Production views (the
-        // ones `RenderedStateEvidenceTests` renders) all have a real opaque
-        // background already, so this only bites a minimal synthetic view
-        // like this one.
         .background(Color.white)
-        let result = try Self.renderPNG(
+        let result = try await Self.renderPNG(
             view, named: "loc-pseudo-01-shortcut-hint", size: CGSize(width: 320, height: 60)
         )
         #expect(result.nonBlank, "pseudo-localized shortcut hint rendered a uniformly blank image")
@@ -298,16 +230,19 @@ struct PseudoLocalizationLayoutTests {
     /// are both narrow, fixed-width contexts fed directly from
     /// `Text(verbatim:)`/`Text()` content -- render with the synthetic long
     /// label to check for structural (not just cosmetic) layout breakage.
-    @Test func narrowListRowHandlesVeryLongLabel() throws {
+    @Test func narrowListRowHandlesVeryLongLabel() async throws {
         let view = List {
             Text(Self.pseudoLongLabel)
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
         .frame(width: 260, height: 44)
-        let result = try Self.renderPNG(
+        let result = try await Self.renderPNG(
             view, named: "loc-pseudo-02-narrow-list-row", size: CGSize(width: 260, height: 44)
-        )
+        ) { host in
+            #expect(HeadingNativeHarness.nodes(in: host).contains { $0 is NSTableView },
+                    "The capture must include the actual list")
+        }
         #expect(result.nonBlank, "pseudo-localized narrow list row rendered a uniformly blank image")
     }
 }

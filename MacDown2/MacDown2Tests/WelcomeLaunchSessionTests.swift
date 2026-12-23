@@ -12,14 +12,14 @@ import Workspace
 /// fallback of an EMPTY session; a real saved session is still restored.
 @MainActor
 struct WelcomeLaunchSessionTests {
-    private func makeCoordinator(root _: URL, buffer: RecoveryBuffer, sessionStore: WorkspaceSessionStore) throws
+    func makeCoordinator(root _: URL, buffer: RecoveryBuffer, sessionStore: WorkspaceSessionStore) throws
         -> WindowCoordinator {
         let defaults = try #require(UserDefaults(suiteName: "welcome-launch-\(UUID().uuidString)"))
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         return WindowCoordinator(
             sessionStore: sessionStore,
             recoveryBuffer: buffer,
-            themeController: ThemeController(),
+            themeController: ThemeController(preferenceStore: UserDefaultsThemePreferenceStore(defaults: defaults)),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),

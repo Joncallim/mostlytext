@@ -23,46 +23,48 @@ struct ExternalFileStatusView: View {
         case let .unavailable(issue):
             unavailableBanner(issue)
         case .monitorFailed:
-            HStack(spacing: 8) {
-                Image(systemName: "exclamationmark.triangle")
-                Text("Live file monitoring is unavailable for this document.")
-                    .font(.callout)
-                Button("Retry") {
-                    controller.retryMonitoring()
+            FileNoticeActions {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle")
+                    Text("Live file monitoring is unavailable for this document.")
+                        .font(.callout)
                 }
-                .accessibilityIdentifier("externalMonitorRetryButton")
-                Spacer()
+                Button("Retry") { controller.retryMonitoring() }
+                    .accessibilityIdentifier("externalMonitorRetryButton")
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
             .foregroundStyle(.secondary)
             .background(.yellow.opacity(0.12))
         case let .recoveryCleanup(url):
-            HStack(spacing: 8) {
-                Image(systemName: "externaldrive.badge.exclamationmark")
-                Text(
-                    """
-                    Recovery for \(url.lastPathComponent) could not be cleaned up. \
-                    Keep this window open, or use Save As.
-                    """
-                )
-                .font(.callout)
+            FileNoticeActions {
+                HStack(spacing: 8) {
+                    Image(systemName: "externaldrive.badge.exclamationmark")
+                    let explanation = Text(
+                        """
+                        Recovery for \(url.lastPathComponent) could not be cleaned up. \
+                        Keep this window open, or use Save As.
+                        """
+                    )
+                    .font(.callout)
+                    .fixedSize(horizontal: false, vertical: true)
+                    // Keep the choices in sight even when the filename fills many lines.
+                    ViewThatFits(in: .vertical) {
+                        explanation
+                        ScrollView { explanation }
+                            .frame(height: 46)
+                    }
+                    .frame(maxHeight: 46)
+                }
                 Button("Reveal") {
                     NSWorkspace.shared.activateFileViewerSelecting([url])
                 }
                 .accessibilityIdentifier("externalRecoveryCleanupRevealButton")
-                Button("Retry") {
-                    controller.retryRecoveryCleanup()
-                }
-                .accessibilityIdentifier("externalRecoveryCleanupRetryButton")
+                Button("Retry") { controller.retryRecoveryCleanup() }
+                    .accessibilityIdentifier("externalRecoveryCleanupRetryButton")
                 Button("Save As…") {
                     Task { await controller.saveAs() }
                 }
                 .accessibilityIdentifier("externalRecoveryCleanupSaveAsButton")
-                Spacer()
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
             .foregroundStyle(.secondary)
             .background(.red.opacity(0.12))
             .accessibilityElement(children: .contain)
@@ -71,12 +73,13 @@ struct ExternalFileStatusView: View {
     }
 
     private var conflictBanner: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "arrow.triangle.2.circlepath")
-                .foregroundStyle(.orange)
-            Text("This file changed on disk. Your local edits are still safe.")
-                .font(.callout)
-            Spacer()
+        FileNoticeActions {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .foregroundStyle(.orange)
+                Text("This file changed on disk. Your local edits are still safe.")
+                    .font(.callout)
+            }
             Button("Use Disk Version") {
                 Task { await controller.resolveConflict(.useExternal) }
             }
@@ -90,8 +93,6 @@ struct ExternalFileStatusView: View {
             }
             .accessibilityIdentifier("externalConflictNotNowButton")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 9)
         .background(.orange.opacity(0.15))
         // `.contain`: without it, this banner's own identifier silently
         // overrides each button's more-specific identifier instead of just
@@ -103,19 +104,18 @@ struct ExternalFileStatusView: View {
     }
 
     private func unavailableBanner(_ issue: FileBackingIssue) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: "externaldrive.badge.exclamationmark")
-                .foregroundStyle(.red)
-            Text(verbatim: Self.unavailableCopy(for: issue, locale: locale))
-                .font(.callout)
-            Spacer()
+        FileNoticeActions {
+            HStack(spacing: 8) {
+                Image(systemName: "externaldrive.badge.exclamationmark")
+                    .foregroundStyle(.red)
+                Text(verbatim: Self.unavailableCopy(for: issue, locale: locale))
+                    .font(.callout)
+            }
             Button("Save As…") {
                 Task { await controller.saveAs() }
             }
             .accessibilityIdentifier("externalBackingSaveAsButton")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 9)
         .background(.red.opacity(0.12))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("externalChangeBanner")
