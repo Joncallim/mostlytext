@@ -280,6 +280,43 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
     #expect(restored.tabs.map(\.document.text) == ["first draft", "second draft", "third draft"])
 }
 
+@MainActor
+@Test func renameKeepsTheLastDurableRedirectIfTheStandaloneSessionWriteIsRefused() async throws {
+    let directory = temporaryDirectory()
+    defer { cleanup(directory) }
+    let root = directory.appendingPathComponent("Recovery")
+    let recovery = RecoveryBuffer(recoveryDirectory: root)
+    let original = directory.appendingPathComponent("before.md")
+    let destination = directory.appendingPathComponent("after.md")
+    let store = RefusingRenameSession()
+    let workspace = TabStore(sessionStore: store, recoveryBuffer: recovery)
+    let document = FileDocument(fileURL: original, recoveryBuffer: recovery).updatingText("preserve\r\ne\u{301}")
+    workspace.newTab(document: document)
+    try #require(await workspace.saveSession())
+    store.refusing = true
+    #expect(await !workspace.documentWasRenamed(from: original, to: destination))
+    #expect(store.loadSession()?.tabs.first?.fileURL == original)
+    let restarted = RecoveryBuffer(recoveryDirectory: root)
+    let text = try await restarted.load(for: document.id, epoch: document.recoveryEpoch)
+    #expect(text?.isExactlyEqual(to: document.text) == true)
+}
+
+@MainActor
+private final class RefusingRenameSession: WorkspaceSessionStoring {
+    private var session: WorkspaceSession?
+    var refusing = false
+
+    func loadSession() -> WorkspaceSession? {
+        session
+    }
+
+    func saveSession(_ session: WorkspaceSession) {
+        if !refusing {
+            self.session = session
+        }
+    }
+}
+
 private final class RecoveryWriteFailure: @unchecked Sendable {
     private let lock = NSLock()
     private var shouldFail = true
