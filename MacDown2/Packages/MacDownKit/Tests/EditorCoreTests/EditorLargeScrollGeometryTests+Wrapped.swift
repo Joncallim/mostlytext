@@ -143,6 +143,13 @@ extension EditorLargeScrollGeometryTests {
             print(
                 "FINAL_BASELINE row=\(last[2].y) origin=\(system.textView.textContainerInset.height) end=\(reachable)"
             )
+            // In the ordinary window TextKit shortened this document
+            // by most of a row *after* the final jump callback.
+            system.textView.setFrameSize(NSSize(width: system.textView.frame.width, height: required - ordinary / 4))
+            scroll.layoutSubtreeIfNeeded()
+            let afterResize = system.textView.bounds.maxY
+            #expect(afterResize >= required, "Late resize clipped the final number after Find finished")
+            print("LATE_RESIZE baseline=\(required) after=\(afterResize)")
         }
         let bounds = scroll.contentView.bounds
         print("FIND clip=\(bounds) caret=\(caret) frame=\(system.textView.frame)")

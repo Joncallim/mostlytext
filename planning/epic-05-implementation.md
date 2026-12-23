@@ -867,3 +867,18 @@ the native caret, the empty document, editing, selection and other
 owners. No full-document layout or attributed text edits during drawing.
 Check the final three labels against their real UTF-16 offsets and verify
 the original Find and return journey in an ordinary window.
+
+### Keep the final line reachable after the animation
+
+The first correction passed the mounted case at completion. In the
+ordinary window at `c1a3fa85` a later same-width resize still clipped
+line 3,299 with Find active. The diagnostic build recorded the document
+shrinking from 87,897 to 87,879.5 after the last completion. The baseline
+went from 440.9 to 458.4 inside a 453 point clip. Scrolling to the bottom
+again did not restore it. Moving the caret there did.
+
+Exercise a late frame reduction after the mounted completion, leaving the
+same text, width and visible final paragraph. Protect only that paragraph's
+live extent. Never use an old document height to veto a real reduction
+after text, font or width changes. No repeated navigation, forced distant
+layout or frame changes from inside a draw callback.
