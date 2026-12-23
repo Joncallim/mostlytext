@@ -8,6 +8,10 @@ public extension EditorTextView {
     /// an `unmarkText` call.
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
         let wasComposing = hasMarkedText()
+        if !wasComposing {
+            selectionBeforeMark = owningSystem?.selectionSet.primaryRange ?? self.selectedRange()
+            owningSystem?.cancelPendingExternalViewport()
+        }
         if !wasComposing, markedInsertion == nil,
            self.selectedRange().length == 0, selectedRanges.count == 1,
            replacementRange.location == NSNotFound || replacementRange == self.selectedRange(),

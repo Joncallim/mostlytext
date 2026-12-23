@@ -43,6 +43,7 @@ public final class EditorTextView: NSTextView {
 
     private var checkingLastRow = false
 
+    var selectionBeforeMark: NSRange?
     var markedInsertion: MarkedInsertion?
     var inputUndoManager: UndoManager?
     var markedStorageGeneration: UInt64 = 0

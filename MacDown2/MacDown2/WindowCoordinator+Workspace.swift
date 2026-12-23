@@ -252,7 +252,7 @@ extension WindowCoordinator {
                 let system = controller.editorStore.existingSystem(for: tab.id.uuidString)
                 // The editor's true primary selection, not AppKit's topmost range:
                 // with several selections they differ (#183 F23).
-                let selectedRange = system?.selectionSet.primaryRange
+                let selectedRange = system?.committedSelectionForSession
                 return ControllerTabSnapshot(
                     controller: controller,
                     tab: TabSnapshot(

@@ -256,24 +256,14 @@ public extension EditorTextSystem {
         return true
     }
 
-    /// Apply a pending offset after the editor mounts or a replacement settles.
-    internal func applyPendingScrollOffset() {
-        guard let scrollView, let offset = pendingScrollOffset else { return }
-        var origin = scrollView.contentView.bounds.origin
-        origin.y = offset
-        scrollView.contentView.scroll(to: origin)
-        scrollView.reflectScrolledClipView(scrollView.contentView)
-        pendingScrollOffset = nil
-    }
-
     /// New input supersedes both late jump corrections and disk reload passes.
     /// Keep unrelated session offsets and frame-height synchronization intact.
     internal func cancelPendingExternalViewport() {
         redrawAnchor = nil
         pendingCaretJump = nil
         sourceReveal = nil
+        guard pendingExternalViewport != nil || isRestoringReadingPosition else { return }
         readingRequest = nil
-        guard pendingExternalViewport != nil else { return }
         pendingExternalViewport = nil
         pendingExternalViewportRevision = nil
         pendingScrollOffset = nil
@@ -297,6 +287,7 @@ public extension EditorTextSystem {
     internal func applyPendingExternalViewport() -> Bool {
         guard let snapshot = pendingExternalViewport else { return false }
         guard pendingExternalViewportRevision == editRevision else {
+            readingRequest = nil
             pendingExternalViewport = nil
             pendingExternalViewportRevision = nil
             // A superseded reload also loses its raw fallback.
@@ -307,11 +298,14 @@ public extension EditorTextSystem {
 
         let request = readingRequest
         let measured = snapshot.topVisibleUTF16Offset.flatMap { layoutFragmentFrame(atUTF16Location: $0) }
-        // Fragment lookup can synchronously deliver input or change the
-        // view. Never use measurements belonging to a superseded request.
-        guard self.scrollView === scrollView, pendingExternalViewportRevision == editRevision,
-              pendingExternalViewport == snapshot, request == readingRequest else { return false }
-        let maxY = max(0, textView.frame.height - scrollView.contentView.bounds.height)
+        let clip = scrollView.contentView
+        let bounds = clip.bounds
+        let inset = textView.textContainerInset.height
+        let maxY = max(0, textView.frame.height - bounds.height)
+        // Both fragment and clip reads can deliver newer input.
+        guard scrollView.contentView === clip, self.scrollView === scrollView,
+              pendingExternalViewportRevision == editRevision, pendingExternalViewport == snapshot,
+              request == readingRequest else { return false }
         guard let frame = measured else {
             // NSClipView.scroll(to:) can leave a shorter document off screen.
             pendingScrollOffset = pendingScrollOffset.map { min($0, maxY) }
@@ -321,18 +315,21 @@ public extension EditorTextSystem {
         }
 
         pendingScrollOffset = nil
-        var origin = scrollView.contentView.bounds.origin
+        var origin = bounds.origin
         // The lookup point is already converted from the clip view, while
         // the fragment frame itself begins inside NSTextView's vertical inset.
         // Add that inset only when converting the frame back to a clip origin.
         var fragmentOffset = snapshot.topVisibleFragmentOffset ?? 0
-        if request != nil, fragmentOffset >= frame.height || fragmentOffset < -textView.textContainerInset.height {
+        if request != nil, fragmentOffset >= frame.height || fragmentOffset < -inset {
             // A shorter wrap must not push the reader into another paragraph.
             fragmentOffset = 0
         }
-        origin.y = min(max(0, frame.minY + textView.textContainerInset.height + fragmentOffset), maxY)
-        scrollView.contentView.scroll(to: origin)
-        scrollView.reflectScrolledClipView(scrollView.contentView)
+        origin.y = min(max(0, frame.minY + inset + fragmentOffset), maxY)
+        clip.scroll(to: origin)
+        guard self.scrollView === scrollView, clip.enclosingScrollView === scrollView,
+              pendingExternalViewportRevision == editRevision, pendingExternalViewport == snapshot,
+              request == readingRequest else { return false }
+        scrollView.reflectScrolledClipView(clip)
 
         return true
     }

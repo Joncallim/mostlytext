@@ -62,12 +62,14 @@ extension WindowController {
     func captureReadingPosition(in record: inout TabRecord, digest: Data?) -> EditorReadingPosition? {
         guard let tab = model.tabStore.activeTab, tab.id == record.id,
               let editor = editorStore.existingSystem(for: tab.id.uuidString) else { return nil }
+        guard !editor.textView.hasMarkedText(), editor.text.isExactlyEqual(to: tab.document.text) else {
+            return nil
+        }
         let primary = editor.selectionSet.primaryRange
         record.cursorPosition = primary.location
         record.selectionLength = primary.length
         record.scrollOffset = Double(editor.scrollOffset)
-        guard let digest, tab.previewLayout?.showsEditor != false,
-              !editor.textView.hasMarkedText(), editor.text.isExactlyEqual(to: tab.document.text) else { return nil }
+        guard let digest, tab.previewLayout?.showsEditor != false else { return nil }
         let position = editor.readingPositionForSession()
         record.scrollOffset = Double(position.scrollOffset)
         guard position.scrollOffset > 0, let top = position.topVisibleUTF16Offset,

@@ -8,12 +8,31 @@ import AppKit
 extension EditorView.Coordinator {
     @objc @MainActor func userDidScroll(_ notification: Notification) {
         guard let system, notification.object as AnyObject === system.scrollView else { return }
+        let wasRestoring = system.isRestoringReadingPosition
         system.cancelPendingExternalViewport()
+        // A single wheel tick may deliver bounds before this notification.
+        if wasRestoring {
+            reportSettledReadingPosition(in: system)
+        }
+    }
+
+    @MainActor func reportSettledReadingPosition(in owner: EditorTextSystem) {
+        guard let scroll = owner.scrollView, owner.textView.delegate === self else { return }
+        let offset = owner.topVisibleUTF16Offset
+        guard owner === system, owner.scrollView === scroll, owner.textView.delegate === self,
+              owner.textView.window != nil, !owner.isRestoringReadingPosition else { return }
+        onScrollChange?(offset)
+        if owner === system, owner.scrollView === scroll, owner.textView.delegate === self {
+            onLayoutChange?()
+        }
     }
 
     @objc @MainActor func scrollViewDidScroll(_ notification: Notification) {
         guard let system, notification.object as AnyObject === system.scrollView?.contentView else { return }
-        guard !system.isRestoringReadingPosition else { return }
+        if system.isRestoringReadingPosition {
+            system.resumeReadingWithUsableBounds()
+            return
+        }
         if let reveal = system.sourceReveal, system.ownsReveal(reveal) {
             // The first layout uses an estimate. Do not send that position
             // back to Preview or Outline while the same reveal is settling.
@@ -24,6 +43,7 @@ extension EditorView.Coordinator {
     }
 
     @objc @MainActor func editorLayoutDidChange(_: Notification) {
+        system?.resumeReadingWithUsableBounds()
         onLayoutChange?()
     }
 

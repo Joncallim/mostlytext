@@ -29,11 +29,16 @@ extension WindowCoordinator {
             if scrollOffset > 0, PreviewRouter.previewKind(for: tab.document.format) == .markdown {
                 controller.markdownPreviewNavigation.restoringTabID = tab.id
             }
-            textSystem.scrollOffset = CGFloat(scrollOffset)
-        }
-        if (tab.previewLayout ?? DocumentEditorSplitView.defaultPreviewLayout(from: appSettings.previewExport))
-            .showsEditor {
-            restoreEditorPosition(tab, in: textSystem)
+            let layout = tab.previewLayout ?? DocumentEditorSplitView
+                .defaultPreviewLayout(from: appSettings.previewExport)
+            if layout.showsEditor {
+                restoreEditorPosition(tab, in: textSystem)
+            }
+            // A mounted split can publish a raw offset to Preview immediately.
+            // A valid source hint already holds this fallback until layout.
+            if !textSystem.isRestoringReadingPosition {
+                textSystem.scrollOffset = CGFloat(scrollOffset)
+            }
         }
         if isReadingMarkdownPreview(tab), let position = previewReadingPositions[tab.id],
            position.recoveryEpoch == tab.document.recoveryEpoch {
