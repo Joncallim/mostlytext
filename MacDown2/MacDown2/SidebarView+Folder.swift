@@ -132,11 +132,24 @@ extension SidebarView {
                 set: { fileTreeModel.preferences.opensOnSingleClick = $0 }
             ))
         } label: {
-            Text("Folder Options")
-                .lineLimit(nil)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            // The default macOS popup forces a single line, even when the
+            // title accepts more. Keep one menu and let SwiftUI lay it out.
+            HStack(spacing: 4) {
+                Text("Folder Options")
+                    .lineLimit(nil)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
+            .contentShape(Rectangle())
         }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .accessibilityLabel("Folder Options")
         .accessibilityIdentifier("folderOptionsButton")
     }
