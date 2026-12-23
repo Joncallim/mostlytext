@@ -88,7 +88,7 @@ struct DirectoryWalker: Sendable {
 
     /// Mutable walk bookkeeping: the ancestor chain (symlink-loop guard) and how many directories were entered.
     private struct WalkState {
-        var visited: Set<PhysicalFileIdentity.FileObjectID> = []
+        var visited: Set<IndexedDirectoryIdentity.Object> = []
         var directoriesEntered = 0
         var externalWatchRoots: Set<String> = []
     }
@@ -159,15 +159,15 @@ struct DirectoryWalker: Sendable {
         into results: inout [IndexedPath]
     ) throws {
         guard !Task.isCancelled else { return }
-        guard let identity = PhysicalFileIdentity(url: directory).fileObjectID else {
+        guard let identity = IndexedDirectoryIdentity(directory: directory) else {
             throw WalkFailure.directoryIdentityUnavailable
         }
         // Symlink loop guard over the ANCESTOR chain only. A walk-global "seen"
         // set would let whichever of `link -> v2` and `v2` is enumerated first
         // hide the other, so `v2/page.md` could vanish from the index depending
         // on directory enumeration order.
-        guard state.visited.insert(identity).inserted else { return }
-        defer { state.visited.remove(identity) }
+        guard state.visited.insert(identity.object).inserted else { return }
+        defer { state.visited.remove(identity.object) }
         // An ancestor loop consumes no directory budget. A genuinely new
         // directory cannot be omitted from a ready index.
         guard state.directoriesEntered < context.maximumDirectories else {
@@ -237,7 +237,8 @@ struct DirectoryWalker: Sendable {
                 results.append(IndexedPath(
                     relativePath: relativePath(of: lexicalChild, relativeTo: context.root),
                     basename: name,
-                    isHidden: isHidden
+                    isHidden: isHidden,
+                    indexedParent: identity
                 ))
             }
         }

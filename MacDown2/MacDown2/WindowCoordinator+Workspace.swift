@@ -82,6 +82,14 @@ extension WindowCoordinator {
     /// first. JSON documents route to the JSON outline channel.
     func focusOutline() {
         guard let controller = controllers.first(where: { $0.window == NSApp.keyWindow }) else { return }
+        focusOutline(in: controller)
+    }
+
+    func focusOutline(in controller: WindowController) {
+        guard !controller.isClosed, controllers.contains(where: { $0 === controller }),
+              controller.fileTreeModel.renamingURL == nil else { return }
+        controller.outlineListFocus.request(in: controller)
+        controller.fileTreeModel.selectedURL = nil
         controller.model.sidebarVisible = true
         controller.model.setSectionExpanded(.outline, true)
         if controller.model.activeDocument?.format.id == "json" {
@@ -107,15 +115,41 @@ extension WindowCoordinator {
     /// rather than claim success for an obsolete session.
     func saveSessionResult(
         allowingSaveAsPublicationFor publishingModel: WorkspaceModel? = nil,
-        isAutosave: Bool = false
+        isAutosave: Bool = false,
+        stdin: StdinPublication? = nil
     ) async -> SessionSaveResult {
+        guard !launchPublicationBlocked else { return .sessionPublicationFailed }
+        if launchSession?.tabs.isEmpty == false,
+           publishingControllers(stdin).contains(where: { !$0.model.tabStore.tabs.isEmpty }) {
+            // A live cleanup has a retry owner. Do not replace that result with a failed
+            // launch read of the same recovery path or consume another copy of this tab.
+            if let pending = pendingCleanup(excluding: publishingModel) {
+                return .pendingRecoveryCleanup(pending)
+            }
+            // New Tab is available while Welcome is still visible.
+            // Include every pending draft before the first nonempty write.
+            await settleLaunchRestoration()
+            guard !launchPublicationBlocked, launchSession?.tabs.isEmpty != false else {
+                return .sessionPublicationFailed
+            }
+        }
+        if let destination = publishingModel?.activeDocument?.fileURL {
+            deferredWelcomeFiles?.consume(destination)
+        }
+        return await publishSession(allowing: publishingModel, isAutosave: isAutosave, stdin: stdin)
+    }
+
+    private func pendingCleanup(excluding publishingModel: WorkspaceModel?) -> WindowController? {
+        controllers.first { $0.model.hasPendingRecoveryCleanup && $0.model !== publishingModel }
+    }
+
+    private func publishSession(allowing publishingModel: WorkspaceModel?,
+                                isAutosave: Bool, stdin: StdinPublication?) async -> SessionSaveResult {
         for attempt in 0 ..< 2 {
-            if let pendingController = controllers.first(where: {
-                $0.model.hasPendingRecoveryCleanup && $0.model !== publishingModel
-            }) {
+            if let pendingController = pendingCleanup(excluding: publishingModel) {
                 return .pendingRecoveryCleanup(pendingController)
             }
-            let (snapshot, activeID) = sessionSnapshot()
+            let (snapshot, activeID) = sessionSnapshot(stdin)
             // Before the launch restore has consumed the saved session there are no windows to snapshot (a first-run
             // welcome window, say): publishing now would replace the saved tabs with an empty session and orphan their
             // recovery files. The saved session is still the truth, so leave it.
@@ -136,7 +170,7 @@ extension WindowCoordinator {
             // Beginning B also invalidates A if B fails.
             let superseded = sessionPublicationOrder.isSuperseded(sequence)
             let documentChanged = (!superseded || afterSessionPublicationRejected != nil)
-                && !capturedDocumentsRemainCurrent(snapshot)
+                && !capturedDocumentsRemainCurrent(snapshot, stdin: stdin)
             if superseded || documentChanged {
                 afterSessionPublicationRejected?(superseded, documentChanged)
                 if isAutosave {
@@ -147,21 +181,43 @@ extension WindowCoordinator {
                 }
                 return .sessionPublicationFailed
             }
-            let session = WorkspaceSession(tabs: snapshot.map(\.tab.record), activeTabID: activeID)
-            guard sessionStore.saveSessionVerified(session) else {
-                if let controller = controllers.first {
-                    return .recoveryFailed(controller)
-                }
-                return .sessionPublicationFailed
+            // A clean save can finish its removal attempt while recovery
+            // is suspended, without changing the captured document.
+            if let pending = pendingCleanup(excluding: publishingModel) {
+                return .pendingRecoveryCleanup(pending)
             }
-            sessionPublicationOrder.markPublished(sequence)
-            return .saved
+            let pending = deferredWelcomeFiles?.records ?? []
+            let session = WorkspaceSession(tabs: snapshot.map(\.tab.record) + pending, activeTabID: activeID)
+            return commitSession(session, sequence: sequence, stdin: stdin)
         }
         return .sessionPublicationFailed
     }
 
-    private func capturedDocumentsRemainCurrent(_ snapshot: [ControllerTabSnapshot]) -> Bool {
-        let current = Self.inTabOrder(sessionControllers, window: \.window).compactMap { controller in
+    private func commitSession(_ session: WorkspaceSession, sequence: UInt64,
+                               stdin: StdinPublication?) -> SessionSaveResult {
+        // Quit can suspend admission while recovery is being written.
+        // No suspension is permitted from here through showing the window.
+        guard stdin?.canPublish(in: self) != false else { return .sessionPublicationFailed }
+        guard !launchPublicationBlocked,
+              stdin == nil ? sessionStore.saveSessionVerified(session) : publishCommandSession(session) else {
+            if let controller = controllers.first {
+                return .recoveryFailed(controller)
+            }
+            return .sessionPublicationFailed
+        }
+        sessionPublicationOrder.markPublished(sequence)
+        guard stdin?.finish() != false else { return .sessionPublicationFailed }
+        return .saved
+    }
+
+    private func publishingControllers(_ stdin: StdinPublication?) -> [WindowController] {
+        guard let stdin else { return controllers }
+        return controllers + [stdin.controller]
+    }
+
+    private func capturedDocumentsRemainCurrent(_ snapshot: [ControllerTabSnapshot],
+                                                stdin: StdinPublication?) -> Bool {
+        let current = Self.inTabOrder(publishingControllers(stdin), window: \.window).compactMap { controller in
             controller.model.tabStore.tabs.first.map { (controller, $0) }
         }
         guard current.count == snapshot.count else { return false }
@@ -179,20 +235,15 @@ extension WindowCoordinator {
         }
     }
 
-    private func sessionSnapshot() -> ([ControllerTabSnapshot], UUID?) {
-        let snapshot = Self.inTabOrder(sessionControllers, window: \.window)
+    private func sessionSnapshot(_ stdin: StdinPublication?) -> ([ControllerTabSnapshot], UUID?) {
+        let snapshot = Self.inTabOrder(publishingControllers(stdin), window: \.window)
             .compactMap { controller -> ControllerTabSnapshot? in
                 guard let tab = controller.model.tabStore.tabs.first else { return nil }
                 let system = controller.editorStore.existingSystem(for: tab.id.uuidString)
                 // The editor's true primary selection, not AppKit's topmost range:
                 // with several selections they differ (#183 F23).
                 let selectedRange = system?.selectionSet.primaryRange
-                let lexicalRoot = controller.model.folderURL
-                let physicalRoot = lexicalRoot?.resolvingSymlinksInPath().standardizedFileURL
-                let scope = physicalRoot.map(FolderAccessScope.init)
-                let bookmark = physicalRoot.flatMap { try? $0.bookmarkData(options: .withSecurityScope) }
-                    ?? tab.folderRootBookmark
-                _ = scope
+                let folder = controller.sessionFolderBookmark()
                 return ControllerTabSnapshot(
                     controller: controller,
                     tab: TabSnapshot(
@@ -210,8 +261,8 @@ extension WindowCoordinator {
                             syntaxOverride: tab.syntaxOverride,
                             encoding: tab.document.encoding,
                             baseSHA256: tab.document.baselineSHA256,
-                            folderRootBookmark: bookmark,
-                            folderRootAlias: lexicalRoot ?? tab.folderRootAlias
+                            folderRootBookmark: folder?.data,
+                            folderRootAlias: folder?.alias
                         ),
                         documentID: tab.document.id,
                         documentText: tab.document.text,
@@ -338,6 +389,10 @@ extension WindowCoordinator {
         guard let keyModel,
               let activeTabID = keyModel.tabStore.activeTabID
         else { return }
+        if !layout.showsEditor,
+           let owner = controllers.first(where: { $0.model === keyModel }) {
+            (owner.window as? DocumentWindow)?.newDocumentFocus = nil
+        }
         keyModel.tabStore.setPreviewLayout(layout, for: activeTabID)
         scheduleSaveSession()
     }

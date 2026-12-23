@@ -30,7 +30,7 @@ struct TextFilterCommands: Commands {
                 ForEach(commands) { command in
                     Button(command.name) {
                         guard catalog.isStillAvailable(command) else { return }
-                        Task { await coordinator?.textFilterCoordinator.run(command) }
+                        coordinator?.textFilterCoordinator.runFromMenu(command, in: NSApp.keyWindow)
                     }
                     .accessibilityIdentifier("textFilterCommand.\(command.id)")
                 }

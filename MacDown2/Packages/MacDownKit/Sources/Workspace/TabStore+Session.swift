@@ -32,17 +32,19 @@ extension TabStore {
         return WorkspaceSession(tabs: records, activeTabID: activeTabID)
     }
 
-    func restoreTab(from record: TabRecord) async -> WorkspaceTab? {
+    func restoreTab(from record: TabRecord) async throws -> WorkspaceTab? {
+        let recovered = try await SessionRecovery.read(record, from: recoveryBuffer)
+        return await restoreTab(from: record, recovered: recovered)
+    }
+
+    func restoreTab(from record: TabRecord, recovered: String?) async -> WorkspaceTab? {
         if let epoch = record.documentRecoveryEpoch {
             await recoveryBuffer.adoptRecoveryEpoch(epoch)
         }
         if let fileURL = record.fileURL {
-            return await restoreFileTab(from: record, fileURL: fileURL)
+            return await restoreFileTab(from: record, fileURL: fileURL, recovered: recovered)
         } else if let untitledID = record.untitledDocumentID {
-            guard let recovered = try? await recoveryBuffer.load(
-                for: untitledID,
-                epoch: record.documentRecoveryEpoch
-            ) else { return nil }
+            guard let recovered else { return nil }
             var document = FileDocument(
                 text: "",
                 encoding: record.encoding ?? .utf8Default,
@@ -70,7 +72,7 @@ extension TabStore {
         return nil
     }
 
-    private func restoreFileTab(from record: TabRecord, fileURL: URL) async -> WorkspaceTab? {
+    private func restoreFileTab(from record: TabRecord, fileURL: URL, recovered: String?) async -> WorkspaceTab? {
         // Version-one sessions did not persist a recovery lifetime. Scan once
         // for their newest UUID/legacy record; new sessions always use the
         // exact lifetime they recorded.
@@ -85,7 +87,6 @@ extension TabStore {
             var loaded = try await Task.detached(priority: .utility) {
                 try document.load()
             }.value
-            let recovered = try? await recoveryBuffer.load(for: loaded.id, epoch: recoveryEpoch)
             if let recovered, !recovered.isExactlyEqual(to: loaded.text) {
                 loaded = loaded.updatingText(recovered)
                 // The file changed while the app was quit: the recovered text was
@@ -101,10 +102,7 @@ extension TabStore {
             }
             return tab(from: record, document: loaded)
         } catch let error as FileStoreError {
-            guard let recovered = try? await recoveryBuffer.load(
-                for: fileURL.absoluteString,
-                epoch: recoveryEpoch
-            ) else { return nil }
+            guard let recovered else { return nil }
             let unavailable = document
                 .updatingText(recovered)
                 .restoringBaseline(sha256: record.baseSHA256)

@@ -76,58 +76,14 @@ extension WindowCoordinator {
         return result.isValid && result.text.isExactlyEqual(to: document.text)
     }
 
-    /// Formats the key window's active JSON document.
-    /// Returns `false` when any guard fails or the document is invalid.
-    @discardableResult
-    func performJSONFormatting(sortKeys: Bool) async -> Bool {
-        guard let controller = keyJSONController,
-              let document = controller.model.activeDocument,
-              let textSystem = controller.activeEditorTextSystem
-        else { return false }
-        // Never format over marked (IME) text: it would commit or cancel the composition.
-        guard textSystem.canApplyCommandEdit else { return false }
-
-        let snapshotText = textSystem.text
-        let baseline = JSONFormattingBaseline(
-            text: snapshotText,
-            documentGeneration: document.mutationGeneration,
-            editorContentRevision: textSystem.contentRevision,
-            options: JSONFormatOptions(sortKeys: sortKeys)
-        )
-
-        // Compute off the main actor; the result is pure and Sendable.
-        let outcome = await Task.detached(priority: .userInitiated) {
-            JSONFormatter.format(snapshotText, options: baseline.options)
-        }.value
-
-        // Reject stale completions: the document or editor moved past the
-        // baseline while formatting ran.
-        guard let currentDocument = controller.model.activeDocument,
-              let currentSystem = controller.activeEditorTextSystem,
-              baseline.accepts(
-                  text: currentSystem.text,
-                  documentGeneration: currentDocument.mutationGeneration,
-                  editorContentRevision: currentSystem.contentRevision
-              ),
-              currentSystem.canApplyCommandEdit // a composition may have started while formatting ran
-        else { return false }
-
-        switch outcome {
-        case .invalid:
-            // Invalid JSON produces a diagnostic and no formatting; the
-            // commands are disabled in this state anyway.
-            return false
-        case let .formatted(formattedText):
-            // Deterministic formatting of an already-formatted document
-            // changes nothing: skip the edit so no undo entry, binding
-            // publication, or dirty transition occurs.
-            guard formattedText != snapshotText else { return true }
-            currentSystem.applyDocumentReplacement(
-                formattedText,
-                undoActionName: sortKeys ? String(localized: "Format JSON with Sorted Keys") :
-                    String(localized: "Format JSON")
-            )
-            return true
+    /// Capture the menu's target before the first asynchronous hop.
+    func performJSONFormatting(sortKeys: Bool) {
+        guard let controller = keyJSONController else { return }
+        JSONFormattingCommand.start(sortKeys: sortKeys) { [weak self, weak controller] in
+            guard let controller, self?.keyJSONController === controller,
+                  let document = controller.model.activeDocument,
+                  let editor = controller.activeEditorTextSystem else { return nil }
+            return (document, editor)
         }
     }
 

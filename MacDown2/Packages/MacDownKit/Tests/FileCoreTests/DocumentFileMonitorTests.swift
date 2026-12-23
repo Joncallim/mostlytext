@@ -325,6 +325,7 @@ struct DocumentFileMonitorBindingTokenTests {
         let prober = ScriptedProber([
             .available(snapshot("one", at: fileURL)),
             .available(snapshot("two", at: fileURL)),
+            .available(snapshot("fresh", at: fileURL)),
         ])
         let contexts = ContextRecorder()
         let monitor = makeMonitor(watcher: watcher, prober: prober)
@@ -337,7 +338,19 @@ struct DocumentFileMonitorBindingTokenTests {
                                onContext: { contexts.append($0) }, bindingToken: 7)
         await waitUntil { contexts.count == 2 }
 
-        #expect(contexts.values.map(\.bindingGeneration) == [41, 7])
+        // A delayed composition end cannot invalidate a new binding even at the same path.
+        let request = await monitor.currentRequestGeneration()
+        await monitor.requestRefresh(expectedURL: fileURL, bindingToken: 41)
+        await monitor.requestRefresh(expectedURL: fileURL.appendingPathExtension("other"), bindingToken: 7)
+        #expect(await monitor.currentRequestGeneration() == request)
+        await monitor.requestRefresh(expectedURL: fileURL, bindingToken: 7)
+        await waitUntil { contexts.count == 3 }
+        #expect(contexts.values.map(\.bindingGeneration) == [41, 7, 7])
+        #expect(contexts.values.last?.observation == .available(snapshot("fresh", at: fileURL)))
+        await monitor.cancel()
+        let cancelled = await monitor.currentRequestGeneration()
+        await monitor.requestRefresh(expectedURL: fileURL, bindingToken: 7)
+        #expect(await monitor.currentRequestGeneration() == cancelled)
     }
 
     @Test func withoutATokenTheMonitorsOwnGenerationIsUsedAsBefore() async throws {

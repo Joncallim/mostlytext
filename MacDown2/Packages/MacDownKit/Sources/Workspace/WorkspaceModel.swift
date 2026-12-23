@@ -133,8 +133,17 @@ public final class WorkspaceModel {
     /// Asks the host whether another window already has `url` open; Save As refuses such a name.
     public var isOpenInAnotherWindow: (@MainActor (URL) -> Bool)?
 
-    /// Called after a save or Save As published `url` on disk.
-    public var onDocumentWritten: (@MainActor (URL) -> Void)?
+    /// The host holds this destination through the asynchronous Save As handoff.
+    public var beginSaveAsDestination: (@MainActor (URL) -> (@MainActor () -> Void))?
+
+    /// A retry may still adopt a written destination even if the original tab
+    /// could not change identity during the first attempt.
+    public var pendingSaveAsDestinations: [URL] {
+        pendingSaveAsRecoveryContinuations.values.compactMap(\.replacement.fileURL)
+    }
+
+    /// Carries the actual predecessor and successor of an existing file.
+    public var onDocumentWritten: (@MainActor (FileRewrite) -> Void)?
     /// Test seam: runs after a recovery-retry step finished persisting a replacement, before it revalidates and
     /// publishes it (#183 F01 — the awaited persistence is a suspension point at which the user can edit).
     var afterRecoveryRetryPersistence: (@MainActor () async -> Void)?
@@ -279,33 +288,6 @@ public final class WorkspaceModel {
     public func newDocument() {
         tabStore.newTab()
         lastError = nil
-    }
-
-    /// Production new-document path. It observes the durable recovery ledger
-    /// before publishing the untitled lifetime, unlike the synchronous
-    /// compatibility helper retained for pure state tests and previews.
-    ///
-    /// `encoding` seeds the new document's `FileEncodingMetadata` — the App
-    /// target passes the Formats pane's preference here; every other caller
-    /// (tests, the synchronous `newDocument()`) keeps today's UTF-8 default.
-    @discardableResult
-    public func newManagedDocument(
-        encoding: FileEncodingMetadata = .utf8Default,
-        shouldPublish: @escaping @MainActor () -> Bool = { true }
-    ) async -> Bool {
-        isCreatingDocument = true
-        defer { isCreatingDocument = false }
-        do {
-            let document = try await FileDocument.create(encoding: encoding, recoveryBuffer: tabStore.recoveryBuffer)
-            await onManagedDocumentLifetimePrepared?()
-            guard !Task.isCancelled, shouldPublish() else { return false }
-            tabStore.newTab(document: document)
-            lastError = nil
-            return true
-        } catch {
-            lastError = .recoveryCleanupRequired(URL(fileURLWithPath: "Recovery"))
-            return false
-        }
     }
 
     /// Opens an existing file chosen by the user into a new tab, or activates

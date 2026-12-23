@@ -136,55 +136,6 @@ extension RecoveryBuffer {
         return stored.isExactlyEqual(to: content)
     }
 
-    func recoveryURLToLoad(for id: String, epoch: String?) -> URL? {
-        if let epoch {
-            return recoveryURLToLoad(
-                for: RecoveryLifetime(documentID: id, epoch: epoch),
-                visited: []
-            )
-        }
-        let prefix = "\(documentDigest(id))."
-        let urls = (try? FileManager.default.contentsOfDirectory(
-            at: recoveryDirectory,
-            includingPropertiesForKeys: [.contentModificationDateKey],
-            options: [.skipsHiddenFiles]
-        )) ?? []
-        let current = urls
-            .filter { $0.lastPathComponent.hasPrefix(prefix) && $0.pathExtension == "md" }
-            .filter { !isRetiredURL($0, documentID: id) }
-            .max { modificationDate(of: $0) < modificationDate(of: $1) }
-        if let current {
-            return current
-        }
-        let legacy = legacyRecoveryURL(for: id)
-        return FileManager.default.fileExists(atPath: legacy.path) ? legacy : nil
-    }
-
-    /// Follows durable migration redirects until it finds the surviving
-    /// recovery artifact. A rename rollback may stage A -> B -> C before a
-    /// session can publish C, so one redirect hop is not sufficient after a
-    /// restart. `visited` makes corrupt/cyclic ledgers fail closed.
-    private func recoveryURLToLoad(
-        for lifetime: RecoveryLifetime,
-        visited: Set<RecoveryLifetime>
-    ) -> URL? {
-        guard !visited.contains(lifetime) else { return nil }
-        let url = recoveryURL(for: lifetime.documentID, epoch: lifetime.epoch)
-        if !isRetired(lifetime), FileManager.default.fileExists(atPath: url.path) {
-            return url
-        }
-        guard let record = fenceLedger.migrations[lifetime.fenceKey] else { return nil }
-        var nextVisited = visited
-        nextVisited.insert(lifetime)
-        return recoveryURLToLoad(
-            for: RecoveryLifetime(
-                documentID: record.destinationDocumentID,
-                epoch: record.destinationEpoch
-            ),
-            visited: nextVisited
-        )
-    }
-
     func recoveryURL(for id: String, epoch: String?) -> URL {
         let suffix = epoch.map { ".\($0)" } ?? ""
         return recoveryDirectory.appendingPathComponent("\(documentDigest(id))\(suffix).recovery.md")
@@ -332,7 +283,7 @@ extension RecoveryBuffer {
     func loadFenceLedgerIfNeeded() throws {
         guard !hasLoadedFenceLedger else { return }
         var candidate = RecoveryFenceLedger()
-        var hasPersistedLedger = FileManager.default.fileExists(atPath: recoveryFenceURL.path)
+        var hasPersistedLedger = try Self.recoveryItemExists(recoveryFenceURL)
         if hasPersistedLedger {
             let data = try Data(contentsOf: recoveryFenceURL)
             do {

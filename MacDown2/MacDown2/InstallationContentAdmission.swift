@@ -8,6 +8,13 @@ import Workspace
 
 @MainActor
 enum InstallationContentAdmission {
+    static func recovery(for locations: ApplicationStorageLocations) async throws -> SessionRecovery {
+        let admission = WorkspaceSessionStore(fileURL: locations.session).inspectSession()
+        guard admission.permitsPublication else { throw LegacyMigrationFailure.invalidRecord }
+        let buffer = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        return try await SessionRecovery(session: admission.session ?? .empty, buffer: buffer)
+    }
+
     static func validate(_ locations: ApplicationStorageLocations, preferences: InstallationPreferences) throws {
         let application = try InstallationPreferences.decode(preferences.application) ?? [:]
         let workspace = try InstallationPreferences.decode(preferences.workspace) ?? [:]

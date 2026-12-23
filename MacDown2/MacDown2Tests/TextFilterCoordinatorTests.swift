@@ -59,15 +59,9 @@ struct TextFilterCoordinatorTests {
     static func target(
         controller: WindowController, tabID: UUID
     ) throws -> TextFilterCoordinator.TextFilterEditingTarget {
-        let textSystem = try #require(controller.editorStore.existingSystem(for: tabID.uuidString))
-        let document = try #require(controller.model.tabStore.tabs.first { $0.id == tabID }).document
-        return TextFilterCoordinator.TextFilterEditingTarget(
-            controller: controller,
-            tabID: tabID,
-            textSystem: textSystem,
-            documentURL: document.fileURL,
-            documentGeneration: document.mutationGeneration
-        )
+        let target = try #require(controller.coordinator?.textFilterCoordinator.editingTarget(for: controller))
+        try #require(target.tabID == tabID)
+        return target
     }
 
     // MARK: - End-to-end mutation/undo (J4, finding #12)

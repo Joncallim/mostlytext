@@ -1,3 +1,4 @@
+import AppKit
 import AppSettings
 import FileTree
 import Foundation
@@ -86,6 +87,54 @@ struct WindowCoordinatorRecentFileTests {
         )
     }
 
+    @Test func recentOpenMustNotFollowAnUnrelatedReplacementBeforeTheMainActorYields() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let selected = root.appendingPathComponent("selected.md")
+        let other = root.appendingPathComponent("other.md")
+        try Data("chosen".utf8).write(to: selected)
+        try Data("other".utf8).write(to: other)
+        let (coordinator, _) = Self.makeCoordinatorAndController()
+        defer { coordinator.controllers.forEach { $0.close() } }
+        coordinator.recentFileDocuments.record(selected)
+        coordinator.recentFileDocuments.record(other)
+        let count = coordinator.controllers.count
+        let pending = try #require(coordinator.openRecentFile(selected))
+        try FileManager.default.moveItem(at: selected, to: root.appendingPathComponent("moved.md"))
+        try Data("different".utf8).write(to: selected)
+        await pending.value
+        #expect(coordinator.controllers.count == count)
+        #expect(coordinator.recentFileDocuments.documents.first?.standardizedFileURL == other.standardizedFileURL)
+        #expect(try Data(contentsOf: selected) == Data("different".utf8))
+    }
+
+    @Test func recentOpenRevalidatesThePathAfterLoadingTheFile() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("note.md")
+        try Data("chosen".utf8).write(to: file)
+        let (coordinator, _) = Self.makeCoordinatorAndController()
+        defer { coordinator.controllers.forEach { $0.close() } }
+        coordinator.recentFileDocuments.record(file)
+        let count = coordinator.controllers.count
+        var changed = false
+        coordinator.afterFolderSearchFileLoad = {
+            do {
+                try Data("new object".utf8).write(to: file, options: .atomic)
+                changed = true
+            } catch {
+                Issue.record(error)
+            }
+        }
+        let opening = try #require(coordinator.openRecentFile(file))
+        await opening.value
+        #expect(changed)
+        #expect(coordinator.controllers.count == count)
+        #expect(try Data(contentsOf: file) == Data("new object".utf8))
+    }
+
     @Test func openingAnOrdinaryRecentFileOpensItAndRePromotesIt() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -112,5 +161,98 @@ struct WindowCoordinatorRecentFileTests {
         // Reopening re-promotes it to the front, the same MRU behavior
         // `openRecentFolder`/`openFolder` already give recent folders.
         #expect(coordinator.recentFileDocuments.documents.first?.standardizedFileURL == fileA.standardizedFileURL)
+    }
+}
+
+extension DocumentWindowSettingsTests {
+    @Test(arguments: [false, true], [false, true])
+    func deferredNavigationPreservesNewerTab(recent: Bool, existing: Bool) async throws {
+        let domain = "delayed-document-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(domain)
+            .appendingPathComponent("target.md")
+        let original = Data("Link target".utf8)
+        try original.write(to: url)
+        if existing {
+            await coordinator.openDocument(at: url)
+        } else {
+            coordinator.recentFileDocuments.record(url)
+            coordinator.newDocument()
+        }
+        let host = try #require(coordinator.controllers.first)
+        await coordinator.pendingNewDocumentTasks[ObjectIdentifier(host)]?.value
+        let gate = FolderSearchGate()
+        defer { gate.release() }
+        let queue = coordinator.documentOpens
+        let blocked = Task { @MainActor in
+            await queue.run(key: WindowCoordinator.openSerializationKey(for: url)) { await gate.wait() }
+        }
+        try #require(await FolderSearchGate.waitForEntry(gate.entered))
+        let (events, signal) = AsyncStream<Void>.makeStream()
+        queue.onEnqueue = { signal.yield(()) }
+        defer { queue.onEnqueue = nil }
+        let action = recent ? coordinator.openRecentFile(url) : coordinator.openPreviewDocument(url)
+        let opening = try #require(action)
+        try #require(await FolderSearchGate.waitForEntry(events))
+        coordinator.newDocument(addAsTab: true, relativeTo: host.window)
+        let owner = try #require(coordinator.controllers.first { $0 !== host })
+        await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
+        let tab = try #require(owner.model.tabStore.activeTab)
+        let window = try #require(owner.window)
+        // Explicitly choose the new tab before releasing the older action.
+        // Drain both tasks even if the host cannot acquire keyboard focus.
+        window.makeKeyAndOrderFront(nil)
+        for _ in 0 ..< 100 where !window.isKeyWindow {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let hadFocus = window.isKeyWindow
+        gate.release()
+        await blocked.value
+        await opening.value
+        try #require(hadFocus)
+        let target = try #require(coordinator.controllerForDocument(url: url))
+        try verifyTyping(in: window, owner: owner, tab: tab, target: target, url: url)
+        let later = recent ? coordinator.openRecentFile(url) : coordinator.openPreviewDocument(url)
+        await later?.value
+        #expect(target.window?.isKeyWindow == true)
+    }
+
+    private func verifyTyping(
+        in window: NSWindow, owner: WindowController, tab: WorkspaceTab, target: WindowController, url: URL
+    ) throws {
+        let key = try #require(NSApp.keyWindow)
+        #expect(key === window)
+        #expect(window.tabGroup?.selectedWindow === window)
+        let keypress = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: key.windowNumber,
+            context: nil, characters: "a", charactersIgnoringModifiers: "a", isARepeat: false, keyCode: 0
+        ))
+        key.sendEvent(keypress)
+        #expect(owner.editorStore.existingSystem(for: tab.id.uuidString)?.text == "a")
+        #expect(target.model.activeDocument?.text == "Link target")
+        #expect(try Data(contentsOf: url) == Data("Link target".utf8))
+    }
+
+    @Test func focusingAlreadyOpenDocumentCannotPromoteAReplacement() async throws {
+        let domain = "already-open-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(domain)
+            .appendingPathComponent("original.md")
+        try Data("editor".utf8).write(to: url)
+        await coordinator.openDocument(at: url)
+        let owner = try #require(coordinator.controllerForDocument(url: url))
+        owner.externalFileController.dispose()
+        let earlier = try #require(coordinator.recentFileDocuments.resolve(url))
+        try Data("other".utf8).write(to: url, options: .atomic)
+        try #require(!earlier.isCurrent)
+        await coordinator.openDocument(at: url)
+        #expect(coordinator.controllers.count == 1)
+        #expect(owner.model.activeDocument?.text == "editor")
+        #expect(coordinator.recentFileDocuments.resolve(url) == nil)
+        #expect(try Data(contentsOf: url) == Data("other".utf8))
     }
 }

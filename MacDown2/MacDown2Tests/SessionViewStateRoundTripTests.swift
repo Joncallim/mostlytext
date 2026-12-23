@@ -145,7 +145,8 @@ extension SessionViewStateRoundTripTests {
 
     func coordinatorWithOneTab(
         sessions: MemorySessionStore,
-        directory: URL
+        directory: URL,
+        recoveryBuffer: RecoveryBuffer? = nil
     ) throws -> WindowCoordinator {
         // Recovery creation must not generate signals in the watched document
         // directory while a test is controlling the publication interleaving.
@@ -153,7 +154,7 @@ extension SessionViewStateRoundTripTests {
         try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
         let fileURL = documents.appendingPathComponent("notes.txt")
         try "hello".write(to: fileURL, atomically: true, encoding: .utf8)
-        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let recovery = recoveryBuffer ?? RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
         let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
         let model = coordinator.makeWindowModel()
         try model.tabStore.newTab(document: FileDocument(fileURL: fileURL, recoveryBuffer: recovery).load())

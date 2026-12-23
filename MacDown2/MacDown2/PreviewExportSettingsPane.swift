@@ -19,7 +19,7 @@ private struct PreviewExportSettingsForm: View {
     var body: some View {
         Form {
             Section("Preview") {
-                Picker("Default layout for new tabs", selection: $appSettings.previewExport.defaultPreviewLayout) {
+                Picker("Default layout", selection: $appSettings.previewExport.defaultPreviewLayout) {
                     Text("Editor Only").tag(PreviewExportSettings.DefaultPreviewLayout.editorOnly)
                     Text("Split Editor & Preview").tag(PreviewExportSettings.DefaultPreviewLayout.split)
                     Text("Preview Only").tag(PreviewExportSettings.DefaultPreviewLayout.previewOnly)

@@ -1,9 +1,23 @@
+import EditorCore
 import ExportService
+import FileCore
 import Foundation
 import MarkdownEngine
 import Preview
 
 extension DocumentEditorSplitView {
+    /// An explicit Outline click selects its source even in Preview Only.
+    /// Retain the selection for a later remount without revealing a hidden
+    /// view, moving focus or authorizing any edits on a detached system.
+    func rememberOutlineSelection(_ range: NSRange, matching source: String) {
+        guard let editor = editorStore.existingSystem(for: identity),
+              editor.isDetachedFromEditorView, editor.textView.window == nil,
+              !editor.textView.hasMarkedText(), !editor.isPerformingEditingAssist,
+              !editor.isPerformingProgrammaticTextUpdate,
+              source.isExactlyEqual(to: editor.text) else { return }
+        editor.selectionSet = EditorSelectionSet(single: range)
+    }
+
     var headingTaskID: PreviewSourceStamp? {
         coordinator?.previewLiveSource(in: model, identity: identity)?.stamp
     }

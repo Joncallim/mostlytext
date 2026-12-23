@@ -7,6 +7,10 @@ import Workspace
 @MainActor
 final class DocumentWindow: NSWindow {
     weak var coordinator: WindowCoordinator?
+    /// Zero belongs to files and the launch session. A live untitled
+    /// window can keep input ahead of an older application open.
+    var newDocumentGeneration: UInt = 0
+    var newDocumentFocus: NewDocumentFocus?
     let usesComponentDocumentProxyFixture = ComponentTestHostPresentation.isCurrentComponentHost
     private var componentRepresentedURL: URL?
     private(set) var componentProxyAssignmentCount = 0
@@ -28,7 +32,21 @@ final class DocumentWindow: NSWindow {
         }
     }
 
+    override func resignKey() {
+        newDocumentFocus = nil
+        super.resignKey()
+    }
+
     override func sendEvent(_ event: NSEvent) {
+        if newDocumentFocus != nil {
+            switch event.type {
+            case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+                newDocumentFocus = nil
+            case .keyDown:
+                guard routeNewDocumentKey(event) else { return }
+            default: break
+            }
+        }
         super.sendEvent(event)
         if Self.shouldRefreshCommandState(for: event) {
             coordinator?.commandStateDidChange()

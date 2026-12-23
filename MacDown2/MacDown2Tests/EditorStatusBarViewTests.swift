@@ -180,3 +180,86 @@ struct EditorStatusBarViewTests {
         #expect(view.indentationText.contains("8"))
     }
 }
+
+extension EditorStatusBarViewTests {
+    @Test(arguments: [true, false])
+    func longSelectionsAndEndDoNotReadTheWholeDocument(ready: Bool) {
+        let text = StatusReadback.sample
+        let source = StatusReadback()
+        let index = EditorLineIndex(text: text as NSString)
+        let metrics = ready ? EditorDocumentMetrics(of: text) : nil
+        let length = source.length
+        let locale = Locale(identifier: "en")
+        func status(_ start: Int, _ count: Int) -> EditorStatusBarView {
+            EditorStatusBarView(
+                source: source, metrics: metrics, selectedRange: NSRange(location: start, length: count),
+                lineIndex: index, indentationWidth: 4, convertsTabsToSpaces: true, onGoToLine: {}
+            )
+        }
+        for offset in [0, 1] {
+            let result = status(offset, length - offset).countText(locale: locale)
+            let expected = EditorStatusBarView.selectedCountText(text.count - offset, locale: locale)
+            #expect(result == (ready ? expected : "—"))
+        }
+        for end in [length, length - 1] {
+            let expected = end == length ? "Ln 1, Col 49,153" : "Ln 1, Col 49,152"
+            let result = status(end, 0).lineColumnText(locale: locale)
+            #expect(result == (ready ? expected : "—"))
+        }
+        #expect(source.reads == 0)
+    }
+}
+
+private final class StatusReadback: NSString {
+    static let sample = String(repeating: "a日👨‍👩‍👧‍👦e\u{301}🇵🇱Z", count: 8192)
+    private let content = StatusReadback.sample as NSString
+    private(set) var reads = 0
+
+    override var length: Int {
+        content.length
+    }
+
+    override func character(at index: Int) -> unichar {
+        reads += 1
+        return content.character(at: index)
+    }
+
+    override func getCharacters(_ buffer: UnsafeMutablePointer<unichar>, range: NSRange) {
+        reads += range.length
+        content.getCharacters(buffer, range: range)
+    }
+
+    override func copy(with _: NSZone? = nil) -> Any {
+        self
+    }
+}
+
+extension EditorStatusBarViewTests {
+    @Test func indexedCountsPreserveGraphemesAtGroupBoundariesAndLineEndings() {
+        let longCluster = "e" + String(repeating: "\u{301}", count: 195)
+        let text = String(repeating: "a", count: 63) + "🇫🇷\r\n" + longCluster + "\r日👩‍🚀\n" + longCluster
+        let source = text as NSString
+        let metrics = EditorDocumentMetrics(of: text)
+        let length = source.length
+        let boundaries = text.indices.map { $0.utf16Offset(in: text) } + [length]
+        #expect(metrics.characterCount == text.count)
+        for start in boundaries {
+            for end in boundaries where end >= start {
+                let range = NSRange(location: start, length: end - start)
+                let expected = source.substring(with: range).count
+                let actual = metrics.characterCount(in: range, documentLength: length)
+                if actual != expected {
+                    Issue.record("Incorrect character count for \(range)")
+                    return
+                }
+            }
+        }
+        let tail = NSRange(location: length - 130, length: 120)
+        #expect(metrics.characterCount(in: tail, documentLength: length) == 1)
+        #expect(metrics.characterCount(in: tail, documentLength: length + 1) == nil)
+        #expect(metrics.characterCount(in: NSRange(location: 1, length: Int.max), documentLength: length) == nil)
+        #expect(metrics.characterCount(in: NSRange(location: NSNotFound, length: 1), documentLength: length) == nil)
+        let empty = EditorDocumentMetrics(of: "")
+        #expect(empty.characterCount(in: NSRange(location: 0, length: 0), documentLength: 0) == 0)
+    }
+}

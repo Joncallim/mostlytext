@@ -34,16 +34,20 @@ extension WindowCoordinator {
             }
             return nil
         }
-        // `lexicalURL`, not `accessURL` -- matching `openRecentFolder`'s own
-        // choice of `resolution.lexicalURL` for `openFolder`'s primary
-        // argument. An independent review of this slice caught this: for a
-        // document opened through a symlink alias, `record`/`resolve` always
-        // bookmark/resolve against the physical, symlink-*resolved* target,
-        // so opening `resolution.accessURL` here would silently open the
-        // real target file instead of the alias the user actually clicked --
-        // changing its window title, its `fileURL`, and (via
-        // `openDocument`'s own `recentFileDocuments.record(url)`) even which
-        // path gets re-recorded, all without the user asking for that.
-        return Task { await openDocument(at: resolution.lexicalURL) }
+        // Keep a valid alias for display. Recheck its object across the
+        // open queue, read and focus. Also bind the actual loaded bytes in
+        // case another file briefly occupied this path during the read.
+        let generation = newDocumentGeneration
+        return Task {
+            await openDocument(
+                at: resolution.lexicalURL,
+                applicationOpenGeneration: generation,
+                shouldContinue: { resolution.isCurrent },
+                admitting: { controller in
+                    resolution.isCurrent &&
+                        controller.model.activeDocument?.lastKnownRevision?.fileObjectID == resolution.fileObjectID
+                }
+            )
+        }
     }
 }

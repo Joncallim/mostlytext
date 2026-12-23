@@ -95,7 +95,10 @@ struct EditorStatusBarView: View {
 
     func lineColumnText(locale: Locale, bundle: Bundle = .main) -> String {
         let line = lineIndex.line(atUTF16Offset: selectedRange.location)
-        let column = lineIndex.column(atUTF16Offset: selectedRange.location, onLine: line, in: source)
+        let start = lineIndex.lineStartOffsets[line - 1]
+        let end = max(start, min(lineIndex.utf16Length, selectedRange.location))
+        guard let prefix = characterCount(in: NSRange(location: start, length: end - start)) else { return "—" }
+        let column = prefix + 1
         let bundle = ViewLocalizationBundle.resolve(locale: locale, in: bundle)
         return String(localized: "Ln \(line), Col \(column)", bundle: bundle, locale: locale)
     }
@@ -105,8 +108,8 @@ struct EditorStatusBarView: View {
     }
 
     func countText(locale: Locale, bundle: Bundle = .main) -> String {
-        if selectedRange.length > 0, NSMaxRange(selectedRange) <= source.length {
-            let selectedCharacterCount = source.substring(with: selectedRange).count
+        if selectedRange.length > 0 {
+            guard let selectedCharacterCount = characterCount(in: selectedRange) else { return "—" }
             return Self.selectedCountText(selectedCharacterCount, bundle: bundle, locale: locale)
         }
         guard let metrics else { return "—" }
@@ -114,6 +117,22 @@ struct EditorStatusBarView: View {
             characterCount: metrics.characterCount, wordCount: metrics.wordCount,
             bundle: bundle, locale: locale
         )
+    }
+
+    private func characterCount(in range: NSRange) -> Int? {
+        let length = source.length
+        if let metrics {
+            return metrics.characterCount(in: range, documentLength: length)
+        }
+        // Keep short local counts available while this revision is pending.
+        // Never count the whole document or a long line on the editor actor.
+        guard range.location >= 0, range.location <= length, range.length >= 0,
+              range.length <= length - range.location else { return nil }
+        if range.length == 0 {
+            return 0
+        }
+        guard range.length < length, range.length <= 512 else { return nil }
+        return source.substring(with: range).count
     }
 
     static func documentCountText(

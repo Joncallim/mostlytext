@@ -112,7 +112,7 @@ struct FileEncodingSessionRestoreTests {
             isPinned: false,
             encoding: FileEncodingMetadata(encoding: .utf16LittleEndian, bom: .utf16LittleEndian)
         )
-        let tab = await store.restoreTab(from: record)
+        let tab = try await store.restoreTab(from: record)
 
         #expect(tab != nil)
         #expect(tab?.document.encoding.bom == .utf16LittleEndian)

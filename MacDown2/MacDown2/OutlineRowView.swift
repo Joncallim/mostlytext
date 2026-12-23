@@ -65,6 +65,7 @@ struct OutlineRowView: View {
     @Bindable var outlineController: OutlineController
 
     var body: some View {
+        let revision = outlineController.markdownRebuildCount
         HStack(spacing: 4) {
             if item.children.isEmpty {
                 Color.clear.frame(width: 12, height: 12)
@@ -88,7 +89,7 @@ struct OutlineRowView: View {
         .padding(.leading, CGFloat(depth) * 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
-        .simultaneousGesture(TapGesture().onEnded { outlineController.activate(item.id) })
+        .simultaneousGesture(TapGesture().onEnded { outlineController.activate(item.id, from: revision) })
     }
 
     private var isCollapsed: Bool {

@@ -45,8 +45,10 @@ if args.verify:
         raise SystemExit("Heading probe inputs or immutable dependency owners/revisions changed")
     if args.require_result:
         log = re.sub(r"\x1b\[[0-9;]*m", "", (args.output / "probe.log").read_text())
-        if not re.search(r"Test run with 69 tests in 9 suites passed", log):
-            raise SystemExit("The sixty-nine actual heading preparation/publication/navigation controls did not pass")
+        if not re.search(r"Test run with 70 tests in 9 suites passed", log):
+            raise SystemExit("The 70 actual heading preparation/publication/navigation controls did not pass")
+        if "Test everyRegisteredMarkdownSuffixUsesTheSameLocalRoute(_:) with 5 test cases passed" not in log:
+            raise SystemExit("The five registered Markdown suffixes did not all execute")
     print("Exact actual-package heading tests, source inventory and all immutable pins verified")
 else:
     args.output.mkdir(parents=True, exist_ok=False)

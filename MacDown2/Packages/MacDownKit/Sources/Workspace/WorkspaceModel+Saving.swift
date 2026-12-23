@@ -110,7 +110,7 @@ public extension WorkspaceModel {
         }
         do {
             let result = try await documentWriter.save(document, encodingOverride: encodingOverride)
-            result.document.fileURL.map { onDocumentWritten?($0) }
+            noteRewrite(from: result.expectedRevision, to: result.document.lastKnownRevision)
             await applySuccessfulSave(
                 result.document,
                 originatingFrom: document,
@@ -182,14 +182,8 @@ public extension WorkspaceModel {
     /// captured before it presented its panel — to an already-chosen
     /// `url`. The caller owns the panel and its originating window; Workspace
     /// receives only the chosen URL and the expected document.
-    /// `expected` is what makes that hand-off safe. A panel stays open for
-    /// as long as the user takes to answer it, and the active document can
-    /// be replaced (an external-change reload) or switched (another tab
-    /// activated) meanwhile — a sheet blocks neither. Saving "whatever is
-    /// active now" would write a *different* document's contents to the
-    /// filename the user chose for `expected`, and rebind that document to
-    /// it. Checking `isCurrent` against a re-read active document would
-    /// compare that document with itself and always succeed.
+    /// The active document can be replaced or switched under the panel.
+    /// Check its captured lifetime before writing to the chosen destination.
     func saveAs(to url: URL, expecting expected: FileDocument, admission existing: SaveAsAdmission? = nil) async {
         guard isCurrent(expected) else { return }
         let ownsAdmission = existing == nil
@@ -201,6 +195,8 @@ public extension WorkspaceModel {
         }
         guard ownsSaveAs(admission, for: expected) else { return }
         guard let url = freeDestination(url) else { return }
+        let release = beginSaveAsDestination?(url)
+        defer { release?() }
         // Captured at authorization: publication is conditional on it (#183 F22).
         let baseline: DestinationBaseline?
         do {
@@ -241,7 +237,9 @@ public extension WorkspaceModel {
         }
         do {
             let saved = try await documentWriter.saveAs(document, to: url, destinationBaseline: destinationBaseline)
-            onDocumentWritten?(url)
+            if case let .revision(prior) = destinationBaseline {
+                noteRewrite(from: prior, to: saved.lastKnownRevision)
+            }
             await applySaveAs(saved, from: document, context: context, progress: (operation, admission))
         } catch {
             guard shouldSurfaceSaveFailure(for: document, context: context, error: error) else { return }

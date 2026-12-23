@@ -54,9 +54,17 @@ public extension EditorTextSystem {
 
     @discardableResult
     func convertLineEndings(to target: LineEnding) -> Bool {
-        performTextTransform { text, _, selection in
-            EditorTextTransforms.convertLineEndingsTransaction(text: text, selection: selection, target: target)
-        }
+        guard canApplyCommandEdit, let text = assistTextSource,
+              let conversion = EditorTextTransforms.lineEndingConversion(
+                  text: text, selection: selectionSet, target: target
+              )
+        else { return false }
+        // Only this synchronous command can report the conversion. A later
+        // paste with identical geometry must not inherit the map.
+        pendingLineEndingEdit = conversion.mapping
+        defer { pendingLineEndingEdit = nil }
+        apply(conversion.transaction)
+        return true
     }
 
     private func performIndentTransform(decrease: Bool) -> Bool {
