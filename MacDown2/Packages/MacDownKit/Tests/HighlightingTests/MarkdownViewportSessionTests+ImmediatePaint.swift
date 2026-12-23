@@ -67,6 +67,56 @@ extension MarkdownViewportSessionTests {
         try expectCurrentTokens(session, system: fixture.system, registry: GrammarRegistry())
     }
 
+    @Test func onlyTheSessionSchedulesTheRedrawAfterAStorageEdit() async throws {
+        let hold = AsyncStream<Void>.makeStream()
+        let fixture = makePaintFixture(holdingEdits: hold.stream)
+        let session = fixture.session
+        let system = fixture.system
+        let painter = MarkdownViewportPainter(textSystem: system, session: session) { _ in
+            [.foregroundColor: NSColor.systemRed]
+        }
+        let storage = try #require(system.textView.textStorage)
+        let gate = HighlightingStorageGate()
+        gate.install(on: storage)
+        defer {
+            hold.continuation.finish()
+            gate.uninstall(from: storage)
+            session.tearDown()
+            painter.tearDown()
+            fixture.window.close()
+        }
+        session.begin()
+        await session.waitForPendingParse()
+        painter.paintVisible()
+        try #require(!session.visibleTokens().isEmpty)
+        try #require(!painter.refreshScheduled)
+        let readback = PresentationNotificationReadback()
+        let observer = readback.observe(storage)
+        defer { NotificationCenter.default.removeObserver(observer) }
+        session.onPublication = { painter.refreshAfterPublication($0) }
+        gate.didProcessCharacterEditWithGeometry = { range, delta, _ in
+            session.didEdit(range: range, delta: delta, postSource: storage.mutableString)
+            painter.didEdit(newRange: range, delta: delta)
+        }
+
+        storage.replaceCharacters(in: NSRange(location: 3, length: 0), with: "x")
+        // Still on the storage turn. A second request here can run ahead
+        // of an already completed parse and invalidate the layout twice.
+        #expect(!painter.refreshScheduled)
+        for _ in 0 ..< 100 where readback.ranges.isEmpty {
+            await Task.yield()
+        }
+        try #require(readback.ranges.count == 1)
+        #expect(session.visibleTokens().isEmpty)
+        #expect(painter.validationPassCount == 2)
+        hold.continuation.finish()
+        await session.waitForPendingParse()
+        #expect(readback.ranges.count == 2)
+        #expect(painter.validationPassCount == 3)
+        #expect(storage.string.hasPrefix("# Hxeading"))
+        try expectCurrentTokens(session, system: system, registry: GrammarRegistry())
+    }
+
     @Test func synchronousPaintReadsTheVisibleParagraphsOnce() async throws {
         let fixture = makePaintFixture()
         let system = fixture.system
@@ -198,7 +248,7 @@ extension MarkdownViewportSessionTests {
         let session: MarkdownViewportSession
     }
 
-    private func makePaintFixture() -> PaintFixture {
+    private func makePaintFixture(holdingEdits hold: AsyncStream<Void>? = nil) -> PaintFixture {
         let source = "# Heading\n\n**bold** text\n" + String(repeating: "paragraph\n", count: 48)
         let system = EditorTextSystem(identity: UUID().uuidString, initialText: source, configuration: .default)
         let frame = NSRect(x: 0, y: 0, width: 500, height: 240)
@@ -211,7 +261,14 @@ extension MarkdownViewportSessionTests {
         system.textView.frame = NSRect(x: 0, y: 0, width: 500, height: 2000)
         scroll.layoutSubtreeIfNeeded()
 
-        let session = MarkdownViewportSession(textSystem: system, registry: GrammarRegistry())
+        let session = MarkdownViewportSession(textSystem: system, registry: GrammarRegistry()) { input, registry in
+            if let hold, input != source {
+                for await _ in hold {
+                    break
+                }
+            }
+            return try await MarkdownViewportParseQueue.shared.snapshot(source: input, registry: registry)
+        }
         return PaintFixture(system: system, scroll: scroll, window: window, session: session)
     }
 }

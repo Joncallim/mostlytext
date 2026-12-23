@@ -52,3 +52,23 @@ same window, including wrapped paragraphs, line endings and the last
 screen. Verify the common path does not query points again, the cap is
 respected and a changed or unavailable layout cannot authorize a paint.
 Measure the complete edit separately from the synchronous viewport work.
+
+## Let the session request the paint after an edit
+
+A timestamp trace measured the plain redraw followed immediately by the
+current syntax colour. Nine of ten edits notified storage twice. One
+Unicode replacement spent 5.269 ms in the first notification and 5.002
+in the second. The first invalidated layout that the second had to
+measure again. The session already requests the plain redraw when its
+cache is obsolete and the final redraw when the current parse arrives.
+The painter also requested one unconditionally in the storage delegate.
+
+Keep the synchronous edit geometry, shifted range and validator changes
+in the painter. Leave the decision to draw a pending or complete result
+with the session. Its invalidation still schedules plain text on the
+next turn if the parser is slow. A completed result can replace that
+request before paint. Keep malformed edit cleanup, scroll, composition,
+presentation changes and final storage notification as they are. No
+new clock, timeout or wait. Test the request count before leaving the
+storage callback. Hold the next parse to exercise both plain and final
+paint and check the visible tokens against fresh parsing.

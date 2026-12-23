@@ -12,7 +12,7 @@ final class MarkdownViewportPainter {
     private let immediate = ImmediateValidation()
     private let styler: TextSystemStyler<TextViewSystemInterface>
     private var scrollObserver: NSObjectProtocol?
-    private var refreshScheduled = false
+    private(set) var refreshScheduled = false
     private var editedRange: NSRange?
     /// Keep the active clip tall enough between the plain and styled
     /// redraw. Only the final pass can correct a displaced caret.
