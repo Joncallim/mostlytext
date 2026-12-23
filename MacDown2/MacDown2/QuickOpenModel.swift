@@ -45,13 +45,20 @@ final class QuickOpenModel {
         }
     }
 
-    private(set) var results: [IndexedPath] = []
-    private(set) var selectedIndex = 0
+    // Row tokens are captured on publication, never reconstructed from the
+    // current query in a delayed view action.
+    private(set) var rows: [PresentedResult] = []
+    private(set) var selectedIndex: Int? = 0
+    private var displayedQuery: String?
+
+    var results: [IndexedPath] {
+        rows.map(\.path)
+    }
+
     private(set) var isSearching = false
     /// True when the workspace index failed (its folder vanished or became
     /// unreadable) rather than the query merely matching nothing (#183 F18).
     private(set) var isIndexUnavailable = false
-    private var resultsPublishedGeneration: UInt64 = 0
 
     private let performRead: @Sendable (String) async -> IndexRead
     private var queryGeneration = 0
@@ -105,7 +112,7 @@ final class QuickOpenModel {
         queryGeneration += 1
         queryTask?.cancel()
         queryTask = nil
-        results = []
+        rows = []
         selectedIndex = 0
         isSearching = false
     }
@@ -127,18 +134,33 @@ final class QuickOpenModel {
             let read = await performRead(currentQuery)
             guard let self, generation == queryGeneration else { return }
             queryTask = nil
-            results = read.paths
+            // A passive refresh must not let an unrelated file inherit
+            // Return when a higher-ranked match appears or a result vanishes.
+            if displayedQuery != currentQuery || rows.isEmpty {
+                selectedIndex = 0
+            } else if let previous = selectedIndex, let row = rows[safe: previous] {
+                selectedIndex = read.paths.firstIndex(of: row.path)
+            }
+            displayedQuery = currentQuery
+            rows = read.paths.map {
+                PresentedResult(path: $0, publishedGeneration: read.publishedGeneration, queryGeneration: generation)
+            }
             isIndexUnavailable = read.isUnavailable
-            resultsPublishedGeneration = read.publishedGeneration
-            selectedIndex = results.isEmpty ? 0 : min(selectedIndex, results.count - 1)
             isSearching = false
         }
     }
 
     func moveSelection(by delta: Int) {
-        guard !results.isEmpty else { return }
-        let count = results.count
-        selectedIndex = ((selectedIndex + delta) % count + count) % count
+        guard !isSearching, !rows.isEmpty else { return }
+        let count = rows.count
+        let start = selectedIndex ?? (delta > 0 ? -1 : 0)
+        selectedIndex = ((start + delta) % count + count) % count
+    }
+
+    func select(_ row: PresentedResult) -> Bool {
+        guard !isSearching, let index = rows.firstIndex(of: row) else { return false }
+        selectedIndex = index
+        return true
     }
 
     /// The row Return/click would open. `nil` while a newer query is still
@@ -146,12 +168,8 @@ final class QuickOpenModel {
     /// query, and acting on one would open a file the user's current text no
     /// longer asks for (#183 F19).
     var selectedResult: PresentedResult? {
-        guard !isSearching, let path = results[safe: selectedIndex] else { return nil }
-        return PresentedResult(
-            path: path,
-            publishedGeneration: resultsPublishedGeneration,
-            queryGeneration: queryGeneration
-        )
+        guard !isSearching, let selectedIndex else { return nil }
+        return rows[safe: selectedIndex]
     }
 }
 

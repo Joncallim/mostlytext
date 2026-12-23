@@ -107,6 +107,10 @@ final class QuickOpenPanel: NSPanel, NSWindowDelegate {
         super.sendEvent(event)
     }
 
+    func indexDidRefresh() {
+        submission?.indexDidRefresh()
+    }
+
     func windowWillClose(_: Notification) {
         submission?.panelWillClose()
         coordinator?.quickOpenDidClose(self)

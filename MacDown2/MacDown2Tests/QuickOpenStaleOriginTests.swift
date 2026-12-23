@@ -7,15 +7,8 @@ import Testing
 import Themes
 import Workspace
 
-/// Mirrors `CommandPaletteStaleOriginTests`' first two cases for
-/// `QuickOpenPanel` (EPIC-22 §6.15, Slice 6b): the panel must never keep
-/// pointing at a window that has closed, and closing some OTHER window
-/// must not disturb it. `QuickOpenPanel` has no per-row staleness
-/// equivalent to the palette's app-command/text-filter cases (it has no
-/// "rows built once, invoked later" gap of its own kind — `onOpen` already
-/// reads `originController.fileTreeModel.rootAccessURL` live, not a
-/// captured value, matching `CommandPaletteView`'s own "live closure, not a
-/// snapshot" discipline), so only the origin-window-lifecycle cases apply.
+/// The panel belongs to the window and folder request that opened it.
+/// Row and query lifetimes are exercised separately in QuickOpenModelTests.
 @MainActor
 @Suite("Quick Open stale origin")
 struct QuickOpenStaleOriginTests {
