@@ -7,7 +7,7 @@
     "Computed string flows, SwiftUI implicit keys, Info.plist/project.yml OS labels, built-in snippet and format names require separate policy and native audit.",
     "Catalog and translation quality, language overrides, accessibility layout, and final string freeze require independent evidence."
   ],
-  "production_swift_inputs_scanned": 838,
+  "production_swift_inputs_scanned": 840,
   "source_sha256": {
     "MacDown2/MacDown2/ExportCoordinator.swift": "e39b75f91ee7f11b312b1655a46ed4c974498d10cc8f4c1e1b8a16d8896b988a",
     "MacDown2/MacDown2/FirstRunWindowController.swift": "b8737772a8974cab6944c2b6c63bd711d35b24d47d99f4179b14085b1ebf4dbf",
@@ -20,7 +20,7 @@
     "MacDown2/MacDown2/ValidatedExportPanel.swift": "80a277a6cd22ba769f20ca731686dff72fc198150c49c522f0c115344853526a",
     "MacDown2/MacDown2/WindowController+Close.swift": "8cd435991ebb6cfa47461a7dcc41aae4c25ed2517109129c7e26165005c1d05e",
     "MacDown2/MacDown2/WindowController+Encoding.swift": "264e9afbb0b3ab4e1402f8e42cf5409aad0d83130e1e3f60ae0f806d6935979d",
-    "MacDown2/MacDown2/WindowController.swift": "0575e70eb705a56052c85e620f5adc0ee2850b048b3ed1933a3b4dfa73bb6da9",
+    "MacDown2/MacDown2/WindowController.swift": "e19384df4ba5186b91780f08356c0309b86ef01d9c94e363c6f8b976a5f74090",
     "MacDown2/MacDown2/WindowCoordinator+FileTree.swift": "a6853cc78dba70b06fdb26faed3415702991839476bd5e2cdc0d595b39b01dc5",
     "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift": "1db1f5d1f44842ec3a3b5031b8f41dc1f9ffe9c4b0071a107e9f268600affdf1",
     "MacDown2/MacDown2/WindowCoordinator+OpenWithEncoding.swift": "032de76f1322ca9c960d8376e063ed54ed20e3064d3015f4865af445ee3e1331",
@@ -292,14 +292,14 @@
     },
     {
       "path": "MacDown2/MacDown2/WindowController.swift",
-      "line": 140,
+      "line": 141,
       "kind": "appkit_property",
       "literal": "\"Untitled\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowController.swift",
-      "line": 218,
+      "line": 195,
       "kind": "filename_fallback",
       "literal": "\"Untitled\"",
       "route": "localized"
