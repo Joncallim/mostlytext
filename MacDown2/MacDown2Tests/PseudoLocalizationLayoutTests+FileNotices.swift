@@ -7,7 +7,7 @@ import Workspace
 
 extension PseudoLocalizationLayoutTests {
     @Test(arguments: ["en", "fr", "ja", "pl"])
-    func conflictChoicesRemainReadable(_ language: String) throws {
+    func conflictChoicesRemainReadable(_ language: String) async throws {
         let model = WorkspaceModel(tabStore: TabStore())
         model.newDocument()
         let controller = ExternalFileController(model: model, editorStore: EditorTextSystemStore(), identity: "choice")
@@ -19,8 +19,9 @@ extension PseudoLocalizationLayoutTests {
         window.isReleasedWhenClosed = false
         window.animationBehavior = .none
         window.contentView = host
-        window.orderFront(nil)
+        window.makeKeyAndOrderFront(nil)
         defer { window.orderOut(nil); window.close() }
+        try await HeadingNativeHarness.requireOwnAccessibilityRole()
         let names = ["externalConflictUseDiskButton", "externalConflictKeepMineButton", "externalConflictNotNowButton"]
         for width in [700, 400, 228, 1100] {
             window.setContentSize(.init(width: width, height: 200))
@@ -28,14 +29,12 @@ extension PseudoLocalizationLayoutTests {
             host.displayIfNeeded()
             let bounds = window.convertToScreen(host.convert(host.bounds, to: nil))
             #expect(abs(bounds.width - CGFloat(width)) < 1)
-            let buttons = HeadingNativeHarness.nodes(in: host)
-                .compactMap { $0 as? any NSAccessibilityProtocol }
-                .filter { $0.accessibilityRole() == .button && names.contains($0.accessibilityIdentifier() ?? "") }
+            let buttons = HeadingNativeHarness.nodes(in: host).compactMap { FileAction($0) }
             #expect(buttons.count == names.count)
             for name in names {
-                let button = try #require(buttons.first { $0.accessibilityIdentifier() == name })
-                let title = try #require(button.accessibilityLabel() ?? button.accessibilityTitle())
-                let rect = button.accessibilityFrame()
+                let button = try #require(buttons.first { $0.identifier == name })
+                let title = button.title
+                let rect = button.frame
                 let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
                 let natural = (title as NSString).size(withAttributes: [.font: font]).width
                 print("BANNER \(language) \(width) \(name) \(rect) full=\(natural) \(title)")
@@ -44,5 +43,28 @@ extension PseudoLocalizationLayoutTests {
                 #expect(rect.width >= natural, "The action must fit its whole title")
             }
         }
+    }
+}
+
+/// SwiftUI exposes the native attributes dynamically. Its accessibility
+/// nodes need not conform to AppKit's whole NSAccessibilityProtocol.
+@MainActor
+private struct FileAction {
+    let identifier: String
+    let title: String
+    let frame: CGRect
+
+    init?(_ node: NSObject) {
+        func attribute(_ key: String) -> Any? {
+            guard node.responds(to: NSSelectorFromString(key)) else { return nil }
+            return node.value(forKey: key)
+        }
+        guard attribute("accessibilityRole") as? String == NSAccessibility.Role.button.rawValue,
+              let name = attribute("accessibilityIdentifier") as? String,
+              let bounds = attribute("accessibilityFrame") as? NSValue else { return nil }
+        identifier = name
+        title = [attribute("accessibilityLabel"), attribute("accessibilityTitle")]
+            .compactMap { $0 as? String }.first { !$0.isEmpty } ?? ""
+        frame = bounds.rectValue
     }
 }
