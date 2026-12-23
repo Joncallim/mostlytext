@@ -85,7 +85,10 @@ extension EditorLargeScrollGeometryTests {
         print("READER \(start) \(grown) \(String(describing: reader.requested)) \(clip.bounds)")
         if newerScroll {
             let requested = try #require(reader.requested)
-            try #require(requested == grown.origin)
+            // AppKit can resize in stages (582 to 550 to 518 here).
+            // Require the command at the final size, before any automatic
+            // move that would have brought the insertion back into view.
+            try #require(requested.y + clip.bounds.height < caret.maxY)
             #expect(clip.bounds.origin == requested)
         } else {
             #expect(abs(clip.bounds.minY - start.y) <= 0.5)
