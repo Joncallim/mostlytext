@@ -138,6 +138,7 @@ final class MarkdownViewportPainter {
             refreshScheduled = false
             needsViewportRedraw = true
             attachScrollObserverIfNeeded()
+            let edit = takeEditedRange()
             let insertion = pendingInsertion
             pendingInsertion = nil
             guard let viewport = session.paintViewport(), isActive else { return }
@@ -148,7 +149,7 @@ final class MarkdownViewportPainter {
                 checkSettledCoverage(after: viewport, anchor: insertion)
                 clearLastPaintedRange()
             } else {
-                apply(viewport, checkCoverage: true, anchor: insertion)
+                apply(viewport, checkCoverage: true, edit: edit, anchor: insertion)
             }
         }
     }
@@ -179,13 +180,21 @@ final class MarkdownViewportPainter {
         }
     }
 
+    /// Only the first redraw of this edit may establish that the caret
+    /// was visible. If layout is missing, no later theme or scroll owns it.
+    private func takeEditedRange() -> NSRange? {
+        defer { editedRange = nil }
+        return editedRange
+    }
+
     func paintVisible() {
+        let edit = needsViewportRedraw ? takeEditedRange() : nil
         guard isActive, let viewport = session.paintViewport(), isActive else { return }
-        apply(viewport, checkCoverage: false)
+        apply(viewport, checkCoverage: false, edit: edit)
     }
 
     private func apply(_ viewport: MarkdownViewportSession.PaintViewport, checkCoverage: Bool,
-                       anchor: EditorRedrawAnchor? = nil) {
+                       edit: NSRange? = nil, anchor: EditorRedrawAnchor? = nil) {
         guard let visible = viewport.range else {
             clearLastPaintedRange()
             return
@@ -212,8 +221,7 @@ final class MarkdownViewportPainter {
             // Install before notifying storage. A reentrant publication must
             // be free to replace this ticket with its newer measurement.
             var insertion = anchor
-            if let edit = editedRange {
-                editedRange = nil
+            if let edit {
                 insertion = textSystem.visibleInsertion(after: edit, in: visible)
                 guard isActive, session.ownsPaint(viewport) else { return }
                 if !checkCoverage {
