@@ -58,3 +58,33 @@ struct FileStoreRootedPublicationTests {
             .allSatisfy { !$0.contains(".private-stage-") })
     }
 }
+
+extension FileStoreRootedPublicationTests {
+    @Test(arguments: [false, true])
+    func readBackCannotAcceptASubstituteWithTheExpectedBytes(movedParent: Bool) throws {
+        let item = try fixture()
+        defer { try? FileManager.default.removeItem(at: item.base) }
+        let root = try FileStoreRootAuthority(root: item.root)
+        let snapshot = try FileStore().readSnapshot(from: item.file)
+        let output = "bar original"
+        let writer = FileStore(afterReplacement: { url in
+            if movedParent {
+                try FileManager.default.moveItem(at: item.child, to: item.outside)
+                try FileManager.default.createSymbolicLink(at: item.child, withDestinationURL: item.outside)
+            } else {
+                try Data(output.utf8).write(to: url, options: .atomic)
+            }
+        })
+        do {
+            _ = try writer.write(output, to: item.file, expectedRevision: snapshot.revision, within: root)
+            Issue.record("An unverified object or path received publication credit.")
+        } catch {
+            guard case .writeFailed = error else {
+                Issue.record("Publication had already occurred. Report an unconfirmed write.")
+                return
+            }
+        }
+        let actual = movedParent ? item.outside.appendingPathComponent("a.md") : item.file
+        #expect(try Data(contentsOf: actual) == Data(output.utf8))
+    }
+}

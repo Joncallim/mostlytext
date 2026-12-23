@@ -62,3 +62,17 @@ struct PreviewLinkActionTests {
         #expect(PreviewLinkResolver.action(for: anchor, currentDocument: current) == .unresolvedInternal("heading"))
     }
 }
+
+extension PreviewLinkActionTests {
+    @Test(arguments: ["md", "markdown", "mdown", "mkd", "mkdn"])
+    func everyRegisteredMarkdownSuffixUsesTheSameLocalRoute(_ suffix: String) throws {
+        for variant in [suffix, suffix.uppercased()] {
+            let current = URL(fileURLWithPath: "/tmp/current.\(variant)")
+            let local = URL(fileURLWithPath: "/tmp/other.\(variant)")
+            #expect(action("file:///tmp/other.\(variant)?query#heading") == .openInApp(local))
+            #expect(action("file://other-host/tmp/other.\(variant)") == .ignore)
+            let same = try #require(URL(string: "file:///tmp/current.\(variant)#heading"))
+            #expect(PreviewLinkResolver.action(for: same, currentDocument: current) == .unresolvedInternal("heading"))
+        }
+    }
+}

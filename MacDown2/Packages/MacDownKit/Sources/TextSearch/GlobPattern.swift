@@ -16,10 +16,21 @@ import Foundation
 /// case-insensitive-extension precedent (`FolderSearchFilter`'s original
 /// `includedExtensions.lowercased()` handling) rather than introducing a
 /// second, silently-different case convention.
-enum GlobPattern {
+struct GlobPattern: Sendable {
+    private let tokens: [Token]
+    private let usesPath: Bool
+
+    init(_ pattern: String) {
+        tokens = Self.tokenize(pattern.lowercased().precomposedStringWithCanonicalMapping)
+        usesPath = pattern.unicodeScalars.contains("/")
+    }
+
+    func matches(_ path: IndexedPath) -> Bool {
+        matches(usesPath ? path.relativePath : path.basename)
+    }
+
     static func matches(pattern: String, text: String) -> Bool {
-        let tokens = tokenize(pattern.lowercased())
-        return matches(tokens: tokens[...], text: Array(text.lowercased().unicodeScalars)[...])
+        GlobPattern(pattern).matches(text)
     }
 
     private enum Token: Equatable {
@@ -66,65 +77,35 @@ enum GlobPattern {
         return tokens
     }
 
-    /// Plain recursive backtracking, not regex-compiled and not memoized:
-    /// glob patterns here are short (a handful of tokens, user-authored
-    /// search-scope filters, not adversarial input) and this runs once per
-    /// indexed path per search, not per keystroke, so the straightforward
-    /// implementation is the right tradeoff over a compiled matcher's added
-    /// complexity and (for `FolderSearchFilter`, a stored, `Equatable`
-    /// value type) the awkwardness of caching a compiled representation
-    /// across value copies.
-    private static func matches(tokens: ArraySlice<Token>, text: ArraySlice<Unicode.Scalar>) -> Bool {
-        guard let first = tokens.first else { return text.isEmpty }
-        switch first {
-        case let .literal(character):
-            return matchesLiteral(character, tokens: tokens, text: text)
-        case .star:
-            return matchesWildcard(tokens: tokens, text: text, crossesSlash: false)
-        case .doubleStar:
-            return matchesWildcard(tokens: tokens, text: text, crossesSlash: true)
-        case .directories:
-            return matchesDirectories(tokens: tokens, text: text)
-        }
-    }
-
-    private static func matchesLiteral(
-        _ character: Unicode.Scalar,
-        tokens: ArraySlice<Token>,
-        text: ArraySlice<Unicode.Scalar>
-    ) -> Bool {
-        guard let firstText = text.first, firstText == character else { return false }
-        return matches(tokens: tokens.dropFirst(), text: text.dropFirst())
-    }
-
-    /// Zero directories, or the text up to and including the next `/`, repeatedly.
-    private static func matchesDirectories(tokens: ArraySlice<Token>, text: ArraySlice<Unicode.Scalar>) -> Bool {
-        var remaining = text
-        while true {
-            if matches(tokens: tokens.dropFirst(), text: remaining) {
-                return true
+    /// At each token, keep exactly the reachable text prefixes. A * can
+    /// consume another non-slash scalar, ** any scalar, and **/ either
+    /// nothing or a prefix ending in a slash. No recursive backtracking
+    /// when the user types several overlapping wildcards.
+    private func matches(_ text: String) -> Bool {
+        let scalars = Array(text.lowercased().precomposedStringWithCanonicalMapping.unicodeScalars)
+        var reachable = [Bool](repeating: false, count: scalars.count + 1)
+        reachable[0] = true
+        for token in tokens {
+            if Task.isCancelled {
+                return false
             }
-            guard let slash = remaining.firstIndex(of: "/") else { return false }
-            remaining = remaining[(slash + 1)...]
-        }
-    }
-
-    /// `crossesSlash` is the only difference between `*` and `**`: both try
-    /// every possible consumption length (shortest first) and recurse on
-    /// the remaining tokens, but `*` refuses to consume past a `/` while
-    /// `**` does not.
-    private static func matchesWildcard(
-        tokens: ArraySlice<Token>,
-        text: ArraySlice<Unicode.Scalar>,
-        crossesSlash: Bool
-    ) -> Bool {
-        var index = text.startIndex
-        while true {
-            if matches(tokens: tokens.dropFirst(), text: text[index...]) {
-                return true
+            var diagonal = reachable[0]
+            var priorPrefix = diagonal
+            if case .literal = token {
+                reachable[0] = false
             }
-            guard index < text.endIndex, crossesSlash || text[index] != "/" else { return false }
-            index += 1
+            for (index, scalar) in scalars.enumerated() {
+                let prior = reachable[index + 1]
+                switch token {
+                case let .literal(expected): reachable[index + 1] = diagonal && expected == scalar
+                case .star: reachable[index + 1] = prior || (reachable[index] && scalar != "/")
+                case .doubleStar: reachable[index + 1] = prior || reachable[index]
+                case .directories: reachable[index + 1] = prior || (priorPrefix && scalar == "/")
+                }
+                diagonal = prior
+                priorPrefix = priorPrefix || prior
+            }
         }
+        return reachable[scalars.count]
     }
 }

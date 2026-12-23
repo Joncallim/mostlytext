@@ -3,43 +3,42 @@ import Foundation
 import Observation
 import TextSearch
 
-// MARK: - Current-document Find state (EPIC-22 §6.14, Slice 5a)
-
-/// Pure find/navigate state for the current-document Find bar. Kept free of
-/// any AppKit/SwiftUI/`NSTextView` knowledge so it is directly testable
-/// without presenting UI, matching `CommandPaletteModel`'s own established
-/// convention for a live, `@Observable` SwiftUI-bound model.
+/// Owns search and navigation for one document independently of the
+/// mounted text view. Matching runs in TextSearchEngine.
 ///
-/// `TextSearchEngine.matches` itself is pure and stateless — it recomputes
-/// the full match list from scratch on every call. This type owns the state
-/// a Find bar needs ON TOP of that: the current query/`SearchOptions`, the
-/// last-computed match list, which match is "current" for Find Next/
-/// Previous, and the wrap-around navigation those two actions apply (§6.14:
-/// `SearchOptions.wraps` is real but was, until this slice, consumed
-/// nowhere — this is that first consumer).
-///
-/// This type never mutates live text and never scrolls or selects anything
-/// itself — callers read `currentMatch` and act on it via
-/// `EditorTextSystem`'s own existing `revealSelection(utf16Range:flash:animated:)`.
-/// It also never recomputes `matches` on its own: `query`/`options` changes
-/// do NOT auto-trigger a search, because this model has no access to the
-/// live document text (that lives in whatever `EditorTextSystem` the Find
-/// bar is attached to) — callers must explicitly call `updateMatches(in:)`
-/// whenever the query, options, or underlying document text changes.
+/// Callers request new matches when the query, options or document change,
+/// then choose when to scroll or select the current match.
 @MainActor
 @Observable
 public final class EditorFindModel {
-    public var query: String
+    // String's canonical equality can suppress the observation for a literal query edit.
+    private var literalQuery: ExactTextFingerprint
+    public var query: String {
+        get { literalQuery.text }
+        set { literalQuery = ExactTextFingerprint(newValue) }
+    }
+
     public var options: SearchOptions
-    /// The current "replace with" text (EPIC-22 §6.14, Slice 5b). Owned
-    /// here, not the SwiftUI view, so it survives a tab switch and back via
-    /// `EditorFindModelStore`, exactly like `query`/`options` already do.
     public var replacementText = ""
-    /// Whether the Find bar is currently docked/visible for this tab. Owned
-    /// here (not by the SwiftUI view) so it survives a tab switch and back
-    /// via `EditorFindModelStore`'s own per-identity caching, exactly like
-    /// `query`/`options`/`matches` already do.
-    public var isActive = false
+    public private(set) var dismissedAnchor: Int?
+
+    public var isActive = false {
+        didSet {
+            guard !isActive else { return }
+            cancelPendingSearch()
+            clearSearchDomain()
+            pendingRevealNavigationToken = nil
+            searchedInputs = nil
+            searchedLineEnding = nil
+            if let currentMatch {
+                dismissedAnchor = currentMatch.range.location
+            }
+            currentIndex = nil
+            matches = []
+            error = nil
+        }
+    }
+
     /// Minted by an explicit user activation and consumed by the first
     /// mounted Find bar. A view remount (for example when returning from
     /// Preview Only) must refresh highlights without becoming a new
@@ -60,30 +59,36 @@ public final class EditorFindModel {
     /// running.
     public private(set) var isSearching = false
 
-    /// Bumped by every `updateMatches(in:)` call, before it hops off-main.
-    /// The §6.14/§8 "query-generation counter" — mirrors `FileTreeModel.generation`/
-    /// `OutlineController`'s own stale-result guards: whichever call's
-    /// result lands last only commits it if its own generation is still the
-    /// current one, so a slower, now-superseded search (e.g. the user kept
-    /// typing) can never overwrite a newer search's already-committed
-    /// result. This does NOT stop the superseded search's own computation —
-    /// see `updateMatches(in:)`'s own doc comment on why that isn't
-    /// possible for `NSRegularExpression` — only discards its answer.
-    private var searchGeneration: UInt64 = 0
-    private var searchTask: Task<Result<[SearchMatch], SearchQueryError>, Never>?
+    /// Each request and dismissal retires its predecessor. Cancellation reduces
+    /// work, and only the current generation can publish.
+    @ObservationIgnored public private(set) var searchGeneration: UInt64 = 0
+    private var searchTask: Task<SearchAnswer, Never>?
+
+    private struct SearchAnswer: Sendable {
+        let result: Result<[SearchMatch], SearchQueryError>
+        let ending: LineEnding?
+    }
+
     /// The dominant line ending of the text the current matches were computed
     /// against, used to adapt a multi-line replacement.
     private(set) var searchedLineEnding: LineEnding?
-    /// Exact identity of the text the current matches were computed against. SwiftUI reports text changes
-    /// canonically (Å U+00C5 vs U+212B) and never for marked-text edits, so callers compare this with the live text.
-    private var searchedFingerprint: ExactTextFingerprint?
-    /// The query/options those matches answer (their recompute starts asynchronously, so text alone is not enough).
-    private var searchedInputs: (query: ExactTextFingerprint, options: SearchOptions)?
-    /// The retained selection scope those matches answer. A text-change
-    /// notification can invalidate or remap this scope before the asynchronous
-    /// search refresh starts, even when the live text still has equal bytes.
-    private var searchedDomain: NSRange?
-    private var searchedScopeLost = false
+    private struct SearchInputs: Equatable {
+        let query: ExactTextFingerprint
+        let options: SearchOptions
+        let domain: NSRange?
+        let lost: Bool
+        let text: ExactTextFingerprint
+    }
+
+    private var searchedInputs: SearchInputs?
+    private var pendingInputs: SearchInputs?
+    private var scopeText: ExactTextFingerprint?
+
+    private func inputs(for text: String) -> SearchInputs {
+        SearchInputs(query: literalQuery, options: options, domain: searchDomain,
+                     lost: searchDomainLost, text: ExactTextFingerprint(text))
+    }
+
     /// The range "In Selection" searches, retained across refreshes and
     /// remapped through Replace edits (#183 F03). It is sampled from the live
     /// selection only when a caller passes `selection` to `updateMatches`
@@ -96,7 +101,7 @@ public final class EditorFindModel {
     public private(set) var searchDomainLost = false
 
     public init(query: String = "", options: SearchOptions = SearchOptions()) {
-        self.query = query
+        literalQuery = ExactTextFingerprint(query)
         self.options = options
     }
 
@@ -109,88 +114,37 @@ public final class EditorFindModel {
         matches.count
     }
 
-    /// The `EditorSelectionSet` "Select All Matches" (EPIC-22 §6.14, Slice
-    /// 5c) installs, or `nil` if there are no matches. Deliberately reuses
-    /// `EditorSelectionSet(ranges:primaryIndex:)` directly — the exact,
-    /// already-general-purpose constructor Slice 3a/3b's own multi-cursor
-    /// work already validated — rather than `EditorTextSystem`'s own,
-    /// different, word-based `selectAllOccurrences()` (Slice 3c): that is a
-    /// separate, already-shipped feature with its own shortcut and its own
-    /// "the word under the caret" contract, sharing nothing with a Find
-    /// bar's current query/options-driven match list beyond this one
-    /// constructor. `currentIndex` (if any) becomes the resulting
-    /// selection's own primary caret, so the match the user was already
-    /// looking at stays the visually "active" one among the new selections;
-    /// falls back to `0` when there is no current match (e.g. Select All
-    /// pressed before ever navigating).
+    /// The current hit becomes the primary caret for Select All Matches.
     public var selectionSetForAllMatches: EditorSelectionSet? {
         guard !matches.isEmpty else { return nil }
-        // `currentIndex` is never `nil` here in practice: every path that
-        // populates a non-empty `matches` (`updateMatches`'s own
-        // `nearestIndex` call, `advance(by:)`) also sets `currentIndex` to a
-        // real index whenever `matches` is non-empty. The `?? 0` is a
-        // defensive fallback for that invariant, not a reachable case — a
-        // review of this exact line found the test named for "no current
-        // index" didn't actually exercise a nil `currentIndex` at the point
-        // this property was read, since `updateMatches` had already set one.
         return EditorSelectionSet(ranges: matches.map(\.range), primaryIndex: currentIndex ?? 0)
     }
 
-    /// Recomputes `matches` against `text` for the current `query`/`options`,
-    /// then resolves `currentIndex` to the first match starting AT OR AFTER
-    /// `anchor` (typically the live caret position when the bar was opened,
-    /// or the previously-current match's own start when re-searching after
-    /// an option toggle) — wrapping to the first match overall if `anchor`
-    /// is past every match, or `nil` if `anchor` itself is `nil`
-    /// (defaulting to the very first match) or there are no matches at all.
-    /// A failed or timed-out regex clears `matches`/`currentIndex` and populates
-    /// `error` instead of leaving stale results on screen.
-    ///
-    /// EPIC-22 §6.14/§8: the actual `TextSearchEngine.matches` call runs
-    /// inside a `Task.detached`, off this `@MainActor` type's own actor —
-    /// required because a regex query is user-supplied and can be
-    /// catastrophically slow (pathological backtracking), and this method
-    /// used to call `TextSearchEngine.matches` directly, inline, on the main
-    /// actor: a hostile PR review of this exact slice confirmed that froze
-    /// the ENTIRE app, not just the Find bar, with no way to recover short
-    /// of force-quit — exactly the adversarial case §15 lists by name
-    /// ("cancellation must actually free the main actor"). `Task.detached`
-    /// keeps the main actor free while that computation runs. The matcher
-    /// checks cancellation and its execution budget at ICU progress callbacks.
-    /// `searchGeneration`
-    /// is bumped before the hop so a slower, now-superseded call's result is
-    /// discarded rather than published over a newer call's already-committed
-    /// one, exactly as §8 specifies. Returns whether this call's result was
-    /// actually committed (`false` for a discarded, superseded call) so a
-    /// caller can skip redundantly re-announcing state nothing changed.
-    /// `selection` is the live caret/selection range, in the same UTF-16
-    /// coordinates as `text` — required only to implement
-    /// `options.searchesSelectionOnly` (EPIC-22 §6.14, Slice 5c: the first
-    /// real consumer of that field, per `SearchOptions`' own doc comment —
-    /// `TextSearchEngine.matches` itself has no notion of "the selection,"
-    /// so this is where a caller filters the full-document match list down
-    /// to the ones fully inside the selection; see the inline comment on the
-    /// search call below for why this searches the FULL text and filters,
-    /// rather than searching a sliced substring). Ignored unless
-    /// `options.searchesSelectionOnly` is true AND `selection` is a real,
-    /// non-empty range; a caret (zero-length) or `nil` selection falls back
-    /// to searching the whole document rather than producing a confusing,
-    /// unexplained zero-result state.
+    /// Search the full text off-main and filter to the retained selection
+    /// when present. Resolve the anchor to the first hit at or after it,
+    /// wrapping to the start. Return false for a retired request.
     @discardableResult
     public func updateMatches(
         in text: String,
         selection: NSRange? = nil,
         preferringLocationNear anchor: Int? = nil
     ) async -> Bool {
+        await beginSearch(in: text, selection: selection, preferringLocationNear: anchor).value
+    }
+
+    /// Reserve the generation in the requesting event. Delaying this until
+    /// a Task starts would allow a closed and reopened bar to reuse a request.
+    public func beginSearch(
+        in text: String,
+        selection: NSRange? = nil,
+        preferringLocationNear anchor: Int? = nil
+    ) -> Task<Bool, Never> {
         searchGeneration &+= 1
         let generation = searchGeneration
-        if !options.searchesSelectionOnly {
-            searchDomain = nil
-            searchDomainLost = false
-        } else if let selection, selection.length > 0 {
-            searchDomain = selection
-            searchDomainLost = false
-        }
+        updateSearchDomain(selection)
+        let request = inputs(for: text)
+        pendingInputs = request
+        scopeText = searchDomain == nil ? nil : request.text
         let domain = options.searchesSelectionOnly ? searchDomain : nil
         let scopeLost = options.searchesSelectionOnly && searchDomainLost
         let query = query
@@ -200,42 +154,72 @@ public final class EditorFindModel {
         // edits cannot pile up unbounded regex work (#183 F08).
         searchTask?.cancel()
         let task = Task.detached(priority: .userInitiated) {
-            Self.search(text: text, query: query, options: options, domain: domain, scopeLost: scopeLost)
+            let result = Self.search(text: text, query: query, options: options, domain: domain, scopeLost: scopeLost)
+            let ending: LineEnding? = if case let .success(matches) = result, !matches.isEmpty, !Task.isCancelled {
+                LineEndingProfile(detecting: text).dominantEnding
+            } else {
+                nil
+            }
+            return SearchAnswer(result: result, ending: ending)
         }
         searchTask = task
-        let result = await task.value
-        guard generation == searchGeneration else { return false }
-        if case .failure(.cancelled) = result {
-            // Cancelled without being superseded: partial output is never a complete result; keep the previous matches.
-            isSearching = false
-            return false
+        return Task { [weak self] in
+            let answer = await task.value
+            guard let self, generation == searchGeneration else { return false }
+            searchTask = nil
+            pendingInputs = nil
+            defer { isSearching = false }
+            if case .failure(.cancelled) = answer.result {
+                return false
+            }
+            guard request == inputs(for: text) else { return false }
+            searchedLineEnding = answer.ending
+            searchedInputs = request
+            switch answer.result {
+            case let .success(newMatches):
+                matches = newMatches
+                error = nil
+            case let .failure(searchError):
+                matches = []
+                error = searchError
+            }
+            currentIndex = Self.nearestIndex(in: matches, to: anchor)
+            return true
         }
-        // Stamped at commit, so a search cancelled first leaves the earlier matches stamped with what they answer.
-        searchedLineEnding = LineEndingProfile(detecting: text).dominantEnding
-        searchedFingerprint = ExactTextFingerprint(text)
-        searchedInputs = (ExactTextFingerprint(query), options)
-        searchedDomain = domain
-        searchedScopeLost = scopeLost
-        switch result {
-        case let .success(newMatches):
-            matches = newMatches
-            error = nil
-        case let .failure(searchError):
-            matches = []
-            error = searchError
-        }
-        currentIndex = Self.nearestIndex(in: matches, to: anchor)
-        isSearching = false
-        return true
     }
 
-    /// Whether the matches still apply to `text`: same exact content, same query and options, no search in flight.
+    private func updateSearchDomain(_ selection: NSRange?) {
+        if !options.searchesSelectionOnly {
+            searchDomain = nil
+            searchDomainLost = false
+        } else if let selection, selection.length > 0 {
+            searchDomain = selection
+            searchDomainLost = false
+        }
+    }
+
+    /// A hidden editor may be replaced without any edit geometry. Never
+    /// narrow an old selection to the last revealed match on remount.
+    public func reconcileRemount(in text: String) {
+        guard searchDomain != nil, scopeText != ExactTextFingerprint(text) else { return }
+        noteTextChange(.untracked)
+    }
+
+    public func suspendView(in text: String) {
+        if searchDomain != nil {
+            scopeText = ExactTextFingerprint(text)
+        }
+        cancelPendingSearch()
+    }
+
+    /// A text-only SwiftUI refresh must not cancel a post-Replace request
+    /// with the same inputs and a deliberate anchor after the inserted text.
+    public func hasCurrentOrPendingSearch(in text: String) -> Bool {
+        (isSearching ? pendingInputs : searchedInputs) == inputs(for: text)
+    }
+
     public func matchesAreCurrent(forLiveText text: String) -> Bool {
-        let scopeIsCurrent = !options.searchesSelectionOnly
-            || (!searchDomainLost && !searchedScopeLost && searchedDomain == searchDomain)
-        return !isSearching && searchedFingerprint == ExactTextFingerprint(text)
-            && searchedInputs?.query == ExactTextFingerprint(query) && searchedInputs?.options == options
-            && scopeIsCurrent
+        !isSearching && !searchDomainLost && searchedInputs == inputs(for: text)
     }
 
     /// Retires any search in flight (closing Find, evicting the document): the matcher is cancelled and a late result
@@ -244,6 +228,7 @@ public final class EditorFindModel {
         searchGeneration &+= 1
         searchTask?.cancel()
         searchTask = nil
+        pendingInputs = nil
         isSearching = false
     }
 
@@ -278,6 +263,7 @@ public final class EditorFindModel {
 
     /// Forgets the retained domain (Find closed), so a later session samples afresh.
     public func clearSearchDomain() {
+        scopeText = nil
         searchDomain = nil
         searchDomainLost = false
     }
@@ -290,14 +276,31 @@ public final class EditorFindModel {
     /// lost — the search finds nothing until the user re-establishes it —
     /// rather than silently widening to the whole document.
     public func noteTextChange(_ change: EditorTextChange) {
+        // A conversion changes the source even when length and selection
+        // stay the same. Other notifications can follow a cancelled IME
+        // composition with identical text and no replacement search.
+        if case .lineEndings = change, isSearching {
+            cancelPendingSearch()
+        }
         guard options.searchesSelectionOnly, let domain = searchDomain else { return }
         switch change {
         case .untracked:
-            searchDomain = nil
-            searchDomainLost = true
+            loseSearchDomain()
+        case let .lineEndings(mapping):
+            guard let mapped = mapping.remap(domain) else {
+                loseSearchDomain()
+                return
+            }
+            searchDomain = mapped
         case let .edit(range, replacementLength):
             let delta = replacementLength - range.length
             let editEnd = NSMaxRange(range)
+            // Formatting or pasting over a superset destroys both boundaries.
+            // Only replacing the exact selection can keep all the new text in scope.
+            if range != domain, range.location <= domain.location, editEnd >= NSMaxRange(domain) {
+                loseSearchDomain()
+                return
+            }
             if editEnd <= domain.location {
                 searchDomain = NSRange(location: max(0, domain.location + delta), length: domain.length)
             } else if range.location < NSMaxRange(domain) {
@@ -306,6 +309,15 @@ public final class EditorFindModel {
                 searchDomain = NSRange(location: start, length: max(0, end - start))
             }
         }
+    }
+
+    private func loseSearchDomain() {
+        cancelPendingSearch()
+        matches = []
+        currentIndex = nil
+        scopeText = nil
+        searchDomain = nil
+        searchDomainLost = true
     }
 
     /// Moves to the next match, wrapping to the first if `options.wraps` and
@@ -346,10 +358,41 @@ public final class EditorFindModel {
         currentIndex = next < 0 ? matches.count - 1 : 0
         return currentMatch
     }
+}
 
-    private static func nearestIndex(in matches: [SearchMatch], to anchor: Int?) -> Int? {
+private extension EditorFindModel {
+    static func nearestIndex(in matches: [SearchMatch], to anchor: Int?) -> Int? {
         guard !matches.isEmpty else { return nil }
         guard let anchor else { return 0 }
-        return matches.firstIndex { $0.range.location >= anchor } ?? 0
+        var lower = 0
+        var upper = matches.count
+        while lower < upper {
+            let middle = lower + (upper - lower) / 2
+            if matches[middle].range.location < anchor {
+                lower = middle + 1
+            } else {
+                upper = middle
+            }
+        }
+        return lower == matches.count ? 0 : lower
+    }
+}
+
+public extension EditorFindModel {
+    /// A cancelled composition or byte-identical replacement does not
+    /// generate a SwiftUI text change. A selection must also have kept
+    /// its exact domain through a tracked edit.
+    /// Compare the existing live UTF-16 buffer without making a new String.
+    func canRetainHighlights(after change: EditorTextChange, in source: @autoclosure () -> NSString) -> Bool {
+        if case let .edit(range, replacementLength) = change, range.length != replacementLength {
+            return false
+        }
+        if options.searchesSelectionOnly {
+            guard case .edit = change, searchDomain != nil else { return false }
+        }
+        guard !matches.isEmpty, let snapshot = searchedInputs?.text,
+              matchesAreCurrent(forLiveText: snapshot.text) else { return false }
+        let live = source()
+        return live.length == snapshot.utf16Length && live.isEqual(to: snapshot.text)
     }
 }

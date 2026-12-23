@@ -62,6 +62,7 @@ final class WindowCoordinator {
     /// other open window rather than only on the next launch (#34).
     let sidebarLayoutBroadcaster = SidebarLayoutBroadcaster()
     private var hasRestoredSession = false
+    let documentHandoffs = DocumentHandoffs()
     let documentOpens = KeyedSerialRunner<String>()
     @ObservationIgnored var commandReceiver: CommandApplicationReceiver?
     @ObservationIgnored var commandStdinStages: [WindowController] = [] {
@@ -69,6 +70,13 @@ final class WindowCoordinator {
     }
 
     let commandStdinAdmissions = KeyedSerialRunner<String>()
+    var deferredWelcomeFiles: DeferredWelcomeFiles? {
+        didSet { sessionPublicationOrder.invalidateCapturedSnapshots() }
+    }
+
+    @ObservationIgnored var admittingLaunchFiles: [URL] = []
+    var launchRecovery: SessionRecovery?
+    var launchPublicationBlocked = false
     var launchSession: WorkspaceSession? // as at launch; handed out once by `consumeLaunchSession()`
     var saveTask: Task<Void, Never>?
     @ObservationIgnored var terminationSaveInProgress = false
@@ -90,6 +98,7 @@ final class WindowCoordinator {
     // private for the same reason as the properties above:
     // `WindowCoordinator+NewDocument.swift` is a same-module extension in a
     // separate file and needs them.
+    @ObservationIgnored var newDocumentGeneration: UInt = 0
     @ObservationIgnored var pendingNewDocumentTasks: [ObjectIdentifier: Task<Void, Never>] = [:]
     /// Documents with an export currently in flight. Not `@ObservationIgnored`
     /// — `ExportCoordinator.canExportActiveDocument` reads this on every menu
@@ -139,6 +148,7 @@ final class WindowCoordinator {
         sessionStore: WorkspaceSessionStoring = WorkspaceSessionStore(),
         panelProvider: NSFilePanelProvider = NSFilePanelProvider(),
         recoveryBuffer: RecoveryBuffer = .shared,
+        launchRecovery: SessionRecovery? = nil,
         themeController: ThemeController,
         grammarRegistry: GrammarRegistry,
         fileTreePreferences: FileTreePreferences,
@@ -163,7 +173,8 @@ final class WindowCoordinator {
         self.snippetStore = snippetStore
         self.commandsDirectory = commandsDirectory
         self.exportRecoveryLocation = exportRecoveryLocation
-        launchSession = sessionStore.loadSession()
+        self.launchRecovery = launchRecovery
+        launchSession = launchRecovery?.session ?? sessionStore.loadSession()
     }
 
     // MARK: - Window lifecycle
@@ -231,6 +242,14 @@ final class WindowCoordinator {
 
     // MARK: - Session
 
+    /// Window setup runs before registration. A hidden document that
+    /// fails admission must never leave a timer that publishes a session
+    /// without it over the uncertain result or another writer's tabs.
+    func scheduleSaveSession(for controller: WindowController) {
+        guard !controller.isClosed, controllers.contains(where: { $0 === controller }) else { return }
+        scheduleSaveSession()
+    }
+
     /// Schedules a session save, debounced so rapid changes coalesce into one
     /// write. Call this after any structural or document change.
     func scheduleSaveSession() {
@@ -243,6 +262,9 @@ final class WindowCoordinator {
             try? await Task.sleep(for: .milliseconds(300))
             guard let self, !Task.isCancelled else { return }
             _ = await saveSessionResult(isAutosave: true)
+            if !Task.isCancelled {
+                saveTask = nil
+            }
         }
     }
 
@@ -265,6 +287,7 @@ final class WindowCoordinator {
             guard let self, !Task.isCancelled else { return }
             guard !isDocumentOpenPending() else {
                 await restoreUnsavedSessionTabs()
+                deferredWelcomeFiles = nil
                 return
             }
             await restoreSession(createsUntitledWhenEmpty: createsUntitledWhenEmpty)
@@ -317,17 +340,20 @@ final class WindowCoordinator {
         _ controller: WindowController,
         addingAsTab: Bool,
         keyWindow: NSWindow? = nil,
-        useAmbientWindow: Bool = true
+        useAmbientWindow: Bool = true,
+        preserving front: NSWindow? = nil
     ) {
         controllers.append(controller)
-
-        let hostWindow = keyWindow ?? (useAmbientWindow ? NSApp.keyWindow : nil)
-        if addingAsTab, let key = Self.tabHost(hostWindow), key != controller.window,
-           let tab = controller.window {
-            key.addTabbedWindow(tab, ordered: .above)
+        if let front, let tab = controller.window {
+            front.addTabbedWindow(tab, ordered: .below)
+        } else {
+            let hostWindow = keyWindow ?? (useAmbientWindow ? NSApp.keyWindow : nil)
+            if addingAsTab, let key = Self.tabHost(hostWindow), key != controller.window,
+               let tab = controller.window {
+                key.addTabbedWindow(tab, ordered: .above)
+            }
+            controller.showWindow(nil)
         }
-
-        controller.showWindow(nil)
         scheduleSaveSession()
         updateKeyModel()
     }

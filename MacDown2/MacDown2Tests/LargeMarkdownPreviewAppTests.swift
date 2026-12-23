@@ -211,6 +211,14 @@ struct LargeMarkdownPreviewAppTests {
         if !settled, stage == "go-to-line-40000", let editor, let preview {
             Self.describeLineJump(editor, preview: preview, window: mounted.window)
         }
+        if !settled, stage == "far-heading", let editor, let preview {
+            let target = (mounted.source as NSString).range(of: "## Section 12479", options: .literal)
+            let counts = Self.tableRowCounts(in: mounted.content)
+            print("Last heading key=\(NSApp.keyWindow === mounted.window) rows=\(counts) " +
+                "selection=\(editor.selectedRange) expected=\(target) " +
+                "windows=\(mounted.fixture.coordinator.controllers.count)")
+            _ = HeadingNativeHarness.renderedViewportTextFrame("Section 12479", in: preview, diagnostic: true)
+        }
         try #require(settled, "The rendered viewport did not satisfy the requested check by the deadline")
     }
 }

@@ -41,8 +41,12 @@ if args.verify:
                       "HeadingPreviewAppTests", "HeadingExportActivationTests", "EditorStatusBarThemeTests"]:
             if not re.search(r"Suite " + re.escape(suite) + r" passed", log):
                 raise SystemExit(suite + " did not execute successfully")
-        if not re.search(r"Test run with 31 tests in 10 suites passed", log):
+        if not re.search(r"Test run with 33 tests in 10 suites passed", log):
             raise SystemExit("The complete selected actual app controls did not pass")
+        for name, count in [("equationReconversionRetainsMarkedSelection", 3),
+                            ("headingReconversionOwnsTheSelectionAndCancelsDeferredReveal", 2)]:
+            if not re.search(r"Test " + name + r"\([^)]*\) with " + str(count) + " test cases passed", log):
+                raise SystemExit(name + " did not execute every marked-text case")
         if "TOC-PHASE configuration=" + args.configuration not in log:
             raise SystemExit("The production export phase measurement did not execute in this configuration")
     print("Exact actual-app inputs, configuration, pins and requested execution verified")

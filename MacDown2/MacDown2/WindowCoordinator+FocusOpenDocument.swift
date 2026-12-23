@@ -18,6 +18,7 @@ extension WindowCoordinator {
         for url: URL,
         folder: FolderOpenContext,
         encoding: FileEncodingMetadata?,
+        applicationOpenGeneration: UInt? = nil,
         shouldContinue: (@MainActor () -> Bool)? = nil
     ) async {
         guard shouldContinue?() ?? true else { return }
@@ -26,29 +27,46 @@ extension WindowCoordinator {
               !existing.isClosed,
               let window = existing.window
         else { return }
-        if let root = folder.root, existing.fileTreeModel.root == nil {
-            existing.model.setFolderRoot(root)
+        if let root = folder.root, existing.fileTreeModel.root == nil, existing.model.folderURL == nil,
+           existing.workspaceRootRequestGeneration == 0 ||
+           existing.workspaceRootRequestGeneration == existing.workspaceTreeRootAppliedGeneration {
             let association = existing.model.folderAssociationRevision
             let rootRequest = existing.workspaceRootRequestGeneration &+ 1
-            let pendingRoot = existing.enqueueFileTreeRoot(root, accessURL: folder.accessURL)
-            await pendingRoot.value
+            await existing.setFileTreeRoot(root, accessURL: folder.accessURL) {
+                (shouldContinue?() ?? true) && existing.model.folderAssociationRevision == association
+                    && existing.window === window && coordinator.controllers.contains { $0 === existing }
+            }
             guard shouldContinue?() ?? true,
                   existing.workspaceRootRequestGeneration == rootRequest,
                   existing.model.folderAssociationRevision == association,
-                  existing.model.folderURL?.standardizedFileURL == root.standardizedFileURL,
-                  existing.fileTreeModel.root == root.standardizedFileURL
+                  existing.workspaceTreeRootAppliedGeneration == rootRequest,
+                  existing.fileTreeModel.root == root.standardizedFileURL,
+                  existing.fileTreeModel.selectedRootIsCurrent
             else { return }
+            existing.model.setFolderRoot(root)
         }
         guard shouldContinue?() ?? true,
               coordinator.controllers.contains(where: { $0 === existing }),
               !existing.isClosed,
               existing.window === window
         else { return }
-        existing.fileTreeModel.selectedURL = folder.selectionURL
-        existing.fileTreeModel.renamingURL = folder.renameURL
+        // An open may have waited for another reader of this document. A newer
+        // folder choice in its destination owns the tree, even while loading.
+        if let root = folder.root?.standardizedFileURL,
+           existing.fileTreeModel.root == root, existing.model.folderURL == root,
+           existing.workspaceRootRequestGeneration == existing.workspaceTreeRootAppliedGeneration,
+           existing.fileTreeModel.selectedRootIsCurrent {
+            existing.fileTreeModel.selectedURL = folder.selectionURL
+            existing.fileTreeModel.renamingURL = folder.renameURL
+        }
+        // Applying a folder root above may also have yielded to a new editor.
+        guard newerKeyWindow(than: applicationOpenGeneration) == nil else {
+            recentFileDocuments.record(url, loaded: existing.model.activeDocument?.lastKnownRevision)
+            return
+        }
         window.tabGroup?.selectedWindow = window
         window.makeKeyAndOrderFront(nil)
-        recentFileDocuments.record(url)
+        recentFileDocuments.record(url, loaded: existing.model.activeDocument?.lastKnownRevision)
         if let encoding {
             guard shouldContinue?() ?? true else { return }
             await existing.reopenDocument(withEncoding: encoding.encoding)

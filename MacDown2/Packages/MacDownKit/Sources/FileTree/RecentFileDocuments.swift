@@ -3,22 +3,8 @@ import FileCore
 import Foundation
 import Observation
 
-public struct RecentFileDocumentResolution: Sendable, Equatable {
-    /// The lexical path the user opened, retained as the display label.
-    public let lexicalURL: URL
-    /// The physical target whose bookmark grants security-scoped access.
-    public let accessURL: URL
-}
-
-/// Tracks recently opened individual documents (EPIC-22 issue #112, Slice
-/// 6c), mirroring `RecentFolderRoots`' own bookmark/MRU/cap/staleness-refresh
-/// shape rather than AppKit's own unused `NSDocumentController` recents
-/// mechanism (§6.15's own design decision, made when Quick Open's own
-/// per-window `WorkspaceFileIndex` was designed). Deliberately does not
-/// mirror `remap(from:to:)` — that method exists to keep a folder root's own
-/// bookmarks valid when the folder itself is renamed/moved as a unit via
-/// this app's own Rename/Duplicate folder commands, which have no per-file
-/// analog in the current feature set.
+/// Recent files keep a lexical display path and an identity-bound bookmark.
+/// A folder rename can change the display path without changing the file.
 @MainActor @Observable
 public final class RecentFileDocuments {
     /// Identifies the recorded file object itself, so an unrelated file that
@@ -58,6 +44,9 @@ public final class RecentFileDocuments {
     private let preferences: FileTreePreferences
     private var bookmarks: [Data] = []
     private var unresolved: [Data] = []
+    // Device IDs are session-specific. Bind them only to records whose
+    // persistent fingerprint was checked, without changing the stored format.
+    @ObservationIgnored private var knownObjects: [Data: RecentWriteHistory] = [:]
     public let preservesUnavailableBookmarks: Bool
 
     public init(preferences: FileTreePreferences, preservesUnavailableBookmarks: Bool = false) {
@@ -67,11 +56,19 @@ public final class RecentFileDocuments {
     }
 
     public func record(_ url: URL) {
+        guard let current = SelectedFileIdentity(url: url) else { return }
+        record(url, requiring: current.fileObjectID)
+    }
+
+    /// An already-open window can outlive the file at its original URL.
+    public func record(_ url: URL, loaded: FileRevision?) {
+        guard let identity = loaded?.fileObjectID else { return }
+        record(url, requiring: identity)
+    }
+
+    private func record(_ url: URL, requiring identity: PhysicalFileIdentity.FileObjectID) {
         let standardized = url.standardizedFileURL
-        let physical = standardized.resolvingSymlinksInPath().standardizedFileURL
-        guard let bookmark = try? physical.bookmarkData(options: .withSecurityScope),
-              let fingerprint = Fingerprint(of: physical)
-        else { return }
+        guard let data = boundBookmark(for: standardized, requiring: identity) else { return }
         // A legacy bookmark has no identity to compare against a reused path.
         // Retire it only after the user deliberately opens that file again.
         unresolved.removeAll { matchesExplicitlyOpenedFile($0, standardized) }
@@ -79,40 +76,28 @@ public final class RecentFileDocuments {
             $0.0,
             standardized
         ) }
-        updated.insert(
-            (standardized, stored(
-                bookmark: bookmark,
-                lexicalURL: standardized,
-                fingerprint: fingerprint
-            )),
-            at: 0
-        )
+        updated.insert((standardized, data), at: 0)
         updated = Array(updated.prefix(10))
         documents = updated.map(\.0)
         bookmarks = updated.map(\.1)
         save()
-        // A bookmark can resolve successfully (`resolve(_:)`'s own failure
-        // path) even after its target file has been deleted or moved
-        // outside this app's knowledge — non-sandboxed bookmark resolution
-        // does not require the target to currently exist. Piggybacking the
-        // pruning check on every real file open (rather than only at
-        // launch) means a sibling recent entry that went stale mid-session
-        // is cleaned up promptly instead of only on the next relaunch.
+        // A resolved bookmark alone does not establish that a sibling still exists.
         pruneMissingFiles()
     }
 
-    /// Saving replaces the file's inode and creation date, which would make the
-    /// stored fingerprint reject the entry on the next open. Called after this
-    /// app itself wrote `url`, so the entry follows the file it just published.
-    public func noteWrite(of url: URL) {
-        let standardized = url.standardizedFileURL
-        let physical = standardized.resolvingSymlinksInPath().standardizedFileURL
-        guard let index = documents.firstIndex(where: { PhysicalFileIdentity.matches($0, standardized) }),
-              let fingerprint = Fingerprint(of: physical),
-              let bookmark = try? physical.bookmarkData(options: .withSecurityScope)
-        else { return }
-        bookmarks[index] = stored(bookmark: bookmark, lexicalURL: documents[index], fingerprint: fingerprint)
-        save()
+    /// Both ends matter. A different file may have occupied this path
+    /// before the write, or arrived while the result was being delivered.
+    public func noteWrite(_ rewrite: FileRewrite) {
+        for index in bookmarks.indices {
+            guard let current = knownObjects[bookmarks[index]]?.receive(rewrite, lexicalURL: documents[index]),
+                  let published = current.fileObjectID,
+                  SelectedFileIdentity(url: current.url)?.fileObjectID == published,
+                  let data = boundBookmark(for: documents[index], requiring: published)
+            else { continue }
+            bookmarks[index] = data
+            save()
+            return
+        }
     }
 
     public func resolve(_ url: URL) -> RecentFileDocumentResolution? {
@@ -160,37 +145,41 @@ public final class RecentFileDocuments {
         let lexicalStillIdentifiesIt = FileManager.default.fileExists(atPath: lexical.path)
             && PhysicalFileIdentity.matches(lexical, standardized)
         let reopened = lexicalStillIdentifiesIt ? lexical : standardized
+        guard let selected = RecentFileDocumentResolution(
+            lexicalURL: reopened, accessURL: standardized, expectedInode: expected.inode
+        ) else { return nil }
+        updateResolvedEntry(selected, at: index, record: record, stale: stale)
+        _ = scope
+        return selected
+    }
+
+    private func updateResolvedEntry(
+        _ selected: RecentFileDocumentResolution, at index: Int, record: Unpacked, stale: Bool
+    ) {
+        let reopened = selected.lexicalURL
+        defer {
+            knownObjects[bookmarks[index]] = RecentWriteHistory(object: selected.fileObjectID, path: selected.accessURL)
+        }
         let changedAlias = documents[index] != reopened
         if changedAlias {
             documents[index] = reopened
         }
-        if stale, let refreshed = try? standardized.bookmarkData(options: .withSecurityScope) {
+        if stale, let refreshed = try? selected.accessURL.bookmarkData(options: .withSecurityScope) {
             bookmarks[index] = stored(bookmark: refreshed, lexicalURL: reopened, fingerprint: record.fingerprint)
             save()
         } else if changedAlias {
             bookmarks[index] = stored(bookmark: record.bookmark, lexicalURL: reopened, fingerprint: record.fingerprint)
             save()
         }
-        _ = scope
-        return RecentFileDocumentResolution(lexicalURL: reopened, accessURL: standardized)
     }
 
     public func clear() {
         documents = []; bookmarks = []; unresolved = []
+        knownObjects.removeAll()
         storeBookmarks([])
     }
 
-    /// Root-relative paths (matching `TextSearch.IndexedPath.relativePath`'s
-    /// own `/`-separated, no-leading-slash format) of the recently opened
-    /// documents that fall within `root` — issue #112's "Recent-file
-    /// history feeds Quick Open ranking" requirement. Only a document
-    /// actually inside the folder a given `WorkspaceFileIndex` was built
-    /// from can ever appear in that index's own results, so this filters
-    /// down to those before Quick Open sees them, rather than exposing
-    /// every recent document across every folder ever opened. Deliberately
-    /// returns plain strings, not a `FileTree`/`TextSearch`-specific type —
-    /// `RecentFileDocuments` has no reason to depend on either package just
-    /// to answer this.
+    /// Root-relative file history for Quick Open ranking.
     public func relativePaths(under root: URL) -> Set<String> {
         let rootPath = root.standardizedFileURL.path
         var result: Set<String> = []
@@ -202,16 +191,7 @@ public final class RecentFileDocuments {
         return result
     }
 
-    /// Drops any entry whose file no longer exists on disk. Issue #112's own
-    /// words: "Add Open Recent File... with missing-path pruning". Public
-    /// (not just called internally) so a caller who wants an up-to-the-
-    /// moment check — before showing UI built from `documents`, for
-    /// instance — can force one; `reload()` (app launch) and `record(_:)`
-    /// (every real file open) already call it on their own, since those are
-    /// the points at which this app naturally has an opportunity to notice
-    /// a sibling entry has gone stale, unlike a folder root, which
-    /// `RecentFolderRoots.resolve(_:)` re-validates constantly during
-    /// ordinary browsing.
+    /// Check for moves and missing targets at launch, after Open and before display.
     public func pruneMissingFiles() {
         var survivors: [(URL, Data)] = []
         var changed = false
@@ -227,10 +207,9 @@ public final class RecentFileDocuments {
                 // The lexical path vanished but the bookmark still finds the
                 // file (it was moved/renamed): keep it under its new path.
                 let record = unpack(bookmark, fallbackLexicalURL: nil)
-                survivors.append((
-                    moved,
-                    stored(bookmark: record.bookmark, lexicalURL: moved, fingerprint: record.fingerprint)
-                ))
+                let updated = stored(bookmark: record.bookmark, lexicalURL: moved, fingerprint: record.fingerprint)
+                knownObjects[updated] = knownObjects[bookmark]
+                survivors.append((moved, updated))
                 changed = true
             } else if preservesUnavailableBookmarks {
                 // ENOENT can mean an unmounted volume or unavailable grant,
@@ -246,9 +225,6 @@ public final class RecentFileDocuments {
     }
 
     private func reload() {
-        documents = []
-        bookmarks = []
-        unresolved = []
         var changed = false
         var seen: [URL] = []
         for data in storedBookmarks() {
@@ -287,12 +263,13 @@ public final class RecentFileDocuments {
             seen.append(lexical)
             documents.append(lexical)
             let scope = FolderAccessScope(url: resolved)
+            var loaded = data
             if stale, let refreshed = try? resolved.bookmarkData(options: .withSecurityScope) {
-                bookmarks.append(stored(bookmark: refreshed, lexicalURL: lexical, fingerprint: record.fingerprint))
+                loaded = stored(bookmark: refreshed, lexicalURL: lexical, fingerprint: record.fingerprint)
                 changed = true
-            } else {
-                bookmarks.append(data)
             }
+            bookmarks.append(loaded)
+            bindLoadedEntry(loaded, for: resolved, expected: record.fingerprint)
             _ = scope
         }
         if changed {
@@ -318,11 +295,32 @@ public final class RecentFileDocuments {
     }
 
     private func save() {
+        let live = Set(bookmarks)
+        knownObjects = knownObjects.filter { live.contains($0.key) }
         storeBookmarks(bookmarks + unresolved)
     }
 }
 
 @MainActor private extension RecentFileDocuments {
+    private func bindLoadedEntry(_ data: Data, for resolved: URL, expected: Fingerprint?) {
+        guard let expected, let selected = SelectedFileIdentity(url: resolved),
+              Fingerprint(of: resolved) == expected,
+              SelectedFileIdentity(url: resolved) == selected else { return }
+        knownObjects[data] = RecentWriteHistory(object: selected.fileObjectID, path: resolved)
+    }
+
+    func boundBookmark(for url: URL, requiring identity: PhysicalFileIdentity.FileObjectID) -> Data? {
+        let physical = url.resolvingSymlinksInPath().standardizedFileURL
+        guard let selected = SelectedFileIdentity(url: physical), selected.fileObjectID == identity,
+              let fingerprint = Fingerprint(of: physical), fingerprint.inode == UInt64(identity.file),
+              let bookmark = try? physical.bookmarkData(options: .withSecurityScope),
+              SelectedFileIdentity(url: physical) == selected, SelectedFileIdentity(url: url) == selected
+        else { return nil }
+        let data = stored(bookmark: bookmark, lexicalURL: url, fingerprint: fingerprint)
+        knownObjects[data] = RecentWriteHistory(object: identity, path: physical)
+        return data
+    }
+
     func quarantineUnidentifiedBookmark(at index: Int) {
         documents.remove(at: index)
         unresolved.append(bookmarks.remove(at: index))

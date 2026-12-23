@@ -15,6 +15,8 @@ struct OpenFolderTargetTests {
         let defaults = try #require(UserDefaults(suiteName: "open-folder-\(UUID().uuidString)"))
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         return WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,

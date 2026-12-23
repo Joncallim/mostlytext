@@ -30,17 +30,20 @@ struct GoToLinePanelTests {
     }
 
     private func makeFixture(text: String = "one\ntwo\nthree\nfour\nfive") throws -> Fixture {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let model = coordinator.makeWindowModel()
-        let document = FileDocument(text: text)
+        let document = FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer)
         model.tabStore.newTab(document: document)
         let tabID = try #require(model.tabStore.activeTab).id
         let controller = WindowController(
@@ -191,14 +194,17 @@ struct GoToLinePanelTests {
     }
 
     @Test func jumpDoesNothingIfThereIsNoOriginController() {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let orphanCoordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let panel = GoToLinePanel(coordinator: orphanCoordinator, originController: nil)
         defer { panel.close() }

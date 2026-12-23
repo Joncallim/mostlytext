@@ -32,6 +32,19 @@ public struct FileRevision: Sendable, Equatable {
     }
 }
 
+/// An existing file replaced by a completed conditional write. Neither
+/// an absent destination nor a successful no-op identifies a predecessor.
+public struct FileRewrite: Sendable, Equatable {
+    public let prior: FileRevision
+    public let published: FileRevision
+
+    public init?(prior: FileRevision?, published: FileRevision?) {
+        guard let prior, let published, prior.fileObjectID != nil, published.fileObjectID != nil else { return nil }
+        self.prior = prior
+        self.published = published
+    }
+}
+
 public struct FileSnapshot: Sendable, Equatable {
     public let text: String
     public let encodingRawValue: UInt

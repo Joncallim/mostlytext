@@ -17,18 +17,23 @@ struct DocumentCommandTargetTests {
     }
 
     @Test func dismissedPanelFallsBackToTheManagedMainDocument() throws {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         func makeController(_ name: String) -> WindowController {
             let model = coordinator.makeWindowModel()
-            model.tabStore.newTab(document: FileDocument(text: "# \(name)\n"))
+            model.tabStore.newTab(
+                document: FileDocument(text: "# \(name)\n", recoveryBuffer: coordinator.recoveryBuffer)
+            )
             return WindowController(
                 model: model, coordinator: coordinator,
                 themeController: coordinator.themeController,

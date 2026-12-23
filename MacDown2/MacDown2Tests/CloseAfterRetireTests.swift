@@ -1,5 +1,6 @@
 import AppKit
 import AppSettings
+import EditorCore
 import FileCore
 import FileTree
 import Foundation
@@ -21,10 +22,13 @@ struct CloseAfterRetireTests {
         }
     }
 
-    private func makeController() throws -> (coordinator: WindowCoordinator, controller: WindowController) {
+    private func makeController(executor: any RecoveryActionExecuting = DefaultRecoveryActionExecutor()) throws
+        -> (coordinator: WindowCoordinator, controller: WindowController) {
         let defaults = try #require(UserDefaults(suiteName: "close-after-retire-\(UUID().uuidString)"))
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
@@ -34,16 +38,53 @@ struct CloseAfterRetireTests {
             workspaceStateStore: WorkspaceStateStore(defaults: defaults)
         )
         let model = coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: "one"))
+        model.tabStore.newTab(document: FileDocument(text: "one", recoveryBuffer: coordinator.recoveryBuffer))
         let controller = WindowController(
             model: model,
             coordinator: coordinator,
             themeController: coordinator.themeController,
             grammarRegistry: coordinator.grammarRegistry,
-            fileTreePreferences: preferences
+            fileTreePreferences: preferences,
+            recoveryExecutor: executor
         )
         coordinator.controllers = [controller]
         return (coordinator, controller)
+    }
+
+    @Test(arguments: [false, true])
+    func inputDuringRetirementKeepsTheEditorAndAUsableLifetime(retry: Bool) async throws {
+        let executor = FailOnceClosePreservationExecutor()
+        let (coordinator, controller) = try makeController(executor: executor)
+        defer {
+            coordinator.removeController(controller)
+            controller.close()
+        }
+        let retired = try #require(controller.model.activeDocument)
+        let external = controller.externalFileController
+        let editor = try #require(external.boundEditor)
+        if retry {
+            await executor.failNext(.retire)
+        }
+        let outcome = await external.retireRecovery(for: retired, resumeCloseOnSuccess: true)
+        try #require(outcome.isAbsent != retry)
+        editor.textView.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0),
+                                      replacementRange: NSRange(location: 1, length: 0))
+        try #require(editor.textView.hasMarkedText())
+        if retry {
+            external.retryRecoveryCleanup()
+            await external.drainRecovery()
+        } else {
+            await controller.closeAfterRetire(of: retired)
+        }
+        #expect(coordinator.controllers.contains { $0 === controller })
+        #expect(editor.textView.hasMarkedText())
+        let current = try #require(controller.model.activeDocument)
+        #expect(current.recoveryEpoch != retired.recoveryEpoch)
+        let edited = current.edited(text: "o日ne")
+        #expect(await edited.persistRecovery())
+        let copy = try await edited.recoveryBuffer.load(for: edited.id, epoch: edited.recoveryEpoch)
+        #expect(copy == edited.text)
+        _ = await edited.recoveryBuffer.retireWithOutcome(for: edited.id, epoch: edited.recoveryEpoch)
     }
 
     @Test func anUnchangedDocumentClosesTheWindow() async throws {

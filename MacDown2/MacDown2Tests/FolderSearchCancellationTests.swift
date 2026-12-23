@@ -33,17 +33,18 @@ struct FolderSearchCancellationTests {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".md")
         try "needle".write(to: url, atomically: true, encoding: .utf8)
         defer { try? FileManager.default.removeItem(at: url) }
-        var checks = 0
+        var rejectedAfterFileLoad = false
         var reachedFileLoad = false
         coordinator.afterFolderSearchFileLoad = { reachedFileLoad = true }
 
         await coordinator.openDocument(at: url, shouldContinue: {
-            checks += 1
-            return checks <= 2
+            guard reachedFileLoad else { return true }
+            rejectedAfterFileLoad = true
+            return false
         })
 
         #expect(reachedFileLoad)
-        #expect(checks == 3)
+        #expect(rejectedAfterFileLoad)
         #expect(coordinator.controllers.isEmpty)
     }
 
@@ -56,15 +57,16 @@ struct FolderSearchCancellationTests {
         defer { try? FileManager.default.removeItem(at: root) }
         var reachedRootRebuild = false
         coordinator.afterFolderSearchRootRebuild = { reachedRootRebuild = true }
-        var checks = 0
+        var rejectedAfterRootRebuild = false
 
         await coordinator.openDocument(at: url, folderRoot: root, folderAccessURL: root, shouldContinue: {
-            checks += 1
-            return checks <= 3
+            guard reachedRootRebuild else { return true }
+            rejectedAfterRootRebuild = true
+            return false
         })
 
         #expect(reachedRootRebuild)
-        #expect(checks == 4)
+        #expect(rejectedAfterRootRebuild)
         #expect(coordinator.controllers.isEmpty)
     }
 

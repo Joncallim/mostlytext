@@ -138,18 +138,13 @@ struct FolderSearchNavigationTests {
 
     @Test func newerNavigationSurvivesActualPreviewOnlyToEditorMount() async throws {
         let coordinator = FolderSearchTestSupport.makeCoordinator()
-        let preferences = FileTreePreferences()
         let model = coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: "line one\nline two\nline three"))
+        model.tabStore.newTab(
+            document: FileDocument(text: "line one\nline two\nline three", recoveryBuffer: coordinator.recoveryBuffer)
+        )
         let tabID = try #require(model.tabStore.activeTab?.id)
         model.tabStore.setPreviewLayout(.previewOnly, for: tabID)
-        let controller = WindowController(
-            model: model,
-            coordinator: coordinator,
-            themeController: coordinator.themeController,
-            grammarRegistry: coordinator.grammarRegistry,
-            fileTreePreferences: preferences
-        )
+        let controller = coordinator.makeWindowController(model: model)
         coordinator.controllers = [controller]
         orderFrontWithoutAnimation(controller.window)
         defer {
@@ -292,7 +287,16 @@ extension FolderSearchNavigationTests {
         let findModel = controller.findStore.model(for: identity)
         findModel.query = "cat"
         findModel.isActive = true
-        #expect(await findModel.updateMatches(in: text, preferringLocationNear: 0))
+        // Mounting the Find bar starts its own search. A second request
+        // here races that real request and can be superseded on appearance.
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while !findModel.matchesAreCurrent(forLiveText: text), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(findModel.matchesAreCurrent(forLiveText: text))
+        #expect(findModel.matches.map(\.range) == [
+            NSRange(location: 0, length: 3), NSRange(location: 8, length: 3),
+        ])
         let selection = try #require(findModel.selectionSetForAllMatches)
         #expect(selection.isMultiple)
 
@@ -324,5 +328,48 @@ extension FolderSearchNavigationTests {
 
         #expect(system.selectionSet == selection)
         #expect(system.selectionSet.isMultiple)
+    }
+}
+
+extension FolderSearchNavigationTests {
+    @Test func selectedLaterHitRevealsItsExactRangeWithoutOpeningAnotherDocument() async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let tree = try FolderSearchModelTests.TempTree(["result.md": "needle first\r\n👋🏾 last needle"])
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let url = tree.root.appendingPathComponent("result.md")
+        await coordinator.openDocument(at: url, folderRoot: tree.root, folderAccessURL: tree.root)
+        let controller = try #require(coordinator.controllerForDocument(url: url))
+        await controller.setFileTreeRoot(tree.root)
+        orderFrontWithoutAnimation(controller.window)
+        let model = controller.folderSearchModel
+        model.query = "needle"
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while model.presentedResults.isEmpty, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let row = try #require(model.presentedResults.first)
+        let range = try #require(model.matchRange(in: row, at: 1))
+        let expected = ("needle first\r\n👋🏾 last needle" as NSString).range(of: "needle", options: .backwards)
+        try #require(range == expected)
+        let origin = FolderSearchOrigin(
+            controller: controller, generation: controller.workspaceRootRequestGeneration,
+            lexicalRoot: row.lexicalRoot, accessRoot: row.accessRoot, presentedResult: row
+        )
+        try #require(origin.isCurrent)
+        await coordinator.openFolderSearchResult(
+            relativePath: row.match.relativePath, root: row.lexicalRoot,
+            folderAccessURL: row.accessRoot, range: range, origin: origin
+        )
+        let tabID = try #require(controller.model.tabStore.tabID(forFileURL: url))
+        let system = try #require(controller.editorStore.existingSystem(for: tabID.uuidString))
+        let revealBy = ContinuousClock.now.advanced(by: .seconds(5))
+        while system.selectedRange != expected, ContinuousClock.now < revealBy {
+            coordinator.folderSearchEditorLayoutChanged(tabID: tabID.uuidString)
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(system.textView.window === controller.window)
+        #expect(system.selectedRange == expected)
+        #expect(coordinator.controllers.count == 1)
+        #expect(coordinator.pendingFolderSearchReveals[tabID] == nil)
     }
 }

@@ -1,6 +1,7 @@
 import AppKit
 @testable import EditorCore
 import Foundation
+import JSONSupport
 import SwiftUI
 import Testing
 
@@ -46,6 +47,34 @@ struct EditorUndoPublicationTests {
         hosting.layoutSubtreeIfNeeded()
         let system = store.system(for: identity, initialText: text, configuration: .default)
         return Mounted(system: system, box: box, window: window)
+    }
+
+    @Test("sorting visually equivalent JSON keys preserves exact text through undo", arguments: ["\n", "\r\n"])
+    func sortingPreservesSpelling(newline: String) {
+        let original = ["{", "  \"\u{E9}\": 1,", "  \"e\u{301}\": 1", "}", ""].joined(separator: newline)
+        let expected = ["{", "  \"e\u{301}\": 1,", "  \"\u{E9}\": 1", "}", ""].joined(separator: newline)
+        #expect(original == expected)
+        guard case let .formatted(sorted) = JSONFormatter.format(original, options: JSONFormatOptions(sortKeys: true))
+        else {
+            Issue.record("Expected sorted JSON")
+            return
+        }
+        #expect(sorted.utf8.elementsEqual(expected.utf8))
+        let mounted = mountEditor(text: original)
+        defer { mounted.window.orderOut(nil) }
+        let system = mounted.system
+        let priorSets = mounted.box.sets
+        system.applyDocumentReplacement(sorted, undoActionName: "Format JSON")
+        system.applyDocumentReplacement(sorted, undoActionName: "Format JSON")
+        #expect(mounted.box.sets == priorSets + 1)
+        #expect(mounted.box.value.utf8.elementsEqual(expected.utf8))
+        #expect(system.text.utf8.elementsEqual(expected.utf8))
+        system.undoManager.undo()
+        #expect(system.text.utf8.elementsEqual(original.utf8))
+        #expect(mounted.box.value.utf8.elementsEqual(original.utf8))
+        system.undoManager.redo()
+        #expect(system.text.utf8.elementsEqual(expected.utf8))
+        #expect(mounted.box.value.utf8.elementsEqual(expected.utf8))
     }
 
     @Test func undoAndRedoReachTheBinding() {
@@ -110,5 +139,43 @@ struct EditorUndoPublicationTests {
         #expect(!system.undoManager.canUndo)
         system.undoManager.undo() // a no-op now; used to raise NSRangeException
         #expect(system.text == "hi")
+    }
+}
+
+extension EditorUndoPublicationTests {
+    @Test func formattingDoesNotWidenReplaceAll() async {
+        let original = #"{"a":"cat","b":"cat"}"#
+        guard case let .formatted(formatted) = JSONFormatter.format(
+            original, options: JSONFormatOptions(sortKeys: true)
+        )
+        else {
+            Issue.record("Expected valid JSON")
+            return
+        }
+        let mounted = mountEditor(text: original)
+        defer { mounted.window.orderOut(nil) }
+        let system = mounted.system
+        let find = EditorFindModel(query: "cat")
+        find.isActive = true
+        find.options.searchesSelectionOnly = true
+        system.textChangeObserver = { [weak find] change in find?.noteTextChange(change) }
+        let first = (original as NSString).range(of: "cat")
+        system.textView.setSelectedRange(first)
+        await find.updateMatches(in: original, selection: first)
+        #expect(find.matchCount == 1)
+        system.applyDocumentReplacement(original, undoActionName: "Format JSON")
+        #expect(find.searchDomain == first)
+        let sets = mounted.box.sets
+        system.applyDocumentReplacement(formatted, undoActionName: "Format JSON")
+        #expect(mounted.box.sets == sets + 1)
+        #expect(find.searchDomainLost)
+        await find.updateMatches(in: system.text)
+        #expect(find.replaceAllTransaction(with: "dog") == nil)
+        find.options.searchesSelectionOnly = false
+        await find.updateMatches(in: system.text)
+        #expect(find.matchCount == 2)
+        system.undoManager.undo()
+        #expect(mounted.box.value.utf8.elementsEqual(original.utf8))
+        #expect(system.text.utf8.elementsEqual(original.utf8))
     }
 }
