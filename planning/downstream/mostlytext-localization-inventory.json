@@ -3158,7 +3158,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ThemeCatalogModel+Actions.swift:162"
+        "MacDown2/MacDown2/ThemePickerDisplayName.swift:28"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -3397,7 +3397,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ThemeCatalogModel+Actions.swift:175"
+        "MacDown2/MacDown2/ThemePickerDisplayName.swift:29"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -8157,6 +8157,37 @@
       },
       "locale_states": {
         "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
+      "key": "Move this file out of the Themes folder, then retry.",
+      "source_default_value": "Move this file out of the Themes folder, then retry.",
+      "translator_comment": "Shown only for an unsupported installed theme. Themes is the folder name. Moving the file is a manual step before retrying startup.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
         "fr": "needs_review",
         "ja": "needs_review",
         "pl": "needs_review"

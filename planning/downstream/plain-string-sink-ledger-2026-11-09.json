@@ -11,7 +11,7 @@
   "source_sha256": {
     "MacDown2/MacDown2/ExportCoordinator.swift": "1e9ae02533ef1cdc7b01dd640381bffb9b951be05dd33efbb1b907295ab8eb72",
     "MacDown2/MacDown2/FirstRunWindowController.swift": "b8737772a8974cab6944c2b6c63bd711d35b24d47d99f4179b14085b1ebf4dbf",
-    "MacDown2/MacDown2/LegacyImportWindowController.swift": "d39f33bf027f93975ee61088ae362951ff651f32b35f7f99612a10c31763fc9f",
+    "MacDown2/MacDown2/LegacyImportWindowController.swift": "abbfcb684a54584327b66e3541c9a24f9b37ac728383ed608e2e217a92805e96",
     "MacDown2/MacDown2/NSFilePanelProvider.swift": "4c271f2082313934cb2f9cf51a82407a04e203211dcf2698fa99bdce09184eb8",
     "MacDown2/MacDown2/TextFilterCommands.swift": "c05b98d7fd461944903bbdee02891aedd061c06b92a1ce4949e1c26de86239e8",
     "MacDown2/MacDown2/TextFilterCoordinator.swift": "0bf87b3333b7cc60b140c374e51dda7955b7e7c8068d1d5cc66bb16ba556269d",

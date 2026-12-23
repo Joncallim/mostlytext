@@ -12,6 +12,7 @@ final class ApplicationMigrationStartup {
     private(set) var optionalImport: LegacyImportStartup?
     private(set) var locations: ApplicationStorageLocations?
     private(set) var reviewDirectory: URL?
+    private(set) var rejectedTheme: RejectedInstallationTheme?
     private var publishedInstallation: PreparedInstallationMigration?
     private(set) var hasSeparateDevelopmentBackup = false
     var didBecomeReady: (() -> Void)?
@@ -43,6 +44,7 @@ final class ApplicationMigrationStartup {
     func begin() async {
         guard !running, phase == .migrating || phase == .blocked else { return }
         running = true; phase = .migrating
+        rejectedTheme = nil
         defer { running = false }
         do {
             if let installation {
@@ -62,12 +64,12 @@ final class ApplicationMigrationStartup {
             }
             reviewDirectory = prepared.locations.preservedDirectory
             let published = try await publishIfNeeded(prepared, installation: installation)
-            try validate(published.locations, publisher.snapshot())
+            try validatePublished(published.locations)
             if try await !installation.pathsAcknowledged(published) {
                 if published.adoptsDevelopment {
                     try await relocate(published.locations)
                 }
-                try validate(published.locations, publisher.snapshot())
+                try validatePublished(published.locations)
                 try await installation.acknowledgePaths(published)
             }
             locations = published.locations
@@ -79,6 +81,16 @@ final class ApplicationMigrationStartup {
                 await startOptional(published)
             }
         } catch { phase = .blocked }
+    }
+
+    /// Never direct someone to change a staged or preserved copy.
+    private func validatePublished(_ locations: ApplicationStorageLocations) throws {
+        do {
+            try validate(locations, publisher.snapshot())
+        } catch let failure as RejectedInstallationTheme {
+            rejectedTheme = failure
+            throw failure
+        }
     }
 
     private func publishIfNeeded(_ prepared: PreparedInstallationMigration,

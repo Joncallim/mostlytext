@@ -6746,6 +6746,29 @@
         }
       }
     },
+    "Move this file out of the Themes folder, then retry.": {
+      "comment": "Shown only for an unsupported installed theme. Themes is the folder name. Moving the file is a manual step before retrying startup.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Déplacez ce fichier hors du dossier Themes, puis réessayez."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このファイルをThemesフォルダの外に移動してから、もう一度お試しください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Przenieś ten plik poza folder Themes, a następnie spróbuj ponownie."
+          }
+        }
+      }
+    },
     "Move %@ Down": {
       "comment": "Exact key from the current first-party Apple compiler extraction. Non-English values are drafts awaiting review; native language/plural review remains required.",
       "localizations": {
