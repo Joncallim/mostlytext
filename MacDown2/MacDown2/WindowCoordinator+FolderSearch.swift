@@ -181,7 +181,7 @@ extension WindowCoordinator {
         }
         // A live tab alone does not prove its focus succeeded. A newer
         // root or row selection can supersede the folder step during a read.
-        let isCurrent = { [self] in
+        let isCurrent: @MainActor @Sendable () -> Bool = { [self] in
             folderSearchRequestIsCurrent(requestGeneration, navigationRevision: navigationRevision,
                                          token: requestToken, origin: origin)
         }
