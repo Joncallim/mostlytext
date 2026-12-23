@@ -1,74 +1,17 @@
 import FileCore
 import Foundation
 
-/// One file's worth of folder-search results. `revision` is the file's
-/// state exactly as read for this search — the same value a later Replace
-/// in Folder plan (Slice 7c) captures as its own per-file `expectedRevision`
-/// baseline, so a file that changed between search and replace is detected
-/// rather than silently overwritten (issue #112, invariant #6).
-public struct FolderSearchMatch: Sendable, Equatable {
-    public let relativePath: String
-    public let matches: [SearchMatch]
-    public let revision: FileRevision
-
-    public init(relativePath: String, matches: [SearchMatch], revision: FileRevision) {
-        self.relativePath = relativePath
-        self.matches = matches
-        self.revision = revision
-    }
-}
-
-/// How a `WorkspaceSearchEngine.search` call ended. `filesSkipped` counts
-/// every file `FileStore.readSnapshot` could not turn into text — binary/
-/// non-decodable content, a permission error, a symlink pointing at a
-/// non-regular file (`FileStore`'s own pre-existing `.notRegularFile`
-/// guard) — collapsed into one count rather than surfaced per-error-case,
-/// since a folder search's own UI (Slice 7b) reports "N files could not be
-/// searched," not a taxonomy of why.
-public enum FolderSearchOutcome: Sendable, Equatable {
-    case completed(filesSearched: Int, filesSkipped: Int, matchCount: Int)
-    /// `maxMatches` was reached before every candidate file was visited —
-    /// issue #112's own "bounded accumulation" with "explicit truncation,"
-    /// never a silent cap. `filesSearched` only counts files actually
-    /// searched before truncation, not the full candidate set.
-    case truncated(filesSearched: Int, filesSkipped: Int, matchCount: Int)
-    case cancelled
-    /// A regex consumed its per-file or whole-search time budget. Streamed
-    /// rows are incomplete and cannot authorize Replace in Folder.
-    case timedOut(filesSearched: Int, filesSkipped: Int, matchCount: Int)
-    /// The query failed to compile as a regex — a property of the QUERY,
-    /// not any one file, detected once up front before any file is touched.
-    case invalidRegex(String)
-    /// The workspace index failed (its folder vanished or became unreadable),
-    /// so "no results" would be a lie: nothing was searched (#183 F18).
-    case indexUnavailable
-}
-
-/// Folder-wide search orchestration over paths a `WorkspaceFileIndex`
-/// already knows about (EPIC-22 issue #112, Slice 7a). An `actor`,
-/// mirroring `WorkspaceFileIndex`'s own concurrency shape — a caller
-/// launches `search` from a `Task` it can cancel to abandon an in-flight
-/// search early (a superseded query, a dismissed panel, a changed root).
-///
-/// Reuses Slice 5's `SearchOptions`/`SearchMatch`/`TextSearchEngine`
-/// verbatim — no second query-options type — and `FileStore.readSnapshot`
-/// (`FileCore`) for every per-file read, so binary detection, encoding
-/// detection, and the symlink-unfriendly `.notRegularFile` guard are the
-/// same ones `FileStore` already established, not reimplemented here.
-/// Directory-level exclusion (`.git`, `node_modules`, etc.) already
-/// happened once when the index itself was built
-/// (`WorkspaceFileIndex.defaultExcludedDirectoryNames`); a symlink LOOP
-/// during that walk is likewise already guarded by
-/// `DirectoryWalker`'s own `visited` set — neither is repeated here (see
-/// `WorkspaceSearchEngineTests.searchingAWorkspaceContainingASymlinkLoopCompletesAndFindsTheRealFile`,
-/// which proves this engine inherits that guard rather than needing its
-/// own).
+/// Search a single workspace snapshot on a cancellable actor. Directory
+/// exclusions and hidden-file tagging belong to the index. FileCore
+/// rechecks the selected folder and the actual opened file before any
+/// excerpt or replacement range can leave this actor.
 public actor WorkspaceSearchEngine {
     /// A generous default — large enough that an ordinary project's search
     /// never hits it, small enough that a genuinely pathological query (a
     /// single common character across a huge tree) cannot grow the result
     /// set without bound before the caller even sees the first result.
     public static let defaultMaxMatches = 5000
+    static let maximumPerFile = 1000
     static let regexSearchBudget: Duration = .seconds(10)
 
     /// Test-only injectable seams (package-internal, not part of the public
@@ -156,6 +99,7 @@ public actor WorkspaceSearchEngine {
     public func search(
         root: URL,
         index: WorkspaceFileIndex,
+        rootAuthority: FileStoreRootAuthority? = nil,
         query: String,
         options: SearchOptions,
         filter: FolderSearchFilter = FolderSearchFilter(),
@@ -175,26 +119,34 @@ public actor WorkspaceSearchEngine {
             return failure
         }
 
+        let authority = rootAuthority ?? (try? FileStoreRootAuthority(root: root))
+        guard authority != nil || seams.readSnapshot != nil else { return .indexUnavailable }
         let snapshot = await index.allPathsSnapshot(includeHidden: filter.includeHidden)
         await seams.afterIndexSnapshot?()
         if case .failed = snapshot.state {
             return .indexUnavailable
         }
-        let paths = snapshot.paths
         let context = SearchContext(
-            root: root, query: query, options: options, filter: filter,
-            regexDeadline: regexDeadline
+            root: root, authority: authority, query: query, options: options, filter: filter.matcher,
+            regexDeadline: regexDeadline, onMatch: onMatch
         )
+        return await scan(snapshot.paths, context: context, maxMatches: maxMatches)
+    }
+
+    private func scan(
+        _ paths: [IndexedPath], context: SearchContext, maxMatches: Int
+    ) async -> FolderSearchOutcome {
         var filesSearched = 0
         var filesSkipped = 0
         var totalMatches = 0
+        var fileTruncated = false
 
         for path in paths {
             await seams.beforeEachFile?()
             if Task.isCancelled {
                 return .cancelled
             }
-            if options.isRegex, ContinuousClock.now >= context.regexDeadline {
+            if context.options.isRegex, ContinuousClock.now >= context.regexDeadline {
                 return .timedOut(filesSearched: filesSearched, filesSkipped: filesSkipped,
                                  matchCount: totalMatches)
             }
@@ -204,7 +156,12 @@ public actor WorkspaceSearchEngine {
                 return .truncated(filesSearched: filesSearched, filesSkipped: filesSkipped, matchCount: totalMatches)
             }
 
-            let stepOutcome = await processFile(path, context: context, remaining: remaining, onMatch: onMatch)
+            let stepOutcome = await processFile(
+                path, context: context, remaining: min(remaining, Self.maximumPerFile)
+            )
+            if case .published(_, true) = stepOutcome {
+                fileTruncated = true
+            }
             switch apply(
                 stepOutcome,
                 filesSearched: &filesSearched,
@@ -218,6 +175,9 @@ public actor WorkspaceSearchEngine {
             }
         }
 
+        if fileTruncated {
+            return .truncated(filesSearched: filesSearched, filesSkipped: filesSkipped, matchCount: totalMatches)
+        }
         return .completed(filesSearched: filesSearched, filesSkipped: filesSkipped, matchCount: totalMatches)
     }
 
@@ -226,10 +186,12 @@ public actor WorkspaceSearchEngine {
     /// separate parameters (SwiftLint's `function_parameter_count` limit).
     private struct SearchContext {
         let root: URL
+        let authority: FileStoreRootAuthority?
         let query: String
         let options: SearchOptions
-        let filter: FolderSearchFilter
+        let filter: FolderSearchFilter.Matcher
         let regexDeadline: ContinuousClock.Instant
+        let onMatch: @Sendable (FolderSearchMatch) async -> Void
     }
 
     private enum FileStepOutcome {
@@ -274,11 +236,10 @@ public actor WorkspaceSearchEngine {
         case .noMatches:
             filesSearched += 1
             return .keepGoing
-        case let .published(matchCount, wasCapped):
+        case let .published(matchCount, _):
             filesSearched += 1
             totalMatches += matchCount
-            guard wasCapped else { return .keepGoing }
-            return .stop(.truncated(filesSearched: filesSearched, filesSkipped: filesSkipped, matchCount: totalMatches))
+            return .keepGoing
         case let .publishedThenTimedOut(matchCount):
             filesSearched += 1
             totalMatches += matchCount
@@ -292,11 +253,16 @@ public actor WorkspaceSearchEngine {
     private func processFile(
         _ path: IndexedPath,
         context: SearchContext,
-        remaining: Int,
-        onMatch: @escaping @Sendable (FolderSearchMatch) async -> Void
+        remaining: Int
     ) async -> FileStepOutcome {
-        guard context.filter.matches(path) else { return .skippedByFilter }
-        guard let snapshot = readSnapshot(root: context.root, path: path) else { return .skippedUnreadable }
+        guard context.filter.matches(path) else {
+            return Self.interruption(for: context) ?? .skippedByFilter
+        }
+        let snapshot = readSnapshot(context: context, path: path)
+        if let interruption = Self.interruption(for: context) {
+            return interruption
+        }
+        guard let snapshot else { return .skippedUnreadable }
 
         // One extra match distinguishes exact capacity from truncation.
         let found: [SearchMatch]
@@ -324,8 +290,22 @@ public actor WorkspaceSearchEngine {
         }
         guard !found.isEmpty else { return .noMatches }
 
+        return await publish(found, snapshot: snapshot, path: path, remaining: remaining,
+                             context: context)
+    }
+
+    private func publish(
+        _ found: [SearchMatch], snapshot: FileSnapshot, path: IndexedPath, remaining: Int, context: SearchContext
+    ) async -> FileStepOutcome {
         let capped = found.count > remaining ? Array(found.prefix(remaining)) : found
-        await onMatch(FolderSearchMatch(relativePath: path.relativePath, matches: capped, revision: snapshot.revision))
+        guard let locations = FolderSearchLocation.collect(in: snapshot.text, for: capped) else { return .cancelled }
+        if let interruption = Self.interruption(for: context) {
+            return interruption
+        }
+        await context.onMatch(FolderSearchMatch(
+            relativePath: path.relativePath, matches: capped, revision: snapshot.revision,
+            locations: locations, indexedPath: path
+        ))
         return Self.publicationOutcome(
             context: context, matchCount: capped.count, wasCapped: capped.count < found.count
         )
@@ -352,24 +332,18 @@ public actor WorkspaceSearchEngine {
         return .published(matchCount: matchCount, wasCapped: wasCapped)
     }
 
-    private func readSnapshot(root: URL, path: IndexedPath) -> FileSnapshot? {
-        if let override = seams.readSnapshot {
-            return override(root, path)
-        }
-        return Self.readSnapshot(root: root, path: path)
-    }
-
-    /// The index lists every regular file, so a search over a folder holding a video or a disk image would read
-    /// and hash all of it (1.4 s for a 1.5 GB file, on every debounced keystroke). Larger files are skipped and
-    /// counted as unreadable, like any other file that cannot be searched as text.
+    /// Enforced on the opened descriptor before allocating the read buffer.
     static let maximumSearchableFileSize = 32 * 1024 * 1024
 
-    private static func readSnapshot(root: URL, path: IndexedPath) -> FileSnapshot? {
-        let url = root.appendingPathComponent(path.relativePath)
-        if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > maximumSearchableFileSize {
-            return nil
+    private func readSnapshot(context: SearchContext, path: IndexedPath) -> FileSnapshot? {
+        if let override = seams.readSnapshot {
+            return override(context.root, path)
         }
-        return try? FileStore().readSnapshot(from: url)
+        guard let authority = context.authority else { return nil }
+        let url = context.root.appendingPathComponent(path.relativePath)
+        return try? FileStore().readSnapshot(
+            from: url, under: authority, indexedParent: path.indexedParent, maximumBytes: Self.maximumSearchableFileSize
+        )
     }
 
     private static func validationFailure(query: String, options: SearchOptions,

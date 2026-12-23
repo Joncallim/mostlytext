@@ -3,6 +3,7 @@ import FileCore
 import Foundation
 @testable import MacDown2
 import Testing
+import Workspace
 
 extension SessionViewStateRoundTripTests {
     @Test func commandAliasesShareOneWindowAndSaveAsDoesNotFinishTheWait() async throws {
@@ -78,5 +79,137 @@ extension SessionViewStateRoundTripTests {
             guard ContinuousClock.now < deadline else { throw CommandSocketError.timedOut }
             try await Task.sleep(for: .milliseconds(5))
         }
+    }
+}
+
+extension CommandStdinIntegrationTests {
+    @Test(arguments: ["published", "unreadable", "partial", "replaced"])
+    func uncertainPipePublicationRequiresAFreshExactAuthoritativeRead(_ observation: String) async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let store = fixture.store
+        store.ambiguous = true
+        let coordinator = fixture.coordinator
+        coordinator.afterSessionRecoveryPersisted = {
+            coordinator.afterSessionRecoveryPersisted = nil
+            #expect(coordinator.commandStdinStages.count == 1)
+            #expect(coordinator.saveTask == nil)
+        }
+        var writes = 0
+        store.afterWrite = { [unowned store] attempted in
+            writes += 1
+            simulateReadback(observation, of: attempted, in: store)
+        }
+        let bytes = Data("pipe\r\ncafe\u{301}".utf8)
+        let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
+        let mailbox = CommandReplyMailbox()
+        try fixture.receiver.submit(CommandValidatedInput(request: request, bytes: bytes),
+                                    subscriber: UUID(), mailbox: mailbox)
+        try await wait { mailbox.snapshot?.isTerminal == true }
+        if observation != "published" {
+            // Let any pending coordinator save complete before looking for
+            // a second write over the uncertain or competing session.
+            await fixture.coordinator.awaitScheduledSessionSaveForTesting()
+        }
+        #expect(writes == 1)
+        #expect(fixture.coordinator.commandStdinStages.isEmpty)
+        if observation == "published" {
+            let restart = TabStore(sessionStore: store.base, recoveryBuffer: fixture.recovery)
+            await restart.restoreSessionIfNeeded()
+            let restored = try #require(restart.activeTab?.document)
+            #expect(Data(restored.text.utf8) == bytes)
+            #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
+            #expect(fixture.coordinator.controllers.first?.model.activeDocument?.recoveryEpoch == restored
+                .recoveryEpoch)
+        } else {
+            #expect(mailbox.snapshot?.events == [.rejected(requestID: request.id, reason: .recoveryUnavailable)])
+            #expect(fixture.coordinator.controllers.isEmpty)
+            #expect(store.base.loadSession()?.tabs.count == 1)
+        }
+    }
+
+    private func simulateReadback(_ observation: String, of attempted: WorkspaceSession, in store: Store) {
+        switch observation {
+        case "partial": store.observation = .partiallyReadable(attempted)
+        case "unreadable": store.observation = .unreadable
+        case "replaced":
+            guard !attempted.tabs.isEmpty else {
+                Issue.record("A refused hidden window triggered an empty session write")
+                return
+            }
+            var other = attempted
+            other.tabs[0].documentRecoveryEpoch = UUID()
+            #expect(store.base.saveSessionVerified(other))
+        default: break
+        }
+    }
+}
+
+extension CommandStdinIntegrationTests {
+    @Test(arguments: ["competing", "unchanged", "absent"])
+    func refusedPipePreservesOnlySafePendingVisibleSaves(_ state: String) async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let owner = try await draft(in: fixture)
+        let coordinator = fixture.coordinator
+        let store = fixture.store
+        let visible = try #require(owner.model.activeDocument?.id)
+        owner.updateTitleAndEditedState()
+        await coordinator.cancelAndDrainScheduledSessionSaveForTermination()
+        let other = try otherSession(in: fixture)
+        if state == "unchanged" {
+            try #require(store.base.saveSessionVerified(other))
+        }
+        // Hold a previously scheduled visible save at the end of its
+        // debounce. It has not yet captured any tab or document state.
+        let gate = Gate()
+        defer { gate.release() }
+        let pending = Task { @MainActor in
+            await gate.pass()
+            guard !Task.isCancelled else { return }
+            _ = await coordinator.saveSessionResult(isAutosave: true)
+        }
+        coordinator.saveTask = pending
+        try await wait { gate.entered }
+        store.refuses = state != "competing"
+        store.ambiguous = true
+        store.afterWrite = { [unowned store] _ in
+            #expect(store.base.saveSessionVerified(other))
+        }
+        try await expectRejectedCommand(in: fixture)
+        store.afterWrite = nil
+        store.refuses = false
+        store.ambiguous = false
+        gate.release()
+        await pending.value
+        let readback = store.base.loadSession()
+        if state == "competing" {
+            #expect(readback == other)
+        } else {
+            #expect(readback?.tabs.compactMap(\.untitledDocumentID) == [visible])
+        }
+        owner.model.tabStore.updateActiveDocument { $0.edited(text: "intentional later edit") }
+        coordinator.scheduleSaveSession()
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        #expect(store.base.loadSession()?.tabs.compactMap(\.untitledDocumentID) == [visible])
+    }
+
+    private func otherSession(in fixture: Fixture) throws -> WorkspaceSession {
+        let url = fixture.directory.appendingPathComponent("other.md")
+        try Data("different".utf8).write(to: url)
+        let tab = TabRecord(id: UUID(), fileURL: url)
+        return WorkspaceSession(tabs: [tab], activeTabID: tab.id)
+    }
+
+    private func expectRejectedCommand(in fixture: Fixture) async throws {
+        let bytes = Data("unconfirmed".utf8)
+        let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
+        let mailbox = CommandReplyMailbox()
+        try fixture.receiver.submit(CommandValidatedInput(request: request, bytes: bytes),
+                                    subscriber: UUID(), mailbox: mailbox)
+        try await wait { mailbox.snapshot?.isTerminal == true }
+        #expect(mailbox.snapshot?.events == [.rejected(requestID: request.id, reason: .recoveryUnavailable)])
+        #expect(fixture.coordinator.controllers.count == 1)
+        #expect(fixture.coordinator.commandStdinStages.isEmpty)
     }
 }

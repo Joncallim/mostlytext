@@ -1,3 +1,4 @@
+import FileTree
 import Foundation
 import TextSearch
 
@@ -30,8 +31,8 @@ extension WindowController {
         folderSearchModel.hasUnsavedOpenDocument = { [weak coordinator] url in
             coordinator?.hasUnsavedOpenDocument(at: url) ?? false
         }
-        folderSearchModel.fileWasRewritten = { [weak coordinator] url in
-            coordinator?.recentFileDocuments.noteWrite(of: url)
+        folderSearchModel.fileWasRewritten = { [weak coordinator] rewrite in
+            coordinator?.recentFileDocuments.noteWrite(rewrite)
         }
         fileTreeModel.onDidMutate = { [weak self] in
             Task { await self?.refreshWorkspaceIndex() }
@@ -52,8 +53,7 @@ extension WindowController {
               let root = fileTreeModel.rootAccessURL
         else { return }
         guard fileTreeModel.selectedRootIsCurrent else {
-            stopWorkspaceEvents()
-            retireWorkspaceResults()
+            invalidateWorkspaceIndex()
             return
         }
         if workspaceEventRoot != root {
@@ -67,8 +67,10 @@ extension WindowController {
         }
         workspaceIndexBuildGeneration &+= 1
         let build = workspaceIndexBuildGeneration
-        guard let indexState = await rebuildWorkspaceIndexWithMonitoring(root: root, request: request, build: build)
+        guard let indexState = await rebuildWorkspaceIndexWithMonitoring(root: root, request: request, build: build),
+              ownsWorkspaceIndexBuild(root: root, request: request, build: build)
         else { return }
+        folderSearchModel.indexState = indexState
         if case .ready = indexState {
             lastWorkspaceIndexRefresh = Date()
             lastWorkspaceIndexRefreshRoot = root
@@ -97,6 +99,7 @@ extension WindowController {
         -> WorkspaceFileIndex.State? {
         var monitoringRescans = 0
         while true {
+            folderSearchModel.indexState = .building
             await workspaceFileIndex.rebuild(root: root)
             guard ownsWorkspaceIndexBuild(root: root, request: request, build: build) else { return nil }
             let monitoring = await workspaceFileIndex.monitoringSnapshot()
@@ -115,7 +118,7 @@ extension WindowController {
             // The target could change after the walk but before the expanded
             // stream starts. Keep old rows inert and scan once under the new
             // coverage before publishing an actionable result.
-            retireWorkspaceResults()
+            retireWorkspaceResults(keepingReview: true)
             monitoringRescans += 1
             if monitoringRescans < 3 {
                 continue
@@ -126,8 +129,13 @@ extension WindowController {
     }
 
     private func ownsWorkspaceIndexBuild(root: URL, request: UInt, build: UInt) -> Bool {
-        !isClosed && workspaceRootRequestGeneration == request
-            && workspaceIndexBuildGeneration == build && fileTreeModel.rootAccessURL == root
+        guard !isClosed, workspaceRootRequestGeneration == request,
+              workspaceIndexBuildGeneration == build, fileTreeModel.rootAccessURL == root else { return false }
+        guard fileTreeModel.selectedRootIsCurrent else {
+            invalidateWorkspaceIndex()
+            return false
+        }
+        return true
     }
 
     /// Reserve a root request at the user's choice, before an unstructured
@@ -135,7 +143,8 @@ extension WindowController {
     /// the dispatch-to-task gap.
     @discardableResult
     func enqueueFileTreeRoot(_ url: URL?, accessURL: URL? = nil) -> Task<Void, Never> {
-        let request = beginFileTreeRootRequest()
+        let selection = SelectedFolder(url, accessURL: accessURL)
+        let request = beginFileTreeRootRequest(selection)
         let association = model.folderAssociationRevision
         return Task { @MainActor [weak self] in
             guard let self, !isClosed,
@@ -143,7 +152,13 @@ extension WindowController {
                   model.folderAssociationRevision == association,
                   model.folderURL?.standardizedFileURL == url?.standardizedFileURL
             else { return }
-            await applyFileTreeRoot(url, accessURL: accessURL, request: request)
+            await applyFileTreeRoot(selection, request: request) {
+                self.model.folderAssociationRevision == association
+            }
+            if workspaceRootRequestGeneration == request, !isClosed,
+               model.folderAssociationRevision == association, !selection.isCurrent {
+                model.setFolderRoot(nil)
+            }
         }
     }
 
@@ -166,12 +181,16 @@ extension WindowController {
     /// A `nil` root (closing the folder) clears the index instead of
     /// rebuilding it, so a stale snapshot from a previously-open folder can
     /// never leak into a later Quick Open query in this same window.
-    func setFileTreeRoot(_ url: URL?, accessURL: URL? = nil) async {
-        let request = beginFileTreeRootRequest()
-        await applyFileTreeRoot(url, accessURL: accessURL, request: request)
+    func setFileTreeRoot(
+        _ url: URL?, accessURL: URL? = nil, shouldContinue: (@MainActor () -> Bool)? = nil
+    ) async {
+        let selection = SelectedFolder(url, accessURL: accessURL)
+        let request = beginFileTreeRootRequest(selection)
+        await applyFileTreeRoot(selection, request: request, shouldContinue: shouldContinue)
     }
 
-    private func beginFileTreeRootRequest() -> UInt {
+    private func beginFileTreeRootRequest(_ selection: SelectedFolder) -> UInt {
+        workspaceRootSelection = selection
         stopWorkspaceEvents()
         workspaceRootRequestGeneration &+= 1
         let request = workspaceRootRequestGeneration
@@ -192,11 +211,34 @@ extension WindowController {
         return request
     }
 
-    private func applyFileTreeRoot(_ url: URL?, accessURL: URL?, request: UInt) async {
+    private func abandonRootRequest(_ request: UInt) async {
+        guard !isClosed, workspaceRootRequestGeneration == request else { return }
+        invalidateWorkspaceIndex()
+        workspaceTreeRootAppliedGeneration = nil
+        pendingFolderSearchRoot = nil
+        pendingFolderSearchRootGeneration = nil
+        folderSearchModel.setRoot(nil)
+        await fileTreeModel.setRoot(nil)
+        guard !isClosed, workspaceRootRequestGeneration == request else { return }
+        await workspaceFileIndex.clear()
+        guard !isClosed, workspaceRootRequestGeneration == request else { return }
+        // An abandoned request settles as empty. A later valid open can
+        // adopt a folder without superseding a newer request in flight.
+        workspaceTreeRootAppliedGeneration = request
+    }
+
+    private func applyFileTreeRoot(
+        _ selection: SelectedFolder, request: UInt, shouldContinue: (@MainActor () -> Bool)? = nil
+    ) async {
+        func admitted() -> Bool {
+            !isClosed && workspaceRootRequestGeneration == request
+                && selection.isCurrent && (shouldContinue?() ?? true)
+        }
         await beforeRootRebuild?()
-        guard !isClosed, workspaceRootRequestGeneration == request else { return }
-        await fileTreeModel.setRoot(url, accessURL: accessURL)
-        guard !isClosed, workspaceRootRequestGeneration == request else { return }
+        guard admitted() else { return await abandonRootRequest(request) }
+        await fileTreeModel.setRoot(selection.root, accessURL: selection.access)
+        guard admitted(), selection.root == nil || fileTreeModel.selectedRootIsCurrent
+        else { return await abandonRootRequest(request) }
         workspaceTreeRootAppliedGeneration = request
         if let root = fileTreeModel.rootAccessURL {
             _ = startWorkspaceEvents(paths: [root.path], root: root, request: request)
@@ -223,10 +265,11 @@ extension WindowController {
         pendingFolderSearchRootGeneration = request
         workspaceIndexBuildGeneration &+= 1
         let build = workspaceIndexBuildGeneration
-        guard let indexState = await rebuildWorkspaceIndexWithMonitoring(
-            root: indexRoot, request: request, build: build
-        )
+        let result = await rebuildWorkspaceIndexWithMonitoring(root: indexRoot, request: request, build: build)
+        guard admitted() else { return await abandonRootRequest(request) }
+        guard let indexState = result, ownsWorkspaceIndexBuild(root: indexRoot, request: request, build: build)
         else { return }
+        folderSearchModel.indexState = indexState
         if case .ready = indexState {
             lastWorkspaceIndexRefresh = Date()
             lastWorkspaceIndexRefreshRoot = indexRoot
@@ -281,8 +324,7 @@ extension WindowController {
         guard !isClosed, workspaceRootRequestGeneration == request,
               fileTreeModel.rootAccessURL == root else { return }
         if event == .rootChanged || !fileTreeModel.selectedRootIsCurrent {
-            stopWorkspaceEvents()
-            retireWorkspaceResults()
+            invalidateWorkspaceIndex(keepingReview: fileTreeModel.selectedRootIsCurrent)
         }
         workspaceEventDebounceTask?.cancel()
         workspaceEventDebounceTask = Task { @MainActor [weak self] in
@@ -307,11 +349,41 @@ extension WindowController {
         }
     }
 
-    private func retireWorkspaceResults() {
+    /// The root stream and the tree scope can be lost independently. A
+    /// suspended walk must not reattach either to a reused path. An event
+    /// for an external target can leave the original selected root intact.
+    func invalidateWorkspaceIndex(keepingReview: Bool = false) {
+        workspaceIndexBuildGeneration &+= 1
+        stopWorkspaceEvents()
+        retireWorkspaceResults(keepingReview: keepingReview)
+    }
+
+    private func retireWorkspaceResults(keepingReview: Bool) {
         lastWorkspaceIndexRefresh = nil
         lastWorkspaceIndexRefreshRoot = nil
         lastWorkspaceIndexRefreshGeneration = nil
         coordinator?.closeQuickOpenIfOrigin(self)
-        folderSearchModel.rootAccessWasRevoked()
+        folderSearchModel.rootAccessWasRevoked(keepingReview: keepingReview)
+    }
+}
+
+/// Snapshot the user's directory before dispatch. Two separately valid paths
+/// are insufficient if the bookmark and the visible alias now lead apart.
+struct SelectedFolder {
+    let root: URL?
+    let access: URL?
+    let identity: FileTreeRootIdentity?
+
+    init(_ url: URL?, accessURL: URL?) {
+        root = url?.standardizedFileURL
+        access = accessURL?.standardizedFileURL
+        identity = root.flatMap { FileTreeRootIdentity(url: $0) }
+    }
+
+    var isCurrent: Bool {
+        guard let root else { return access == nil }
+        guard let identity, FileTreeRootIdentity(url: root) == identity else { return false }
+        guard let access, access != root else { return true }
+        return FileTreeRootIdentity(url: access) == identity
     }
 }

@@ -21,11 +21,11 @@ struct EditorFindModelHeldSearchTests {
         #expect(model.replaceAllTransaction(with: "replacement") == nil)
     }
 
-    private func startHeldSearch(_ model: EditorFindModel, in text: String) async -> Task<Bool, Never> {
-        let search = Task { await model.updateMatches(in: text) }
-        while !model.isSearching {
-            await Task.yield()
-        }
+    /// Reserve the generation synchronously. Its publication has to return to this
+    /// actor, so cancellation below always runs first, even under parallel test load.
+    private func startHeldSearch(_ model: EditorFindModel, in text: String) -> Task<Bool, Never> {
+        let search = model.beginSearch(in: text)
+        #expect(model.isSearching)
         return search
     }
 
@@ -34,7 +34,7 @@ struct EditorFindModelHeldSearchTests {
         let live = "foo bar foo"
         let model = EditorFindModel(query: "(a+)+$")
         model.options = SearchOptions(isRegex: true)
-        let held = await startHeldSearch(model, in: pathological)
+        let held = startHeldSearch(model, in: pathological)
 
         model.cancelPendingSearch() // Find closed while the search is in flight
         #expect(!model.isSearching)
@@ -63,7 +63,7 @@ struct EditorFindModelHeldSearchTests {
         await model.updateMatches(in: earlier)
         #expect(model.matchesAreCurrent(forLiveText: earlier))
         let later = String(repeating: "a", count: 40) + "!"
-        let held = await startHeldSearch(model, in: later)
+        let held = startHeldSearch(model, in: later)
 
         model.cancelPendingSearch()
         _ = await held.value
@@ -75,7 +75,7 @@ struct EditorFindModelHeldSearchTests {
     @Test func aCloseWithNoLaterSearchLeavesNothingToReplace() async {
         let model = EditorFindModel(query: "(a+)+$")
         model.options = SearchOptions(isRegex: true)
-        let held = await startHeldSearch(model, in: String(repeating: "a", count: 40) + "!")
+        let held = startHeldSearch(model, in: String(repeating: "a", count: 40) + "!")
 
         model.cancelPendingSearch()
         let published = await held.value

@@ -31,7 +31,7 @@ struct HTMLPreviewPane: View {
             ZStack(alignment: .top) {
                 switch previewMode {
                 case .source:
-                    HTMLSourceView(source: text)
+                    HTMLSourceView(source: SourceAnalysisText(text))
                         .accessibilityIdentifier("htmlSourcePane")
                 case .rendered, .outline:
                     SecuredHTMLPreviewView(document: document, tabID: tab.id)
@@ -85,8 +85,8 @@ struct HTMLPreviewPane: View {
 
 /// Read-only source view for the HTML preview's `.source` mode: the raw
 /// document text, monospaced, never editable.
-private struct HTMLSourceView: NSViewRepresentable {
-    let source: String
+struct HTMLSourceView: NSViewRepresentable {
+    let source: SourceAnalysisText
 
     func makeNSView(context _: Context) -> NSScrollView {
         let textView = NSTextView()
@@ -101,7 +101,7 @@ private struct HTMLSourceView: NSViewRepresentable {
         textView.isHorizontallyResizable = false
         textView.autoresizingMask = [.width]
         textView.textContainer?.widthTracksTextView = true
-        textView.string = source
+        textView.string = source.text
 
         let scrollView = NSScrollView()
         scrollView.documentView = textView
@@ -111,9 +111,12 @@ private struct HTMLSourceView: NSViewRepresentable {
     }
 
     func updateNSView(_ scrollView: NSScrollView, context _: Context) {
-        guard let textView = scrollView.documentView as? NSTextView,
-              textView.string != source
-        else { return }
-        textView.string = source
+        guard let textView = scrollView.documentView as? NSTextView else { return }
+        updateSource(in: textView)
+    }
+
+    func updateSource(in textView: NSTextView) {
+        guard !textView.string.isExactlyEqual(to: source.text) else { return }
+        textView.string = source.text
     }
 }

@@ -62,6 +62,8 @@ enum FolderSearchTestSupport {
     static func makeCoordinator() -> WindowCoordinator {
         let preferences = FileTreePreferences()
         return WindowCoordinator(
+            // A prior window's debounced save must not become this fixture's launch session.
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
             recoveryBuffer: RecoveryBuffer(recoveryDirectory: FileManager.default.temporaryDirectory
                 .appendingPathComponent(UUID().uuidString)),
             themeController: ThemeController(),

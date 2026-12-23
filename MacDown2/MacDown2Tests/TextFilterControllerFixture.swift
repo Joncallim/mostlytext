@@ -18,6 +18,8 @@ extension TextFilterCoordinatorTests {
     ) throws -> Fixture {
         let preferences = FileTreePreferences()
         let coordinator = WindowCoordinator(
+            // A prior window's debounced save must not become this fixture's launch session.
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,

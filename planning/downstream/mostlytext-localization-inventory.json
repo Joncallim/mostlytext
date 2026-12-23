@@ -1994,6 +1994,7 @@
         "pl": "needs_review"
       },
       "callsites": [
+        "MacDown2/MacDown2/FolderReplaceSheet.swift:28",
         "MacDown2/MacDown2/WindowController+Close.swift:70",
         "MacDown2/MacDown2/WindowController+Close.swift:128",
         "MacDown2/MacDown2/WindowController+Encoding.swift:62",
@@ -2735,7 +2736,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+FileTree.swift:255"
+        "MacDown2/MacDown2/WindowCoordinator+FileTree.swift:232"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -3158,7 +3159,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ThemeCatalogModel+Actions.swift:162"
+        "MacDown2/MacDown2/ThemePickerDisplayName.swift:28"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -3397,7 +3398,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ThemeCatalogModel+Actions.swift:175"
+        "MacDown2/MacDown2/ThemePickerDisplayName.swift:29"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -3635,9 +3636,9 @@
       "target": "MacDown2",
       "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
       "bundle": "Bundle.main (project target resource)",
-      "key": "Default layout for new tabs",
-      "source_default_value": "Default layout for new tabs",
-      "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
+      "key": "Default layout",
+      "source_default_value": "Default layout",
+      "translator_comment": "Preview layout used by any tab without its own override. French, Japanese and Polish need native review.",
       "required_locales": [
         "fr",
         "ja",
@@ -4359,6 +4360,39 @@
       "target": "MacDown2",
       "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
       "bundle": "Bundle.main (project target resource)",
+      "key": "Exclude files",
+      "source_default_value": "Exclude files",
+      "translator_comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
       "key": "Expand",
       "source_default_value": "Expand",
       "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
@@ -4748,7 +4782,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+FileTree.swift:252"
+        "MacDown2/MacDown2/WindowCoordinator+FileTree.swift:229"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -4946,7 +4980,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/OutlineRowView.swift:121"
+        "MacDown2/MacDown2/OutlineRowView.swift:122"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -5309,7 +5343,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+Editing.swift:128"
+        "MacDown2/MacDown2/JSONFormattingCommand.swift:49"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -5344,7 +5378,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+Editing.swift:127"
+        "MacDown2/MacDown2/JSONFormattingCommand.swift:48"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -6226,6 +6260,72 @@
       "target": "MacDown2",
       "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
       "bundle": "Bundle.main (project target resource)",
+      "key": "Include files",
+      "source_default_value": "Include files",
+      "translator_comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
+      "key": "Include hidden files",
+      "source_default_value": "Include hidden files",
+      "translator_comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
       "key": "Increase Indent",
       "source_default_value": "Increase Indent",
       "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
@@ -6275,6 +6375,77 @@
             "type": "lld"
           }
         ],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
+      "key": "Indexed files: %lld",
+      "source_default_value": "Indexed files: %lld",
+      "translator_comment": "Sidebar status after the current folder index is ready. The number counts files.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [
+          {
+            "position": 1,
+            "type": "lld"
+          }
+        ],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
+      "key": "Indexing files…",
+      "source_default_value": "Indexing files…",
+      "translator_comment": "The folder scan is running. Quick Open and folder search await the new index.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
         "contains_inflection_markup": false
       },
       "variants": {
@@ -6528,6 +6699,39 @@
       "target": "MacDown2",
       "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
       "bundle": "Bundle.main (project target resource)",
+      "key": "Invalid regular expression",
+      "source_default_value": "Invalid regular expression",
+      "translator_comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
       "key": "Italic",
       "source_default_value": "Italic",
       "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
@@ -6688,7 +6892,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+FileTree.swift:256"
+        "MacDown2/MacDown2/WindowCoordinator+FileTree.swift:233"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -7855,7 +8059,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ExternalFileStatusView.swift:151"
+        "MacDown2/MacDown2/ExternalFileStatusView.swift:152"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -7888,7 +8092,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ExternalFileStatusView.swift:157"
+        "MacDown2/MacDown2/ExternalFileStatusView.swift:158"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -8295,6 +8499,39 @@
         "MacDown2/MacDown2/AppPaletteCommand.swift:77"
       ],
       "callsite_evidence": "direct_literal_static_match",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
+      "key": "Next matches",
+      "source_default_value": "Next matches",
+      "translator_comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
@@ -9626,7 +9863,7 @@
       },
       "callsites": [
         "MacDown2/MacDown2/HTMLPreviewPane.swift:79",
-        "MacDown2/MacDown2/OutlineRowView.swift:122"
+        "MacDown2/MacDown2/OutlineRowView.swift:123"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -10072,6 +10309,39 @@
             "type": "@"
           }
         ],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
+      "key": "Previous matches",
+      "source_default_value": "Previous matches",
+      "translator_comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
         "contains_inflection_markup": false
       },
       "variants": {
@@ -10792,8 +11062,10 @@
         "ja": "needs_review",
         "pl": "needs_review"
       },
-      "callsites": [],
-      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "callsites": [
+        "MacDown2/MacDown2/FolderReplaceSheet.swift:30"
+      ],
+      "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
@@ -11190,6 +11462,39 @@
       "key": "Replacement text",
       "source_default_value": "Replacement text",
       "translator_comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
+      "key": "Replacement text is used literally.",
+      "source_default_value": "Replacement text is used literally.",
+      "translator_comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
       "required_locales": [
         "fr",
         "ja",
@@ -11620,7 +11925,7 @@
       },
       "callsites": [
         "MacDown2/MacDown2/AppPaletteCommand.swift:125",
-        "MacDown2/MacDown2/WindowCoordinator+FileTree.swift:254",
+        "MacDown2/MacDown2/WindowCoordinator+FileTree.swift:231",
         "MacDown2/MacDown2/WindowCoordinator+Workspace.swift:15"
       ],
       "callsite_evidence": "direct_literal_static_match",
@@ -11763,6 +12068,39 @@
       "target": "MacDown2",
       "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
       "bundle": "Bundle.main (project target resource)",
+      "key": "Saved font unavailable",
+      "source_default_value": "Saved font unavailable",
+      "translator_comment": "Font family picker when a saved family is missing on this Mac. French, Japanese and Polish need native review.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
       "key": "Saving export…",
       "source_default_value": "Saving export…",
       "translator_comment": "Ordinary export progress or cancellation control. Non-English values are review drafts pending native language and layout acceptance.",
@@ -11855,9 +12193,42 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/OutlineRowView.swift:123"
+        "MacDown2/MacDown2/OutlineRowView.swift:124"
       ],
       "callsite_evidence": "direct_literal_static_match",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
+      "key": "Search Options",
+      "source_default_value": "Search Options",
+      "translator_comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
@@ -11890,7 +12261,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/FindBarView.swift:397"
+        "MacDown2/MacDown2/FindBarView.swift:368"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -11958,7 +12329,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/FindBarView.swift:398"
+        "MacDown2/MacDown2/FindBarView.swift:369"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -12263,6 +12634,39 @@
         "MacDown2/MacDown2/ExportPanelView.swift:21"
       ],
       "callsite_evidence": "direct_literal_static_match",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
+      "key": "Separate patterns with commas, like *.md, *.txt. Exclusions take priority.",
+      "source_default_value": "Separate patterns with commas, like *.md, *.txt. Exclusions take priority.",
+      "translator_comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
@@ -13598,7 +14002,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ExternalFileStatusView.swift:160"
+        "MacDown2/MacDown2/ExternalFileStatusView.swift:161"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -13633,7 +14037,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ExternalFileStatusView.swift:148"
+        "MacDown2/MacDown2/ExternalFileStatusView.swift:149"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -13668,7 +14072,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ExternalFileStatusView.swift:154"
+        "MacDown2/MacDown2/ExternalFileStatusView.swift:155"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -14825,7 +15229,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/WindowCoordinator+FileTree.swift:253"
+        "MacDown2/MacDown2/WindowCoordinator+FileTree.swift:230"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -15095,8 +15499,10 @@
         "ja": "needs_review",
         "pl": "needs_review"
       },
-      "callsites": [],
-      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "callsites": [
+        "MacDown2/MacDown2/FolderReplaceSheet.swift:23"
+      ],
+      "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
@@ -15525,7 +15931,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/SidebarView.swift:75"
+        "MacDown2/MacDown2/SidebarView.swift:68"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -15629,8 +16035,8 @@
         "MacDown2/MacDown2/ExportCoordinator.swift:104",
         "MacDown2/MacDown2/WindowController+Close.swift:76",
         "MacDown2/MacDown2/WindowController+Encoding.swift:52",
-        "MacDown2/MacDown2/WindowController.swift:140",
-        "MacDown2/MacDown2/WindowController.swift:218",
+        "MacDown2/MacDown2/WindowController.swift:138",
+        "MacDown2/MacDown2/WindowController.swift:216",
         "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift:27"
       ],
       "callsite_evidence": "direct_literal_static_match",
@@ -15666,7 +16072,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/OutlineRowView.swift:113"
+        "MacDown2/MacDown2/OutlineRowView.swift:114"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -16389,7 +16795,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/FolderSearchView.swift:215"
+        "MacDown2/MacDown2/FolderSearchView.swift:202"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -16424,7 +16830,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/FolderSearchView.swift:206"
+        "MacDown2/MacDown2/FolderSearchView.swift:193"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -16459,7 +16865,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/FolderSearchView.swift:207"
+        "MacDown2/MacDown2/FolderSearchView.swift:194"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -16694,7 +17100,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/FolderSearchView.swift:208"
+        "MacDown2/MacDown2/FolderSearchView.swift:195"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -16764,7 +17170,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/FolderSearchView.swift:209"
+        "MacDown2/MacDown2/FolderSearchView.swift:196"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -17065,7 +17471,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/FolderSearchView.swift:217"
+        "MacDown2/MacDown2/FolderSearchView.swift:204"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -18721,7 +19127,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextTransforms+LineEndings.swift:46"
+        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextTransforms+LineEndings.swift:55"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -19531,7 +19937,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:46"
+        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:47"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -19846,7 +20252,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:43"
+        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:44"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -25274,7 +25680,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift:214"
+        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift:204"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -25376,7 +25782,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift:180"
+        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift:173"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"

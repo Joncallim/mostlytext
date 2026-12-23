@@ -44,6 +44,7 @@ enum HeadingNativeHarness {
                 MathPreviewLiveSourceTests.dispose(fixture)
             }
         }
+        #expect(fixture.coordinator.launchSession == nil, "Each mounted fixture must begin without prior tabs")
         fixture.controller.model.tabStore.setPreviewLayout(layout, for: fixture.tabID)
         let application = NSApplication.shared
         if !NSRunningApplication.current.isFinishedLaunching {
@@ -100,6 +101,8 @@ enum HeadingNativeHarness {
             mounted.content.layoutSubtreeIfNeeded()
             mounted.window.displayIfNeeded()
             if await condition() {
+                try #require(NSApp.keyWindow === mounted.window)
+                try #require(mounted.fixture.coordinator.controllers.count == 1)
                 return
             }
             try await Task.sleep(for: .milliseconds(10))

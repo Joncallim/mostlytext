@@ -23,7 +23,7 @@ final class OutlineNavigationUITests: XCTestCase {
         try? markdown.write(to: fixture, atomically: true, encoding: .utf8)
 
         app.launchArguments = [
-            "-UITesting",
+            "-UITesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
             "-sessionDir", sessionDir.path,
             "-openFiles", fixture.path,
         ]
@@ -44,14 +44,23 @@ final class OutlineNavigationUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: "outlineRow-\(id)").firstMatch
     }
 
+    private func waitForTransition(_ settled: () -> Bool) -> Bool {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while !settled(), ContinuousClock.now < deadline {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+        return settled()
+    }
+
     func testFocusOutlineRevealsRowsAndReturnJumpsTheEditor() {
-        let context = makeApp(markdown: """
+        let source = """
         # First
         Body under first.
 
         # Second
         Body under second.
-        """)
+        """
+        let context = makeApp(markdown: source)
         defer {
             context.app.terminate()
             cleanup(context)
@@ -71,16 +80,32 @@ final class OutlineNavigationUITests: XCTestCase {
         let secondRow = outlineRow(context.app, id: 1)
         XCTAssertTrue(secondRow.waitForExistence(timeout: 5))
 
-        focusOutline(context.app)
+        let window = context.app.windows.firstMatch
+        func gap() -> CGFloat {
+            textView.frame.minX - window.frame.minX
+        }
+        let initialGap = gap()
+        textView.click()
+        context.app.typeKey(.upArrow, modifierFlags: .command)
+        context.app.typeKey("s", modifierFlags: [.control, .command])
+        // A row can disappear before the split column collapses.
+        XCTAssertTrue(waitForTransition { !firstRow.exists && gap() < initialGap - 100 })
 
-        // Arrow down to the second row, then Return to jump the editor there.
-        context.app.typeKey(.downArrow, modifierFlags: [])
+        // A hidden split column previously reappeared with a selected row
+        // but Return still inserted a newline into the document.
+        focusOutline(context.app)
+        XCTAssertTrue(waitForTransition {
+            secondRow.exists && secondRow.isHittable && gap() >= initialGap - 2
+        })
         context.app.typeKey(.downArrow, modifierFlags: [])
         context.app.typeKey(.return, modifierFlags: [])
-
-        // The caret should have moved into the editor at/after "Second" — a
-        // coarse but reliable signal is that the editor regains key focus
-        // and the window is still showing the same document.
-        XCTAssertTrue(textView.waitForExistence(timeout: 5))
+        let count = context.app.staticTexts["statusBarCount"].firstMatch
+        let selected = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists AND (label == %@ OR value == %@)", "8 selected", "8 selected"),
+            object: count
+        )
+        XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 5), .completed)
+        XCTAssertEqual(textView.value as? String, source)
+        XCTAssertEqual(context.app.buttons["statusBarLineColumn"].firstMatch.label, "Ln 4, Col 1")
     }
 }

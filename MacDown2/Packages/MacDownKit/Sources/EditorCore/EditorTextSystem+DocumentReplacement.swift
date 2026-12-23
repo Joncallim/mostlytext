@@ -1,4 +1,5 @@
 import AppKit
+import FileCore
 import Foundation
 
 public extension EditorTextSystem {
@@ -14,12 +15,12 @@ public extension EditorTextSystem {
     /// The previous selection is preserved by clamping its location and
     /// length to the new text; a caret at the end of the source document
     /// stays at the end of the formatted document. When the replacement
-    /// equals the current text, nothing happens: no undo entry and no
+    /// exactly matches the current Unicode scalars, nothing happens: no undo entry and no
     /// publication, so formatting an already-formatted document never dirties
     /// it.
     func applyDocumentReplacement(_ replacement: String, undoActionName: String) {
         let oldLength = (textView.string as NSString).length
-        guard replacement != textView.string else { return }
+        guard !replacement.isExactlyEqual(to: textView.string) else { return }
         let newLength = (replacement as NSString).length
         let selection = textView.selectedRange()
 

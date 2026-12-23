@@ -3116,31 +3116,31 @@
         }
       }
     },
-    "Default layout for new tabs": {
-      "comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
+    "Default layout": {
+      "comment": "Preview layout used by any tab without its own override. French, Japanese and Polish need native review.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Default layout for new tabs"
+            "value": "Default layout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Disposition par défaut des nouveaux onglets"
+            "value": "Disposition par défaut"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "新規タブのデフォルトレイアウト"
+            "value": "デフォルトのレイアウト"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Domyślny układ nowych kart"
+            "value": "Domyślny układ"
           }
         }
       }
@@ -3705,6 +3705,35 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Przykładowe skrypty są już zainstalowane"
+          }
+        }
+      }
+    },
+    "Exclude files": {
+      "comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclude files"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fichiers à exclure"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "除外するファイル"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wyklucz pliki"
           }
         }
       }
@@ -5321,6 +5350,64 @@
         }
       }
     },
+    "Include files": {
+      "comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include files"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fichiers à inclure"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "対象ファイル"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uwzględnij pliki"
+          }
+        }
+      }
+    },
+    "Include hidden files": {
+      "comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include hidden files"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inclure les fichiers masqués"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "隠しファイルを含める"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uwzględnij ukryte pliki"
+          }
+        }
+      }
+    },
     "Increase Indent": {
       "comment": "Exact key from the current first-party Apple compiler extraction. French values are review drafts; other locale values retain their review states; native language/plural review remains required.",
       "localizations": {
@@ -5404,6 +5491,64 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Kod w tekście"
+          }
+        }
+      }
+    },
+    "Indexed files: %lld": {
+      "comment": "Sidebar status after the current folder index is ready. The number counts files.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indexed files: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fichiers indexés : %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "索引済みファイル数：%lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zindeksowane pliki: %lld"
+          }
+        }
+      }
+    },
+    "Indexing files…": {
+      "comment": "The folder scan is running. Quick Open and folder search await the new index.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indexing files…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Indexation des fichiers…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ファイルを索引付け中…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Indeksowanie plików…"
           }
         }
       }
@@ -5573,6 +5718,35 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Nieprawidłowy JSON"
+          }
+        }
+      }
+    },
+    "Invalid regular expression": {
+      "comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid regular expression"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Expression régulière non valide"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正規表現が正しくありません"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nieprawidłowe wyrażenie regularne"
           }
         }
       }
@@ -6960,6 +7134,35 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Nowa karta"
+          }
+        }
+      }
+    },
+    "Next matches": {
+      "comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next matches"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Résultats suivants"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "次の検索結果"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Następne wyniki"
           }
         }
       }
@@ -8388,6 +8591,35 @@
         }
       }
     },
+    "Previous matches": {
+      "comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous matches"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Résultats précédents"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "前の検索結果"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Poprzednie wyniki"
+          }
+        }
+      }
+    },
     "Previously disabled": {
       "extractionState": "manual",
       "comment": "Whole-installation migration and legacy policy copy. Translation and native layout acceptance remain tracked in #17.",
@@ -9565,6 +9797,35 @@
         }
       }
     },
+    "Replacement text is used literally.": {
+      "comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replacement text is used literally."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le texte de remplacement est utilisé tel quel."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "置換文字列は入力したとおりに使用されます。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tekst zastępczy jest wstawiany dosłownie."
+          }
+        }
+      }
+    },
     "Replacing %lld of %lld…": {
       "comment": "Folder replacement progress with completed and total counts. French, Japanese and Polish are review drafts pending native-language acceptance.",
       "localizations": {
@@ -9989,6 +10250,35 @@
         }
       }
     },
+    "Saved font unavailable": {
+      "comment": "Font family picker when a saved family is missing on this Mac. French, Japanese and Polish need native review.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved font unavailable"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Police enregistrée indisponible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保存したフォントは使用できません"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zapisana czcionka niedostępna"
+          }
+        }
+      }
+    },
     "Saving export…": {
       "comment": "Ordinary export progress or cancellation control. Non-English values are review drafts pending native language and layout acceptance.",
       "localizations": {
@@ -10065,6 +10355,35 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Szukaj"
+          }
+        }
+      }
+    },
+    "Search Options": {
+      "comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Options"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Options de recherche"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "検索オプション"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opcje wyszukiwania"
           }
         }
       }
@@ -10360,6 +10679,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "Samodzielny HTML"
+          }
+        }
+      }
+    },
+    "Separate patterns with commas, like *.md, *.txt. Exclusions take priority.": {
+      "comment": "Folder search sidebar. The patterns are file name globs. Review translations in the sidebar or its search options.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separate patterns with commas, like *.md, *.txt. Exclusions take priority."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Séparez les motifs par des virgules, par exemple *.md, *.txt. Les exclusions sont prioritaires."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パターンは *.md, *.txt のようにコンマで区切ります。除外条件が優先されます。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Oddziel wzorce przecinkami, np. *.md, *.txt. Wykluczenia mają pierwszeństwo."
           }
         }
       }

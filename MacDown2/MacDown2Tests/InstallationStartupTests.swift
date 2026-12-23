@@ -256,3 +256,46 @@ struct InstallationStartupTests {
         #expect(UserDefaults.standard.persistentDomain(forName: fixture.app)?["development"] == nil)
     }
 }
+
+extension InstallationStartupTests {
+    @Test func unreadableReferencedDraftBlocksLaunchUntilTheSamePayloadCanBeRead() async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let recovery = RecoveryBuffer(recoveryDirectory: fixture.old.appendingPathComponent("Recovery"))
+        let epoch = try await recovery.mintRecoveryEpoch()
+        let id = UUID().uuidString
+        let draft = "\u{feff}Résumé\r\n本文"
+        try #require(await recovery.saveCurrentLifetime(content: draft, for: id, version: 1, epoch: epoch))
+        let tab = TabRecord(id: UUID(), untitledDocumentID: id, documentRecoveryEpoch: epoch)
+        let file = fixture.old.appendingPathComponent("session.json")
+        try #require(WorkspaceSessionStore(fileURL: file).saveSessionVerified(WorkspaceSession(tabs: [tab])))
+        let payload = await recovery.recoveryLocation(for: id, epoch: epoch)
+        try Data([0xFF]).write(to: payload)
+        let controller = fixture.controller { try InstallationPreferences(application: nil, workspace: nil) }
+        var ready = 0
+        controller.didBecomeReady = { ready += 1 }
+        await controller.begin()
+        #expect(controller.phase == .blocked && controller.canQuitWithoutSession && ready == 0)
+        let current = fixture.final.appendingPathComponent("installation-v1/State")
+        let session = current.appendingPathComponent("session.json")
+        let record = try #require(WorkspaceSessionStore(fileURL: session).loadSession()?.tabs.first)
+        #expect(record.id == tab.id && record.documentRecoveryEpoch == epoch)
+        let published = current.appendingPathComponent("Recovery").appendingPathComponent(payload.lastPathComponent)
+        #expect(try Data(contentsOf: published) == Data([0xFF]))
+        try Data(draft.utf8).write(to: published)
+        await controller.begin()
+        #expect(controller.phase == .ready && ready == 1)
+        #expect(try Data(contentsOf: payload) == Data([0xFF]))
+        let receipt = try #require(controller.takeLaunchRecovery())
+        #expect(controller.takeLaunchRecovery() == nil)
+        // A second read could fail. Ordinary restore must use the admitted
+        // bytes and original lifetime without consulting a different store.
+        try Data([0xFF]).write(to: published)
+        let tabs = TabStore(sessionStore: WorkspaceSessionStore(fileURL: session), recoveryBuffer: receipt.buffer)
+        await tabs.restoreSessionIfNeeded(using: receipt)
+        let document = try #require(tabs.tabs.first?.document)
+        #expect(document.recoveryEpoch == epoch)
+        #expect(document.text.utf8.elementsEqual(draft.utf8))
+        #expect(document.state == .dirty)
+    }
+}
