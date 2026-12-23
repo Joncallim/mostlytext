@@ -9,16 +9,22 @@ extension EditorTextSystem {
     func highlightViewport(limit: Int, resolvingPoints: () -> NSRange?) -> NSRange? {
         let revision = editRevision
         let length = textView.textStorage?.length ?? 0
-        guard limit > 0, length > 0, let scrollView else { return nil }
-        let clip = scrollView.contentView
-        let bounds = clip.bounds
-        guard !bounds.isEmpty, editRevision == revision else { return nil }
-        let measured = length > ContentHeightMeter.estimationThreshold
-            ? measuredParagraphs(in: clip, length: length, limit: limit) : nil
-        guard editRevision == revision, self.scrollView === scrollView,
-              let range = measured ?? resolvingPoints(), range.length > 0, range.length <= limit,
-              scrollView.contentView === clip, clip.bounds == bounds, self.scrollView === scrollView,
-              editRevision == revision else { return nil }
+        guard limit > 0, length > 0 else { return nil }
+        let visible: NSRange?
+        if length > ContentHeightMeter.estimationThreshold {
+            guard let scrollView else { return nil }
+            let clip = scrollView.contentView
+            let bounds = clip.bounds
+            guard !bounds.isEmpty, editRevision == revision else { return nil }
+            let measured = measuredParagraphs(in: clip, length: length, limit: limit)
+            guard editRevision == revision, self.scrollView === scrollView else { return nil }
+            visible = measured ?? resolvingPoints()
+            guard scrollView.contentView === clip, clip.bounds == bounds,
+                  self.scrollView === scrollView else { return nil }
+        } else {
+            visible = resolvingPoints()
+        }
+        guard editRevision == revision, let range = visible, range.length > 0, range.length <= limit else { return nil }
         return range
     }
 
