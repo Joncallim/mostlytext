@@ -9,21 +9,27 @@ import Workspace
 
 extension SessionViewStateRoundTripTests {
     enum Opening: CaseIterable, Sendable {
-        case split, paged, editorOnly, previewOnly, roundTrip, previewMoved, previewReload, previewReparse, previewQuit
+        case split, paged, editorOnly, previewOnly, roundTrip, previewMoved, previewReload, previewReparse
+        case previewQuit, previewQuitNewerDraft
+
+        var relaunches: Bool {
+            self == .previewQuit || self == .previewQuitNewerDraft
+        }
 
         var readsInPreview: Bool {
             self == .previewMoved || reloadsInPreview || self == .previewReparse
         }
 
         var reloadsInPreview: Bool {
-            self == .previewReload || self == .previewQuit
+            self == .previewReload || relaunches
         }
 
         var layout: PreviewLayoutMode {
             switch self {
             case .split, .paged, .roundTrip: .split(fraction: 0.5)
             case .editorOnly: .editorOnly
-            case .previewOnly, .previewMoved, .previewReload, .previewReparse, .previewQuit: .previewOnly
+            case .previewOnly, .previewMoved, .previewReload, .previewReparse, .previewQuit,
+                 .previewQuitNewerDraft: .previewOnly
             }
         }
     }
@@ -49,31 +55,32 @@ extension SessionViewStateRoundTripTests {
             cursorPosition: selection.location, selectionLength: selection.length,
             scrollOffset: paged ? 6600 : 1500, previewLayout: opening.layout
         )
-        let (restored, presented) = coordinator.restore(tabs: [tab])
-        let controller = try #require(restored)
-        let fixture = TextFilterCoordinatorTests.Fixture(
-            coordinator: coordinator,
-            controller: controller,
-            tabID: tab.id
-        )
-        defer { MathPreviewLiveSourceTests.dispose(fixture) }
-        let window = try #require(presented)
-        NSApp.activate()
-        coordinator.activate(controller: controller, activeID: tab.id)
-        window.makeKey()
-        try #require(NSApp.keyWindow === window)
-        let content = try #require(window.contentView)
-        let mounted = HeadingNativeHarness.Mounted(fixture: fixture, window: window, content: content, source: source)
+        let mounted = try present(tab, in: coordinator)
+        defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
+        let controller = mounted.fixture.controller
+        let window = mounted.window
         let editor = try #require(controller.editorStore.existingSystem(for: tab.id.uuidString))
         try await preparePanes(in: mounted, editor: editor, opening: opening)
-        if opening == .previewQuit {
+        if opening.relaunches {
             #expect(editor.textView.window == nil)
             let expectedOffset = 80 * ("## Section 0000\r\n\r\n" as NSString).length
             #expect(editor.viewportSnapshot().topVisibleUTF16Offset == expectedOffset)
             #expect(await coordinator.saveSessionResult().persisted)
-            let reopened = try decodeSavedTabs(sessions, expectedOffset: expectedOffset)
+            let reopened = try decodeSavedTabs(sessions, id: tab.id)
             window.orderOut(nil)
-            try await checkPreviewAfterRelaunch(sessions: reopened, recovery: recovery, selection: selection)
+            var draft: String?
+            if opening == .previewQuitNewerDraft {
+                // A newer payload can arrive for this lifetime before
+                // another session is published. Every line start is unchanged.
+                let changed = source.replacingOccurrences(of: "Section 0007", with: "Section 9907") + "Note\r\n"
+                try await recovery.save(
+                    content: changed, for: tab.document.id, version: 21, epoch: tab.document.recoveryEpoch
+                )
+                draft = changed
+            }
+            try await checkPreviewAfterRelaunch(
+                sessions: reopened, recovery: recovery, selection: selection, draft: draft
+            )
         } else {
             let minimum = opening.readsInPreview ? 77 : (paged ? 96 : 12)
             try await requireAlignedViewport(in: mounted, editor: editor, minimum: minimum)
@@ -84,25 +91,9 @@ extension SessionViewStateRoundTripTests {
         #expect(try Data(contentsOf: url) == Data(expected.utf8))
     }
 
-    private func decodeSavedTabs(_ sessions: MemorySessionStore, expectedOffset: Int) throws -> MemorySessionStore {
-        let bytes = try JSONEncoder().encode(#require(sessions.session))
-        let admission = WorkspaceSessionAdmission.decode(bytes)
-        #expect(admission.permitsPublication)
-        let decoded = try #require(admission.session)
-        #expect(decoded.tabs.first?.previewSourceOffset == expectedOffset)
-        let reopened = MemorySessionStore()
-        reopened.session = decoded
-        return reopened
-    }
-
-    private func checkPreviewAfterRelaunch(
-        sessions: MemorySessionStore, recovery: RecoveryBuffer, selection: NSRange
-    ) async throws {
-        let store = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
-        await store.restoreSessionIfNeeded()
-        let tab = try #require(store.tabs.first)
-        #expect(tab.previewLayout == .previewOnly)
-        let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
+    private func present(
+        _ tab: WorkspaceTab, in coordinator: WindowCoordinator
+    ) throws -> HeadingNativeHarness.Mounted {
         let (restored, presented) = coordinator.restore(tabs: [tab])
         let controller = try #require(restored)
         let fixture = TextFilterCoordinatorTests.Fixture(
@@ -110,17 +101,58 @@ extension SessionViewStateRoundTripTests {
             controller: controller,
             tabID: tab.id
         )
-        defer { MathPreviewLiveSourceTests.dispose(fixture) }
+        var presentedSuccessfully = false
+        defer {
+            if !presentedSuccessfully {
+                MathPreviewLiveSourceTests.dispose(fixture)
+            }
+        }
         let window = try #require(presented)
         NSApp.activate()
         coordinator.activate(controller: controller, activeID: tab.id)
         window.makeKey()
         try #require(NSApp.keyWindow === window)
         let content = try #require(window.contentView)
-        let mounted = HeadingNativeHarness.Mounted(
+        presentedSuccessfully = true
+        return HeadingNativeHarness.Mounted(
             fixture: fixture, window: window, content: content, source: tab.document.text
         )
+    }
+
+    private func decodeSavedTabs(_ sessions: MemorySessionStore, id: UUID) throws -> MemorySessionStore {
+        let bytes = try JSONEncoder().encode(#require(sessions.session))
+        let admission = WorkspaceSessionAdmission.decode(bytes)
+        #expect(admission.permitsPublication)
+        let decoded = try #require(admission.session)
+        #expect(bytes.range(of: Data("previewSourceOffset".utf8)) == nil)
+        #expect(sessions.workspaceState.previewReadingPositions[id]?.line == 161)
+        let reopened = MemorySessionStore()
+        reopened.workspaceState.previewReadingPositions = sessions.workspaceState.previewReadingPositions
+        reopened.session = decoded
+        return reopened
+    }
+
+    private func checkPreviewAfterRelaunch(
+        sessions: MemorySessionStore, recovery: RecoveryBuffer, selection: NSRange, draft: String?
+    ) async throws {
+        let store = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
+        await store.restoreSessionIfNeeded()
+        let tab = try #require(store.tabs.first)
+        #expect(tab.previewLayout == .previewOnly)
+        let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
+        let mounted = try present(tab, in: coordinator)
+        defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
+        let controller = mounted.fixture.controller
         let editor = try #require(controller.editorStore.existingSystem(for: tab.id.uuidString))
+        if let draft {
+            #expect(tab.document.text.utf8.elementsEqual(draft.utf8))
+            #expect(tab.document.state == .dirty)
+            try await requireAlignedViewport(in: mounted, editor: editor, minimum: -1, previewSection: 0)
+            #expect(controller.markdownPreviewNavigation.restoringTabID == nil)
+            #expect(editor.viewportSnapshot().topVisibleUTF16Offset == nil)
+            #expect(editor.selectedRange == selection)
+            return
+        }
         // Require the first actual Preview to reach the saved line before any
         // editor layout, input, mode change or corrective wheel event.
         try await requireAlignedViewport(in: mounted, editor: editor, minimum: 77, previewSection: 80)
@@ -140,33 +172,40 @@ extension SessionViewStateRoundTripTests {
         let controller = mounted.fixture.controller
         let coordinator = mounted.fixture.coordinator
         let id = mounted.fixture.tabID
-        let width = ("## Section 0000\r\n\r\n" as NSString).length
         controller.model.tabStore.setPreviewLayout(.previewOnly, for: id)
         try await HeadingNativeHarness.wait(in: mounted, stage: "second detach") {
             editor.isDetachedFromEditorView && editor.textView.window == nil
         }
         try await requireAlignedViewport(in: mounted, editor: editor, minimum: 77, previewSection: 80)
         #expect(await coordinator.saveSessionResult().persisted)
-        #expect(sessions.session?.tabs.first?.previewSourceOffset == 80 * width)
+        #expect(sessions.workspaceState.previewReadingPositions[id]?.line == 161)
         let scroll = try #require(controller.markdownPreviewNavigation.mounted?.scroll)
         scroll.queueHeadingJump(toLine: 41, animated: false) { true }
         try await requireAlignedViewport(in: mounted, editor: editor, minimum: 18, previewSection: 20)
+        #expect(editor.viewportSnapshot().topVisibleUTF16Offset == 20 * ("## Section 0000\r\n\r\n" as NSString).length)
+        sessions.session = nil
+        sessions.refusesSaves = true
+        #expect(await coordinator.saveSessionResult().persisted == false)
+        #expect(sessions.workspaceState.previewReadingPositions[id]?.line == 161)
+        sessions.refusesSaves = false
         #expect(await coordinator.saveSessionResult().persisted)
-        #expect(sessions.session?.tabs.first?.previewSourceOffset == 20 * width)
+        #expect(sessions.workspaceState.previewReadingPositions[id]?.line == 41)
         scroll.queueHeadingJump(toLine: 87, animated: false) { false }
         try await HeadingNativeHarness.wait(in: mounted, stage: "rejected heading") {
             scroll.headingJumpID == nil && !scroll.isJumping
         }
         #expect(await coordinator.saveSessionResult().persisted)
-        #expect(sessions.session?.tabs.first?.previewSourceOffset == 20 * width)
+        #expect(sessions.workspaceState.previewReadingPositions[id]?.line == 41)
         coordinator.afterSessionRecoveryPersisted = {
             scroll.previewVisibleBlockDidChange(index: 62, offsetWithinBlock: 0)
         }
         defer { coordinator.afterSessionRecoveryPersisted = nil }
         #expect(await coordinator.saveSessionResult().persisted)
-        #expect(sessions.session?.tabs.first?.previewSourceOffset == 62 * width)
+        #expect(sessions.workspaceState.previewReadingPositions[id]?.line == 125)
     }
+}
 
+extension SessionViewStateRoundTripTests {
     private func preparePanes(
         in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem, opening: Opening
     ) async throws {
@@ -221,7 +260,7 @@ extension SessionViewStateRoundTripTests {
                 !session.isParsing && session.publishedText?.utf8.elementsEqual(editor.textView.string.utf8) == true
             }
         }
-        guard opening != .previewQuit else { return }
+        guard !opening.relaunches else { return }
         controller.model.tabStore.setPreviewLayout(.split(fraction: 0.5), for: id)
     }
 
@@ -291,16 +330,6 @@ extension SessionViewStateRoundTripTests {
         editor.rememberPreviewPosition(line: 3, utf16Offset: 6, sourceLength: 7)
         editor.scrollOffset = 0
         #expect(editor.viewportSnapshot().topVisibleUTF16Offset == nil)
-        editor.scrollOffset = 17
-        for invalid in [-1, 1, 2, 7, Int.max] {
-            editor.restoreHiddenPreviewSourceOffset(invalid)
-            #expect(editor.hiddenPreviewSourceOffset == nil)
-            #expect(editor.scrollOffset == 17)
-        }
-        editor.restoreHiddenPreviewSourceOffset(3)
-        #expect(editor.hiddenPreviewSourceOffset == 3)
-        editor.selectedRange = NSRange(location: 1, length: 0)
-        #expect(editor.hiddenPreviewSourceOffset == nil)
     }
 
     @Test func hiddenFrameRejectsEqualLengthEditsAndAnotherEditor() async throws {

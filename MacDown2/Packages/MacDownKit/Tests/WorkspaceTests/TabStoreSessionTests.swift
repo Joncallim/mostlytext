@@ -168,49 +168,6 @@ struct TabStoreSessionTests {
         #expect(restored.tabs[0].previewLayout == .split(fraction: 0.7))
     }
 
-    @Test func changedCleanFileDropsHiddenReadingPositionButKeepsTheFallback() async throws {
-        let directory = temporaryDirectory()
-        defer { cleanup(directory) }
-        let url = directory.appendingPathComponent("sections.md")
-        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
-        try Data("ab\r\ncd".utf8).write(to: url)
-        let document = try FileDocument(fileURL: url, recoveryBuffer: recovery).load()
-        let record = TabRecord(
-            id: UUID(), fileURL: url, documentRecoveryEpoch: document.recoveryEpoch,
-            cursorPosition: 1, selectionLength: 1, scrollOffset: 30, previewSourceOffset: 4,
-            previewLayout: .previewOnly, baseSHA256: document.baselineSHA256
-        )
-        let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: recovery)
-        let same = try #require(await store.restoreTab(from: record))
-        #expect(same.previewSourceOffset == 4)
-        try Data("ef\r\ngh".utf8).write(to: url, options: .atomic)
-        let changed = try #require(await store.restoreTab(from: record))
-        #expect(changed.document.text == "ef\r\ngh")
-        #expect(changed.previewSourceOffset == nil)
-        #expect(changed.cursorPosition == 1)
-        #expect(changed.selectionLength == 1)
-        #expect(changed.scrollOffset == 30)
-    }
-
-    @Test func interruptedNewerDraftNeverInheritsAnOlderParagraph() async throws {
-        let directory = temporaryDirectory()
-        defer { cleanup(directory) }
-        let epoch = UUID()
-        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
-        let record = TabRecord(
-            id: UUID(), untitledDocumentID: "draft", documentRecoveryEpoch: epoch,
-            cursorPosition: 1, scrollOffset: 30, previewSourceOffset: 4, previewLayout: .previewOnly
-        )
-        let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: recovery)
-        try await recovery.save(content: "ab\r\ncd", for: "draft", version: 1, epoch: epoch)
-        #expect(try await store.restoreTab(from: record)?.previewSourceOffset == 4)
-        try await recovery.save(content: "ef\r\ngh", for: "draft", version: 2, epoch: epoch)
-        let changed = try #require(await store.restoreTab(from: record))
-        #expect(changed.document.text == "ef\r\ngh")
-        #expect(changed.previewSourceOffset == nil)
-        #expect(changed.scrollOffset == 30)
-    }
-
     @Test func previewLayoutIsClampedWhenStored() {
         let store = TabStore(sessionStore: FakeSessionStore())
         store.newTab()

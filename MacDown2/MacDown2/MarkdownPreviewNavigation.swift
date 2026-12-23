@@ -2,11 +2,41 @@ import EditorCore
 import FileCore
 import Preview
 import SwiftUI
+import Workspace
 
 /// The current Markdown Preview's source navigation, shared with window commands.
 @MainActor
 final class MarkdownPreviewNavigation {
-    var mounted: (tabID: UUID, scroll: ScrollSyncController)?
+    var mounted: (tabID: UUID, scroll: ScrollSyncController)? {
+        didSet {
+            if mounted?.scroll !== oldValue?.scroll || mounted?.tabID != oldValue?.tabID {
+                displayedFrame = nil
+            }
+        }
+    }
+
+    var displayedFrame: PreviewResourceParsedFrame?
+    private weak var restoringEditor: EditorTextSystem?
+    private struct PendingPosition {
+        let position: PreviewReadingPosition
+        let revision: UInt64
+        let selection: NSRange
+    }
+
+    private var pending: PendingPosition?
+
+    func stage(_ position: PreviewReadingPosition, for tabID: UUID, editor: EditorTextSystem) {
+        restoringTabID = tabID
+        restoringEditor = editor
+        pending = PendingPosition(position: position, revision: editor.contentRevision, selection: editor.selectedRange)
+    }
+
+    func pendingPosition(for tabID: UUID, editor: EditorTextSystem) -> PreviewReadingPosition? {
+        guard restoringTabID == tabID, editor === restoringEditor, let pending,
+              pending.revision == editor.contentRevision, pending.selection == editor.selectedRange
+        else { return nil }
+        return pending.position
+    }
 
     private weak var checkedEditor: EditorTextSystem?
     private var checkedRevision: UInt64?
@@ -43,6 +73,7 @@ final class MarkdownPreviewNavigation {
             defer { scheduled = nil }
             guard restoringTabID == tabID, mounted?.tabID == tabID, mounted?.scroll === scroll, attempt()
             else { return }
+            pending = nil
             restoringTabID = nil
         }
     }

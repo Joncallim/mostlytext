@@ -204,7 +204,11 @@ extension LaunchRestoreSettlingTests {
             cleanTab.baseSHA256 = try FileDocument(fileURL: clean, recoveryBuffer: coordinator.recoveryBuffer)
                 .load().baselineSHA256
             cleanTab.previewLayout = .previewOnly
-            cleanTab.previewSourceOffset = 4
+            let hint = try PreviewReadingPosition(
+                recoveryEpoch: #require(cleanTab.documentRecoveryEpoch), sourceSHA256: #require(cleanTab.baseSHA256),
+                line: 2
+            )
+            coordinator.workspaceStateStore.previewReadingPositions = [cleanTab.id: hint]
             cleanTab.scrollOffset = 17
         }
         var tabs = [dirty, cleanTab]
@@ -344,9 +348,18 @@ extension LaunchRestoreSettlingTests {
             #expect(restored.model.activeDocument?.text == "ef\r\ngh")
             let tab = try #require(restored.model.tabStore.activeTab)
             let editor = try #require(restored.editorStore.existingSystem(for: tab.id.uuidString))
-            #expect(editor.hiddenPreviewSourceOffset == nil)
+            restored.window?.makeKeyAndOrderFront(nil)
+            let navigation = restored.markdownPreviewNavigation
+            let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+            while ContinuousClock.now < deadline, navigation.restoringTabID != nil {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            #expect(navigation.displayedFrame != nil)
+            #expect(navigation.restoringTabID == nil)
+            #expect(editor.viewportSnapshot().topVisibleUTF16Offset == nil)
             #expect(editor.scrollOffset == 17)
             #expect(await coordinator.saveSession())
+            #expect(coordinator.workspaceStateStore.previewReadingPositions[tab.id] == nil)
         }
     }
 }

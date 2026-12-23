@@ -15,6 +15,7 @@ import Workspace
 @MainActor
 struct SessionViewStateRoundTripTests {
     final class MemorySessionStore: WorkspaceSessionStoring {
+        let workspaceState = TestWorkspaceStateStore()
         var session: WorkspaceSession?
         var failNextSave = false
         var refusesSaves = false
@@ -45,7 +46,7 @@ struct SessionViewStateRoundTripTests {
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
             appSettings: AppSettingsModel(),
-            workspaceStateStore: TestWorkspaceStateStore()
+            workspaceStateStore: sessions.workspaceState
         )
     }
 

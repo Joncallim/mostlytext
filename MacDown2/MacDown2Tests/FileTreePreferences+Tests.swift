@@ -26,6 +26,7 @@ final class TestWorkspaceStateStore: WorkspaceStateStoring {
     var sidebarVisible = true
     var sidebarSectionExpanded: [String: Bool] = [:]
     var sidebarSectionOrder: [String] = []
+    var previewReadingPositions: [UUID: PreviewReadingPosition] = [:]
 }
 
 extension RecoveryBuffer {

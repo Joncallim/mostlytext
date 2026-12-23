@@ -55,26 +55,6 @@ struct SessionBootstrapAdmissionTests {
         }
     }
 
-    @Test func previewPositionIsOptionalAndCannotWeakenSessionAdmission() throws {
-        let fixture = try fixture()
-        defer { try? FileManager.default.removeItem(at: fixture.directory) }
-        let id = UUID()
-        let old = WorkspaceSession(tabs: [TabRecord(id: id, scrollOffset: 32)])
-        let original = try JSONEncoder().encode(old)
-        let oldText = try #require(String(bytes: original, encoding: .utf8))
-        #expect(!oldText.contains("previewSourceOffset"))
-        #expect(WorkspaceSessionAdmission.decode(original) == .readable(old))
-        for value in ["-1", "3.5", "true", "\"1\"", "1e0"] {
-            let invalid = Data("""
-            {"version":1,"tabs":[{"id":"\(id)","isPinned":false,"previewSourceOffset":\(value)}]}
-            """.utf8)
-            try invalid.write(to: fixture.file)
-            #expect(!fixture.store.inspectSession().permitsPublication)
-            #expect(!fixture.store.saveSessionVerified(.empty))
-            #expect(try Data(contentsOf: fixture.file) == invalid)
-        }
-    }
-
     @Test func partialSalvageCannotAuthorizeDroppingUnknownTabsOrNestedFields() throws {
         let fixture = try fixture()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }

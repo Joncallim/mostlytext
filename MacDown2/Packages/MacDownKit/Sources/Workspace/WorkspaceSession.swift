@@ -50,8 +50,7 @@ public struct WorkspaceSession: Codable, Sendable, Equatable {
 public struct TabRecord: Codable, Sendable, Equatable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case id, fileURL, untitledDocumentID, documentRecoveryEpoch, isPinned
-        case cursorPosition, selectionLength, scrollOffset, previewSourceOffset, previewLayout, previewMode,
-             syntaxOverride
+        case cursorPosition, selectionLength, scrollOffset, previewLayout, previewMode, syntaxOverride
         case encoding, baseSHA256, folderRootBookmark, folderRootAlias
     }
 
@@ -71,10 +70,6 @@ public struct TabRecord: Codable, Sendable, Equatable {
     public var selectionLength: Int?
 
     public var scrollOffset: Double?
-
-    /// Last accepted Preview Only paragraph in UTF-16. The editor caret
-    /// and its last mounted pixel offset are independent of this hint.
-    public var previewSourceOffset: Int?
     public var previewLayout: PreviewLayoutMode?
     /// The preview pane's display mode, or `nil` for the format's default.
     /// Optional so sessions written before EPIC-11 still decode.
@@ -106,7 +101,6 @@ public struct TabRecord: Codable, Sendable, Equatable {
         cursorPosition: Int? = nil,
         selectionLength: Int? = nil,
         scrollOffset: Double? = nil,
-        previewSourceOffset: Int? = nil,
         previewLayout: PreviewLayoutMode? = nil,
         previewMode: PreviewMode? = nil,
         syntaxOverride: SyntaxModeOverride? = nil,
@@ -123,7 +117,6 @@ public struct TabRecord: Codable, Sendable, Equatable {
         self.cursorPosition = cursorPosition
         self.selectionLength = selectionLength
         self.scrollOffset = scrollOffset
-        self.previewSourceOffset = previewSourceOffset
         self.previewLayout = previewLayout
         self.previewMode = previewMode
         self.syntaxOverride = syntaxOverride

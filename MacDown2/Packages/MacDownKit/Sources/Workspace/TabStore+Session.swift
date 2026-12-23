@@ -62,7 +62,6 @@ extension TabStore {
                 cursorPosition: record.cursorPosition,
                 selectionLength: record.selectionLength,
                 scrollOffset: record.scrollOffset,
-                previewSourceOffset: record.previewSourceOffset,
                 previewLayout: record.previewLayout,
                 previewMode: record.previewMode,
                 syntaxOverride: record.syntaxOverride,
@@ -134,8 +133,6 @@ extension TabStore {
             cursorPosition: record.cursorPosition,
             selectionLength: record.selectionLength,
             scrollOffset: record.scrollOffset,
-            previewSourceOffset: document.state == .clean && record.baseSHA256 != document.baselineSHA256
-                ? nil : record.previewSourceOffset,
             previewLayout: record.previewLayout,
             previewMode: record.previewMode,
             syntaxOverride: record.syntaxOverride,

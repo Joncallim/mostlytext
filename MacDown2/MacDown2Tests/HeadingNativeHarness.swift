@@ -21,7 +21,13 @@ enum HeadingNativeHarness {
 
     private struct PresentationUnavailable: Error {}
 
-    private struct SidebarState: WorkspaceStateStoring {
+    private final class SidebarState: WorkspaceStateStoring {
+        var previewReadingPositions: [UUID: PreviewReadingPosition] = [:]
+
+        init(sidebarVisible: Bool) {
+            self.sidebarVisible = sidebarVisible
+        }
+
         var sidebarVisible: Bool
         var sidebarSectionExpanded = ["outline": true]
         var sidebarSectionOrder: [String] = []

@@ -60,31 +60,6 @@ public extension EditorTextSystem {
         pendingExternalViewportRevision = editRevision
     }
 
-    /// The last position accepted for this revision, even before the
-    /// editor has a width. Never snapshot a fallback pixel as a paragraph.
-    var hiddenPreviewSourceOffset: Int? {
-        guard scrollView == nil, pendingExternalViewportRevision == editRevision,
-              let offset = pendingExternalViewport?.topVisibleUTF16Offset,
-              isCurrentLineStart(offset) else { return nil }
-        return offset
-    }
-
-    /// Restore through the same pending anchor as a live Preview scroll.
-    /// Keep the pixel fallback for an absent or shortened paragraph.
-    func restoreHiddenPreviewSourceOffset(_ offset: Int) {
-        guard isCurrentLineStart(offset) else { return }
-        rememberPreviewPosition(
-            line: lineIndex.line(atUTF16Offset: offset), utf16Offset: offset, sourceLength: lineIndex.utf16Length
-        )
-    }
-
-    private func isCurrentLineStart(_ offset: Int) -> Bool {
-        guard !lineIndexNeedsRebuild, !textView.hasMarkedText(),
-              offset >= 0, offset <= lineIndex.utf16Length else { return false }
-        let line = lineIndex.line(atUTF16Offset: offset)
-        return lineIndex.lineStartOffsets[line - 1] == offset
-    }
-
     /// Captures the selection and vertical viewport before an external reload.
     func viewportSnapshot() -> EditorViewportSnapshot {
         let sourceLocation: Int?

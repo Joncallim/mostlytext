@@ -12,7 +12,10 @@ extension DocumentEditorSplitView {
     /// Read the live, clamped viewport. A saved pixel offset or a caret
     /// need not identify the top visible line in this window.
     func alignRestoredPreview() {
-        markdownPreviewNavigation?.alignWhenReady(tabID: tab.id, scroll: scrollController) {
+        guard let navigation = markdownPreviewNavigation, navigation.mounted?.tabID == tab.id,
+              navigation.mounted?.scroll === scrollController else { return }
+        navigation.displayedFrame = previewDisplayCache.frame
+        navigation.alignWhenReady(tabID: tab.id, scroll: scrollController) {
             guard let live = model.tabStore.activeTab, live.id == tab.id,
                   PreviewRouter.previewKind(for: live.document.format) == .markdown,
                   let editor = editorStore.existingSystem(for: identity),
@@ -22,22 +25,28 @@ extension DocumentEditorSplitView {
                   frame == PreviewResourceParsedFrame(parserIdentity: session.identity, document: parsed),
                   live.document.text.isExactlyEqual(to: source)
             else { return false }
-            let top: Int
+            let line: Int
             switch live.previewLayout ?? Self.defaultPreviewLayout(from: appSettings?.previewExport) {
             case .split:
                 guard editor.textView.window != nil, editor.canApplyCommandEdit,
                       let offset = editor.viewportSnapshot().topVisibleUTF16Offset,
                       editor.text.isExactlyEqual(to: source) else { return false }
-                top = offset
+                line = parsed.sourceMap.line(atUTF16Offset: offset)
             case .previewOnly:
-                guard let offset = editor.hiddenPreviewSourceOffset,
-                      markdownPreviewNavigation?.matchesHiddenEditor(editor, frame: frame, source: source) == true
-                else { return false }
-                top = offset
+                // A pixel fallback can still align a later split. Only a
+                // matching hint may navigate before the editor is visible.
+                guard let hint = navigation.pendingPosition(for: live.id, editor: editor) else { return false }
+                guard scrollController.acceptsInitialPosition,
+                      hint.recoveryEpoch == live.document.recoveryEpoch, hint.sourceSHA256 == frame.sourceSHA256,
+                      hint.line > 0, hint.line <= parsed.sourceMap.lineCount,
+                      navigation.matchesHiddenEditor(editor, frame: frame, source: source)
+                else { return true }
+                line = hint.line
+                rememberPreviewLine(line, in: editor)
             case .editorOnly:
                 return false
             }
-            scrollController.restoreInitialEditorLine(parsed.sourceMap.line(atUTF16Offset: top))
+            scrollController.restoreInitialEditorLine(line)
             return true
         }
     }
@@ -58,6 +67,7 @@ extension DocumentEditorSplitView {
               navigation.matchesHiddenEditor(editor, frame: frame, source: source)
         else { return }
         let map = parsed.sourceMap
+        guard line > 0, line <= map.lineCount else { return }
         editor.rememberPreviewPosition(
             line: line, utf16Offset: map.utf16Range(ofLines: line ... line).location, sourceLength: map.utf16Length
         )
@@ -88,6 +98,12 @@ extension DocumentEditorSplitView {
             }
             .onChange(of: previewDisplayCache.frameID) { _, _ in
                 alignRestoredPreview()
+            }
+            .onChange(of: scrollController.acceptedHeadingID) { _, _ in
+                if let line = scrollController.lastVisibleSourceLine,
+                   let editor = editorStore.existingSystem(for: identity) {
+                    rememberPreviewLine(line, in: editor)
+                }
             }
             .onDisappear {
                 if let navigation = markdownPreviewNavigation, navigation.mounted?.scroll === scrollController {

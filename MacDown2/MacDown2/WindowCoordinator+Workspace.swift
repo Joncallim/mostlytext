@@ -190,7 +190,14 @@ extension WindowCoordinator {
             let pending = deferredWelcomeFiles?.records ?? []
             let records = snapshot.map { $0.controller.recordWithCurrentFolder($0.tab.record) }
             let session = WorkspaceSession(tabs: records + pending, activeTabID: activeID)
-            return commitSession(session, sequence: sequence, stdin: stdin)
+            // A scroll can arrive during the recovery wait without changing
+            // the text or invalidating this publication.
+            let positions = readingPositions(in: snapshot.map(\.controller), pending: pending)
+            let result = commitSession(session, sequence: sequence, stdin: stdin)
+            if result.persisted {
+                saveReadingPositions(positions)
+            }
+            return result
         }
         return .sessionPublicationFailed
     }
@@ -237,11 +244,6 @@ extension WindowCoordinator {
         }
     }
 
-    func isReadingMarkdownPreview(_ tab: WorkspaceTab) -> Bool {
-        let layout = tab.previewLayout ?? DocumentEditorSplitView.defaultPreviewLayout(from: appSettings.previewExport)
-        return layout == .previewOnly && PreviewRouter.previewKind(for: tab.document.format) == .markdown
-    }
-
     private func sessionSnapshot(_ stdin: StdinPublication?) -> ([ControllerTabSnapshot], UUID?) {
         let snapshot = Self.inTabOrder(publishingControllers(stdin), window: \.window)
             .compactMap { controller -> ControllerTabSnapshot? in
@@ -262,8 +264,6 @@ extension WindowCoordinator {
                             cursorPosition: selectedRange?.location,
                             selectionLength: selectedRange?.length,
                             scrollOffset: system.map { Double($0.scrollOffset) },
-                            previewSourceOffset: isReadingMarkdownPreview(tab) ? system?
-                                .hiddenPreviewSourceOffset : nil,
                             previewLayout: tab.previewLayout,
                             previewMode: tab.previewMode,
                             syntaxOverride: tab.syntaxOverride,
@@ -388,18 +388,5 @@ extension WindowCoordinator {
         }
         presentTerminationRecoveryRequired(for: controller)
         return false
-    }
-
-    /// Applies a workspace-owned preview layout to the key document.
-    func setPreviewLayout(_ layout: PreviewLayoutMode) {
-        guard let keyModel,
-              let activeTabID = keyModel.tabStore.activeTabID
-        else { return }
-        if !layout.showsEditor,
-           let owner = controllers.first(where: { $0.model === keyModel }) {
-            (owner.window as? DocumentWindow)?.newDocumentFocus = nil
-        }
-        keyModel.tabStore.setPreviewLayout(layout, for: activeTabID)
-        scheduleSaveSession()
     }
 }
