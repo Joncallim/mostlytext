@@ -210,13 +210,14 @@ struct ViewportCaretReflowTests {
             await Task.yield()
         }
         try #require(!painter.hasPendingCoverageCheck)
-        try verifyPosition(system, insertion: insertion, scenario: scenario)
+        try verifyPosition(system, insertion: insertion, scenario: scenario, originalClip: clip)
         #expect(view.selectedRange() == NSRange(location: insertion.location + 1, length: 0))
         #expect(model.text == (source as NSString).replacingCharacters(in: insertion, with: "z"))
         #expect(view.string == model.text)
     }
 
-    private func verifyPosition(_ system: EditorTextSystem, insertion: NSRange, scenario: Scenario) throws {
+    private func verifyPosition(_ system: EditorTextSystem, insertion: NSRange, scenario: Scenario,
+                                originalClip: CGRect) throws {
         let view = system.textView
         let scroll = try #require(view.enclosingScrollView)
         let final = try #require(system.visibleUTF16Range)
@@ -226,6 +227,11 @@ struct ViewportCaretReflowTests {
             #expect(caret.maxY <= scroll.contentView.bounds.maxY)
         } else {
             #expect(NSLocationInRange(insertion.location + 1, final) == (scenario == .paragraph))
+            if scenario == .readerScroll || scenario == .focusChange {
+                #expect(scroll.contentView.bounds.origin == originalClip.origin)
+                let caret = try #require(system.insertionRect(view.selectedRange(), in: scroll))
+                #expect(caret.minY > scroll.contentView.bounds.maxY)
+            }
         }
     }
 }

@@ -49,7 +49,10 @@ extension EditorTextSystem {
             let frame = fragment.layoutFragmentFrame
             guard frame.height > 0 else { return false }
             if start == nil {
-                guard frame.minY <= top.y else { return false }
+                // After reflow a single wrapped paragraph can span both
+                // edges. Keep point lookup in that case so TextKit updates
+                // hit testing for the bottom edge as well.
+                guard frame.minY <= top.y, frame.maxY <= bottom.y else { return false }
                 if frame.maxY <= top.y {
                     return count < admitted
                 }
