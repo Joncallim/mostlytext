@@ -232,6 +232,12 @@ public struct EditorView: NSViewRepresentable {
             // Read the view's text once: the model and the last-synced copy then share one value, so the next
             // keystroke's "has the model changed?" check is O(1) rather than a full-document comparison (#18).
             let text = system.text
+            // Backspacing a composition to nothing at an insertion point is not an edit.
+            // Still publish a removed selection or a change in Unicode representation.
+            if system.isPublishingCompositionEnd, textBinding?.wrappedValue.isExactlyEqual(to: text) == true {
+                noteSynced(text)
+                return
+            }
             isApplyingModelText = true
             textBinding?.wrappedValue = text
             isApplyingModelText = false

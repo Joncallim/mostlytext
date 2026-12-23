@@ -98,8 +98,8 @@ extension ExternalFileController {
               current.recoveryEpoch == epoch
         else { return }
         self.pendingClose = nil
-        guard current.mutationGeneration == pendingClose.mutationGeneration else {
-            await preserveOpenDocumentAfterFailedClose(current, model: model)
+        guard !isComposing, current.mutationGeneration == pendingClose.mutationGeneration else {
+            await renewRecoveryAfterRetirement(current, model: model)
             return
         }
         owner?.completeCloseAfterRecoveryRetry(
@@ -153,9 +153,9 @@ extension ExternalFileController {
         return live
     }
 
-    private func preserveOpenDocumentAfterFailedClose(_ document: FileDocument, model: WorkspaceModel) async {
+    private func renewRecoveryAfterRetirement(_ document: FileDocument, model: WorkspaceModel) async {
+        let generation = lifecycleGeneration
         do {
-            let generation = lifecycleGeneration
             let epoch = try await document.recoveryBuffer.mintRecoveryEpoch()
             guard let live = liveDocumentOnSameLifetime(as: document, generation: generation, in: model) else { return }
             let replacement = live.withReplacementRecoveryLifetime(epoch)
@@ -179,6 +179,7 @@ extension ExternalFileController {
                     for: replacement.id,
                     epoch: replacement.recoveryEpoch
                 )
+                guard isCurrent(replacementContext, in: model) else { return }
                 notice = .recoveryCleanup(location)
                 return
             }
@@ -188,6 +189,7 @@ extension ExternalFileController {
                 for: document.id,
                 epoch: document.recoveryEpoch
             )
+            guard liveDocumentOnSameLifetime(as: document, generation: generation, in: model) != nil else { return }
             notice = .recoveryCleanup(location)
         }
     }
@@ -197,43 +199,8 @@ extension ExternalFileController {
     /// currently visible text under a new managed lifetime instead of leaving
     /// the active document attached to the retired source epoch.
     func preserveCurrentDocumentAfterStaleInitialMove(in model: WorkspaceModel) async {
-        guard let current = model.activeDocument else {
-            pendingMove = nil
-            return
-        }
-        let generation = lifecycleGeneration
-        do {
-            let epoch = try await current.recoveryBuffer.mintRecoveryEpoch()
-            guard let live = liveDocumentOnSameLifetime(as: current, generation: generation, in: model) else {
-                pendingMove = nil
-                return
-            }
-            let replacement = live.withReplacementRecoveryLifetime(epoch)
-            model.tabStore.updateActiveDocument { _ in replacement }
-            pendingMove = nil
-            synchronize(with: replacement)
-
-            let action = RecoveryAction.persist(replacement, lifecycleGeneration)
-            let replacementContext = OperationContext(document: replacement, generation: lifecycleGeneration)
-            // A document that became clean during the mint (Use Disk Version, a Save) has nothing to recover; writing
-            // its text would leave a stale record that a later relaunch restores as a false conflict.
-            let persisted = replacement.state == .clean ? true : await recoveryExecutor.persist(replacement)
-            guard persisted else {
-                guard isCurrent(replacementContext, in: model) else { return }
-                recoveryRetryAction = action
-                notice = await .recoveryCleanup(replacement.recoveryBuffer.recoveryLocation(
-                    for: replacement.id,
-                    epoch: replacement.recoveryEpoch
-                ))
-                return
-            }
-            coordinator?.scheduleSaveSession()
-        } catch {
-            pendingMove = nil
-            notice = await .recoveryCleanup(current.recoveryBuffer.recoveryLocation(
-                for: current.id,
-                epoch: current.recoveryEpoch
-            ))
-        }
+        pendingMove = nil
+        guard let current = model.activeDocument else { return }
+        await renewRecoveryAfterRetirement(current, model: model)
     }
 }
