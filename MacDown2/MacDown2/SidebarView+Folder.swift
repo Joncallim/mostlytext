@@ -122,7 +122,7 @@ extension SidebarView {
     }
 
     var folderFilterMenu: some View {
-        Menu("Folder Options") {
+        Menu {
             Toggle("Show Hidden Files", isOn: filterBinding(\.showsHiddenFiles))
             Toggle("Supported Files Only", isOn: filterBinding(\.supportedFilesOnly))
             Toggle("Folders First", isOn: filterBinding(\.foldersFirst))
@@ -131,7 +131,13 @@ extension SidebarView {
                 get: { fileTreeModel.preferences.opensOnSingleClick },
                 set: { fileTreeModel.preferences.opensOnSingleClick = $0 }
             ))
+        } label: {
+            Text("Folder Options")
+                .lineLimit(nil)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .accessibilityLabel("Folder Options")
         .accessibilityIdentifier("folderOptionsButton")
     }
 
