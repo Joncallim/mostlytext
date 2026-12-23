@@ -1,0 +1,7 @@
+# Keeping an editor line visible next to file decisions
+
+The [first hosted run](https://github.com/Joncallim/mostlytext/actions/runs/51335789039/job/158594221286) of `dc97dca3` found a product risk in the French conflict view. The original test failed twice. The 228 and 186 point panes left 2 and 1 points of text visible. The 13 point minimum, action containment, real editor, first responder and selection assertions stay in force.
+
+In a separate guest the same source passed the five widths but the same two panes had only 19 and 18 points available. At 225 points wide, just above the compact control threshold, the editor had 10 points. This failed in all four comparisons of automatic versus legacy scrollers and automatic versus unconstrained hosting size. An editor with wrapping off can also lose a line to a persistent horizontal scroller. Exercise the supported preference in isolation and keep the original case.
+
+The top-level stack contains a header, decisions, a separate editor with file status, and other transient elements. An upper bound on the notice's own scroll view does not reserve any space for the text. Give the existing split a lower bound for the status area, a horizontal scroller, text insets and a usable line before the notice takes spare height. Preserve the same buttons, view identities, translations, focus and scrolling. Keep the host at the original short height. Check containment again after scrolling each action.

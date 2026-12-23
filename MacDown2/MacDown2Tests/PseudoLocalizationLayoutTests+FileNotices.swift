@@ -28,9 +28,12 @@ extension PseudoLocalizationLayoutTests {
         }
     }
 
-    @Test func conflictKeepsTheEditorUsableWhileResizing() async throws {
+    @Test(arguments: [true, false])
+    func conflictKeepsTheEditorUsableWhileResizing(wrapping: Bool) async throws {
         let fixture = try MountedEditor(layout: .editorOnly, text: "A draft that should not change.")
         defer { fixture.dispose() }
+        let coordinator = try #require(fixture.controller.coordinator)
+        coordinator.appSettings.editor.wrapsLines = wrapping
         let host = NSHostingView(rootView: fixture.view.environment(\.locale, Locale(identifier: "fr")))
         let frame = NSRect(x: 0, y: 0, width: 700, height: 266)
         let window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
@@ -46,8 +49,13 @@ extension PseudoLocalizationLayoutTests {
         try #require(window.makeFirstResponder(editor))
         let range = NSRange(location: 2, length: 5)
         editor.setSelectedRange(range)
+        let scroll = try #require(editor.enclosingScrollView)
+        try #require(scroll.hasHorizontalScroller == !wrapping)
+        if !wrapping {
+            scroll.scrollerStyle = .legacy
+        }
         fixture.controller.externalFileController.notice = .conflict
-        for width in [700, 400, 228, 186, 700] {
+        for width in [700, 400, 228, 186, 700, 225, 224, 700] {
             window.setContentSize(.init(width: CGFloat(width), height: frame.height))
             host.layoutSubtreeIfNeeded()
             host.displayIfNeeded()
@@ -55,6 +63,10 @@ extension PseudoLocalizationLayoutTests {
             let actions = controls.filter { $0.identifier?.hasPrefix("externalConflict") == true }
             let bounds = window.convertToScreen(host.convert(host.bounds, to: nil)).insetBy(dx: -1, dy: -1)
             let viewport = window.convertToScreen(editor.convert(editor.visibleRect, to: nil))
+            let height = viewport.intersection(bounds).height
+            print("Conflict editor width \(width), wrapping \(wrapping), visible height \(height)")
+            #expect(abs(host.bounds.height - frame.height) < 1)
+            #expect(abs(host.bounds.width - CGFloat(width)) < 1)
             #expect(actions.count == 3)
             let visible = try revealActions(actions, host: host, window: window)
             #expect(bounds.contains(visible))
