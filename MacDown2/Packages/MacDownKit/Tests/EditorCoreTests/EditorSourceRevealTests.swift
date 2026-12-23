@@ -291,14 +291,24 @@ extension EditorSourceRevealTests {
 }
 
 private extension EditorSourceRevealTests {
-    enum Handoff: CaseIterable { case pixel, source, navigation }
+    enum Handoff: CaseIterable { case pixel, source, navigation, prefixed, shortened }
 
     @Test("Switching panes before first layout keeps the reader's latest request", arguments: Handoff.allCases)
     func switchWhileReading(_ handoff: Handoff) async throws {
         try await withWindow(line: "row\n") { system, scroll, _ in
             let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
-            if handoff == .source {
+            if [.source, .prefixed, .shortened].contains(handoff) {
                 try restoreLine(system)
+                if handoff != .source {
+                    let text = handoff == .prefixed ? "x" + system.text : String(repeating: "row\n", count: 100)
+                    system.replaceTextFromExternal(
+                        text,
+                        preserving: system.requestedOrVisiblePosition(),
+                        clearUndo: true
+                    )
+                    #expect(system.requestedOrVisiblePosition().topVisibleUTF16Offset == nil)
+                    #expect(system.requestedOrVisiblePosition().scrollOffset == 250)
+                }
             } else {
                 system.pendingScrollOffset = 600
                 system.restoreViewportOnMount()
@@ -323,7 +333,12 @@ private extension EditorSourceRevealTests {
             if handoff == .source {
                 #expect(system.topVisibleUTF16Offset == 400)
             } else {
-                #expect(system.scrollOffset == (handoff == .navigation ? 320 : 600))
+                let expected: CGFloat = switch handoff {
+                case .navigation: 320
+                case .pixel: 600
+                default: 250
+                }
+                #expect(system.scrollOffset == expected)
             }
         }
     }
