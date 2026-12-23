@@ -721,3 +721,28 @@ the user's scroll intent even when the selection has not changed. Recheck
 ownership after calls that can reenter. Do not add a timer, scroll just
 because the caret is offscreen or force whole-document layout. Repeat
 the two-pane journey on the integrated Release app after the repair.
+
+### One correction for a displaced insertion point
+
+The mounted editor alone reproduced this. At a fixed clip origin of
+1,251,681 the visible UTF-16 range changed from [1,048,152, 1,048,575)
+to [1,046,742, 1,047,143) on the final attribute notification. The
+character edit had already completed. Sending only the bounded attribute
+notification was sufficient. Styling plus display invalidation held
+position but left the restored heading visibly plain. Keep the actual
+notification, including its independent visible-colour requirement.
+
+For an edit on the large-document path, record a single visible insertion
+point just before the final notification. Check the actual insertion
+segment since the paragraph can span many screens. The existing coverage
+check can correct a displaced paragraph once when the same clip has not
+moved. Use the editor's existing nonanimated source reveal, then measure
+again for colour. Keep the request local to this publication. A different
+mount, responder, text, selection, presentation, composition, user scroll,
+explicit jump, replacement or teardown must defeat it. No general caret
+following during background layout or reading.
+
+The mounted regression forces the same change of visible paragraphs with
+a stable clip by changing an earlier paragraph's wrapping at publication.
+Only the untouched view lost the required visible caret before the fix.
+A new scroll back to the identical coordinate must also win.
