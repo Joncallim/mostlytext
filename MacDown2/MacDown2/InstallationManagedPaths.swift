@@ -39,7 +39,7 @@ enum InstallationManagedPaths {
                 try validateOwned(new, beneath: locations.dataDirectory)
                 guard FileTreeRootIdentity(url: new) != nil else { continue }
                 session.tabs[index].folderRootAlias = new
-                session.tabs[index].folderRootBookmark = try new.bookmarkData(options: .withSecurityScope)
+                session.tabs[index].folderRootBookmark = try FolderBookmark.capture(new)
                 changed = true
             }
         }

@@ -50,9 +50,8 @@ extension WindowController {
         defer { _ = scope }
         var stale = false
         guard FileTreeRootIdentity(url: access) == identity,
-              let data = try? access.bookmarkData(options: .withSecurityScope),
-              let resolved = try? URL(resolvingBookmarkData: data, options: .withSecurityScope,
-                                      relativeTo: nil, bookmarkDataIsStale: &stale),
+              let data = try? FolderBookmark.capture(access),
+              let resolved = FolderBookmark.resolve(data, stale: &stale),
               FileTreeRootIdentity(url: resolved) == identity, selected.isCurrent else { return nil }
         return (data, root)
     }

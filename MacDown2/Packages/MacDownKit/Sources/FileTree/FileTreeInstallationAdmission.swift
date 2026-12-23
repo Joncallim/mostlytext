@@ -12,7 +12,7 @@ public enum FileTreeInstallationAdmission {
         guard let url = try? URL(resolvingBookmarkData: bookmark,
                                  options: [.withSecurityScope, .withoutUI, .withoutMounting],
                                  relativeTo: nil, bookmarkDataIsStale: &stale),
-            url.isFileURL, let object = PhysicalFileIdentity(url: url).fileObjectID
+            !stale, url.isFileURL, let object = PhysicalFileIdentity(url: url).fileObjectID
         else { return nil }
         guard let alias else { return url }
         guard alias.isFileURL, PhysicalFileIdentity(url: alias).fileObjectID == object else { return nil }

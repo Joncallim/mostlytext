@@ -1,6 +1,7 @@
 import AppKit
 import EditorCore
 import FileCore
+import FileTree
 import Foundation
 import Preview
 import Workspace
@@ -321,12 +322,7 @@ extension WindowCoordinator {
         }
         if let bookmark = tab.folderRootBookmark {
             var stale = false
-            if let root = try? URL(
-                resolvingBookmarkData: bookmark,
-                options: [.withSecurityScope],
-                relativeTo: nil,
-                bookmarkDataIsStale: &stale
-            ) {
+            if let root = FolderBookmark.resolve(bookmark, stale: &stale) {
                 let lexical = tab.folderRootAlias.flatMap {
                     PhysicalFileIdentity.matches($0, root) ? $0 : nil
                 } ?? root

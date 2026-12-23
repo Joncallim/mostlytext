@@ -35,7 +35,7 @@ public final class RecentFolderRoots {
         // Store access against the physical object, while retaining the lexical
         // URL as the user-facing label and tree root.
         let physical = standardized.resolvingSymlinksInPath().standardizedFileURL
-        guard let bookmark = try? physical.bookmarkData(options: .withSecurityScope) else { return }
+        guard let bookmark = try? FolderBookmark.capture(physical) else { return }
         var updated = zip(roots, bookmarks).filter { $0.0 != standardized && !PhysicalFileIdentity.matches(
             $0.0,
             standardized
@@ -52,12 +52,7 @@ public final class RecentFolderRoots {
         else { return nil }
         var stale = false
         let record = unpack(bookmarks[index], fallbackLexicalURL: roots[index])
-        guard let resolved = try? URL(
-            resolvingBookmarkData: record.bookmark,
-            options: [.withSecurityScope],
-            relativeTo: nil,
-            bookmarkDataIsStale: &stale
-        ) else {
+        guard let resolved = FolderBookmark.resolve(record.bookmark, stale: &stale) else {
             if preservesUnavailableBookmarks {
                 return nil
             }
@@ -80,7 +75,7 @@ public final class RecentFolderRoots {
         if roots[index] != reopenedRoot {
             roots[index] = reopenedRoot
         }
-        if stale, let refreshed = try? standardized.bookmarkData(options: .withSecurityScope) {
+        if stale, let refreshed = try? FolderBookmark.capture(standardized) {
             bookmarks[index] = stored(bookmark: refreshed, lexicalURL: roots[index])
             save()
         }
@@ -133,7 +128,7 @@ public final class RecentFolderRoots {
                 bookmarks[index] = stored(bookmark: previous.bookmark, lexicalURL: target)
             } else {
                 let physical = target.resolvingSymlinksInPath().standardizedFileURL
-                if let refreshed = try? physical.bookmarkData(options: .withSecurityScope) {
+                if let refreshed = try? FolderBookmark.capture(physical) {
                     bookmarks[index] = stored(bookmark: refreshed, lexicalURL: target)
                 }
             }
@@ -155,12 +150,7 @@ public final class RecentFolderRoots {
         for data in storedBookmarks() {
             let record = unpack(data, fallbackLexicalURL: nil)
             var stale = false
-            guard let url = try? URL(
-                resolvingBookmarkData: record.bookmark,
-                options: [.withSecurityScope],
-                relativeTo: nil,
-                bookmarkDataIsStale: &stale
-            ) else {
+            guard let url = FolderBookmark.resolve(record.bookmark, stale: &stale) else {
                 if preservesUnavailableBookmarks {
                     if let lexical = record.lexicalURL {
                         roots.append(lexical); bookmarks.append(data)
@@ -181,7 +171,7 @@ public final class RecentFolderRoots {
             seen.append(lexical)
             roots.append(lexical)
             let scope = FolderAccessScope(url: resolved)
-            if stale, let refreshed = try? resolved.bookmarkData(options: .withSecurityScope) {
+            if stale, let refreshed = try? FolderBookmark.capture(resolved) {
                 bookmarks.append(stored(bookmark: refreshed, lexicalURL: lexical))
                 changed = true
             } else {
@@ -211,7 +201,7 @@ public final class RecentFolderRoots {
             guard let old = installationFolder(bookmark: stored?.bookmark ?? data, alias: stored?.lexicalURL),
                   let new = try map(old), FileTreeRootIdentity(url: new) != nil
             else { return data }
-            return try JSONEncoder().encode(StoredRoot(bookmark: new.bookmarkData(options: .withSecurityScope),
+            return try JSONEncoder().encode(StoredRoot(bookmark: FolderBookmark.capture(new),
                                                        lexicalURL: new))
         }
     }
