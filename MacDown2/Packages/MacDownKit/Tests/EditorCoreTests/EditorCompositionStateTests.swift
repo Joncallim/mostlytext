@@ -66,14 +66,20 @@ struct EditorCompositionStateTests {
 }
 
 extension EditorCompositionStateTests {
-    @Test func repeatedMarkedEditsStaySeparateFromTypingAndReplayInBothDirections() async throws {
-        let source = "👩🏻‍💻\r\n"
-        let (system, window) = mounted(source)
+    private func bind(_ system: EditorTextSystem, to source: String)
+        -> (EditorView.Coordinator, EditingAssistIntegrationSupport.PublicationCounter) {
         let delegate = support.makeCoordinator(system: system)
         let (binding, model) = support.makeBinding()
         model.value = source
         delegate.textBinding = binding
         delegate.noteSynced(source)
+        return (delegate, model)
+    }
+
+    @Test func repeatedMarkedEditsStaySeparateFromTypingAndReplayInBothDirections() async throws {
+        let source = "👩🏻‍💻\r\n"
+        let (system, window) = mounted(source)
+        let (delegate, model) = bind(system, to: source)
         defer {
             window.orderOut(nil)
             withExtendedLifetime(delegate) {}
@@ -123,15 +129,11 @@ extension EditorCompositionStateTests {
         try await settle("X日本Yβ")
     }
 
-    @Test(arguments: [false, true])
-    func aPendingReloadPreemptsTheNextMarkedReplay(redo: Bool) throws {
+    @Test(arguments: [false, true], [false, true])
+    func aPendingReloadPreemptsTheNextReplay(redo: Bool, marked: Bool) throws {
         let source = "hello world"
         let (system, window) = mounted(source)
-        let delegate = support.makeCoordinator(system: system)
-        let (binding, model) = support.makeBinding()
-        model.value = source
-        delegate.textBinding = binding
-        delegate.noteSynced(source)
+        let (delegate, model) = bind(system, to: source)
         defer {
             window.orderOut(nil)
             withExtendedLifetime(delegate) {}
@@ -139,7 +141,9 @@ extension EditorCompositionStateTests {
         let view = system.textView
         try #require(window.makeFirstResponder(view))
         system.selectedRange = NSRange(location: 5, length: 0)
-        view.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0), replacementRange: unset)
+        if marked {
+            view.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0), replacementRange: unset)
+        }
         view.insertText("你好", replacementRange: unset)
         try #require(model.value == "hello你好 world")
         if redo {
@@ -166,6 +170,20 @@ extension EditorCompositionStateTests {
         system.undoManager.undo()
         #expect(model.value == "z")
         #expect(!system.undoManager.canUndo)
+    }
+
+    @Test func replacementFromInsideAnUndoActionRetiresItsOwnInverse() {
+        let (system, window) = mounted("old text")
+        defer { window.orderOut(nil) }
+        let history = system.undoManager
+        history.registerUndo(withTarget: system) { target in
+            target.setText("z")
+            target.undoManager.registerUndo(withTarget: target) { $0.setText("stale") }
+        }
+        history.undo()
+        #expect(system.text == "z")
+        #expect(!history.canUndo)
+        #expect(!history.canRedo)
     }
 
     @Test(arguments: ["untouched", "marked", "replayed"])

@@ -31,7 +31,10 @@ public final class EditorTextSystem {
 
     /// EditorTextView supplies its own undo manager so a window-level
     /// undo cannot desynchronize a different tab's text and line index.
-    public let undoManager = UndoManager()
+    let history = EditorUndoManager()
+    public var undoManager: UndoManager {
+        history
+    }
 
     private let stack: TextKitStack
     private var lastAppliedConfiguration: EditorConfiguration?
@@ -55,10 +58,10 @@ public final class EditorTextSystem {
     /// never retain it as a frozen snapshot. The storage delegate must pair
     /// this proposal with an actual edit; an editing assist can veto it.
     public var preEditObserver: ((_ range: NSRange, _ replacement: String, _ oldSource: NSString) -> Void)?
-    /// An IME commit or cancellation can change storage without an ordinary
-    /// `textDidChange` edit callback. The mounted highlighter uses this to
-    /// discard any pre-composition parse and request a fresh visible paint.
+    /// A composition can end without an ordinary edit callback. The
+    /// highlighter discards any prior parse and requests a visible paint.
     public var compositionEndedObserver: (() -> Void)?
+    public let composition = EditorCompositionState()
     /// True only while repairing the binding after unmarking or clearing the marked range.
     var isPublishingCompositionEnd = false
     /// The final layout of a long caret jump can reveal text without a new
@@ -166,26 +169,15 @@ public final class EditorTextSystem {
     public init(identity: String, initialText: String, configuration: EditorConfiguration) {
         self.identity = identity
         stack = TextKitStack()
-        // `setText` below performs the single authoritative
-        // `lineIndex.rebuild` scan of `initialText`; starting from an empty
-        // index here avoids scanning the same text twice on every open.
+        // Let setText index the source once on open.
         lineIndex = EditorLineIndex(text: "" as NSString)
-        // `self` is fully initialized as of this point (every stored
-        // property without a default has now been assigned), so it is safe
-        // to hand a reference to the text view here — see
-        // `EditorTextView.owningSystem`'s doc comment for why it needs one.
+        // The view and its history hold weak references back to this system.
         (stack.textView as? EditorTextView)?.owningSystem = self
+        history.system = self
         apply(configuration)
         setText(initialText)
         registerUndoRedoObservers()
     }
-
-    // MARK: - Content
-
-    // `setText`/`viewportSnapshot`/`replaceTextFromExternal` live in
-    // `EditorTextSystem+Content.swift` (extracted to keep this file under
-    // its line-count limit, mirroring the established
-    // `DocumentEditorSplitView+EditorPane.swift` precedent).
 
     /// The current plain-text content of the editor.
     public var text: String {

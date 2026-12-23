@@ -88,6 +88,7 @@ extension DocumentEditorSplitView {
                 ) { loader, loadID in
                     markdownPreview(loader: loader, loadID: loadID)
                 }
+                .frame(minHeight: 30)
                 PreviewResourcesNotice(model: model, document: document)
             }
             .onAppear {

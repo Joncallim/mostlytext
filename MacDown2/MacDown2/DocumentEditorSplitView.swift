@@ -126,10 +126,10 @@ struct DocumentEditorSplitView: View {
                     jsonSession.textDidChange(newText)
                 }
             }
-            .task(id: mathTaskID) {
+            .task(id: previewAnalysisTrigger) {
                 await refreshMathAnalysis()
             }
-            .task(id: headingTaskID) {
+            .task(id: previewAnalysisTrigger) {
                 await refreshHeadingAnalysis()
             }
             .task(id: mathPresentationTaskID) {
@@ -296,7 +296,8 @@ struct DocumentEditorSplitView: View {
     private var contributionTaskID: PreviewContributionTaskID {
         PreviewContributionTaskID(
             documentIdentity: parseSession.identity, parsedRevision: parseSession.document?.revision,
-            headingBindingID: headingSession.publicationID, localeIdentifier: locale.identifier
+            headingBindingID: canPresentPreparedSource ? headingSession.publicationID : nil,
+            localeIdentifier: locale.identifier
         )
     }
 

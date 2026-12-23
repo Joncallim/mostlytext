@@ -24,6 +24,7 @@ struct SecuredHTMLPreviewNativeTests {
         }
         update()
         let saved = try await fixture.page(title: "Fixture")
+        fixture.host.frame = .init(x: 0, y: 0, width: 96, height: 30)
         document = document.updatingText("<title>Never load unsaved content</title>")
         update()
         #expect(saved.superview === fixture.host)
@@ -35,16 +36,15 @@ struct SecuredHTMLPreviewNativeTests {
         update()
         #expect(saved.superview == nil)
         #expect(!fixture.host.subviews.contains { $0 is WKWebView })
-        let label = try #require(fixture.host.subviews.compactMap { $0 as? NSTextField }.first)
-        #expect(!label.stringValue.isEmpty)
+        let label = try Self.requireReadableExplanation(in: fixture.host)
         update()
-        #expect(label.superview === fixture.host)
+        #expect(label.isDescendant(of: fixture.host))
         #expect(try Data(contentsOf: fixture.documentURL) == Data(fixture.document.text.utf8))
         document = fixture.document
         update()
         let page = try await fixture.page(title: "Fixture")
         #expect(page !== saved)
-        #expect(label.superview == nil)
+        #expect(!label.isDescendant(of: fixture.host))
     }
 
     @Test func staleNavigationCallbacksCannotSettleARecoveredSavedPage() async throws {
@@ -229,5 +229,42 @@ extension SecuredHTMLPreviewNativeTests {
         print("Preview space \(suffix), fr, proposed \(size), required \(measured)")
         #expect(measured.width <= size.width)
         #expect(measured.height <= size.height)
+    }
+}
+
+extension SecuredHTMLPreviewNativeTests {
+    @Test func returningFromSourceToADirtyPageProvidesAReadableAlternative() throws {
+        let fixture = try HTMLResponseEncodingFixture()
+        defer { fixture.dispose() }
+        let document = fixture.document.updatingText("<p>Unsaved</p>")
+        fixture.owner.setCurrentPreviewDocument { [tab = fixture.tabID] in (tab, document) }
+        fixture.host.frame = NSRect(x: 0, y: 0, width: 96, height: 30)
+        fixture.coordinator.update(host: fixture.host, document: document, tabID: fixture.tabID, owner: fixture.owner)
+        #expect(!fixture.host.subviews.contains { $0 is WKWebView })
+        let narrow = try Self.requireReadableExplanation(in: fixture.host)
+        fixture.host.frame.size = CGSize(width: 480, height: 240)
+        #expect(try Self.requireReadableExplanation(in: fixture.host) === narrow)
+    }
+
+    private static func requireReadableExplanation(in host: NSView) throws -> NSTextField {
+        host.layoutSubtreeIfNeeded()
+        let scroll = host.subviews.compactMap { $0 as? NSScrollView }.first
+        let label = try #require((scroll?.documentView as? NSTextField)
+            ?? host.subviews.compactMap { $0 as? NSTextField }.first)
+        #expect(!label.stringValue.isEmpty)
+        let width = label.bounds.width
+        try #require(width > 0 && width <= host.bounds.width)
+        let cell = try #require(label.cell)
+        let needed = cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: width, height: 10000))
+        #expect(label.bounds.height >= needed.height)
+        #expect(label.visibleRect.height >= 14)
+        if needed.height > host.bounds.height {
+            let pane = try #require(scroll)
+            #expect(pane.hasVerticalScroller)
+            let lastLine = NSRect(x: 0, y: label.bounds.maxY - 10, width: 4, height: 10)
+            label.scrollToVisible(lastLine)
+            #expect(label.visibleRect.contains(lastLine))
+        }
+        return label
     }
 }

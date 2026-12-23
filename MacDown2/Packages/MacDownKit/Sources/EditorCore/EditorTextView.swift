@@ -43,9 +43,14 @@ public final class EditorTextView: NSTextView {
 
     private var checkingLastRow = false
 
-    /// The owning tab's own undo manager rather than the window's shared one.
+    var markedInsertion: MarkedInsertion?
+    var inputUndoManager: UndoManager?
+    var markedStorageGeneration: UInt64 = 0
+
+    /// AppKit registers provisional marked text synchronously. Outside
+    /// those calls and their replay, Undo always belongs to this tab.
     override public var undoManager: UndoManager? {
-        owningSystem?.undoManager ?? super.undoManager
+        inputUndoManager ?? owningSystem?.undoManager ?? super.undoManager
     }
 
     /// Edit ▸ Undo / Redo. `NSWindow` is the only stock responder that implements `undo:`/`redo:`,
@@ -187,7 +192,9 @@ public final class EditorTextView: NSTextView {
            owningSystem.applyMultiCursorInsert(text) {
             return
         }
-        super.insertText(string, replacementRange: replacementRange)
+        withMarkedInsertion(replacing: replacementRange) {
+            super.insertText(string, replacementRange: replacementRange)
+        }
     }
 
     /// Multi-selection delete (§6.9, §7.2): selected text is deleted as a

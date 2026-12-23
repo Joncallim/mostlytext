@@ -1,4 +1,13 @@
 import AppKit
+import Observation
+
+/// Observed independently of the editor and its highlighter. Cancelling
+/// marked input can restore the same bytes without publishing a document edit.
+@MainActor
+@Observable
+public final class EditorCompositionState {
+    public internal(set) var settlement: UInt = 0
+}
 
 extension EditorTextSystem {
     /// Called once per atomic edit this text system observes — including
@@ -111,6 +120,7 @@ extension EditorTextSystem {
             metricsStore.resumeAfterComposition(in: self)
         }
         compositionEndedObserver?()
+        composition.settlement &+= 1
     }
 
     /// Full rebuild for edit paths that bypass the incremental hook above

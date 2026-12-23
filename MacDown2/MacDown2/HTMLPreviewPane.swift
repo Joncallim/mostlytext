@@ -28,7 +28,9 @@ struct HTMLPreviewPane: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ZStack(alignment: .top) {
+            modePicker
+                .padding(4)
+            Group {
                 switch previewMode {
                 case .source:
                     HTMLSourceView(source: SourceAnalysisText(text))
@@ -38,11 +40,8 @@ struct HTMLPreviewPane: View {
                         .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("htmlRenderedPane")
                 }
-                modePicker
-                    .padding(8)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
-                    .padding(10)
             }
+            .frame(minHeight: 30)
             if previewMode != .source {
                 PreviewResourcesNotice(model: model, document: document)
             }
@@ -50,15 +49,32 @@ struct HTMLPreviewPane: View {
     }
 
     private var modePicker: some View {
+        ViewThatFits(in: .horizontal) {
+            picker.pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            Menu {
+                picker.pickerStyle(.inline).labelsHidden()
+            } label: {
+                Label(
+                    "Preview Mode",
+                    systemImage: previewMode == .source ? "chevron.left.forwardslash.chevron.right" : "eye"
+                )
+            }
+            .labelStyle(.iconOnly)
+            .fixedSize()
+            .accessibilityValue(Text(verbatim: Self.modeLabel(previewMode, locale: locale)))
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("htmlPreviewModeToggle")
+    }
+
+    private var picker: some View {
         Picker("Preview Mode", selection: modeBinding) {
             ForEach(document.format.supportedPreviewModes, id: \.self) { mode in
                 Text(verbatim: Self.modeLabel(mode, locale: locale)).tag(mode)
             }
         }
-        .pickerStyle(.segmented)
-        .fixedSize()
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("htmlPreviewModeToggle")
     }
 
     private var modeBinding: Binding<PreviewMode> {

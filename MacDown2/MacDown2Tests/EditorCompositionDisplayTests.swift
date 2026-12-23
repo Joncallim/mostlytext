@@ -38,7 +38,9 @@ extension DocumentEditorFindNavigationTests {
             try #require(await find.updateMatches(in: text, selection: domain))
         }
         _ = editorStore.system(for: identity, initialText: text, configuration: .default)
-        let (_, window) = Self.mountInWindow(AnyView(split.editorPane))
+        // The shared Find dock owns the text-change observer. Mount the
+        // production split so a test cannot pass without that connection.
+        let (_, window) = Self.mountInWindow(AnyView(split))
         defer { window.contentView = nil; window.close() }
         let system = try #require(editorStore.existingSystem(for: identity))
         let view = try #require(system.textView as? EditorTextView)
@@ -132,5 +134,43 @@ extension DocumentEditorFindNavigationTests {
         let length = text.utf16.count
         #expect(metrics.characterCount(in: .init(location: 0, length: length), documentLength: length) == text.count)
         #expect(system.metricsStore.computationCount == 1)
+    }
+}
+
+extension DocumentEditorFindNavigationTests {
+    @Test(arguments: ["\r\n", "\n"])
+    func aMovedSelectionReplacesOnlyItsNewLineAndUndoesTheNextKeystroke(first: String) async throws {
+        let second = first == "\n" ? "\r\n" : "\n"
+        let original = "x" + first + "y" + second + "z"
+        let moved = "y" + first + "x" + second + "z"
+        let store = EditorTextSystemStore()
+        var text = original
+        let editor = EditorView(
+            text: Binding(get: { text }, set: { text = $0 }), identity: "line", configuration: .default, store: store
+        )
+        let (_, window) = Self.mountInWindow(AnyView(editor))
+        defer { window.contentView = nil; window.close() }
+        let system = try #require(store.existingSystem(for: "line"))
+        let view = system.textView
+        try #require(window.makeFirstResponder(view))
+        system.selectedRange = (original as NSString).range(of: "x" + first)
+        try #require(system.moveLinesDown())
+        #expect(system.text == moved)
+        try #require(system.selectedRange == (moved as NSString).range(of: "x" + second))
+        #expect(text == moved)
+        let manager = system.undoManager
+        for _ in 0 ..< 100 where manager.groupingLevel > 0 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(manager.groupingLevel == 0)
+        view.insertText("R", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(system.text == "y" + first + "Rz")
+        #expect(text == system.text)
+        manager.undo()
+        #expect(system.text == moved)
+        manager.undo()
+        #expect(system.text == original)
+        #expect(text == original)
+        #expect(system.lineIndex == EditorLineIndex(text: original as NSString))
     }
 }
