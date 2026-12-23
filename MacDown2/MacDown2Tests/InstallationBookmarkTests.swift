@@ -3,6 +3,7 @@ import FileCore
 import FileTree
 import Foundation
 import Testing
+import Workspace
 
 @Suite("Migration bookmark retention and future state admission")
 @MainActor
