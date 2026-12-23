@@ -51,7 +51,9 @@ public final class FileTreeModel {
     }
 
     @ObservationIgnored var reconcilingRows = false
-    @ObservationIgnored private var revealRevision: UInt = 0
+    /// Explicit navigation supersedes an in-flight reveal or root move.
+    /// Clearing a vanished row during reconciliation preserves that intent.
+    @ObservationIgnored public private(set) var revealRevision: UInt = 0
     public var pendingOpenURL: URL?
     public internal(set) var lastOperationError: FileTreeOperationError?
     public var watchedDirectoryCount: Int {

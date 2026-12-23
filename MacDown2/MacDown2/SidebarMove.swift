@@ -78,6 +78,8 @@ struct SidebarMove {
         private let request: UInt
         private let tree: FileTreeOperationContext
         private let rootIdentity: FileTreeRootIdentity?
+        private let selectedBeforeMove: URL?
+        private let selectionRevision: UInt
         private let lifetimes: [UUID: UUID]
 
         init(_ owner: WindowController) {
@@ -86,6 +88,8 @@ struct SidebarMove {
             request = owner.workspaceRootRequestGeneration
             tree = owner.fileTreeModel.beginOperation()
             rootIdentity = owner.fileTreeModel.selectedRootIdentity
+            selectedBeforeMove = owner.fileTreeModel.selectedURL
+            selectionRevision = owner.fileTreeModel.revealRevision
             lifetimes = owner.model.tabStore.tabs.reduce(into: [:]) {
                 $0[$1.id] = $1.document.recoveryEpoch
             }
@@ -118,7 +122,8 @@ struct SidebarMove {
             // that request and the physical folder, then reopen its index.
             guard let rootIdentity, model.root == root,
                   FileTreeRootIdentity(url: updated) == rootIdentity else { return }
-            let selected = model.selectedURL.flatMap { moving($0, from: old, to: new) }
+            let previous = selectionRevision == model.revealRevision ? selectedBeforeMove : nil
+            let selected = (model.selectedURL ?? previous).flatMap { moving($0, from: old, to: new) }
             owner.model.remapFolderRoot(from: old, to: new)
             await owner.setFileTreeRoot(updated)
             if let selected, owner.workspaceRootRequestGeneration == request &+ 1,
