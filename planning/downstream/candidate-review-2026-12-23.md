@@ -28,3 +28,11 @@ These are reproducible hypotheses until the before and after results are recorde
 The sidebar reader also receives lexical paths from a directory listing. Exercise the same two spellings as distinct entries supplied to the rescan diff, including the removal of only one spelling. Keep folder path hints separate from file identity. A synthetic listing does not establish which volume formats can store both names.
 
 The first fixture used the public URL initializer. Foundation converted both paths to the same bytes. That fixture stopped at its distinct-path prerequisite and never reached the diff. The actual reader retains both names but the lexical URLs still collapse. Treat an ambiguous listing as a retryable read error before presenting or operating on those rows. The public diff should invalidate all entries when given ambiguous input directly. Choosing either name for display could point an action at the other.
+
+### Who owns a completed move
+
+The sidebar can finish moving an item before the directory refresh returns. By the time it updates open documents a new window can already be editing a different file under the old name. A wrong association can redirect the next save or attach the wrong draft to a session. Holding the notification after an actual move makes this order reproducible without depending on the speed of Finder.
+
+Capture the source object and recipients before requesting the move. Use the same preparation for inline renaming, row drops and root drops. On delivery, match the object at its destination and the original tab and recovery lifetime in each live window. Changing draft text while the filesystem works must not by itself disqualify the same tab. Keep the existing recovery migration and its change checks across suspension. Never reassign a later tab, window, root request or recent folder just because it has the old pathname. Keep the external monitor's separate move path.
+
+If a rescan rejects two names that collapse to one path, revoke operations begun before that observation even if a new listing succeeds immediately. Keep the watcher alive for the successful listing. The held destination read exercises the interval between source validation and disk mutation.

@@ -1,0 +1,103 @@
+import AppKit
+import FileCore
+import FileTree
+import Foundation
+@testable import MacDown2
+import Testing
+import Workspace
+
+@MainActor
+@Suite("A delayed sidebar move still belongs to its original document", .serialized)
+struct SidebarMoveLifetimeTests {
+    private let draft = "edited 👩🏽‍💻\r\ncafe\u{301}\n"
+
+    private func window(
+        _ coordinator: WindowCoordinator, document url: URL, folder: URL
+    ) async throws -> WindowController {
+        let model = coordinator.makeWindowModel()
+        let opened = try FileDocument(fileURL: url, recoveryBuffer: coordinator.recoveryBuffer).load()
+        model.tabStore.newTab(document: opened)
+        model.setFolderRoot(folder)
+        let owner = WindowController(
+            model: model, coordinator: coordinator, themeController: coordinator.themeController,
+            grammarRegistry: coordinator.grammarRegistry, fileTreePreferences: coordinator.fileTreePreferences
+        )
+        coordinator.controllers.append(owner)
+        await owner.setFileTreeRoot(folder)
+        return owner
+    }
+
+    private func verifySession(_ coordinator: WindowCoordinator, file: URL, epoch: UUID) async throws {
+        let result = await coordinator.saveSessionResult()
+        try #require(result.persisted)
+        let session = try #require(coordinator.sessionStore.loadSession())
+        let saved = try #require(session.tabs.first)
+        #expect(saved.fileURL == file)
+        #expect(saved.documentRecoveryEpoch == epoch)
+        let buffer = try await coordinator.recoveryBuffer.load(for: file.absoluteString, epoch: epoch)
+        #expect(buffer?.isExactlyEqual(to: draft) == true)
+    }
+
+    @Test(arguments: [true, false])
+    func reusedSourceDoesNotAdoptANewDraftOrItsFolder(directory: Bool) async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let tree = try FolderSearchModelTests.TempTree(["old/A.md": "original"])
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let oldFolder = tree.root.appendingPathComponent("old", isDirectory: true)
+        let file = oldFolder.appendingPathComponent("A.md")
+        let source = directory ? oldFolder : file
+        let destination = directory ? tree.root.appendingPathComponent("new", isDirectory: true)
+            : oldFolder.appendingPathComponent("B.md")
+        let movedFile = directory ? destination.appendingPathComponent("A.md") : destination
+        let deliver = { (url: URL) in await coordinator.documentWasRenamed(from: source, to: url) }
+        try FileManager.default.moveItem(at: source, to: destination)
+        try FileManager.default.createDirectory(at: oldFolder, withIntermediateDirectories: true)
+        try Data("new owner".utf8).write(to: file)
+        let owner = try await window(coordinator, document: file, folder: oldFolder)
+        coordinator.recentFolderRoots.record(oldFolder)
+        owner.model.tabStore.updateActiveDocument { $0.updatingText(draft) }
+        let before = try #require(owner.model.activeDocument)
+        await deliver(destination)
+        let after = try #require(owner.model.activeDocument)
+        #expect(after.fileURL == file)
+        #expect(after.recoveryEpoch == before.recoveryEpoch)
+        #expect(after.text.isExactlyEqual(to: draft) && after.state == .dirty)
+        #expect(owner.model.folderURL == oldFolder)
+        #expect(owner.fileTreeModel.root == oldFolder)
+        #expect(coordinator.recentFolderRoots.roots.first == oldFolder)
+        #expect(try Data(contentsOf: movedFile) == Data("original".utf8))
+        #expect(try Data(contentsOf: file) == Data("new owner".utf8))
+        try await verifySession(coordinator, file: file, epoch: before.recoveryEpoch)
+    }
+
+    @Test(arguments: ["rename", "case", "folder"])
+    func liveDraftFollowsItsMovedFileOrParent(_ direction: String) async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let tree = try FolderSearchModelTests.TempTree(["old/A.md": "baseline"])
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let folder = tree.root.appendingPathComponent("old", isDirectory: true)
+        let file = folder.appendingPathComponent("A.md")
+        let owner = try await window(coordinator, document: file, folder: folder)
+        coordinator.recentFolderRoots.record(folder)
+        let start = try #require(owner.model.activeDocument)
+        let directory = direction == "folder"
+        let source = directory ? folder : file
+        let target = directory ? tree.root.appendingPathComponent("new", isDirectory: true)
+            : folder.appendingPathComponent(direction == "case" ? "a.md" : "B.md")
+        let newFile = directory ? target.appendingPathComponent("A.md") : target
+        let deliver = { (url: URL) in await coordinator.documentWasRenamed(from: source, to: url) }
+        try FileManager.default.moveItem(at: source, to: target)
+        owner.model.tabStore.updateActiveDocument { $0.updatingText(draft) }
+        await deliver(target)
+        let after = try #require(owner.model.activeDocument)
+        #expect(after.fileURL == newFile)
+        #expect(after.recoveryEpoch != start.recoveryEpoch)
+        #expect(after.text.isExactlyEqual(to: draft) && after.state == .dirty)
+        let newRoot = directory ? target : folder
+        #expect(owner.model.folderURL == newRoot)
+        #expect(owner.fileTreeModel.root == newRoot)
+        #expect(coordinator.recentFolderRoots.roots.first == newRoot)
+        #expect(try Data(contentsOf: newFile) == Data("baseline".utf8))
+        try await verifySession(coordinator, file: newFile, epoch: after.recoveryEpoch)
+    }
+}
