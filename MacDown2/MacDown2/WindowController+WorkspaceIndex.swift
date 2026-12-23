@@ -91,6 +91,9 @@ extension WindowController {
         } else {
             folderSearchModel.indexDidRefresh(root: root)
         }
+        if let panel = coordinator?.quickOpen, panel.originController === self {
+            panel.indexDidRefresh()
+        }
     }
 
     private func rebuildWorkspaceIndexWithMonitoring(root: URL, request: UInt, build: UInt) async
