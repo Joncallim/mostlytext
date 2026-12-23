@@ -32,6 +32,7 @@ struct FindBarLayoutTests {
         let control = bar()
         func content(_ title: String) -> some View {
             control.optionToggle(title, isOn: .constant(false), help: "Find option")
+                .buttonStyle(.borderless)
                 .frame(width: 100, height: 42)
                 .background(Color.white)
                 .environment(\.colorScheme, .light)
@@ -45,17 +46,28 @@ struct FindBarLayoutTests {
         window.orderFront(nil)
         defer { window.close() }
 
-        // The same button chrome must yield different pixels for distinct
-        // labels. This does not depend on a particular accent or font raster.
-        func pixels(_ title: String) throws -> Data {
+        // Test the actual foreground on a white background, excluding chrome.
+        func ink(_ title: String) throws -> Int {
             host.rootView = content(title)
             host.layoutSubtreeIfNeeded()
             host.display()
             let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
             host.cacheDisplay(in: host.bounds, to: bitmap)
-            return try #require(bitmap.representation(using: .png, properties: [:]))
+            var count = 0
+            for x in bitmap.pixelsWide * 2 / 5 ..< bitmap.pixelsWide * 3 / 5 {
+                for y in bitmap.pixelsHigh / 3 ..< bitmap.pixelsHigh * 2 / 3 {
+                    let color = try #require(bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
+                    if color.greenComponent < 0.72, color.alphaComponent > 0.7 {
+                        count += 1
+                    }
+                }
+            }
+            return count
         }
-        let letters = try pixels("Aa")
-        #expect(try pixels(".*") != letters)
+        let blank = try ink(" ")
+        for title in ["Aa", "W", ".*", "Sel"] {
+            let foreground = try ink(title)
+            #expect(foreground > blank)
+        }
     }
 }
