@@ -328,3 +328,28 @@ struct EditorViewRealMountTests {
         #expect(system.scrollView == nil)
     }
 }
+
+extension EditorViewRealMountTests {
+    @Test func gutterVisibleRegionStaysInsideTheEditorAfterAJumpToTheEnd() throws {
+        let text = String(repeating: "line\n", count: 202)
+        let mounted = Support.mount(initialText: text)
+        defer { Support.close(mounted) }
+        let scroll = try #require(Support.findScrollView(in: mounted.hostingView))
+        let gutter = try #require(scroll.verticalRulerView as? EditorGutterView)
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        let clip = scroll.contentView
+        system.textView.selectAll(nil)
+        system.textView.moveRight(nil)
+        let bottom = system.textView.frame.height - clip.bounds.height
+        try #require(bottom > clip.bounds.height)
+        clip.scroll(to: NSPoint(x: 0, y: bottom))
+        scroll.reflectScrolledClipView(clip)
+        mounted.window.displayIfNeeded()
+
+        // The ruler draws visible lines only. A standalone call to its
+        // drawing method would miss AppKit's scrolling and clipping.
+        #expect(system.currentLogicalLine == 203)
+        #expect(!gutter.visibleRect.isEmpty)
+        #expect(gutter.bounds.contains(gutter.visibleRect))
+    }
+}
