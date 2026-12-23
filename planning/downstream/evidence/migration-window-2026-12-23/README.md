@@ -36,3 +36,21 @@ the safe area and constraints until AppKit raises an exception.
   checks, locked builds, affected hosted jobs and review. Keep the signed
   negative receipts and require a later signed rerun on corrected code.
 
+### Review correction before integration
+
+A second test at `7eb18d44` found the generic Finder action could expose
+the private staging directory on a rejection. It observed a temporary
+`installation-stage-…/Source` path where no URL should be offered.
+Publish the review folder only after the transaction completes and clear
+both review references before a retry.
+
+The original all-files enumeration also trusted the path before validating
+the files. A missing optional Themes directory may stay absent. Reuse the
+existing Themes module's no-follow owned-directory descriptor, catalog
+limits, stable bounded reads and fingerprint checks. Do not create a
+directory, mutate any file or start catalog observation. Keep this
+installation check stricter than interactive catalog discovery for
+unsupported non-UUID JSON. A file review can identify only a single
+regular file. Revalidate its original directory, identity and contents
+before offering it to Finder. A refused or changed path cannot be used
+to move or write anything. No other catalog behavior should change.

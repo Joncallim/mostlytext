@@ -86,6 +86,7 @@ extension InstallationStartupTests {
         await controller.begin()
         #expect(controller.phase == .blocked && controller.canQuitWithoutSession)
         #expect(controller.rejectedTheme == nil && controller.locations == nil)
+        #expect(controller.reviewDirectory == nil)
         #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
         #expect(try Data(contentsOf: file) == bytes)
     }

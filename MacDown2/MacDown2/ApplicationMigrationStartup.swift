@@ -44,6 +44,7 @@ final class ApplicationMigrationStartup {
     func begin() async {
         guard !running, phase == .migrating || phase == .blocked else { return }
         running = true; phase = .migrating
+        reviewDirectory = nil
         rejectedTheme = nil
         defer { running = false }
         do {
@@ -62,8 +63,8 @@ final class ApplicationMigrationStartup {
             } else {
                 try await installation.prepare(sourcePreferences: source(), currentPreferences: publisher.snapshot())
             }
-            reviewDirectory = prepared.locations.preservedDirectory
             let published = try await publishIfNeeded(prepared, installation: installation)
+            reviewDirectory = published.locations.preservedDirectory
             try validatePublished(published.locations)
             if try await !installation.pathsAcknowledged(published) {
                 if published.adoptsDevelopment {
@@ -99,7 +100,6 @@ final class ApplicationMigrationStartup {
         if !prepared.isComplete {
             try validate(prepared.locations, prepared.desiredPreferences)
             published = try await installation.publishFiles(prepared)
-            reviewDirectory = published.locations.preservedDirectory
             if !published.preferencesAcknowledged {
                 try await installation.revalidateSources(published)
                 try Task.checkCancellation()
