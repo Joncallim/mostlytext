@@ -65,8 +65,8 @@ struct MarkdownViewportPainterTests {
         painter.paintVisible()
         try #require(hasRedRenderingAttributes(system.textView, in: bold))
 
-        // The synchronous storage callback schedules the next paint; it must
-        // still remember where TextKit moved the old rendering attributes.
+        // Track where TextKit moved the old rendering attributes immediately.
+        // The session will request the next paint after the storage callback.
         let prefix = String(repeating: "x", count: 800)
         let insertion = NSRange(location: 3, length: 0)
         system.textView.insertText(prefix, replacementRange: insertion)

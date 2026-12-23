@@ -19,14 +19,23 @@ included a 134.848 ms wait to return to the main actor. Its exact cause is
 open. Keep the original clock, comparison with fresh highlighting, input
 composition and lifecycle cases in the candidate record.
 
-| Shared work | Reuse and remaining evidence |
+The [subsequent Release run](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7976668319)
+missed 50 ms in all ten edits, with correct final colour in each case.
+Both data sets remain part of the record. In the [latest editor run](downstream/evidence/live-preview-2026-12-23/README.md),
+eight of ten missed 50 ms. The longest synchronous publication in the
+separate trace was 7.597 ms. In two launches of the combined ordinary
+app, each of six heading edits per launch restored the expected pixels.
+Colour could still take 1.509 seconds to return over the virtual display.
+Keep the delay visible at candidate review.
+
+| Shared work | Evidence and remaining work as of 23 December |
 |---|---|
-| Editing and files | [Window and watcher controls](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-7922578783) and the earlier installed reload results cover parts of the matrix. Run the full matrix including changed-length clamping, failed saves, close choices and pending work. Repeat current parser safety. Pause tracing the [historical abort](https://github.com/Joncallim/mostlytext/issues/19#issuecomment-7922584361) until a new lead. The original trigger, mounted failing-before case and P2 disposition stay open. |
-| Preview, export and Finder | Exercise math, technical diagrams, local-resource permissions and page boundaries on each surface. Preserve the [cold Finder miss](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-7932665884). A machine-specific [WebKit investigation](https://github.com/Joncallim/mostlytext/issues/15#issuecomment-7502754856) can wait only after a matched fresh and prolonged run shows reliable Preview, export and bounded process retirement. |
-| Language and accessibility | [Compiled copy](https://github.com/Joncallim/mostlytext/issues/3#issuecomment-7931692172) still needs fluent review and actual app, keyboard, VoiceOver and layout checks. Freeze after private verification. |
-| Installation and updates | The [private update test](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7917076970) is approved. Verify key recovery privately and test the installed upgrade with representative state across consecutive signed and notarized builds. |
-| Licences | [29 downloads](https://github.com/Joncallim/mostlytext/issues/14#issuecomment-7917302368) matched the inventory on the reviewed inputs. Recheck current hashes and complete LC-01 through LC-10 on the exact signed distribution. |
-| Final review | [Post-merge CI](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7930807704) covered selected tests. Defer [runner startup diagnosis](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-7934130024) only once critical UI execution is repeatable. Preserve first failures, repeat complete suites and close all release-relevant P0–P2 defects. |
+| Editing and files | [The redraw record](downstream/evidence/live-preview-2026-12-23/README.md) separates the active insertion, actual displayed paragraphs and preview from pure parse timings. [Conflict and composition](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-7950235887) and [restored split view](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-7978199184) have engineering controls. Repeat the complete file matrix on the private candidate. |
+| Preview, export and Finder | Keep the [first cold Finder miss](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-7932665884) and [installed results](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-7952069445). The [fresh and prolonged WebKit comparison](https://github.com/Joncallim/mostlytext/issues/15#issuecomment-7955066517) on the same Debug app supports deferring machine diagnosis. Recheck live math, technical diagrams, local permissions, page boundaries and helper retirement on the private candidate. |
+| Language and accessibility | [Catalog and compiled text checks](https://github.com/Joncallim/mostlytext/pull/487) cover the listed inputs. Check visible layout, keyboard and VoiceOver in the app. Fluent review and the final freeze follow private verification. |
+| Installation and updates | The owner recovered the same public key. The [private upgrade from 6 to 7](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7975223995) verified signed feed, signed archive, relaunch, file manifest and representative state. Keep the [separate migration defect and retry](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7976914086). Repeat on the release baselines. No public update was deployed. |
+| Licences | The [private compliance handoff](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7963699846) indexes ten checks and 29 public objects. Verify the final signed distribution against all ten, including the installed notices and actual promoted bytes. |
+| Final review | A second review checked [two sets of 38 UI obligations and 21 component cases](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-7977272796). Only machine-specific startup diagnosis is deferred here. Preserve first failures, run the protected checkpoint, repeat complete suites and close all release-relevant P0–P2 defects. |
 
 Use [the working index](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7939629588)
 to update dependent records after their requirements pass. Follow the
