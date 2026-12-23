@@ -32,8 +32,8 @@ extension EditorLargeScrollGeometryTests {
     }
 
     @Test("A height change preserves a focused end even on a page that used to fit",
-          arguments: [true, false])
-    func fittingEnd(_ stillFits: Bool) async throws {
+          arguments: [true, false], [false, true])
+    func fittingEnd(_ stillFits: Bool, afterEdit: Bool) async throws {
         let source = String(repeating: "word\n", count: 12) + "last"
         let mounted = try mountEnd(source)
         defer { EditorViewRealMountSupport.close(mounted) }
@@ -45,6 +45,10 @@ extension EditorLargeScrollGeometryTests {
         print("SHORT_BEFORE \(view.frame) \(end) \(prior)")
         try #require(view.frame.maxY <= prior.height && end.maxY <= prior.maxY)
         let desired = ceil(end.maxY) + (stillFits ? 85 : -5)
+        if afterEdit {
+            view.insertText("q", replacementRange: NSRange(location: NSNotFound, length: 0))
+            try #require(system.text == source + "q")
+        }
         try resize(scroll, height: desired)
         system.syncFrameHeightToContent()
         let caret = try #require(system.insertionRect(view.selectedRange(), in: scroll))
@@ -94,6 +98,35 @@ extension EditorLargeScrollGeometryTests {
             #expect(abs(clip.bounds.minY - start.y) <= 0.5)
             #expect(clip.bounds.maxY < caret.minY)
         }
+    }
+
+    @Test("A reader remains at the same row across intermediate height limits",
+          arguments: [false, true])
+    func steppedEnd(_ fits: Bool) async throws {
+        let source = String(repeating: "word\n", count: fits ? 25 : 60) + "last"
+        let mounted = try mountEnd(source)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let (system, scroll) = try await prepareEnd(mounted, style: .overlay, settled: true)
+        let clip = scroll.contentView
+        let end = try #require(system.insertionRect(system.selectedRange, in: scroll))
+        let last = clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: 200)).maxY
+        system.scrollOffset = last - 550
+        let start = clip.bounds.origin
+        try #require(start.y > 0 && clip.bounds.maxY < end.maxY)
+        if fits {
+            try resize(scroll, height: 630)
+            try resize(scroll, height: 680)
+            try resize(scroll, height: 630)
+        } else {
+            try resize(scroll, height: 582)
+            system.textView.setSelectedRange(system.textView.selectedRange())
+        }
+        try resize(scroll, height: 550)
+        let middle = clip.bounds
+        try resize(scroll, height: 518)
+        print("STEPPED \(start) \(middle) \(clip.bounds)")
+        #expect(abs(clip.bounds.minY - start.y) <= 0.5)
+        #expect(clip.bounds.maxY < end.maxY)
     }
 
     @MainActor
