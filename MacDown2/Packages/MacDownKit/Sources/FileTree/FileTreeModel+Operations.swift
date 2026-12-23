@@ -145,6 +145,10 @@ public extension FileTreeModel {
                 throw .underlying(error.localizedDescription)
             }
         }
+        // A drag can outlive the source listing, including a rescan that
+        // discovers two names for the same normalized path.
+        let sourceParent = source.deletingLastPathComponent()
+        _ = try await contents(sourceParent)
         let entries = try await contents(destinationDirectory)
         if let error = FileTreeNaming.validate(
             source.lastPathComponent,
@@ -164,7 +168,6 @@ public extension FileTreeModel {
         }
         guard operationIsCurrent(context) else { return operationResult(moved, context: context) }
         itemWasRenamed(from: source, to: moved)
-        let sourceParent = source.deletingLastPathComponent()
         await reload(sourceParent, isRoot: sourceParent == context.root, expectedGeneration: context.generation)
         await reload(destinationDirectory, isRoot: destinationDirectory == context.root,
                      expectedGeneration: context.generation)
@@ -264,7 +267,7 @@ public extension FileTreeModel {
                 let entries = try self.reader.contents(of: url)
                 // Distinct display names can share a normalized lexical path.
                 // Neither row would be safe to offer for a file operation.
-                guard FileTreeDiff.index(entries) != nil else { throw CocoaError(.fileReadInvalidFileName) }
+                guard FileTreeDiff.index(entries) != nil else { throw FileTreeOperationError.ambiguousListing }
                 return entries
             }.value
         } catch {

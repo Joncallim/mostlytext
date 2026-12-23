@@ -6,6 +6,7 @@ public enum FileTreeOperationError: Error, Sendable, Equatable, LocalizedError {
     case nameContainsPathSeparator
     case nameReserved(String)
     case nameExists(String)
+    case ambiguousListing
     case sourceMissing
     case destinationNotDirectory
     case outsideCurrentRoot
@@ -38,6 +39,7 @@ public enum FileTreeOperationError: Error, Sendable, Equatable, LocalizedError {
                 locale: locale
             )
         case let .nameExists(name): String(localized: "\"\(name)\" already exists.", bundle: bundle, locale: locale)
+        case .ambiguousListing: CocoaError(.fileReadInvalidFileName).localizedDescription
         case .sourceMissing: String(localized: "The item no longer exists.", bundle: bundle, locale: locale)
         case .destinationNotDirectory: String(
                 localized: "The destination is not a folder.",

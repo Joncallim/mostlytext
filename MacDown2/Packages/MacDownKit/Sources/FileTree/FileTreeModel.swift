@@ -279,6 +279,11 @@ public final class FileTreeModel {
             applyReload(listed, at: url)
         } catch {
             guard generation == expectedGeneration, reloadTokens[key] == reloadToken else { return }
+            if error == .ambiguousListing {
+                // Preserve the parent's watcher for retry. No loaded child
+                // can be trusted to belong to the surviving spelling.
+                evictSubtree(url, keepingParent: true)
+            }
             children[url] = .failed(error.localizedDescription)
             if isRoot {
                 availability = .rootUnreadable(reason: error.localizedDescription)
