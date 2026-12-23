@@ -11,6 +11,58 @@ struct FileStoreSaveAsBaselineTests {
         try FileManager.default.contentsOfDirectory(atPath: directory.path).filter { $0.contains(".private-stage-") }
     }
 
+    @Test func anEqualLengthInPlaceEditAfterPanelAcceptanceIsRefused() throws {
+        let fixture = try FixtureFile(text: "one")
+        let destination = try SaveAsDestination.capture(fixture.url).get()
+        let handle = try FileHandle(forWritingTo: fixture.url)
+        try handle.write(contentsOf: Data("two".utf8))
+        try handle.close()
+
+        #expect(throws: FileStoreError.self) {
+            _ = try destination.baseline(for: FileDocument(text: "our text"))
+        }
+        #expect(try Data(contentsOf: fixture.url) == Data("two".utf8))
+    }
+
+    @Test func aLinkRetargetedWhileChoosingTheBaselineCannotAdoptEitherFile() throws {
+        let fixture = try FixtureFile(text: "first")
+        let second = fixture.directory.appendingPathComponent("second.md")
+        let link = fixture.directory.appendingPathComponent("choice.md")
+        let manager = FileManager.default
+        try Data("second".utf8).write(to: second)
+        try manager.createSymbolicLink(at: link, withDestinationURL: fixture.url)
+        let choice = try SaveAsDestination.capture(link).get()
+        try manager.removeItem(at: link)
+        try manager.createSymbolicLink(at: link, withDestinationURL: second)
+
+        #expect(throws: FileStoreError.self) {
+            _ = try choice.baseline(for: FileDocument(text: "our text"))
+        }
+        #expect(try Data(contentsOf: fixture.url) == Data("first".utf8))
+        #expect(try Data(contentsOf: second) == Data("second".utf8))
+    }
+
+    @Test func aReplacedParentCannotReceiveANewFileAfterAdmission() throws {
+        let fixture = try FixtureFile()
+        let parent = fixture.directory.appendingPathComponent("chosen", isDirectory: true)
+        let moved = fixture.directory.appendingPathComponent("moved", isDirectory: true)
+        let target = parent.appendingPathComponent("new.md")
+        let manager = FileManager.default
+        try manager.createDirectory(at: parent, withIntermediateDirectories: false)
+        let selection = try SaveAsDestination.capture(target).get()
+        let baseline = try selection.baseline(for: FileDocument(text: "ours"))
+        let store = FileStore(beforeStagePublication: { _ in
+            try FileManager.default.moveItem(at: parent, to: moved)
+            try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
+        })
+
+        #expect(throws: FileStoreError.self) {
+            _ = try store.write("ours", to: target, destinationBaseline: baseline)
+        }
+        #expect(try manager.contentsOfDirectory(atPath: parent.path).isEmpty)
+        #expect(try manager.contentsOfDirectory(atPath: moved.path).isEmpty)
+    }
+
     @Test func baselineDescribesAbsentFilesAndRegularFiles() throws {
         let fixture = try FixtureFile(text: "x")
         let store = FileStore()

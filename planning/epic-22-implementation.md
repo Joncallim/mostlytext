@@ -1861,3 +1861,34 @@ Check every LF, CR and CRLF pairing in both directions, multiple blocks, end
 of file, existing CRLF controls, keyboard and menu routes, undo and the next
 edit in a mounted editor. Check actual bytes as well as displayed line count.
 No change to line-ending conversion, general typing or the document format.
+
+### Save As authorization and edits in flight · 23 December 2026
+
+A user choosing a destination authorizes the file present at that decision.
+A later writer cannot grant the editor permission to replace its own new
+file. Edits during Save As must also stay on the destination after the
+write succeeds, including edits during recovery publication.
+
+* The AppKit panel captures the decision in the acceptance callback, before
+  resuming its caller. Test panels and direct URL callers capture on return
+  or entry. Carry a FileCore value through Workspace. Bind the selected and
+  resolved names, parent object, presence and regular-file identity, size
+  and high-resolution modification and change timestamps. A failed capture
+  is an error. Cancellation remains distinct.
+* Keep full reads and hashing off the main actor. Check the witness around
+  that work, preserve stronger on-disk expectations for the current document
+  or its hard link, and retain the original parent through the existing
+  destination baseline. Recheck the opened staging parent and named location
+  before promotion. Keep absent targets exclusive and existing targets
+  conditional. Do not add a force-overwrite route.
+* After successful publication use only the latest authorized source
+  lifetime and its current editor text. While a new edit has arrived,
+  persist the newest destination draft, then re-evaluate the source on
+  return. Only the draft can be repeated. The file write is never repeated.
+  The final comparison and tab handoff share a main-actor turn. A storage
+  failure retains the established explicit recovery retry.
+* Test competing creation and replacement, changed parent and link,
+  equal-length edits, missing and unchanged targets, failure and cancellation,
+  repeated edits, restart, and the disk location of the following Save.
+  Exercise the real sheet in the disposable guest. These checks complement
+  the existing conditional-publication and recovery protocols.

@@ -23,24 +23,6 @@ extension WorkspaceModel {
         return true
     }
 
-    /// The URL Save As should write for the chosen `url`, or `nil` (with `lastError` set) when it
-    /// must not. A symbolic-link name saves to the file it points at, as opening one does —
-    /// `FileStore`'s publication cannot replace a link. A file another window has open is refused.
-    func freeDestination(_ url: URL) -> URL? {
-        let resolved = url.resolvingFinalSymlink()
-        guard isOpenInAnotherWindow?(resolved) == true else { return resolved }
-        lastError = .destinationOpenInAnotherWindow(name: resolved.lastPathComponent)
-        return nil
-    }
-
-    /// Reads and hashes the destination off the main actor: choosing a very large existing file
-    /// would otherwise freeze the UI while it is loaded into memory.
-    func saveAsBaseline(of document: FileDocument, at url: URL) async throws -> DestinationBaseline? {
-        try await Task.detached(priority: .userInitiated) {
-            try document.saveAsBaseline(for: url)
-        }.value
-    }
-
     /// After the off-main destination read the user may have typed. That is not a reason to abandon an explicit
     /// command: `applySaveAs` merges later edits into the rebound document. Only a different document (closed,
     /// replaced, another lifetime) cancels; the owning tab need not be the active one.
@@ -56,18 +38,6 @@ extension WorkspaceModel {
         guard isLatestSave(context), let tabID = owningTabID(of: source),
               let current = tabStore.tabs.first(where: { $0.id == tabID })?.document else { return nil }
         return isCurrent(source, inTab: tabID) ? saved : current.rebindingSavedDestination(from: saved)
-    }
-
-    func persistReconciledSaveAsRecoveryIfNeeded(
-        _ replacement: FileDocument,
-        replacing initial: FileDocument
-    ) async -> Bool {
-        guard !sameSaveAsSnapshot(replacement, initial) else { return true }
-        guard await replacement.persistRecovery() else {
-            lastError = .recoveryCleanupRequired(replacement.fileURL ?? URL(fileURLWithPath: replacement.id))
-            return false
-        }
-        return true
     }
 
     func sameSaveAsSnapshot(_ lhs: FileDocument, _ rhs: FileDocument) -> Bool {

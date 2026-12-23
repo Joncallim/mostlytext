@@ -325,7 +325,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         await externalFileController.drainRecovery()
         guard model.isAdmittedSaveAsCurrent(admission, for: document) else { return }
         let provider = NSFilePanelProvider(window: window)
-        guard let url = await provider.chooseSaveLocation(
+        guard let choice = await provider.chooseSaveDestination(
             defaultName: WorkspaceModel.defaultSaveAsName(for: document),
             format: document.format
         ) else { return }
@@ -336,7 +336,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         // it is up (a sheet blocks neither); without this the save would
         // write whichever document is active *now* to the name the user
         // chose for that one.
-        await model.saveAs(to: url, expecting: document, admission: admission)
+        await model.saveAs(to: choice, expecting: document, admission: admission)
     }
 }
 

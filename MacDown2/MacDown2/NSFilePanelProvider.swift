@@ -214,6 +214,17 @@ final class NSFilePanelProvider: FilePanelProviding {
         return await present(panel)
     }
 
+    func chooseSaveDestination(
+        defaultName: String,
+        format: FileFormat
+    ) async -> Result<SaveAsDestination, FileStoreError>? {
+        let panel = NSSavePanel()
+        Self.configureSavePanel(panel, defaultName: defaultName, format: format)
+        var choice: Result<SaveAsDestination, FileStoreError>?
+        let url = await present(panel, onSelection: { choice = SaveAsDestination.capture($0) })
+        return url == nil ? nil : choice
+    }
+
     static func configureSavePanel(_ panel: NSSavePanel, defaultName: String, format: FileFormat) {
         // The first type supplies the default extension. Restricting the list to it alone
         // lets AppKit turn an explicit name like Mixed.json into Mixed.json.txt.
@@ -229,9 +240,14 @@ final class NSFilePanelProvider: FilePanelProviding {
         panel.canCreateDirectories = true
     }
 
-    private func present(
-        _ panel: NSOpenPanel, trace: OpenPanelTrace? = nil,
-        afterPresentation: (@MainActor (NSOpenPanel) -> Void)? = nil,
+    private static func selectedURL(in panel: NSSavePanel) -> URL? {
+        guard let open = panel as? NSOpenPanel else { return panel.url }
+        return open.urls.first
+    }
+
+    private func present<Panel: NSSavePanel>(
+        _ panel: Panel, trace: OpenPanelTrace? = nil,
+        afterPresentation: (@MainActor (Panel) -> Void)? = nil,
         onSelection: (@MainActor (URL) -> Void)? = nil
     ) async -> URL? {
         await withCheckedContinuation { continuation in
@@ -240,7 +256,7 @@ final class NSFilePanelProvider: FilePanelProviding {
                 let request = PanelRequest(continuation, window: targetWindow)
                 trace?.markPresentation()
                 panel.beginSheetModal(for: targetWindow) { result in
-                    let selected = result == .OK ? panel.urls.first : nil
+                    let selected = result == .OK ? Self.selectedURL(in: panel) : nil
                     if let selected {
                         onSelection?(selected)
                     }
@@ -250,28 +266,11 @@ final class NSFilePanelProvider: FilePanelProviding {
             case .modal:
                 trace?.markPresentation()
                 let result = panel.runModal()
-                let selected = result == .OK ? panel.urls.first : nil
+                let selected = result == .OK ? Self.selectedURL(in: panel) : nil
                 if let selected {
                     onSelection?(selected)
                 }
                 continuation.resume(returning: selected)
-            case .cancelled:
-                continuation.resume(returning: nil)
-            }
-        }
-    }
-
-    private func present(_ panel: NSSavePanel) async -> URL? {
-        await withCheckedContinuation { continuation in
-            switch presentation(keyWindow: NSApp.keyWindow) {
-            case let .sheet(targetWindow):
-                let request = PanelRequest(continuation, window: targetWindow)
-                panel.beginSheetModal(for: targetWindow) { result in
-                    request.finish(result == .OK ? panel.url : nil)
-                }
-            case .modal:
-                let result = panel.runModal()
-                continuation.resume(returning: result == .OK ? panel.url : nil)
             case .cancelled:
                 continuation.resume(returning: nil)
             }

@@ -155,10 +155,10 @@ public struct FileStore: Sendable {
         within root: FileStoreRootAuthority? = nil
     ) throws(FileStoreError) -> FileRevision {
         guard url.isFileURL else { throw .invalidURL }
-        let (expectedRevision, requireAbsent) = Self.resolveBaseline(expectedRevision, destinationBaseline)
+        let baseline = Self.resolveBaseline(expectedRevision, destinationBaseline)
         // Root-anchored publication is currently only used for a reviewed
         // existing file. Its displaced revision must be verified after swap.
-        guard root == nil || expectedRevision != nil else { throw .fileChangedDuringRead }
+        guard root == nil || baseline.revision != nil else { throw .fileChangedDuringRead }
 
         guard let data = encodedData(content, encoding: encoding, bom: bom) else {
             throw .textNotRepresentable(attempted: FileEncodingMetadata(encoding: encoding, bom: bom))
@@ -166,8 +166,7 @@ public struct FileStore: Sendable {
 
         do {
             return try FilePublicationLocks.shared.withLock(for: url.standardizedFileURL) {
-                try writeLocked(to: url, data: data, expectedRevision: expectedRevision,
-                                requireAbsent: requireAbsent, root: root)
+                try writeLocked(to: url, data: data, baseline: baseline, root: root)
             }
         } catch {
             throw mapWriteError(error)
@@ -184,10 +183,13 @@ public struct FileStore: Sendable {
     private func writeLocked(
         to url: URL,
         data: Data,
-        expectedRevision: FileRevision?,
-        requireAbsent: Bool = false,
-        root: FileStoreRootAuthority? = nil
+        baseline: PublicationBaseline,
+        root: FileStoreRootAuthority?
     ) throws(FileStoreError) -> FileRevision {
+        let expectedRevision = baseline.revision
+        let requireAbsent = baseline.requiresAbsence
+        let authorization = baseline.authorization
+        try authorization?.validate(url)
         if let expectedRevision {
             try verifyCurrentRevision(expectedRevision, at: url, under: root)
         }
@@ -201,6 +203,7 @@ public struct FileStore: Sendable {
             throw mapWriteError(error)
         }
         defer { privateDirectory.removeIfEmpty() }
+        try authorization?.validate(url, openedParent: privateDirectory.parent)
         let temporaryURL = privateDirectory.url.appendingPathComponent("stage")
         var stage: FileStoreStage?
         do {
@@ -231,6 +234,7 @@ public struct FileStore: Sendable {
             try created.verifyBeforePublication()
             guard privateDirectory.isStillNamed() else { throw FileStoreError.fileChangedDuringRead }
             try beforeStagePublication?(temporaryURL)
+            try authorization?.validate(url, openedParent: privateDirectory.parent)
             try publishStaged(to: url, expectedRevision: expectedRevision,
                               requireAbsent: requireAbsent, stage: created, privateDirectory: privateDirectory)
             try afterReplacement?(url)
