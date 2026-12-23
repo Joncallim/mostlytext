@@ -1834,3 +1834,30 @@ source in the same key window. Leave another field, a sheet, a different
 document and marked text alone. Preserve the match, search anchor, undo
 history and authored bytes. Verify the very next arrow key as well as
 the responder after remount. Do not queue a later focus change.
+
+### Editing lines with different endings · 23 December 2026
+
+The editor must keep separate lines separate. It must also keep a selection
+on the moved text so the next keystroke cannot erase part of a neighbour.
+The mixed-ending review reproduced both problems. This supersedes the earlier
+severity estimate for the Move Line selection case.
+
+Keep the existing command and undo owners. Validate the complete proposed
+operation before changing storage. A command that preserves line count can
+rebuild the inside of a block as well as its edges. Check both for a new CRLF
+formed from unrelated CR and LF. Decline the entire transaction when this
+would change the line count. Shift-Tab must consume an unsafe key event so
+AppKit cannot reinterpret it. Paragraph must decline the group even for
+multiple selections. Preserve the CR carried in the last logical line of a
+selected CRLF pair. Remove ASCII indent and heading prefixes by scalar count
+so a combining mark on the first authored character survives.
+
+Move Line keeps the internal separators. Only the following separator can
+have a different width or disappear at the end of the file. Map a selection
+that included that separator to its new end. Preserve the column and length
+of content-only selections and the primary member of a multi-selection.
+
+Check every LF, CR and CRLF pairing in both directions, multiple blocks, end
+of file, existing CRLF controls, keyboard and menu routes, undo and the next
+edit in a mounted editor. Check actual bytes as well as displayed line count.
+No change to line-ending conversion, general typing or the document format.

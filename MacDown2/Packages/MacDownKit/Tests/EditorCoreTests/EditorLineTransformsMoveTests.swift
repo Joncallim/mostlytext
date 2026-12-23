@@ -239,4 +239,45 @@ struct EditorLineTransformsMoveTests {
         )
         #expect(transaction == nil)
     }
+
+    @Test func movedWholeLineSelectionEndsAtTheNewBoundary() throws {
+        for first in ["\n", "\r", "\r\n"] {
+            for second in ["\n", "\r", "\r\n"] {
+                let input = "aa\(first)bb\(second)cc"
+                let text = input as NSString
+                let index = EditorLineIndex(text: text)
+                let up = EditorLineTransforms.moveLinesUpTransaction(
+                    text: text,
+                    lineIndex: index,
+                    selection: EditorSelectionSet(single: text.range(of: "bb" + second))
+                )
+                let down = EditorLineTransforms.moveLinesDownTransaction(
+                    text: text,
+                    lineIndex: index,
+                    selection: EditorSelectionSet(single: text.range(of: "aa" + first))
+                )
+
+                let movedUp = try #require(LineTransformTestSupport.applied(up, to: input))
+                let movedDown = try #require(LineTransformTestSupport.applied(down, to: input))
+                #expect(movedUp.text == "bb\(first)aa\(second)cc")
+                #expect(movedDown.text == movedUp.text)
+                #expect(movedUp.selection == (movedUp.text as NSString).range(of: "bb" + first))
+                #expect(movedDown.selection == (movedDown.text as NSString).range(of: "aa" + second))
+            }
+        }
+    }
+
+    @Test func movingMultipleBlocksKeepsThePrimaryAndStopsAtEndOfFile() throws {
+        let text = "aa\r\nbb\ncc\r\ndd" as NSString
+        let original = EditorSelectionSet(ranges: [text.range(of: "aa\r\n"), text.range(of: "cc\r\n")], primaryIndex: 1)
+        let result = EditorLineTransforms.moveLinesDownTransaction(
+            text: text, lineIndex: EditorLineIndex(text: text), selection: original
+        )
+        let moved = try #require(LineTransformTestSupport.applied(result, to: text as String))
+        let ranges = try #require(result?.resultingSelection)
+        let expected = "bb\r\naa\ndd\r\ncc" as NSString
+        #expect(moved.text == expected as String)
+        #expect(ranges.ranges == [expected.range(of: "aa\n"), expected.range(of: "cc")])
+        #expect(ranges.primaryRange == expected.range(of: "cc"))
+    }
 }
