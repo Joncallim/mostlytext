@@ -142,6 +142,32 @@ struct FormatChangeAnalysisMountTests {
         }
     }
 
+    @Test func pendingMarkdownParseRetiresTheOldFormatMessage() async throws {
+        let gate = FolderSearchGate()
+        defer { gate.release() }
+        try await withDocument("txt", engine: HeldMarkdown(gate: gate)) { harness, coordinator, target in
+            let original = try #require(harness.model.activeDocument)
+            let outline = harness.outline
+            await pump { outline.markdownRebuildCount > 0 }
+            let name = original.format.displayName(locale: .current)
+            try #require(outline.availability == .unsupportedFormat(formatName: name))
+
+            let markdown = target.deletingPathExtension().appendingPathExtension("md")
+            await harness.model.saveAs(to: markdown, expecting: original)
+            try #require(harness.model.activeDocument?.format.id == "markdown")
+            try #require(harness.model.tabStore.activeTabID?.uuidString == harness.identity)
+            harness.hosting.rootView = try makeView(harness, coordinator: coordinator)
+            harness.hosting.layoutSubtreeIfNeeded()
+            try #require(await FolderSearchGate.waitForEntry(gate.entered))
+            #expect(outline.availability == .notParsed)
+            #expect(outline.items.isEmpty)
+            gate.release()
+            await pump { outline.availability == .noHeadings }
+            #expect(outline.availability == .noHeadings)
+            #expect(try Data(contentsOf: markdown) == Data(harness.text.utf8))
+        }
+    }
+
     @Test func lateMarkdownCompletionCannotClearTheNewJSONOutline() async throws {
         let gate = FolderSearchGate()
         defer { gate.release() }
