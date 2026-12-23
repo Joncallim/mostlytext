@@ -88,7 +88,8 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         fileTreePreferences: FileTreePreferences,
         recoveryExecutor: any RecoveryActionExecuting = DefaultRecoveryActionExecutor(),
         workspaceFileIndex: WorkspaceFileIndex = WorkspaceFileIndex(),
-        initialContentController: NSViewController? = nil
+        initialContentController: NSViewController? = nil,
+        restoringInBackground: Bool = false
     ) {
         self.model = model
         self.coordinator = coordinator
@@ -134,7 +135,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         .environment(\.previewResourceWindowState, previewResourceState)
         .environment(\.markdownPreviewNavigation, markdownPreviewNavigation)
         let hostingController: NSViewController = initialContentController ?? NSHostingController(rootView: shell)
-        let window = DocumentWindow(contentViewController: hostingController)
+        let window = DocumentWindow.make(content: hostingController, restoringInBackground: restoringInBackground)
         window.coordinator = coordinator
         Self.restoreFrame(of: window)
         window.title = model.activeDocument?.fileURL?.lastPathComponent ?? String(localized: "Untitled")
@@ -179,30 +180,6 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         }
         _ = parseStore.session(for: identity)
         _ = jsonAnalysisStore.session(for: identity)
-    }
-
-    private static func makeExternalFileController(
-        model: WorkspaceModel,
-        editorStore: EditorTextSystemStore,
-        coordinator: WindowCoordinator,
-        recoveryExecutor: any RecoveryActionExecuting
-    ) -> ExternalFileController {
-        ExternalFileController(
-            model: model,
-            editorStore: editorStore,
-            identity: model.tabStore.activeTab?.id.uuidString ?? UUID().uuidString,
-            coordinator: coordinator,
-            monitor: AppDelegate.uiTestingFileMonitorDebounce.map { DocumentFileMonitor(debounce: $0) }
-                ?? DocumentFileMonitor(),
-            recoveryExecutor: recoveryExecutor
-        )
-    }
-
-    private static func makeFileTreeModel(preferences: FileTreePreferences) -> FileTreeModel {
-        FileTreeModel(
-            preferences: preferences,
-            supportedExtensions: Set(FileFormatRegistry.defaultFormats.flatMap(\.extensions))
-        )
     }
 
     deinit {
@@ -258,6 +235,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
 
     func windowWillClose(_: Notification) {
         isClosed = true
+        (window as? DocumentWindow)?.discardRestoredContent()
         outlineListFocus.cancel()
         stopWorkspaceEvents()
         // Revoke pending write confirmations before releasing access to the root.
@@ -354,6 +332,30 @@ extension WindowController {
 }
 
 private extension WindowController {
+    static func makeExternalFileController(
+        model: WorkspaceModel,
+        editorStore: EditorTextSystemStore,
+        coordinator: WindowCoordinator,
+        recoveryExecutor: any RecoveryActionExecuting
+    ) -> ExternalFileController {
+        ExternalFileController(
+            model: model,
+            editorStore: editorStore,
+            identity: model.tabStore.activeTab?.id.uuidString ?? UUID().uuidString,
+            coordinator: coordinator,
+            monitor: AppDelegate.uiTestingFileMonitorDebounce.map { DocumentFileMonitor(debounce: $0) }
+                ?? DocumentFileMonitor(),
+            recoveryExecutor: recoveryExecutor
+        )
+    }
+
+    static func makeFileTreeModel(preferences: FileTreePreferences) -> FileTreeModel {
+        FileTreeModel(
+            preferences: preferences,
+            supportedExtensions: Set(FileFormatRegistry.defaultFormats.flatMap(\.extensions))
+        )
+    }
+
     func installPreviewIdentityInvalidation() {
         previewResourceState.setCurrentPreviewDocument { [weak model] in
             (model?.tabStore.activeTabID, model?.activeDocument)
@@ -383,11 +385,9 @@ private extension WindowController {
 extension WindowController {
     func windowDidBecomeKey(_: Notification) {
         guard !isClosed else { return }
-        // AppKit uses this delegate hook when a document window or native tab becomes key.
         coordinator?.updateKeyModel()
         coordinator?.scheduleSaveSession(for: self)
-        // The inactive polling cadence is intentionally low; refresh once
-        // synchronously when a native tab becomes visible again.
+        // Refresh when a tab becomes visible. Inactive tabs poll infrequently.
         updateTitleAndEditedState()
         externalFileController.retryMonitoring()
         Task { [weak self] in

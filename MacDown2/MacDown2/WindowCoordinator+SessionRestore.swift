@@ -214,8 +214,9 @@ extension WindowCoordinator {
         // Establish every owner before presenting the saved window. Making
         // each sibling key in turn can redirect a queued keystroke, rebuild
         // the tab strip and trigger work meant only for a visible document.
-        let restored = tabs.map { tab in
-            let controller = makeRestoredController(tab: tab)
+        let selected = tabs.firstIndex { $0.id == selectedID } ?? 0
+        let restored = tabs.enumerated().map { index, tab in
+            let controller = makeRestoredController(tab: tab, background: index != selected)
             controllers.append(controller)
             applyRestoredState(controller: controller, tab: tab)
             return controller
@@ -228,7 +229,6 @@ extension WindowCoordinator {
                 front.addTabbedWindow(window, ordered: .below)
             }
         } else {
-            let selected = tabs.firstIndex { $0.id == selectedID } ?? 0
             restored[selected].showWindow(nil)
             if let host = restored[selected].window {
                 for window in restored[..<selected].compactMap(\.window) {
@@ -293,7 +293,7 @@ extension WindowCoordinator {
         }
     }
 
-    func makeRestoredController(tab: WorkspaceTab) -> WindowController {
+    func makeRestoredController(tab: WorkspaceTab, background: Bool = false) -> WindowController {
         let model = makeWindowModel()
         model.tabStore.newTab(id: tab.id, document: tab.document)
         if tab.isPinned {
@@ -305,7 +305,7 @@ extension WindowCoordinator {
         if let previewLayout = tab.previewLayout {
             model.tabStore.setPreviewLayout(previewLayout, for: tab.id)
         }
-        return makeWindowController(model: model)
+        return makeWindowController(model: model, restoringInBackground: background)
     }
 
     func applyRestoredState(controller: WindowController, tab: WorkspaceTab) {
