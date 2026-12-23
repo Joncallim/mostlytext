@@ -169,22 +169,15 @@ struct BlockView: View {
 
 private struct OversizeTextView: View {
     let source: String
-    @State private var chunks: [String]
-
-    init(source: String) {
-        self.source = source
-        _chunks = State(initialValue: OversizeTextChunker.displayChunks(source))
-    }
+    @Environment(\.locale) private var locale
 
     var body: some View {
+        let chunks = OversizeTextChunker.displayChunks(source, locale: locale)
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(chunks.enumerated()), id: \.offset) { _, chunk in
-                Text(chunk)
+                Text(verbatim: chunk)
                     .font(.system(.body, design: .monospaced))
             }
-        }
-        .onChange(of: source) { _, newSource in
-            chunks = OversizeTextChunker.displayChunks(newSource)
         }
     }
 }

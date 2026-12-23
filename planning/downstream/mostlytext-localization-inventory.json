@@ -1625,8 +1625,10 @@
         "ja": "needs_review",
         "pl": "needs_review"
       },
-      "callsites": [],
-      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "callsites": [
+        "MacDown2/MacDown2/SettingsView.swift:71"
+      ],
+      "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
@@ -4088,8 +4090,10 @@
         "ja": "needs_review",
         "pl": "needs_review"
       },
-      "callsites": [],
-      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "callsites": [
+        "MacDown2/MacDown2/SettingsView.swift:72"
+      ],
+      "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
@@ -5414,8 +5418,10 @@
         "ja": "needs_review",
         "pl": "needs_review"
       },
-      "callsites": [],
-      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "callsites": [
+        "MacDown2/MacDown2/SettingsView.swift:75"
+      ],
+      "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
@@ -5447,8 +5453,10 @@
         "ja": "needs_review",
         "pl": "needs_review"
       },
-      "callsites": [],
-      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "callsites": [
+        "MacDown2/MacDown2/SettingsView.swift:70"
+      ],
+      "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
@@ -7793,8 +7801,10 @@
         "ja": "needs_review",
         "pl": "needs_review"
       },
-      "callsites": [],
-      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "callsites": [
+        "MacDown2/MacDown2/SettingsView.swift:73"
+      ],
+      "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
@@ -10221,8 +10231,10 @@
         "ja": "needs_review",
         "pl": "needs_review"
       },
-      "callsites": [],
-      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "callsites": [
+        "MacDown2/MacDown2/SettingsView.swift:74"
+      ],
+      "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
@@ -25247,6 +25259,39 @@
         "pl": {}
       },
       "locale_states": {
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "Preview",
+      "catalog": "MacDown2/Packages/MacDownKit/Sources/Preview/Resources/Localizable.xcstrings",
+      "bundle": "Bundle.module (SwiftPM processed resource)",
+      "key": "[Preview omitted one oversized grapheme]",
+      "source_default_value": "[Preview omitted one oversized grapheme]",
+      "translator_comment": "Only in Preview when one character spans too many code units to display safely. Keep the brackets. The document is unchanged.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
         "fr": "needs_review",
         "ja": "needs_review",
         "pl": "needs_review"

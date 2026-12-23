@@ -91,15 +91,55 @@ struct OversizeTextChunkerTests {
     @Test func anIndivisibleOversizedGraphemeHasAnExplicitBoundedDisplayFallback() {
         let grapheme = "a" + String(repeating: "\u{301}", count: 40000)
         let source = "prefix\n" + grapheme + "\nsuffix"
-        let display = OversizeTextChunker.displayChunks(source)
+        let english = Locale(identifier: "en")
+        let display = OversizeTextChunker.displayChunks(source, locale: english)
 
         #expect(grapheme.count == 1)
         #expect(display.allSatisfy { $0.utf16.count <= OversizeTextChunker.defaultMaxUTF16Length })
         #expect(display.contains("[Preview omitted one oversized grapheme]"))
         #expect(!display.contains { $0.contains("\u{301}") })
         #expect(Array(OversizeTextChunker.chunks(source).joined().utf8) == Array(source.utf8))
-        let tinyDisplay = OversizeTextChunker.displayChunks(grapheme, maxUTF16Length: 7)
+        let tinyDisplay = OversizeTextChunker.displayChunks(grapheme, maxUTF16Length: 7, locale: english)
         #expect(tinyDisplay.allSatisfy { $0.utf16.count <= 7 })
         #expect(tinyDisplay.joined() == "[Preview omitted one oversized grapheme]")
+    }
+
+    @Test func onlyTheGeneratedOmissionUsesTheViewLanguage() throws {
+        // SwiftPM copies the source catalog. Compile it as Xcode does for
+        // the app so this tests real lookups in a multilingual bundle.
+        let catalog = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/Preview/Resources/Localizable.xcstrings")
+        let bundleURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Preview-\(UUID().uuidString).bundle", isDirectory: true)
+        let resources = bundleURL.appendingPathComponent("Contents/Resources", isDirectory: true)
+        try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: bundleURL) }
+        let compiler = Process()
+        compiler.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
+        compiler.arguments = ["xcstringstool", "compile", catalog.path, "--output-directory", resources.path]
+        try compiler.run()
+        compiler.waitUntilExit()
+        try #require(compiler.terminationStatus == 0)
+        let bundle = try #require(Bundle(url: bundleURL))
+
+        let authored = "[Preview omitted one oversized grapheme]"
+        let long = "x" + String(repeating: "\u{034F}", count: 17000)
+        let source = authored + "\r\n" + long + "e\u{301}"
+        for (language, message) in [
+            ("en-US", authored),
+            ("fr-CA", "[Caractère trop long pour l’aperçu]"),
+            ("ja-JP", "[長すぎる文字をプレビューで省略しました]"),
+            ("pl-PL", "[Zbyt długi znak pominięto w podglądzie]"),
+        ] {
+            let locale = Locale(identifier: language)
+            let display = OversizeTextChunker.displayChunks(source, locale: locale, bundle: bundle)
+            #expect(display == [authored, message, "e\u{301}"])
+            #expect(display.last?.utf8.elementsEqual("e\u{301}".utf8) == true)
+            let tiny = OversizeTextChunker.displayChunks(long, maxUTF16Length: 7, locale: locale, bundle: bundle)
+            #expect(tiny.allSatisfy { $0.utf16.count <= 7 })
+            #expect(tiny.joined() == message)
+        }
+        #expect(OversizeTextChunker.chunks(source).joined().utf8.elementsEqual(source.utf8))
     }
 }

@@ -1,0 +1,100 @@
+{
+  "source": "3dc05aa18a2b307e7f04764954e9f7b348c8521d",
+  "tree": "820efc820df9f2f6fda2e02c88a02aa66f0f8e86",
+  "MacDown2": "645b7c0821b09c0485e218f9a416deb4cf57dba8",
+  "sha256": {
+    "archive": "50104ae8784c25cf62e7aff7e363e58b482a6c2d490802ce636ffc359fba4e12",
+    "file_manifest": "871cbeef8adde4e154e69f16b97d49b5c066c352b50f7b789decfea07ee61cb8",
+    "executable": "c680ded8d6b33526b7fa9a048598674427ed96f7f283187c316a9b935e99ae3f"
+  },
+  "compiled": {
+    "configuration": "Release",
+    "catalogs": 16,
+    "compiled_sources": 836,
+    "distinct_keys": 746,
+    "status": "passed"
+  },
+  "observations": [
+    {
+      "stage": "open",
+      "file_bytes": 21,
+      "disk_sha256": "2f64e22016bd09ef559b7714dffccc3f02dfeb9b52c573dc097901b2bf6f421e",
+      "inode": 975535,
+      "cursor": 20,
+      "session_selection_length": 0,
+      "log_sha256": "b59bdb136414219bef43ad3c2d28aa3a6d23f3dedaad084ea8ca858738da0252"
+    },
+    {
+      "stage": "edit",
+      "file_bytes": 21,
+      "disk_sha256": "2f64e22016bd09ef559b7714dffccc3f02dfeb9b52c573dc097901b2bf6f421e",
+      "inode": 975535,
+      "cursor": 30,
+      "session_selection_length": 0,
+      "log_sha256": "d9d9f8b70be981f05788a977c10b29e84ca8917b66cea804892a7637362a40b0"
+    },
+    {
+      "stage": "wait",
+      "file_bytes": 23,
+      "disk_sha256": "a225287820173511cb6f660587edb1c0f34ef35ad8dd28e1d7670e69eae1b0d0",
+      "inode": 975548,
+      "cursor": 30,
+      "session_selection_length": 0,
+      "log_sha256": "1fc0a49124b0d3eb0d2e9973e6af05368e5d2d5f0863c375f07fca92b8867a9f"
+    },
+    {
+      "stage": "keep",
+      "file_bytes": 23,
+      "disk_sha256": "a225287820173511cb6f660587edb1c0f34ef35ad8dd28e1d7670e69eae1b0d0",
+      "inode": 975548,
+      "cursor": 30,
+      "session_selection_length": 0,
+      "log_sha256": "3080e4fe5a72034b882de349337fcbb7c1b0bac475b15d51d27290a87b3c1e55"
+    },
+    {
+      "stage": "save",
+      "file_bytes": 31,
+      "disk_sha256": "0cea32b312293050b01bcc787fa6a40a8b0d3c792c654b08db8297e13091d148",
+      "inode": 975563,
+      "cursor": 30,
+      "session_selection_length": 0,
+      "log_sha256": "e4d9d19ce4f53224f069306244d1eef9c9f428ad9f2032a552a50e50b9d06713"
+    },
+    {
+      "stage": "use-disk-while-marked",
+      "file_bytes": 22,
+      "disk_sha256": "f733dea7bc67b4eb381b96f9fdfb020a789cbe927f5faf4eaf4e6abd80ce15a0",
+      "inode": 975569,
+      "cursor": 35,
+      "session_selection_length": 0,
+      "log_sha256": "00c8640f386ae451bc934c2fcb7125147edfbb0c7b0d09f173071dc9fd69c773"
+    },
+    {
+      "stage": "use-disk-after-composition",
+      "file_bytes": 22,
+      "disk_sha256": "f733dea7bc67b4eb381b96f9fdfb020a789cbe927f5faf4eaf4e6abd80ce15a0",
+      "inode": 975569,
+      "cursor": 21,
+      "session_selection_length": 0,
+      "log_sha256": "2b595b160fc6d19104ef8a3596656b9f2654c46c4963816ebc2618032fe1bca3"
+    }
+  ],
+  "screenshots_sha256": {
+    "open": "4dc5c13928df78e4aa53e8867eb07978a8b63670da9939c8673a155030c82ca1",
+    "edit": "24be66da6cc61d4f45e1f9753331f419274bfc92e06ef9bf5ae85c26259cbf98",
+    "conflict": "4ef86facd294c02dc0af109a12b1a62f4fb0bc9e7cfc924692e4e9ac5bc2c39d",
+    "wait": "4ef86facd294c02dc0af109a12b1a62f4fb0bc9e7cfc924692e4e9ac5bc2c39d",
+    "keep": "ac63eb9f1f0f8e006cf96b70372bdbe059c811fe89b10aba3a2bf024fb339695",
+    "save": "6507b2fa79559961d1246ffe00a24fa64efcf3e91f366bfe4914ac048d081c01",
+    "second-edit": "015734f7e4af4d69684204ecca4b0116732723844fa6b806ce108be5cb168885",
+    "second-conflict": "a776c44cf8e4e3ad6b35642863676d0e5cd3037ee2039cb5034e5c64b59d10d3",
+    "mark": "fea7bb005be22e7c7850bf3ca527fec44f7391be2503732e31f056bc4a4408b3",
+    "blocked": "3876544bfb74492bf9e7c4fd37ab73ccfd4a0497815c746d2b3d8c256f8a1000",
+    "commit-accent": "40a13b895ef0e3957458ca785c79800f97de67b485d2f647cff8a80cd57de314",
+    "adopt": "4752ecf08ce99520732924c9e468d17236ce0fae772720e01f29fd9419ea8b15"
+  },
+  "clipboard_sha256": {
+    "first-C": "4ef58eed87d2eb2ebcd67dabc003eb0550d113d4aecc37340ab8b277039a71c6",
+    "UTF-8": "c3817c4dcfe3b1974df814b1e141aa7adf06ecd60166b4402fdff2c1ae3aac0d"
+  }
+}
