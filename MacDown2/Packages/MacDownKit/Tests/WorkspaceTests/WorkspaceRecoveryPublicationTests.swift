@@ -299,6 +299,19 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
     let restarted = RecoveryBuffer(recoveryDirectory: root)
     let text = try await restarted.load(for: document.id, epoch: document.recoveryEpoch)
     #expect(text?.isExactlyEqual(to: document.text) == true)
+    store.refusing = false
+    let fresh = TabStore(sessionStore: store, recoveryBuffer: restarted)
+    await fresh.restoreSessionIfNeeded()
+    let reloaded = try #require(fresh.activeDocument)
+    #expect(reloaded.fileURL == original)
+    #expect(reloaded.text.isExactlyEqual(to: document.text))
+    let edit = "second lifetime\r\n👩🏽‍💻"
+    fresh.updateActiveDocument { $0.updatingText(edit) }
+    #expect(await fresh.saveSession())
+    let next = TabStore(sessionStore: store, recoveryBuffer: RecoveryBuffer(recoveryDirectory: root))
+    await next.restoreSessionIfNeeded()
+    #expect(next.activeDocument?.fileURL == original)
+    #expect(next.activeDocument?.text.isExactlyEqual(to: edit) == true)
 }
 
 @MainActor
