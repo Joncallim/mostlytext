@@ -1,0 +1,177 @@
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictUseDiskButton (739.5, 145.0, 126.5, 24.0) text=102.08935546875 Use Disk Version
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictKeepMineButton (874.0, 145.0, 133.5, 24.0) text=109.30029296875 Keep My Changes
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictNotNowButton (1015.5, 145.0, 76.5, 24.0) text=52.3173828125 Not Now
+BANNER (0.0, 134.0, 700.0, 46.0) externalConflictUseDiskButton (339.5, 145.0, 126.5, 24.0) text=102.08935546875 Use Disk Version
+BANNER (0.0, 134.0, 700.0, 46.0) externalConflictKeepMineButton (474.0, 145.0, 133.5, 24.0) text=109.30029296875 Keep My Changes
+BANNER (0.0, 134.0, 700.0, 46.0) externalConflictNotNowButton (615.5, 145.0, 76.5, 24.0) text=52.3173828125 Not Now
+BANNER (0.0, 134.0, 567.0, 46.0) externalConflictUseDiskButton (206.5, 145.0, 126.5, 24.0) text=102.08935546875 Use Disk Version
+BANNER (0.0, 134.0, 567.0, 46.0) externalConflictKeepMineButton (341.0, 145.0, 133.5, 24.0) text=109.30029296875 Keep My Changes
+BANNER (0.0, 134.0, 567.0, 46.0) externalConflictNotNowButton (482.5, 145.0, 76.5, 24.0) text=52.3173828125 Not Now
+BANNER (0.0, 125.5, 400.0, 63.0) externalConflictUseDiskButton (8.0, 133.5, 126.5, 24.0) text=102.08935546875 Use Disk Version
+BANNER (0.0, 125.5, 400.0, 63.0) externalConflictKeepMineButton (142.5, 133.5, 133.5, 24.0) text=109.30029296875 Keep My Changes
+BANNER (0.0, 125.5, 400.0, 63.0) externalConflictNotNowButton (284.0, 133.5, 76.5, 24.0) text=52.3173828125 Not Now
+BANNER (0.0, 86.0, 228.0, 142.0) externalConflictUseDiskButton (8.0, 158.0, 126.5, 24.0) text=102.08935546875 Use Disk Version
+BANNER (0.0, 86.0, 228.0, 142.0) externalConflictKeepMineButton (8.0, 126.0, 133.5, 24.0) text=109.30029296875 Keep My Changes
+BANNER (0.0, 86.0, 228.0, 142.0) externalConflictNotNowButton (8.0, 94.0, 76.5, 24.0) text=52.3173828125 Not Now
+BANNER (0.0, 90.5, 186.0, 133.0) externalConflictUseDiskButton (2.0, 148.5, 108.5, 20.0) text=88.44580078125 Use Disk Version
+BANNER (0.0, 90.5, 186.0, 133.0) externalConflictKeepMineButton (2.0, 120.5, 114.5, 20.0) text=94.41845703125 Keep My Changes
+BANNER (0.0, 90.5, 186.0, 133.0) externalConflictNotNowButton (2.0, 92.5, 65.5, 20.0) text=45.1708984375 Not Now
+BANNER (0.0, 134.0, 700.0, 46.0) externalConflictUseDiskButton (339.5, 145.0, 126.5, 24.0) text=102.08935546875 Use Disk Version
+BANNER (0.0, 134.0, 700.0, 46.0) externalConflictKeepMineButton (474.0, 145.0, 133.5, 24.0) text=109.30029296875 Keep My Changes
+BANNER (0.0, 134.0, 700.0, 46.0) externalConflictNotNowButton (615.5, 145.0, 76.5, 24.0) text=52.3173828125 Not Now
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictUseDiskButton (549.5, 145.0, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictKeepMineButton (766.5, 145.0, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictNotNowButton (975.0, 145.0, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictUseDiskButton (8.0, 133.5, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictKeepMineButton (225.0, 133.5, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictNotNowButton (433.5, 133.5, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 125.5, 567.0, 63.0) externalConflictUseDiskButton (8.0, 133.5, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 125.5, 567.0, 63.0) externalConflictKeepMineButton (225.0, 133.5, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 125.5, 567.0, 63.0) externalConflictNotNowButton (433.5, 133.5, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 102.0, 400.0, 110.0) externalConflictUseDiskButton (8.0, 142.0, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 102.0, 400.0, 110.0) externalConflictKeepMineButton (8.0, 110.0, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 102.0, 400.0, 110.0) externalConflictNotNowButton (216.5, 110.0, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 78.5, 228.0, 157.0) externalConflictUseDiskButton (8.0, 150.5, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 78.5, 228.0, 157.0) externalConflictKeepMineButton (8.0, 118.5, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 78.5, 228.0, 157.0) externalConflictNotNowButton (8.0, 86.5, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 83.0, 186.0, 148.0) externalConflictUseDiskButton (2.0, 141.0, 181.0, 20.0) text=160.57958984375 Utiliser la version sur le disque
+BANNER (0.0, 83.0, 186.0, 148.0) externalConflictKeepMineButton (2.0, 113.0, 173.0, 20.0) text=152.69482421875 Conserver mes modifications
+BANNER (0.0, 83.0, 186.0, 148.0) externalConflictNotNowButton (2.0, 85.0, 100.5, 20.0) text=80.47509765625 Pas maintenant
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictUseDiskButton (8.0, 133.5, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictKeepMineButton (225.0, 133.5, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictNotNowButton (433.5, 133.5, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictUseDiskButton (341.5, 145.0, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictKeepMineButton (133.0, 145.0, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictNotNowButton (8.0, 145.0, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictUseDiskButton (483.0, 133.5, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictKeepMineButton (274.5, 133.5, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictNotNowButton (149.5, 133.5, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 125.5, 567.0, 63.0) externalConflictUseDiskButton (350.0, 133.5, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 125.5, 567.0, 63.0) externalConflictKeepMineButton (141.5, 133.5, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 125.5, 567.0, 63.0) externalConflictNotNowButton (16.5, 133.5, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 102.0, 400.0, 110.0) externalConflictUseDiskButton (183.0, 142.0, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 102.0, 400.0, 110.0) externalConflictKeepMineButton (191.5, 110.0, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 102.0, 400.0, 110.0) externalConflictNotNowButton (66.5, 110.0, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 78.5, 228.0, 157.0) externalConflictUseDiskButton (11.0, 150.5, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 78.5, 228.0, 157.0) externalConflictKeepMineButton (19.5, 118.5, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 78.5, 228.0, 157.0) externalConflictNotNowButton (103.0, 86.5, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 83.0, 186.0, 148.0) externalConflictUseDiskButton (3.0, 141.0, 181.0, 20.0) text=160.57958984375 Utiliser la version sur le disque
+BANNER (0.0, 83.0, 186.0, 148.0) externalConflictKeepMineButton (11.0, 113.0, 173.0, 20.0) text=152.69482421875 Conserver mes modifications
+BANNER (0.0, 83.0, 186.0, 148.0) externalConflictNotNowButton (83.5, 85.0, 100.5, 20.0) text=80.47509765625 Pas maintenant
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictUseDiskButton (483.0, 133.5, 209.0, 24.0) text=184.74853515625 Utiliser la version sur le disque
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictKeepMineButton (274.5, 133.5, 200.5, 24.0) text=176.34423828125 Conserver mes modifications
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictNotNowButton (149.5, 133.5, 117.0, 24.0) text=92.97412109375 Pas maintenant
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictUseDiskButton (678.5, 145.0, 192.5, 24.0) text=174.41196386447928 ディスク上のバージョンを使用
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictKeepMineButton (879.0, 145.0, 120.5, 24.0) text=102.06853534713207 自分の変更を保持
+BANNER (0.0, 137.0, 1100.0, 40.0) externalConflictNotNowButton (1007.5, 145.0, 84.5, 24.0) text=62.249911161190205 今はしない
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictUseDiskButton (8.0, 133.5, 192.5, 24.0) text=174.41196386447928 ディスク上のバージョンを使用
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictKeepMineButton (208.5, 133.5, 120.5, 24.0) text=102.06853534713207 自分の変更を保持
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictNotNowButton (337.0, 133.5, 84.5, 24.0) text=62.249911161190205 今はしない
+BANNER (0.0, 125.5, 567.0, 63.0) externalConflictUseDiskButton (8.0, 133.5, 192.5, 24.0) text=174.41196386447928 ディスク上のバージョンを使用
+BANNER (0.0, 125.5, 567.0, 63.0) externalConflictKeepMineButton (208.5, 133.5, 120.5, 24.0) text=102.06853534713207 自分の変更を保持
+BANNER (0.0, 125.5, 567.0, 63.0) externalConflictNotNowButton (337.0, 133.5, 84.5, 24.0) text=62.249911161190205 今はしない
+BANNER (0.0, 102.0, 400.0, 110.0) externalConflictUseDiskButton (8.0, 142.0, 192.5, 24.0) text=174.41196386447928 ディスク上のバージョンを使用
+BANNER (0.0, 102.0, 400.0, 110.0) externalConflictKeepMineButton (208.5, 142.0, 120.5, 24.0) text=102.06853534713207 自分の変更を保持
+BANNER (0.0, 102.0, 400.0, 110.0) externalConflictNotNowButton (8.0, 110.0, 84.5, 24.0) text=62.249911161190205 今はしない
+BANNER (0.0, 78.5, 228.0, 157.0) externalConflictUseDiskButton (8.0, 150.5, 192.5, 24.0) text=174.41196386447928 ディスク上のバージョンを使用
+BANNER (0.0, 78.5, 228.0, 157.0) externalConflictKeepMineButton (8.0, 118.5, 120.5, 24.0) text=102.06853534713207 自分の変更を保持
+BANNER (0.0, 78.5, 228.0, 157.0) externalConflictNotNowButton (8.0, 86.5, 84.5, 24.0) text=62.249911161190205 今はしない
+BANNER (0.0, 97.0, 186.0, 120.0) externalConflictUseDiskButton (2.0, 127.0, 162.5, 20.0) text=147.75461649312592 ディスク上のバージョンを使用
+BANNER (0.0, 97.0, 186.0, 120.0) externalConflictKeepMineButton (2.0, 99.0, 101.5, 20.0) text=86.51428117349371 自分の変更を保持
+BANNER (0.0, 97.0, 186.0, 120.0) externalConflictNotNowButton (111.5, 99.0, 71.0, 20.0) text=52.734788027921276 今はしない
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictUseDiskButton (8.0, 133.5, 192.5, 24.0) text=174.41196386447928 ディスク上のバージョンを使用
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictKeepMineButton (208.5, 133.5, 120.5, 24.0) text=102.06853534713207 自分の変更を保持
+BANNER (0.0, 125.5, 700.0, 63.0) externalConflictNotNowButton (337.0, 133.5, 84.5, 24.0) text=62.249911161190205 今はしない
+BANNER (0.0, 136.0, 1100.0, 40.0) externalConflictUseDiskButton (697.5, 144.0, 139.0, 24.0) text=114.97509765625 Użyj wersji z dysku
+BANNER (0.0, 136.0, 1100.0, 40.0) externalConflictKeepMineButton (844.5, 144.0, 161.0, 24.0) text=136.88720703125 Zachowaj moje zmiany
+BANNER (0.0, 136.0, 1100.0, 40.0) externalConflictNotNowButton (1013.5, 144.0, 78.5, 24.0) text=54.44384765625 Nie teraz
+BANNER (0.0, 133.0, 700.0, 46.0) externalConflictUseDiskButton (297.5, 144.0, 139.0, 24.0) text=114.97509765625 Użyj wersji z dysku
+BANNER (0.0, 133.0, 700.0, 46.0) externalConflictKeepMineButton (444.5, 144.0, 161.0, 24.0) text=136.88720703125 Zachowaj moje zmiany
+BANNER (0.0, 133.0, 700.0, 46.0) externalConflictNotNowButton (613.5, 144.0, 78.5, 24.0) text=54.44384765625 Nie teraz
+BANNER (0.0, 124.5, 567.0, 63.0) externalConflictUseDiskButton (8.0, 132.5, 139.0, 24.0) text=114.97509765625 Użyj wersji z dysku
+BANNER (0.0, 124.5, 567.0, 63.0) externalConflictKeepMineButton (155.0, 132.5, 161.0, 24.0) text=136.88720703125 Zachowaj moje zmiany
+BANNER (0.0, 124.5, 567.0, 63.0) externalConflictNotNowButton (324.0, 132.5, 78.5, 24.0) text=54.44384765625 Nie teraz
+BANNER (0.0, 101.0, 400.0, 110.0) externalConflictUseDiskButton (8.0, 141.0, 139.0, 24.0) text=114.97509765625 Użyj wersji z dysku
+BANNER (0.0, 101.0, 400.0, 110.0) externalConflictKeepMineButton (155.0, 141.0, 161.0, 24.0) text=136.88720703125 Zachowaj moje zmiany
+BANNER (0.0, 101.0, 400.0, 110.0) externalConflictNotNowButton (8.0, 109.0, 78.5, 24.0) text=54.44384765625 Nie teraz
+BANNER (0.0, 77.5, 228.0, 157.0) externalConflictUseDiskButton (8.0, 149.5, 139.0, 24.0) text=114.97509765625 Użyj wersji z dysku
+BANNER (0.0, 77.5, 228.0, 157.0) externalConflictKeepMineButton (8.0, 117.5, 161.0, 24.0) text=136.88720703125 Zachowaj moje zmiany
+BANNER (0.0, 77.5, 228.0, 157.0) externalConflictNotNowButton (8.0, 85.5, 78.5, 24.0) text=54.44384765625 Nie teraz
+BANNER (0.0, 89.5, 186.0, 133.0) externalConflictUseDiskButton (2.0, 147.5, 120.0, 20.0) text=99.73583984375 Użyj wersji z dysku
+BANNER (0.0, 89.5, 186.0, 133.0) externalConflictKeepMineButton (2.0, 119.5, 138.5, 20.0) text=118.40576171875 Zachowaj moje zmiany
+BANNER (0.0, 89.5, 186.0, 133.0) externalConflictNotNowButton (2.0, 91.5, 67.5, 20.0) text=47.22802734375 Nie teraz
+BANNER (0.0, 133.0, 700.0, 46.0) externalConflictUseDiskButton (297.5, 144.0, 139.0, 24.0) text=114.97509765625 Użyj wersji z dysku
+BANNER (0.0, 133.0, 700.0, 46.0) externalConflictKeepMineButton (444.5, 144.0, 161.0, 24.0) text=136.88720703125 Zachowaj moje zmiany
+BANNER (0.0, 133.0, 700.0, 46.0) externalConflictNotNowButton (613.5, 144.0, 78.5, 24.0) text=54.44384765625 Nie teraz
+BANNER (0.0, 136.0, 1100.0, 40.0) externalBackingSaveAsButton (959.0, 144.0, 133.0, 24.0) text=108.951171875 Enregistrer sous…
+BANNER (0.0, 133.0, 700.0, 46.0) externalBackingSaveAsButton (559.0, 144.0, 133.0, 24.0) text=108.951171875 Enregistrer sous…
+BANNER (0.0, 133.0, 567.0, 46.0) externalBackingSaveAsButton (426.0, 144.0, 133.0, 24.0) text=108.951171875 Enregistrer sous…
+BANNER (0.0, 117.0, 400.0, 78.0) externalBackingSaveAsButton (8.0, 125.0, 133.0, 24.0) text=108.951171875 Enregistrer sous…
+BANNER (0.0, 102.0, 228.0, 108.0) externalBackingSaveAsButton (8.0, 110.0, 133.0, 24.0) text=108.951171875 Enregistrer sous…
+BANNER (0.0, 110.0, 186.0, 92.0) externalBackingSaveAsButton (2.0, 112.0, 114.5, 20.0) text=94.380859375 Enregistrer sous…
+BANNER (0.0, 133.0, 700.0, 46.0) externalBackingSaveAsButton (559.0, 144.0, 133.0, 24.0) text=108.951171875 Enregistrer sous…
+BANNER (0.0, 136.0, 1100.0, 40.0) externalMonitorRetryButton (1031.5, 144.0, 60.5, 24.0) text=38.69649805447471 再試行
+BANNER (0.0, 136.0, 700.0, 40.0) externalMonitorRetryButton (631.5, 144.0, 60.5, 24.0) text=38.69649805447471 再試行
+BANNER (0.0, 136.0, 567.0, 40.0) externalMonitorRetryButton (498.5, 144.0, 60.5, 24.0) text=38.69649805447471 再試行
+BANNER (0.0, 136.0, 400.0, 40.0) externalMonitorRetryButton (331.5, 144.0, 60.5, 24.0) text=38.69649805447471 再試行
+BANNER (0.0, 117.0, 228.0, 78.0) externalMonitorRetryButton (8.0, 125.0, 60.5, 24.0) text=38.69649805447471 再試行
+BANNER (0.0, 125.0, 186.0, 62.0) externalMonitorRetryButton (2.0, 127.0, 50.5, 20.0) text=32.80739299610895 再試行
+BANNER (0.0, 136.0, 700.0, 40.0) externalMonitorRetryButton (631.5, 144.0, 60.5, 24.0) text=38.69649805447471 再試行
+BANNER (0.0, 117.0, 1100.0, 78.0) externalRecoveryCleanupRevealButton (8.0, 125.0, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 117.0, 1100.0, 78.0) externalRecoveryCleanupRetryButton (76.5, 125.0, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 117.0, 1100.0, 78.0) externalRecoveryCleanupSaveAsButton (217.5, 125.0, 103.0, 24.0) text=78.609375 Zapisz jako…
+BANNER (0.0, 109.5, 700.0, 93.0) externalRecoveryCleanupRevealButton (8.0, 117.5, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 109.5, 700.0, 93.0) externalRecoveryCleanupRetryButton (76.5, 117.5, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 109.5, 700.0, 93.0) externalRecoveryCleanupSaveAsButton (217.5, 117.5, 103.0, 24.0) text=78.609375 Zapisz jako…
+BANNER (0.0, 109.0, 567.0, 94.0) externalRecoveryCleanupRevealButton (8.0, 117.0, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 109.0, 567.0, 94.0) externalRecoveryCleanupRetryButton (76.5, 117.0, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 109.0, 567.0, 94.0) externalRecoveryCleanupSaveAsButton (217.5, 117.0, 103.0, 24.0) text=78.609375 Zapisz jako…
+BANNER (0.0, 109.0, 400.0, 94.0) externalRecoveryCleanupRevealButton (8.0, 117.0, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 109.0, 400.0, 94.0) externalRecoveryCleanupRetryButton (76.5, 117.0, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 109.0, 400.0, 94.0) externalRecoveryCleanupSaveAsButton (217.5, 117.0, 103.0, 24.0) text=78.609375 Zapisz jako…
+BANNER (0.0, 93.0, 228.0, 126.0) externalRecoveryCleanupRevealButton (8.0, 133.0, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 93.0, 228.0, 126.0) externalRecoveryCleanupRetryButton (76.5, 133.0, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 93.0, 228.0, 126.0) externalRecoveryCleanupSaveAsButton (8.0, 101.0, 103.0, 24.0) text=78.609375 Zapisz jako…
+BANNER (0.0, 103.0, 186.0, 106.0) externalRecoveryCleanupRevealButton (2.0, 133.0, 51.5, 20.0) text=31.45849609375 Pokaż
+BANNER (0.0, 103.0, 186.0, 106.0) externalRecoveryCleanupRetryButton (61.5, 133.0, 114.5, 20.0) text=94.11767578125 Spróbuj ponownie
+BANNER (0.0, 103.0, 186.0, 106.0) externalRecoveryCleanupSaveAsButton (2.0, 105.0, 88.5, 20.0) text=68.0625 Zapisz jako…
+BANNER (0.0, 109.5, 700.0, 93.0) externalRecoveryCleanupRevealButton (8.0, 117.5, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 109.5, 700.0, 93.0) externalRecoveryCleanupRetryButton (76.5, 117.5, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 109.5, 700.0, 93.0) externalRecoveryCleanupSaveAsButton (217.5, 117.5, 103.0, 24.0) text=78.609375 Zapisz jako…
+BANNER (0.0, 109.5, 1100.0, 93.0) externalRecoveryCleanupRevealButton (8.0, 117.5, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 109.5, 1100.0, 93.0) externalRecoveryCleanupRetryButton (76.5, 117.5, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 109.5, 1100.0, 93.0) externalRecoveryCleanupSaveAsButton (217.5, 117.5, 103.0, 24.0) text=78.609375 Zapisz jako…
+BANNER (0.0, 109.0, 700.0, 94.0) externalRecoveryCleanupRevealButton (8.0, 117.0, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 109.0, 700.0, 94.0) externalRecoveryCleanupRetryButton (76.5, 117.0, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 109.0, 700.0, 94.0) externalRecoveryCleanupSaveAsButton (217.5, 117.0, 103.0, 24.0) text=78.609375 Zapisz jako…
+BANNER (0.0, 109.0, 567.0, 94.0) externalRecoveryCleanupRevealButton (8.0, 117.0, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 109.0, 567.0, 94.0) externalRecoveryCleanupRetryButton (76.5, 117.0, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 109.0, 567.0, 94.0) externalRecoveryCleanupSaveAsButton (217.5, 117.0, 103.0, 24.0) text=78.609375 Zapisz jako…
+BANNER (0.0, 109.0, 400.0, 94.0) externalRecoveryCleanupRevealButton (8.0, 117.0, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 109.0, 400.0, 94.0) externalRecoveryCleanupRetryButton (76.5, 117.0, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 109.0, 400.0, 94.0) externalRecoveryCleanupSaveAsButton (217.5, 117.0, 103.0, 24.0) text=78.609375 Zapisz jako…
+BANNER (0.0, 93.0, 228.0, 126.0) externalRecoveryCleanupRevealButton (8.0, 133.0, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 93.0, 228.0, 126.0) externalRecoveryCleanupRetryButton (76.5, 133.0, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 93.0, 228.0, 126.0) externalRecoveryCleanupSaveAsButton (8.0, 101.0, 103.0, 24.0) text=78.609375 Zapisz jako…
+BANNER (0.0, 103.0, 186.0, 106.0) externalRecoveryCleanupRevealButton (2.0, 133.0, 51.5, 20.0) text=31.45849609375 Pokaż
+BANNER (0.0, 103.0, 186.0, 106.0) externalRecoveryCleanupRetryButton (61.5, 133.0, 114.5, 20.0) text=94.11767578125 Spróbuj ponownie
+BANNER (0.0, 103.0, 186.0, 106.0) externalRecoveryCleanupSaveAsButton (2.0, 105.0, 88.5, 20.0) text=68.0625 Zapisz jako…
+BANNER (0.0, 109.0, 700.0, 94.0) externalRecoveryCleanupRevealButton (8.0, 117.0, 60.5, 24.0) text=36.41650390625 Pokaż
+BANNER (0.0, 109.0, 700.0, 94.0) externalRecoveryCleanupRetryButton (76.5, 117.0, 133.0, 24.0) text=108.79248046875 Spróbuj ponownie
+BANNER (0.0, 109.0, 700.0, 94.0) externalRecoveryCleanupSaveAsButton (217.5, 117.0, 103.0, 24.0) text=78.609375 Zapisz jako…
+REACHED Utiliser la version sur le disque (0.0, 226.0, 700.0, 63.0) (8.0, 234.0, 209.0, 24.0)
+REACHED Conserver mes modifications (0.0, 226.0, 700.0, 63.0) (225.0, 234.0, 200.5, 24.0)
+REACHED Pas maintenant (0.0, 226.0, 700.0, 63.0) (433.5, 234.0, 117.0, 24.0)
+REACHED Utiliser la version sur le disque (0.0, 221.0, 400.0, 68.0) (8.0, 221.0, 209.0, 24.0)
+REACHED Conserver mes modifications (0.0, 221.0, 400.0, 68.0) (8.0, 221.0, 200.5, 24.0)
+REACHED Pas maintenant (0.0, 221.0, 400.0, 68.0) (216.5, 221.0, 117.0, 24.0)
+REACHED Utiliser la version sur le disque (0.0, 221.0, 228.0, 68.0) (8.0, 238.0, 209.0, 24.0)
+REACHED Conserver mes modifications (0.0, 221.0, 228.0, 68.0) (8.0, 221.0, 200.5, 24.0)
+REACHED Pas maintenant (0.0, 221.0, 228.0, 68.0) (8.0, 221.0, 117.0, 24.0)
+REACHED Utiliser la version sur le disque (0.0, 221.0, 186.0, 68.0) (2.0, 269.0, 181.0, 20.0)
+REACHED Conserver mes modifications (0.0, 221.0, 186.0, 68.0) (2.0, 241.0, 173.0, 20.0)
+REACHED Pas maintenant (0.0, 221.0, 186.0, 68.0) (2.0, 221.0, 100.5, 20.0)
+REACHED Utiliser la version sur le disque (0.0, 226.0, 700.0, 63.0) (8.0, 234.0, 209.0, 24.0)
+REACHED Conserver mes modifications (0.0, 226.0, 700.0, 63.0) (225.0, 234.0, 200.5, 24.0)
+REACHED Pas maintenant (0.0, 226.0, 700.0, 63.0) (433.5, 234.0, 117.0, 24.0)
+✔ Test run with 45 tests in 6 suites passed after 8.007 seconds.
