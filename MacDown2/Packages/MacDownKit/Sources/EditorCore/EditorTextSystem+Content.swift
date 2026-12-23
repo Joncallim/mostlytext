@@ -119,14 +119,16 @@ public extension EditorTextSystem {
         textView.setSelectedRange(clampedToLiveText(snapshot.selectedRange))
         pendingScrollOffset = max(0, snapshot.scrollOffset)
         if let offset = snapshot.topVisibleUTF16Offset, offset < 0 || offset > lineIndex.utf16Length {
-            // The reader's paragraph was removed. Use the clamped clip
-            // fallback instead of a location from the longer source.
-            pendingExternalViewport = nil
-            pendingExternalViewportRevision = nil
+            // The reader's paragraph was removed. Drop its location, but
+            // keep the raw fallback owned by this reload so new input or
+            // a revision change can still cancel it before layout.
+            pendingExternalViewport = EditorViewportSnapshot(
+                selectedRange: snapshot.selectedRange, scrollOffset: snapshot.scrollOffset
+            )
         } else {
             pendingExternalViewport = snapshot
-            pendingExternalViewportRevision = editRevision
         }
+        pendingExternalViewportRevision = editRevision
         if clearUndo {
             undoManager.removeAllActions()
         }
