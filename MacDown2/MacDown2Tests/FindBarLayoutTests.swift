@@ -132,6 +132,20 @@ struct FindBarLayoutTests {
         ))
         defer { window.contentView = nil; window.close() }
         let query = try #require(field(in: host, matching: "map"))
+        func awaitPrompt(_ prompt: String, compact: Bool) async throws {
+            // The geometry callback updates state after layout. Observe the
+            // actual placeholder before inspecting the same field editor.
+            for _ in 0 ..< 100 {
+                if query.placeholderString == prompt, (query.visibleRect.width < 140) == compact {
+                    break
+                }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            try #require(query.placeholderString == prompt)
+            try #require((query.visibleRect.width < 140) == compact)
+        }
+        let fullPrompt = "Szukaj w folderze…"
+        try await awaitPrompt(fullPrompt, compact: false)
         try #require(window.makeFirstResponder(query))
         let editor = try #require(query.currentEditor() as? NSTextView)
         editor.setMarkedText("地図", selectedRange: NSRange(location: 1, length: 0),
@@ -144,11 +158,7 @@ struct FindBarLayoutTests {
         for width: CGFloat in [116, 430] {
             window.setContentSize(NSSize(width: width, height: 300))
             host.layoutSubtreeIfNeeded()
-            // Wait for the field width to cross the compact prompt breakpoint.
-            for _ in 0 ..< 100 where (query.visibleRect.width < 140) != (width < 140) {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            try #require((query.visibleRect.width < 140) == (width < 140))
+            try await awaitPrompt(width < 140 ? "Szukaj" : fullPrompt, compact: width < 140)
             #expect(query.visibleRect.width >= 64)
             #expect(window.firstResponder === editor)
             #expect(query.currentEditor() === editor)
