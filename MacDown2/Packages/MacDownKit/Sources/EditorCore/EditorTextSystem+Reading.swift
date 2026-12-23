@@ -47,6 +47,23 @@ public extension EditorTextSystem {
         }
     }
 
+    /// At mount the editor may be just 50,000 points tall. A legacy
+    /// session (or a reload with no surviving paragraph) must be bounded
+    /// by the actual document at its final width instead of this estimate.
+    internal func deferPixelPositionUntilAttached() -> Bool {
+        guard let offset = pendingScrollOffset, offset.isFinite, offset > 0,
+              pendingExternalViewport?.topVisibleUTF16Offset == nil,
+              !textView.hasMarkedText() else { return false }
+        if let pendingExternalViewport {
+            guard pendingExternalViewportRevision == editRevision,
+                  clampedToLiveText(pendingExternalViewport.selectedRange) == selectedRange else { return false }
+        }
+        pendingExternalViewport = EditorViewportSnapshot(selectedRange: selectedRange, scrollOffset: offset)
+        pendingExternalViewportRevision = editRevision
+        readingRequest = UUID()
+        return true
+    }
+
     /// Consume this offset before scrolling. Reading the clip or applying
     /// the origin can itself deliver navigation or replace this mount.
     internal func applyPendingScrollOffset() {

@@ -38,6 +38,9 @@ public extension EditorTextSystem {
         // The editor is being installed with provisional dimensions.
         // Its attachment callback starts the bounded session correction.
         guard !isRestoringReadingPosition else { return }
+        if deferPixelPositionUntilAttached() {
+            return
+        }
         if applyPendingExternalViewport() {
             scheduleFrameHeightSync()
         } else {

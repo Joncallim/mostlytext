@@ -211,17 +211,18 @@ extension WindowCoordinator {
     }
 
     func restore(tabs: [WorkspaceTab], selectedID: UUID? = nil) -> (WindowController?, NSWindow?) {
-        // Establish every owner before presenting the saved window. Making
-        // each sibling key in turn can redirect a queued keystroke, rebuild
-        // the tab strip and trigger work meant only for a visible document.
+        // Establish every owner without giving inactive tabs keyboard focus.
+        guard !tabs.isEmpty else { return (nil, nil) }
         let selected = tabs.firstIndex { $0.id == selectedID } ?? 0
+        // The first window can claim AppKit's shared frame autosave name.
+        let hostController = makeRestoredController(tab: tabs[selected])
         let restored = tabs.enumerated().map { index, tab in
-            let controller = makeRestoredController(tab: tab, background: index != selected)
+            let controller = index == selected ? hostController : makeRestoredController(tab: tab, background: true)
             controllers.append(controller)
             applyRestoredState(controller: controller, tab: tab)
             return controller
         }
-        guard let first = restored.first else { return (nil, nil) }
+        let first = restored[0]
         scheduleSaveSession()
         if let front = newerKeyWindow(than: 0) {
             // A later New Document still owns focus and sits after these tabs.
