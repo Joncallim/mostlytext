@@ -18,4 +18,17 @@ struct GraphvizFailureClassificationTests {
         #expect(GraphvizWebRenderer.failure(for: "diagram exceeds vector viewport limit") ==
             .rendererUnavailable)
     }
+
+    @Test(arguments: [
+        "invalid Graphviz SVG root",
+        "invalid Graphviz SVG dimensions",
+        "inconsistent Graphviz node output",
+        "inconsistent Graphviz node paint output",
+        "unsupported diagram palette",
+    ])
+    func renderingChecksKeepTheirOwnErrorsOutOfTheSyntaxMessage(_ message: String) {
+        #expect(GraphvizWebRenderer.failure(for: message) == .rendererUnavailable)
+        let diagnostic = "Syntax error near '\(message)'"
+        #expect(GraphvizWebRenderer.failure(for: diagnostic) == .invalidSyntax(diagnostic))
+    }
 }

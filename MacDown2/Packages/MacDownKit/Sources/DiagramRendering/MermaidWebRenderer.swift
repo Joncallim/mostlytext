@@ -123,13 +123,20 @@ public actor MermaidWebRenderer: MermaidDiagramRendering {
         }
     }
 
-    /// Viewport capacity refusals are not Mermaid parse diagnostics.
+    /// The helper can reject the palette or its own generated image. Match only
+    /// whole helper messages so a parser diagnostic can quote the same text.
     static func failure(for message: String?) -> MermaidRenderError {
         guard let message, !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return .rendererUnavailable
         }
-        return ["diagram exceeds raster pixel limit", "diagram exceeds vector viewport limit"].contains(message)
-            ? .rendererUnavailable : .invalidSyntax(message)
+        switch message {
+        case "diagram exceeds raster pixel limit", "diagram exceeds vector viewport limit",
+             "invalid SVG dimensions", "invalid SVG root", "invalid raster output",
+             "rasterization failed", "unsupported diagram palette":
+            return .rendererUnavailable
+        default:
+            return .invalidSyntax(message)
+        }
     }
 
     /// Closes admission to the current generation and waits for its pages

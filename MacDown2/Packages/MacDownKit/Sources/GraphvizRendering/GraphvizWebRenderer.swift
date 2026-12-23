@@ -117,12 +117,19 @@ public actor GraphvizWebRenderer: GraphvizDiagramRendering {
         guard let message, !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return .rendererUnavailable
         }
-        // The viewport refusal comes from our generated SVG guard after Viz
-        // accepted the authored DOT. It is a resource failure, not syntax.
-        if message == "diagram exceeds vector viewport limit" || message.hasPrefix("Aborted()") {
+        if message.hasPrefix("Aborted()") {
             return .rendererUnavailable
         }
-        return .invalidSyntax(message)
+        // These whole messages come from our palette and generated SVG checks.
+        // Preserve the complete Viz diagnostic when it quotes similar words.
+        switch message {
+        case "diagram exceeds vector viewport limit", "unsupported diagram palette",
+             "invalid Graphviz SVG root", "invalid Graphviz SVG dimensions",
+             "inconsistent Graphviz node output", "inconsistent Graphviz node paint output":
+            return .rendererUnavailable
+        default:
+            return .invalidSyntax(message)
+        }
     }
 
     private func withPoolErrorMapping<T: Sendable>(_ body: () async throws -> T) async throws -> T {

@@ -183,3 +183,81 @@ synthetic expansion (visible-control). Screen images stay local.
 | English expansion archive | `7f09cacfce13f838f740e932ca8f003ff4f37c99c2ad5d9ca61577494e398d8b` |
 | Test host result | `70401ce49db750c8aff88a36ed1e1d71d99683f555d0c6419cb26b5f0ae96eb2` |
 | Theme after duplicate and relaunches | `985b318621ec6ee744b78ae188d57f38c734d7dc597bc5b49035e2f2d25fdad3` |
+
+## Generated diagram errors and language review on 23 December
+
+During review we found a second way English could enter Preview. A
+valid diagram can fail a palette or generated image check after the
+user has finished writing it. Classifying that result as a syntax
+diagnostic risks showing internal English and blaming the document.
+Both the diagram view and the export contribution already have a
+translated “renderer unavailable” route.
+
+Keep the current JavaScript, renderer payloads, limits, cache and
+resource policy. The Swift adapters handle exact messages from their
+own helpers. They keep genuine engine diagnostics intact, including
+diagnostics quoting a helper phrase. They continue to handle output
+byte counts before classifying message text. D2 already carries the
+phase of failure. No new interface string or remote service is needed.
+
+### Before and after
+
+In an isolated foreground Debug test host, the two package suites
+covered five distinct helper messages per renderer plus the existing
+controls for syntax, dimensions, missing messages and engine aborts.
+An extra WebKit control called each bundled page with a valid diagram
+and an unsupported palette, then rendered the same input on the same
+page with the supported neutral palette. The host used the same test
+files, control and locked dependency versions both times.
+
+| Check | Before | After |
+|---|---|---|
+| Ten renderer and message combinations | Ten raw syntax errors | Ten localized error routes |
+| Syntax detail containing the same words | Preserved | Preserved |
+| Two real palette refusals | Both misclassified | Both recognized |
+| Valid renders after the refusals | Both succeeded | Both succeeded |
+
+The first completed run recorded 12 failures. The second passed all
+six test functions in three suites. The remaining eight helper cases
+have direct Swift classifier coverage. We did not force those failures
+in WebKit. Earlier disposable host assembly attempts stopped at a
+working-directory guard, a stale copied test tree and a nested test
+macro. The resource files remained identical. The first style check
+also caught a one-line conditional, corrected before the second build.
+
+| Input or record | Git tree or SHA-256 |
+|---|---|
+| Branch product before | `9c99bccaeef988d532c25f5c7e54bf70d9e4a24c` |
+| Branch product after | `9c97d7e96c9db370fcb4a9c15eae53fb829b635d` |
+| WebKit probe | `33a70fc0c6f5cf40e1dbe239ace100e7f58b87e72bf7c974fc25dacd26d649c7` |
+| Failure log | `a4cae9271a169b9e4d0307618ede06ccddfc07654d27a0eb516bd1077cd234a0` |
+| Passing log | `f7572a4e5b5a1583d3940555813885d2a864daacaee29fe79f7beee97897f67e` |
+
+### What the text review covers
+
+The independent technical review covered the app and first-party
+package sources, compiled language tables, computed labels and the
+diagram helpers. It checked 892 English-bearing literal call sites.
+887 matched compiled resources after normalization, four were internal
+commands and one was a literal Markdown example. The nine distinct
+import and recovery messages also matched all three translated
+catalogs after joining their source fragments. The compiled French,
+Japanese and Polish resources in the combined build matched the
+source values for 750 ordinary keys and 13 plural entries per language.
+The reviewer rechecked the changed classifiers and the before and after
+runs. No further blocking string defect was found in that scope.
+
+Keep authored document content, paths, code, identifiers, licence texts
+and external diagnostics verbatim. The catalog review does not establish
+translation quality. It excludes third-party scaffolding and Sparkle’s
+own interface. Full visual, spoken, keyboard, language review and the
+signed candidate check stay separate.
+
+The combined product tree after that fix was
+`44d0c50457ffd2e54c5a98f7324f0bfa92f488e8`. The same locked ordinary
+Release build passed app, CLI, document, updater and compiled text
+checks again. Direct lookups of the renderer error in the installed
+bundle layout found the translated value for the app, Mermaid and
+Graphviz in French, Japanese and Polish. The 745 distinct keys in the
+compiler routing check and the 763 entries across all catalogs measure
+different things. The latter count includes separate owning tables.

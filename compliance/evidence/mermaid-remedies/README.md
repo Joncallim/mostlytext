@@ -66,10 +66,13 @@ The [spring comparison](spring-reference.json) covers the complete retained
 factory and 256 outer source-map positions. After recording the var/let and
 unconditional while/for differences, the current preferred factory and the
 historical Velocity and Cytoscape factories have identical normalized bodies.
-The installed notices retain the Velocity MIT and Cytoscape MIT grants and both
-the Framer MIT reference and older BSD-style comparison texts. These support
-retaining this identified factory. The comparison does not establish a unique
-historical copying event or clear every other embedded Mermaid helper.
+The installed notices include the Cytoscape Consortium, Koen Bok and
+Julian Shapiro MIT texts. The [Framer source comparison](../framer-mit-reference/reference.json)
+and [earlier releases](../cytoscape-borrowed-attribution/README.md)
+record a historical BSD-style text for comparison. Those releases are
+not established as the source used for this adaptation. The comparison
+does not establish a unique historical copying event or clear every
+other embedded Mermaid helper.
 
 
 ## Venn label wrapping

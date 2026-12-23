@@ -13,4 +13,17 @@ struct MermaidFailureClassificationTests {
         #expect(MermaidWebRenderer.failure(for: nil) == .rendererUnavailable)
         #expect(MermaidWebRenderer.failure(for: " \n") == .rendererUnavailable)
     }
+
+    @Test(arguments: [
+        "invalid SVG dimensions",
+        "invalid SVG root",
+        "invalid raster output",
+        "rasterization failed",
+        "unsupported diagram palette",
+    ])
+    func renderingChecksKeepTheirOwnErrorsOutOfTheSyntaxMessage(_ message: String) {
+        #expect(MermaidWebRenderer.failure(for: message) == .rendererUnavailable)
+        let diagnostic = "Syntax error near '\(message)'"
+        #expect(MermaidWebRenderer.failure(for: diagnostic) == .invalidSyntax(diagnostic))
+    }
 }
