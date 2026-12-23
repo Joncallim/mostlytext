@@ -95,6 +95,22 @@ extension SessionViewStateRoundTripTests {
         _ tab: WorkspaceTab, in coordinator: WindowCoordinator
     ) throws -> HeadingNativeHarness.Mounted {
         let (restored, presented) = coordinator.restore(tabs: [tab])
+        return try fixture(in: coordinator, tab: tab, restored: restored, presented: presented)
+    }
+
+    func relaunch(in coordinator: WindowCoordinator) async throws -> HeadingNativeHarness.Mounted {
+        await coordinator.restoreSession(createsUntitledWhenEmpty: false)
+        let controller = try #require(coordinator.controllers.first)
+        let tab = try #require(controller.model.tabStore.activeTab)
+        #expect(tab.previewLayout == .previewOnly)
+        #expect(coordinator.controllers.count == 1)
+        return try fixture(in: coordinator, tab: tab, restored: controller, presented: controller.window)
+    }
+
+    private func fixture(
+        in coordinator: WindowCoordinator, tab: WorkspaceTab,
+        restored: WindowController?, presented: NSWindow?
+    ) throws -> HeadingNativeHarness.Mounted {
         let controller = try #require(restored)
         let fixture = TextFilterCoordinatorTests.Fixture(
             coordinator: coordinator,
@@ -135,14 +151,11 @@ extension SessionViewStateRoundTripTests {
     private func checkPreviewAfterRelaunch(
         sessions: MemorySessionStore, recovery: RecoveryBuffer, selection: NSRange, draft: String?
     ) async throws {
-        let store = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
-        await store.restoreSessionIfNeeded()
-        let tab = try #require(store.tabs.first)
-        #expect(tab.previewLayout == .previewOnly)
         let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
-        let mounted = try present(tab, in: coordinator)
+        let mounted = try await relaunch(in: coordinator)
         defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
         let controller = mounted.fixture.controller
+        let tab = try #require(controller.model.tabStore.activeTab)
         let editor = try #require(controller.editorStore.existingSystem(for: tab.id.uuidString))
         if let draft {
             #expect(tab.document.text.utf8.elementsEqual(draft.utf8))
@@ -264,7 +277,7 @@ extension SessionViewStateRoundTripTests {
         controller.model.tabStore.setPreviewLayout(.split(fraction: 0.5), for: id)
     }
 
-    private func requireAlignedViewport(
+    func requireAlignedViewport(
         in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem, minimum: Int, previewSection: Int? = nil
     ) async throws {
         let window = mounted.window

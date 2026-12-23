@@ -227,3 +227,21 @@ checks, exercise all five interleavings, and verify old session bytes,
 the presentation-store round trip and the on-disk result after quit.
 This UI preference is best effort. As with a scroll update before the
 next autosave, interrupting the app may lose the most recent scroll.
+
+### Isolate optional presentation data
+
+The installation snapshot charges the *entire* workspace domain against
+its canonical byte budget. A value can be under the reading limit yet
+exceed the workspace limit after conversion. Keep the reading data in
+a dedicated preferences suite named after the installation workspace
+with the suffix `.reading`. Only use it after the normal workspace is
+admitted. It does not belong to the captured migration source, the
+workspace snapshot or its transaction. If the suite is unavailable,
+the next launch uses only the normal editor scroll fallback. Isolated
+tests inject isolated stores.
+
+A saved first paragraph also carries information. When the hidden
+editor still has a nonzero pixel fallback, quitting Preview at the top
+twice must keep that explicit position. Record the accepted first
+line without issuing a scroll. The existing rule for a clamped
+*visible editor* at line one remains unchanged.
