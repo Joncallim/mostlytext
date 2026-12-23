@@ -34,9 +34,13 @@ extension WindowCoordinator {
             if layout.showsEditor {
                 restoreEditorPosition(tab, in: textSystem)
             }
-            // A mounted split can publish a raw offset to Preview immediately.
-            // A valid source hint already holds this fallback until layout.
-            if !textSystem.isRestoringReadingPosition {
+            // The selected tab may already be mounted at a provisional
+            // height. Its pixel fallback needs the same measured frame.
+            if layout.showsEditor, scrollOffset > 0, !textSystem.isRestoringReadingPosition {
+                textSystem.restoreReadingPosition(EditorViewportSnapshot(
+                    selectedRange: textSystem.selectedRange, scrollOffset: CGFloat(scrollOffset)
+                ))
+            } else if !textSystem.isRestoringReadingPosition {
                 textSystem.scrollOffset = CGFloat(scrollOffset)
             }
         }

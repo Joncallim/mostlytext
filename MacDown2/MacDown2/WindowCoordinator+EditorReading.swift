@@ -70,7 +70,7 @@ extension WindowController {
         record.selectionLength = primary.length
         record.scrollOffset = Double(editor.scrollOffset)
         guard let digest, tab.previewLayout?.showsEditor != false else { return nil }
-        let position = editor.readingPositionForSession()
+        let position = editor.requestedOrVisiblePosition()
         record.scrollOffset = Double(position.scrollOffset)
         guard position.scrollOffset > 0, let top = position.topVisibleUTF16Offset,
               let distance = position.topVisibleFragmentOffset else { return nil }

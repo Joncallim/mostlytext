@@ -16,33 +16,39 @@ public extension EditorTextSystem {
         readingRequest != nil
     }
 
-    /// A second quit can arrive before the window attaches. Do not replace
-    /// its requested location with a provisional window's geometry.
-    func readingPositionForSession() -> EditorViewportSnapshot {
-        if readingRequest != nil, let pendingExternalViewport,
-           pendingExternalViewportRevision == editRevision {
-            return pendingExternalViewport
-        }
-        return viewportSnapshot()
+    /// A session write, pane change or disk reload can arrive before
+    /// the first usable frame. Keep the request only while it is current.
+    internal var pendingReadingPosition: EditorViewportSnapshot? {
+        guard readingRequest != nil, let pendingExternalViewport,
+              pendingExternalViewportRevision == editRevision,
+              pendingExternalViewport.selectedRange == selectedRange,
+              !textView.hasMarkedText() else { return nil }
+        return pendingExternalViewport
+    }
+
+    func requestedOrVisiblePosition() -> EditorViewportSnapshot {
+        pendingReadingPosition ?? viewportSnapshot()
     }
 
     /// The caller has validated the document lifetime and source. A
     /// fragment may only start at a real line boundary in this revision.
     func restoreReadingPosition(_ snapshot: EditorViewportSnapshot) {
-        guard let location = snapshot.topVisibleUTF16Offset,
-              location >= 0, location < lineIndex.utf16Length,
-              !lineIndexNeedsRebuild, !textView.hasMarkedText(),
-              snapshot.selectedRange == selectedRange,
-              let inset = snapshot.topVisibleFragmentOffset, inset.isFinite,
+        guard !textView.hasMarkedText(), snapshot.selectedRange == selectedRange,
               snapshot.scrollOffset > 0, snapshot.scrollOffset.isFinite else { return }
-        let line = lineIndex.line(atUTF16Offset: location)
-        guard lineIndex.lineStartOffsets[line - 1] == location else { return }
+        if let location = snapshot.topVisibleUTF16Offset {
+            guard location >= 0, location < lineIndex.utf16Length, !lineIndexNeedsRebuild,
+                  let inset = snapshot.topVisibleFragmentOffset, inset.isFinite else { return }
+            let line = lineIndex.line(atUTF16Offset: location)
+            guard lineIndex.lineStartOffsets[line - 1] == location else { return }
+        } else if snapshot.topVisibleFragmentOffset != nil {
+            return
+        }
         cancelPendingExternalViewport()
         readingRequest = UUID()
         pendingExternalViewport = snapshot
         pendingExternalViewportRevision = editRevision
         pendingScrollOffset = snapshot.scrollOffset
-        if textView.window != nil {
+        if scrollView != nil, textView.window != nil {
             scheduleFrameHeightSync()
         }
     }
@@ -58,10 +64,8 @@ public extension EditorTextSystem {
             guard pendingExternalViewportRevision == editRevision,
                   clampedToLiveText(pendingExternalViewport.selectedRange) == selectedRange else { return false }
         }
-        pendingExternalViewport = EditorViewportSnapshot(selectedRange: selectedRange, scrollOffset: offset)
-        pendingExternalViewportRevision = editRevision
-        readingRequest = UUID()
-        return true
+        restoreReadingPosition(EditorViewportSnapshot(selectedRange: selectedRange, scrollOffset: offset))
+        return isRestoringReadingPosition
     }
 
     /// Consume this offset before scrolling. Reading the clip or applying

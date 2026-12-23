@@ -307,12 +307,12 @@ private extension EditorSourceRevealTests {
             if handoff == .navigation {
                 system.scrollOffset = 320
             }
-            let target = system.readingPositionForSession()
+            let target = system.requestedOrVisiblePosition()
             EditorView.dismantleNSView(scroll, coordinator: coordinator)
             #expect(system.scrollView == nil)
             #expect(system.scrollOffset == target.scrollOffset)
             if handoff == .source {
-                #expect(system.readingPositionForSession().topVisibleUTF16Offset == 400)
+                #expect(system.requestedOrVisiblePosition().topVisibleUTF16Offset == 400)
             }
             system.scrollView = scroll
             let current = EditingAssistIntegrationSupport.makeCoordinator(system: system)

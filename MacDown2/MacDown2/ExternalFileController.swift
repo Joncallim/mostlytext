@@ -233,7 +233,7 @@ final class ExternalFileController {
 
     func replaceEditorText(with text: String) {
         guard let system = editorStore.existingSystem(for: identity) else { return }
-        system.replaceTextFromExternal(text, preserving: system.viewportSnapshot(), clearUndo: true)
+        system.replaceTextFromExternal(text, preserving: system.requestedOrVisiblePosition(), clearUndo: true)
     }
 }
 

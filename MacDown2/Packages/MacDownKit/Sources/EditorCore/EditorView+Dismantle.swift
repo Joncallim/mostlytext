@@ -35,9 +35,13 @@ public extension EditorView {
         }
         if system.scrollView === scrollView {
             let offset = scrollView.contentView.bounds.origin.y
+            let request = system.pendingReadingPosition
+            guard system.scrollView === scrollView else { return }
             system.cancelPendingExternalViewport()
             system.scrollView = nil
-            if offset.isFinite {
+            if let request {
+                system.restoreReadingPosition(request)
+            } else if offset.isFinite {
                 system.pendingScrollOffset = max(0, offset)
             }
         }
