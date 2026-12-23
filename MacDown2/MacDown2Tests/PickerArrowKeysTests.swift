@@ -45,9 +45,10 @@ struct PickerArrowKeysTests {
 
     @Test func quickOpenIdentifiesTheFolderAndIgnoresAStaleMatch() async {
         let model = QuickOpenModel { query in
-            let rows = ["first", "second"].map { folder in
-                IndexedPath(relativePath: folder + "/" + query, basename: query)
-            }
+            let rows = [
+                IndexedPath(relativePath: query, basename: query),
+                IndexedPath(relativePath: "second/" + query, basename: query),
+            ]
             return .init(paths: rows, isUnavailable: false)
         }
         let keys = PickerArrowKeys.files(model, Locale(identifier: "fr"))
@@ -67,5 +68,7 @@ struct PickerArrowKeysTests {
         await model.pendingQueryForTesting?.value
         keys.move(by: -1) { labels.append($0) }
         #expect(labels == ["old.txt, second/old.txt", "new.txt, second/new.txt"])
+        keys.move(by: 1) { labels.append($0) }
+        #expect(labels.last == "new.txt")
     }
 }
