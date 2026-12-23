@@ -74,9 +74,9 @@ extension EditorLargeScrollGeometryTests {
         let grown = clip.bounds
         let reader = ResizeReader(system)
         if newerScroll {
-            clip.postsBoundsChangedNotifications = true
+            clip.postsFrameChangedNotifications = true
             NotificationCenter.default.addObserver(
-                reader, selector: #selector(ResizeReader.read(_:)), name: NSView.boundsDidChangeNotification,
+                reader, selector: #selector(ResizeReader.read(_:)), name: NSView.frameDidChangeNotification,
                 object: clip
             )
         }
@@ -85,6 +85,7 @@ extension EditorLargeScrollGeometryTests {
         print("READER \(start) \(grown) \(String(describing: reader.requested)) \(clip.bounds)")
         if newerScroll {
             let requested = try #require(reader.requested)
+            try #require(requested == grown.origin)
             #expect(clip.bounds.origin == requested)
         } else {
             #expect(abs(clip.bounds.minY - start.y) <= 0.5)
