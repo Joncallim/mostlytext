@@ -12,6 +12,7 @@ extension SessionViewStateRoundTripTests {
         let top: Int
         let offset: CGFloat
         let extent: NSSize
+        let displacement: CGFloat
     }
 
     private static var mixedLines: String {
@@ -40,6 +41,10 @@ extension SessionViewStateRoundTripTests {
         try #require(source.utf8.count == 1773)
         let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
         let id = UUID()
+        defer {
+            UserDefaults.standard.removePersistentDomain(forName: id.uuidString)
+            UserDefaults.standard.removePersistentDomain(forName: id.uuidString + ".reading")
+        }
         let sessions = MemorySessionStore()
         let first = directory.appendingPathComponent("First.md")
         let last = directory.appendingPathComponent("Ruler.md")
@@ -66,7 +71,8 @@ extension SessionViewStateRoundTripTests {
         _ sessions: MemorySessionStore, _ recovery: RecoveryBuffer, _ id: UUID, _ scenario: ReadingCase,
         previous: ReadingPlace?
     ) async throws -> ReadingPlace {
-        let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
+        let workspace = try #require(WorkspaceStateStore(workspaceDomain: id.uuidString))
+        let coordinator = makeCoordinator(sessions: sessions, recovery: recovery, workspace: workspace)
         defer {
             for controller in coordinator.controllers.reversed() {
                 MathPreviewLiveSourceTests.dispose(.init(coordinator: coordinator, controller: controller,
@@ -79,7 +85,6 @@ extension SessionViewStateRoundTripTests {
         let owner = try #require(coordinator.controllers.last)
         let editor = try #require(owner.editorStore.existingSystem(for: id.uuidString))
         let window = try #require(owner.window)
-        print("REOPEN", scenario, previous?.offset ?? -1, "initial", editor.scrollOffset, editor.textView.frame)
         window.setContentSize(NSSize(width: 860, height: 470))
         try await settleReadingWindow(window, editor)
         let scroll = try #require(editor.textView.enclosingScrollView)
@@ -91,15 +96,15 @@ extension SessionViewStateRoundTripTests {
         }
         try #require(window.tabGroup?.selectedWindow === window)
         try #require(NSApp.keyWindow === window)
-        let place = ReadingPlace(selection: editor.selectedRange, top: editor.topVisibleUTF16Offset,
-                                 offset: editor.scrollOffset, extent: scroll.contentSize)
-        print("REOPEN", scenario, previous?.offset ?? -1, "settled", place, editor.textView.frame)
+        let place = try ReadingPlace(selection: editor.selectedRange, top: editor.topVisibleUTF16Offset,
+                                     offset: editor.scrollOffset, extent: scroll.contentSize,
+                                     displacement: #require(editor.viewportSnapshot().topVisibleFragmentOffset))
         try checkReadingPlace(place, previous: previous, editor: editor, scenario: scenario)
         #expect(await coordinator.saveSessionResult().persisted)
         let record = try #require(sessions.session?.tabs.first(where: { $0.id == id }))
         #expect(record.cursorPosition == place.selection.location)
         let saved = try #require(record.scrollOffset)
-        #expect(abs(saved - Double(previous?.offset ?? place.offset)) < 1)
+        #expect(abs(saved - Double(place.offset)) < 1)
         await coordinator.cancelAndDrainScheduledSessionSaveForTermination()
         return place
     }
@@ -118,7 +123,13 @@ extension SessionViewStateRoundTripTests {
             #expect(place.selection == previous.selection)
             #expect(place.extent == previous.extent)
             #expect(place.top == previous.top)
-            #expect(abs(place.offset - previous.offset) < 1)
+            // TextKit estimates the absolute height above the viewport.
+            // Require the actual source and local displacement. At the end
+            // the clip can run out of scrollable height before that target.
+            let bottom = editor.textView.frame.height - place.extent.height
+            let clamped = scenario != .splitMiddle && abs(place.offset - bottom) < 1
+                && place.displacement < previous.displacement
+            #expect(abs(place.displacement - previous.displacement) < 1 || clamped)
         }
     }
 
