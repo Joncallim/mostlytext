@@ -290,6 +290,58 @@ extension EditorSourceRevealTests {
     }
 }
 
+private extension EditorSourceRevealTests {
+    enum Handoff: CaseIterable { case pixel, source, navigation }
+
+    @Test("Switching panes before first layout keeps the reader's latest request", arguments: Handoff.allCases)
+    func switchWhileReading(_ handoff: Handoff) async throws {
+        try await withWindow(line: "row\n") { system, scroll, _ in
+            let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+            if handoff == .source {
+                try restoreLine(system)
+            } else {
+                system.pendingScrollOffset = 600
+                system.restoreViewportOnMount()
+            }
+            try #require(system.isRestoringReadingPosition && system.scrollOffset == 0)
+            if handoff == .navigation {
+                system.scrollOffset = 320
+            }
+            let target = system.readingPositionForSession()
+            EditorView.dismantleNSView(scroll, coordinator: coordinator)
+            #expect(system.scrollView == nil)
+            #expect(system.scrollOffset == target.scrollOffset)
+            if handoff == .source {
+                #expect(system.readingPositionForSession().topVisibleUTF16Offset == 400)
+            }
+            system.scrollView = scroll
+            let current = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+            system.restoreViewportOnMount()
+            current.editorAttachmentDidChange()
+            await system.frameSyncTask?.value
+            #expect(!system.isRestoringReadingPosition)
+            if handoff == .source {
+                #expect(system.topVisibleUTF16Offset == 400)
+            } else {
+                #expect(system.scrollOffset == (handoff == .navigation ? 320 : 600))
+            }
+        }
+    }
+
+    @Test("A late teardown cannot detach the new editor when reading the old clip")
+    func newerMountDuringDismantle() async throws {
+        try await withWindow(line: "row\n", controlsBounds: true) { system, scroll, _ in
+            let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+            let newer = NSScrollView()
+            let clip = try #require(scroll.contentView as? ReadingClipView)
+            clip.onRead = { system.scrollView = newer }
+            EditorView.dismantleNSView(scroll, coordinator: coordinator)
+            #expect(clip.onRead == nil)
+            #expect(system.scrollView === newer)
+        }
+    }
+}
+
 @MainActor
 private final class SourceRevealScrollView: NSScrollView {
     var onNextRead: (@MainActor () -> Void)?
@@ -310,9 +362,15 @@ private final class SourceRevealScrollView: NSScrollView {
 @MainActor
 private final class ReadingClipView: NSClipView {
     var pendingLayout = false
+    var onRead: (@MainActor () -> Void)?
 
     override var bounds: NSRect {
-        get { pendingLayout ? .zero : super.bounds }
+        get {
+            let action = onRead
+            onRead = nil
+            action?()
+            return pendingLayout ? .zero : super.bounds
+        }
         set { super.bounds = newValue }
     }
 }

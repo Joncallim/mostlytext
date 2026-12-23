@@ -7,8 +7,10 @@ import Testing
 import Workspace
 
 extension SessionViewStateRoundTripTests {
-    @Test("A legacy deep scroll survives first display of an inactive tab", arguments: [false, true])
-    func groupingKeepsLegacyPosition(reload: Bool) async throws {
+    enum FirstDisplay: CaseIterable { case active, hidden, formatterBefore, formatterDuring }
+
+    @Test("A legacy deep scroll survives first display", arguments: FirstDisplay.allCases)
+    func groupingKeepsLegacyPosition(_ visit: FirstDisplay) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -19,7 +21,10 @@ extension SessionViewStateRoundTripTests {
         let deep = TabRecord(id: UUID(), fileURL: url, isPinned: false, cursorPosition: 4, selectionLength: 1,
                              scrollOffset: 100_000, previewLayout: .editorOnly)
         let sessions = MemorySessionStore()
-        sessions.session = WorkspaceSession(tabs: [records[0], deep], activeTabID: records[0].id)
+        sessions.session = WorkspaceSession(
+            tabs: [records[0], deep],
+            activeTabID: visit == .active ? deep.id : records[0].id
+        )
         let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
         let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
         NSApp.activate()
@@ -33,18 +38,41 @@ extension SessionViewStateRoundTripTests {
         let owner = try #require(coordinator.controllers.last)
         let window = try #require(owner.window)
         let editor = try #require(owner.editorStore.existingSystem(for: deep.id.uuidString))
-        try #require(editor.textView.window == nil)
-        if reload {
+        if visit != .active {
+            try #require(editor.textView.window == nil)
             await owner.externalFileController.bindTask?.value
-            try await replaceWhileHidden(in: owner, url: url, editor: editor)
+            if visit == .formatterBefore {
+                try await replaceWhileHidden(in: owner, url: url, editor: editor)
+            }
+            #expect(editor.scrollOffset == 100_000)
+            window.tabGroup?.selectedWindow = window
+            if visit == .formatterDuring {
+                try reloadBeforeLayout(body: body, in: owner, url: url, editor: editor)
+            }
         }
-        #expect(editor.scrollOffset == 100_000)
-        window.tabGroup?.selectedWindow = window
         try await settleReadingWindow(window, editor)
         let clip = try #require(editor.textView.enclosingScrollView?.contentView)
         try #require(editor.textView.frame.height - clip.bounds.height > 100_000)
         #expect(abs(editor.scrollOffset - 100_000) < 1)
         #expect(editor.selectedRange == NSRange(location: 4, length: 1))
         #expect(try Data(contentsOf: url) == Data(editor.text.utf8))
+        #expect(owner.model.activeDocument?.state == .clean)
+    }
+
+    private func reloadBeforeLayout(body: String, in owner: WindowController,
+                                    url: URL, editor: EditorTextSystem) throws {
+        let document = try #require(owner.model.activeDocument)
+        let text = body + "From the formatter\r\n"
+        try Data(text.utf8).write(to: url, options: .atomic)
+        let snapshot = try document.fileStore.readSnapshot(from: url)
+        try #require(editor.textView.window === owner.window && editor.isRestoringReadingPosition)
+        // Deliver the already-read bytes synchronously. Dispatching the
+        // monitor may let the first layout win even in a broken build.
+        try #require(editor.scrollOffset != 100_000)
+        let result = document.reconcilingExternalSnapshot(snapshot)
+        try #require(result.disposition == .reloaded)
+        owner.model.tabStore.updateActiveDocument { _ in result.document }
+        owner.externalFileController.replaceEditorText(with: result.document.text)
+        #expect(editor.text.utf8.elementsEqual(text.utf8))
     }
 }
