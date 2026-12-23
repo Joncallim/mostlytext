@@ -1,3 +1,4 @@
+import FileCore
 import Observation
 import SwiftUI
 import TextSearch
@@ -62,6 +63,7 @@ struct QuickOpenView: View {
     @Bindable var submission: QuickOpenSubmission
     let onDismiss: () -> Void
 
+    @Environment(\.locale) private var locale
     @FocusState private var searchFieldFocused: Bool
 
     var body: some View {
@@ -75,14 +77,7 @@ struct QuickOpenView: View {
                 .accessibilityIdentifier("quickOpenSearchField")
                 // Keep the field editor and marked text alive while admission
                 // suspends. An intervening edit revokes the submitted token.
-                .onKeyPress(.downArrow) {
-                    model.moveSelection(by: 1)
-                    return .handled
-                }
-                .onKeyPress(.upArrow) {
-                    model.moveSelection(by: -1)
-                    return .handled
-                }
+                .modifier(PickerArrowKeys.files(model, locale))
                 .onKeyPress(.return) {
                     submission.submit()
                     return .handled
@@ -135,7 +130,8 @@ struct QuickOpenView: View {
     }
 }
 
-private struct QuickOpenRowView: View {
+struct QuickOpenRowView: View {
+    @Environment(\.locale) private var locale
     let path: IndexedPath
     let isSelected: Bool
 
@@ -156,7 +152,12 @@ private struct QuickOpenRowView: View {
         .clipShape(RoundedRectangle(cornerRadius: 4))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("quickOpenRow.\(path.relativePath)")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("\(path.basename), \(path.relativePath)")
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityLabel(Self.accessibilityLabel(for: path, locale: locale))
+    }
+
+    static func accessibilityLabel(for path: IndexedPath, locale: Locale) -> String {
+        let bundle = ViewLocalizationBundle.resolve(locale: locale, in: .main)
+        return String(localized: "\(path.basename), \(path.relativePath)", bundle: bundle, locale: locale)
     }
 }

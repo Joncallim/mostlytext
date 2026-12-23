@@ -16,6 +16,7 @@ struct CommandPaletteView: View {
     let originController: WindowController?
     let onDismiss: () -> Void
 
+    @Environment(\.locale) private var locale
     @FocusState private var searchFieldFocused: Bool
 
     var body: some View {
@@ -27,14 +28,7 @@ struct CommandPaletteView: View {
                 .focused($searchFieldFocused)
                 .accessibilityLabel("Command palette search")
                 .accessibilityIdentifier("commandPaletteSearchField")
-                .onKeyPress(.downArrow) {
-                    model.moveSelection(by: 1)
-                    return .handled
-                }
-                .onKeyPress(.upArrow) {
-                    model.moveSelection(by: -1)
-                    return .handled
-                }
+                .modifier(PickerArrowKeys.commands(model, locale))
                 .onKeyPress(.return) {
                     invokeSelectedAndDismiss()
                     return .handled
@@ -125,7 +119,7 @@ struct CommandPaletteRowView: View {
         .clipShape(RoundedRectangle(cornerRadius: 4))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("commandPaletteRow.\(row.id)")
-        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityLabel(Self.accessibilityLabel(for: row, locale: locale))
     }
 

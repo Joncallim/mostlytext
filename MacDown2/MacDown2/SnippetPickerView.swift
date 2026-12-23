@@ -21,14 +21,7 @@ struct SnippetPickerView: View {
                 .focused($searchFieldFocused)
                 .accessibilityLabel("Insert Snippet search")
                 .accessibilityIdentifier("snippetPickerSearchField")
-                .onKeyPress(.downArrow) {
-                    model.moveSelection(by: 1)
-                    return .handled
-                }
-                .onKeyPress(.upArrow) {
-                    model.moveSelection(by: -1)
-                    return .handled
-                }
+                .modifier(PickerArrowKeys.snippets(model))
                 .onKeyPress(.return) {
                     insertSelectedAndDismiss()
                     return .handled
@@ -107,7 +100,7 @@ private struct SnippetPickerRowView: View {
             .clipShape(RoundedRectangle(cornerRadius: 4))
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("snippetPickerRow.\(snippet.id)")
-            .accessibilityAddTraits(.isButton)
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             .accessibilityLabel(snippet.name)
     }
 }
