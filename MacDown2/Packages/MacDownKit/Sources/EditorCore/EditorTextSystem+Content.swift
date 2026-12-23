@@ -35,6 +35,9 @@ public extension EditorTextSystem {
     /// Prefer a source anchor over the last raw offset on a new mount.
     /// Let the normal frame pass settle after the actual width is known.
     internal func restoreViewportOnMount() {
+        // The editor is being installed with provisional dimensions.
+        // Its attachment callback starts the bounded session correction.
+        guard !isRestoringReadingPosition else { return }
         if applyPendingExternalViewport() {
             scheduleFrameHeightSync()
         } else {

@@ -34,7 +34,7 @@ enum SessionSaveResult {
     }
 }
 
-private struct ControllerTabSnapshot {
+struct ControllerTabSnapshot {
     let controller: WindowController
     let tab: TabSnapshot
 }
@@ -162,6 +162,8 @@ extension WindowCoordinator {
                 return .recoveryFailed(failedController)
             }
             await afterSessionRecoveryPersisted?()
+            let reading = await prepareReadingRecords(snapshot)
+            let pending = deferredWelcomeFiles?.records ?? []
             if isAutosave, Task.isCancelled {
                 return .saved
             }
@@ -187,15 +189,14 @@ extension WindowCoordinator {
             if let pending = pendingCleanup(excluding: publishingModel) {
                 return .pendingRecoveryCleanup(pending)
             }
-            let pending = deferredWelcomeFiles?.records ?? []
-            let records = snapshot.map { $0.controller.recordWithCurrentFolder($0.tab.record) }
-            let session = WorkspaceSession(tabs: records + pending, activeTabID: activeID)
+            let session = WorkspaceSession(tabs: reading.records + pending, activeTabID: activeID)
             // A scroll can arrive during the recovery wait without changing
             // the text or invalidating this publication.
             let positions = readingPositions(in: snapshot.map(\.controller), pending: pending)
             let result = commitSession(session, sequence: sequence, stdin: stdin)
             if result.persisted {
                 saveReadingPositions(positions)
+                workspaceStateStore.editorReadingPositions = reading.hints
             }
             return result
         }

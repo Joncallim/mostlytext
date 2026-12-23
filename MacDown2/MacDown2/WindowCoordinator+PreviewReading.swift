@@ -31,6 +31,10 @@ extension WindowCoordinator {
             }
             textSystem.scrollOffset = CGFloat(scrollOffset)
         }
+        if (tab.previewLayout ?? DocumentEditorSplitView.defaultPreviewLayout(from: appSettings.previewExport))
+            .showsEditor {
+            restoreEditorPosition(tab, in: textSystem)
+        }
         if isReadingMarkdownPreview(tab), let position = previewReadingPositions[tab.id],
            position.recoveryEpoch == tab.document.recoveryEpoch {
             controller.markdownPreviewNavigation.stage(position, for: tab.id, editor: textSystem)

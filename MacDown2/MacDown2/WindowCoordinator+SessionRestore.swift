@@ -5,9 +5,6 @@ import Foundation
 import Preview
 import Workspace
 
-/// The per-tab half of launch-time session restore. Split out of
-/// `WindowCoordinator.swift` to stay under the type-body-length lint budget
-/// — `restoreSession()` itself (the entry point) stays in the main file.
 /// The session file as it was when the app launched, frozen so a restore that
 /// starts after the first window has triggered an autosave still sees it.
 struct LaunchSessionStore: WorkspaceSessionStoring {
@@ -116,6 +113,9 @@ extension WindowCoordinator {
                 guard let loaded = try? await read.value, deferredWelcomeFiles?.contains(tab.id) == true,
                       controllerForDocument(url: file) == nil else { return }
                 deferredWelcomeFiles?.consume(id: tab.id)
+                if restoredEditorPositions[tab.id] != nil, !tab.document.text.isExactlyEqual(to: loaded.text) {
+                    restoredEditorPositions[tab.id] = nil
+                }
                 var refreshed = tab
                 refreshed.document = loaded
                 let controller = makeRestoredController(tab: refreshed)
@@ -150,6 +150,7 @@ extension WindowCoordinator {
             launchSession = frozen
             return false
         }
+        await prepareEditorPositions(for: store.tabs)
         launchRecovery = nil
         launchPublicationBlocked = false
         return true

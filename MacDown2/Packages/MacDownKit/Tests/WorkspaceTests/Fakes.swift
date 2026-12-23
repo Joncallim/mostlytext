@@ -7,6 +7,7 @@ final class FakeStateStore: WorkspaceStateStoring {
     var sidebarSectionExpanded: [String: Bool] = [:]
     var sidebarSectionOrder: [String] = []
     var previewReadingPositions: [UUID: PreviewReadingPosition] = [:]
+    var editorReadingPositions: [UUID: EditorReadingPosition] = [:]
 }
 
 @MainActor

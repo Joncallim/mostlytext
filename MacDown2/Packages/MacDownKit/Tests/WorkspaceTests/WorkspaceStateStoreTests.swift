@@ -45,6 +45,51 @@ struct WorkspaceStateStoreTests {
         #expect(defaults.object(forKey: key) == nil)
     }
 
+    @Test func editorReadingHintsCannotAlterTheWorkspaceOrPreview() throws {
+        let domain = UUID().uuidString
+        let primary = try #require(UserDefaults(suiteName: domain))
+        let secondary = try #require(UserDefaults(suiteName: domain + ".reading"))
+        defer {
+            primary.removePersistentDomain(forName: domain)
+            secondary.removePersistentDomain(forName: domain + ".reading")
+        }
+        let id = UUID()
+        let epoch = UUID()
+        let preview = PreviewReadingPosition(
+            recoveryEpoch: epoch,
+            sourceSHA256: String(repeating: "a", count: 64),
+            line: 42
+        )
+        let editor = EditorReadingPosition(
+            recoveryEpoch: epoch, sourceSHA256: Data(repeating: 1, count: 32),
+            selection: NSRange(location: 123, length: 1), scrollOffset: 80.5, topUTF16: 91, fragmentOffset: -2.5
+        )
+        let store = try #require(WorkspaceStateStore(workspaceDomain: domain))
+        let key = "editorReadingPositionsV1"
+        store.previewReadingPositions = [id: preview]
+        store.editorReadingPositions = [id: editor]
+        let reopened = try #require(WorkspaceStateStore(workspaceDomain: domain))
+        #expect(reopened.editorReadingPositions == [id: editor])
+        let data = try #require(secondary.data(forKey: key))
+        let json = try #require(String(data: data, encoding: .utf8))
+        let pair = json.dropFirst().dropLast()
+        for invalid in [
+            "{\(pair),\(pair)}", String(repeating: " ", count: 1_048_576) + json,
+            json.replacingOccurrences(of: id.uuidString, with: "foreign"),
+            json.replacingOccurrences(of: "\"topUTF16\":91", with: "\"topUTF16\":-1"),
+            json.replacingOccurrences(of: "80.5", with: "1e999"),
+            json.replacingOccurrences(of: Data(repeating: 1, count: 32).base64EncodedString(), with: "AQ=="),
+        ] {
+            #expect(invalid != json)
+            secondary.set(Data(invalid.utf8), forKey: key)
+            #expect(reopened.editorReadingPositions.isEmpty)
+            #expect(reopened.previewReadingPositions == [id: preview])
+            #expect(primary.object(forKey: key) == nil)
+        }
+        store.editorReadingPositions = [:]
+        #expect(secondary.object(forKey: key) == nil)
+    }
+
     @Test func stateStoreDefaultsToSidebarVisible() {
         let suiteName = UUID().uuidString
         guard let defaults = UserDefaults(suiteName: suiteName) else {

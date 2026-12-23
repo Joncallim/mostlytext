@@ -272,6 +272,7 @@ public extension EditorTextSystem {
         redrawAnchor = nil
         pendingCaretJump = nil
         sourceReveal = nil
+        readingRequest = nil
         guard pendingExternalViewport != nil else { return }
         pendingExternalViewport = nil
         pendingExternalViewportRevision = nil
@@ -304,10 +305,14 @@ public extension EditorTextSystem {
         }
         guard let scrollView else { return false }
 
+        let request = readingRequest
+        let measured = snapshot.topVisibleUTF16Offset.flatMap { layoutFragmentFrame(atUTF16Location: $0) }
+        // Fragment lookup can synchronously deliver input or change the
+        // view. Never use measurements belonging to a superseded request.
+        guard self.scrollView === scrollView, pendingExternalViewportRevision == editRevision,
+              pendingExternalViewport == snapshot, request == readingRequest else { return false }
         let maxY = max(0, textView.frame.height - scrollView.contentView.bounds.height)
-        guard let location = snapshot.topVisibleUTF16Offset,
-              let frame = layoutFragmentFrame(atUTF16Location: location)
-        else {
+        guard let frame = measured else {
             // NSClipView.scroll(to:) can leave a shorter document off screen.
             pendingScrollOffset = pendingScrollOffset.map { min($0, maxY) }
             pendingExternalViewport = nil
@@ -320,7 +325,11 @@ public extension EditorTextSystem {
         // The lookup point is already converted from the clip view, while
         // the fragment frame itself begins inside NSTextView's vertical inset.
         // Add that inset only when converting the frame back to a clip origin.
-        let fragmentOffset = snapshot.topVisibleFragmentOffset ?? 0
+        var fragmentOffset = snapshot.topVisibleFragmentOffset ?? 0
+        if request != nil, fragmentOffset >= frame.height || fragmentOffset < -textView.textContainerInset.height {
+            // A shorter wrap must not push the reader into another paragraph.
+            fragmentOffset = 0
+        }
         origin.y = min(max(0, frame.minY + textView.textContainerInset.height + fragmentOffset), maxY)
         scrollView.contentView.scroll(to: origin)
         scrollView.reflectScrolledClipView(scrollView.contentView)
@@ -355,7 +364,10 @@ public extension EditorTextSystem {
             }
             guard !Task.isCancelled, let self else { return }
             syncFrameHeightToContent()
+            let request = readingRequest
+            guard canSettleReadingPosition() else { return }
             let needsExternalViewportSettle = applyPendingExternalViewport()
+            guard !Task.isCancelled, request == readingRequest else { return }
             let externalViewportRevision = pendingExternalViewportRevision
             applyPendingScrollOffset()
 
@@ -363,19 +375,25 @@ public extension EditorTextSystem {
             // deferred visibility adjustment. Restore one more time after
             // that run-loop turn, but only if this is still the same disk
             // replacement; a later edit/reload must never inherit it.
-            guard needsExternalViewportSettle else { return }
+            guard needsExternalViewportSettle else {
+                finishReadingPosition(request)
+                return
+            }
             do {
                 try await Task.sleep(for: .milliseconds(50))
             } catch {
                 return
             }
             guard !Task.isCancelled,
-                  externalViewportRevision == editRevision
-            else { return }
+                  externalViewportRevision == editRevision,
+                  request == readingRequest else { return }
             syncFrameHeightToContent()
+            guard !Task.isCancelled, request == readingRequest, canSettleReadingPosition() else { return }
             _ = applyPendingExternalViewport()
+            guard !Task.isCancelled, request == readingRequest else { return }
             pendingExternalViewport = nil
             pendingExternalViewportRevision = nil
+            finishReadingPosition(request)
         }
     }
 }

@@ -23,6 +23,7 @@ enum HeadingNativeHarness {
 
     private final class SidebarState: WorkspaceStateStoring {
         var previewReadingPositions: [UUID: PreviewReadingPosition] = [:]
+        var editorReadingPositions: [UUID: EditorReadingPosition] = [:]
 
         init(sidebarVisible: Bool) {
             self.sidebarVisible = sidebarVisible

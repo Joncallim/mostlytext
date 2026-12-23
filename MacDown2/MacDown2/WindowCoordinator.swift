@@ -58,6 +58,7 @@ final class WindowCoordinator {
     let appSettings: AppSettingsModel
     let workspaceStateStore: any WorkspaceStateStoring
     @ObservationIgnored lazy var previewReadingPositions = workspaceStateStore.previewReadingPositions
+    @ObservationIgnored var restoredEditorPositions: [UUID: EditorReadingPosition] = [:]
     /// Shared by every `WorkspaceModel` this coordinator creates, so a
     /// sidebar-layout edit in one window is immediately reflected in every
     /// other open window rather than only on the next launch (#34).

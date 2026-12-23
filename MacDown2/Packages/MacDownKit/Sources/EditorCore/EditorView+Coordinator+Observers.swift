@@ -13,6 +13,7 @@ extension EditorView.Coordinator {
 
     @objc @MainActor func scrollViewDidScroll(_ notification: Notification) {
         guard let system, notification.object as AnyObject === system.scrollView?.contentView else { return }
+        guard !system.isRestoringReadingPosition else { return }
         if let reveal = system.sourceReveal, system.ownsReveal(reveal) {
             // The first layout uses an estimate. Do not send that position
             // back to Preview or Outline while the same reveal is settling.
@@ -27,6 +28,9 @@ extension EditorView.Coordinator {
     }
 
     @MainActor func editorAttachmentDidChange() {
+        if let system, system.isRestoringReadingPosition {
+            system.scheduleFrameHeightSync()
+        }
         onLayoutChange?()
     }
 

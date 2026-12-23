@@ -27,7 +27,7 @@ extension DocumentEditorSplitView {
             else { return false }
             switch live.previewLayout ?? Self.defaultPreviewLayout(from: appSettings?.previewExport) {
             case .split:
-                guard editor.textView.window != nil, editor.canApplyCommandEdit,
+                guard !editor.isRestoringReadingPosition, editor.textView.window != nil, editor.canApplyCommandEdit,
                       let offset = editor.viewportSnapshot().topVisibleUTF16Offset,
                       editor.text.isExactlyEqual(to: source) else { return false }
                 scrollController.restoreInitialEditorLine(parsed.sourceMap.line(atUTF16Offset: offset))
