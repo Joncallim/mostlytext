@@ -1,5 +1,5 @@
 import EditorCore
-import FileCore
+@testable import FileCore
 import Foundation
 @testable import MacDown2
 import Testing
