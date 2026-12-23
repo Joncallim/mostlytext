@@ -73,6 +73,20 @@ struct RecoveryBufferInterleavedLifetimesTests {
         #expect(try await buffer.saveCurrentLifetime(content: "r", for: "doc-a", version: 1, epoch: restored))
     }
 
+    private func restartedBuffer(_ directory: URL, failingAfterWrite: Bool) async throws -> RecoveryBuffer {
+        let hooks = RecoveryBufferHooks(beforeMarkerWrite: { _ in
+            guard failingAfterWrite else { return }
+            let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+            if files.filter({ $0.hasSuffix(".recovery.md") }).count == 2 {
+                throw CocoaError(.fileWriteNoPermission)
+            }
+        })
+        let buffer = RecoveryBuffer(recoveryDirectory: directory, hooks: hooks)
+        // Complete the ordinary launch-time high-water repair first.
+        _ = try await buffer.pendingMigrations()
+        return buffer
+    }
+
     @Test(arguments: ["save", "other owner", "new destination edit", "ledger failure"])
     func rescuedDraftNeverClaimsAnotherDocumentsCopy(_ scenario: String) async throws {
         let (buffer, directory) = makeBuffer()
@@ -85,14 +99,7 @@ struct RecoveryBufferInterleavedLifetimesTests {
             from: "A", to: "B", content: original, version: 2,
             sourceEpoch: source, destinationEpoch: dest
         ).isComplete)
-        let restarted = RecoveryBuffer(
-            recoveryDirectory: directory,
-            hooks: RecoveryBufferHooks(beforeMarkerWrite: { _ in
-                if scenario == "ledger failure" {
-                    throw CocoaError(.fileWriteNoPermission)
-                }
-            })
-        )
+        let restarted = try await restartedBuffer(directory, failingAfterWrite: scenario == "ledger failure")
         let ledger = await restarted.recoveryFenceURL
         let before = try Data(contentsOf: ledger)
         let rescued = try await restarted.sessionDraft(for: "A", epoch: source)
@@ -122,6 +129,10 @@ struct RecoveryBufferInterleavedLifetimesTests {
         let expected = scenario == "new destination edit" ? "new" : original
         #expect(try await next.load(for: "B", epoch: dest)?.isExactlyEqual(to: expected) == true)
         #expect(try await next.load(for: "A", epoch: source) == (scenario == "save" ? "rescued" : expected))
+        if scenario == "ledger failure" {
+            #expect(try await next.load(for: "A", epoch: epoch) == nil)
+            #expect(try await next.load(for: "A") == nil)
+        }
         if scenario == "other owner" {
             #expect(try await next.load(for: "A", epoch: other) == "own")
         }
