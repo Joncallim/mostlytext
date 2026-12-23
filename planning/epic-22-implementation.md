@@ -1216,6 +1216,14 @@ Three Opus reviewers (editor, lifecycle, Markdown/export) re-audited master afte
 
 **Still queued (P3):** carried from pass 7 (see above) plus: `PreviewContributionAdmission` and `FencedCodeBlockScanner` treat U+2028 as a line break where cmark does not (shifts only where Preview math / export placement lands); `HTMLEscaping`-adjacent TOC escaping is per `Character` (formatting only, sanitised downstream).
 
+### Save As must deliver the requested format to the editor
+
+A user saving plain text as `Mixed.json` needs a JSON file in the same tab. On macOS 26, the ordinary Release app instead created `Mixed.json.txt` and stayed in Plain Text. The format-change tests enter after the user chooses a URL, so they could pass even when the panel made the change impossible.
+
+**Scope.** At `5a8ae5762c7ab73f63a62b515c8175f1cdf80a94` the document Save As panel supplies only the source type. Keep that type first for a name without an extension. Also offer the types of the editor's registered formats and their filename extensions, without duplicates. Use [AppKit's type list](https://developer.apple.com/documentation/appkit/nssavepanel/allowedcontenttypes) and leave authorization of the final name and replacement prompts with the system. Do not change the selected URL after the dialog returns. Unrestricted file types, automatic text conversion, the Open panel and the separate HTML/PDF export panels are out of scope.
+
+**Ownership and checks.** Keep the explicit window, document and admission checks, off-main destination baseline and conditional publication. The existing document format lookup owns the parser switch. First expose the production panel configuration without changing it, then test that a plain text save accepts a JSON or Markdown name, keeps the source default and stays restricted. Exercise the mounted parser paths and the real sheet. Check exact names and bytes, stable tab identity, immediate analysis with no further edits, default extension, cancellation and overwrite protection. Preserve the first failed attempt. A panel regression can be reverted without changing the document model or any persistence format.
+
 ## 18. Definition of Done and residual risk
 
 Per `EPIC_STANDARD.md` §4, plus the epic issue's own acceptance criteria (both the original ~19-item list and the "Additional acceptance criteria" from the 2026-09-21 inherited-debt amendment) — not restated verbatim here to avoid drift between two copies; this document's binding completion gate is: **every checkbox in the epic issue is either checked with linked evidence, or explicitly, individually dispositioned (FIXED/PROVED/REJECTED-FOR-1.0) in `RELEASE_EVIDENCE.md`, before E22 is considered release-complete for the #115 gate.**

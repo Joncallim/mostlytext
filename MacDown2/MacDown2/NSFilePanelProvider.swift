@@ -208,12 +208,15 @@ final class NSFilePanelProvider: FilePanelProviding {
     }
 
     func chooseSaveLocation(defaultName: String, format: FileFormat) async -> URL? {
+        await present(Self.savePanel(defaultName: defaultName, format: format))
+    }
+
+    static func savePanel(defaultName: String, format: FileFormat) -> NSSavePanel {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = defaultName
         panel.allowedContentTypes = [format.utType]
         panel.canCreateDirectories = true
-
-        return await present(panel)
+        return panel
     }
 
     private func present(
