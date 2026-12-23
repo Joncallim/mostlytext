@@ -4,6 +4,9 @@ A name typed in Save As should identify the file on disk. The first
 release-mode run silently added the previous extension. The first change
 fixed ordinary names, but a name with two suffixes exposed another case.
 
+The [interrupted save and editor checks](ownership.md) extend this work to
+concurrent changes, Undo, folder permissions and exported documents.
+
 ## First failures
 
 The [first report](https://github.com/Joncallim/mostlytext/issues/17#issuecomment-7983800926)
