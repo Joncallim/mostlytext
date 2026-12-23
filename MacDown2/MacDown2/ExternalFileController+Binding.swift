@@ -34,12 +34,15 @@ extension ExternalFileController {
     func synchronize(with document: FileDocument?) {
         guard !disposed else { return }
 
-        // Save As can replace an unavailable source with a healthy destination
-        // before rebinding its watcher. The old source's warning must not
-        // follow the newly published document; a cancelled or failed Save As
-        // leaves backingState unavailable and keeps the warning visible.
-        if case .unavailable = notice, document?.backingState == .available {
-            notice = .none
+        // A successful Save As can publish a healthy destination before
+        // rebinding. Its first observation may be a no-op. Retire the old
+        // choice here, while a cancelled or failed save keeps it intact.
+        if let document, document.backingState == .available, document.state != .conflict {
+            latestExternalSnapshot = nil
+            switch notice {
+            case .unavailable, .conflict: notice = .none
+            default: break
+            }
         }
 
         if let move = pendingMove,
