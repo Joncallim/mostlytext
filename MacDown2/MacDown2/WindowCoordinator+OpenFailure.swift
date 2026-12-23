@@ -1,6 +1,7 @@
 import AppKit
 import FileCore
 import Foundation
+import Workspace
 
 /// A human-readable description of a failed file open. `FileStoreError`
 /// itself has no `LocalizedError` conformance, so this app boundary maps its
@@ -10,6 +11,10 @@ import Foundation
 enum FileOpenFailurePresentation {
     static func message(for error: FileStoreError, locale: Locale = .current, bundle: Bundle = .main) -> String {
         let bundle = ViewLocalizationBundle.resolve(locale: locale, in: bundle)
+        if case let .readFailed(underlying) = error, let recovery = underlying as? WorkspaceError,
+           case .recoveryCleanupRequired = recovery, let description = recovery.errorDescription {
+            return description
+        }
         return switch error {
         case .fileMissing: String(localized: "The file could not be found.", bundle: bundle, locale: locale)
         case .permissionDenied:

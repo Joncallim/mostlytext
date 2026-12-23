@@ -42,6 +42,7 @@ struct UseDiskVersionRaceTests {
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         let coordinator = WindowCoordinator(
             sessionStore: WorkspaceSessionStore(fileURL: directory.appendingPathComponent("session")),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
@@ -230,8 +231,9 @@ extension UseDiskVersionRaceTests {
         let conflicted = try #require(model.activeDocument).reconcilingExternalSnapshot(snapshot).document
         model.tabStore.updateActiveDocument { _ in conflicted }
         #expect(await conflicted.persistRecovery())
+        let buffer = conflicted.recoveryBuffer
         controller.afterUseExternalRecoveryCleanup = {
-            model.tabStore.newTab(document: FileDocument(text: "new active tab"))
+            model.tabStore.newTab(document: FileDocument(text: "new active tab", recoveryBuffer: buffer))
         }
 
         let result = await controller.applyConflictResolution(
@@ -263,8 +265,9 @@ extension UseDiskVersionRaceTests {
         let conflicted = try #require(model.activeDocument).reconcilingExternalSnapshot(snapshot).document
         model.tabStore.updateActiveDocument { _ in conflicted }
         #expect(await conflicted.persistRecovery())
+        let buffer = conflicted.recoveryBuffer
         controller.afterUseExternalRecoveryCleanup = {
-            model.tabStore.newTab(document: FileDocument(text: "new active tab"))
+            model.tabStore.newTab(document: FileDocument(text: "new active tab", recoveryBuffer: buffer))
         }
         // The tab switch can enqueue unrelated recovery writes. Fail the reasserted inactive draft,
         // not whichever asynchronous persist happens to reach the executor first.
@@ -295,8 +298,9 @@ extension UseDiskVersionRaceTests {
         let model = fixture.model
         let originalID = try #require(model.activeDocument?.id)
         let original = try #require(model.activeDocument)
+        let buffer = original.recoveryBuffer
         fixture.controller.externalFileController.afterUseExternalRecoveryCleanup = {
-            model.tabStore.newTab(document: FileDocument(text: "other tab text"))
+            model.tabStore.newTab(document: FileDocument(text: "other tab text", recoveryBuffer: buffer))
         }
 
         let result = await fixture.controller.externalFileController.reopenWithEncoding(.isoLatin1) { _ in true }
@@ -331,6 +335,7 @@ extension UseDiskVersionRaceTests {
         let model = fixture.model
         let controller = fixture.controller.externalFileController
         let textBefore = try #require(model.activeDocument?.text)
+        defer { controller.afterUseExternalRecoveryCleanup = nil }
         controller.afterUseExternalRecoveryCleanup = {
             controller.dispose()
         }

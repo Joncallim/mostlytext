@@ -3,6 +3,12 @@ import Foundation
 
 @MainActor
 extension WorkspaceModel {
+    func noteRewrite(from prior: FileRevision?, to published: FileRevision?) {
+        if let rewrite = FileRewrite(prior: prior, published: published) {
+            onDocumentWritten?(rewrite)
+        }
+    }
+
     func shouldSurfaceSaveFailure(
         for document: FileDocument,
         context: SaveContext,

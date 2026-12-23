@@ -13,7 +13,7 @@ public struct FileTreeRootIdentity: Equatable, Sendable {
     let device: dev_t
     let inode: ino_t
 
-    init?(url: URL) {
+    public init?(url: URL) {
         var info = stat()
         guard Darwin.fstatat(AT_FDCWD, url.path, &info, 0) == 0,
               info.st_mode & S_IFMT == S_IFDIR else { return nil }
@@ -49,8 +49,14 @@ public final class FileTreeModel {
     /// The selected directory still names the object the user opened. A
     /// reused path or retargeted symlink must not revive old search results.
     public var selectedRootIsCurrent: Bool {
-        guard let root, let rootIdentity else { return false }
-        return FileTreeRootIdentity(url: root) == rootIdentity
+        selectedRootIdentity != nil
+    }
+
+    public var selectedRootIdentity: FileTreeRootIdentity? {
+        guard let root, let rootIdentity, let access = rootAccessURL,
+              FileTreeRootIdentity(url: root) == rootIdentity,
+              access == root || FileTreeRootIdentity(url: access) == rootIdentity else { return nil }
+        return rootIdentity
     }
 
     let reader: any DirectoryReading

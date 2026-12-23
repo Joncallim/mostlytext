@@ -6,7 +6,8 @@ extension WindowCoordinator {
     /// one is key): AppKit accepts `addTabbedWindow` on any of them, so the document landed
     /// as a tab inside that window.
     static func tabHost(_ candidate: NSWindow?) -> NSWindow? {
-        guard let candidate, candidate.delegate is WindowController else { return nil }
+        guard let candidate, let owner = candidate.delegate as? WindowController,
+              !owner.isClosed, owner.window === candidate else { return nil }
         return candidate
     }
 }

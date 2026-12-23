@@ -34,8 +34,8 @@ struct SessionViewStateRoundTripTests {
         }
     }
 
-    private func makeCoordinator(sessions: MemorySessionStore, recovery: RecoveryBuffer) -> WindowCoordinator {
-        let preferences = FileTreePreferences()
+    func makeCoordinator(sessions: MemorySessionStore, recovery: RecoveryBuffer) -> WindowCoordinator {
+        let preferences = FileTreePreferences.isolated()
         return WindowCoordinator(
             sessionStore: sessions,
             recoveryBuffer: recovery,
@@ -44,7 +44,8 @@ struct SessionViewStateRoundTripTests {
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
     }
 
@@ -59,7 +60,7 @@ struct SessionViewStateRoundTripTests {
         let sessions = MemorySessionStore()
         let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
         let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
 
         let model = coordinator.makeWindowModel()
         let document = try FileDocument(fileURL: fileURL, recoveryBuffer: recovery).load()
@@ -112,7 +113,7 @@ struct SessionViewStateRoundTripTests {
             coordinator: coordinator,
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences()
+            fileTreePreferences: FileTreePreferences.isolated()
         )
         coordinator.controllers = [controller]
         let system = try #require(controller.editorStore.existingSystem(for: tabID.uuidString))
@@ -145,7 +146,8 @@ extension SessionViewStateRoundTripTests {
 
     func coordinatorWithOneTab(
         sessions: MemorySessionStore,
-        directory: URL
+        directory: URL,
+        recoveryBuffer: RecoveryBuffer? = nil
     ) throws -> WindowCoordinator {
         // Recovery creation must not generate signals in the watched document
         // directory while a test is controlling the publication interleaving.
@@ -153,7 +155,7 @@ extension SessionViewStateRoundTripTests {
         try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
         let fileURL = documents.appendingPathComponent("notes.txt")
         try "hello".write(to: fileURL, atomically: true, encoding: .utf8)
-        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let recovery = recoveryBuffer ?? RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
         let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
         let model = coordinator.makeWindowModel()
         try model.tabStore.newTab(document: FileDocument(fileURL: fileURL, recoveryBuffer: recovery).load())
@@ -162,7 +164,7 @@ extension SessionViewStateRoundTripTests {
             coordinator: coordinator,
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences()
+            fileTreePreferences: FileTreePreferences.isolated()
         )
         coordinator.controllers = [controller]
         return coordinator

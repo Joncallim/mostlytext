@@ -74,7 +74,7 @@ extension DocumentEditorSplitView {
             }
         )
         .environment(\.previewOpenDocument) { [weak coordinator] url in
-            Task { @MainActor in await coordinator?.openDocument(at: url) }
+            coordinator?.openPreviewDocument(url)
         }
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 4) {

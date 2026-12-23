@@ -1,4 +1,5 @@
 import AppKit
+import EditorCore
 
 /// Current-document Find bar toggle (EPIC-22 §6.14, Slice 5a). Split out of
 /// `WindowCoordinator.swift`'s main class body, matching
@@ -18,15 +19,19 @@ extension WindowCoordinator {
         guard let originWindow = NSApp.keyWindow,
               let originController = controllers.first(where: { $0.window == originWindow }),
               let activeTab = originController.model.tabStore.activeTab,
-              originController.editorStore.existingSystem(for: activeTab.id.uuidString) != nil
+              let system = originController.editorStore.existingSystem(for: activeTab.id.uuidString)
         else { return }
 
         let identity = activeTab.id.uuidString
         let model = originController.findStore.model(for: identity)
+        toggleFind(model, in: system)
+    }
+
+    func toggleFind(_ model: EditorFindModel, in system: EditorTextSystem) {
         if model.isActive {
             model.isActive = false
-            model.pendingRevealNavigationToken = nil
         } else {
+            guard !system.textView.hasMarkedText() else { return }
             model.pendingRevealNavigationToken = folderSearchNavigationDidChange()
             model.isActive = true
             return
@@ -37,6 +42,6 @@ extension WindowCoordinator {
         // straight from the menu command removes the view on the very same
         // update, so nothing would otherwise call `setFindHighlights` to
         // clear the now-stale highlight ranges from the last search.
-        originController.editorStore.existingSystem(for: identity)?.setFindHighlights(ranges: [], currentIndex: nil)
+        system.setFindHighlights(matches: [], currentIndex: nil)
     }
 }

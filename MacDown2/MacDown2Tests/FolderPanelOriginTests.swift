@@ -120,11 +120,13 @@ struct FolderPanelOriginTests {
             try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
             let preferences = FileTreePreferences(store: FolderPanelPreferences())
             coordinator = WindowCoordinator(
+                sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
                 recoveryBuffer: RecoveryBuffer(recoveryDirectory: root.appendingPathComponent("recovery")),
                 themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
                 fileTreePreferences: preferences,
                 recentFolderRoots: RecentFolderRoots(preferences: preferences),
-                recentFileDocuments: RecentFileDocuments(preferences: preferences), appSettings: AppSettingsModel()
+                recentFileDocuments: RecentFileDocuments(preferences: preferences), appSettings: AppSettingsModel(),
+                workspaceStateStore: TestWorkspaceStateStore()
             )
         }
 

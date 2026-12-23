@@ -57,6 +57,7 @@ struct ExternalFileControllerRecoveryTests {
             sessionStore: WorkspaceSessionStore(
                 fileURL: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             ),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
@@ -366,7 +367,7 @@ extension ExternalFileControllerRecoveryTests {
             coordinator: coordinator,
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences(),
+            fileTreePreferences: FileTreePreferences.isolated(),
             recoveryExecutor: recoveryExecutor
         )
     }

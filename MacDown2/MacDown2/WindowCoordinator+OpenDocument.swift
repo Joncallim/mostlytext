@@ -1,13 +1,46 @@
 import AppKit
 import FileCore
 import Foundation
+import Workspace
 
 extension WindowCoordinator {
+    @discardableResult
+    func openApplicationDocuments(_ urls: [URL], folder: URL? = nil) -> Task<Void, Never> {
+        // A Finder open may be queued behind recovery or a read. Capture
+        // before scheduling, once for all URLs in the original request.
+        let generation = newDocumentGeneration
+        return Task { @MainActor [self] in
+            await settleLaunchRestoration()
+            for url in urls {
+                await openDocument(at: url, applicationOpenGeneration: generation)
+            }
+            if let folder {
+                for url in urls.reversed() {
+                    if let target = liveController(for: url.resolvingFinalSymlink()) {
+                        openFolder(folder, in: target)
+                        return
+                    }
+                }
+                if newDocumentGeneration == generation {
+                    openFolder(folder)
+                }
+            }
+        }
+    }
+
+    func newerKeyWindow(than generation: UInt?) -> NSWindow? {
+        guard let generation, let window = Self.tabHost(NSApp.keyWindow) as? DocumentWindow,
+              window.newDocumentGeneration > generation,
+              controllers.contains(where: { $0.window === window }) else { return nil }
+        return window
+    }
+
     /// Opens `url`, or activates the window that already shows it. Opens of the SAME file are
     /// serialised (`KeyedSerialRunner`), so a second request waits for the first and then finds
     /// its window instead of creating a duplicate document.
     func openDocument(
         at url: URL,
+        applicationOpenGeneration: UInt? = nil,
         folderRoot: URL? = nil,
         folderAccessURL: URL? = nil,
         folderSelectionURL: URL? = nil,
@@ -19,11 +52,20 @@ extension WindowCoordinator {
         admitting: (@MainActor (WindowController) -> Bool)? = nil,
         failed: (@MainActor (FileStoreError) -> Void)? = nil
     ) async {
+        // Menu, Recent and sidebar opens can arrive during the launch
+        // grace period or Welcome. Never read a clean copy before the
+        // previous editor for the same file has joined the live pool.
+        if launchSession?.tabs.isEmpty == false || launchPublicationBlocked {
+            guard shouldContinue?() ?? true else { return }
+            await settleLaunchRestoration()
+            guard !launchPublicationBlocked, launchSession?.tabs.isEmpty != false else { return }
+        }
         let resolved = url.resolvingFinalSymlink()
         await documentOpens.run(key: Self.openSerializationKey(for: resolved)) { [self] in
             guard shouldContinue?() ?? true else { return }
             await performOpenDocument(
                 at: resolved,
+                applicationOpenGeneration: applicationOpenGeneration,
                 folderRoot: folderRoot,
                 folderAccessURL: folderAccessURL,
                 folderSelectionURL: folderSelectionURL,
@@ -57,6 +99,7 @@ extension WindowCoordinator {
     ///   (post-review finding #4).
     func performOpenDocument(
         at url: URL,
+        applicationOpenGeneration: UInt? = nil,
         folderRoot: URL? = nil,
         folderAccessURL: URL? = nil,
         folderSelectionURL: URL? = nil,
@@ -68,34 +111,39 @@ extension WindowCoordinator {
         admitting: (@MainActor (WindowController) -> Bool)? = nil,
         failed: (@MainActor (FileStoreError) -> Void)? = nil
     ) async {
-        guard shouldContinue?() ?? true else { return }
         // A link to a file opens (and saves to) that file; resolved first so the
         // same file is not opened twice, once through the link and once directly.
         let url = url.resolvingFinalSymlink()
-        if let existing = liveController(for: url) {
-            await focusAdmitted(existing, admitting: admitting) {
-                await self.focus(
-                    existing,
-                    for: url,
-                    folder: FolderOpenContext(
-                        root: folderRoot,
-                        accessURL: folderAccessURL,
-                        selectionURL: folderSelectionURL,
-                        renameURL: folderRenameURL
-                    ),
-                    encoding: encoding,
-                    shouldContinue: shouldContinue
-                )
+        guard let lease = await beginOpen(url, shouldContinue: shouldContinue, failed: failed) else { return }
+        defer { documentHandoffs.endRead(lease) }
+        let folder = FolderOpenContext(root: folderRoot, accessURL: folderAccessURL,
+                                       selectionURL: folderSelectionURL, renameURL: folderRenameURL)
+        func useExisting(_ existing: WindowController) async {
+            guard admitting?(existing) ?? true else { return }
+            if newerKeyWindow(than: applicationOpenGeneration) != nil {
+                recentFileDocuments.record(url, loaded: existing.model.activeDocument?.lastKnownRevision)
+                return
             }
+            await focus(existing, for: url, folder: folder, encoding: encoding,
+                        applicationOpenGeneration: applicationOpenGeneration, shouldContinue: shouldContinue)
+        }
+        if let existing = liveController(for: url) {
+            await useExisting(existing)
             return
         }
         let keyWindow = overrideKeyWindow ?? (useAmbientWindow ? NSApp.keyWindow : nil)
         let model = makeWindowModel()
         let outcome = await model.tabStore.openFileInTab(url, encoding: encoding)
-        if shouldContinue != nil {
+        if shouldContinue != nil || admitting != nil {
             await afterFolderSearchFileLoad?()
         }
         guard shouldContinue?() ?? true else { return }
+        // Atomic replacement can put another opener on a different inode
+        // queue while this read is held. Bind any waiter to the live editor.
+        if let existing = liveController(for: url) {
+            await useExisting(existing)
+            return
+        }
         model.setFolderRoot(folderRoot)
 
         guard !model.tabStore.tabs.isEmpty else {
@@ -104,29 +152,53 @@ extension WindowCoordinator {
             }
             return
         }
+        guard let controller = await prepareWindowForOpen(model, folder: folder, shouldContinue: shouldContinue)
+        else { return }
+        // A folder rebuild can also suspend. No await is allowed between
+        // this last ownership check, admission and publishing the window.
+        if let existing = liveController(for: url) {
+            controller.window?.close()
+            await useExisting(existing)
+            return
+        }
+        controller.fileTreeModel.selectedURL = folderSelectionURL
+        controller.fileTreeModel.renamingURL = folderRenameURL
+        guard admitting?(controller) ?? true else { controller.window?.close(); return }
+        deferredWelcomeFiles?.consume(url)
+        addController(controller, addingAsTab: true, keyWindow: keyWindow, useAmbientWindow: useAmbientWindow,
+                      preserving: newerKeyWindow(than: applicationOpenGeneration))
+        recentFileDocuments.record(url, loaded: controller.model.activeDocument?.lastKnownRevision)
+    }
+
+    private func beginOpen(_ url: URL, shouldContinue: (@MainActor () -> Bool)?,
+                           failed: (@MainActor (FileStoreError) -> Void)?) async -> UUID? {
+        guard shouldContinue?() ?? true else { return nil }
+        let lease = await documentHandoffs.beginRead(url)
+        guard shouldContinue?() ?? true else { documentHandoffs.endRead(lease); return nil }
+        if hasPendingSaveAsDestination(url), liveController(for: url) == nil {
+            documentHandoffs.endRead(lease)
+            reportOpenFailure(.readFailed(underlying: WorkspaceError.recoveryCleanupRequired(url)),
+                              url: url, failed: failed)
+            return nil
+        }
+        return lease
+    }
+
+    private func prepareWindowForOpen(
+        _ model: WorkspaceModel, folder: FolderOpenContext, shouldContinue: (@MainActor () -> Bool)?
+    ) async -> WindowController? {
         let controller = makeWindowController(model: model)
-        if let folderRoot {
-            await controller.setFileTreeRoot(folderRoot, accessURL: folderAccessURL)
+        if let root = folder.root {
+            await controller.setFileTreeRoot(root, accessURL: folder.accessURL)
         }
         if shouldContinue != nil {
             await afterFolderSearchRootRebuild?()
         }
         guard shouldContinue?() ?? true else {
             controller.window?.close()
-            return
+            return nil
         }
-        controller.fileTreeModel.selectedURL = folderSelectionURL
-        controller.fileTreeModel.renamingURL = folderRenameURL
-        guard admitting?(controller) ?? true else { controller.window?.close(); return }
-        addController(controller, addingAsTab: true, keyWindow: keyWindow, useAmbientWindow: useAmbientWindow)
-        recentFileDocuments.record(url)
-    }
-
-    private func focusAdmitted(_ controller: WindowController,
-                               admitting: (@MainActor (WindowController) -> Bool)?,
-                               focus: @MainActor () async -> Void) async {
-        guard admitting?(controller) ?? true else { return }
-        await focus()
+        return controller
     }
 
     private func reportOpenFailure(_ error: FileStoreError, url: URL,
@@ -147,5 +219,15 @@ extension WindowCoordinator {
             return "file:\(id.volume):\(id.file)"
         }
         return "path:\(url.standardizedFileURL.path)"
+    }
+}
+
+extension WindowCoordinator {
+    @discardableResult
+    func openPreviewDocument(_ url: URL) -> Task<Void, Never> {
+        let generation = newDocumentGeneration
+        return Task { @MainActor [weak self] in
+            await self?.openDocument(at: url, applicationOpenGeneration: generation)
+        }
     }
 }

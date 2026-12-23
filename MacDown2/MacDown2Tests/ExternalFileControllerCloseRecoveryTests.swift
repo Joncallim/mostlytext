@@ -218,7 +218,14 @@ struct ExternalFileControllerCloseRecoveryTests {
         let controller = helpers.makeWindowController(model: fixture.model, coordinator: coordinator)
         coordinator.controllers = [controller]
 
+        let sessionURL = fixture.directory.appendingPathComponent("session")
+        let published = try Data(contentsOf: sessionURL)
+        let frozen = try #require(coordinator.launchSession)
+        try #require(!frozen.tabs.isEmpty && fixture.model.hasPendingRecoveryCleanup)
         let result = await coordinator.saveSessionResult()
+        #expect(!coordinator.launchPublicationBlocked)
+        #expect(coordinator.launchSession == frozen)
+        #expect(coordinator.controllers.count == 1)
         guard case let .pendingRecoveryCleanup(blockingController) = result else {
             Issue.record("Expected pending recovery cleanup to block termination")
             return
@@ -236,16 +243,40 @@ struct ExternalFileControllerCloseRecoveryTests {
         #expect(presentation.window === controller.window)
         #expect(presentation.target === controller)
         #expect(controller.window?.attachedSheet == nil)
+        try await checkRelaunch(fixture, sessionURL: sessionURL, published: published)
+        await controller.model.retryRecoveryCleanup()
+        try #require(!controller.model.hasPendingRecoveryCleanup)
+        #expect(await coordinator.saveSessionResult().persisted)
+        #expect(coordinator.launchSession == nil)
+        #expect(coordinator.controllers.count == 1 && coordinator.controllers.first === controller)
+        #expect(controller.model.tabStore.activeTabID == frozen.activeTabID)
+        let url = try #require(controller.model.activeDocument?.fileURL)
+        #expect(try Data(contentsOf: url) == Data("draft".utf8))
+    }
+}
 
+private extension ExternalFileControllerCloseRecoveryTests {
+    func checkRelaunch(_ fixture: PendingCleanupFixture, sessionURL: URL, published: Data) async throws {
         let relaunched = TabStore(
             sessionStore: fixture.session,
             recoveryBuffer: RecoveryBuffer(recoveryDirectory: fixture.recoveryDirectory)
         )
         await relaunched.restoreSessionIfNeeded()
+        #expect(relaunched.recoveryPublicationBlocked)
+        #expect(relaunched.tabs.isEmpty)
+        #expect(await !relaunched.saveSession())
+        #expect(try Data(contentsOf: sessionURL) == published)
+        // The simulated unreadable recovery directory must not count as
+        // proof that no draft exists. Let the same store retry the read.
+        try #require(try Data(contentsOf: fixture.recoveryDirectory) == Data("not a directory".utf8))
+        try FileManager.default.removeItem(at: fixture.recoveryDirectory)
+        try FileManager.default.createDirectory(at: fixture.recoveryDirectory, withIntermediateDirectories: false)
+        await relaunched.restoreSessionIfNeeded()
+        #expect(!relaunched.recoveryPublicationBlocked)
         #expect(relaunched.activeDocument?.text == "draft")
     }
 
-    private func pendingCleanupFixture() async throws -> PendingCleanupFixture {
+    func pendingCleanupFixture() async throws -> PendingCleanupFixture {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -256,16 +287,17 @@ struct ExternalFileControllerCloseRecoveryTests {
         try "disk".write(to: fileURL, atomically: true, encoding: .utf8)
         let document = try FileDocument(fileURL: fileURL, recoveryBuffer: recovery).load().updatingText("draft")
         let session = WorkspaceSessionStore(fileURL: directory.appendingPathComponent("session"))
-        let store = TabStore(sessionStore: session, recoveryBuffer: recovery)
+        let snapshots = SessionViewStateRoundTripTests.MemorySessionStore()
+        let store = TabStore(sessionStore: snapshots, recoveryBuffer: recovery)
         store.newTab(document: document)
         let model = WorkspaceModel(tabStore: store)
         await model.save()
         #expect(model.hasPendingRecoveryCleanup)
-        // `TabStore.updateActiveDocument` only schedules a 300ms-debounced
-        // session save; publish synchronously so callers that assert on the
-        // "last published session" right after this fixture returns don't
-        // race that background timer.
-        #expect(await store.saveSession())
+        // Freeze a real TabStore publication. As in production, a per-window
+        // debounce must never write directly to the coordinator's session.
+        try #require(await store.saveSession())
+        let frozen = try #require(snapshots.session)
+        try #require(session.saveSessionVerified(frozen))
         return PendingCleanupFixture(
             directory: directory,
             recoveryDirectory: recoveryDirectory,

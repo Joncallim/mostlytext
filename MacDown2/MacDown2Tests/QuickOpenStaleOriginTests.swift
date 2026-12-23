@@ -1,3 +1,4 @@
+import AppKit
 import AppSettings
 import FileTree
 import Foundation
@@ -20,14 +21,17 @@ import Workspace
 @Suite("Quick Open stale origin")
 struct QuickOpenStaleOriginTests {
     private static func makeCoordinatorAndController() -> (WindowCoordinator, WindowController) {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let controller = WindowController(
             model: coordinator.makeWindowModel(),
@@ -38,6 +42,27 @@ struct QuickOpenStaleOriginTests {
         )
         coordinator.controllers = [controller]
         return (coordinator, controller)
+    }
+
+    @Test func emptySearchLeavesRoomForTheNextSetOfRows() throws {
+        let (coordinator, controller) = Self.makeCoordinatorAndController()
+        let panels = [
+            QuickOpenPanel(
+                coordinator: coordinator, originController: controller, index: controller.workspaceFileIndex
+            ),
+            CommandPalettePanel(
+                coordinator: coordinator, originController: controller, appCommands: [], discoverTextFilters: { [] }
+            ),
+            SnippetPickerPanel(
+                coordinator: coordinator, originController: controller, snippets: [], locale: Locale(identifier: "fr")
+            ),
+        ] as [NSPanel]
+        defer { panels.forEach { $0.close() } }
+        for panel in panels {
+            let view = try #require(panel.contentView)
+            view.layoutSubtreeIfNeeded()
+            #expect(view.fittingSize.height >= 280, "Empty results collapsed \(type(of: panel))")
+        }
     }
 
     @Test func closingTheOriginWindowDismissesTheOpenPanelAndDoesNotBlockItsDeallocation() {

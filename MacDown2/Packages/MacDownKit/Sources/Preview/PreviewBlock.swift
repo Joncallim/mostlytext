@@ -27,6 +27,9 @@ public struct PreviewBlock: Sendable, Equatable, Identifiable {
     public let source: String
     public let lineRange: ClosedRange<Int>
     public let sourceAnchor: SourceAnchor?
+    /// The parser removes only the opening indent and actual closing
+    /// fence. Keep the author's slice unchanged for edits and fallback.
+    private(set) var codeBlockContent: String?
 
     /// Only the exact-source slicer creates an origin. Generated content can
     /// carry no such origin merely because it looks like the author's text.
@@ -85,7 +88,7 @@ public extension PreviewBlock {
         return document.blocks.map { block in
             let range = sourceMap.utf16Range(ofLines: block.lineRange)
             let substring = original.substring(with: range)
-            return PreviewBlock(
+            var preview = PreviewBlock(
                 id: stableID(source: substring, lineRange: block.lineRange),
                 kind: block.kind,
                 source: substring,
@@ -95,6 +98,10 @@ public extension PreviewBlock {
                     range: range.location ..< NSMaxRange(range)
                 ) }
             )
+            if preview.sourceAnchor != nil, !preview.isOversize, case .codeBlock = preview.kind {
+                preview.codeBlockContent = block.codeBlockContent
+            }
+            return preview
         }
     }
 

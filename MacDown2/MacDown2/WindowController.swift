@@ -25,11 +25,9 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     let jsonAnalysisStore: JSONAnalysisStore
     let themeController: ThemeController
     let outlineController: OutlineController
+    let outlineListFocus = OutlineListFocus()
     let fileTreeModel: FileTreeModel
-    /// One index per window, mirroring `fileTreeModel`'s own per-window
-    /// scope (EPIC-22 §6.15, Slice 6a) — kept in sync with
-    /// `fileTreeModel.root` exclusively through `setFolderRoot(_:accessURL:)`
-    /// below, never mutated directly by any other call site.
+    /// The window's index follows the selected root through WindowController+WorkspaceIndex.
     let workspaceFileIndex: WorkspaceFileIndex
     let previewResourceState = PreviewResourceWindowState() // Window-local authority for renderer load tokens.
     let markdownPreviewNavigation = MarkdownPreviewNavigation()
@@ -57,8 +55,10 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     /// When the workspace index was last re-walked (`refreshWorkspaceIndex`).
     var lastWorkspaceIndexRefresh: Date?
     var lastWorkspaceIndexRefreshRoot: URL?
+    var unresolvedSessionFolder: UnresolvedSessionFolder?
     /// Root-request identity prevents an older A → B → A completion from
     /// claiming freshness for the latest request that happens to use the same URL.
+    var workspaceRootSelection: SelectedFolder?
     var workspaceRootRequestGeneration: UInt = 0
     /// A refresh may use the current tree root only after the current explicit
     /// root request has applied it. After that point, accepted renames may
@@ -232,7 +232,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
                 window?.representedURL = url
             }
             window?.isDocumentEdited = isDirty
-            coordinator?.scheduleSaveSession()
+            coordinator?.scheduleSaveSession(for: self)
         }
 
         // Re-attach the highlighter if the active document's format changed
@@ -258,7 +258,10 @@ final class WindowController: NSWindowController, NSWindowDelegate {
 
     func windowWillClose(_: Notification) {
         isClosed = true
+        outlineListFocus.cancel()
         stopWorkspaceEvents()
+        // Revoke pending write confirmations before releasing access to the root.
+        folderSearchModel.setRoot(nil)
         coordinator?.commandReceiver?.documentClosed(commandDocumentLifetime)
         revokeValidatedExports()
         previewResourceState.close()
@@ -360,6 +363,7 @@ private extension WindowController {
             state?.invalidateForIdentityChange()
         }
         model.tabStore.setActiveIdentityWillChange { [weak self] old, new in
+            self?.outlineListFocus.cancel()
             self?.revokeExportsForIdentityChange(from: old?.tabID, to: new?.tabID)
             invalidate()
         }
@@ -371,11 +375,7 @@ private extension WindowController {
         model.setFolderAssociationWillChange(invalidate)
         fileTreeModel.setRootAccessWillChange { [weak self] in
             invalidate()
-            self?.stopWorkspaceEvents()
-            // A vanished or replaced folder scope must retire the old
-            // search rows synchronously, before a watcher or root rebuild
-            // can leave them actionable against a different folder.
-            self?.folderSearchModel.rootAccessWasRevoked()
+            self?.invalidateWorkspaceIndex()
         }
     }
 }
@@ -385,7 +385,7 @@ extension WindowController {
         guard !isClosed else { return }
         // AppKit uses this delegate hook when a document window or native tab becomes key.
         coordinator?.updateKeyModel()
-        coordinator?.scheduleSaveSession()
+        coordinator?.scheduleSaveSession(for: self)
         // The inactive polling cadence is intentionally low; refresh once
         // synchronously when a native tab becomes visible again.
         updateTitleAndEditedState()
