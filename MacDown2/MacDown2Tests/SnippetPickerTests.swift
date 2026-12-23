@@ -148,6 +148,21 @@ struct SnippetPickerTests {
         #expect(fixture.system.textView.string == "x")
     }
 
+    @Test func refusesASnippetOutsideTheCurrentSyntaxBeforeEditing() throws {
+        let fixture = try makeFixture(text: "x")
+        let tab = try #require(fixture.controller.model.tabStore.activeTab)
+        let selection = fixture.system.selectionSet
+        let undo = fixture.system.textView.undoManager?.canUndo
+        let inserted = fixture.coordinator.insertSnippet(
+            Snippet(id: "t", name: "T", body: "!", scopes: ["json"]),
+            into: fixture.controller, expectingTab: tab.id
+        )
+        #expect(!inserted)
+        #expect(fixture.system.textView.string == "x")
+        #expect(fixture.system.selectionSet == selection)
+        #expect(fixture.system.textView.undoManager?.canUndo == undo)
+    }
+
     @Test func multiCaretInsertIsOneUndoStep() throws {
         let fixture = try makeFixture(text: "a\nb")
         fixture.system.selectionSet = EditorSelectionSet(

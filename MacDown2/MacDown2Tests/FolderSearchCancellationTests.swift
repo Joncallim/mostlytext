@@ -270,3 +270,54 @@ struct FolderSearchCancellationTests {
         #expect(controller.isClosed)
     }
 }
+
+extension FolderSearchCancellationTests {
+    @Test func aNewFolderChoiceInTheDestinationCancelsThePendingMatch() async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let url = root.appendingPathComponent("result.md")
+        let text = "cat one cat"
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        defer {
+            coordinator.controllers.forEach { $0.close() }
+            try? FileManager.default.removeItem(at: root)
+        }
+
+        await coordinator.openDocument(at: url)
+        let controller = try #require(coordinator.controllers.first)
+        let tab = try #require(controller.model.tabStore.activeTab)
+        let identity = tab.id.uuidString
+        let system = try #require(controller.editorStore.existingSystem(for: identity))
+        controller.window?.animationBehavior = .none
+        controller.window?.makeKeyAndOrderFront(nil)
+        #expect(system.textView.window === controller.window)
+
+        let selected = system.selectionSet
+        let other = root.appendingPathComponent("other", isDirectory: true)
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        let gate = FolderSearchGate()
+        controller.beforeRootRebuild = { await gate.wait() }
+        defer { gate.release(); controller.beforeRootRebuild = nil }
+        let opening = Task {
+            await coordinator.openFolderSearchResult(
+                relativePath: "result.md", root: root, folderAccessURL: root,
+                range: NSRange(location: 4, length: 3)
+            )
+        }
+        try #require(await FolderSearchGate.waitForEntry(gate.entered))
+        controller.beforeRootRebuild = nil
+        controller.model.setFolderRoot(other)
+        await controller.setFileTreeRoot(other)
+        gate.release()
+        await opening.value
+
+        #expect(controller.fileTreeModel.root == other.standardizedFileURL)
+        #expect(controller.model.folderURL == other.standardizedFileURL)
+        #expect(system.selectionSet == selected)
+        #expect(coordinator.pendingFolderSearchReveals[tab.id] == nil)
+        coordinator.folderSearchEditorLayoutChanged(tabID: identity)
+        #expect(system.selectionSet == selected)
+        #expect(coordinator.pendingFolderSearchReveals[tab.id] == nil)
+    }
+}

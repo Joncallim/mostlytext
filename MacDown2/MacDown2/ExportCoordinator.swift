@@ -121,17 +121,11 @@ struct ExportCoordinator {
             // suspend, so later Save As or tab changes keep the same lifetime
             // and publication boundary as the synchronous path.
             try origin.didFreezeInputs()
-            let snapshot = await OrdinaryExportSnapshot(
-                document: document,
-                theme: themeController.current,
-                parseOptions: DocumentEditorSplitView.markdownParseOptions(from: appSettings.markdown)
+            let accepted = try acceptExport(
+                document: document, selection: selection, publicationLease: origin.publicationLease
             )
-            try Task.checkCancellation()
-            try origin.publicationLease.checkActive()
-            let result = try await performExport(
-                snapshot: snapshot,
-                selection: selection,
-                publicationLease: origin.publicationLease,
+            let result = try await exportAcceptedDocument(
+                accepted,
                 printWindow: window,
                 onPhase: { phase in coordinator.setExportPhase(phase, for: model) }
             )
@@ -322,5 +316,50 @@ struct ExportCoordinator {
         } onCancel: {
             session.requestCancel()
         }
+    }
+}
+
+extension ExportCoordinator {
+    struct AcceptedExport {
+        let document: FileCore.FileDocument
+        let selection: ExportSelection
+        let publicationLease: ExportLifetimeLease
+        let theme: Theme
+        let parseOptions: MarkdownParseOptions
+    }
+
+    func acceptExport(
+        document: FileCore.FileDocument,
+        selection: ExportSelection,
+        publicationLease: ExportLifetimeLease
+    ) throws -> AcceptedExport {
+        try publicationLease.checkActive()
+        return AcceptedExport(
+            document: document, selection: selection, publicationLease: publicationLease,
+            theme: themeController.current,
+            parseOptions: DocumentEditorSplitView.markdownParseOptions(from: appSettings.markdown)
+        )
+    }
+
+    func exportAcceptedDocument(
+        _ accepted: AcceptedExport,
+        printWindow: NSWindow? = nil,
+        onPhase: (@MainActor (ExportPhase) -> Void)? = nil,
+        engine: any ParseExecuting = ParseEngine(),
+        openResourceAccess: @escaping @Sendable (URL) -> ExportResourceAccess? = {
+            try? ExportResourceAccess(openingDirectory: $0)
+        }
+    ) async throws -> ExportOutcome {
+        let snapshot = await OrdinaryExportSnapshot(
+            document: accepted.document, theme: accepted.theme, parseOptions: accepted.parseOptions,
+            openResourceAccess: openResourceAccess
+        )
+        try Task.checkCancellation()
+        try accepted.publicationLease.checkActive()
+        return try await performExport(
+            snapshot: snapshot, selection: accepted.selection,
+            engine: engine, publicationLease: accepted.publicationLease,
+            printWindow: printWindow, onPhase: onPhase
+        )
     }
 }

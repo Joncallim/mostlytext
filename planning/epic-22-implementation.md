@@ -1910,3 +1910,17 @@ Only clear a clean destination. Make the dirty destination durable before
 retiring the original. Check restart, destination state and both files
 after the next Save. Keep the original recovery error visible when storage
 still refuses the write.
+
+### Scope of deferred picker actions · 23 December 2026
+
+Opening an existing document and revealing its folder match are one
+navigation. Require successful focus or publication before applying a
+match, even if the editor already exists. Keep origin checks separate from
+the destination decision. A newer destination folder or tree choice owns
+its selection. A valid document can still open when filtering hid the row.
+
+A floating snippet picker belongs to the tab, document, recovery epoch and
+effective syntax that produced its choices. Recheck that identity and the
+snippet scope before reading the clipboard or changing the editor. Changing
+syntax or replacing the document invalidates the choice. A normal edit in
+the same document still targets the current selection.

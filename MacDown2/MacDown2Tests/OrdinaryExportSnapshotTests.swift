@@ -120,7 +120,7 @@ struct OrdinaryExportSnapshotTests {
         #expect(request.parseOptions == MarkdownParseOptions(blockDirectives: true))
     }
 
-    private func makeFixture() throws -> Fixture {
+    func makeFixture() throws -> Fixture {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("ordinary-export-snapshot-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -155,7 +155,7 @@ struct OrdinaryExportSnapshotTests {
         )
     }
 
-    private struct Fixture {
+    struct Fixture {
         let settings: AppSettingsModel
         let themeController: ThemeController
         let coordinator: WindowCoordinator
@@ -346,11 +346,16 @@ private final class OrdinaryExportSettingsStore: AppSettingsStoring {
     var formats: FormatSettings = .default
 }
 
-private actor GatedExportParseExecutor: ParseExecuting {
+actor GatedExportParseExecutor: ParseExecuting {
     struct Call: Sendable {
         let text: String
         let options: MarkdownParseOptions
         let revision: Int
+    }
+
+    private let holdFirst: Bool
+    init(holdFirst: Bool = true) {
+        self.holdFirst = holdFirst
     }
 
     private(set) var calls: [Call] = []
@@ -360,7 +365,7 @@ private actor GatedExportParseExecutor: ParseExecuting {
     func parse(_ text: String, options: MarkdownParseOptions, revision: Int) async throws -> MarkdownDocument {
         let isFirstCall = calls.isEmpty
         calls.append(Call(text: text, options: options, revision: revision))
-        if isFirstCall {
+        if isFirstCall, holdFirst {
             let waiters = firstCallWaiters
             firstCallWaiters.removeAll()
             waiters.forEach { $0.resume() }
