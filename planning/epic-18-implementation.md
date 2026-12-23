@@ -127,6 +127,38 @@ original nine failures and rerun this stronger source check before repair.
   efficiency independently after correctness. No change to admission or
   the signed-candidate gates.
 
+### Restoring the selected window without presenting every tab
+
+The first ordinary 18-tab session showed intermediate documents, then
+a spinning cursor. With the reading repair at `a0ee6d21`, relaunch
+restored both the last line and a separate location away from the
+insertion, but still presented Untitled and Maple before Ruler. In
+the 9-second guest sample, 428 of the main-thread samples in the
+grouping loop were constructing windows and 351 were attaching them.
+Of the latter, 287 included resizing inactive windows. These are stack
+counts, neither elapsed times nor evidence about UI automation startup.
+
+The launch owner should present the saved document once. Check this
+with a native group and a record of which document windows actually
+became key. Preserve the order of controllers and native tabs even
+when the selected item is in the middle. Visit a background tab and
+check its actual editor, selection, scroll, watched file and second
+publication. Retain the current foreground window when a newer New
+request already owns input. Keep recovery admission, Welcome's per-file
+reread, single-document launch and explicit open separate.
+
+Start by grouping without showing siblings. Recheck the ordinary
+18-document fixture. If constructing and resizing the unused SwiftUI
+views still blocks launch, delay only those views. Keep native windows,
+models, editor systems, recovery and monitoring ready synchronously.
+Window lifetime owns presentation, including selection by a native
+tab, showing a non-key window and closing before a view appears.
+No placeholder may accept input in place of the document. Prefer
+delaying presentation only to the end of grouping or until first
+visibility. Check off-screen controls before any broader change.
+A session without a source anchor must retain its clamped fallback.
+Never infer the reader's position from the insertion alone.
+
 ## Active composition during external changes (MostlyText #12 and #19)
 
 The live baseline `ff83bd2a` and the combined editor branches share the affected controller, monitor and binding.
