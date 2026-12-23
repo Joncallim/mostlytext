@@ -121,13 +121,13 @@ extension EditorCompositionStateTests {
         // Direct text input can leave a sleeping application with no next
         // event to close its automatic undo group. Wake the outer event
         // loop without closing a group on the editor's behalf.
-        if NSApp.isRunning, system.undoManager.groupingLevel > 0,
+        if let application = NSApp, application.isRunning, system.undoManager.groupingLevel > 0,
            let boundary = NSEvent.otherEvent(
                with: .applicationDefined, location: .zero, modifierFlags: [],
                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
                context: nil, subtype: 0, data1: 0, data2: 0
            ) {
-            NSApp.postEvent(boundary, atStart: false)
+            application.postEvent(boundary, atStart: false)
         }
         for _ in 0 ..< 100 where system.undoManager.groupingLevel > 0 {
             try await Task.sleep(for: .milliseconds(10))
