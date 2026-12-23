@@ -35,6 +35,8 @@ struct FolderRevealTarget {
     let generation: UInt
     let epoch: UUID
     let editorRevision: UInt64?
+    private let folderRequest: UInt
+    private let folderRevision: UInt
 
     @MainActor
     init?(controller: WindowController, tabID: UUID) {
@@ -42,7 +44,15 @@ struct FolderRevealTarget {
         self.tabID = tabID
         generation = tab.document.mutationGeneration
         epoch = tab.document.recoveryEpoch
+        folderRequest = controller.workspaceRootRequestGeneration
+        folderRevision = controller.model.folderAssociationRevision
         editorRevision = controller.editorStore.existingSystem(for: tabID.uuidString)?.contentRevision
+    }
+
+    @MainActor
+    func hasSameFolder(in controller: WindowController) -> Bool {
+        folderRequest == controller.workspaceRootRequestGeneration
+            && folderRevision == controller.model.folderAssociationRevision
     }
 
     @MainActor
@@ -173,6 +183,9 @@ extension WindowCoordinator {
         } else {
             target = nil
         }
+        // A live tab alone does not prove its focus succeeded. A newer
+        // root or row selection can supersede the folder step during a read.
+        var opened: WindowController?
         await withTaskCancellationHandler {
             await openDocument(
                 at: url,
@@ -187,7 +200,10 @@ extension WindowCoordinator {
                     )
                 },
                 useAmbientWindow: origin == nil,
-                admitting: { origin?.selection?.admits($0) ?? true }
+                admitting: {
+                    target?.hasSameFolder(in: $0) != false && origin?.selection?.admits($0) != false
+                },
+                didOpen: { opened = $0 }
             )
         } onCancel: {
             requestToken.cancel()
@@ -195,11 +211,8 @@ extension WindowCoordinator {
         guard folderSearchRequestIsCurrent(
             requestGeneration, navigationRevision: navigationRevision,
             token: requestToken, origin: origin
-        )
-        else {
-            return
-        }
-        guard let controller = controllerForDocument(url: url),
+        ) else { return }
+        guard let controller = opened, controllerForDocument(url: url) === controller,
               let tabID = controller.model.tabStore.tabID(forFileURL: url),
               origin?.selection?.admits(controller) != false,
               target?.isCurrent(in: controller, for: tabID) != false,
@@ -256,7 +269,8 @@ extension WindowCoordinator {
               })
         else { return }
         pendingFolderSearchReveals.removeValue(forKey: tabUUID)
-        guard pending.target?.isCurrent(in: controller, for: tabUUID) != false else { return }
+        guard pending.target?.hasSameFolder(in: controller) != false,
+              pending.target?.isCurrent(in: controller, for: tabUUID) != false else { return }
         if let result = pending.originResult {
             guard result.match.matchesIndexedParent(under: result.lexicalRoot),
                   pending.selection?.admits(controller) == true else { return }

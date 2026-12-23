@@ -50,6 +50,7 @@ extension WindowCoordinator {
         shouldContinue: (@MainActor () -> Bool)? = nil,
         useAmbientWindow: Bool = true,
         admitting: (@MainActor (WindowController) -> Bool)? = nil,
+        didOpen: (@MainActor (WindowController) -> Void)? = nil,
         failed: (@MainActor (FileStoreError) -> Void)? = nil
     ) async {
         // Menu, Recent and sidebar opens can arrive during the launch
@@ -75,6 +76,7 @@ extension WindowCoordinator {
                 shouldContinue: shouldContinue,
                 useAmbientWindow: useAmbientWindow,
                 admitting: admitting,
+                didOpen: didOpen,
                 failed: failed
             )
         }
@@ -109,6 +111,7 @@ extension WindowCoordinator {
         shouldContinue: (@MainActor () -> Bool)? = nil,
         useAmbientWindow: Bool = true,
         admitting: (@MainActor (WindowController) -> Bool)? = nil,
+        didOpen: (@MainActor (WindowController) -> Void)? = nil,
         failed: (@MainActor (FileStoreError) -> Void)? = nil
     ) async {
         // A link to a file opens (and saves to) that file; resolved first so the
@@ -124,12 +127,13 @@ extension WindowCoordinator {
                 recentFileDocuments.record(url, loaded: existing.model.activeDocument?.lastKnownRevision)
                 return
             }
-            await focus(existing, for: url, folder: folder, encoding: encoding,
-                        applicationOpenGeneration: applicationOpenGeneration, shouldContinue: shouldContinue)
+            if await focus(existing, for: url, folder: folder, encoding: encoding,
+                           applicationOpenGeneration: applicationOpenGeneration, shouldContinue: shouldContinue) {
+                didOpen?(existing)
+            }
         }
         if let existing = liveController(for: url) {
-            await useExisting(existing)
-            return
+            return await useExisting(existing)
         }
         let keyWindow = overrideKeyWindow ?? (useAmbientWindow ? NSApp.keyWindow : nil)
         let model = makeWindowModel()
@@ -141,8 +145,7 @@ extension WindowCoordinator {
         // Atomic replacement can put another opener on a different inode
         // queue while this read is held. Bind any waiter to the live editor.
         if let existing = liveController(for: url) {
-            await useExisting(existing)
-            return
+            return await useExisting(existing)
         }
         model.setFolderRoot(folderRoot)
 
@@ -166,6 +169,7 @@ extension WindowCoordinator {
         addController(controller, addingAsTab: true, keyWindow: keyWindow, useAmbientWindow: useAmbientWindow,
                       preserving: newerKeyWindow(than: applicationOpenGeneration))
         recentFileDocuments.record(url, loaded: controller.model.activeDocument?.lastKnownRevision)
+        didOpen?(controller)
     }
 
     private func beginOpen(_ url: URL, shouldContinue: (@MainActor () -> Bool)?,

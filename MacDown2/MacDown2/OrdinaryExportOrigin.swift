@@ -75,14 +75,15 @@ final class OrdinaryExportOrigin {
 @MainActor
 final class OrdinaryExportPanelSession {
     let panel: NSSavePanel
-    private var continuation: CheckedContinuation<URL?, Never>?
+    typealias Reply = Result<ExportCoordinator.AcceptedExport, Error>
+    private var continuation: CheckedContinuation<Reply?, Never>?
     private var finished = false
 
     init(panel: NSSavePanel) {
         self.panel = panel
     }
 
-    func install(_ continuation: CheckedContinuation<URL?, Never>) -> Bool {
+    func install(_ continuation: CheckedContinuation<Reply?, Never>) -> Bool {
         guard !finished else {
             continuation.resume(returning: nil)
             return false
@@ -91,16 +92,21 @@ final class OrdinaryExportPanelSession {
         return true
     }
 
-    func finish(_ url: URL?) {
+    /// A cancelled sheet can still deliver its completion. Only the winning
+    /// callback may acquire and register the approved filesystem identity.
+    func finish(_ reply: @autoclosure () -> Reply?) {
+        guard !finished, let waiting = continuation else { return }
+        finished = true
+        continuation = nil
+        waiting.resume(returning: reply())
+    }
+
+    func cancel() {
         guard !finished else { return }
         finished = true
         let waiting = continuation
         continuation = nil
-        waiting?.resume(returning: url)
-    }
-
-    func cancel() {
-        finish(nil)
+        waiting?.resume(returning: nil)
         panel.cancel(nil)
     }
 

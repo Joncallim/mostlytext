@@ -104,26 +104,15 @@ struct ExportCoordinator {
         let baseName = document.fileURL?.deletingPathExtension().lastPathComponent ?? String(localized: "Untitled")
         let directory = document.fileURL?.deletingLastPathComponent()
 
-        guard let selection = await presentExportPanel(
-            in: window, defaultName: baseName, directory: directory
-        ) else {
-            return
-        }
+        guard let reply = await presentExportPanel(
+            in: window, origin: origin, defaultName: baseName, directory: directory
+        ) else { return }
 
         do {
-            try Task.checkCancellation()
+            // Every successful reply owns a registration. Let the export
+            // release it even when cancellation won the race to resume.
+            let accepted = try reply.get()
             coordinator.setExportPhase(.preparing, for: model)
-            // A panel can suspend through focus changes, Save As, or document
-            // replacement. Read the editor-published value only after its
-            // original window and document lifetime are checked again.
-            let document = try origin.documentAfterPanel()
-            // Freeze the accepted source before directory acquisition can
-            // suspend, so later Save As or tab changes keep the same lifetime
-            // and publication boundary as the synchronous path.
-            try origin.didFreezeInputs()
-            let accepted = try acceptExport(
-                document: document, selection: selection, publicationLease: origin.publicationLease
-            )
             let result = try await exportAcceptedDocument(
                 accepted,
                 printWindow: window,
@@ -156,9 +145,10 @@ struct ExportCoordinator {
 
     private func presentExportPanel(
         in window: NSWindow,
+        origin: OrdinaryExportOrigin,
         defaultName: String,
         directory: URL?
-    ) async -> ExportSelection? {
+    ) async -> OrdinaryExportPanelSession.Reply? {
         let panel = NSSavePanel()
         panel.canCreateDirectories = true
         panel.prompt = String(localized: "Export")
@@ -191,19 +181,29 @@ struct ExportCoordinator {
         }
         defer { NotificationCenter.default.removeObserver(closeObserver) }
 
-        let url = await withTaskCancellationHandler {
-            await withCheckedContinuation { (continuation: CheckedContinuation<URL?, Never>) in
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
                 guard session.install(continuation) else { return }
-                panel.beginSheetModal(for: window) { [weak session] result in
-                    session?.finish(result == .OK ? session?.panel.url : nil)
+                panel.beginSheetModal(for: window) { [weak session] response in
+                    guard let session, response == .OK, let url = session.panel.url else {
+                        session?.finish(nil)
+                        return
+                    }
+                    let selection = ExportSelection(
+                        url: url, format: selectionModel.format, style: selectionModel.style
+                    )
+                    session.finish(Result {
+                        let document = try origin.documentAfterPanel()
+                        try origin.didFreezeInputs()
+                        return try acceptExport(
+                            document: document, selection: selection, publicationLease: origin.publicationLease
+                        )
+                    })
                 }
             }
         } onCancel: {
             session.requestCancel()
         }
-
-        guard let url, !Task.isCancelled else { return nil }
-        return ExportSelection(url: url, format: selectionModel.format, style: selectionModel.style)
     }
 
     /// Starts with the document's name even when AppKit prepopulates the field.
@@ -326,6 +326,8 @@ extension ExportCoordinator {
         let publicationLease: ExportLifetimeLease
         let theme: Theme
         let parseOptions: MarkdownParseOptions
+        let admission: ExportDestinationAdmission
+        let registration: UUID
     }
 
     func acceptExport(
@@ -334,10 +336,17 @@ extension ExportCoordinator {
         publicationLease: ExportLifetimeLease
     ) throws -> AcceptedExport {
         try publicationLease.checkActive()
+        let admission = try ExportDestinationAdmission(
+            capturing: selection.url,
+            protecting: protectedExportDocumentURLs + (document.fileURL.map { [$0] } ?? [])
+        )
+        let source = ExportProtectedFileIdentity(document: document)
+        try admission.checkNoFileAliases(protectedExportFileIdentities + (source.map { [$0] } ?? []))
         return AcceptedExport(
             document: document, selection: selection, publicationLease: publicationLease,
             theme: themeController.current,
-            parseOptions: DocumentEditorSplitView.markdownParseOptions(from: appSettings.markdown)
+            parseOptions: DocumentEditorSplitView.markdownParseOptions(from: appSettings.markdown),
+            admission: admission, registration: documentProtections.register(admission, lease: publicationLease)
         )
     }
 
@@ -350,14 +359,16 @@ extension ExportCoordinator {
             try? ExportResourceAccess(openingDirectory: $0)
         }
     ) async throws -> ExportOutcome {
+        defer { documentProtections.remove(accepted.registration) }
+        try Task.checkCancellation()
+        try accepted.publicationLease.checkActive()
         let snapshot = await OrdinaryExportSnapshot(
             document: accepted.document, theme: accepted.theme, parseOptions: accepted.parseOptions,
             openResourceAccess: openResourceAccess
         )
         try Task.checkCancellation()
-        try accepted.publicationLease.checkActive()
-        return try await performExport(
-            snapshot: snapshot, selection: accepted.selection,
+        return try await performRegisteredExport(
+            snapshot: snapshot, selection: accepted.selection, authorization: accepted.admission,
             engine: engine, publicationLease: accepted.publicationLease,
             printWindow: printWindow, onPhase: onPhase
         )
