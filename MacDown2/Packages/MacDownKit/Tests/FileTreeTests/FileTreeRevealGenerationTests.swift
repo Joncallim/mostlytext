@@ -182,6 +182,29 @@ func aNewerSelectionOwnsTheTreeAfterAnIntermediateDirectoryRead(collapse: Bool) 
 }
 
 @MainActor
+@Test func clearingARenamedRowDuringRevealDoesNotOverrideTheNewSelection() async throws {
+    let root = temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let old = root.appendingPathComponent("Old.md")
+    let new = root.appendingPathComponent("New.md")
+    try Data("same file".utf8).write(to: old)
+    let model = FileTreeModel(
+        watcher: TestWatching(), preferences: FileTreePreferences(store: MemoryPreferenceStore()),
+        supportedExtensions: ["md"]
+    )
+    defer { model.dispose() }
+    await model.setRoot(root)
+    model.selectedURL = old
+    model.renamingURL = old
+    #expect(model.visibleSelection == old)
+    try FileManager.default.moveItem(at: old, to: new)
+    #expect(await model.revealResult(new, shouldSelect: { true }) == .selected)
+    #expect(!model.containsCurrentNode(old))
+    #expect(model.renamingURL == nil)
+    #expect(model.visibleSelection == new)
+}
+
+@MainActor
 @Test func revealingUnderARootWithoutATrailingSlashStopsAtThatRoot() async {
     let root = URL(fileURLWithPath: "/tmp/reveal-no-slash", isDirectory: false)
     let folder = root.appendingPathComponent("folder", isDirectory: true)
