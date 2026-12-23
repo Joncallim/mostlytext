@@ -307,3 +307,40 @@ struct SessionDebounceTests {
 private enum TestError: Error {
     case planned
 }
+
+extension SessionDebounceTests {
+    @Test func theEngineAndPreviewReceiveContiguousUnmodifiedEditorText() async throws {
+        let prefix = String(repeating: "## Heading\r\n", count: 64)
+        let original = prefix + "café 🦊\r\n"
+        let modified = prefix + "cafe\u{301} 🦊\r\n"
+        let spy = ParseSpy()
+        let session = MarkdownParseSession(engine: spy, debounce: .zero)
+        for (index, expected) in [original, modified].enumerated() {
+            let encoded = try #require(expected.data(using: .utf16LittleEndian))
+            let bridged = try #require(NSString(data: encoded, encoding: String.Encoding.utf16LittleEndian.rawValue))
+            if index == 0 {
+                await session.parseNow(bridged as String)
+            } else {
+                session.textDidChange(bridged as String)
+                await Fixtures.wait { await MainActor.run { !session.isParsing } }
+            }
+            let calls = await spy.calls
+            let input = try #require(calls.last?.text)
+            let output = try #require(session.publishedText)
+            #expect(calls.count == index + 1)
+            #expect(input.isContiguousUTF8)
+            #expect(output.isContiguousUTF8)
+            #expect(input.utf8.elementsEqual(expected.utf8))
+            #expect(output.utf8.elementsEqual(expected.utf8))
+        }
+
+        session.setOptions(.init(blockDirectives: true))
+        await Fixtures.wait { await MainActor.run { !session.isParsing } }
+        let calls = await spy.calls
+        let last = try #require(calls.last)
+        #expect(calls.count == 3)
+        #expect(last.options.blockDirectives)
+        #expect(last.text.utf8.elementsEqual(modified.utf8))
+        #expect(last.text.isContiguousUTF8)
+    }
+}
