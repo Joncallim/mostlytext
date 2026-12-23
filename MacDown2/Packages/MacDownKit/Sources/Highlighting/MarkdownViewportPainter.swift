@@ -138,11 +138,17 @@ final class MarkdownViewportPainter {
             refreshScheduled = false
             needsViewportRedraw = true
             attachScrollObserverIfNeeded()
-            paintVisible(checkCoverage: true)
-            // Layout may briefly have no visible range. Preserve one deferred
-            // attempt without starting a retry loop or touching marked text.
-            if needsViewportRedraw, !textSystem.textView.hasMarkedText() {
-                scheduleRefresh()
+            let insertion = pendingInsertion
+            pendingInsertion = nil
+            guard let viewport = session.paintViewport(), isActive else { return }
+            if viewport.range == nil {
+                // Layout may be temporarily unavailable. Use the same
+                // ticketed turn for one attempt, never an unbounded retry.
+                needsViewportRedraw = false
+                checkSettledCoverage(after: viewport, anchor: insertion)
+                clearLastPaintedRange()
+            } else {
+                apply(viewport, checkCoverage: true, anchor: insertion)
             }
         }
     }
@@ -173,12 +179,13 @@ final class MarkdownViewportPainter {
         }
     }
 
-    func paintVisible(checkCoverage: Bool = false) {
+    func paintVisible() {
         guard isActive, let viewport = session.paintViewport(), isActive else { return }
-        apply(viewport, checkCoverage: checkCoverage)
+        apply(viewport, checkCoverage: false)
     }
 
-    private func apply(_ viewport: MarkdownViewportSession.PaintViewport, checkCoverage: Bool) {
+    private func apply(_ viewport: MarkdownViewportSession.PaintViewport, checkCoverage: Bool,
+                       anchor: EditorRedrawAnchor? = nil) {
         guard let visible = viewport.range else {
             clearLastPaintedRange()
             return
@@ -204,15 +211,17 @@ final class MarkdownViewportPainter {
             // as full-mode recovery but limiting it to the bounded viewport.
             // Install before notifying storage. A reentrant publication must
             // be free to replace this ticket with its newer measurement.
+            var insertion = anchor
             if let edit = editedRange {
                 editedRange = nil
-                let insertion = textSystem.visibleInsertion(after: edit, in: visible)
+                insertion = textSystem.visibleInsertion(after: edit, in: visible)
                 guard isActive, session.ownsPaint(viewport) else { return }
-                pendingInsertion = insertion
+                if !checkCoverage {
+                    pendingInsertion = insertion
+                }
             }
             if checkCoverage {
-                checkSettledCoverage(after: viewport, anchor: pendingInsertion)
-                pendingInsertion = nil
+                checkSettledCoverage(after: viewport, anchor: insertion)
             }
             storage.beginEditing()
             storage.edited(.editedAttributes, range: visible, changeInLength: 0)
@@ -233,6 +242,12 @@ final class MarkdownViewportPainter {
             guard let self, isActive, let previous = pendingCoverage else { return }
             pendingCoverage = nil
             guard var settled = session.paintViewport(after: previous.viewport), isActive else { return }
+            if previous.viewport.range == nil {
+                guard settled.range != nil else { return }
+                needsViewportRedraw = true
+                apply(settled, checkCoverage: true, anchor: previous.anchor)
+                return
+            }
             if let anchor = previous.anchor {
                 textSystem.restoreDisplacedInsertion(anchor) {
                     isActive && session.ownsPaint(settled)

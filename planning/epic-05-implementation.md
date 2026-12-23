@@ -732,15 +732,15 @@ notification was sufficient. Styling plus display invalidation held
 position but left the restored heading visibly plain. Keep the actual
 notification, including its independent visible-colour requirement.
 
-For an edit on the large-document path, record a single visible insertion
-point just before the final notification. Check the actual insertion
-segment since the paragraph can span many screens. The existing coverage
-check can correct a displaced paragraph once when the same clip has not
-moved. Use the editor's existing nonanimated source reveal, then measure
-again for colour. Keep the request local to this publication. A different
+For a large document, remember a single visible insertion point at
+the first bounded redraw following the edit. Check the actual insertion
+segment since a paragraph can span many screens. The existing coverage
+check can correct a displaced insertion once when the clip has not
+moved. Use the same geometry as an explicit jump without starting a new
+jump or changing selection, then measure again for colour. A different
 mount, responder, text, selection, presentation, composition, user scroll,
-explicit jump, replacement or teardown must defeat it. No general caret
-following during background layout or reading.
+explicit jump, replacement or teardown must defeat the correction. There
+is no general caret following during background layout or reading.
 
 The mounted regression forces the same change of visible paragraphs with
 a stable clip by changing an earlier paragraph's wrapping at publication.
@@ -771,3 +771,11 @@ A second mounted regression applies the short measurement between
 redraws. With the final-colour repair alone the clip moved up 1,784
 points and offset 1,007,004 was outside [1,005,100, 1,005,404). A
 live scroll must still release that lower bound.
+
+
+If layout is missing on the final publication, clear the old paint and
+use the existing coverage task for one fresh measurement under the same
+parser and presentation ownership. Only a successful redraw can schedule
+a subsequent coverage check. If measurement still fails, release the
+request. If reading the clip synchronously changes the editor, apply only
+the latest measurement for the same mount and revision.

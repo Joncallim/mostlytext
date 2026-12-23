@@ -366,15 +366,15 @@ public final class EditorTextSystem {
         applyMeasuredFrameHeight(scrollView: scrollView)
     }
 
-    /// Syncs `textView.frame.height` to exactly what `measuredContentHeight`
-    /// (for the current signature) requires — growing OR shrinking it, since
-    /// both a stale-small frame (TextKit 2 shrank it behind our back) and a
-    /// stale-large one (carried over from a since-resized/edited signature)
-    /// are equally wrong.
+    /// Grow or shrink to the current measurement. Checking the clip can
+    /// reenter navigation, so read the measurement only after that check.
     func applyMeasuredFrameHeight(scrollView: NSScrollView) {
-        let neededHeight = max(measuredContentHeight, scrollView.bounds.height, activeRedrawHeight)
-        if textView.frame.height != neededHeight {
-            textView.frame.size.height = neededHeight
+        let revision = editRevision
+        let floor = activeRedrawHeight
+        guard revision == editRevision, self.scrollView === scrollView else { return }
+        let height = max(measuredContentHeight, scrollView.bounds.height, floor)
+        if textView.frame.height != height {
+            textView.frame.size.height = height
         }
     }
 
