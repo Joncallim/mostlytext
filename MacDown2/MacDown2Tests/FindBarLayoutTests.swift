@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import EditorCore
+import FileCore
 @testable import MacDown2
 import SwiftUI
 import Testing
@@ -27,6 +28,49 @@ struct FindBarLayoutTests {
                 #expect(narrow.height > wide.height, "Controls should wrap in \(language)")
             }
         }
+    }
+
+    @Test func theSmallestSplitKeepsBothTheQueryAndSourceInView() throws {
+        typealias Harness = DocumentEditorFindNavigationTests
+        let coordinator = Harness.makeCoordinator()
+        let model = coordinator.makeWindowModel()
+        let source = "final leaf"
+        model.tabStore.newTab(document: FileDocument(text: source, recoveryBuffer: coordinator.recoveryBuffer))
+        let id = try #require(model.tabStore.activeTabID)
+        model.tabStore.setPreviewLayout(.split(fraction: 0.15), for: id)
+        let tab = try #require(model.tabStore.activeTab)
+        let systems = EditorTextSystemStore()
+        let searches = EditorFindModelStore()
+        let find = searches.model(for: id.uuidString)
+        find.query = "leaf"
+        find.isActive = true
+        let split = Harness.makeSplit(
+            model: model, tab: tab, text: source, editorStore: systems, findStore: searches
+        )
+        // The sidebar and title can leave just 144 points of document width
+        // in a 400 x 300 window. The source pane then gets only 21.6 points.
+        let (host, window) = Harness.mountInWindow(AnyView(
+            split.environment(\.windowCoordinator, coordinator).frame(width: 144, height: 164)
+        ))
+        defer { window.contentView = nil; window.close() }
+        let editor = try #require(systems.existingSystem(for: id.uuidString))
+        let scrollView = try #require(editor.textView.enclosingScrollView)
+        let query = try #require(field(in: host, matching: find.query))
+        #expect(query.visibleRect.width >= 64)
+        #expect(scrollView.contentView.bounds.height >= 22)
+        #expect(editor.text == source)
+    }
+
+    private func field(in view: NSView, matching value: String) -> NSTextField? {
+        if let candidate = view as? NSTextField, candidate.isEditable, candidate.stringValue == value {
+            return candidate
+        }
+        for child in view.subviews {
+            if let match = field(in: child, matching: value) {
+                return match
+            }
+        }
+        return nil
     }
 
     @Test func aFindOptionExposesItsFullNameAndState() async throws {
