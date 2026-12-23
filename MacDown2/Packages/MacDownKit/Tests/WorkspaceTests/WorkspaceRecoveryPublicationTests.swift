@@ -169,34 +169,17 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
     defer { cleanup(directory) }
     let revokeDuringCheck = failurePoint == 1
     let afterRemoval = failurePoint == 2
-    let failure = FailOnSourceRemoval(invocations: afterRemoval ? [2] : [2, 3])
-    let removed = FailOnSourceRemoval(invocation: 2)
-    let hooks = RecoveryBufferHooks(
-        beforeRecoveryRemoval: { _ in try failure.check() },
-        afterSourceRemoval: {
-            _ in if afterRemoval {
-                try removed.check()
-            }
-        }
-    )
-    let recovery = RecoveryBuffer(
-        recoveryDirectory: directory.appendingPathComponent("Recovery"),
-        hooks: hooks
-    )
+    let recovery = limitedMoveRecovery(in: directory, afterRemoval: afterRemoval)
     let sessions = RefusingRenameSession()
     let store = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
     let oldFolder = directory.appendingPathComponent("old", isDirectory: true)
     let newFolder = directory.appendingPathComponent("new", isDirectory: true)
-    let first = FileDocument(
-        fileURL: oldFolder.appendingPathComponent("first.md"),
-        recoveryBuffer: recovery
-    )
-    .updatingText("first draft")
-    let second = FileDocument(
-        fileURL: oldFolder.appendingPathComponent("second.md"),
-        recoveryBuffer: recovery
-    )
-    .updatingText("second draft")
+    func draft(_ name: String) -> FileDocument {
+        let url = oldFolder.appendingPathComponent("\(name).md")
+        return FileDocument(fileURL: url, recoveryBuffer: recovery).updatingText("\(name) draft")
+    }
+    let first = draft("first")
+    let second = draft("second")
     await first.saveRecovery()
     await second.saveRecovery()
     store.newTab(document: first)
@@ -215,29 +198,12 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
         return !revokeDuringCheck || checks < 4
     }
     #expect(!completed)
-    if revokeDuringCheck {
-        #expect(checks >= 4)
-    }
+    #expect(!revokeDuringCheck || checks >= 4)
     let expected = [revokeDuringCheck || afterRemoval ? oldFolder : newFolder, oldFolder]
     #expect(store.tabs.map { $0.document.fileURL?.deletingLastPathComponent() } == expected)
     #expect(store.tabs.map(\.document.text) == ["first draft", "second draft"])
     if failPublication {
-        let restarted = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
-        let saved = try await restarted.load(for: first.id, epoch: first.recoveryEpoch)
-        #expect(saved == "first draft")
-        sessions.refusing = false
-        let fresh = TabStore(sessionStore: sessions, recoveryBuffer: restarted)
-        await fresh.restoreSessionIfNeeded()
-        let tab = try #require(fresh.tabs.first)
-        #expect(tab.document.fileURL == first.fileURL)
-        #expect(tab.document.text == "first draft")
-        fresh.updateDocument(inTab: tab.id) { $0.updatingText("another edit") }
-        #expect(await fresh.saveSession())
-        let next = TabStore(sessionStore: sessions, recoveryBuffer: RecoveryBuffer(
-            recoveryDirectory: directory.appendingPathComponent("Recovery")
-        ))
-        await next.restoreSessionIfNeeded()
-        #expect(next.tabs.map(\.document.text) == ["another edit", "second draft"])
+        try await checkLaterEdit(in: directory, sessions: sessions, first: first)
         return
     }
     if revokeDuringCheck || afterRemoval {
@@ -250,6 +216,43 @@ func batchRenamePublishesForwardRecoveryWhenReverseMigrationAlsoFails(
     await restoredStore.restoreSessionIfNeeded()
     #expect(restoredStore.tabs.map { $0.document.fileURL?.deletingLastPathComponent() } == expected)
     #expect(restoredStore.tabs.map(\.document.text) == ["first draft", "second draft"])
+}
+
+private func limitedMoveRecovery(in directory: URL, afterRemoval: Bool) -> RecoveryBuffer {
+    let failure = FailOnSourceRemoval(invocations: afterRemoval ? [2] : [2, 3])
+    let removed = FailOnSourceRemoval(invocation: 2)
+    let hooks = RecoveryBufferHooks(
+        beforeRecoveryRemoval: { _ in try failure.check() },
+        afterSourceRemoval: { _ in
+            if afterRemoval {
+                try removed.check()
+            }
+        }
+    )
+    return RecoveryBuffer(
+        recoveryDirectory: directory.appendingPathComponent("Recovery"),
+        hooks: hooks
+    )
+}
+
+@MainActor
+private func checkLaterEdit(in directory: URL, sessions: RefusingRenameSession, first: FileDocument) async throws {
+    let restarted = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+    let saved = try await restarted.load(for: first.id, epoch: first.recoveryEpoch)
+    #expect(saved == "first draft")
+    sessions.refusing = false
+    let fresh = TabStore(sessionStore: sessions, recoveryBuffer: restarted)
+    await fresh.restoreSessionIfNeeded()
+    let tab = try #require(fresh.tabs.first)
+    #expect(tab.document.fileURL == first.fileURL)
+    #expect(tab.document.text == "first draft")
+    fresh.updateDocument(inTab: tab.id) { $0.updatingText("another edit") }
+    #expect(await fresh.saveSession())
+    let next = TabStore(sessionStore: sessions, recoveryBuffer: RecoveryBuffer(
+        recoveryDirectory: directory.appendingPathComponent("Recovery")
+    ))
+    await next.restoreSessionIfNeeded()
+    #expect(next.tabs.map(\.document.text) == ["another edit", "second draft"])
 }
 
 @MainActor
