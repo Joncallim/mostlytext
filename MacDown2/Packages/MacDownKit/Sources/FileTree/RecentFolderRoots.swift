@@ -96,32 +96,46 @@ public final class RecentFolderRoots {
     /// Capture the grants that exist before an asynchronous move. Recording
     /// another folder at the vacated path must not transfer its permission.
     public func prepareRemap(from old: URL) -> @MainActor (URL) -> Void {
-        let captured = Set(bookmarks)
+        let prefix = old.standardizedFileURL.pathComponents
+        var captured = [Data: FileTreeRootIdentity]()
+        for index in roots.indices {
+            let root = roots[index].standardizedFileURL
+            guard root.pathComponents.starts(with: prefix) else { continue }
+            captured[bookmarks[index]] = FileTreeRootIdentity(url: root)
+        }
         return { [weak self] new in
             self?.remap(from: old, to: new, including: captured)
         }
     }
 
     public func remap(from old: URL, to new: URL) {
-        remap(from: old, to: new, including: Set(bookmarks))
+        remap(from: old, to: new, including: nil)
     }
 
-    private func remap(from old: URL, to new: URL, including captured: Set<Data>) {
+    private func remap(from old: URL, to new: URL, including captured: [Data: FileTreeRootIdentity]?) {
         let oldComponents = old.standardizedFileURL.pathComponents
         var updated = roots
         var changed = false
-        for index in roots.indices where captured.contains(bookmarks[index]) {
+        for index in roots.indices {
             let components = roots[index].standardizedFileURL.pathComponents
             guard components.starts(with: oldComponents) else { continue }
             let suffix = components.dropFirst(oldComponents.count).joined(separator: "/")
             let target = suffix.isEmpty
                 ? new.standardizedFileURL
                 : new.appendingPathComponent(suffix, isDirectory: true).standardizedFileURL
-            // Preserve the last grant if refreshing it fails. Leave unrelated
-            // entries untouched even if another directory now has their name.
-            let physical = target.resolvingSymlinksInPath().standardizedFileURL
-            if let refreshed = try? physical.bookmarkData(options: .withSecurityScope) {
-                bookmarks[index] = stored(bookmark: refreshed, lexicalURL: target)
+            if let captured {
+                let data = bookmarks[index]
+                guard let expected = captured[data], FileTreeRootIdentity(url: target) == expected else { continue }
+                // The bookmark already follows the original directory. Only
+                // adjust its display path. Never mint a grant from a name
+                // that another child could reclaim during the move.
+                let previous = unpack(data, fallbackLexicalURL: roots[index])
+                bookmarks[index] = stored(bookmark: previous.bookmark, lexicalURL: target)
+            } else {
+                let physical = target.resolvingSymlinksInPath().standardizedFileURL
+                if let refreshed = try? physical.bookmarkData(options: .withSecurityScope) {
+                    bookmarks[index] = stored(bookmark: refreshed, lexicalURL: target)
+                }
             }
             updated[index] = target
             changed = true
