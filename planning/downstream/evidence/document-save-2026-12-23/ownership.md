@@ -8,6 +8,10 @@ line endings into one. These are the boundaries checked here on 23 December
 2026. [Earlier checks of the document panel and editor](README.md) remain
 separate.
 
+The [caret, replacement width and line-number checks](reflow.md) cover
+the later combined build. They include the original hosted failure,
+the first local failures, controlled regressions and the relaunch finding.
+
 ## Controls and results
 
 | Action | First failure or control | Correction and verification |
