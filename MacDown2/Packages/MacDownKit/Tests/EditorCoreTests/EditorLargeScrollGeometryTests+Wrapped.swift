@@ -32,6 +32,74 @@ extension EditorLargeScrollGeometryTests {
         try await verifyWrappedDocument(source, journey: journey, target: (source as NSString).range(of: "zebra"))
     }
 
+    @Test("Typing into the last empty line keeps the entire insertion visible",
+          arguments: [NSScroller.Style.legacy, .overlay])
+    func typingAtVisibleEnd(_ style: NSScroller.Style) async throws {
+        let source = (1 ... 202).map { line in
+            let body = switch line {
+            case 185: "## Locate here"
+            case 187: "Clear marker Q" + String(repeating: "word ", count: 36) + "tail"
+            default: "Row \(line)"
+            }
+            return body + (line.isMultiple(of: 3) ? "\r\n" : "\n")
+        }.joined()
+        try #require(source.utf8.count == 1773)
+        let model = WrappedSource(source)
+        let identity = UUID().uuidString
+        let store = EditorTextSystemStore()
+        var config = EditorConfiguration.default
+        config.scrollsPastEnd = false
+        config.font = .monospacedSystemFont(ofSize: 16, weight: .regular)
+        let host = NSHostingView(rootView: EditorView(
+            text: Binding(get: { model.text }, set: { model.text = $0 }),
+            identity: identity, configuration: config, store: store
+        ))
+        let frame = NSRect(x: 0, y: 0, width: 438, height: 516)
+        let window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        window.contentView = host
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil); window.close(); store.evictAll() }
+        host.layoutSubtreeIfNeeded()
+        let system = try #require(store.existingSystem(for: identity))
+        let scroll = try #require(system.textView.enclosingScrollView)
+        try #require(window.makeFirstResponder(system.textView))
+        scroll.scrollerStyle = style
+        scroll.tile()
+        system.syncFrameHeightToContent()
+        let end = NSRange(location: source.utf16.count, length: 0)
+        await withCheckedContinuation { done in
+            system.revealSelection(utf16Range: end, flash: false, animated: true) { done.resume() }
+        }
+        try await verifyEndTyping(system, scroll: scroll, model: model)
+    }
+
+    private func verifyEndTyping(_ system: EditorTextSystem, scroll: NSScrollView, model: WrappedSource) async throws {
+        let view = system.textView
+        var expected = model.text
+        await system.frameSyncTask?.value
+        scroll.layoutSubtreeIfNeeded()
+        let before = try #require(system.insertionRect(view.selectedRange(), in: scroll))
+        let clip = scroll.contentView.bounds
+        print("END_BEFORE \(before) clip=\(clip) frame=\(view.frame)")
+        try #require(before.maxY <= clip.maxY && before.minY >= clip.minY)
+        for character in ["z", "q"] {
+            view.insertText(character, replacementRange: view.selectedRange())
+            expected += character
+            await system.frameSyncTask?.value
+            scroll.layoutSubtreeIfNeeded()
+            view.window?.displayIfNeeded()
+            let caret = try #require(system.insertionRect(view.selectedRange(), in: scroll))
+            let visible = scroll.contentView.bounds
+            print("END_TYPE \(caret) clip=\(visible) frame=\(view.frame)")
+            #expect(view.string.utf8.elementsEqual(expected.utf8))
+            #expect(model.text.utf8.elementsEqual(expected.utf8))
+            #expect(view.selectedRange() == NSRange(location: expected.utf16.count, length: 0))
+            #expect(caret.minY >= visible.minY && caret.maxY <= visible.maxY)
+        }
+    }
+
     private enum WrappedJourney: CaseIterable, Sendable {
         case manual
         case find
