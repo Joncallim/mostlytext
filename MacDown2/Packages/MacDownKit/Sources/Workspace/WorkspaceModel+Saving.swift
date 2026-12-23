@@ -313,6 +313,7 @@ public extension WorkspaceModel {
             )
             return nil
         }
+        onSaveAsDraftPersisted?()
         guard let finalReplacement = saveAsReplacement(saved: saved, source: document, context: context),
               sameSaveAsSnapshot(finalReplacement, reconciled),
               let tabID = owningTabID(of: document) else { return nil }

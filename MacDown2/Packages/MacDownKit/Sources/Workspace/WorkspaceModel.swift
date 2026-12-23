@@ -104,6 +104,8 @@ public final class WorkspaceModel {
     /// Test seam for a local edit arriving while dirty Save As recovery is
     /// finalizing. Production leaves this unset.
     var onSaveAsRecoveryFinalized: (@MainActor () async -> Void)?
+    /// Interpose an edit after the reconciled destination draft is persisted.
+    var onSaveAsDraftPersisted: (@MainActor () -> Void)?
     /// Former lifetimes whose post-Save As retirement needs an explicit retry
     /// after a destination session was already published. This is a set, not
     /// a single slot: a later Save As must not overwrite older cleanup work.

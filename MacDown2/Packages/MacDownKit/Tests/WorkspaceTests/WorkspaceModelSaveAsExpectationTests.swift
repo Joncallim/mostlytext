@@ -105,6 +105,41 @@ struct WorkspaceModelSaveAsExpectationTests {
         #expect(try FileStore().read(from: sourceB).content == "beta")
     }
 
+    @Test(arguments: [false, true])
+    func saveAsDoesNotAdoptAnotherWritersFileDuringReservation(existing: Bool) async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let source = directory.appendingPathComponent("source.md")
+        let destination = directory.appendingPathComponent("destination.md")
+        _ = try FileStore().write("on disk", to: source)
+        if existing {
+            try Data("original target".utf8).write(to: destination)
+        }
+        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        try tabStore.newTab(document: FileDocument(fileURL: source).load().updatingText("author"))
+        let model = WorkspaceModel(
+            tabStore: tabStore, stateStore: FakeStateStore(),
+            panel: InterposingPanelProvider(destination: destination) {}
+        )
+        model.beginSaveAsDestination = { url in
+            do {
+                try Data("external winner".utf8).write(to: url, options: .atomic)
+            } catch {
+                Issue.record(error)
+            }
+            return {}
+        }
+
+        await model.saveAs()
+
+        #expect(try Data(contentsOf: destination) == Data("external winner".utf8))
+        #expect(model.lastError != nil)
+        #expect(model.activeDocument?.fileURL?.standardizedFileURL == source.standardizedFileURL)
+        #expect(model.activeDocument?.text == "author")
+        #expect(model.activeDocument?.state == .dirty)
+        #expect(try FileStore().read(from: source).content == "on disk")
+    }
+
     /// #183 F22: the destination is captured as a baseline when the user
     /// authorises it, and publication is conditional on it. A file another
     /// process creates in between is never overwritten.

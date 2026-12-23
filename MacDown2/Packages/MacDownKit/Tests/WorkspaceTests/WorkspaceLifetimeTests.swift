@@ -105,7 +105,8 @@ struct WorkspaceLifetimeTests {
         #expect(restored.activeDocument?.text == "edited after publication")
     }
 
-    @Test func saveAsPreservesAnEditThatArrivesDuringRecoveryFinalization() async throws {
+    @Test(arguments: [0, 1, 3])
+    func saveAsPreservesEditsDuringRecoveryFinalization(additionalEdits: Int) async throws {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }
         let sourceURL = directory.appendingPathComponent("source.md")
@@ -126,20 +127,32 @@ struct WorkspaceLifetimeTests {
             model.tabStore.updateActiveDocument { $0.updatingText("edit during finalization") }
         }
 
+        var remaining = additionalEdits
+        model.onSaveAsDraftPersisted = {
+            guard remaining > 0 else { return }
+            model.tabStore.updateActiveDocument { $0.updatingText("next edit " + String(remaining)) }
+            remaining -= 1
+        }
+        let expected = additionalEdits == 0 ? "edit during finalization" : "next edit 1"
+
         await model.saveAs()
+        #expect(remaining == 0)
 
         let current = try #require(model.activeDocument)
         #expect(current.fileURL == destinationURL.standardizedFileURL)
-        #expect(current.text == "edit during finalization")
+        #expect(current.text == expected)
         #expect(current.state == .dirty)
         #expect(try FileStore().read(from: destinationURL).content == "published text")
         #expect(try await recovery.load(for: current.id, epoch: current.recoveryEpoch)
-            == "edit during finalization")
+            == expected)
 
         let restored = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
         await restored.restoreSessionIfNeeded()
         #expect(restored.activeDocument?.fileURL == destinationURL.standardizedFileURL)
-        #expect(restored.activeDocument?.text == "edit during finalization")
+        #expect(restored.activeDocument?.text == expected)
+        await model.save()
+        #expect(try FileStore().read(from: destinationURL).content == expected)
+        #expect(try FileStore().read(from: sourceURL).content == "disk")
     }
 
     @Test func repeatedDirtySaveAsRetiresFormerLifetimesAcrossRestart() async throws {
