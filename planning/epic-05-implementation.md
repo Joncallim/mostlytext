@@ -697,3 +697,27 @@ bounded destination layout. Check ownership after each call. No delayed
 jump, inferred paint range, full-document layout or synthetic selection
 is allowed. Verify a single scroll report, later navigation, selection
 and composition, and repeat the original display and history oracles.
+
+### Keep the active line in view while the new Preview and colours arrive
+
+The [installed repro](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7978744856)
+uses the 1 MiB fixture, both panes visible and the final Markdown heading.
+Input, recovery and Preview were correct. In two fresh processes, the
+editor lost its visible insertion point after the text first appeared.
+The monitor did not send another key or scroll at that time. The earlier
+navigation repair could reach the line and finish before the next edit.
+That still leaves the editor vulnerable to reflow during a later redraw.
+
+Keep the repair local to the editor and its existing presentation owner.
+Reproduce the movement without Preview using a mounted editor first. Compare
+the visible source range, selection, frame and offset across the edit,
+layout and the existing presentation notifications. Isolate a mechanism
+with a control before changing production code.
+
+Prefer eliminating a spurious reflow to making another navigation request.
+Leave the first responder, authored bytes, undo, composition, range checks,
+offscreen cleanup and independent full-parse paint checks intact. Preserve
+the user's scroll intent even when the selection has not changed. Recheck
+ownership after calls that can reenter. Do not add a timer, scroll just
+because the caret is offscreen or force whole-document layout. Repeat
+the two-pane journey on the integrated Release app after the repair.
