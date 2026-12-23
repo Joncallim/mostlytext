@@ -133,7 +133,7 @@ extension SessionViewStateRoundTripTests {
         }
     }
 
-    private func settleReadingWindow(_ window: NSWindow, _ editor: EditorTextSystem) async throws {
+    func settleReadingWindow(_ window: NSWindow, _ editor: EditorTextSystem) async throws {
         var seen = CGRect.null
         var offset = CGFloat(-1)
         var stable = 0
