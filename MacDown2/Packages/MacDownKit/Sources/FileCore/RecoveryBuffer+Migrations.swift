@@ -54,6 +54,16 @@ extension RecoveryBuffer {
               try digest(Self.readExactUTF8(at: recoveryURL(for: owner.documentID, epoch: owner.epoch))) == reservation
               .digest
         else { return false }
+        // The rename may have left this ID without a current owner. Reserve
+        // the generation durably before creating its file. If publication
+        // then fails, a restart rejects the orphan even in the legacy scan.
+        // This actor still holds the epoch live and can retry the handoff.
+        guard let generation = RecoveryLifetimeEpoch.generation(for: epoch) else { return false }
+        if fenceLedger.globalHighestGeneration < generation {
+            var reservation = fenceLedger
+            reservation.globalHighestGeneration = generation
+            try publishFenceLedger(reservation)
+        }
         let url = recoveryURL(for: id, epoch: epoch)
         try DurableFileWriter.write(Data(content.utf8), to: url)
         guard try Self.readExactUTF8(at: url).isExactlyEqual(to: content),

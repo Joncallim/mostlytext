@@ -74,11 +74,12 @@ struct RecoveryBufferInterleavedLifetimesTests {
     }
 
     private func restartedBuffer(_ directory: URL, failingAfterWrite: Bool) async throws -> RecoveryBuffer {
+        let failure = LegacyRemovalFailure()
         let hooks = RecoveryBufferHooks(beforeMarkerWrite: { _ in
             guard failingAfterWrite else { return }
             let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
             if files.filter({ $0.hasSuffix(".recovery.md") }).count == 2 {
-                throw CocoaError(.fileWriteNoPermission)
+                try failure.failOnce()
             }
         })
         let buffer = RecoveryBuffer(recoveryDirectory: directory, hooks: hooks)
@@ -102,8 +103,7 @@ struct RecoveryBufferInterleavedLifetimesTests {
         let restarted = try await restartedBuffer(directory, failingAfterWrite: scenario == "ledger failure")
         let ledger = await restarted.recoveryFenceURL
         let before = try Data(contentsOf: ledger)
-        let rescued = try await restarted.sessionDraft(for: "A", epoch: source)
-        let epoch = try #require(rescued.epoch)
+        let epoch = try #require(try await restarted.sessionDraft(for: "A", epoch: source).epoch)
         #expect(epoch != source && epoch != dest)
         #expect(try Data(contentsOf: ledger) == before)
         #expect(try await restarted.load(for: "A", epoch: epoch) == nil)
@@ -132,6 +132,10 @@ struct RecoveryBufferInterleavedLifetimesTests {
         if scenario == "ledger failure" {
             #expect(try await next.load(for: "A", epoch: epoch) == nil)
             #expect(try await next.load(for: "A") == nil)
+            #expect(try await restarted.saveCurrentLifetime(content: "retry", for: "A", version: 4, epoch: epoch))
+            let afterRetry = RecoveryBuffer(recoveryDirectory: directory)
+            #expect(try await afterRetry.load(for: "A", epoch: source) == "retry")
+            #expect(try await afterRetry.load(for: "B", epoch: dest)?.isExactlyEqual(to: original) == true)
         }
         if scenario == "other owner" {
             #expect(try await next.load(for: "A", epoch: other) == "own")

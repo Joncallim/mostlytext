@@ -315,7 +315,7 @@ private func managedEpoch(generation: UInt64) -> UUID {
     ))
 }
 
-private final class LegacyRemovalFailure: @unchecked Sendable {
+final class LegacyRemovalFailure: @unchecked Sendable {
     private let lock = NSLock()
     private var remaining = 1
 
