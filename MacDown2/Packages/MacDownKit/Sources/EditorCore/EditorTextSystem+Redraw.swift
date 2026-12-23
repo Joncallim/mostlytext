@@ -27,6 +27,16 @@ package final class EditorRedrawAnchor {
 }
 
 extension EditorTextSystem {
+    /// AppKit can announce the same selection twice during a redraw.
+    /// Do not read layout here. A real departure must still cancel the
+    /// request even if the caret immediately returns to its old location.
+    func cancelRedrawForChangedSelection() {
+        guard let anchor = redrawAnchor else { return }
+        if textView.selectedRanges.count != 1 || selectedRange != anchor.insertion || textView.hasMarkedText() {
+            redrawAnchor = nil
+        }
+    }
+
     /// TextKit may report less height between the plain and coloured
     /// redraws than the current insertion actually needs. Shrinking the
     /// document frame would move the clip itself before colour returns.

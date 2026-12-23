@@ -294,7 +294,7 @@ public extension EditorTextSystem {
     }
 
     internal func cancelExternalViewportForChangedSelection() {
-        redrawAnchor = nil
+        cancelRedrawForChangedSelection()
         if let jump = pendingCaretJump, selectedRange != jump.range {
             pendingCaretJump = nil
         }
