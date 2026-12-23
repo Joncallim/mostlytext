@@ -1,5 +1,4 @@
 import AppKit
-import ApplicationServices
 import EditorCore
 @testable import MacDown2
 import SwiftUI
@@ -21,7 +20,7 @@ struct FindBarLayoutTests {
         for language in ["en", "fr", "pl", "ja"] {
             let host = NSHostingController(rootView: bar().environment(\.locale, Locale(identifier: language)))
             let wide = host.sizeThatFits(in: CGSize(width: 940, height: 600))
-            for width: CGFloat in [280, 398] {
+            for width: CGFloat in [84, 120, 150, 280, 398] {
                 let narrow = host.sizeThatFits(in: CGSize(width: width, height: 600))
                 #expect(narrow.width <= width, "Find controls overflow in \(language)")
                 #expect(narrow.height > wide.height, "Controls should wrap in \(language)")
@@ -30,9 +29,7 @@ struct FindBarLayoutTests {
     }
 
     @Test func aFindOptionExposesItsFullNameAndState() async throws {
-        let app = AXUIElementCreateApplication(ProcessInfo.processInfo.processIdentifier)
-        var role: CFTypeRef?
-        try #require(AXUIElementCopyAttributeValue(app, kAXRoleAttribute as CFString, &role) == .success)
+        try await HeadingNativeHarness.requireOwnAccessibilityRole()
         let name = "Regular Expression"
         let control = bar()
         let host = NSHostingView(rootView: control.optionToggle(".*", isOn: .constant(false), help: name))
@@ -48,10 +45,15 @@ struct FindBarLayoutTests {
             host.layoutSubtreeIfNeeded()
             host.display()
             await Task.yield()
-            let children = (host.accessibilityChildren() ?? []) + NSAccessibility.unignoredChildren(from: [host])
-            let options = children.compactMap { $0 as? any NSAccessibilityProtocol }
-            let option = try #require(options.first, "No option in \(children)")
-            #expect(option.accessibilityLabel() == name || option.accessibilityTitle() == name)
+            let options = HeadingNativeHarness.nodes(in: host).compactMap { $0 as? any NSAccessibilityProtocol }
+            let metadata = options.map { item in
+                let value = item.accessibilityValue() as? NSNumber
+                return "\(item.accessibilityRole()?.rawValue ?? "-") \(item.accessibilityLabel() ?? "-") "
+                    + "\(item.accessibilityTitle() ?? "-") \(value?.stringValue ?? "-")"
+            }
+            let option = try #require(options.first {
+                $0.accessibilityLabel() == name || $0.accessibilityTitle() == name
+            }, "Expected the full option name in \(metadata)")
             #expect((option.accessibilityValue() as? NSNumber)?.boolValue == enabled)
         }
     }
