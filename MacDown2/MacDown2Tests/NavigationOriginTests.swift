@@ -58,6 +58,53 @@ struct NavigationOriginTests {
         #expect(controller.folderSearchModel.root != controller.folderSearchModel.lexicalRoot)
     }
 
+    @Test(arguments: [false, true], [false, true])
+    func quickOpenSelectsTheNestedRowInNewAndExistingTabs(linked: Bool, existing: Bool) async throws {
+        let parent = try tempDirectory()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let root = parent.appendingPathComponent("Workspace", isDirectory: true)
+        let nested = root.appendingPathComponent("Nested", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let physical = linked ? parent.appendingPathComponent("Outside", isDirectory: true) : nested
+        try FileManager.default.createDirectory(at: physical, withIntermediateDirectories: true)
+        if linked {
+            try FileManager.default.createSymbolicLink(at: nested, withDestinationURL: physical)
+        }
+        let source = root.appendingPathComponent("Start.md")
+        let target = nested.appendingPathComponent("Maple.md")
+        try Data("start".utf8).write(to: source)
+        try Data("chosen".utf8).write(to: target)
+
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        defer { coordinator.controllers.forEach { $0.close() } }
+        if existing {
+            await coordinator.openDocument(at: target, folderRoot: root)
+        }
+        let previous = coordinator.controllerForDocument(url: target)
+        #expect((previous != nil) == existing)
+        await coordinator.openDocument(at: source, folderRoot: root)
+        let owner = try #require(coordinator.controllerForDocument(url: source))
+        let window = try #require(owner.window)
+        let origin = try #require(owner.currentQuickOpenOrigin)
+        let gate = QuickOpenActionGate(index: owner.workspaceFileIndex) { owner.currentQuickOpenOrigin }
+        try await coordinator.openQuickOpenItem(
+            #require(WorkspaceFileSelection(target)), origin: origin, controller: owner, window: window, gate: gate
+        )
+
+        let result = try #require(coordinator.controllerForDocument(url: target))
+        if existing {
+            #expect(previous === result)
+        }
+        #expect(result.model.activeDocument?.text == "chosen")
+        #expect(result.model.activeDocument?.fileURL == target)
+        #expect(result.fileTreeModel.root == root.standardizedFileURL)
+        #expect(result.fileTreeModel.rootAccessURL == origin.accessRoot)
+        #expect(result.fileTreeModel.containsCurrentNode(target))
+        #expect(result.fileTreeModel.selectedURL == target)
+        await result.fileTreeModel.rescanExpandedDirectories()
+        #expect(result.fileTreeModel.selectedURL == target)
+    }
+
     @Test func clearingTheRootClearsTheLexicalRootToo() async throws {
         let base = try tempDirectory()
         defer { try? FileManager.default.removeItem(at: base) }
