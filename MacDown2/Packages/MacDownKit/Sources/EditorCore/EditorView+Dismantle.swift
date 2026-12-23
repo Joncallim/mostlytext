@@ -34,8 +34,12 @@ public extension EditorView {
             system.isDetachedFromEditorView = true
         }
         if system.scrollView === scrollView {
+            let offset = scrollView.contentView.bounds.origin.y
             system.cancelPendingExternalViewport()
             system.scrollView = nil
+            if offset.isFinite {
+                system.pendingScrollOffset = max(0, offset)
+            }
         }
     }
 }

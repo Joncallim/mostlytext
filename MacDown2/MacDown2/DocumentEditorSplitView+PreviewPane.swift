@@ -30,6 +30,27 @@ extension DocumentEditorSplitView {
         }
     }
 
+    /// An options reparse may be busy while the displayed text is still
+    /// current. Only the actual frame, document and text system can say.
+    func rememberPreviewLine(_ line: Int, in editor: EditorTextSystem) {
+        guard let live = model.tabStore.activeTab, live.id == tab.id,
+              (live.previewLayout ?? Self.defaultPreviewLayout(from: appSettings?.previewExport)) == .previewOnly,
+              PreviewRouter.previewKind(for: live.document.format) == .markdown,
+              let navigation = markdownPreviewNavigation,
+              navigation.mounted?.tabID == tab.id, navigation.mounted?.scroll === scrollController,
+              let session = parseStore.existingSession(for: identity),
+              let parsed = session.document, let source = session.publishedText,
+              let frame = previewDisplayCache.frame,
+              frame == PreviewResourceParsedFrame(parserIdentity: session.identity, document: parsed),
+              live.document.text.isExactlyEqual(to: source),
+              navigation.matchesHiddenEditor(editor, frame: frame, source: source)
+        else { return }
+        let map = parsed.sourceMap
+        editor.rememberPreviewPosition(
+            line: line, utf16Offset: map.utf16Range(ofLines: line ... line).location, sourceLength: map.utf16Length
+        )
+    }
+
     @ViewBuilder
     var previewPane: some View {
         switch PreviewRouter.previewKind(for: document.format) {

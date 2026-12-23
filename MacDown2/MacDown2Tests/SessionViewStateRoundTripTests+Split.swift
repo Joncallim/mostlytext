@@ -3,24 +3,29 @@ import EditorCore
 import FileCore
 import Foundation
 @testable import MacDown2
+import MarkdownEngine
 import Testing
 import Workspace
 
 extension SessionViewStateRoundTripTests {
     enum Opening: CaseIterable, Sendable {
-        case split, paged, editorOnly, previewOnly
+        case split, paged, editorOnly, previewOnly, roundTrip, previewMoved, previewReload, previewReparse
+
+        var readsInPreview: Bool {
+            self == .previewMoved || self == .previewReload || self == .previewReparse
+        }
 
         var layout: PreviewLayoutMode {
             switch self {
-            case .split, .paged: .split(fraction: 0.5)
+            case .split, .paged, .roundTrip: .split(fraction: 0.5)
             case .editorOnly: .editorOnly
-            case .previewOnly: .previewOnly
+            case .previewOnly, .previewMoved, .previewReload, .previewReparse: .previewOnly
             }
         }
     }
 
-    /// Restore through the same WindowCoordinator that consumes the saved
-    /// tab. No wheel, explicit jump, or test callback starts synchronization.
+    /// Restore through the same coordinator that consumes the saved tab.
+    /// Only the cases testing an explicit later move send a Preview gesture.
     @Test(arguments: Opening.allCases)
     func splitPreviewRestoresTheEditorsVisibleSection(opening: Opening) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -51,21 +56,70 @@ extension SessionViewStateRoundTripTests {
         let content = try #require(window.contentView)
         let mounted = HeadingNativeHarness.Mounted(fixture: fixture, window: window, content: content, source: source)
         let editor = try #require(controller.editorStore.existingSystem(for: tab.id.uuidString))
-        if opening == .editorOnly || opening == .previewOnly {
-            try await HeadingNativeHarness.wait(in: mounted, stage: "initial single pane") {
-                let parsed = controller.parseStore.session(for: tab.id.uuidString).publishedText
-                guard parsed?.utf8.elementsEqual(source.utf8) == true else { return false }
-                if opening == .editorOnly {
-                    return editor.scrollOffset > 0 && editor.topVisibleUTF16Offset > 0
-                }
-                return controller.markdownPreviewNavigation.mounted?.scroll.map.entries.isEmpty == false
-            }
-            controller.model.tabStore.setPreviewLayout(.split(fraction: 0.5), for: tab.id)
-        }
-        try await requireAlignedViewport(in: mounted, editor: editor, minimum: paged ? 96 : 12)
+        try await showBothPanes(in: mounted, editor: editor, opening: opening)
+        let minimum = opening.readsInPreview ? 77 : (paged ? 96 : 12)
+        try await requireAlignedViewport(in: mounted, editor: editor, minimum: minimum)
         #expect(editor.selectedRange == selection)
-        #expect(editor.textView.string.utf8.elementsEqual(source.utf8))
-        #expect(try Data(contentsOf: url) == Data(source.utf8))
+        let expected = opening == .previewReload ? source + "Note\r\n" : source
+        #expect(editor.textView.string.utf8.elementsEqual(expected.utf8))
+        #expect(try Data(contentsOf: url) == Data(expected.utf8))
+    }
+
+    private func showBothPanes(
+        in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem, opening: Opening
+    ) async throws {
+        let controller = mounted.fixture.controller
+        let id = mounted.fixture.tabID
+        if opening == .roundTrip {
+            try await requireAlignedViewport(in: mounted, editor: editor, minimum: 12)
+            let offset = editor.scrollOffset
+            controller.model.tabStore.setPreviewLayout(.previewOnly, for: id)
+            try await HeadingNativeHarness.wait(in: mounted, stage: "hidden editor") {
+                editor.isDetachedFromEditorView && editor.textView.window == nil
+            }
+            #expect(abs(editor.scrollOffset - offset) < 1)
+        }
+        guard opening != .split, opening != .paged else { return }
+        try await HeadingNativeHarness.wait(in: mounted, stage: "initial single pane") {
+            let parsed = controller.parseStore.session(for: id.uuidString).publishedText
+            guard parsed?.utf8.elementsEqual(mounted.source.utf8) == true else { return false }
+            if opening == .editorOnly {
+                return editor.scrollOffset > 0 && editor.topVisibleUTF16Offset > 0
+            }
+            return controller.markdownPreviewNavigation.mounted?.scroll.map.entries.isEmpty == false
+        }
+        if opening.readsInPreview {
+            let session = try #require(controller.parseStore.existingSession(for: id.uuidString))
+            if opening == .previewReparse {
+                session.textDidChange(mounted.source)
+                #expect(session.isParsing)
+            }
+            let scroll = try #require(controller.markdownPreviewNavigation.mounted?.scroll)
+            // The normal app exercises the actual wheel. Start this test at
+            // the accepted Preview gesture, after the first map and without
+            // an attached editor, and wait for the normal consumer.
+            scroll.previewVisibleBlockDidChange(index: 80, offsetWithinBlock: 0)
+            #expect(scroll.targetSourceLine == 161)
+            try await HeadingNativeHarness.wait(in: mounted, stage: "Preview reading position") {
+                scroll.targetSourceLine == nil
+            }
+            if opening == .previewReload {
+                let document = try #require(controller.model.activeDocument)
+                let url = try #require(document.fileURL)
+                let replacement = mounted.source + "Note\r\n"
+                try Data(replacement.utf8).write(to: url, options: .atomic)
+                let snapshot = try document.fileStore.readSnapshot(from: url)
+                controller.externalFileController.handle(.available(snapshot))
+                try await HeadingNativeHarness.wait(in: mounted, stage: "hidden clean reload") {
+                    editor.textView.string.utf8.elementsEqual(replacement.utf8)
+                        && controller.model.activeDocument?.state == .clean
+                }
+            }
+            try await HeadingNativeHarness.wait(in: mounted, stage: "settled parser") {
+                !session.isParsing && session.publishedText?.utf8.elementsEqual(editor.textView.string.utf8) == true
+            }
+        }
+        controller.model.tabStore.setPreviewLayout(.split(fraction: 0.5), for: id)
     }
 
     private func requireAlignedViewport(
@@ -114,5 +168,39 @@ extension SessionViewStateRoundTripTests {
             try await Task.sleep(for: .milliseconds(60))
         }
         Issue.record("Restored split never settled together. \(lastPosition)")
+    }
+
+    @Test func hiddenAnchorDoesNotFollowShorterOrReplacedText() {
+        let source = "a\r\nb\r\nc"
+        let editor = EditorTextSystem(identity: UUID().uuidString, initialText: source, configuration: .default)
+        editor.setAwaitingEditorView(true)
+        editor.selectedRange = NSRange(location: 3, length: 1)
+        editor.rememberPreviewPosition(line: 3, utf16Offset: 6, sourceLength: 7)
+        let snapshot = editor.viewportSnapshot()
+        #expect(snapshot.topVisibleUTF16Offset == 6)
+        #expect(snapshot.selectedRange == NSRange(location: 3, length: 1))
+        editor.replaceTextFromExternal("a", preserving: snapshot, clearUndo: true)
+        #expect(editor.viewportSnapshot().topVisibleUTF16Offset == nil)
+        #expect(NSMaxRange(editor.selectedRange) <= 1)
+        editor.rememberPreviewPosition(line: 3, utf16Offset: 6, sourceLength: 7)
+        #expect(editor.viewportSnapshot().topVisibleUTF16Offset == nil)
+        editor.setText(source)
+        editor.rememberPreviewPosition(line: 3, utf16Offset: 6, sourceLength: 7)
+        editor.scrollOffset = 0
+        #expect(editor.viewportSnapshot().topVisibleUTF16Offset == nil)
+    }
+
+    @Test func hiddenFrameRejectsEqualLengthEditsAndAnotherEditor() async throws {
+        let source = "a\r\nb\r\nc"
+        let session = MarkdownParseSession()
+        let parsed = try #require(await session.parseNow(source))
+        let frame = try #require(PreviewResourceParsedFrame(parserIdentity: session.identity, document: parsed))
+        let navigation = MarkdownPreviewNavigation()
+        let editor = EditorTextSystem(identity: UUID().uuidString, initialText: source, configuration: .default)
+        #expect(navigation.matchesHiddenEditor(editor, frame: frame, source: source))
+        let other = EditorTextSystem(identity: editor.identity, initialText: "x\r\nb\r\nc", configuration: .default)
+        #expect(!navigation.matchesHiddenEditor(other, frame: frame, source: source))
+        editor.setText("a\r\nb\r\nx")
+        #expect(!navigation.matchesHiddenEditor(editor, frame: frame, source: source))
     }
 }

@@ -231,11 +231,21 @@ struct DocumentEditorSplitView: View {
                 }
             }
         }
+        .onChange(of: previewLayout.showsEditor) { _, _ in
+            if previewLayout.showsPreview, PreviewRouter.previewKind(for: document.format) == .markdown {
+                scrollController.previewWidthDidChange()
+            }
+        }
         .onChange(of: scrollController.targetSourceLine) { _, line in
             guard let line, let sourceMap = parseSession.document?.sourceMap else { return }
             let range = sourceMap.utf16Range(ofLines: line ... line)
             coordinator?.folderSearchNavigationDidChange()
-            editorStore.existingSystem(for: identity)?.scrollToVisible(utf16Range: range)
+            let editor = editorStore.existingSystem(for: identity)
+            if previewLayout.showsEditor {
+                editor?.scrollToVisible(utf16Range: range)
+            } else if let editor {
+                rememberPreviewLine(line, in: editor)
+            }
             scrollController.targetSourceLine = nil
         }
         .onChange(of: outlineController.pendingJumpLineRange) { _, lineRange in

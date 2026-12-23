@@ -104,7 +104,7 @@ public struct EditorView: NSViewRepresentable {
             size: CGSize(width: width, height: height)
         )
         system.textView.autoresizingMask = [.width]
-        system.applyPendingScrollOffset()
+        system.restoreViewportOnMount()
 
         system.textView.delegate = context.coordinator
         system.isDetachedFromEditorView = false

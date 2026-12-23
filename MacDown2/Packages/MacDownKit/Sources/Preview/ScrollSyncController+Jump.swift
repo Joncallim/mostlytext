@@ -132,6 +132,13 @@ public extension ScrollSyncController {
         reanchorPreviewAfterContentChange()
     }
 
+    /// Switching between split and Preview alone changes the block heights.
+    /// Keep the last accepted source anchor unless an explicit jump owns it.
+    func previewWidthDidChange() {
+        guard pendingHeadingJump == nil, !isJumping else { return }
+        reanchorPreviewAfterContentChange()
+    }
+
     /// Resolve against the newly committed source map, even when no child
     /// has reported a height yet. Paged layout can mount this block directly.
     internal func restoredPreviewTarget() -> PreviewBlockTarget? {
