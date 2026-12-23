@@ -3,6 +3,7 @@ import EditorCore
 import FileCore
 import FileTree
 import Foundation
+import Preview
 import Workspace
 
 enum TerminationRecoveryPresentation {
@@ -179,6 +180,11 @@ extension WindowCoordinator {
         }
     }
 
+    func isReadingMarkdownPreview(_ tab: WorkspaceTab) -> Bool {
+        let layout = tab.previewLayout ?? DocumentEditorSplitView.defaultPreviewLayout(from: appSettings.previewExport)
+        return layout == .previewOnly && PreviewRouter.previewKind(for: tab.document.format) == .markdown
+    }
+
     private func sessionSnapshot() -> ([ControllerTabSnapshot], UUID?) {
         let snapshot = Self.inTabOrder(sessionControllers, window: \.window)
             .compactMap { controller -> ControllerTabSnapshot? in
@@ -205,6 +211,8 @@ extension WindowCoordinator {
                             cursorPosition: selectedRange?.location,
                             selectionLength: selectedRange?.length,
                             scrollOffset: system.map { Double($0.scrollOffset) },
+                            previewSourceOffset: isReadingMarkdownPreview(tab) ? system?
+                                .hiddenPreviewSourceOffset : nil,
                             previewLayout: tab.previewLayout,
                             previewMode: tab.previewMode,
                             syntaxOverride: tab.syntaxOverride,

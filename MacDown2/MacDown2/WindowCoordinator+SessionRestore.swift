@@ -218,9 +218,9 @@ extension WindowCoordinator {
         return makeWindowController(model: model)
     }
 
-    func applyRestoredState(controller: WindowController, tab: WorkspaceTab) {
-        let identity = tab.id.uuidString
-        guard let textSystem = controller.editorStore.existingSystem(for: identity) else { return }
+    private func applyReadingPosition(
+        _ tab: WorkspaceTab, to textSystem: EditorTextSystem, in controller: WindowController
+    ) {
         if let cursorPosition = tab.cursorPosition {
             let length = tab.selectionLength ?? 0
             textSystem.selectedRange = NSRange(location: cursorPosition, length: length)
@@ -231,6 +231,18 @@ extension WindowCoordinator {
             }
             textSystem.scrollOffset = CGFloat(scrollOffset)
         }
+        if isReadingMarkdownPreview(tab), let offset = tab.previewSourceOffset {
+            textSystem.restoreHiddenPreviewSourceOffset(offset)
+            if textSystem.hiddenPreviewSourceOffset != nil {
+                controller.markdownPreviewNavigation.restoringTabID = tab.id
+            }
+        }
+    }
+
+    func applyRestoredState(controller: WindowController, tab: WorkspaceTab) {
+        let identity = tab.id.uuidString
+        guard let textSystem = controller.editorStore.existingSystem(for: identity) else { return }
+        applyReadingPosition(tab, to: textSystem, in: controller)
         if let previewMode = tab.previewMode {
             controller.model.tabStore.setPreviewMode(previewMode, for: tab.id)
         }

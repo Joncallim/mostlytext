@@ -59,7 +59,7 @@ public enum WorkspaceSessionAdmission: Sendable, Equatable {
             guard let bytes = try? JSONEncoder().encode(tab), let text = String(data: bytes, encoding: .utf8),
                   case let .valid(encoded) = JSONParser.parse(text),
                   case let .object(fields) = original.value else { return false }
-            for field in fields where ["cursorPosition", "selectionLength"].contains(field.key) {
+            for field in fields where ["cursorPosition", "selectionLength", "previewSourceOffset"].contains(field.key) {
                 if case let .number(raw) = field.value.value {
                     guard let value = Int(raw), value >= 0 else { return false }
                 }

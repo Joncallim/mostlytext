@@ -33,6 +33,10 @@ public struct WorkspaceTab: Identifiable, Sendable {
     public var selectionLength: Int?
     public var scrollOffset: Double?
 
+    /// Last accepted Preview Only paragraph in UTF-16. The editor caret
+    /// and its last mounted pixel offset are independent of this hint.
+    public var previewSourceOffset: Int?
+
     /// The editor/preview layout for this tab. Persisted with the session
     /// because it is part of the document workspace, not global UI state.
     public var previewLayout: PreviewLayoutMode?
@@ -67,6 +71,7 @@ public struct WorkspaceTab: Identifiable, Sendable {
         cursorPosition: Int? = nil,
         selectionLength: Int? = nil,
         scrollOffset: Double? = nil,
+        previewSourceOffset: Int? = nil,
         previewLayout: PreviewLayoutMode? = nil,
         previewMode: PreviewMode? = nil,
         syntaxOverride: SyntaxModeOverride? = nil,
@@ -79,6 +84,7 @@ public struct WorkspaceTab: Identifiable, Sendable {
         self.cursorPosition = cursorPosition
         self.selectionLength = selectionLength
         self.scrollOffset = scrollOffset
+        self.previewSourceOffset = previewSourceOffset
         self.previewLayout = previewLayout
         self.previewMode = previewMode
         self.syntaxOverride = syntaxOverride

@@ -14,17 +14,29 @@ extension DocumentEditorSplitView {
     func alignRestoredPreview() {
         markdownPreviewNavigation?.alignWhenReady(tabID: tab.id, scroll: scrollController) {
             guard let live = model.tabStore.activeTab, live.id == tab.id,
-                  case .split = live.previewLayout ?? Self.defaultPreviewLayout(from: appSettings?.previewExport),
                   PreviewRouter.previewKind(for: live.document.format) == .markdown,
                   let editor = editorStore.existingSystem(for: identity),
-                  editor.textView.window != nil, editor.canApplyCommandEdit,
                   let session = parseStore.existingSession(for: identity),
                   let parsed = session.document, let source = session.publishedText,
                   let frame = previewDisplayCache.frame,
                   frame == PreviewResourceParsedFrame(parserIdentity: session.identity, document: parsed),
-                  let top = editor.viewportSnapshot().topVisibleUTF16Offset,
-                  live.document.text.isExactlyEqual(to: source), editor.text.isExactlyEqual(to: source)
+                  live.document.text.isExactlyEqual(to: source)
             else { return false }
+            let top: Int
+            switch live.previewLayout ?? Self.defaultPreviewLayout(from: appSettings?.previewExport) {
+            case .split:
+                guard editor.textView.window != nil, editor.canApplyCommandEdit,
+                      let offset = editor.viewportSnapshot().topVisibleUTF16Offset,
+                      editor.text.isExactlyEqual(to: source) else { return false }
+                top = offset
+            case .previewOnly:
+                guard let offset = editor.hiddenPreviewSourceOffset,
+                      markdownPreviewNavigation?.matchesHiddenEditor(editor, frame: frame, source: source) == true
+                else { return false }
+                top = offset
+            case .editorOnly:
+                return false
+            }
             scrollController.restoreInitialEditorLine(parsed.sourceMap.line(atUTF16Offset: top))
             return true
         }

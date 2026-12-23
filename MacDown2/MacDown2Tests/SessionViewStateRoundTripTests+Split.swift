@@ -64,14 +64,10 @@ extension SessionViewStateRoundTripTests {
         try await preparePanes(in: mounted, editor: editor, opening: opening)
         if opening == .previewQuit {
             #expect(editor.textView.window == nil)
-            #expect(editor.viewportSnapshot().topVisibleUTF16Offset == 80 * ("## Section 0000\r\n\r\n" as NSString)
-                .length)
+            let expectedOffset = 80 * ("## Section 0000\r\n\r\n" as NSString).length
+            #expect(editor.viewportSnapshot().topVisibleUTF16Offset == expectedOffset)
             #expect(await coordinator.saveSessionResult().persisted)
-            let bytes = try JSONEncoder().encode(#require(sessions.session))
-            let admission = WorkspaceSessionAdmission.decode(bytes)
-            #expect(admission.permitsPublication)
-            let reopened = MemorySessionStore()
-            reopened.session = try #require(admission.session)
+            let reopened = try decodeSavedTabs(sessions, expectedOffset: expectedOffset)
             window.orderOut(nil)
             try await checkPreviewAfterRelaunch(sessions: reopened, recovery: recovery, selection: selection)
         } else {
@@ -82,6 +78,16 @@ extension SessionViewStateRoundTripTests {
         let expected = opening.reloadsInPreview ? source + "Note\r\n" : source
         #expect(editor.textView.string.utf8.elementsEqual(expected.utf8))
         #expect(try Data(contentsOf: url) == Data(expected.utf8))
+    }
+
+    private func decodeSavedTabs(_ sessions: MemorySessionStore, expectedOffset: Int) throws -> MemorySessionStore {
+        let bytes = try JSONEncoder().encode(#require(sessions.session))
+        let admission = WorkspaceSessionAdmission.decode(bytes)
+        #expect(admission.permitsPublication)
+        #expect(admission.session?.tabs.first?.previewSourceOffset == expectedOffset)
+        let reopened = MemorySessionStore()
+        reopened.session = try #require(admission.session)
+        return reopened
     }
 
     private func checkPreviewAfterRelaunch(
@@ -113,6 +119,7 @@ extension SessionViewStateRoundTripTests {
         #expect(editor.selectedRange == selection)
         controller.model.tabStore.setPreviewLayout(.split(fraction: 0.5), for: tab.id)
         try await requireAlignedViewport(in: mounted, editor: editor, minimum: 77)
+        #expect(editor.topVisibleUTF16Offset / ("## Section 0000\r\n\r\n" as NSString).length == 80)
         #expect(editor.selectedRange == selection)
     }
 
@@ -240,6 +247,16 @@ extension SessionViewStateRoundTripTests {
         editor.rememberPreviewPosition(line: 3, utf16Offset: 6, sourceLength: 7)
         editor.scrollOffset = 0
         #expect(editor.viewportSnapshot().topVisibleUTF16Offset == nil)
+        editor.scrollOffset = 17
+        for invalid in [-1, 1, 2, 7, Int.max] {
+            editor.restoreHiddenPreviewSourceOffset(invalid)
+            #expect(editor.hiddenPreviewSourceOffset == nil)
+            #expect(editor.scrollOffset == 17)
+        }
+        editor.restoreHiddenPreviewSourceOffset(3)
+        #expect(editor.hiddenPreviewSourceOffset == 3)
+        editor.selectedRange = NSRange(location: 1, length: 0)
+        #expect(editor.hiddenPreviewSourceOffset == nil)
     }
 
     @Test func hiddenFrameRejectsEqualLengthEditsAndAnotherEditor() async throws {
