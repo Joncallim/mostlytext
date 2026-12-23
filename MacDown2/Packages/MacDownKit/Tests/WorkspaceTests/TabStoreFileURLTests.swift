@@ -215,3 +215,47 @@ import Testing
     #expect(restored.activeDocument?.fileURL == sourceURL.standardizedFileURL)
     #expect(restored.activeDocument?.text == "stale 4")
 }
+
+@MainActor
+@Test func destinationReplacedDuringDraftMigrationKeepsOnlyTheOriginalDraft() async throws {
+    let root = temporaryDirectory()
+    defer { cleanup(root) }
+    let source = root.appendingPathComponent("A.md")
+    let target = root.appendingPathComponent("B.md")
+    let baseline = Data("baseline".utf8)
+    try baseline.write(to: source)
+    let recovery = RecoveryBuffer(recoveryDirectory: root.appendingPathComponent("Recovery"))
+    let session = FakeSessionStore()
+    let store = TabStore(sessionStore: session, recoveryBuffer: recovery)
+    let draft = "pending\r\ne\u{301} 📝"
+    let document = try await FileDocument.create(fileURL: source, recoveryBuffer: recovery).load().updatingText(draft)
+    try #require(await document.persistRecovery())
+    store.newTab(document: document)
+    try #require(await store.saveSession())
+    let original = try #require(PhysicalFileIdentity(url: source).fileObjectID)
+    try FileManager.default.moveItem(at: source, to: target)
+    var replaced = false
+    store.onRenameRecoveryMigrationCompleted = { _ in
+        do {
+            try Data("different owner".utf8).write(to: target, options: .atomic)
+            replaced = true
+        } catch { Issue.record(error) }
+    }
+    _ = await store.documentWasRenamed(from: source, to: target) { _, destination in
+        PhysicalFileIdentity(url: destination).fileObjectID == original
+    }
+    try #require(replaced)
+    let current = try #require(store.activeDocument)
+    #expect(current.fileURL == source)
+    #expect(current.text.isExactlyEqual(to: draft))
+    #expect(current.state == .dirty)
+    #expect(try Data(contentsOf: target) == Data("different owner".utf8))
+    #expect(try await recovery.load(for: target.absoluteString) == nil)
+    #expect(try await recovery.pendingMigrations().isEmpty)
+    let reopened = TabStore(sessionStore: session, recoveryBuffer: recovery)
+    await reopened.restoreSessionIfNeeded()
+    let restored = try #require(reopened.activeDocument)
+    #expect(restored.fileURL == source)
+    #expect(restored.text.isExactlyEqual(to: draft))
+    #expect(restored.state == .dirty)
+}

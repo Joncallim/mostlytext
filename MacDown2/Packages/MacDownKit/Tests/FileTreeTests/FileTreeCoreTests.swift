@@ -120,6 +120,34 @@ import Testing
     #expect(reopened.resolve(first)?.accessURL == first.resolvingSymlinksInPath().standardizedFileURL)
 }
 
+@MainActor
+@Test func replacedChildDoesNotReceiveTheOriginalRecentFolderGrant() throws {
+    let parent = temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: parent) }
+    let original = parent.appendingPathComponent("old", isDirectory: true)
+    let child = original.appendingPathComponent("sub", isDirectory: true)
+    let moved = parent.appendingPathComponent("new", isDirectory: true)
+    let replacement = moved.appendingPathComponent("sub", isDirectory: true)
+    let displaced = parent.appendingPathComponent("displaced", isDirectory: true)
+    try FileManager.default.createDirectory(at: child, withIntermediateDirectories: true)
+    let settings = FileTreePreferences(store: MemoryPreferenceStore())
+    let recents = RecentFolderRoots(preferences: settings)
+    recents.record(child)
+    let expected = try #require(FileTreeRootIdentity(url: child))
+    let deliver = recents.prepareRemap(from: original)
+    try FileManager.default.moveItem(at: original, to: moved)
+    try FileManager.default.moveItem(at: replacement, to: displaced)
+    try FileManager.default.createDirectory(at: replacement, withIntermediateDirectories: false)
+    try #require(FileTreeRootIdentity(url: replacement) != expected)
+    deliver(moved)
+    let reopened = try #require(try recents.resolve(#require(recents.roots.first)))
+    #expect(FileTreeRootIdentity(url: reopened.accessURL) == expected)
+    #expect(reopened.lexicalURL.standardizedFileURL == displaced.standardizedFileURL)
+    let restored = RecentFolderRoots(preferences: settings)
+    let next = try #require(try restored.resolve(#require(restored.roots.first)))
+    #expect(FileTreeRootIdentity(url: next.accessURL) == expected)
+}
+
 @Test func tenThousandEntryListingArrangementAndFlatteningBenchmark() throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     defer { try? FileManager.default.removeItem(at: root) }
