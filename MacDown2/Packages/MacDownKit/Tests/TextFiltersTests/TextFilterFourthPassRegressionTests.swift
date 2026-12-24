@@ -4,7 +4,7 @@ import Testing
 @testable import TextFilters
 
 /// Regressions from the fourth independent merge-gate pass over E14B.
-@Suite("TextFilter fourth-pass regressions")
+@Suite("TextFilter fourth-pass regressions", .serialized)
 struct TextFilterFourthPassRegressionTests {
     private static func command(
         _ script: String,

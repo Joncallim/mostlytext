@@ -5,7 +5,7 @@ import Testing
 /// Process-lifecycle coverage added by the E14B post-review remediation —
 /// split out of `TextFilterRunnerTests` to stay under the `type_body_length`
 /// lint budget, not because these tests belong to a different feature.
-@Suite("TextFilterRunner process lifecycle")
+@Suite("TextFilterRunner process lifecycle", .serialized)
 struct TextFilterProcessLifecycleTests {
     private static func command(
         _ script: String,

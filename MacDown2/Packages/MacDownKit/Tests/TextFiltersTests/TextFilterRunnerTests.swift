@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import TextFilters
 
-@Suite("TextFilterRunner")
+@Suite("TextFilterRunner", .serialized)
 struct TextFilterRunnerTests {
     private static func command(
         _ script: String,

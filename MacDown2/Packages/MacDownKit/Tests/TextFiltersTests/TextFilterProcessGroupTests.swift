@@ -6,7 +6,7 @@ import Testing
 /// Direct, sub-`TextFilterRunner` coverage of `TextFilterProcessGroup`
 /// itself: checked spawn setup, identity-pinned exit observation/reaping,
 /// and verified process-group membership.
-@Suite("TextFilterProcessGroup")
+@Suite("TextFilterProcessGroup", .serialized)
 struct TextFilterProcessGroupTests {
     private enum FixtureFailure: Error {
         case readiness
@@ -185,10 +185,10 @@ struct TextFilterProcessGroupTests {
             while group.verifiedMembershipState() == .live, ContinuousClock.now < deadline {
                 try await Task.sleep(for: .milliseconds(20))
             }
-            #expect(group.verifiedMembershipState() == .empty, "the leader must have reached its held-zombie state")
-
-            cleanup.reapLeader()
-
+            // With the observer disabled a failed reap leaves nobody to resume waitForExit.
+            // Keep cleanup armed until the registered owner can prove the leader has exited.
+            try #require(group.verifiedMembershipState() == .empty, "the leader must be a held zombie")
+            try #require(cleanup.reapLeader(), "reap the pinned leader before waiting for its status")
             #expect(kill(pid, 0) == -1 && errno == ESRCH)
             #expect(await group.waitForExit() == 0, "pre-reap observation must preserve the exit fact for late waiters")
         }

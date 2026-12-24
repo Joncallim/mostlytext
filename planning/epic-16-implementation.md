@@ -28,6 +28,45 @@ start when setup fails. Exercise both allocation sites with the same error
 values that the process group throws, without exhausting memory. Compare
 all four compiled languages and check that a real system detail is unchanged.
 
+#### Verification on 24 December 2026
+
+[Original alert](https://github.com/Joncallim/mostlytext/issues/3#issuecomment-8014883779)
+and [process test failures](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-8015086677)
+are separate observations.
+
+On macOS 26.5.1 arm64 with Swift 6.3.3, the two assertions in
+`commandSetupLocalizesItsOwnDetailAndKeepsTheSystemMessage` failed at
+`8cc98698` and passed at `eb0ce907`. For each of en, fr, ja and pl, I
+compiled the TextFilters catalog with `xcrun xcstringstool compile` and
+loaded its language resources as the module bundle for the optimized
+TextFilters package. I passed the two allocation errors through their
+descriptions and the outer command launch error. All eight messages
+matched. The eight system-error controls kept their original bytes.
+The translations await language review.
+
+The broader `swift test --force-resolved-versions --filter TextFiltersTests`
+run exposed a separate test problem. The original code at `560805bb`
+had nine failures with up to 40 simultaneous direct children observed.
+The translation build also exposed a wait with no active exit observer
+after a failed attempt to reap a live child. The same binary passed
+105 tests with `--no-parallel`.
+
+Serializing the cases inside each of seven process suites reduced peak
+observed children to eight. Both held-group cases still missed their
+one-second ready marker. Creating that file with a shell built-in alone
+left one miss. The fixture now supplies the fixed input directly to the
+shell. The real child still has to signal readiness and survive until
+explicit release. A separate late-waiter case requires confirmed exit
+and reaping before waiting with its observer disabled. Time bounds,
+inter-suite overlap and explicit concurrent invocations remain in force.
+
+The same 105 tests passed three times with package parallelism enabled
+(7.407, 7.571 and 7.029 seconds) and once serially (21.722 seconds).
+All runs used the same Debug test binary. Its SHA-256 was
+`38867b2bede1c11626e944ec8ab2f5d28c41e05da452e745447d1d578403e22d`.
+This measures command error handling and process fixtures. Installed
+app language and final command journeys remain separate.
+
 ### Duplicating themes in Settings
 
 When a user duplicates a theme, the new name starts with the label they

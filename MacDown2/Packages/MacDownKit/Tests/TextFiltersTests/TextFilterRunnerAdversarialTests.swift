@@ -6,7 +6,7 @@ import Testing
 /// Split out of `TextFilterRunnerTests` (§15's adversarial corpus, plus
 /// the second- and third-adversarial-pass process-lifetime regression
 /// tests it grew) to stay under the project's file-length budget.
-@Suite("TextFilterRunner adversarial corpus")
+@Suite("TextFilterRunner adversarial corpus", .serialized)
 struct TextFilterRunnerAdversarialTests {
     private enum FixtureFailure: Error {
         case expected

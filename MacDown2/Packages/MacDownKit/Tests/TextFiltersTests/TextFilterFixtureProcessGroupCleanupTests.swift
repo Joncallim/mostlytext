@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import TextFilters
 
-@Suite("TextFilter process-group cleanup ownership")
+@Suite("TextFilter process-group cleanup ownership", .serialized)
 struct FixtureProcessGroupCleanupTests {
     private final class ReapTransitionProbe: @unchecked Sendable {
         private let entered = DispatchSemaphore(value: 0)
