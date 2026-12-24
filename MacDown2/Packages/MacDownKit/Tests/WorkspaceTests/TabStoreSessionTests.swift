@@ -48,10 +48,12 @@ struct TabStoreSessionTests {
         try Data("old".utf8).write(to: before)
         let buffer = RecoveryBuffer(recoveryDirectory: root)
         let session = WorkspaceSessionStore(fileURL: directory.appendingPathComponent("session.json"))
-        let store = TabStore(sessionStore: session, recoveryBuffer: buffer)
+        // The window's delayed autosave must not write to the coordinator's
+        // canonical session behind the refusing rename publisher.
+        let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
         let first = try await FileDocument.create(fileURL: before, recoveryBuffer: buffer).load()
         store.newTab(document: first)
-        try #require(await store.saveSession(verifyingPublication: true))
+        try #require(session.saveSessionVerified(store.currentSession()))
         store.setRenameSessionPublisher { false }
         try FileManager.default.moveItem(at: before, to: after)
         try #require(await !store.documentWasRenamed(from: before, to: after))
