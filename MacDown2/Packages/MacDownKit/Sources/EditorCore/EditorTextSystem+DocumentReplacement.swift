@@ -22,7 +22,7 @@ public extension EditorTextSystem {
         let oldLength = (textView.string as NSString).length
         guard !replacement.isExactlyEqual(to: textView.string) else { return }
         let newLength = (replacement as NSString).length
-        let selection = textView.selectedRange()
+        let selection = selectionSet.primaryRange
 
         textView.breakUndoCoalescing()
         textView.insertText(replacement, replacementRange: NSRange(location: 0, length: oldLength))

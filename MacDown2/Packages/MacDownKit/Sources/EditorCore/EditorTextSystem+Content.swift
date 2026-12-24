@@ -95,7 +95,7 @@ public extension EditorTextSystem {
             fragmentOffset = nil
         }
         return EditorViewportSnapshot(
-            selectedRange: selectedRange,
+            selectedRange: selectionSet.primaryRange,
             scrollOffset: scrollOffset,
             topVisibleUTF16Offset: sourceLocation,
             topVisibleFragmentOffset: fragmentOffset

@@ -219,10 +219,14 @@ struct DocumentEditorSplitView: View {
         }
         .onChange(of: outlineController.pendingJSONJumpSourceRange) { _, sourceRange in
             guard sourceRange != nil else { return }
-            let system = isJSON ? outlineTarget()?.editor : nil
-            guard let range = outlineController.consumeJSONJump(forLiveText: system?.text), let system else { return }
+            let target = isJSON ? outlineTarget() : nil
+            guard let range = outlineController.consumeJSONJump(forLiveText: target?.text), let target else { return }
             coordinator?.folderSearchNavigationDidChange()
-            system.revealSelection(utf16Range: NSRange(range), flash: true, animated: true)
+            if let editor = target.editor {
+                editor.revealSelection(utf16Range: NSRange(range), flash: true, animated: true)
+            } else if !previewLayout.showsEditor {
+                rememberOutlineSelection(NSRange(range), matching: target.text)
+            }
         }
     }
 

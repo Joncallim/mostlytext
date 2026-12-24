@@ -341,7 +341,7 @@ private extension WindowController {
         ExternalFileController(
             model: model,
             editorStore: editorStore,
-            identity: model.tabStore.activeTab?.id.uuidString ?? UUID().uuidString,
+            identity: model.tabStore.activeTabID?.uuidString,
             coordinator: coordinator,
             monitor: AppDelegate.uiTestingFileMonitorDebounce.map { DocumentFileMonitor(debounce: $0) }
                 ?? DocumentFileMonitor(),

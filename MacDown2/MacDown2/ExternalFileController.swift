@@ -30,7 +30,7 @@ final class ExternalFileController {
     @ObservationIgnored let monitor: DocumentFileMonitor
     @ObservationIgnored weak var model: WorkspaceModel?
     @ObservationIgnored private let editorStore: EditorTextSystemStore
-    @ObservationIgnored private let identity: String
+    @ObservationIgnored private let initialEditorIdentity: String?
     @ObservationIgnored let recoveryExecutor: any RecoveryActionExecuting
     @ObservationIgnored weak var coordinator: WindowCoordinator?
     @ObservationIgnored weak var owner: WindowController?
@@ -67,14 +67,14 @@ final class ExternalFileController {
     init(
         model: WorkspaceModel,
         editorStore: EditorTextSystemStore,
-        identity: String,
+        identity: String?,
         coordinator: WindowCoordinator? = nil,
         monitor: DocumentFileMonitor = DocumentFileMonitor(),
         recoveryExecutor: any RecoveryActionExecuting = DefaultRecoveryActionExecutor()
     ) {
         self.model = model
         self.editorStore = editorStore
-        self.identity = identity
+        initialEditorIdentity = identity
         self.coordinator = coordinator
         self.monitor = monitor
         self.recoveryExecutor = recoveryExecutor
@@ -227,11 +227,14 @@ final class ExternalFileController {
     }
 
     var boundEditor: EditorTextSystem? {
-        editorStore.existingSystem(for: identity)
+        // A new window is created before recovery admits its first tab.
+        // Resolve that tab only within the window's own model and editor store.
+        guard let key = initialEditorIdentity ?? model?.tabStore.activeTabID?.uuidString else { return nil }
+        return editorStore.existingSystem(for: key)
     }
 
     func replaceEditorText(with text: String) {
-        guard let system = editorStore.existingSystem(for: identity) else { return }
+        guard let system = boundEditor else { return }
         system.replaceTextFromExternal(text, preserving: system.requestedOrVisiblePosition(), clearUndo: true)
     }
 }

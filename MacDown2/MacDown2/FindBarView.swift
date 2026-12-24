@@ -297,7 +297,7 @@ extension FindBarView {
         system?.setFindHighlights(matches: [], currentIndex: nil)
         // Sampled only when "In Selection" is being (re)established; every
         // other refresh uses the model's retained domain (#183 F03).
-        let selection = sampleSelection ? system?.selectedRange : nil
+        let selection = sampleSelection ? system?.selectionSet.primaryRange : nil
         let intentToken = reveal ? (navigationToken ?? onNavigationIntent()) : nil
         let request = model.beginSearch(in: text, selection: selection, preferringLocationNear: anchor)
         let generation = model.searchGeneration

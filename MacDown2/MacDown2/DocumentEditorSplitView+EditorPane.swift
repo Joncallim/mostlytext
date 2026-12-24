@@ -36,7 +36,7 @@ extension DocumentEditorSplitView {
                     onClearRecentQueries: { findStore.clearRecentQueries() },
                     text: text,
                     editor: { editorStore.existingSystem(for: identity) },
-                    initialAnchor: editorStore.existingSystem(for: identity)?.selectedRange.location ?? 0,
+                    initialAnchor: editorStore.existingSystem(for: identity)?.selectionSet.primaryRange.location ?? 0,
                     onMatchesChanged: { reveal, navigationToken in
                         applyFindHighlights(findModel, reveal: reveal, navigationToken: navigationToken)
                     },
