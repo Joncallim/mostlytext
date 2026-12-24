@@ -5,7 +5,6 @@ import Foundation
 struct StrictThemeJSON {
     private let bytes: [UInt8]
     private var offset = 0
-    private var containsArray = false
 
     static func check(_ data: Data) throws {
         guard String(data: data, encoding: .utf8) != nil else { throw ThemeFileError.invalidJSON }
@@ -15,9 +14,6 @@ struct StrictThemeJSON {
         try scanner.value(depth: 0)
         scanner.whitespace()
         guard scanner.offset == scanner.bytes.count else { throw ThemeFileError.invalidJSON }
-        // Arrays are never theme fields. Finish the scan first so malformed
-        // shapes cannot hide duplicate keys or excessive nesting at startup.
-        guard !scanner.containsArray else { throw ThemeFileError.invalidField("array") }
     }
 
     private var peek: UInt8? {
@@ -51,8 +47,9 @@ struct StrictThemeJSON {
         }
     }
 
+    /// Inspect even unsupported shapes for duplicates and nesting. The
+    /// structure check rejects arrays after verifying the JSON syntax.
     private mutating func array(depth: Int) throws {
-        containsArray = true
         offset += 1
         whitespace()
         if peek != 0x5D {

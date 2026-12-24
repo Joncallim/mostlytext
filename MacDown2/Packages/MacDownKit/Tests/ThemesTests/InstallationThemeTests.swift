@@ -77,7 +77,7 @@ struct InstallationThemeTests {
         root["tokenStyles"] = [Any]()
         let bytes = try JSONSerialization.data(withJSONObject: root)
         try bytes.write(to: fixture.url(file.stableID))
-        #expect(throws: ThemeFileError.invalidField("array")) { try ThemeFile.decode(bytes) }
+        #expect(throws: ThemeFileError.invalidField("tokenStyles")) { try ThemeFile.decode(bytes) }
         #expect(try rejected(fixture).currentURL == fixture.url(file.stableID))
         try ThemeCatalogStore.validateInstallationThemes(in: fixture.root, context: .establishedCatalog)
         #expect(try fixture.bytes(file.stableID) == bytes)
