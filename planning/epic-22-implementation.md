@@ -2282,3 +2282,15 @@ Keep modified gestures and marked input under their existing owners.
 Compare the word on screen against an insertion-only baseline and a
 native word selection. Check real clicks at the same interior character,
 the exact next edit and Undo in the disposable guest.
+
+### Restrict missing selection drawing to the damaged rows
+
+A viewport expressed as whole paragraphs is unsuitable for drawing
+selections in a wrapped paragraph. It can include thousands of hits
+outside the damaged row, or be unavailable when the last paragraph is
+longer than the viewport fallback admits. Check a partially clipped
+first line and a long final line with wrapping off. Measure the number
+of ranges sent to TextKit for one row of a paragraph with 8,192 words.
+Use the text container origin to find damaged visual lines, the sorted
+selection ranges to find overlaps and TextKit's own segment geometry
+to paint. Keep the highlighter's separate admission limits intact.

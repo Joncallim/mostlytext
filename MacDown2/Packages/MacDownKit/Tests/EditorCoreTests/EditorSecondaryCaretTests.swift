@@ -23,10 +23,10 @@ struct EditorSecondaryCaretTests {
     }
 
     private func mount(
-        text: String,
+        text: String, configuration: EditorConfiguration = .default,
         frame: NSRect = NSRect(x: 0, y: 0, width: 200, height: 80)
     ) throws -> Mounted {
-        let system = EditorTextSystem(identity: UUID().uuidString, initialText: text, configuration: .default)
+        let system = EditorTextSystem(identity: UUID().uuidString, initialText: text, configuration: configuration)
         let textView = try #require(system.textView as? EditorTextView)
         let scrollView = NSScrollView(frame: frame)
         scrollView.documentView = textView
@@ -47,8 +47,9 @@ struct EditorSecondaryCaretTests {
     /// `NSImage(size:flipped:drawingHandler:)` is the correct technique here
     /// (a hand-built bitmap context does not auto-flip; `cacheDisplay`
     /// unreliably captures `draw(_:)`'s output for a layer-backed view).
-    private func render(_ textView: EditorTextView, dirtyRect: NSRect? = nil) throws -> NSBitmapImageRep {
-        let bounds = textView.bounds
+    private func render(_ textView: EditorTextView, dirtyRect: NSRect? = nil,
+                        canvas: NSRect? = nil) throws -> NSBitmapImageRep {
+        let bounds = canvas ?? textView.bounds
         let rectToDraw = dirtyRect ?? bounds
         let image = NSImage(size: bounds.size, flipped: true) { _ in
             textView.draw(rectToDraw)
@@ -113,6 +114,38 @@ struct EditorSecondaryCaretTests {
         try #require(system.undoManager.canUndo)
         system.undoManager.undo()
         #expect(system.text == text)
+    }
+
+    @Test(arguments: [false, true])
+    func fallbackWordAtTheVisibleEdge(longLine: Bool) throws {
+        var config = EditorConfiguration.default
+        config.wrapsLines = !longLine
+        let text = "zero cat " + (longLine ? String(repeating: "a", count: 65536)
+            : String(repeating: "\nnext", count: 24))
+        let mounted = try mount(text: text, configuration: config)
+        defer { mounted.window.orderOut(nil) }
+        let view = mounted.textView
+        let clip = try #require(view.enclosingScrollView?.contentView)
+        let canvas = NSRect(x: 0, y: 0, width: 200, height: 80)
+        view.frame.size.height = longLine ? 80 : 640
+        let caret = NSRange(location: 2, length: 0)
+        let word = NSRange(location: 5, length: 3)
+        mounted.system.selectedRange = caret
+        let frame = view.convert(mounted.window.convertFromScreen(
+            view.firstRect(forCharacterRange: word, actualRange: nil)
+        ), from: nil)
+        try #require(frame.width > 8 && frame.height > 6)
+        if !longLine {
+            clip.scroll(to: NSPoint(x: 0, y: frame.maxY - 5))
+            try #require(view.visibleRect.minY > frame.minY)
+        }
+        let dirty = frame.intersection(view.visibleRect)
+        try #require(dirty.height > 2)
+        let baseline = try render(view, dirtyRect: dirty, canvas: canvas)
+        mounted.system.selectionSet = EditorSelectionSet(ranges: [caret, word], primaryIndex: 0)
+        try #require(view.selectedRanges.map(\.rangeValue) == [caret])
+        let painted = try render(view, dirtyRect: dirty, canvas: canvas)
+        #expect(changedPixels(baseline, painted, in: dirty, bounds: canvas) > 10)
     }
 
     private func changedPixels(_ before: NSBitmapImageRep, _ after: NSBitmapImageRep,
