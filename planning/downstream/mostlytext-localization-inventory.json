@@ -8071,7 +8071,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ExternalFileStatusView.swift:152"
+        "MacDown2/MacDown2/ExternalFileStatusView.swift:143"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -8104,7 +8104,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ExternalFileStatusView.swift:158"
+        "MacDown2/MacDown2/ExternalFileStatusView.swift:149"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -14047,7 +14047,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ExternalFileStatusView.swift:161"
+        "MacDown2/MacDown2/ExternalFileStatusView.swift:152"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -14082,7 +14082,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ExternalFileStatusView.swift:149"
+        "MacDown2/MacDown2/ExternalFileStatusView.swift:140"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -14117,7 +14117,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/ExternalFileStatusView.swift:155"
+        "MacDown2/MacDown2/ExternalFileStatusView.swift:146"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
