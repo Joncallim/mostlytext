@@ -12,6 +12,10 @@ import re
 import subprocess
 from preview_compiled_inputs import PHASES, capture as capture_compiled, check_host, verify_execution
 
+# Pin independently of runtime discovery. The suite contract compares this
+# with the selected Swift methods, including one Release-only measurement.
+INITIAL_TESTS = {"Debug": 70, "Release": 71}
+
 if sys.flags.optimize:
     raise SystemExit("Optimized Python is refused before Preview diagnostic preparation")
 
@@ -94,7 +98,7 @@ if args.verify:
                     or proof['compiled_inputs_unchanged_after'] is not True
                     or proof['actual_owned_app_matches_captured_executable'] is not True):
                 raise SystemExit('Compiled phase was omitted, changed or retargeted')
-            count = ((67 if args.configuration == 'Release' else 66) if phase == 'initial' else
+            count = (INITIAL_TESTS[args.configuration] if phase == 'initial' else
                      1 if phase == 'selection' else 3 if args.pair == 'viewport' else 4)
             failed = (3 if args.pair == 'viewport' else 1) if phase.endswith('-mutant') else 0
             wanted = {'totalTestCount': count, 'passedTests': count - failed, 'failedTests': failed,
@@ -129,7 +133,7 @@ if args.verify:
         for suite in suites:
             if not re.search(r'Suite "' + re.escape(suite) + r'" passed' , log):
                 raise SystemExit(suite + " did not execute successfully")
-        count = 67 if args.configuration == "Release" else 66
+        count = INITIAL_TESTS[args.configuration]
         if not re.search(r"Test run with " + str(count) + r" tests in " + str(len(suites)) + r" suites passed", log):
             raise SystemExit("Every selected consumer test must finish; partial restarts are not accepted")
         ownership = re.findall(
@@ -143,6 +147,9 @@ if args.verify:
             "failedAutomaticDirectoryOpenStopsItsStartedScope",
             "scopeStartStopBalancesAcrossLoadSupersedeAndWindowClose",
             "staleNavigationCallbacksCannotSettleARecoveredSavedPage",
+            "grantChangesOnDirtyHTMLExplainSourceWithoutLoadingAnUnsavedPage",
+            "secondProcessLossRetiresThePageAndKeepsTheExplanationUntilANewSave",
+            "returningFromSourceToADirtyPageProvidesAReadableAlternative",
             "aNoWriteNativeCopyCannotReuseAnEarlierImage",
             "fileStoreBOMDocumentsRenderAsUTF8WithoutRewritingOriginalBytes",
             "nonUTF8HTMLResourcesKeepBOMBytesAndAuthoritativeResponseProtection",
@@ -165,6 +172,8 @@ if args.verify:
         ]:
             if not re.search(r"Test " + re.escape(function) + r"\(\) passed", log):
                 raise SystemExit("Required production resource control did not pass: " + function)
+        if "Test narrowUntrustedPreviewLeavesContentAndFolderActionVisible(_:) with 2 test cases passed" not in log:
+            raise SystemExit("Both narrow untrusted Preview formats must pass")
         if "PREVIEW_NETWORK_CONTROL live=true loaded=true deniedRequests=0" not in log:
             raise SystemExit("Independent live listener and actual WebKit containment did not execute")
         if args.configuration == "Release" and "PREVIEW_RELEASE_PROBE sourceBytes=4194304" not in log:

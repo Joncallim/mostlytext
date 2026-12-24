@@ -101,10 +101,17 @@ class SuiteContract(unittest.TestCase):
 
     def test_initial_results_require_every_selected_method(self):
         code = compile(ast.Expression(count_expression(self.results)), '<native-count-policy>', 'eval')
-        for configuration, count in initial_counts().items():
+        pins = [n.value for n in self.results.body if isinstance(n, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == 'INITIAL_TESTS' for t in n.targets)]
+        self.assertEqual(len(pins), 1)
+        values = ast.literal_eval(pins[0])
+        expected = initial_counts()
+        self.assertEqual(values, expected)
+        for configuration, count in expected.items():
             with self.subTest(configuration=configuration):
                 args = SimpleNamespace(configuration=configuration, pair='viewport')
-                self.assertEqual(eval(code, {'__builtins__': {}}, {'args': args, 'phase': 'initial'}), count)
+                context = {'INITIAL_TESTS': values, 'args': args, 'phase': 'initial'}
+                self.assertEqual(eval(code, {'__builtins__': {}}, context), count)
 
     def test_previous_three_function_experiments_are_refused(self):
         class PreviousCount(ast.NodeTransformer):
