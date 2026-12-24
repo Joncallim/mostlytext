@@ -12,41 +12,13 @@ import Workspace
 @MainActor
 struct WindowCoordinatorSaveAsPublicationTests {
     @Test func saveAsRetryPublishesDestinationThroughItsOwnPendingAction() async throws {
-        let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString, isDirectory: true)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let sourceURL = directory.appendingPathComponent("source.md")
-        let destinationURL = directory.appendingPathComponent("destination.md")
-        try "disk".write(to: sourceURL, atomically: true, encoding: .utf8)
-
-        let sessions = ToggleSessionStore()
-        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
-        let preferences = FileTreePreferences.isolated()
-        let coordinator = WindowCoordinator(
-            sessionStore: sessions,
-            recoveryBuffer: recovery,
-            themeController: ThemeController(),
-            grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: preferences,
-            recentFolderRoots: RecentFolderRoots(preferences: preferences),
-            recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel(),
-            workspaceStateStore: TestWorkspaceStateStore()
-        )
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let sessions = fixture.sessions
         let panel = FakeFilePanelProvider()
+        let destinationURL = fixture.url("destination")
         panel.nextSaveURL = destinationURL
-        let model = coordinator.makeWindowModel(panel: panel)
-        let document = try FileDocument(fileURL: sourceURL, recoveryBuffer: recovery).load().updatingText("draft")
-        model.tabStore.newTab(document: document)
-        let controller = WindowController(
-            model: model,
-            coordinator: coordinator,
-            themeController: ThemeController(),
-            grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: preferences
-        )
-        coordinator.controllers = [controller]
+        let model = try fixture.openDraft("source", panel: panel)
 
         await model.saveAs()
         #expect(model.hasPendingRecoveryCleanup)
@@ -217,22 +189,70 @@ struct WindowCoordinatorSaveAsPublicationTests {
         try await fixture.expectRestoredDraft(WindowSessionFixture.draft)
     }
 
-    @Test func saveSessionReportsFailureWhenNoControllerCanOwnAnUnverifiedPublication() async {
-        let sessions = ToggleSessionStore()
-        let preferences = FileTreePreferences.isolated()
-        let coordinator = WindowCoordinator(
-            sessionStore: sessions,
-            recoveryBuffer: .isolatedForTest(),
-            themeController: ThemeController(),
-            grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: preferences,
-            recentFolderRoots: RecentFolderRoots(preferences: preferences),
-            recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel(),
-            workspaceStateStore: TestWorkspaceStateStore()
-        )
+    @Test(arguments: ["save", "move", "during"])
+    func firstEditAtANewPathSurvivesRestartBeforeRetry(_ path: String) async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let model = try fixture.openDraft("A", clean: path == "move")
+        let old = try #require(model.activeDocument)
+        fixture.sessions.acceptsWrites = true
+        try #require(await fixture.coordinator.saveSession())
+        fixture.sessions.acceptsWrites = false
+        let new = fixture.url("B")
+        let edit = "edited on B \u{212B} e\u{301}\r\n"
 
-        let result = await coordinator.saveSessionResult()
+        if path == "move" {
+            try await fixture.move(model, to: new)
+        } else {
+            if path == "during" {
+                fixture.coordinator.afterSessionRecoveryPersisted = { [weak coordinator = fixture.coordinator] in
+                    coordinator?.afterSessionRecoveryPersisted = nil
+                    model.tabStore.updateActiveDocument { $0.edited(text: edit) }
+                }
+            }
+            await model.saveAs(to: new, expecting: old)
+            try #require(model.hasPendingRecoveryCleanup)
+        }
+        if path != "during" {
+            try #require(model.activeDocument?.state == .clean)
+            model.tabStore.updateActiveDocument { $0.edited(text: edit) }
+        }
+        let current = try #require(model.activeDocument)
+        try #require(current.fileURL == new)
+        try #require(await model.tabStore.saveSession())
+        try #require(fixture.sessions.loadSession()?.tabs.first?.fileURL == old.fileURL)
+        let draft = try await current.recoveryBuffer.load(for: current.id, epoch: current.recoveryEpoch)
+        try #require(draft?.isExactlyEqual(to: edit) == true)
+        try await fixture.expectRestoredDraft(edit)
+    }
+
+    @Test(arguments: [false, true])
+    func unresolvedDestinationPreventsSidebarMovesBeforeChangingDisk(folder: Bool) async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let model = try fixture.openDraft("A")
+        let directory = fixture.directory.appendingPathComponent("child")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        let second = directory.appendingPathComponent("B.md")
+        try await model.saveAs(to: second, expecting: #require(model.activeDocument))
+        try #require(model.hasPendingRecoveryCleanup)
+        let source = folder ? directory : second
+
+        #expect(throws: FileTreeOperationError.staleOperation) {
+            _ = try SidebarMove(from: source, coordinator: fixture.coordinator)
+        }
+        #expect(try Data(contentsOf: second) == Data(WindowSessionFixture.draft.utf8))
+        fixture.sessions.acceptsWrites = true
+        await model.retryRecoveryCleanup()
+        try #require(!model.hasPendingRecoveryCleanup)
+        _ = try SidebarMove(from: source, coordinator: fixture.coordinator)
+        #expect(fixture.sessions.loadSession()?.tabs.first?.fileURL == second.standardizedFileURL)
+    }
+
+    @Test func saveSessionReportsFailureWhenNoControllerCanOwnAnUnverifiedPublication() async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let result = await fixture.coordinator.saveSessionResult()
         if case .sessionPublicationFailed = result {
         } else {
             Issue.record("Expected an explicit session-publication failure")
@@ -285,17 +305,21 @@ private struct WindowSessionFixture {
         directory.appendingPathComponent(name + ".md").standardizedFileURL
     }
 
-    func openDraft(_ name: String) throws -> WorkspaceModel {
+    func openDraft(
+        _ name: String, clean: Bool = false, panel: FakeFilePanelProvider? = nil
+    ) throws -> WorkspaceModel {
         let source = url(name)
         try "disk".write(to: source, atomically: true, encoding: .utf8)
-        let model = coordinator.makeWindowModel(panel: FakeFilePanelProvider())
+        let model = coordinator.makeWindowModel(panel: panel ?? FakeFilePanelProvider())
         let document = try FileDocument(fileURL: source, recoveryBuffer: coordinator.recoveryBuffer)
-            .load().updatingText(Self.draft)
-        model.tabStore.newTab(document: document)
+            .load()
+        model.tabStore.newTab(document: clean ? document : document.updatingText(Self.draft))
         let owner = coordinator.makeWindowController(model: model)
         coordinator.controllers.append(owner)
         // Deliver the observation explicitly so the file watcher cannot race it.
-        owner.externalFileController.dispose()
+        if panel == nil {
+            owner.externalFileController.dispose()
+        }
         return model
     }
 
