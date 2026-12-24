@@ -8,7 +8,9 @@ struct SessionEditRefresh {
     // competing handoff can retire that priority.
     var structuralChange = false
     var requested = false
-    var waitingForEdits = false
+    // A waiting timer can yield to an explicit publication. Once it
+    // starts capturing, it must finish validation or be cancelled.
+    var waiting = false
     var explicitWriters = 0
 }
 
@@ -29,7 +31,7 @@ extension WindowCoordinator {
         saveTask?.cancel()
         guard !terminationSaveInProgress else { return }
         editRefresh.structuralChange = true
-        armSessionSave(forEdits: false)
+        armSessionSave()
     }
 
     /// A delayed observation may describe the generation an explicit
@@ -44,20 +46,25 @@ extension WindowCoordinator {
         guard editRefresh.requested, !terminationSaveInProgress, editRefresh.explicitWriters == 0 else { return }
         if let task = saveTask, !task.isCancelled {
             // Leave structural deadlines and in-flight writes alone.
-            guard restartDelay, editRefresh.waitingForEdits else { return }
+            guard restartDelay, editRefresh.waiting, !editRefresh.structuralChange else { return }
             task.cancel()
+            saveTask = nil
+            editRefresh.waiting = false
         }
         guard !controllers.contains(where: \.model.hasPendingRecoveryCleanup) else { return }
-        armSessionSave(forEdits: !editRefresh.structuralChange)
+        armSessionSave()
     }
 
-    private func armSessionSave(forEdits: Bool) {
-        editRefresh.waitingForEdits = forEdits
+    private func armSessionSave() {
+        editRefresh.waiting = true
         saveTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(300))
             guard let self, !Task.isCancelled else { return }
-            editRefresh.waitingForEdits = false
-            if forEdits, editRefresh.explicitWriters > 0 {
+            editRefresh.waiting = false
+            // Neither type of deadline can take either explicit
+            // attempt. A verified save satisfies both kinds of work.
+            if editRefresh.explicitWriters > 0 {
+                editRefresh.requested = true
                 saveTask = nil
                 return
             }
@@ -81,10 +88,10 @@ extension WindowCoordinator {
     func retireSessionRefresh() {
         editRefresh.structuralChange = false
         editRefresh.requested = false
-        if editRefresh.waitingForEdits {
+        if editRefresh.waiting {
             saveTask?.cancel()
             saveTask = nil
-            editRefresh.waitingForEdits = false
+            editRefresh.waiting = false
         }
     }
 }

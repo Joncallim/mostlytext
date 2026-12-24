@@ -170,6 +170,7 @@ extension WindowCoordinator {
     func cancelAndDrainScheduledSessionSaveForTermination() async {
         let pendingSave = saveTask
         saveTask = nil
+        editRefresh.waiting = false
         pendingSave?.cancel()
         await pendingSave?.value
     }
