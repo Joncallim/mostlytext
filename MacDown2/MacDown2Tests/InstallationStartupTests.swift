@@ -86,7 +86,12 @@ struct InstallationStartupTests {
         let fixture = try Fixture(); defer { fixture.cleanup() }
         let openings = Mutex(0)
         var sourceUnavailable = true
-        let source = try InstallationPreferences(application: ["development": true], workspace: nil)
+        // A journal replay preserves development preferences exactly. The
+        // updater must isolate those keys instead of deleting migration data.
+        let source = try InstallationPreferences(application: [
+            "development": true, "SUFeedURL": "https://legacy.invalid/old.xml",
+            "SUEnableAutomaticChecks": true, "SUAutomaticallyUpdate": true,
+        ], workspace: nil)
         let controller = fixture.controller(beforeOpening: {
             try openings.withLock { count in
                 count += 1
@@ -113,6 +118,10 @@ struct InstallationStartupTests {
         #expect(controller.phase == .ready && ready == 1)
         #expect(openings.withLock { $0 } == 3)
         #expect(try fixture.publisher.snapshot().digests == source.digests)
+        let imported = try #require(UserDefaults.standard.persistentDomain(forName: fixture.app))
+        #expect(imported["SUEnableAutomaticChecks"] as? Bool == true)
+        #expect(imported["SUFeedURL"] as? String == "https://legacy.invalid/old.xml")
+        #expect(UserDefaults.standard.persistentDomain(forName: fixture.app + ".Updates") == nil)
     }
 }
 

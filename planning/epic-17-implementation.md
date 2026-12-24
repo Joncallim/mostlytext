@@ -1,5 +1,58 @@
 # MostlyText installation, command line and update implementation
 
+## Comparing a signed disk image with the installed app (24 December 2026)
+
+The owner needs to know which app actually ran after installation or
+update. On main `e7040b454c418a3065d81e96ac1520b65aae8af6`, signing
+records the source and Apple decisions. Sparkle checks the image record
+when preparing a feed. Neither consumes the installed guest's files.
+Two valid signed builds can have the same display version. The earlier
+private 6 and 7 comparison used scripts edited for those individual
+builds. Keep those records and their first failures.
+
+Use one read-only command in `release/macos` before transferring a
+reviewed image and again with the inventory from the isolated guest.
+It checks a production-channel rehearsal, without contacting a developer
+account, changing the update service or launching the product. The
+operator supplies an independently selected commit, Team ID, digest of
+the approved public key and final DMG digest. Never take those expected
+values from the guest. Use the tracked source for that commit in a clean
+checkout, the original build records, the existing release parser and
+the strict artifact check. Stop on any ambiguous input.
+
+* Check the final image before mounting. Check both Apple decisions,
+  their job IDs and the ticket entries for the image and every listed
+  executable slice. The submitted DMG hash predates stapling. The
+  transfer hash covers the stapled image. Keep those separate.
+* Use a single private read-only mount. Check the app, license and
+  Applications link. Verify the app, extension, worker and CLI,
+  including their signing identities, update settings and pinned
+  resources. Detach only that mount, including on failure. No image
+  operations on CI and no GUI on the owner's Mac.
+* Bind the complete file and link inventory to the installed observation.
+  Preserve the original guest format. Ignore enumeration order and
+  normalize names to NFC for HFS+ and APFS. Reject collisions. Compare
+  raw file digests, sizes and literal link targets. Never follow a
+  path supplied by a guest. Record the actual counts and input hashes.
+  Absent guest data means the installation comparison did not run.
+* Keep execution serial. Limit input sizes, stream large files and
+  bound child process lifetimes. A diagnostic must identify the failed
+  step without including private command output. The input directories
+  and guest observation must be trusted, quiescent and operator-owned.
+  The result describes regular files and links at capture time. It
+  cannot establish who collected them, Gatekeeper launch, UI behavior,
+  metadata preservation or the release decision.
+
+First exercise malformed records, swapped but valid inventories,
+missing or extra members, different helpers, links and Apple jobs in
+the existing compliance suite. Repeat with assertions disabled. Then
+compare the two preserved rehearsal images, the original installation,
+the upgraded installation and the separate migration installation.
+Exchange the two installed inventories as a negative control. Preserve
+all results. See the [operator instructions](../release/macos/INSTALLATION.md).
+These changes affect no app, signing action, network service, UI string,
+export or permission. Stop before any rebuild, upload or publication.
+
 ## Retrying installation and checking the installer (22 December 2026)
 
 On `3134dad2`, a retry could keep a reference to a closed migration
@@ -429,3 +482,41 @@ application or signed launch is exercised by local controls. The binding source
 unit, real-file tests and limits are in `downstream/bounded-cli-metadata.md`.
 This is source hardening for #18/#183, not installed CLI or signed native
 acceptance. Local app/UI targets compile only; full hosted checks remain required.
+
+## Keeping update consent separate from imported settings
+
+Sparkle normally asks about automatic checks on the
+[second launch](https://github.com/sparkle-project/Sparkle/blob/ab7d71291238df6e0492143b120c9b696a35f603/Sparkle/SPUUpdater.m#L398-L421)
+in MostlyText's own updater domain. A development preference must neither choose another
+feed nor grant automatic downloads. A choice made in this domain must
+survive an ordinary upgrade. Keep the migration journal, its hashes and its
+copy of the old settings intact.
+
+Sparkle 2.10.1 reads an optional
+[SUDefaultsDomain](https://sparkle-project.org/documentation/customization/)
+from the bundle. Use `app.mostlytext.MostlyText.Updates`. Otherwise
+[the host](https://github.com/sparkle-project/Sparkle/blob/ab7d71291238df6e0492143b120c9b696a35f603/Sparkle/SUHost.m#L53-L70)
+uses ordinary application defaults. In that case an imported feed takes
+priority over the Info.plist and the old automatic-check preference can
+suppress the first prompt. Keep a strong reference to an updater delegate.
+It returns [the fixed production feed](https://github.com/sparkle-project/Sparkle/blob/ab7d71291238df6e0492143b120c9b696a35f603/Sparkle/SPUUpdater.m#L1154-L1168)
+even if a feed override is present in updater defaults.
+
+Check both settings before activation, before submitting a staged release
+and on both members of the private upgrade rehearsal. Preserve the existing
+key and signed feed checks. Do not start Sparkle until installation is ready.
+Retest with isolated old preferences and explicit opt-in and opt-out in the
+new domain. Confirm the actual prompt and remembered choice separately
+on the installed pair. Development and beta builds remain inactive.
+
+
+An isolated stopped updater from the pinned framework reproduced the failure.
+An application domain containing `SUFeedURL`, `SUEnableAutomaticChecks`
+and `SUAutomaticallyUpdate` overrode the bundled URL and enabled both
+automatic checks and installs. With the dedicated domain, the same probe
+saw the bundled URL and both options off. A conflicting URL in the
+updater domain also left the feed unchanged. Toggling automatic checks
+there changed only the updater's decision. The application values were
+unchanged. This exercise used a temporary bundle and private preference
+suites without starting the updater or issuing a request. Prompt timing
+and a completed upgrade require the running signed app.

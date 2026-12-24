@@ -274,6 +274,8 @@ STAGED_FEED_URL="$(defaults read "$APP/Contents/Info" SUFeedURL)" \
   || fail "staged appcast URL setting could not be read"
 [[ "$STAGED_FEED_URL" == "$UPDATE_FEED_URL" ]] \
   || fail "staged appcast URL differs from the requested channel"
+[[ "$(defaults read "$APP/Contents/Info" SUDefaultsDomain)" == app.mostlytext.MostlyText.Updates ]] \
+  || fail "staged Sparkle preferences domain is missing or shared with app settings"
 if [[ "$MODE" == "closed-beta" || -n "$UPDATE_PUBLIC_ED_KEY" ]]; then
   STAGED_UPDATE_PUBLIC_ED_KEY="$(defaults read "$APP/Contents/Info" SUPublicEDKey)" \
     || fail "staged Sparkle public key setting could not be read"
