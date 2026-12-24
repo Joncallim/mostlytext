@@ -7,6 +7,10 @@ fixed ordinary names, but a name with two suffixes exposed another case.
 The [interrupted save and editor checks](ownership.md) extend this work to
 concurrent changes, Undo, folder permissions and exported documents.
 
+The [selection and file ownership review](selection-and-handoff.md)
+covers the corrections after integration. The [installation review](installation-drafts.md)
+checks which draft survives when old sessions and case aliases coexist.
+
 ## First failures
 
 The [first report](https://github.com/Joncallim/mostlytext/issues/17#issuecomment-7983800926)
