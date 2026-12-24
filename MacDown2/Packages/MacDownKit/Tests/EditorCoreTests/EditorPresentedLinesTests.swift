@@ -132,9 +132,16 @@ struct EditorMarkedLineTests {
             view.setMarkedText("次\n", selectedRange: NSRange(location: 2, length: 0), replacementRange: next)
             try verifyActive(system)
             let beforeCommit = system.text
+            var untracked = false
+            system.textChangeObserver = { change in
+                if case .untracked = change {
+                    untracked = true
+                }
+            }
             view.insertText("終\n", replacementRange: unset)
             #expect(!view.hasMarkedText())
             #expect(view.markedLines == nil)
+            #expect(untracked)
             let committed = system.text
             #expect(committed == beforeCommit.replacingOccurrences(of: "次\n", with: "終\n"))
             #expect(system.lineIndex == EditorLineIndex(text: committed as NSString))
@@ -149,14 +156,15 @@ struct EditorMarkedLineTests {
     }
 
     @Test func aSingleNativeMarkDoesNotIncludeTheUnchangedDocument() throws {
-        let source = "## Heading\n\n" + String(repeating: "a short paragraph\n\n", count: 55200)
+        let heading = "## " + String(repeating: "a", count: 32768) + "\n\n"
+        let source = heading + String(repeating: "a short paragraph\n\n", count: 53500)
         try mounted(source) { system, view in
             system.selectedRange = NSRange(location: 3, length: 0)
             view.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
             let lines = system.presentedLines
             let mark = try #require(lines.mark)
             #expect(mark.span.count < 64)
-            #expect(lines.numberStarting(at: 12) == 3)
+            #expect(lines.numberStarting(at: heading.utf16.count + 1) == 3)
             #expect(lines.numberStarting(at: lines.utf16Length) == system.lineIndex.lineCount)
             view.cancelComposition()
             #expect(view.markedLines == nil)

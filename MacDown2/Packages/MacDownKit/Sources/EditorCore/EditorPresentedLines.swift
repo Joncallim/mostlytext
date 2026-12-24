@@ -23,6 +23,11 @@ struct EditorPresentedLines {
         let preceding: Int
         let lineDelta: Int
 
+        func isCovered(by edit: NSRange?) -> Bool {
+            guard let edit, shift == 0, edit.location <= span.lowerBound else { return false }
+            return edit.length >= span.upperBound - edit.location
+        }
+
         init(index: EditorLineIndex, text: NSString, span: Range<Int>) {
             self.span = span
             length = text.length

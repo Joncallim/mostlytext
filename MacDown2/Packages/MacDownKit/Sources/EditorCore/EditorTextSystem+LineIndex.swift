@@ -84,6 +84,12 @@ extension EditorTextSystem {
             } else {
                 notifyEdit(pending)
             }
+        } else if let mark = (textView as? EditorTextView)?.markedLines,
+                  !mark.isCovered(by: pending?.range) {
+            // AppKit can commit only the last of several disjoint marks.
+            // Equal total lengths cannot prove an earlier break stayed put.
+            // Find must not remap a selection using an incomplete edit either.
+            rebuildLineIndex()
         } else if let pending {
             noteIncrementalEdit(editedRange: pending.range, replacementUTF16Length: pending.replacementUTF16Length)
         } else {
