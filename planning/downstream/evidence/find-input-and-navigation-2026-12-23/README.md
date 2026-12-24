@@ -168,3 +168,41 @@ placeholder images. Its first run also lacked the comparison licence at
 the host path inside the guest. Keep that issue open. The normal Release
 app contained no test entry point. Candidate verification and hosted
 checks remain separate.
+
+## Keyboard focus and the Format menu · 24 December
+
+A user who opens Find should see Bold turn off before typing. Escape
+and a second Command-F should enable it again only if the editor
+actually regained focus. A stale menu gives misleading feedback even
+when the command itself refuses to change the wrong document.
+
+### First failure
+
+On [05c522e7](https://github.com/Joncallim/mostlytext/commit/05c522e7ed3d2b39bb7466557015b8be38690642)
+the [hosted original](https://github.com/Joncallim/mostlytext/actions/runs/51541511190/job/159299995453)
+failed EditingAssistsUITests.swift:249 on macOS 26.7.3 with Xcode
+26.0.1. The positive control, document, sidebar, return to document
+and query existence steps passed. The 21.571 s original check failed
+before it could type in Find. Both accessibility snapshots of Bold
+still had `enabled = true`. The recording showed a caret in Find.
+The [first receipt](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8030117343)
+retains the archive digest and scope.
+
+### Ownership and verification
+
+The key window supplies the actual responder. Its coordinator owns
+the observation revision that causes the menu to read it again.
+A SwiftUI keyboard equivalent can run the command without
+DocumentWindow.sendEvent. A field editing notification does not
+guarantee notification when an empty query simply gains focus.
+
+Run the production command on a registered, mounted Markdown window
+without passing through sendEvent. Require actual editor eligibility
+before the transfer. Inspect the responder, revision and command guard
+before typing. Check both return routes and unchanged document bytes.
+If notification is missing, refresh from the synchronous Find transfer
+after the responder changes. Include the fallback that clears editor
+focus. Keep query identity, modal, selection, composition and action
+guards. Do not add a timer, force a menu open, alter every keystroke,
+or change the original test or its time limit. Check the original UI
+case again on the proposed revision.
