@@ -2119,3 +2119,18 @@ a shared two-second wait. Observe queue admission separately from completed
 window publication. Verify the published winner before releasing the held
 command and again after its acceptance. Retain all end-state checks. The
 hosted cause is still unproven.
+
+### Navigate without a scroll animation when Reduce Motion is on
+
+On the same macOS 26 guest, the system reported Reduce Motion on.
+The production Go to Line action still moved the editor through 1,794
+points and Preview through 703 and 5,320 on the way to line 281.
+The final source destination was correct. The sample is a display
+regression, unrelated to edit-to-highlight timing.
+
+Change only presentation. Keep the explicit source destination, stale
+request guards, layout correction and Preview landing checks, including
+the stricter top alignment for paged jumps. Re-read the macOS preference
+at use. With Reduce Motion on, update the editor clip and Preview proxy
+without interpolation. Exercise the same split and large-file destinations
+in both directions and retain the normal animated control.

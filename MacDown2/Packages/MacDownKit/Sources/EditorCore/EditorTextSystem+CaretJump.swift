@@ -136,7 +136,9 @@ extension EditorTextSystem {
     /// Return a target only after the clip accepts this animation. The caller
     /// retains responsibility for synchronous completion on cancellation.
     func startAnimation(
-        to targetY: CGFloat, in scrollView: NSScrollView, jump: EditorCaretJump?, current: () -> Bool
+        to targetY: CGFloat, in scrollView: NSScrollView, jump: EditorCaretJump?,
+        reduceMotion: Bool = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+        current: () -> Bool
     ) -> NSPoint? {
         let clip = scrollView.contentView
         clip.wantsLayer = true
@@ -144,14 +146,20 @@ extension EditorTextSystem {
         let target = NSPoint(x: clip.bounds.origin.x, y: min(max(0, targetY), maxY))
         var started = false
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = Self.jumpAnimationDuration
+            context.duration = reduceMotion ? 0 : Self.jumpAnimationDuration
             context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            let animator = clip.animator()
+            let animator = reduceMotion ? nil : clip.animator()
             // Resolving the clip can synchronously switch to a different request.
             guard scrollView.contentView === clip, current(),
                   jump.map({ selectedRange == $0.range && pendingCaretJump === $0 }) ?? true else { return }
             started = true
-            animator.setBoundsOrigin(target)
+            if let animator {
+                animator.setBoundsOrigin(target)
+            } else {
+                // Keep the jump's ownership and settling checks even when
+                // macOS asks for an immediate change of position.
+                clip.scroll(to: target)
+            }
             scrollView.reflectScrolledClipView(clip)
         }
         guard started else {

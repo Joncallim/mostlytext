@@ -103,6 +103,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     /// Per-block measured heights, keyed by position in ``displayBlocks``.
     /// Fed to ``ScrollSyncController`` so it can map editor lines to preview
     /// scroll offsets. Cleared whenever the block list changes.
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State var heightBatch = PreviewHeightBatch()
     @State var geometryAuthority = PreviewGeometryAuthority()
     @State var reanchorSchedule = PreviewReanchorSchedule()
