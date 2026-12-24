@@ -122,6 +122,26 @@ extension InstallationStartupTests {
         }
     }
 
+    @Test func unacknowledgedPathsStillRequireAnIntactManagedTheme() async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let source = try InstallationPreferences(application: ["legacy": true], workspace: nil)
+        let locations = try await publish(fixture, source)
+        let marker = fixture.final.appendingPathComponent("installation-paths.json")
+        try FileManager.default.removeItem(at: marker)
+        let selected = try ThemeFile(theme: BundledThemes.dark)
+        let url = try damagedEntry(selected, beside: ThemeFile(theme: BundledThemes.light), in: locations.themes)
+        let startup = fixture.controller { source }
+        await startup.begin()
+        #expect(startup.phase == .blocked && startup.locations == nil)
+        #expect(startup.rejectedTheme?.currentURL?.path == url.path)
+        #expect(!FileManager.default.fileExists(atPath: marker.path))
+        try selected.encoded().write(to: url)
+        await startup.begin()
+        #expect(startup.phase == .ready)
+        #expect(FileManager.default.fileExists(atPath: marker.path))
+    }
+
     @Test(arguments: [ThemeAppearance.light, .dark])
     func damagedManagedThemeFallsBackOnRelaunch(appearance: ThemeAppearance) async throws {
         let fixture = try Fixture()

@@ -15,7 +15,8 @@ enum InstallationContentAdmission {
         return try await SessionRecovery(session: admission.session ?? .empty, buffer: buffer)
     }
 
-    static func validate(_ locations: ApplicationStorageLocations, preferences: InstallationPreferences) throws {
+    static func validate(_ locations: ApplicationStorageLocations, preferences: InstallationPreferences,
+                         themes: ThemeCatalogStore.InstallationContext = .migration) throws {
         let application = try InstallationPreferences.decode(preferences.application) ?? [:]
         let workspace = try InstallationPreferences.decode(preferences.workspace) ?? [:]
         guard try UserDefaultsAppSettingsStore.admitsInstallationPreferences(preferences.application),
@@ -37,6 +38,6 @@ enum InstallationContentAdmission {
             guard library.skippedCount == 0 else { throw LegacyMigrationFailure.invalidRecord }
         case .unreadable, .unsupportedVersion: throw LegacyMigrationFailure.invalidRecord
         }
-        try ThemeCatalogStore.validateInstallationThemes(in: locations.themes)
+        try ThemeCatalogStore.validateInstallationThemes(in: locations.themes, context: themes)
     }
 }

@@ -21,25 +21,38 @@ public struct RejectedInstallationTheme: Error, Sendable {
 }
 
 public extension ThemeCatalogStore {
+    enum InstallationContext: Sendable {
+        case migration
+        /// Both the completed installation and its managed paths have been acknowledged.
+        case establishedCatalog
+    }
+
     /// Admission is read-only. An absent optional directory is fine. A link,
     /// unreadable directory or unsafe file is not equivalent to missing data.
     /// Include unversioned .json files that ordinary UUID discovery ignores.
-    nonisolated static func validateInstallationThemes(in url: URL) throws {
+    nonisolated static func validateInstallationThemes(in url: URL, context: InstallationContext = .migration) throws {
         guard let directory = try installedDirectoryIfPresent(at: url) else { return }
         var names: [String] = []
-        _ = try directory.identifiers { name in
+        let identifiers = try directory.identifiers { name in
             guard !name.isEmpty else { throw ThemeStorageError.unsafeFile }
             if name.hasSuffix(".json") {
                 names.append(name)
             }
         }
+        let managed = Set(identifiers.map(ThemeDirectory.name(for:)))
         for name in names {
             let input = try directory.installationInput(name)
             do {
                 guard let bytes = input.bytes else { throw ThemeFileError.fileTooLarge }
                 _ = try ThemeFile.decode(bytes)
-            } catch is ThemeFileError {
+            } catch let problem as ThemeFileError {
                 try directory.checkRoot()
+                // The ordinary catalog diagnoses and omits this entry. No broken
+                // bytes become a theme, a replacement, or a migration input.
+                if context == .establishedCatalog, managed.contains(name), let bytes = input.bytes,
+                   ThemeFileValidation.isDamagedCatalogEntry(bytes, problem: problem) {
+                    continue
+                }
                 throw RejectedInstallationTheme(url: url.appendingPathComponent(name, isDirectory: false),
                                                 device: directory.device, inode: directory.inode,
                                                 fingerprint: input.fingerprint)

@@ -66,9 +66,6 @@ struct InstallationStartupTests {
                                                                                     workspaceDomain: workspace)
                                                },
                                                source: source,
-                                               validate: {
-                                                   try InstallationContentAdmission.validate($0, preferences: $1)
-                                               },
                                                relocate: {
                                                    try await InstallationManagedPaths.relocate(from: old, to: $0)
                                                },

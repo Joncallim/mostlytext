@@ -35,7 +35,6 @@ final class ApplicationMigrationStartup {
     private let publisher: InstallationPreferencesPublisher
     private let makeInstallation: @Sendable () async throws -> InstallationMigration
     private let source: @MainActor () throws -> InstallationPreferences
-    private let validate: @MainActor (ApplicationStorageLocations, InstallationPreferences) throws -> Void
     private let relocate: @MainActor (ApplicationStorageLocations) async throws -> Void
     private let makeOptional: @MainActor (Bool) -> LegacyImportStartup
     private var installation: InstallationMigration?
@@ -44,12 +43,11 @@ final class ApplicationMigrationStartup {
     init(disabled: Bool, publisher: InstallationPreferencesPublisher,
          makeInstallation: @escaping @Sendable () async throws -> InstallationMigration,
          source: @escaping @MainActor () throws -> InstallationPreferences,
-         validate: @escaping @MainActor (ApplicationStorageLocations, InstallationPreferences) throws -> Void,
          relocate: @escaping @MainActor (ApplicationStorageLocations) async throws -> Void,
          makeOptional: @escaping @MainActor (Bool) -> LegacyImportStartup) {
         phase = disabled ? .ready : .migrating
         self.publisher = publisher; self.makeInstallation = makeInstallation; self.source = source
-        self.validate = validate; self.relocate = relocate; self.makeOptional = makeOptional
+        self.relocate = relocate; self.makeOptional = makeOptional
     }
 
     func begin() async {
@@ -76,12 +74,14 @@ final class ApplicationMigrationStartup {
             }
             let published = try await publishIfNeeded(prepared, installation: installation)
             reviewDirectory = published.locations.preservedDirectory
-            try validatePublished(published.locations)
-            if try await !installation.pathsAcknowledged(published) {
+            let pathsReady = try await installation.pathsAcknowledged(published)
+            try validatePublished(published.locations, themes: published.isComplete && pathsReady
+                ? .establishedCatalog : .migration)
+            if !pathsReady {
                 if published.adoptsDevelopment {
                     try await relocate(published.locations)
                 }
-                try validatePublished(published.locations)
+                try validatePublished(published.locations, themes: .migration)
                 try await installation.acknowledgePaths(published)
             }
             // Paths now belong to the final installation, including any
@@ -100,9 +100,10 @@ final class ApplicationMigrationStartup {
     }
 
     /// Never direct someone to change a staged or preserved copy.
-    private func validatePublished(_ locations: ApplicationStorageLocations) throws {
+    private func validatePublished(_ locations: ApplicationStorageLocations,
+                                   themes: ThemeCatalogStore.InstallationContext) throws {
         do {
-            try validate(locations, publisher.snapshot())
+            try InstallationContentAdmission.validate(locations, preferences: publisher.snapshot(), themes: themes)
         } catch let failure as RejectedInstallationTheme {
             rejectedTheme = failure
             throw failure
@@ -113,7 +114,7 @@ final class ApplicationMigrationStartup {
                                  installation: InstallationMigration) async throws -> PreparedInstallationMigration {
         var published = prepared
         if !prepared.isComplete {
-            try validate(prepared.locations, prepared.desiredPreferences)
+            try InstallationContentAdmission.validate(prepared.locations, preferences: prepared.desiredPreferences)
             published = try await installation.publishFiles(prepared)
             if !published.preferencesAcknowledged {
                 try await installation.revalidateSources(published)

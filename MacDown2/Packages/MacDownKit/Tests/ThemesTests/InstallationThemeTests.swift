@@ -50,6 +50,59 @@ struct InstallationThemeTests {
         #expect(try Data(contentsOf: other) == file.encoded())
     }
 
+    @Test func onlyDamagedManagedEntriesInAnEstablishedCatalogMayFallBack() throws {
+        let fixture = try ThemeDirectoryFixture()
+        defer { fixture.cleanup() }
+        let id = UUID()
+        let url = fixture.url(id)
+        for text in [#"{"schemaVersion":1,"#, #"{"schemaVersion":1,"chrome":{}}"#] {
+            let bytes = Data(text.utf8)
+            try bytes.write(to: url)
+            #expect(try rejected(fixture).currentURL == url)
+            try ThemeCatalogStore.validateInstallationThemes(in: fixture.root, context: .establishedCatalog)
+            #expect(try fixture.bytes(id) == bytes)
+        }
+        let other = fixture.root.appendingPathComponent("outside.json")
+        try Data("{".utf8).write(to: other)
+        #expect(throws: RejectedInstallationTheme.self) {
+            try ThemeCatalogStore.validateInstallationThemes(in: fixture.root, context: .establishedCatalog)
+        }
+    }
+
+    @Test func anEstablishedCatalogStillRefusesAmbiguousForeignOrUnsafeEntries() throws {
+        let fixture = try ThemeDirectoryFixture()
+        defer { fixture.cleanup() }
+        let url = fixture.url(UUID())
+        let broken = [
+            "{}", "null", #"{"version":1}"#, #"{"schemaVersion":true}"#, #"{"schemaVersion":"1"}"#,
+            #"{"schemaVersion":2,"added":true}"#, #"{"schemaVersion":2,"schemaVersion":1}"#,
+            #"{"schemaVersion":1,"schema\u0056ersion":2}"#,
+            String(repeating: #"{"a":"#, count: 9) + "0" + String(repeating: "}", count: 9),
+            String(repeating: " ", count: ThemeFile.maximumFileBytes + 1),
+        ]
+        for text in broken {
+            let bytes = Data(text.utf8)
+            try bytes.write(to: url)
+            #expect(throws: RejectedInstallationTheme.self) {
+                try ThemeCatalogStore.validateInstallationThemes(in: fixture.root, context: .establishedCatalog)
+            }
+            #expect(try Data(contentsOf: url) == bytes)
+        }
+
+        let outside = fixture.base.appendingPathComponent("original")
+        try Data("{".utf8).write(to: outside)
+        try FileManager.default.removeItem(at: url)
+        try FileManager.default.createSymbolicLink(at: url, withDestinationURL: outside)
+        #expect(throws: ThemeStorageError.self) {
+            try ThemeCatalogStore.validateInstallationThemes(in: fixture.root, context: .establishedCatalog)
+        }
+        try FileManager.default.removeItem(at: url)
+        try FileManager.default.linkItem(at: outside, to: url)
+        #expect(throws: ThemeStorageError.unsafeFile) {
+            try ThemeCatalogStore.validateInstallationThemes(in: fixture.root, context: .establishedCatalog)
+        }
+    }
+
     private func rejected(_ fixture: ThemeDirectoryFixture) throws -> RejectedInstallationTheme {
         do {
             try ThemeCatalogStore.validateInstallationThemes(in: fixture.root)
