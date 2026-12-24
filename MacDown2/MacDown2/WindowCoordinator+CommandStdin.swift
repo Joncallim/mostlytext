@@ -37,7 +37,7 @@ extension WindowCoordinator {
     /// must still let the visible windows save. Later edits own new timers.
     func publishCommandSession(_ attempted: WorkspaceSession) -> Bool {
         let pending = saveTask
-        let previous = pending.map { _ in sessionStore.inspectSession() }
+        let previous = pending != nil || editRefresh.requested ? sessionStore.inspectSession() : nil
         if sessionStore.saveSessionVerified(attempted) {
             return true
         }
@@ -47,6 +47,7 @@ extension WindowCoordinator {
         }
         if let previous, !Self.sameSession(previous, current) {
             pending?.cancel()
+            retireSessionRefresh()
         }
         return false
     }

@@ -91,7 +91,7 @@ extension SessionViewStateRoundTripTests {
         let termination = Task { @MainActor in await coordinator.saveSessionForTermination() }
         try await waitForCondition { firstGate.entered }
 
-        // This is the ordinary editor-binding path: dirty -> dirty does not schedule a coordinator session save.
+        // A dirty edit must invalidate the actual document, even while Quit owns publication.
         controller.model.tabStore.updateActiveDocument { $0.edited(text: "second edit") }
         let currentDocument = try #require(controller.model.activeDocument)
         #expect(currentDocument.mutationGeneration > firstDocument.mutationGeneration)
@@ -228,7 +228,7 @@ extension SessionViewStateRoundTripTests {
         }
     }
 
-    private func waitForCondition(_ condition: @MainActor () -> Bool) async throws {
+    func waitForCondition(_ condition: @MainActor () -> Bool) async throws {
         for _ in 0 ..< 1000 where !condition() {
             try await Task.sleep(for: .milliseconds(10))
         }

@@ -1,5 +1,5 @@
 import EditorCore
-import FileCore
+@testable import FileCore
 import Foundation
 @testable import MacDown2
 import Testing
@@ -42,6 +42,151 @@ extension SessionViewStateRoundTripTests {
         #expect(text?.isExactlyEqual(to: "hello") == true)
 
         controller.updateTitleAndEditedState()
+        #expect(coordinator.saveTask == nil)
+    }
+}
+
+extension SessionViewStateRoundTripTests {
+    private func makeDraft(in coordinator: WindowCoordinator) async throws -> WindowController {
+        let document = try await FileDocument.create(recoveryBuffer: coordinator.recoveryBuffer)
+        let controller = coordinator.makeRestoredController(tab: WorkspaceTab(document: document))
+        coordinator.controllers.append(controller)
+        return controller
+    }
+
+    private func typeDraft(_ text: String, in controller: WindowController, observe: Bool = true) throws {
+        let tabID = try #require(controller.model.tabStore.activeTabID)
+        let system = try #require(controller.editorStore.existingSystem(for: tabID.uuidString))
+        system.setText(text)
+        system.selectionSet = EditorSelectionSet(single: NSRange(location: text.utf16.count, length: 0))
+        controller.model.tabStore.updateActiveDocument { $0.edited(text: text) }
+        if observe {
+            controller.updateTitleAndEditedState()
+        }
+    }
+
+    @Test func typingPreservesTheInitialDeadlineAndOnlySlidesLaterRefreshes() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let sessions = MemorySessionStore()
+        let recovery = RecoveryBuffer(recoveryDirectory: directory)
+        let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
+        let controller = try await makeDraft(in: coordinator)
+        try typeDraft("A", in: controller)
+        let initial = try #require(coordinator.saveTask)
+        for count in 2 ... 30 {
+            try typeDraft(String(repeating: "A", count: count), in: controller)
+        }
+        #expect(!initial.isCancelled)
+        await initial.value
+        #expect(sessions.publicationCount == 1)
+        #expect(sessions.session?.tabs.first?.cursorPosition == 30)
+        try typeDraft("after", in: controller)
+        let edit = try #require(coordinator.saveTask)
+        try typeDraft("after typing 🦋", in: controller)
+        #expect(edit.isCancelled)
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        #expect(sessions.publicationCount == 2)
+        #expect(sessions.session?.tabs.first?.cursorPosition == "after typing 🦋".utf16.count)
+        #expect(coordinator.saveTask == nil)
+    }
+
+    @Test func typingDuringTheRecoveryWriteGetsOneCurrentSnapshot() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let sessions = MemorySessionStore()
+        let coordinator = makeCoordinator(sessions: sessions, recovery: RecoveryBuffer(recoveryDirectory: directory))
+        let controller = try await makeDraft(in: coordinator)
+        let gate = FirstCallGate()
+        defer { gate.release() }
+        coordinator.afterSessionRecoveryPersisted = { await gate.pass() }
+        try typeDraft("first", in: controller)
+        let first = try #require(coordinator.saveTask)
+        try await waitForCondition { gate.entered }
+        try typeDraft("second", in: controller)
+        try typeDraft("third 🦋", in: controller)
+        #expect(!first.isCancelled)
+        gate.release()
+        await first.value
+        #expect(sessions.publicationCount == 0)
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        #expect(sessions.publicationCount == 1)
+        #expect(sessions.session?.tabs.first?.cursorPosition == "third 🦋".utf16.count)
+        #expect(coordinator.saveTask == nil)
+    }
+
+    @Test func aLateEditObservationDoesNotSupersedeAnExplicitPublication() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let sessions = MemorySessionStore()
+        let coordinator = makeCoordinator(sessions: sessions, recovery: RecoveryBuffer(recoveryDirectory: directory))
+        let controller = try await makeDraft(in: coordinator)
+        try typeDraft("first", in: controller)
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        var captures = 0
+        coordinator.afterSessionRecoveryPersisted = { [weak controller] in
+            captures += 1
+            controller?.updateTitleAndEditedState()
+        }
+        try typeDraft("latest", in: controller, observe: false)
+        #expect(await coordinator.saveSessionResult(allowingSaveAsPublicationFor: controller.model).persisted)
+        #expect(captures == 1)
+        #expect(sessions.publicationCount == 2)
+        #expect(sessions.session?.tabs.first?.cursorPosition == 6)
+        #expect(coordinator.saveTask == nil)
+    }
+
+    @Test func discardedWindowsCannotScheduleDirtySelectionRefreshes() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let sessions = MemorySessionStore()
+        let coordinator = makeCoordinator(sessions: sessions, recovery: RecoveryBuffer(recoveryDirectory: directory))
+        let controller = try await makeDraft(in: coordinator)
+        coordinator.controllers.removeAll()
+        try typeDraft("unregistered", in: controller)
+        try typeDraft("later", in: controller)
+        #expect(coordinator.saveTask == nil)
+        controller.windowWillClose(Notification(name: .init("closed")))
+        try #require(controller.isClosed)
+        await coordinator.cancelAndDrainScheduledSessionSaveForTermination()
+        coordinator.controllers = [controller]
+        coordinator.requestSessionRefresh(for: controller)
+        #expect(coordinator.saveTask == nil)
+    }
+
+    @Test func firstWindowsCleanupRetryReleasesTheSecondDraftWithoutAnotherEdit() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let firstRemoval = DispatchSemaphore(value: 1)
+        let recovery = RecoveryBuffer(
+            recoveryDirectory: directory.appendingPathComponent("Recovery"),
+            hooks: RecoveryBufferHooks(beforeRecoveryRemoval: { _ in
+                if firstRemoval.wait(timeout: .now()) == .success {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+            })
+        )
+        let sessions = MemorySessionStore()
+        let coordinator = try coordinatorWithOneTab(sessions: sessions, directory: directory, recoveryBuffer: recovery)
+        try await settleInitialMonitoring(of: coordinator)
+        let first = try #require(coordinator.controllers.first)
+        let second = try await makeDraft(in: coordinator)
+        let secondID = try #require(second.model.tabStore.activeTabID)
+        try typeDraft("before", in: second)
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        let before = sessions.publicationCount
+        _ = await first.model.saveWithoutDestinationPrompt()
+        try #require(first.model.hasPendingRecoveryCleanup)
+        try typeDraft("later", in: second)
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        #expect(sessions.publicationCount == before)
+        #expect(coordinator.saveTask == nil)
+        await first.model.retryRecoveryCleanup()
+        try #require(!first.model.hasPendingRecoveryCleanup)
+        try await waitForCondition { sessions.publicationCount > before }
+        let record = try #require(sessions.session?.tabs.first { $0.id == secondID })
+        #expect(record.cursorPosition == 5)
+        #expect(sessions.publicationCount == before + 1)
         #expect(coordinator.saveTask == nil)
     }
 }

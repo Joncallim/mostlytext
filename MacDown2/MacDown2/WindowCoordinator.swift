@@ -81,6 +81,7 @@ final class WindowCoordinator {
     var launchPublicationBlocked = false
     var launchSession: WorkspaceSession? // as at launch; handed out once by `consumeLaunchSession()`
     var saveTask: Task<Void, Never>?
+    @ObservationIgnored var editRefresh = SessionEditRefresh()
     @ObservationIgnored var terminationSaveInProgress = false
     var sessionPublicationOrder = SessionPublicationOrder()
     var afterSessionRecoveryPersisted: (@MainActor () async -> Void)? // test seam: before publishing
@@ -243,32 +244,6 @@ final class WindowCoordinator {
     }
 
     // MARK: - Session
-
-    /// Window setup runs before registration. A hidden document that
-    /// fails admission must never leave a timer that publishes a session
-    /// without it over the uncertain result or another writer's tabs.
-    func scheduleSaveSession(for controller: WindowController) {
-        guard !controller.isClosed, controllers.contains(where: { $0 === controller }) else { return }
-        scheduleSaveSession()
-    }
-
-    /// Schedules a session save, debounced so rapid changes coalesce into one
-    /// write. Call this after any structural or document change.
-    func scheduleSaveSession() {
-        sessionPublicationOrder.invalidateCapturedSnapshots()
-        saveTask?.cancel()
-        guard !terminationSaveInProgress else {
-            return
-        }
-        saveTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(300))
-            guard let self, !Task.isCancelled else { return }
-            _ = await saveSessionResult(isAutosave: true)
-            if !Task.isCancelled {
-                saveTask = nil
-            }
-        }
-    }
 
     /// Begins the launch-time session restore. A short grace period lets a
     /// pending `application(_:open:)` arrive before the restore decision;

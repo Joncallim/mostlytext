@@ -228,7 +228,12 @@ extension CommandStdinIntegrationTests {
             #expect(readback?.tabs.compactMap(\.untitledDocumentID) == [visible])
         }
         owner.model.tabStore.updateActiveDocument { $0.edited(text: "intentional later edit") }
-        coordinator.scheduleSaveSession()
+        if state == "competing" {
+            // The old handle is cancelled. A new edit still owns a refresh.
+            owner.updateTitleAndEditedState()
+        } else {
+            coordinator.scheduleSaveSession()
+        }
         await coordinator.awaitScheduledSessionSaveForTesting()
         #expect(store.base.loadSession()?.tabs.compactMap(\.untitledDocumentID) == [visible])
     }
