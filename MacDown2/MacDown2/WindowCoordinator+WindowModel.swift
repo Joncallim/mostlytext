@@ -10,15 +10,12 @@ extension WindowCoordinator {
             layoutBroadcaster: sidebarLayoutBroadcaster,
             panel: panel ?? panelProvider
         )
-        model.setSaveAsSessionPublisher { [weak self, weak model] in
-            guard let self, let model else { return false }
-            let result = await saveSessionResult(allowingSaveAsPublicationFor: model)
-            return result.persisted
-        }
-        tabStore.setRenameSessionPublisher { [weak self, weak model] in
+        let publish: @MainActor () async -> Bool = { [weak self, weak model] in
             guard let self, let model else { return false }
             return await saveSessionResult(allowingSaveAsPublicationFor: model).persisted
         }
+        model.setSaveAsSessionPublisher(publish)
+        tabStore.setRenameSessionPublisher(publish)
         model.onDocumentWritten = { [weak self] rewrite in self?.recentFileDocuments.noteWrite(rewrite) }
         return model
     }
@@ -34,5 +31,36 @@ extension WindowCoordinator {
             fileTreePreferences: fileTreePreferences,
             restoringInBackground: restoringInBackground
         )
+    }
+}
+
+extension WindowCoordinator {
+    func publicationFailure(for model: WorkspaceModel?, original: WorkspaceTab?) -> SessionSaveResult? {
+        guard includesDestination(of: model, original: original) else { return .sessionPublicationFailed }
+        return pendingCleanup(excluding: model, includingPeers: true).map(SessionSaveResult.pendingRecoveryCleanup)
+    }
+
+    /// Native windows contribute exactly their first tab. If a window
+    /// disappears during a write, a retry without it cannot acknowledge
+    /// recovery for the missing document.
+    private func includesDestination(of model: WorkspaceModel?, original: WorkspaceTab?) -> Bool {
+        guard let model else { return true }
+        guard let original, let live = model.tabStore.tabs.first,
+              controllers.contains(where: { $0.model === model && !$0.isClosed }) else { return false }
+        return live.id == original.id && live.document.id == original.document.id
+            && live.document.recoveryEpoch == original.document.recoveryEpoch
+    }
+
+    /// Only an explicit destination write can share a snapshot with a
+    /// peer already waiting to publish its live file. Each window still
+    /// owns its own recovery work and must complete its own retry.
+    func pendingCleanup(
+        excluding publishingModel: WorkspaceModel?, includingPeers: Bool = false
+    ) -> WindowController? {
+        controllers.first { owner in
+            guard owner.model !== publishingModel, owner.model.hasPendingRecoveryCleanup else { return false }
+            guard includingPeers, publishingModel != nil, !owner.isClosed else { return true }
+            return !owner.model.awaitsPublicationOfLiveDestination
+        }
     }
 }

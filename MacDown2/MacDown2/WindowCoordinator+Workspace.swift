@@ -126,6 +126,7 @@ extension WindowCoordinator {
             }
         }
         guard !launchPublicationBlocked else { return .sessionPublicationFailed }
+        let owner = publishingModel?.tabStore.tabs.first
         if launchSession?.tabs.isEmpty == false,
            publishingControllers(stdin).contains(where: { !$0.model.tabStore.tabs.isEmpty }) {
             // A live cleanup has a retry owner. Do not replace that result with a failed
@@ -143,18 +144,14 @@ extension WindowCoordinator {
         if let destination = publishingModel?.activeDocument?.fileURL {
             deferredWelcomeFiles?.consume(destination)
         }
-        return await publishSession(allowing: publishingModel, isAutosave: isAutosave, stdin: stdin)
+        return await publishSession(allowing: publishingModel, owner: owner, isAutosave: isAutosave, stdin: stdin)
     }
 
-    private func pendingCleanup(excluding publishingModel: WorkspaceModel?) -> WindowController? {
-        controllers.first { $0.model.hasPendingRecoveryCleanup && $0.model !== publishingModel }
-    }
-
-    private func publishSession(allowing publishingModel: WorkspaceModel?,
+    private func publishSession(allowing publishingModel: WorkspaceModel?, owner: WorkspaceTab?,
                                 isAutosave: Bool, stdin: StdinPublication?) async -> SessionSaveResult {
         for attempt in 0 ..< 2 {
-            if let pendingController = pendingCleanup(excluding: publishingModel) {
-                return .pendingRecoveryCleanup(pendingController)
+            if let failure = publicationFailure(for: publishingModel, original: owner) {
+                return failure
             }
             let (snapshot, activeID) = sessionSnapshot(stdin)
             // Before the launch restore has consumed the saved session there are no windows to snapshot (a first-run
@@ -191,8 +188,8 @@ extension WindowCoordinator {
             }
             // A clean save can finish its removal attempt while recovery
             // is suspended, without changing the captured document.
-            if let pending = pendingCleanup(excluding: publishingModel) {
-                return .pendingRecoveryCleanup(pending)
+            if let failure = publicationFailure(for: publishingModel, original: owner) {
+                return failure
             }
             let session = WorkspaceSession(tabs: reading.records + pending, activeTabID: activeID)
             // A scroll can arrive during the recovery wait without changing

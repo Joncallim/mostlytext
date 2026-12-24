@@ -183,7 +183,9 @@ public extension TabStore {
         return false
     }
 
-    private func publishRenameSession() async -> Bool {
+    /// Both observed and in-app moves must verify the host's complete
+    /// session before releasing the old document's recovery link.
+    func publishRenameSession() async -> Bool {
         if let renameSessionPublisher {
             return await renameSessionPublisher()
         }

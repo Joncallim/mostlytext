@@ -46,6 +46,7 @@ final class ExternalFileController {
     @ObservationIgnored var recoveryTail: Task<Void, Never>?
     @ObservationIgnored var recoveryRetryAction: RecoveryAction?
     @ObservationIgnored var preparingMoveGeneration: UInt?
+    var deferredMoveGeneration: UInt?
     @ObservationIgnored var pendingMove: PendingMove?
     @ObservationIgnored var pendingClose: PendingClose?
     @ObservationIgnored var onInitialMoveRecoveryPrepared: (@MainActor () async -> Void)?

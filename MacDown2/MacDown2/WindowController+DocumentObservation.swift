@@ -40,10 +40,14 @@ extension WindowController {
             _ = model.tabStore.activeDocument
             _ = model.tabStore.activeTab?.syntaxFormat
             _ = model.hasPendingRecoveryCleanup
+            if externalFileController.deferredMoveGeneration != nil {
+                _ = model.canChangeFileIdentity
+            }
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self, !self.isClosed else { return }
                 externalFileController.followPublishedDestination()
+                externalFileController.refreshDeferredMove(in: model)
                 updateTitleAndEditedState()
                 // A cleanup retry can release another window's pending edit.
                 coordinator?.resumeSessionRefresh()

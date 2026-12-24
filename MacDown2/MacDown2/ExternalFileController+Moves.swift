@@ -25,6 +25,13 @@ extension ExternalFileController {
 
         preparingMoveGeneration = context.generation
         defer { endMovePreparation(context.generation) }
+        guard await model.finishPriorPublication(for: document), model.canChangeFileIdentity,
+              isCurrent(context, in: model), !disposed else {
+            // The file can move while another Save As is still waiting
+            // for the session. Re-read it once that owner has finished.
+            deferMoveObservation(context, in: model)
+            return nil
+        }
         let rebound: FileDocument
         do {
             rebound = try await document.renamed(to: url, preparedBy: document.recoveryBuffer)
@@ -40,6 +47,23 @@ extension ExternalFileController {
         guard await prepareMoveRecovery(from: document, to: replacement) else { return nil }
         await onInitialMoveRecoveryPrepared?()
         return await finishPreparedMove(move)
+    }
+
+    private func deferMoveObservation(_ context: OperationContext, in model: WorkspaceModel) {
+        guard !disposed, let url = context.fileURL, isBindingCurrent(generation: context.generation, url: url)
+        else { return }
+        deferredMoveGeneration = context.generation
+        refreshDeferredMove(in: model)
+    }
+
+    func refreshDeferredMove(in model: WorkspaceModel) {
+        guard let generation = deferredMoveGeneration, model.canChangeFileIdentity else { return }
+        deferredMoveGeneration = nil
+        guard !disposed, generation == lifecycleGeneration, let url = boundURL,
+              model.activeDocument?.fileURL?.standardizedFileURL == url else { return }
+        Task { [monitor] in
+            await monitor.requestRefresh(expectedURL: url, bindingToken: generation)
+        }
     }
 
     /// Only a matching, recoverable failure may keep the move reserved between attempts.
@@ -147,7 +171,9 @@ extension ExternalFileController {
         // Publish the accepted identity before clearing its migration redirect.
         // If the session write fails, retaining the redirect remains the safe
         // crash-recovery outcome.
-        if await model.tabStore.saveSession(), move.source.state != .clean {
+        if await model.tabStore.publishRenameSession(), move.source.state != .clean,
+           !disposed, model.activeDocument?.id == replacement.id,
+           model.activeDocument?.recoveryEpoch == replacement.recoveryEpoch {
             _ = await move.source.recoveryBuffer.acknowledgeMigration(
                 from: move.source.id,
                 sourceEpoch: move.source.recoveryEpoch,

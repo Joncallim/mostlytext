@@ -110,6 +110,7 @@ public final class WorkspaceModel {
     /// after a destination session was already published. This is a set, not
     /// a single slot: a later Save As must not overwrite older cleanup work.
     var pendingRecoveryCleanupActions: Set<PendingRecoveryCleanupAction> = []
+    var isReplayingRecovery = false
     var pendingSaveAsRecoveryContinuations: [PendingRecoveryCleanupAction: SaveAsRecoveryContinuation] = [:]
     /// The app owns the canonical multi-window session file. A window-local
     /// `TabStore` may intentionally use a no-op store, so dirty Save As must

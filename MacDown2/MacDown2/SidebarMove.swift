@@ -30,8 +30,14 @@ struct SidebarMove {
         var accepted = [Recipient]()
         for window in windows {
             guard let owner = window.live(in: coordinator) else { continue }
+            if let tab = owner.model.tabStore.activeTab, window.owns(tab),
+               let file = tab.document.fileURL,
+               file.standardizedFileURL.pathComponents.starts(with: source.pathComponents) {
+                guard await owner.model.finishPriorPublication(for: tab.document),
+                      window.live(in: coordinator) != nil else { continue }
+            }
             let saved = await owner.model.tabStore.documentWasRenamed(from: source, to: destination) { tab, moved in
-                guard window.live(in: coordinator) != nil, window.owns(tab),
+                guard window.live(in: coordinator) != nil, window.owns(tab), owner.model.canChangeFileIdentity,
                       Self.identity(at: destination) == object,
                       coordinator.controllerForDocument(url: moved, excluding: owner) == nil
                 else { return false }

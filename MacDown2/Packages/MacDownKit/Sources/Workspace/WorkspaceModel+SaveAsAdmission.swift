@@ -46,6 +46,8 @@ public extension WorkspaceModel {
         do {
             let destination = try choice.get()
             let url = destination.url
+            guard await finishPriorPublication(for: expected),
+                  isAdmittedSaveAsCurrent(admission, for: expected) else { return }
             guard isOpenInAnotherWindow?(url) != true else {
                 lastError = .destinationOpenInAnotherWindow(name: url.lastPathComponent)
                 return

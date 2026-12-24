@@ -6,6 +6,9 @@ extension WorkspaceModel {
     /// Replays only the exact lifetime whose post-publication cleanup failed.
     /// It can never retire a later Save As descendant by pathname alone.
     public func retryRecoveryCleanup() async {
+        guard !isReplayingRecovery else { return }
+        isReplayingRecovery = true
+        defer { isReplayingRecovery = false }
         let revision = errorRevision
         let pendingActions = pendingRecoveryCleanupActions
         for pending in pendingActions {
@@ -32,7 +35,7 @@ extension WorkspaceModel {
         }
     }
 
-    private func advanceSaveAsRecoveryRetry(
+    func advanceSaveAsRecoveryRetry(
         _ action: PendingRecoveryCleanupAction,
         continuation: SaveAsRecoveryContinuation,
         revision: UInt64
@@ -54,6 +57,7 @@ extension WorkspaceModel {
         guard let replacement = await prepareSaveAsRecoveryContinuation(continuation, action: action) else {
             throw .recoveryCleanupRequired(nil)
         }
+        guard stillOwnsRetry(action, continuation) else { throw .recoveryCleanupRequired(nil) }
         let publicationAction = PendingRecoveryCleanupAction.publishSession(for: replacement)
         let publishedContinuation = continuation
             .withReplacement(replacement)
@@ -61,6 +65,8 @@ extension WorkspaceModel {
         completePendingRecovery(action)
         registerPendingRecovery(publicationAction, continuation: publishedContinuation)
         try await replayRecoveryAction(publicationAction)
+        guard stillOwnsRetry(publicationAction, publishedContinuation),
+              documentLifetimeIsOpen(with: replacement) else { throw .recoveryCleanupRequired(nil) }
         try await acknowledgePublishedSaveAsRecovery(publishedContinuation)
         // Retirement records its own retry. Once the redirect has been
         // acknowledged, never replay publication against the removed link.
@@ -179,6 +185,7 @@ extension WorkspaceModel {
             retainRetrySnapshot(replacement, for: current, action: action, continuation: continuation)
             return nil
         }
+        guard stillOwnsRetry(action, continuation) else { return nil }
         tabStore.updateDocument(inTab: tab.id) { _ in replacement }
         return replacement
     }
