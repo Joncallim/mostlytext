@@ -79,7 +79,7 @@ extension RecoveryBuffer {
             return false
         }
         if let preceding {
-            retainLegacyRetirement(of: preceding.epoch, documentID: id, in: &candidate)
+            retainLegacyRetirement(of: preceding.epoch, documentID: preceding.documentID, in: &candidate)
             candidate.migrations[preceding.fenceKey] = RecoveryMigrationRecord(
                 destinationDocumentID: id, destinationEpoch: epoch
             )
@@ -126,8 +126,7 @@ extension RecoveryBuffer {
             // A → B → A before publication can still have A as the
             // recorded owner. Permit only that clean, empty predecessor.
             let prior = RecoveryLifetime(documentID: id, epoch: owner)
-            guard sources.contains(prior), latestMutations[prior]?.kind == .remove,
-                  (try? Self.recoveryItemExists(recoveryURL(for: id, epoch: owner))) == false else { return false }
+            guard sources.contains(prior), isEmptyPredecessor(prior) else { return false }
         }
         return true
     }

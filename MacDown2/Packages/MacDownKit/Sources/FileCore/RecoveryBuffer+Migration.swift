@@ -200,29 +200,42 @@ package extension RecoveryBuffer {
         return true
     }
 
+    struct SessionDraft: Sendable {
+        package let content: String?
+        package let epoch: UUID?
+        package let untitledID: String?
+    }
+
     /// Read the complete session before writing any new ownership. A rollback
     /// may have returned to this document via a different ID. If the draft
-    /// still belongs to that other ID, reserve a fresh source lifetime only.
-    func sessionDraft(for id: String, epoch: UUID?) throws -> (content: String?, epoch: UUID?) {
+    /// still belongs to that other ID, reserve its next lifetime without writing.
+    func sessionDraft(for id: String, epoch: UUID?) throws -> SessionDraft {
         let content = try load(for: id, epoch: epoch)
-        guard let start = epochIdentifier(epoch) else { return (content, epoch) }
+        guard let start = epochIdentifier(epoch) else {
+            return SessionDraft(content: content, epoch: epoch, untitledID: nil)
+        }
         let current = fenceLedger.currentByDocument[documentDigest(id)]
         var cursor = RecoveryLifetime(documentID: id, epoch: start)
         if let content, fenceLedger.migrations[cursor.fenceKey] != nil,
            let owner = try readableLifetime(for: cursor) {
             if owner.documentID.utf8.elementsEqual(id.utf8) {
                 if owner.epoch == current, let resolved = UUID(uuidString: owner.epoch) {
-                    return (content, resolved)
+                    return SessionDraft(content: content, epoch: resolved, untitledID: nil)
                 }
-            } else if current == nil || current == start {
+            } else {
+                // Another file can already own the old path. Do not
+                // grant the rescued draft permission to save over it.
+                let independent = current == nil || current == start ? nil : UUID().uuidString
                 let fresh = try mintRecoveryEpoch()
                 liveEpochs[fresh.uuidString.lowercased()] = .recovered(
-                    RecoveredDraft(source: cursor, owner: owner, digest: digest(content))
+                    RecoveredDraft(documentID: independent ?? id, source: cursor, owner: owner, digest: digest(content))
                 )
-                return (content, fresh)
+                return SessionDraft(content: content, epoch: fresh, untitledID: independent)
             }
         }
-        guard let current else { return (content, epoch) }
+        guard let current else {
+            return SessionDraft(content: content, epoch: epoch, untitledID: nil)
+        }
         var visited = Set<RecoveryLifetime>()
         while cursor.epoch != current, isRetired(cursor),
               let record = fenceLedger.migrations[cursor.fenceKey],
@@ -230,7 +243,9 @@ package extension RecoveryBuffer {
             guard visited.insert(cursor).inserted else { throw CocoaError(.fileReadCorruptFile) }
             cursor = RecoveryLifetime(documentID: id, epoch: record.destinationEpoch)
         }
-        guard cursor.epoch == current, let resolved = UUID(uuidString: current) else { return (content, epoch) }
-        return (content, resolved)
+        guard cursor.epoch == current, let resolved = UUID(uuidString: current) else {
+            return SessionDraft(content: content, epoch: epoch, untitledID: nil)
+        }
+        return SessionDraft(content: content, epoch: resolved, untitledID: nil)
     }
 }

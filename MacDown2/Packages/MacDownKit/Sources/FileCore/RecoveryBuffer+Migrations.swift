@@ -24,7 +24,7 @@ public extension RecoveryBuffer {
             // A clean move can leave the saved path's empty lifetime
             // active. Release only that exact owner after confirmation,
             // so a subsequent Finder Undo can use the path again.
-            if latestMutations[source]?.kind == .remove, activeLifetimes[oldID] == source.epoch {
+            if isEmptyPredecessor(source) {
                 let retirement = retire(source)
                 guard retirement.isAbsent else { return retirement }
             }
@@ -58,6 +58,7 @@ public extension RecoveryBuffer {
 
 extension RecoveryBuffer {
     struct RecoveredDraft: Equatable {
+        let documentID: String
         let source: RecoveryLifetime
         let owner: RecoveryLifetime
         let digest: String
@@ -78,9 +79,9 @@ extension RecoveryBuffer {
     ) throws -> Bool {
         let source = reservation.source
         let owner = reservation.owner
-        let id = source.documentID
+        let id = reservation.documentID
         let current = fenceLedger.currentByDocument[documentDigest(id)]
-        guard current == nil || current == source.epoch,
+        guard current == nil || (id.utf8.elementsEqual(source.documentID.utf8) && current == source.epoch),
               canApply(version, kind: .persist, for: id, epoch: epoch),
               let survivor = try readableLifetime(for: source),
               survivor.documentID.utf8.elementsEqual(owner.documentID.utf8), survivor.epoch == owner.epoch,

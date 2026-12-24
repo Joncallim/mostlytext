@@ -34,7 +34,10 @@ struct TabStoreSessionTests {
         let fresh = TabStore(sessionStore: session, recoveryBuffer: RecoveryBuffer(recoveryDirectory: root))
         await fresh.restoreSessionIfNeeded()
         try #require(fresh.activeDocument?.text == "moved draft")
-        #expect(fresh.activeDocument?.fileURL != before.standardizedFileURL)
+        #expect(fresh.activeDocument?.fileURL == nil)
+        #expect(fresh.activeDocument?.state != .clean)
+        #expect(fresh.activeDocument?.id != other.id)
+        #expect(fresh.activeDocument?.id != moved.id)
         let later = "later edit\r\ne\u{301}"
         fresh.updateActiveDocument { $0.edited(text: later) }
         #expect(await fresh.saveSession(verifyingPublication: true))
@@ -42,6 +45,8 @@ struct TabStoreSessionTests {
         let again = TabStore(sessionStore: session, recoveryBuffer: reader)
         await again.restoreSessionIfNeeded()
         #expect(again.activeDocument?.text.isExactlyEqual(to: later) == true)
+        #expect(again.activeDocument?.fileURL == nil)
+        #expect(again.activeDocument?.id == fresh.activeDocument?.id)
         #expect(try await reader.load(for: other.id, epoch: other.recoveryEpoch) == "other draft")
         #expect(try Data(contentsOf: before) == Data("another file".utf8))
         #expect(try Data(contentsOf: after) == Data("old".utf8))

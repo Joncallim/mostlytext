@@ -92,7 +92,7 @@ public actor RecoveryBuffer {
         }
         if let epoch, case let .recovered(reservation) = liveEpochs[epoch] {
             guard replacingActiveLifetime, let version,
-                  reservation.source.documentID.utf8.elementsEqual(documentID.utf8)
+                  reservation.documentID.utf8.elementsEqual(documentID.utf8)
             else { return false }
             return try saveRecoveredDraft(content, version: version, epoch: epoch, reservation: reservation)
         }

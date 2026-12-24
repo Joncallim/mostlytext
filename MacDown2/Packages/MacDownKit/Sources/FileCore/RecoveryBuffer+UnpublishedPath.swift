@@ -14,6 +14,20 @@ extension RecoveryBuffer {
         liveEpochs[next] = .unpublished(destination.id, from: prior)
     }
 
+    /// A restart loses the in-memory removal. The exact adopted ledger
+    /// owner and a verified absence can still establish a clean move.
+    func isEmptyPredecessor(_ lifetime: RecoveryLifetime) -> Bool {
+        let id = lifetime.documentID
+        let epoch = lifetime.epoch
+        let current = fenceLedger.currentByDocument[documentDigest(id)]
+        let active = activeLifetimes[id]
+        guard liveEpochs[epoch] != nil, current == epoch || active == epoch,
+              current == nil || current == epoch, active == nil || active == epoch,
+              latestMutations[lifetime]?.kind != .persist,
+              fenceLedger.migrations[lifetime.fenceKey] == nil else { return false }
+        return (try? Self.recoveryItemExists(recoveryURL(for: id, epoch: epoch))) == false
+    }
+
     func prepareRename(_ source: FileDocument, to url: URL) throws -> FileDocument {
         let destination = try source.renamed(to: url, recoveryEpoch: mintRecoveryEpoch())
         rememberUnpublishedPath(destination, from: source)

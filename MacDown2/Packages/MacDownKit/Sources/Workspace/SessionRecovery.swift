@@ -27,6 +27,11 @@ public struct SessionRecovery: Sendable {
         let saved = try await buffer.sessionDraft(for: id, epoch: record.documentRecoveryEpoch)
         var current = record
         current.documentRecoveryEpoch = saved.epoch
+        if let untitledID = saved.untitledID {
+            current.fileURL = nil
+            current.untitledDocumentID = untitledID
+            current.baseSHA256 = nil
+        }
         return (current, saved.content)
     }
 }
