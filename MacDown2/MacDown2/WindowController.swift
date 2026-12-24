@@ -49,7 +49,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     /// `WindowController+TextFilterTasks.swift`.
     var textFilterTaskHandles: [UUID: TextFilterTaskHandle] = [:]
     private var lastObservedTitle: String = ""
-    private var lastObservedDirty: Bool = false
+    private var lastDirtyGeneration: DirtyEditorGeneration?
     private var lastObservedURL: URL?
     private var lastObservedLanguageID: String?
     /// When the workspace index was last re-walked (`refreshWorkspaceIndex`).
@@ -193,23 +193,21 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         let document = model.activeDocument
         previewResourceState.reconcile(with: document)
         let baseTitle = document?.fileURL?.lastPathComponent ?? String(localized: "Untitled")
-        let isDirty = document?.state == .dirty || document?.state == .conflict
+        let generation = model.tabStore.activeTab.flatMap(DirtyEditorGeneration.init)
+        let isDirty = generation != nil
         let title = isDirty ? "● \(baseTitle)" : baseTitle
         let url = document?.fileURL
 
-        let changed = title != lastObservedTitle || isDirty != lastObservedDirty || url != lastObservedURL
+        let changed = title != lastObservedTitle || isDirty != (lastDirtyGeneration != nil) || url != lastObservedURL
+        let edited = isDirty && generation != lastDirtyGeneration
         lastObservedTitle = title
-        lastObservedDirty = isDirty
+        lastDirtyGeneration = generation
         lastObservedURL = url
         if changed {
-            window?.title = title
-            if let documentWindow = window as? DocumentWindow {
-                documentWindow.documentRepresentedURL = url
-            } else {
-                window?.representedURL = url
-            }
-            window?.isDocumentEdited = isDirty
+            applyWindowTitle(title, url: url, edited: isDirty)
             coordinator?.scheduleSaveSession(for: self)
+        } else if edited {
+            coordinator?.requestSessionRefresh(for: self)
         }
 
         // Re-attach the highlighter if the active document's format changed

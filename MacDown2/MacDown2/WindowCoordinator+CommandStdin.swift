@@ -37,7 +37,7 @@ extension WindowCoordinator {
     /// must still let the visible windows save. Later edits own new timers.
     func publishCommandSession(_ attempted: WorkspaceSession) -> Bool {
         let pending = saveTask
-        let previous = pending.map { _ in sessionStore.inspectSession() }
+        let previous = pending != nil || editRefresh.requested ? sessionStore.inspectSession() : nil
         if sessionStore.saveSessionVerified(attempted) {
             return true
         }
@@ -47,6 +47,7 @@ extension WindowCoordinator {
         }
         if let previous, !Self.sameSession(previous, current) {
             pending?.cancel()
+            retireSessionRefresh()
         }
         return false
     }
@@ -88,6 +89,13 @@ extension WindowCoordinator {
         let excludedFromWindowMenu = controller.window?.isExcludedFromWindowsMenu ?? false
         controller.window?.isExcludedFromWindowsMenu = true
         commandStdinStages.append(controller)
+        // This invalidates an in-flight visible snapshot. If admission
+        // fails without changing the session, let the existing writer
+        // take one fresh snapshot. A waiting timer has not captured yet.
+        // Publication or a competing file retires this request.
+        if saveTask?.isCancelled == false, !editRefresh.waiting {
+            editRefresh.requested = true
+        }
         sessionPublicationOrder.invalidateCapturedSnapshots()
         defer {
             if commandStdinStages.contains(where: { $0 === controller }) {

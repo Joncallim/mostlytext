@@ -185,8 +185,12 @@ extension CommandStdinIntegrationTests {
 }
 
 extension CommandStdinIntegrationTests {
-    @Test(arguments: ["competing", "unchanged", "absent"])
-    func refusedPipePreservesOnlySafePendingVisibleSaves(_ state: String) async throws {
+    enum VisibleSaveOrder: CaseIterable {
+        case beforeSnapshot, resumedDuringAdmission, resumedAfterAdmission
+    }
+
+    @Test(arguments: ["competing", "unchanged", "absent"], VisibleSaveOrder.allCases)
+    func refusedPipePreservesOnlySafePendingVisibleSaves(_ state: String, order: VisibleSaveOrder) async throws {
         let fixture = try Fixture()
         defer { fixture.close() }
         let owner = try await draft(in: fixture)
@@ -199,17 +203,16 @@ extension CommandStdinIntegrationTests {
         if state == "unchanged" {
             try #require(store.base.saveSessionVerified(other))
         }
-        // Hold a previously scheduled visible save at the end of its
-        // debounce. It has not yet captured any tab or document state.
         let gate = Gate()
         defer { gate.release() }
-        let pending = Task { @MainActor in
-            await gate.pass()
-            guard !Task.isCancelled else { return }
-            _ = await coordinator.saveSessionResult(isAutosave: true)
+        let pending = try await holdVisibleSave(coordinator, gate: gate, order: order)
+        if order == .resumedDuringAdmission {
+            coordinator.afterSessionRecoveryPersisted = { [weak coordinator] in
+                coordinator?.afterSessionRecoveryPersisted = nil
+                gate.release()
+                await pending.value
+            }
         }
-        coordinator.saveTask = pending
-        try await wait { gate.entered }
         store.refuses = state != "competing"
         store.ambiguous = true
         store.afterWrite = { [unowned store] _ in
@@ -221,6 +224,7 @@ extension CommandStdinIntegrationTests {
         store.ambiguous = false
         gate.release()
         await pending.value
+        await coordinator.awaitScheduledSessionSaveForTesting()
         let readback = store.base.loadSession()
         if state == "competing" {
             #expect(readback == other)
@@ -228,9 +232,40 @@ extension CommandStdinIntegrationTests {
             #expect(readback?.tabs.compactMap(\.untitledDocumentID) == [visible])
         }
         owner.model.tabStore.updateActiveDocument { $0.edited(text: "intentional later edit") }
-        coordinator.scheduleSaveSession()
+        if state == "competing" {
+            // The old handle is cancelled. A new edit still owns a refresh.
+            owner.updateTitleAndEditedState()
+        } else {
+            coordinator.scheduleSaveSession()
+        }
         await coordinator.awaitScheduledSessionSaveForTesting()
         #expect(store.base.loadSession()?.tabs.compactMap(\.untitledDocumentID) == [visible])
+    }
+
+    private func holdVisibleSave(
+        _ coordinator: WindowCoordinator, gate: Gate, order: VisibleSaveOrder
+    ) async throws -> Task<Void, Never> {
+        let pending: Task<Void, Never>
+        if order == .beforeSnapshot {
+            // The original control holds just before capturing any document.
+            pending = Task { @MainActor in
+                await gate.pass()
+                guard !Task.isCancelled else { return }
+                _ = await coordinator.saveSessionResult(isAutosave: true)
+            }
+            coordinator.saveTask = pending
+        } else {
+            // The real writer has protected the visible draft but has
+            // not yet listed it in the canonical session.
+            coordinator.afterSessionRecoveryPersisted = { [weak coordinator] in
+                coordinator?.afterSessionRecoveryPersisted = nil
+                await gate.pass()
+            }
+            coordinator.scheduleSaveSession()
+            pending = try #require(coordinator.saveTask)
+        }
+        try await wait { gate.entered }
+        return pending
     }
 
     private func otherSession(in fixture: Fixture) throws -> WorkspaceSession {

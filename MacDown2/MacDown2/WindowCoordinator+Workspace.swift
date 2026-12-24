@@ -108,17 +108,23 @@ extension WindowCoordinator {
         await saveSessionResult().persisted
     }
 
-    /// `isAutosave` marks the debounced background save: it yields to a newer
-    /// one (`scheduleSaveSession` cancels the older task), so after the awaited
-    /// recovery work it must not publish its by-then obsolete snapshot over the
-    /// newer session (#183 F20). Explicit callers (termination, Save As, rename)
-    /// retry an invalidated snapshot once, then report a publication failure
-    /// rather than claim success for an obsolete session.
+    /// Autosave yields to newer sessions. Explicit Save As, rename and
+    /// termination retry an invalidated snapshot once. A waiting edit
+    /// refresh must not steal either attempt (#183 F20).
     func saveSessionResult(
         allowingSaveAsPublicationFor publishingModel: WorkspaceModel? = nil,
         isAutosave: Bool = false,
         stdin: StdinPublication? = nil
     ) async -> SessionSaveResult {
+        if !isAutosave {
+            editRefresh.explicitWriters += 1
+        }
+        defer {
+            if !isAutosave {
+                editRefresh.explicitWriters -= 1
+                resumeSessionRefresh()
+            }
+        }
         guard !launchPublicationBlocked else { return .sessionPublicationFailed }
         if launchSession?.tabs.isEmpty == false,
            publishingControllers(stdin).contains(where: { !$0.model.tabStore.tabs.isEmpty }) {
@@ -167,8 +173,7 @@ extension WindowCoordinator {
             if isAutosave, Task.isCancelled {
                 return .saved
             }
-            // Editor text can advance dirty -> dirty without scheduling a coordinator session save. Check the live
-            // document lifetime and generation too, after recovery and before the synchronous canonical write.
+            // Edits can precede their observations. Validate the actual generation before writing.
             // Scheduling a changed session invalidates A while B is debounced.
             // Beginning B also invalidates A if B fails.
             let superseded = sessionPublicationOrder.isSuperseded(sequence)
@@ -216,6 +221,7 @@ extension WindowCoordinator {
             return .sessionPublicationFailed
         }
         sessionPublicationOrder.markPublished(sequence)
+        retireSessionRefresh()
         guard stdin?.finish() != false else { return .sessionPublicationFailed }
         return .saved
     }
