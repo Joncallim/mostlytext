@@ -141,6 +141,40 @@ extension SessionViewStateRoundTripTests {
         #expect(coordinator.saveTask == nil)
     }
 
+    @Test(arguments: [false, true])
+    func aRetainedFirstDeadlineYieldsToAnExplicitWriter(editedDuringSave: Bool) async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let sessions = MemorySessionStore()
+        let coordinator = makeCoordinator(sessions: sessions, recovery: RecoveryBuffer(recoveryDirectory: directory))
+        let controller = try await makeDraft(in: coordinator)
+        coordinator.afterSessionRecoveryPersisted = { [weak coordinator, weak controller] in
+            coordinator?.afterSessionRecoveryPersisted = nil
+            guard let controller else { return }
+            do { try typeDraft("newer", in: controller) } catch { Issue.record(error) }
+        }
+        try typeDraft("first", in: controller)
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        try #require(sessions.publicationCount == 0)
+        let followUp = try #require(coordinator.saveTask)
+        var captures = 0
+        coordinator.afterSessionRecoveryPersisted = { [weak controller] in
+            captures += 1
+            if editedDuringSave, captures == 1, let controller {
+                do { try typeDraft("latest", in: controller) } catch { Issue.record(error) }
+            } else if captures == (editedDuringSave ? 2 : 1) {
+                // The retained deadline fires during the *last* allowed attempt.
+                await followUp.value
+            }
+        }
+        let result = await coordinator.saveSessionResult(allowingSaveAsPublicationFor: controller.model)
+        #expect(result.persisted)
+        #expect(captures == (editedDuringSave ? 2 : 1))
+        #expect(sessions.publicationCount == 1)
+        #expect(sessions.session?.tabs.first?.cursorPosition == (editedDuringSave ? 6 : 5))
+        #expect(coordinator.saveTask == nil)
+    }
+
     @Test func discardedWindowsCannotScheduleDirtySelectionRefreshes() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
