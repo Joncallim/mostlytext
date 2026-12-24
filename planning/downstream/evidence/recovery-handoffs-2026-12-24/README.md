@@ -111,3 +111,95 @@ Release. Review the changed boundaries independently, then verify
 the integrated source and required hosted checks before merge.
 A controller test cannot prove the end-to-end behavior of Finder
 notifications, a physical crash or the final signed candidate.
+
+## Follow-up after exercising a second file change
+
+The session writer retries a changed snapshot once. In the first repair
+the window could spend one attempt reporting its new title after the
+snapshot had started. A real revision update from rebinding the file
+could spend the other attempt. The trace saw a structural change first,
+then a change in document generation from 4 to 5, before either store
+call. Record the title synchronously before confirmation and retain
+the real metadata update, the retry limit and the store readback check.
+The test now also requires that the store actually saw the destination.
+
+| Debug source | Result | Archive SHA-256 | Run log SHA-256 |
+|---|---|---|---|
+| `ba8488da` | 9 tests, 40 assertions failed in 8.730 s, including an absent owner and a second refusal | `c708fa76b19d7eef0754c34042c5cbee58d342ef2db654458d2d9f9b6a88f20e` | `8efd7eb09b58c8d95a84617c7e3e4cc2a39fe3a457b363e9aea681ed83b32c71` |
+| `3917fa12` | 9 tests, 2 assertions failed in 19.313 s. A writable session still had the old URL and retained its redirect. | `880db3b2730ab93f1a2e3cb52e4a22b9ff725acf2b58162d3cd98af123b6d7fe` | `02b643b9dc25391992c73059752c26b10a22c99dad4a6bd027e2e6271c6088f8` |
+| `b9e4bef1` | 38 tests in 8 suites passed in 28.273 s | `7244bd47fff550f07e044350a6e516f4a64dd78979b8c2ace077a3ea643eefa8` | `e987d7b9f5a82af321fdbf13d5716079c9ca8608c05fb0bf66fb17e6e35880a9` |
+
+The tracing patch on `3917fa12` was confined to the disposable build.
+Patch SHA-256 `5319d88a1af0a2e5ee70ea309bf99e1bd56a56d43518253a420fe94730ceca37`.
+Log SHA-256 `8c86646e8f1cc2213d1c729433b6b7ed89fbd63bbf15098733d84caa354a848f`.
+The package run of WorkspaceTests on this first repair passed 342
+tests in 54 suites in 130.048 s. Log SHA-256
+`7aafc2d7e7c294203ac3b12220a41511d40c1a106dd436309ede5515da5d82db`.
+
+## Amendment before changing the first edit and sidebar paths
+
+The next independent review found two more assumptions to test.
+A person may type after the new file opens and restart before they
+press Retry. Also, a folder drag can move a file before the app
+discovers that the window still owes a session update. Both can leave
+a draft disconnected from its file.
+
+At `632c329b956e5f3382926a5ce313cd3e84166027`, run
+`WindowCoordinatorSaveAsPublicationTests` and `SidebarMoveLifetimeTests`
+in the same serial guest configuration. Fifteen functions ran. Nine
+assertions failed in 13.399 s. Archive SHA-256
+`c572a06c285dceda27f4f82145849f4b19fa92f30b7ff7a0650e59dd6dd9e9d6`.
+Log SHA-256
+`ee552f4cc2349381ce9acaa7ce4ccb93adefcc92fd717d2cab812bac10c86bf4`.
+
+* A → B with B initially clean, an edit during publication and a clean
+  Finder move each passed the direct check of B's exact draft. The
+  fresh reader using the old session missed the edit in all three.
+  A later Save or Retry is too late to establish reachability.
+* A file and its containing folder both passed sidebar admission after
+  the destination session had already failed. Reject both before the
+  file operation. Keep unrelated paths available.
+* The existing case-only and parent-folder moves failed URL and
+  session checks. Repeat with generation and identity tracing on
+  `dc75fbad`. Both saw a watcher result for the old binding between
+  preparing and publishing the change. Availability for the case
+  change and unavailability for the parent change advanced generation
+  2 to 3. The draft, state, epoch and ID still matched. The migration
+  had completed. The publication guard correctly rejected the stale
+  version and restored the old path. The ordinary file rename passed.
+
+Private tracing patch SHA-256
+`e9f8b02d21f41cd8529cd14a60ba6b7e8289d0e6cf5ce59d22c79fbf95272cde`.
+Log SHA-256
+`0d0a276bda8ac4900bf6caf3483da0e48c131e5dd060df549f04d8d25de88a3a`.
+
+### Revised boundaries
+
+* FileCore owns the connection between recovery lifetimes. Associate a
+  clean successor with its exact predecessor while publication is
+  outstanding. Do not manufacture a draft for a clean file. On the first
+  edit, use the existing durable write, readback, redirect and source
+  retirement ordering. An old session must reach the new bytes even
+  before another action. A failed redirect must still be retryable.
+  Identical destination bytes alone cannot certify a failed link.
+  Scope the association to this buffer and exact lifetimes. Never
+  replace a different redirect or enable an older version to write.
+  Keep same-path successors, failed source removal, verified
+  acknowledgements and multi-step moves under test. Reuse existing
+  disk formats and keep document text out of the association.
+* Workspace and the app still own selection of the live document and
+  publication. Prepare the connection before exposing a clean replacement.
+  Clear the obligation only for the verified destination. Preserve
+  current snapshot and window checks across all suspensions.
+* Check the affected open paths in `SidebarMove` before disk changes.
+  During the rename handoff defer notifications only for the involved
+  bindings. Ask the monitor to read the current binding again on exit,
+  including an abandoned operation. Never replay an old snapshot onto
+  another identity. Keep substitutions, user edits, a new window and
+  close protected by the existing checks. No wait on the main thread
+  for disk I/O and no permanent suspension of observation.
+
+Recheck the failed cases, the unrelated and refused paths, delayed
+observations, a superseding edit and multiple moves. Repeat review and
+the affected package and application suites on the integrated source.
+This extends the scope within the same PR and the issues above.
