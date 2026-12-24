@@ -3,6 +3,10 @@ import Foundation
 /// The existing session writer owns both structural changes and later
 /// selections. An edit must never postpone a new window's first save.
 struct SessionEditRefresh {
+    // Preserve a first publication deadline across a stale capture or
+    // a cleanup barrier. Only verified publication or an uncertain
+    // competing handoff can retire that priority.
+    var structuralChange = false
     var requested = false
     var waitingForEdits = false
     var explicitWriters = 0
@@ -24,6 +28,7 @@ extension WindowCoordinator {
         sessionPublicationOrder.invalidateCapturedSnapshots()
         saveTask?.cancel()
         guard !terminationSaveInProgress else { return }
+        editRefresh.structuralChange = true
         armSessionSave(forEdits: false)
     }
 
@@ -43,7 +48,7 @@ extension WindowCoordinator {
             task.cancel()
         }
         guard !controllers.contains(where: \.model.hasPendingRecoveryCleanup) else { return }
-        armSessionSave(forEdits: true)
+        armSessionSave(forEdits: !editRefresh.structuralChange)
     }
 
     private func armSessionSave(forEdits: Bool) {
@@ -58,12 +63,13 @@ extension WindowCoordinator {
             }
             // A new request during recovery needs one later snapshot if
             // this one is rejected. Recovery failures must not start a loop.
-            let hadEdits = editRefresh.requested
             editRefresh.requested = false
             let result = await saveSessionResult(isAutosave: true)
             guard !Task.isCancelled else { return }
             saveTask = nil
-            if case .pendingRecoveryCleanup = result, hadEdits {
+            // Even a single paste in a newly opened draft may have
+            // been blocked by cleanup in another window.
+            if case .pendingRecoveryCleanup = result {
                 editRefresh.requested = true
             }
             resumeSessionRefresh()
@@ -73,6 +79,7 @@ extension WindowCoordinator {
     /// Called synchronously with a verified publication, or when an
     /// uncertain stdin handoff disallows any older pending write.
     func retireSessionRefresh() {
+        editRefresh.structuralChange = false
         editRefresh.requested = false
         if editRefresh.waitingForEdits {
             saveTask?.cancel()
