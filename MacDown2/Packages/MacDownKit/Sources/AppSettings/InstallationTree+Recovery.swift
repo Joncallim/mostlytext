@@ -17,7 +17,8 @@ extension InstallationTreeEntry {
         if stem != digest, UUID(uuidString: String(stem.dropFirst(digest.count + 1))) == nil {
             return nil
         }
-        return digest
+        // Distinct directories can coexist on a case-sensitive volume.
+        return path.prefix(parts[0].count + 1 + digest.count)
     }
 }
 
