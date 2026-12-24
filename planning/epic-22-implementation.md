@@ -40,6 +40,24 @@ and input tests and required integration checks after the repair. Keep
 first failures, ordinary production execution and final signed evidence
 separate. No new persistent state or access grants are needed.
 
+### Adjacent ranges and large selections
+
+A match ending exactly where the next selected match starts does not
+contain its neighbor. Select All Occurrences should keep an exact starting
+range when one exists. A caret touching the trailing boundary of a word
+still uses the existing word resolver.
+
+Line commands group overlapping and consecutive lines. In the optimized
+grouping step alone, consecutive single-character matches on 10,000,
+20,000, 40,000 and 100,000 lines took 8.54, 42.33, 119.33 and 609.36 ms
+respectively (median of three, unchanged source at `beef7ec9`). Each
+addition copied the accumulated array. Keep the current stable ordering,
+group boundaries and member identities. Extend each run in place. Compare
+all member indices and line bounds for a contiguous block and disjoint
+blocks and use the same standalone Release measurement after the fix.
+This checks the grouping operation, excluding selection creation, text
+replacement, layout and rendering.
+
 > **22 December 2026** · The [owner amendment](RELEASE_HARDENING.md)
 > moves only the large-file 50 ms edit-to-visible-highlighting target to
 > 1.0.1. Keep measuring this path for 1.0. The 100-caret budget is separate.
