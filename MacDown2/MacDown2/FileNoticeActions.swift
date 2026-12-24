@@ -11,15 +11,15 @@ struct FileNoticeActions<Content: View>: View {
         GeometryReader { proxy in
             // A vertical scroll bar can take 17 points out of a 186-point
             // notice. Keep the full label and reduce the bezel first.
-            let gutter: CGFloat = NSScroller.preferredScrollerStyle == .legacy ? 17 : 0
-            let width = max(0, proxy.size.width - gutter)
             let compact = proxy.size.width < 225
             let inset: CGFloat = compact ? 2 : 8
+            let width = max(0, proxy.size.width - 2 * inset)
+            let gutter: CGFloat = NSScroller.preferredScrollerStyle == .legacy ? 17 : 0
             ScrollView([.horizontal, .vertical]) {
-                FileNoticeLayout(width: max(0, width - 2 * inset)) {
+                FileNoticeLayout(width: width, buttonWidth: min(width, max(0, proxy.size.width - gutter))) {
                     content
                 }
-                .buttonStyle(FileNoticeButtonStyle(narrow: width < 185))
+                .buttonStyle(FileNoticeButtonStyle(compact: compact))
                 .controlSize(compact ? .small : .regular)
                 .padding(inset)
                 .onGeometryChange(for: CGFloat.self) { ceil($0.size.height) } action: { height = $0 }
@@ -34,16 +34,19 @@ struct FileNoticeActions<Content: View>: View {
 /// The longest compact title takes 161 points before its standard
 /// bezel. Keep native keyboard and accessibility handling in both styles.
 private struct FileNoticeButtonStyle: PrimitiveButtonStyle {
-    let narrow: Bool
+    let compact: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        if narrow {
+        ViewThatFits(in: .horizontal) {
+            if !compact {
+                Button(configuration).buttonStyle(.automatic).fixedSize()
+            }
+            Button(configuration).buttonStyle(.automatic).controlSize(.small).fixedSize()
             Button(configuration)
                 .buttonStyle(.borderless)
                 .font(.system(size: NSFont.smallSystemFontSize))
+                .fixedSize()
                 .frame(minHeight: 20)
-        } else {
-            Button(configuration).buttonStyle(.automatic)
         }
     }
 }
@@ -53,6 +56,7 @@ private struct FileNoticeButtonStyle: PrimitiveButtonStyle {
 /// row for the message and wrap only between buttons.
 private struct FileNoticeLayout: Layout {
     let width: CGFloat
+    let buttonWidth: CGFloat
     private let gap: CGFloat = 8
 
     func sizeThatFits(proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
@@ -68,7 +72,9 @@ private struct FileNoticeLayout: Layout {
 
     private func arrange(_ subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
         guard let message = subviews.first else { return (.zero, []) }
-        let buttons = subviews.dropFirst().map { $0.sizeThatFits(.unspecified) }
+        // Reserve indicator space for each reachable control, not for the
+        // explanation. Narrowing the latter can itself force both bars.
+        let buttons = subviews.dropFirst().map { $0.sizeThatFits(.init(width: buttonWidth, height: nil)) }
         let available = max(width, buttons.map(\.width).max() ?? 0)
         let room = available - buttons.reduce(CGFloat.zero) { $0 + $1.width + gap }
         let inline = room >= 120 && message.sizeThatFits(.init(width: room, height: nil)).height <= 36
