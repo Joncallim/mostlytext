@@ -8,7 +8,20 @@ public extension RecoveryBuffer {
     func installationUsesDirectKey(for id: String) throws -> Bool {
         try loadFenceLedgerIfNeeded()
         guard let selected = try recoveryURLToLoad(for: id, epoch: nil) else { return true }
-        return selected == recoveryURL(for: id, epoch: nil)
+        return matchesInstallationName(selected, expected: recoveryURL(for: id, epoch: nil))
+    }
+
+    /// Directory enumeration returns the stored parent spelling even if
+    /// this installation was opened through a case alias. Require the
+    /// exact owned filename and the same directory, never a folded key.
+    private func matchesInstallationName(_ selected: URL, expected: URL) -> Bool {
+        guard selected.lastPathComponent.utf8.elementsEqual(expected.lastPathComponent.utf8) else { return false }
+        if selected == expected {
+            return true
+        }
+        guard let candidate = PhysicalFileIdentity(url: selected.deletingLastPathComponent()).fileObjectID,
+              let parent = PhysicalFileIdentity(url: recoveryDirectory).fileObjectID else { return false }
+        return candidate == parent
     }
 
     /// Consult the immutable Source copy without opening or repairing its
@@ -34,7 +47,8 @@ public extension RecoveryBuffer {
         let name = selected.lastPathComponent
         guard name.hasPrefix(prefix), name.hasSuffix(suffix),
               let epoch = UUID(uuidString: String(name.dropFirst(prefix.count).dropLast(suffix.count))),
-              selected == recoveryURL(for: id, epoch: epochIdentifier(epoch)) else { return nil }
+              matchesInstallationName(selected, expected: recoveryURL(for: id, epoch: epochIdentifier(epoch)))
+        else { return nil }
 
         let saved = preserved.appendingPathComponent(name)
         for directory in [recoveryDirectory, preserved] {

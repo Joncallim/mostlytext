@@ -4,7 +4,12 @@ import Foundation
 public extension InstallationMigration {
     func pathsAcknowledged(_ prepared: PreparedInstallationMigration) throws -> Bool {
         let record = try require(prepared)
-        guard let bytes = try storage.read("installation-paths.json") else { return false }
+        guard let bytes = try storage.read("installation-paths.json") else {
+            if prepared.isComplete {
+                try InstallationTree(storage: storage).checkPendingDrafts(record, beneath: storage.directory)
+            }
+            return false
+        }
         try InstallationMigrationMarker.validate(bytes, record: record, phase: "paths")
         return true
     }

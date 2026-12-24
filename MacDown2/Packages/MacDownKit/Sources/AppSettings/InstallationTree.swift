@@ -163,8 +163,9 @@ struct InstallationTree {
                 let observed = try info(child, kind: S_IFREG)
                 let dates = DraftDates(planned: expected, observed: observed)
                 guard published || dates.exact else { throw LegacyMigrationFailure.changedStorage }
-                let name = entry.path.split(separator: "/").last ?? ""
-                drafts[name.prefix(while: { $0 != "." }), default: []].append(dates)
+                if let family = entry.recoveryFamily {
+                    drafts[family, default: []].append(dates)
+                }
             }
             if !entry.directory {
                 guard try LegacyEditorJournalPlan.digest(read(child)) == entry.digest else {
@@ -176,34 +177,6 @@ struct InstallationTree {
         guard try listedPaths(root) == expected,
               drafts.values.allSatisfy(DraftDates.sameOrder)
         else { throw LegacyMigrationFailure.changedStorage }
-    }
-
-    /// The original installer published byte-verified files with fresh
-    /// dates. Resume those copies only if any eligible subset of a
-    /// document's drafts would still pick the same newest record.
-    private struct DraftDates {
-        let planned: timespec
-        let observed: InstallationFileIdentity
-
-        var exact: Bool {
-            observed.modified == planned.tv_sec && observed.modifiedNanos == planned.tv_nsec
-        }
-
-        private var original: Date {
-            Date(timeIntervalSince1970: Double(planned.tv_sec) + Double(planned.tv_nsec) / 1_000_000_000)
-        }
-
-        private var copy: Date {
-            Date(timeIntervalSince1970: Double(observed.modified) + Double(observed.modifiedNanos) / 1_000_000_000)
-        }
-
-        static func sameOrder(_ family: [Self]) -> Bool {
-            guard family.count > 1, !family.allSatisfy(\.exact) else { return true }
-            let ordered = family.sorted { $0.original < $1.original }
-            return zip(ordered, ordered.dropFirst()).allSatisfy { earlier, later in
-                earlier.original < later.original && earlier.copy < later.copy
-            }
-        }
     }
 
     func makeDirectory(_ root: Int32, components: [String]) throws -> Int32 {
