@@ -3,6 +3,7 @@ import AppSettings
 import Foundation
 @testable import MacDown2
 import Testing
+import Themes
 
 extension InstallationStartupTests {
     @Test func blockedReviewKeepsTheMigrationWindowsContentSize() async throws {
@@ -119,6 +120,74 @@ extension InstallationStartupTests {
         #expect(throws: (any Error).self) {
             try InstallationContentAdmission.validate(locations, preferences: source)
         }
+    }
+
+    @Test(arguments: [ThemeAppearance.light, .dark])
+    func damagedManagedThemeFallsBackOnRelaunch(appearance: ThemeAppearance) async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let source = try InstallationPreferences(application: ["legacy": true], workspace: nil)
+        let locations = try await publish(fixture, source)
+        let light = try ThemeFile(theme: BundledThemes.light)
+        let dark = try ThemeFile(theme: BundledThemes.dark)
+        let broken = appearance == .light ? light : dark
+        let healthy = appearance == .light ? dark : light
+        let preferences = UserDefaultsThemePreferenceStore(suiteName: fixture.app)
+        preferences.saveSelection(lightID: light.theme.id, darkID: dark.theme.id)
+        let before = try fixture.publisher.snapshot()
+        let url = try damagedEntry(broken, beside: healthy, in: locations.themes)
+        let damaged = try Data(contentsOf: url)
+        let startup = fixture.controller { source }
+        var ready = 0
+        startup.didBecomeReady = { ready += 1 }
+        await startup.begin()
+        try #require(startup.phase == .ready, "A corrupt catalog entry blocked the whole workspace")
+        #expect(ready == 1 && startup.rejectedTheme == nil)
+        #expect(startup.takeLaunchRecovery() != nil)
+        let controller = ThemeController(preferenceStore: preferences, appearance: appearance)
+        let store = try ThemeCatalogStore(directoryURL: locations.themes)
+        let state = try await store.reload()
+        #expect(controller.applyCustomCatalog(state.catalog))
+        #expect(controller.current.id == (appearance == .light ? BundledThemes.light : BundledThemes.dark).id)
+        #expect((appearance == .light ? controller.dark : controller.light).id == healthy.theme.id)
+        #expect(state.diagnostics.map(\.id) == [broken.stableID])
+        #expect(state.diagnostics.first?.problem == .invalidTheme)
+        #expect(try Data(contentsOf: url) == damaged)
+        #expect(try fixture.publisher.snapshot().digests == before.digests)
+
+        try broken.encoded().write(to: url)
+        let repaired = try await store.reload()
+        #expect(repaired.diagnostics.isEmpty)
+        #expect(controller.applyCustomCatalog(repaired.catalog))
+        #expect(controller.current.id == broken.theme.id)
+    }
+
+    private func damagedEntry(_ broken: ThemeFile, beside healthy: ThemeFile, in directory: URL) throws -> URL {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
+                                                attributes: [.posixPermissions: 0o700])
+        let url = directory.appendingPathComponent(broken.theme.id + ".json")
+        let damaged: Data
+        if broken.appearance == .dark {
+            var root = try #require(JSONSerialization.jsonObject(with: broken.encoded()) as? [String: Any])
+            var chrome = try #require(root["chrome"] as? [String: Any])
+            var background = try #require(chrome["background"] as? [String: Any])
+            background["alpha"] = 0.5
+            chrome["background"] = background
+            root["chrome"] = chrome
+            damaged = try JSONSerialization.data(withJSONObject: root)
+            #expect(throws: ThemeFileError.invalidField("chrome.background.alpha")) {
+                try ThemeFile.decode(damaged)
+            }
+        } else {
+            damaged = try broken.encoded().dropLast()
+        }
+        try damaged.write(to: url)
+        let sibling = directory.appendingPathComponent(healthy.theme.id + ".json")
+        try healthy.encoded().write(to: sibling)
+        for file in [url, sibling] {
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+        }
+        return url
     }
 
     private func unsupportedTheme(in directory: URL) throws -> URL {
