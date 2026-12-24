@@ -319,9 +319,10 @@ public final class WorkspaceModel {
     /// Begins closing the active tab.
     public func requestCloseDocument() {
         guard pendingRecoveryCleanupActions.isEmpty else {
-            lastError = .recoveryCleanupRequired(
-                activeDocument?.fileURL ?? URL(fileURLWithPath: "Recovery")
-            )
+            if case .recoveryCleanupRequired = lastError {
+                return
+            }
+            lastError = .recoveryCleanupRequired(nil)
             return
         }
         tabStore.requestCloseActiveTab()
@@ -336,7 +337,10 @@ public final class WorkspaceModel {
         }
         let closingDocument = tabStore.activeDocument
         guard pendingRecoveryCleanupActions.isEmpty else {
-            lastError = .recoveryCleanupRequired(closingDocument?.fileURL ?? URL(fileURLWithPath: "Recovery"))
+            if case .recoveryCleanupRequired = lastError {
+                return
+            }
+            lastError = .recoveryCleanupRequired(nil)
             return
         }
         if resolution == .discard, let closingDocument {
@@ -347,7 +351,7 @@ public final class WorkspaceModel {
             guard cleanup.isAbsent else {
                 registerPendingRecovery(.retire(for: closingDocument))
                 await preserveOpenDocumentAfterFailedCloseRetirement(closingDocument)
-                lastError = recoveryCleanupWorkspaceError(cleanup, document: closingDocument)
+                lastError = recoveryCleanupError(cleanup)
                 return
             }
         }
@@ -361,20 +365,6 @@ public final class WorkspaceModel {
         }
         if let closingDocument {
             await retireRecoveryIfClosed(closingDocument, tabID: closingTabID)
-        }
-    }
-
-    func recoveryCleanupWorkspaceError(
-        _ outcome: RecoveryCleanupResult,
-        document: FileDocument
-    ) -> WorkspaceError {
-        guard case let .failed(error) = outcome else {
-            return .recoveryCleanupRequired(document.fileURL ?? URL(fileURLWithPath: document.id))
-        }
-        switch error {
-        case let .markerWriteFailed(url, _), let .removalFailed(url, _), let .writeFailed(url, _),
-             let .verificationFailed(url):
-            return .recoveryCleanupRequired(url)
         }
     }
 }

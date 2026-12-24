@@ -133,7 +133,7 @@ public extension WorkspaceModel {
                 )
             }
             guard shouldSurfaceSaveFailure(for: document, context: context, error: error) else { return .handled }
-            lastError = workspaceError(for: error)
+            lastError = saveFailure(error, for: document, request: .save(encoding: encodingOverride))
         }
         return .handled
     }
@@ -182,7 +182,7 @@ public extension WorkspaceModel {
             await applySaveAs(saved, from: document, context: context, progress: (operation, admission))
         } catch {
             guard shouldSurfaceSaveFailure(for: document, context: context, error: error) else { return }
-            lastError = workspaceError(for: error)
+            lastError = saveFailure(error, for: document, request: .saveAs)
         }
     }
 
@@ -221,7 +221,7 @@ public extension WorkspaceModel {
                     context: context,
                     phase: .retireSource
                 )
-                lastError = recoveryCleanupError(acknowledged, document: document)
+                lastError = recoveryCleanupError(acknowledged)
                 return
             }
         }
@@ -257,7 +257,7 @@ public extension WorkspaceModel {
                     .persist(for: live), source: document, replacement: live,
                     context: context, phase: .publishDestination
                 )
-                lastError = .recoveryCleanupRequired(live.fileURL ?? URL(fileURLWithPath: live.id))
+                lastError = .recoveryCleanupRequired(nil)
                 return nil
             }
             finalReplacement = live
@@ -275,7 +275,7 @@ public extension WorkspaceModel {
                 context: context,
                 phase: .publishDestination
             )
-            lastError = .recoveryCleanupRequired(finalReplacement.fileURL ?? URL(fileURLWithPath: finalReplacement.id))
+            lastError = .recoveryCleanupRequired(nil)
             return nil
         }
         return finalReplacement
@@ -315,7 +315,7 @@ public extension WorkspaceModel {
         tabStore.updateDocument(inTab: tabID) { _ in merged }
         guard await merged.persistRecovery() else {
             registerPendingRecovery(.persist(for: merged))
-            lastError = .recoveryCleanupRequired(merged.fileURL ?? URL(fileURLWithPath: merged.id))
+            lastError = .recoveryCleanupRequired(nil)
             return
         }
         if isLatestSave(context) {
@@ -333,7 +333,7 @@ public extension WorkspaceModel {
         if !cleanup.isAbsent {
             registerPendingRecovery(.remove(for: saved))
         }
-        publishCleanupResult(cleanup, document: saved, since: context.errorRevision)
+        publishCleanupResult(cleanup, since: context.errorRevision)
     }
 
     private func beginSave(for document: FileDocument) -> SaveContext {

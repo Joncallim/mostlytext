@@ -121,7 +121,7 @@ struct GoToLinePanelTests {
         }
         let published = sourceMatches ? source : "# Earlier source"
         if !sourceMatches {
-            try #require(await parse.parseNow(published))
+            _ = try #require(await parse.parseNow(published))
         }
         let document = try #require(parse.document)
         let scroll = ScrollSyncController(map: ScrollSyncMap(blocks: PreviewBlock.blocks(

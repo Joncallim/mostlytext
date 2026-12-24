@@ -6,54 +6,53 @@ extension WorkspaceModel {
     /// Replays only the exact lifetime whose post-publication cleanup failed.
     /// It can never retire a later Save As descendant by pathname alone.
     public func retryRecoveryCleanup() async {
-        var failed = false
-        let errorRevisionAtStart = errorRevision
+        let revision = errorRevision
         let pendingActions = pendingRecoveryCleanupActions
         for pending in pendingActions {
-            guard await preserveEditedCleanupDocument(for: pending) else {
-                failed = true
-                continue
-            }
-            // Replay the CURRENT registration for this identity: a newer failure
-            // may have replaced the payload this snapshot captured.
-            guard let pending = pendingRecoveryCleanupActions.first(where: { $0 == pending }) else { continue }
-            if let continuation = pendingSaveAsRecoveryContinuations[pending] {
-                guard await advanceSaveAsRecoveryRetry(pending, continuation: continuation) else {
-                    failed = true
-                    lastError = .recoveryCleanupRequired(URL(fileURLWithPath: pending.documentID))
-                    continue
+            guard await preserveEditedCleanupDocument(for: pending, since: revision) else { continue }
+            // A newer failure may have replaced the payload of this identity.
+            guard let current = pendingRecoveryCleanupActions.first(where: { $0 == pending }) else { continue }
+            do {
+                if let continuation = pendingSaveAsRecoveryContinuations[current] {
+                    try await advanceSaveAsRecoveryRetry(current, continuation: continuation, revision: revision)
+                } else {
+                    try await replayRecoveryAction(current)
+                    completePendingRecovery(current)
                 }
-                continue
+            } catch {
+                // A retry can finish after a newer failure or dismissal.
+                // Never turn a document ID into a file path for Finder.
+                if errorRevision == revision {
+                    lastError = error
+                }
             }
-            guard await replayRecoveryAction(pending) else {
-                failed = true
-                lastError = .recoveryCleanupRequired(URL(fileURLWithPath: pending.documentID))
-                continue
-            }
-            completePendingRecovery(pending)
         }
-        if !failed, pendingRecoveryCleanupActions.isEmpty {
-            clearLastError(ifUnchangedSince: errorRevisionAtStart)
+        if pendingRecoveryCleanupActions.isEmpty {
+            clearLastError(ifUnchangedSince: revision)
         }
     }
 
     private func advanceSaveAsRecoveryRetry(
         _ action: PendingRecoveryCleanupAction,
-        continuation: SaveAsRecoveryContinuation
-    ) async -> Bool {
+        continuation: SaveAsRecoveryContinuation,
+        revision: UInt64
+    ) async throws(WorkspaceError) {
         if continuation.phase == .retireSource {
-            guard await replayRecoveryAction(action) else { return false }
+            try await replayRecoveryAction(action)
             completePendingRecovery(action)
-            return await retireFormerSaveAsSource(continuation.source, replacing: continuation.replacement)
+            _ = await retireFormerSaveAsSource(
+                continuation.source, replacing: continuation.replacement, retryRevision: revision
+            )
+            return
         }
         // A pending draft is persisted below from the latest live source.
         // An earlier interrupted retry may already have secured that draft.
         // Replaying its stale generation first would block all later retries.
         if action.kind != .publishSession, action.kind != .persist {
-            guard await replayRecoveryAction(action) else { return false }
+            try await replayRecoveryAction(action)
         }
         guard let replacement = await prepareSaveAsRecoveryContinuation(continuation, action: action) else {
-            return false
+            throw .recoveryCleanupRequired(nil)
         }
         let publicationAction = PendingRecoveryCleanupAction.publishSession(for: replacement)
         let publishedContinuation = continuation
@@ -61,58 +60,80 @@ extension WorkspaceModel {
             .withPhase(.sessionPublished)
         completePendingRecovery(action)
         registerPendingRecovery(publicationAction, continuation: publishedContinuation)
-        guard await replayRecoveryAction(publicationAction) else { return false }
-        guard await acknowledgePublishedSaveAsRecovery(publishedContinuation) else { return false }
+        try await replayRecoveryAction(publicationAction)
+        try await acknowledgePublishedSaveAsRecovery(publishedContinuation)
         // Retirement records its own retry. Once the redirect has been
         // acknowledged, never replay publication against the removed link.
         completePendingRecovery(publicationAction)
-        return await retireFormerSaveAsSource(continuation.source, replacing: replacement)
+        _ = await retireFormerSaveAsSource(continuation.source, replacing: replacement, retryRevision: revision)
     }
 
-    private func replayRecoveryAction(_ pending: PendingRecoveryCleanupAction) async -> Bool {
+    private func replayRecoveryAction(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
         switch pending.kind {
-        case .remove:
-            return await tabStore.recoveryBuffer
-                .removeWithOutcome(for: pending.documentID, epoch: pending.epoch).isAbsent
-        case .retire:
-            return await tabStore.recoveryBuffer
-                .retireWithOutcome(for: pending.documentID, epoch: pending.epoch).isAbsent
-        case .persist:
-            guard let recoveryBuffer = pending.recoveryBuffer else { return false }
-            do {
-                return try await recoveryBuffer.saveCurrentLifetime(
-                    content: pending.text,
-                    for: pending.documentID,
-                    version: pending.mutationGeneration,
-                    epoch: pending.epoch
-                )
-            } catch {
-                return false
+        case .remove, .retire:
+            let outcome = if pending.kind == .remove {
+                await tabStore.recoveryBuffer.removeWithOutcome(for: pending.documentID, epoch: pending.epoch)
+            } else {
+                await tabStore.recoveryBuffer.retireWithOutcome(for: pending.documentID, epoch: pending.epoch)
             }
-        case .migrate:
-            guard let sourceDocumentID = pending.sourceDocumentID,
-                  let sourceEpoch = pending.sourceEpoch,
-                  let recoveryBuffer = pending.recoveryBuffer else { return false }
-            return await recoveryBuffer.migrateWithOutcome(
+            if !outcome.isAbsent {
+                throw recoveryCleanupError(outcome)
+            }
+        case .persist:
+            try await replayPersistence(pending)
+        case .migrate, .acknowledgeMigration:
+            try await replayMigration(pending)
+        case .publishSession:
+            guard await publishSaveAsSession() else { throw .recoveryCleanupRequired(nil) }
+        }
+    }
+
+    private func replayPersistence(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
+        guard let recoveryBuffer = pending.recoveryBuffer else { throw .recoveryCleanupRequired(nil) }
+        let saved: Bool
+        do {
+            saved = try await recoveryBuffer.saveCurrentLifetime(
+                content: pending.text,
+                for: pending.documentID,
+                version: pending.mutationGeneration,
+                epoch: pending.epoch
+            )
+        } catch let failure as RecoveryBufferError {
+            throw .recoveryCleanupRequired(recoveryURL(from: failure))
+        } catch {
+            throw .recoveryCleanupRequired(nil)
+        }
+        if !saved {
+            throw .recoveryCleanupRequired(nil)
+        }
+    }
+
+    private func replayMigration(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
+        guard let sourceDocumentID = pending.sourceDocumentID,
+              let sourceEpoch = pending.sourceEpoch,
+              let recoveryBuffer = pending.recoveryBuffer else { throw .recoveryCleanupRequired(nil) }
+        if pending.kind == .migrate {
+            let outcome = await recoveryBuffer.migrateWithOutcome(
                 from: sourceDocumentID,
                 to: pending.documentID,
                 content: pending.text,
                 version: pending.mutationGeneration,
                 sourceEpoch: sourceEpoch,
                 destinationEpoch: pending.epoch
-            ).isComplete
-        case .acknowledgeMigration:
-            guard let sourceDocumentID = pending.sourceDocumentID,
-                  let sourceEpoch = pending.sourceEpoch,
-                  let recoveryBuffer = pending.recoveryBuffer else { return false }
-            return await recoveryBuffer.acknowledgeMigration(
+            )
+            if !outcome.isComplete {
+                throw recoveryMigrationError(outcome)
+            }
+        } else {
+            let outcome = await recoveryBuffer.acknowledgeMigration(
                 from: sourceDocumentID,
                 sourceEpoch: sourceEpoch,
                 to: pending.documentID,
                 destinationEpoch: pending.epoch
-            ).isAbsent
-        case .publishSession:
-            return await publishSaveAsSession()
+            )
+            if !outcome.isAbsent {
+                throw recoveryCleanupError(outcome)
+            }
         }
     }
 
@@ -178,7 +199,7 @@ extension WorkspaceModel {
 
     private func acknowledgePublishedSaveAsRecovery(
         _ continuation: SaveAsRecoveryContinuation
-    ) async -> Bool {
+    ) async throws(WorkspaceError) {
         let replacement = continuation.replacement
         let needsAcknowledgement = continuation.phase != .retireSource
             && (continuation.source.id != replacement.id
@@ -190,12 +211,10 @@ extension WorkspaceModel {
                 to: replacement.id,
                 destinationEpoch: replacement.recoveryEpoch
             )
-            guard acknowledgement.isAbsent else {
-                lastError = recoveryCleanupError(acknowledgement, document: continuation.source)
-                return false
+            if !acknowledgement.isAbsent {
+                throw recoveryCleanupError(acknowledgement)
             }
         }
-        return true
     }
 
     func enqueueSaveAsRetry(

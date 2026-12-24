@@ -25967,7 +25967,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:87"
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:103"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -26000,7 +26000,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:97"
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:113"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -26081,6 +26081,41 @@
       "target": "Workspace",
       "catalog": "MacDown2/Packages/MacDownKit/Sources/Workspace/Resources/Localizable.xcstrings",
       "bundle": "Bundle.module (SwiftPM processed resource)",
+      "key": "Recovery needs attention. Keep this window open and retry, or use Save As.",
+      "source_default_value": "Recovery needs attention. Keep this window open and retry, or use Save As.",
+      "translator_comment": "Recovery is pending with no specific file to reveal. Translations await native review.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:26"
+      ],
+      "callsite_evidence": "direct_literal_static_match",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "Workspace",
+      "catalog": "MacDown2/Packages/MacDownKit/Sources/Workspace/Resources/Localizable.xcstrings",
+      "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Resolve the external file change before saving, or use Save As to keep this copy.",
       "source_default_value": "Resolve the external file change before saving, or use Save As to keep this copy.",
       "translator_comment": "unknown_no_catalog_comment",
@@ -26105,7 +26140,7 @@
         "pl": "translated"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:68"
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:87"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -26138,7 +26173,7 @@
         "pl": "translated"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:102"
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:118"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -26171,7 +26206,7 @@
         "pl": "translated"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:82"
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:98"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -26204,7 +26239,7 @@
         "pl": "translated"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:92"
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:108"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -26237,7 +26272,7 @@
         "pl": "translated"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:46"
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:63"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -26270,7 +26305,7 @@
         "pl": "translated"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:48"
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:65"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -26303,7 +26338,7 @@
         "pl": "translated"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:66"
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceError.swift:85"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"

@@ -59,7 +59,7 @@ public extension WorkspaceModel {
             await publishSaveAs(expected, to: url, destinationBaseline: baseline, admission: admission)
         } catch {
             guard ownsSaveAs(admission, for: expected), documentLifetimeIsOpen(with: expected) else { return }
-            lastError = workspaceError(for: error)
+            lastError = saveFailure(error, for: expected, request: .saveAs)
         }
     }
 

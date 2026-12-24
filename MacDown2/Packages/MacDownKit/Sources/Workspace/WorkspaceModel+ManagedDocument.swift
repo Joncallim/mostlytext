@@ -37,7 +37,7 @@ public extension WorkspaceModel {
             lastError = nil
             return true
         } catch {
-            lastError = .recoveryCleanupRequired(URL(fileURLWithPath: "Recovery"))
+            lastError = .recoveryCleanupRequired(nil)
             return false
         }
     }

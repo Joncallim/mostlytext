@@ -3,7 +3,7 @@ import EditorCore
 @testable import MacDown2
 import SwiftUI
 import Testing
-import Workspace
+@testable import Workspace
 
 extension PseudoLocalizationLayoutTests {
     @Test(arguments: ["en", "fr", "ja", "pl"])
@@ -26,6 +26,28 @@ extension PseudoLocalizationLayoutTests {
                 "externalRecoveryCleanupSaveAsButton",
             ], "pl")
         }
+    }
+
+    @Test func failedSaveAndRecoveryOnlyOfferAvailableActions() async throws {
+        let fixture = try MountedEditor(layout: .editorOnly, text: "Keep my edits")
+        defer { fixture.dispose() }
+        let model = fixture.controller.model
+        let document = try #require(model.activeDocument)
+        let coordinator = try #require(fixture.controller.coordinator)
+        let notice = WorkspaceRecoveryRequiredNotice(model: model).environment(\.windowCoordinator, coordinator)
+        model.lastError = model.saveFailure(POSIXError(.EACCES), for: document, request: .saveAs)
+        try await checkNotice(notice, ["saveFailedRetryButton"], "fr")
+        model.tabStore.newTab()
+        try await checkNotice(notice, ["saveFailedDismissButton"], "ja")
+        model.lastError = .destinationOpenInAnotherWindow(name: "Other.md")
+        try await checkNotice(notice, ["openDestinationSaveAsButton", "openDestinationDismissButton"], "pl")
+        model.lastError = .recoveryCleanupRequired(nil)
+        try await checkNotice(notice, ["recoveryCleanupRetryButton", "recoveryCleanupSaveAsButton"], "fr")
+        let file = URL(fileURLWithPath: "/tmp/" + String(repeating: "b", count: 64) + ".recovery.md")
+        model.lastError = .recoveryCleanupRequired(file)
+        try await checkNotice(notice, [
+            "recoveryCleanupRevealButton", "recoveryCleanupRetryButton", "recoveryCleanupSaveAsButton",
+        ], "pl", file: file)
     }
 
     @Test(arguments: [true, false])
@@ -115,7 +137,19 @@ extension PseudoLocalizationLayoutTests {
         let model = WorkspaceModel(tabStore: TabStore(sessionStore: NoOpSessionStore()))
         let controller = ExternalFileController(model: model, editorStore: EditorTextSystemStore(), identity: "choice")
         controller.notice = notice
-        let view = ExternalFileStatusView(controller: controller)
+        let file: URL? = if case let .recoveryCleanup(url) = notice {
+            url
+        } else {
+            nil
+        }
+        try await checkNotice(ExternalFileStatusView(controller: controller), names, language, direction, file: file)
+    }
+
+    private func checkNotice(
+        _ notice: some View, _ names: [String], _ language: String,
+        _ direction: LayoutDirection = .leftToRight, file: URL? = nil
+    ) async throws {
+        let view = notice
             .environment(\.locale, Locale(identifier: language))
             .environment(\.layoutDirection, direction)
         let host = NSHostingView(rootView: view)
@@ -140,8 +174,8 @@ extension PseudoLocalizationLayoutTests {
             let clip = try #require(scrolls.max { $0.frame.width < $1.frame.width }?.contentView)
             let visible = window.convertToScreen(clip.convert(clip.bounds, to: nil))
             #expect(bounds.insetBy(dx: -1, dy: -1).contains(visible))
-            if case let .recoveryCleanup(url) = notice {
-                #expect(controls.contains { $0.text.contains(url.lastPathComponent) })
+            if let file {
+                #expect(controls.contains { $0.text.contains(file.lastPathComponent) })
             }
             try checkActions(names, controls: controls, visible: visible, full: &full)
         }
@@ -153,7 +187,11 @@ extension PseudoLocalizationLayoutTests {
         _ names: [String], controls: [MountedElement], visible: CGRect,
         full: inout [String: MountedElement]
     ) throws {
-        let buttons = controls.filter { $0.role == "AXButton" && $0.identifier?.hasPrefix("external") == true }
+        let prefixes = ["external", "saveFailed", "openDestination", "recoveryCleanup"]
+        let buttons = controls.filter { element in
+            guard element.role == "AXButton", let identifier = element.identifier else { return false }
+            return prefixes.contains { identifier.hasPrefix($0) }
+        }
         #expect(buttons.count == names.count)
         let compact = visible.width < 225
         let font = NSFont.systemFont(ofSize: compact ? NSFont.smallSystemFontSize : NSFont.systemFontSize)

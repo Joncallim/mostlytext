@@ -67,7 +67,7 @@ extension WorkspaceModel {
             guard await persistDestinationDraft(replacement, from: document) else {
                 enqueueSaveAsRetry(.persist(for: replacement), source: document,
                                    replacement: replacement, context: context, phase: .publishDestination)
-                lastError = .recoveryCleanupRequired(replacement.fileURL ?? URL(fileURLWithPath: replacement.id))
+                lastError = .recoveryCleanupRequired(nil)
                 return .failed
             }
             return .readyToPublish
@@ -78,7 +78,7 @@ extension WorkspaceModel {
             )
             guard destinationCleanup.isAbsent else {
                 registerPendingRecovery(.remove(for: replacement))
-                lastError = recoveryCleanupError(destinationCleanup, document: replacement)
+                lastError = recoveryCleanupError(destinationCleanup)
                 return .failed
             }
             return .readyToPublish
@@ -91,19 +91,23 @@ extension WorkspaceModel {
         guard migration.isComplete else {
             enqueueSaveAsRetry(.migrate(source: document, destination: replacement), source: document,
                                replacement: replacement, context: context, phase: .publishDestination)
-            lastError = recoveryMigrationError(migration, document: document)
+            lastError = recoveryMigrationError(migration)
             return .failed
         }
         return .migrationPending
     }
 
-    func retireFormerSaveAsSource(_ source: FileDocument, replacing destination: FileDocument) async -> Bool {
+    func retireFormerSaveAsSource(
+        _ source: FileDocument, replacing destination: FileDocument, retryRevision: UInt64? = nil
+    ) async -> Bool {
         guard source.id != destination.id || source.recoveryEpoch != destination.recoveryEpoch else { return true }
         let pending = PendingRecoveryCleanupAction.retire(for: source)
         let outcome = await source.recoveryBuffer.retireWithOutcome(for: source.id, epoch: source.recoveryEpoch)
         guard outcome.isAbsent else {
             registerPendingRecovery(pending)
-            lastError = recoveryCleanupError(outcome, document: source)
+            if retryRevision == nil || errorRevision == retryRevision {
+                lastError = recoveryCleanupError(outcome)
+            }
             return false
         }
         pendingRecoveryCleanupActions.remove(pending)
@@ -146,7 +150,19 @@ extension WorkspaceModel {
     /// A retry must never remove or fence a recovery payload that has become
     /// the active document's newer state. Rotate and persist that state first,
     /// then replay the cleanup against the captured lifetime only.
-    func preserveEditedCleanupDocument(for pending: PendingRecoveryCleanupAction) async -> Bool {
+    func preserveEditedCleanupDocument(
+        for pending: PendingRecoveryCleanupAction, since revision: UInt64
+    ) async -> Bool {
+        guard await secureEditedDocument(for: pending) else {
+            if errorRevision == revision {
+                lastError = .recoveryCleanupRequired(nil)
+            }
+            return false
+        }
+        return true
+    }
+
+    private func secureEditedDocument(for pending: PendingRecoveryCleanupAction) async -> Bool {
         // Publishing the same path retires the previous epoch only. The
         // active successor can keep edits and its existing redirect.
         if let continuation = pendingSaveAsRecoveryContinuations[pending],
@@ -160,7 +176,6 @@ extension WorkspaceModel {
                let tab = tabStore.tabs.first(where: { isSameDocumentLifetime($0.document, continuation.replacement) }) {
                 let current = tab.document
                 guard await recoverySnapshotIsDurable(for: current), isCurrent(current, inTab: tab.id) else {
-                    lastError = .recoveryCleanupRequired(current.fileURL ?? URL(fileURLWithPath: current.id))
                     return false
                 }
                 return true
@@ -177,23 +192,19 @@ extension WorkspaceModel {
         do {
             let replacement = try await current.withFreshRecoveryLifetime(preparedBy: current.recoveryBuffer)
             guard isCurrent(current, inTab: tabID), await replacement.persistRecovery() else {
-                lastError = .recoveryCleanupRequired(current.fileURL ?? URL(fileURLWithPath: current.id))
                 return false
             }
             await afterRecoveryRetryPersistence?()
             // The persistence above suspended: a newer edit must not be replaced by the older rotated payload.
             guard isCurrent(current, inTab: tabID) else {
-                lastError = .recoveryCleanupRequired(current.fileURL ?? URL(fileURLWithPath: current.id))
                 return false
             }
             tabStore.updateDocument(inTab: tabID) { _ in replacement }
             guard await rekeySaveAsContinuationIfNeeded(from: pending, to: replacement) else {
-                lastError = .recoveryCleanupRequired(replacement.fileURL ?? URL(fileURLWithPath: replacement.id))
                 return false
             }
             return true
         } catch {
-            lastError = .recoveryCleanupRequired(current.fileURL ?? URL(fileURLWithPath: current.id))
             return false
         }
     }
@@ -229,7 +240,9 @@ extension WorkspaceModel {
         error as? FileStoreError ?? .readFailed(underlying: error)
     }
 
-    func workspaceError(for error: Error) -> WorkspaceError {
+    func saveFailure(
+        _ error: Error, for document: FileDocument, request: SaveFailureRetry.Request
+    ) -> WorkspaceError {
         let fileStoreError = cast(error)
         if case let .conditionalPublicationRecoveryRequired(url) = fileStoreError {
             return .conditionalPublicationRecoveryRequired(url)
@@ -239,35 +252,12 @@ extension WorkspaceModel {
         if case let .textNotRepresentable(attempted) = fileStoreError {
             return .textNotRepresentable(encodingName: attempted.displayName)
         }
-        return .saveFailed(underlying: fileStoreError)
-    }
-
-    func recoveryCleanupError(_ result: RecoveryCleanupResult, document: FileDocument) -> WorkspaceError {
-        switch result {
-        case .removed, .alreadyAbsent:
-            .recoveryCleanupRequired(document.fileURL ?? URL(fileURLWithPath: document.id))
-        case let .failed(error):
-            .recoveryCleanupRequired(recoveryURL(from: error, fallback: document))
-        }
-    }
-
-    func recoveryMigrationError(_ outcome: RecoveryMigrationOutcome, document: FileDocument) -> WorkspaceError {
-        switch outcome {
-        case let .failed(error):
-            .recoveryCleanupRequired(recoveryURL(from: error, fallback: document))
-        case let .sourceRetained(result):
-            recoveryCleanupError(result, document: document)
-        case .migrated, .rejected:
-            .recoveryCleanupRequired(document.fileURL ?? URL(fileURLWithPath: document.id))
-        }
-    }
-
-    func recoveryURL(from error: RecoveryBufferError, fallback _: FileDocument) -> URL {
-        switch error {
-        case let .markerWriteFailed(url, _), let .removalFailed(url, _), let .writeFailed(url, _),
-             let .verificationFailed(url):
-            url
-        }
+        let owner = tabStore.tabs.first { isSameDocumentLifetime($0.document, document) }
+        let retry = SaveFailureRetry(
+            owner: owner.map(ActiveDocumentIdentity.init(tab:)), revision: tabStore.activeIdentityRevision,
+            request: request
+        )
+        return .saveFailed(underlying: fileStoreError, retry: retry)
     }
 }
 
