@@ -74,31 +74,39 @@ struct EditorSecondaryCaretTests {
     }
 
     @Test func mixedSearchShowsEveryReplacementTarget() async throws {
-        let text = "zero cat"
+        let text = "zero cat top"
         let mounted = try mount(text: text)
         defer { mounted.window.orderOut(nil) }
         let system = mounted.system
         let view = mounted.textView
-        let model = EditorFindModel(query: "(?=zero)|cat", options: SearchOptions(isRegex: true))
+        let model = EditorFindModel(query: "(?=zero)|cat|(?=top)", options: SearchOptions(isRegex: true))
         try #require(await model.updateMatches(in: text))
         let targets = try #require(model.selectionSetForAllMatches)
         let caret = NSRange(location: 0, length: 0)
         let word = NSRange(location: 5, length: 3)
-        try #require(targets.ranges == [caret, word] && targets.primaryRange == caret)
+        let trailing = NSRange(location: 9, length: 0)
+        try #require(targets.ranges == [caret, word, trailing] && targets.primaryRange == caret)
         system.selectedRange = caret
         let baseline = try render(view)
         system.selectionSet = targets
         system.scrollToVisible(utf16Range: caret)
         system.setFindHighlights(matches: [], currentIndex: nil)
         try #require(system.selectionSet == targets)
+        // The bitmap covers our drawing pass. A native selection can be
+        // composited separately, so verify that AppKit really fell back.
+        try #require(view.selectedRanges.map(\.rangeValue) == [caret])
         let highlighted = try render(view)
         let frame = view.convert(mounted.window.convertFromScreen(
             view.firstRect(forCharacterRange: word, actualRange: nil)
         ), from: nil)
         try #require(frame.width > 0 && frame.height > 0)
         #expect(changedPixels(baseline, highlighted, in: frame, bounds: view.bounds) > 10)
+        system.selectionSet = EditorSelectionSet(ranges: [caret, trailing], primaryIndex: 0)
+        let carets = try render(view)
+        #expect(changedPixels(baseline, carets, in: frame, bounds: view.bounds) == 0)
+        system.selectionSet = targets
         view.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
-        #expect(system.text == "xzero x")
+        #expect(system.text == "xzero x xtop")
         try #require(system.undoManager.canUndo)
         system.undoManager.undo()
         #expect(system.text == text)
