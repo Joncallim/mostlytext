@@ -141,6 +141,7 @@ struct WindowCoordinatorSaveAsPublicationTests {
         try await fixture.move(model, to: destination)
         let moved = try #require(model.activeDocument)
         #expect(moved.fileURL == destination)
+        #expect(fixture.sessions.attemptedURLs.contains(destination))
         #expect(moved.text.isExactlyEqual(to: WindowSessionFixture.draft))
         #expect(try Data(contentsOf: destination) == Data("disk".utf8))
         #expect(fixture.sessions.loadSession()?.tabs.first?.fileURL == (refuse ? source.fileURL : destination))
@@ -243,6 +244,7 @@ struct WindowCoordinatorSaveAsPublicationTests {
 @MainActor
 private final class ToggleSessionStore: WorkspaceSessionStoring {
     var acceptsWrites = false
+    private(set) var attemptedURLs: [URL] = []
     private var storedSession: WorkspaceSession?
 
     func loadSession() -> WorkspaceSession? {
@@ -250,6 +252,7 @@ private final class ToggleSessionStore: WorkspaceSessionStoring {
     }
 
     func saveSession(_ session: WorkspaceSession) {
+        attemptedURLs += session.tabs.compactMap(\.fileURL)
         guard acceptsWrites else { return }
         storedSession = session
     }

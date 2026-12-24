@@ -11,7 +11,12 @@ extension WindowCoordinator {
             panel: panel ?? panelProvider
         )
         let publish: @MainActor () async -> Bool = { [weak self, weak model] in
-            guard let self, let model else { return false }
+            guard let self, let model,
+                  let owner = controllers.first(where: { $0.model === model && !$0.isClosed }) else { return false }
+            // Consume the change of name before capturing the session.
+            // A late title observation must not spend the retry needed
+            // for the file monitor's first read of the new location.
+            owner.updateTitleAndEditedState()
             return await saveSessionResult(allowingSaveAsPublicationFor: model).persisted
         }
         model.setSaveAsSessionPublisher(publish)
