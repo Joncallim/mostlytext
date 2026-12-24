@@ -69,6 +69,20 @@ struct InstallationThemeTests {
         }
     }
 
+    @Test func aWrongContainerTypeDoesNotHideTheWorkspaceOrBypassTheDecoder() throws {
+        let fixture = try ThemeDirectoryFixture()
+        defer { fixture.cleanup() }
+        let file = try ThemeFile(theme: BundledThemes.dark)
+        var root = try #require(JSONSerialization.jsonObject(with: file.encoded()) as? [String: Any])
+        root["tokenStyles"] = [Any]()
+        let bytes = try JSONSerialization.data(withJSONObject: root)
+        try bytes.write(to: fixture.url(file.stableID))
+        #expect(throws: ThemeFileError.self) { try ThemeFile.decode(bytes) }
+        #expect(try rejected(fixture).currentURL == fixture.url(file.stableID))
+        try ThemeCatalogStore.validateInstallationThemes(in: fixture.root, context: .establishedCatalog)
+        #expect(try fixture.bytes(file.stableID) == bytes)
+    }
+
     @Test func anEstablishedCatalogStillRefusesAmbiguousForeignOrUnsafeEntries() throws {
         let fixture = try ThemeDirectoryFixture()
         defer { fixture.cleanup() }
@@ -77,6 +91,9 @@ struct InstallationThemeTests {
             "{}", "null", #"{"version":1}"#, #"{"schemaVersion":true}"#, #"{"schemaVersion":"1"}"#,
             #"{"schemaVersion":2,"added":true}"#, #"{"schemaVersion":2,"schemaVersion":1}"#,
             #"{"schemaVersion":1,"schema\u0056ersion":2}"#,
+            #"{"schemaVersion":1,"tokenStyles":[{"a":1,"a":2}]}"#,
+            #"{"tokenStyles":[],"schemaVersion":2,"schema\u0056ersion":1}"#,
+            #"{"schemaVersion":1,"tokenStyles":[[[[[[[[0]]]]]]]]}"#,
             String(repeating: #"{"a":"#, count: 9) + "0" + String(repeating: "}", count: 9),
             String(repeating: " ", count: ThemeFile.maximumFileBytes + 1),
         ]

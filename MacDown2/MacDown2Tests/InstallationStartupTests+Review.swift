@@ -142,8 +142,11 @@ extension InstallationStartupTests {
         #expect(FileManager.default.fileExists(atPath: marker.path))
     }
 
-    @Test(arguments: [ThemeAppearance.light, .dark])
-    func damagedManagedThemeFallsBackOnRelaunch(appearance: ThemeAppearance) async throws {
+    enum Damage: CaseIterable { case truncated, translucentBackground, wrongContainer }
+
+    @Test(arguments: Damage.allCases)
+    func damagedManagedThemeFallsBackOnRelaunch(_ damage: Damage) async throws {
+        let appearance: ThemeAppearance = damage == .truncated ? .light : .dark
         let fixture = try Fixture()
         defer { fixture.cleanup() }
         let source = try InstallationPreferences(application: ["legacy": true], workspace: nil)
@@ -155,7 +158,7 @@ extension InstallationStartupTests {
         let preferences = UserDefaultsThemePreferenceStore(suiteName: fixture.app)
         preferences.saveSelection(lightID: light.theme.id, darkID: dark.theme.id)
         let before = try fixture.publisher.snapshot()
-        let url = try damagedEntry(broken, beside: healthy, in: locations.themes)
+        let url = try damagedEntry(broken, beside: healthy, in: locations.themes, damage: damage)
         let damaged = try Data(contentsOf: url)
         let startup = fixture.controller { source }
         var ready = 0
@@ -182,12 +185,19 @@ extension InstallationStartupTests {
         #expect(controller.current.id == broken.theme.id)
     }
 
-    private func damagedEntry(_ broken: ThemeFile, beside healthy: ThemeFile, in directory: URL) throws -> URL {
+    private func damagedEntry(_ broken: ThemeFile, beside healthy: ThemeFile, in directory: URL,
+                              damage: Damage = .translucentBackground) throws -> URL {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
                                                 attributes: [.posixPermissions: 0o700])
         let url = directory.appendingPathComponent(broken.theme.id + ".json")
         let damaged: Data
-        if broken.appearance == .dark {
+        switch damage {
+        case .wrongContainer:
+            var root = try #require(JSONSerialization.jsonObject(with: broken.encoded()) as? [String: Any])
+            root["tokenStyles"] = [Any]()
+            damaged = try JSONSerialization.data(withJSONObject: root)
+            #expect(throws: ThemeFileError.self) { try ThemeFile.decode(damaged) }
+        case .translucentBackground:
             var root = try #require(JSONSerialization.jsonObject(with: broken.encoded()) as? [String: Any])
             var chrome = try #require(root["chrome"] as? [String: Any])
             var background = try #require(chrome["background"] as? [String: Any])
@@ -198,7 +208,7 @@ extension InstallationStartupTests {
             #expect(throws: ThemeFileError.invalidField("chrome.background.alpha")) {
                 try ThemeFile.decode(damaged)
             }
-        } else {
+        case .truncated:
             damaged = try broken.encoded().dropLast()
         }
         try damaged.write(to: url)
