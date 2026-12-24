@@ -10,6 +10,61 @@ struct RecoveryBufferInterleavedLifetimesTests {
         return (RecoveryBuffer(recoveryDirectory: directory), directory)
     }
 
+    @Test(arguments: [false, true])
+    func theFirstDraftAfterTwoCleanMovesRemainsReadableFromThePublishedPath(confirmed: Bool) async throws {
+        let (buffer, directory) = makeBuffer()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let first = try await FileDocument.create(
+            fileURL: directory.appendingPathComponent("A"),
+            recoveryBuffer: buffer
+        )
+        let second = try await first.renamed(to: directory.appendingPathComponent("B"), preparedBy: buffer)
+        if confirmed {
+            try #require(await buffer.acknowledgeMigration(
+                from: first.id, sourceEpoch: first.recoveryEpoch,
+                to: second.id, destinationEpoch: second.recoveryEpoch
+            ).isAbsent)
+        }
+        let third = try await second.renamed(to: directory.appendingPathComponent("C"), preparedBy: buffer)
+        #expect(try await buffer.pendingMigrations().isEmpty)
+        #expect(try await buffer.load(for: third.id, epoch: third.recoveryEpoch) == nil)
+        let edit = third.edited(text: "\u{212B} café\r\n")
+        try #require(await edit.persistRecovery())
+        let last = edit.edited(text: "\u{00C5} cafe\u{301}\r\n")
+        try #require(await last.persistRecovery())
+        #expect(await !edit.persistRecovery())
+        let reader = RecoveryBuffer(recoveryDirectory: directory)
+        for path in [first, second, third] {
+            let recovered = try await reader.load(for: path.id, epoch: path.recoveryEpoch)
+            if confirmed, path.id == first.id {
+                #expect(recovered == nil)
+            } else {
+                #expect(recovered?.isExactlyEqual(to: last.text) == true)
+            }
+        }
+    }
+
+    @Test func equalNewBytesWithoutTheOldSessionsRedirectAreNotADurableHandoff() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let failure = LegacyRemovalFailure()
+        let buffer = RecoveryBuffer(recoveryDirectory: directory, beforeSourceRemoval: { _ in try failure.failOnce() })
+        let first = try await FileDocument.create(
+            fileURL: directory.appendingPathComponent("old"), text: "prior", recoveryBuffer: buffer
+        )
+        try #require(await first.persistRecovery())
+        let second = try await first.renamed(to: directory.appendingPathComponent("new"), preparedBy: buffer)
+        let edit = second.edited(text: "after")
+        #expect(await !edit.persistRecovery())
+        let reader = RecoveryBuffer(recoveryDirectory: directory)
+        #expect(try await reader.load(for: first.id, epoch: first.recoveryEpoch) == "prior")
+        #expect(try await reader.load(for: edit.id, epoch: edit.recoveryEpoch) == "after")
+        try #require(await edit.persistRecovery())
+        let restarted = RecoveryBuffer(recoveryDirectory: directory)
+        #expect(try await restarted.load(for: first.id, epoch: first.recoveryEpoch) == "after")
+        #expect(await !first.edited(text: "stale").persistRecovery())
+    }
+
     @Test func anOlderMintedLifetimeOfAnotherDocumentCanStillPersist() async throws {
         let (buffer, directory) = makeBuffer()
         defer { try? FileManager.default.removeItem(at: directory) }
