@@ -12,11 +12,28 @@ import Workspace
 @MainActor
 @Suite("ExternalFileController.reopenWithEncoding")
 struct ReopenWithEncodingTests {
+    @MainActor
     private struct Fixture {
         let controller: WindowController
         let coordinator: WindowCoordinator
         let model: WorkspaceModel
         let directory: URL
+        let defaultsName: String
+
+        func close() {
+            // Opening an existing document can make its real window
+            // key. It must not join the next restored native tab group.
+            let window = controller.window
+            window?.isReleasedWhenClosed = false
+            window?.orderOut(nil)
+            window?.close()
+            #expect(window?.isVisible != true)
+            window?.contentViewController = nil
+            coordinator.controllers.removeAll { $0 === controller }
+            coordinator.saveTask?.cancel()
+            UserDefaults.standard.removePersistentDomain(forName: defaultsName)
+            try? FileManager.default.removeItem(at: directory)
+        }
     }
 
     private func makeFixture(bytes: Data) throws -> Fixture {
@@ -25,11 +42,12 @@ struct ReopenWithEncodingTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent("doc.txt")
         try bytes.write(to: url)
-        let defaults = try #require(UserDefaults(suiteName: "reopen-encoding-\(UUID().uuidString)"))
+        let defaultsName = "reopen-encoding-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: defaultsName))
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         let coordinator = WindowCoordinator(
             sessionStore: WorkspaceSessionStore(fileURL: directory.appendingPathComponent("session")),
-            recoveryBuffer: .isolatedForTest(),
+            recoveryBuffer: RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery")),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
@@ -50,12 +68,13 @@ struct ReopenWithEncodingTests {
             fileTreePreferences: preferences
         )
         coordinator.controllers = [controller]
-        return Fixture(controller: controller, coordinator: coordinator, model: model, directory: directory)
+        return Fixture(controller: controller, coordinator: coordinator, model: model, directory: directory,
+                       defaultsName: defaultsName)
     }
 
     @Test func reopeningWithTheCurrentEncodingIsANoOpEvenWhenDirty() async throws {
         let fixture = try makeFixture(bytes: Data("héllo".utf8))
-        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        defer { fixture.close() }
         fixture.model.tabStore.updateActiveDocument { $0.updatingText("héllo, edited") }
         let before = fixture.model.activeDocument
         var asked = false
@@ -74,7 +93,7 @@ struct ReopenWithEncodingTests {
 
     @Test func theWindowLevelEntryPointAlsoDoesNothingForTheCurrentEncoding() async throws {
         let fixture = try makeFixture(bytes: Data("héllo".utf8))
-        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        defer { fixture.close() }
         fixture.model.tabStore.updateActiveDocument { $0.updatingText("edited") }
 
         await fixture.controller.reopenDocument(withEncoding: .utf8)
@@ -85,7 +104,7 @@ struct ReopenWithEncodingTests {
 
     @Test func aDifferentEncodingRedecodesACleanDocument() async throws {
         let fixture = try makeFixture(bytes: Data("é".utf8))
-        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        defer { fixture.close() }
 
         let result = await fixture.controller.externalFileController.reopenWithEncoding(.isoLatin1) { _ in true }
 
@@ -96,7 +115,7 @@ struct ReopenWithEncodingTests {
 
     @Test func aDifferentEncodingNeverDiscardsDirtyTextWithoutConfirmation() async throws {
         let fixture = try makeFixture(bytes: Data("é".utf8))
-        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        defer { fixture.close() }
         fixture.model.tabStore.updateActiveDocument { $0.updatingText("my edits") }
 
         let result = await fixture.controller.externalFileController.reopenWithEncoding(.isoLatin1) { _ in false }
@@ -107,7 +126,7 @@ struct ReopenWithEncodingTests {
 
     @Test func anInvalidatedChoiceCannotReloadAfterTheDiscardConfirmation() async throws {
         let fixture = try makeFixture(bytes: Data("é".utf8))
-        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        defer { fixture.close() }
         fixture.model.tabStore.updateActiveDocument { $0.updatingText("my edits") }
         let origin = try #require(DocumentActionAuthority(model: fixture.model))
         let dirtyDocument = try #require(fixture.model.activeDocument)
@@ -130,7 +149,7 @@ struct ReopenWithEncodingTests {
 
     @Test func openingAnAlreadyOpenFileWithAnEncodingRereadsItThroughTheReopenPath() async throws {
         let fixture = try makeFixture(bytes: Data("é".utf8))
-        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        defer { fixture.close() }
         let url = fixture.directory.appendingPathComponent("doc.txt")
 
         await fixture.coordinator.performOpenDocument(
