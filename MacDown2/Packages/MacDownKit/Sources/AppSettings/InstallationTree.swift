@@ -29,7 +29,7 @@ struct InstallationTreeEntry: Codable, Sendable {
     /// A version-one session chooses the newest eligible draft. The
     /// directory's sorted copy order must not rewrite that decision.
     var recoveryTimestamp: timespec? {
-        guard !directory, path.hasPrefix("Recovery/"), path.hasSuffix(".recovery.md") else { return nil }
+        guard !directory, path.lowercased().hasPrefix("recovery/"), path.hasSuffix(".recovery.md") else { return nil }
         return timespec(tv_sec: Int(identity.modified), tv_nsec: Int(identity.modifiedNanos))
     }
 }
@@ -146,7 +146,9 @@ struct InstallationTree {
         try syncDirectories(destination)
     }
 
-    func verifyCopy(_ snapshot: InstallationTreeSnapshot, beneath root: Int32, workingCommands: Bool = false) throws {
+    func verifyCopy(_ snapshot: InstallationTreeSnapshot, beneath root: Int32, published: Bool,
+                    workingCommands: Bool = false) throws {
+        var drafts: [Substring: [DraftDates]] = [:]
         for entry in snapshot.entries {
             let parts = try components(entry.path)
             let parent = try openParent(root, components: Array(parts.dropLast()))
@@ -159,9 +161,10 @@ struct InstallationTree {
             try storage.validate(child, kind: entry.directory ? S_IFDIR : S_IFREG, mode: mode)
             if let expected = entry.recoveryTimestamp {
                 let observed = try info(child, kind: S_IFREG)
-                guard observed.modified == expected.tv_sec, observed.modifiedNanos == expected.tv_nsec else {
-                    throw LegacyMigrationFailure.changedStorage
-                }
+                let dates = DraftDates(planned: expected, observed: observed)
+                guard published || dates.exact else { throw LegacyMigrationFailure.changedStorage }
+                let name = entry.path.split(separator: "/").last ?? ""
+                drafts[name.prefix(while: { $0 != "." }), default: []].append(dates)
             }
             if !entry.directory {
                 guard try LegacyEditorJournalPlan.digest(read(child)) == entry.digest else {
@@ -170,7 +173,37 @@ struct InstallationTree {
             }
         }
         let expected = Set(snapshot.entries.map { Data($0.path.utf8) })
-        guard try listedPaths(root) == expected else { throw LegacyMigrationFailure.changedStorage }
+        guard try listedPaths(root) == expected,
+              drafts.values.allSatisfy(DraftDates.sameOrder)
+        else { throw LegacyMigrationFailure.changedStorage }
+    }
+
+    /// The original installer published byte-verified files with fresh
+    /// dates. Resume those copies only if any eligible subset of a
+    /// document's drafts would still pick the same newest record.
+    private struct DraftDates {
+        let planned: timespec
+        let observed: InstallationFileIdentity
+
+        var exact: Bool {
+            observed.modified == planned.tv_sec && observed.modifiedNanos == planned.tv_nsec
+        }
+
+        private var original: Date {
+            Date(timeIntervalSince1970: Double(planned.tv_sec) + Double(planned.tv_nsec) / 1_000_000_000)
+        }
+
+        private var copy: Date {
+            Date(timeIntervalSince1970: Double(observed.modified) + Double(observed.modifiedNanos) / 1_000_000_000)
+        }
+
+        static func sameOrder(_ family: [Self]) -> Bool {
+            guard family.count > 1, !family.allSatisfy(\.exact) else { return true }
+            let ordered = family.sorted { $0.original < $1.original }
+            return zip(ordered, ordered.dropFirst()).allSatisfy { earlier, later in
+                earlier.original < later.original && earlier.copy < later.copy
+            }
+        }
     }
 
     func makeDirectory(_ root: Int32, components: [String]) throws -> Int32 {
