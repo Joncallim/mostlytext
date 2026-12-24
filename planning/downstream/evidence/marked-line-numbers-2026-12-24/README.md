@@ -291,3 +291,64 @@ scroll offset 240 and disk still matched the original after quit.
 | Second wheel control | `7b73e466bd56fa8c63931f86a9e73f02b349b49c38836bde2775347f56fab568` |
 | Scroll down | `6e4b43e4cb12f55b4ae3475c88bf3e0add8849fff83c550af00b4d4e7f2a0e00` |
 | Delayed comparison | `45eb77e5d5a94e9ee0e9b653e70cbaf01c9a86ddecef0f131cd4ebaa2ea8c76b` |
+
+## Amendment for the first Undo after cancelling an accent
+
+Typing a letter and cancelling an uncommitted accent should leave
+the letter available to Undo. The first Undo in the ordinary editor
+above left it in place. Keep both observations.
+
+### Compare against the same guest
+
+Use the same 1 MiB Markdown file, keyboard layout and UTF-16 position
+3. An isolated AppKit control with an ordinary editable NSTextView,
+the TextKit 2 storage, layout manager and container, and Undo enabled
+received the same keyboard sequence. The control read the fixture
+once. It recorded byte counts, SHA-256, selection, marked state and
+Undo availability. Its Save command only recorded the current text.
+
+* The gap between dispatching the letter and Option-E was 48.0 ms.
+  During composition the text had 1,048,579 bytes. Backspace left
+  1,048,577 bytes at offset 4. One Undo returned 1,048,576 bytes
+  at offset 3 with the original hash. Redo returned the letter
+  alone. Undo restored the original again.
+* A second control logged the text input callbacks, lengths and ranges.
+  It received the same sequence with a 68.2 ms dispatch gap. The
+  mark began at (4, 1). For Backspace, AppKit inserted one character
+  over that mark, then sent `deleteBackward:` with no mark. The
+  deletion returned the cursor to 4. The same first Undo worked.
+  The first launch check for this control ran before transfer had
+  completed. No application started until the archive verified.
+
+| Receipt | SHA-256 |
+|---|---|
+| Standard control source | `5f4c402f7e9afe965c84ac7475de1a826afe7011eb0656dcd6c1f21061f1b3b2` |
+| Standard control executable | `f4b17ffd4161e26010a699749b65dafdd22a9fa87bbab1782cdc9bb3fe354945` |
+| Control action log | `a8236cc65924d416b3e78f82b93ac4bb4d676627beeb0be3f1248e9203dd330c` |
+| Observer control source | `0a122b1209a990549c96644614609cced00b3df3d6f5ef28a615251f29a54aa7` |
+| Observer executable | `d829765eef498c531640268791ac464188f2cb813bf356a92c73d7c1e5aab87d` |
+| Callback log | `7fb8e0a14aa4bb169052f445ba0795a4fec84a5706c01f2f91259505e5ab4687` |
+
+### Ownership and proof
+
+One AppKit callback need not equal one keyboard action. The private
+marked insertion manager already keeps provisional text away from the
+tab's Undo history. If it ends the edit at that intermediate insert,
+a cancellation can leave two offsetting edits in one public Undo step.
+Exercise this hypothesis in a mounted editor before changing it.
+
+Keep the transaction in EditorCore. For a plain Backspace within a
+provisional insertion, let the input method finish processing the key
+before deciding what belongs to the tab's history. Preserve real text
+changes, including replacements outside the mark. Keep selection
+replacement, explicit commits, multiple carets, document replacement,
+reentrant callbacks and modified keys distinct. Never infer completion
+from a timeout. Avoid a document copy or full comparison for the common
+case. Preserve the typed bytes, UTF-16 selection, line index, published
+text, deferred reload and the order of Undo and Redo.
+
+Verify the original ordinary app path after the change. Check that
+committing a real accent still produces a separate edit, and that
+Backspace after a completed edit still works. Keep the keyboard
+control distinct from a full CJK input-method acceptance run.
+No change to the highlighting budget or any release policy.

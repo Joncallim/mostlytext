@@ -203,3 +203,71 @@ Recheck the failed cases, the unrelated and refused paths, delayed
 observations, a superseding edit and multiple moves. Repeat review and
 the affected package and application suites on the integrated source.
 This extends the scope within the same PR and the issues above.
+
+## Rechecking the ownership decisions
+
+### Observations in the private Debug host
+
+The controlled interruption in `80d33688` delivered an observation
+with the current request generation and the exact source URL during
+the disk operation. The operation then threw. Four assertions in one
+test failed in 3.734 s, including application of the temporary
+missing-file result and failure to read the original source again.
+Run SHA-256
+`ee0192cf36247edc55a9f8e2868b8f85626bfc8f87fbc6c1b3a4c99510d25e0f`.
+
+At `3dccfe8b` all 29 tests passed in 10.061 s across sidebar
+lifetimes, admission, observed move retries and source fidelity.
+Run SHA-256
+`0a798b76fbd5a12390b7f03a1396a0124ab63845042099ff59f56647b2bd7169`.
+The monitor remains bound. The controller defers observations for the
+moving file's epoch and binding. Returning from the operation either
+binds the successor, which has its own first read, or requests a
+fresh check of the surviving URL. This also happens on error.
+
+At `01722424` run `RecoveryBufferInterleavedLifetimesTests` in
+the locked package, serially. Seven tests ran in 1.882 s. Six
+assertions failed across consecutive clean moves and an interrupted
+source removal. Direct access to the destination bytes was insufficient.
+Run SHA-256
+`314bcfedfa59afb902ba6712c32cc0d04630f11c0b5595b16327e5a94e8673e7`.
+
+At `f201e2c5` the buffer remembers an unpublished path only on
+its newly minted lifetime. There is no new on-disk state until
+the first draft or verified publication. The first draft uses the
+existing durable migration path. Both the dirty-session publisher
+and the direct write now distinguish a thrown persistence failure
+from a duplicate snapshot.
+
+| Scope | Result | Run log SHA-256 |
+|---|---|---|
+| Package recovery, document persistence, moves, Save As and rename | 123 tests in 28 suites passed in 166.740 s | `4b99f7ed869c4f02cef3c686b00d94307e26b720c04ba10df599fa13e926a2a0` |
+| App session, window publication, close, sidebar, observed moves, composition and recovery | 63 tests in 10 suites passed in 31.807 s | `1fb40c86e8e6cae143b6323b2edc8dd489e6eadf6def6986d0d34ba79e1cdf3c` |
+
+### Further amendment for a reused name
+
+Independent review found that a file using an old name can represent
+two different things. Someone can create a new file at the old path.
+They can also undo a rename of the same file. The app needs to
+preserve each draft and distinguish those cases from a delayed write
+to a destination that someone else now owns.
+
+Use the package controls in `8cf48b319ebe2bf7c9171f02bec89cb1dedf5f90`.
+All three cases reproduced. Nine functions, 11 failed assertions in
+2.715 s. Run SHA-256
+`59bd1b77416c8c025f5fc359863d5dae3fdb851b536dcc47b61af3bf1afdb017`.
+
+* A new A2 could block the draft at B. An earlier session at A1 still
+  needs a link to B. Allow that exact older lifetime to forward to B,
+  without writing, claiming or retiring the new A2.
+* A duplicate B1 with matching bytes could retire the only readable
+  source after a new B2 superseded it. Recheck live ownership before
+  accepting even a byte-for-byte match. Preserve the original and B2.
+* Undo of a move can return to a saved name whose earlier owner still
+  has a ledger entry. Limit reuse to a confirmed retirement or the
+  exact saved predecessor in this chain. A different active draft
+  cannot authorize reuse. Test both a refused and a verified first move.
+
+Keep the decisions inside FileCore's existing recovery and publication
+operations. These are controlled interleavings. The tests do not
+claim that Finder or the app normally opens the same file twice.
