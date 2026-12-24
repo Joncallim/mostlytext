@@ -126,3 +126,35 @@ epoch, recovered source and absence of a reading hint. If the
 selection is stale, use the same pre-composition selection as the
 initial snapshot when refreshing the range. Skip geometry refresh
 until the marked text has ended. No new observer or timer is needed.
+
+## Distinguish stdin recovery from session readback
+
+A user piping a draft into the app must get an answer only after the
+app can restore the text. The test first prepares recovery on a
+background task, then checks how the app handles an uncertain session
+write. Its original five-second poll could expire before the session
+test even began. Preserve [the first failure](https://github.com/Joncallim/mostlytext/issues/17#issuecomment-8030248521).
+
+The command server allows 40 seconds for acceptance. Its five-second
+main-actor handoff and individual socket write limits are separate.
+This test calls a fresh receiver directly and includes neither
+transport step. It cannot establish total CLI performance.
+
+Use one monotonic deadline from before submission until after the
+handler finishes. Keep the five-second limit from recovery completion
+to the finished answer, inside the same overall ceiling. Observe
+the existing recovery hook before publication, including a still
+hidden window and a nonterminal mailbox. For this new request, the
+receiver's completion callback follows admission finish. Await that
+signal explicitly. Require the terminal event, exactly one write,
+no leaked stage, the right visible owner, and all the original
+readback and restart checks. Report time in both phases. Leave
+production timing, persistence, general wait helpers and the other
+tests unchanged.
+
+Use a private test build to hold both recovery flushes without
+replacing either. The original wait should fail before any session
+write. The new observer must still verify every outcome. Also hold
+the publication phase and require failure. This is a controlled
+interleaving. It cannot reconstruct the original transaction times.
+Repeat the wider tests without a competing build or injected waits.
