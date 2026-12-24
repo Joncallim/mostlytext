@@ -2134,3 +2134,26 @@ the stricter top alignment for paged jumps. Re-read the macOS preference
 at use. With Reduce Motion on, update the editor clip and Preview proxy
 without interpolation. Exercise the same split and large-file destinations
 in both directions and retain the normal animated control.
+
+### Keep the watcher and the recovery retry with the original tab
+
+The broader Release run on tree `664ea469d1226ce4d378106dea9b1c25a3b5c7cd`
+failed `failedInactiveDraftPersistenceOffersRetryAfterConflictCleanup`.
+After cleanup and a tab switch the recovery retry was missing and the
+inactive draft was absent on disk. The new observer can rebind to an
+unrelated tab and invalidate the generation of the outstanding action.
+
+Observe publication through the same window and original tab only.
+A window that starts without a document must learn its first tab when
+admitted. Changing the active tab during cleanup must never turn a
+retained draft into a different file binding. Keep all recovery identity,
+generation, version and text checks. Before testing the retry, confirm
+the window has observed the tab switch. Recheck the actual disk payload.
+
+A second ownership boundary is installation restore. The session reader
+looks up a file by its standardized absolute URL. Compare that key with
+the managed-path relocation code on a saved URL containing a dot component.
+Verify that two different draft payloads are never silently combined if
+a retry encounters both source and destination records. Keep the source,
+backup, session and recovery bytes available. Do not change valid
+ordinary-file paths or broaden what counts as a managed file.

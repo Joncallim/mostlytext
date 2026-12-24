@@ -266,6 +266,9 @@ extension UseDiskVersionRaceTests {
         model.tabStore.updateActiveDocument { _ in conflicted }
         #expect(await conflicted.persistRecovery())
         let buffer = conflicted.recoveryBuffer
+        let window = try #require(fixture.controller.window as? DocumentWindow)
+        try #require(window.documentRepresentedURL == fileURL)
+        let generation = controller.lifecycleGeneration
         controller.afterUseExternalRecoveryCleanup = {
             model.tabStore.newTab(document: FileDocument(text: "new active tab", recoveryBuffer: buffer))
         }
@@ -281,6 +284,13 @@ extension UseDiskVersionRaceTests {
 
         await controller.drainRecovery()
         #expect(result == .superseded)
+        // Require the actual document observer to have processed the tab
+        // change before judging the retained draft's retry.
+        try await ExternalSourceFidelityTests().waitUntil("new tab title") {
+            window.documentRepresentedURL == nil
+        }
+        #expect(controller.lifecycleGeneration == generation)
+        #expect(controller.boundURL == fileURL)
         #expect(controller.recoveryRetryKind == .persist)
         controller.retryRecoveryCleanup()
         await controller.drainRecovery()

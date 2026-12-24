@@ -117,10 +117,24 @@ struct InstallationStartupTests {
         #expect(openings.withLock { $0 } == 3)
         #expect(try fixture.publisher.snapshot().digests == source.digests)
     }
+}
 
-    @Test func managedSnippetDraftRelocatesWithExactEpochAndOrdinaryRestore() async throws {
+extension InstallationStartupTests {
+    @Test(arguments: [false, true])
+    func managedSnippetDraftRelocatesWithExactEpochAndOrdinaryRestore(noncanonical: Bool) async throws {
         let fixture = try Fixture(); defer { fixture.cleanup() }
         let draft = try await seedManagedDraft(fixture)
+        if noncanonical {
+            // The session reader and FileDocument use the standardized ID.
+            let alias = try #require(URL(string: fixture.old.absoluteString + "./snippets.json"))
+            try #require(alias.absoluteString != draft.snippet.absoluteString)
+            try #require(alias.standardizedFileURL == draft.snippet.standardizedFileURL)
+            let store = WorkspaceSessionStore(fileURL: fixture.old.appendingPathComponent("session.json"))
+            var session = try #require(store.loadSession())
+            session.tabs[0].fileURL = alias
+            try #require(store.saveSessionVerified(session))
+            try #require(store.loadSession()?.tabs.first?.fileURL?.absoluteString == alias.absoluteString)
+        }
         let originalBytes = try Data(contentsOf: fixture.old.appendingPathComponent("session.json"))
         return try await verifyManagedDraft(
             fixture,
@@ -129,6 +143,30 @@ struct InstallationStartupTests {
             epoch: draft.epoch,
             originalBytes: originalBytes
         )
+    }
+
+    @Test func relocationRefusesTwoDifferentDraftsForTheSameLifetime() async throws {
+        let fixture = try Fixture(); defer { fixture.cleanup() }
+        let draft = try await seedManagedDraft(fixture)
+        try FileManager.default.copyItem(at: fixture.old, to: fixture.final)
+        let locations = ApplicationStorageLocations(dataDirectory: fixture.final, preservedDirectory: fixture.old)
+        let previousSession = try Data(contentsOf: locations.session)
+        let buffer = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        await buffer.adoptRecoveryEpoch(draft.epoch)
+        let destination = locations.snippets.standardizedFileURL.absoluteString
+        let different = draft.text + "Later\r\n"
+        try #require(try await buffer.saveCurrentLifetime(
+            content: different, for: destination, version: 2, epoch: draft.epoch
+        ))
+        await #expect(throws: LegacyMigrationFailure.invalidRecord) {
+            try await InstallationManagedPaths.relocate(from: fixture.old, to: locations)
+        }
+        let reopened = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        #expect(try Data(contentsOf: locations.session) == previousSession)
+        #expect(try await reopened.load(for: draft.snippet.absoluteString, epoch: draft.epoch)?
+            .utf8.elementsEqual(draft.text.utf8) == true)
+        #expect(try await reopened.load(for: destination, epoch: draft.epoch)?
+            .utf8.elementsEqual(different.utf8) == true)
     }
 
     private struct ManagedDraft {
