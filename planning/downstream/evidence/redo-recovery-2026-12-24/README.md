@@ -74,6 +74,27 @@ snapshot. It is not an atomic transaction across recovery and session
 files. No additional text, credential, source or personal path is
 stored. No network access is added.
 
+## Publication order
+
+Independent design review identified a starvation case. Restarting a
+timer on every edit would keep pushing back the initial record for
+a new draft. Reuse the existing 300 ms task and preserve its original
+structural deadline. Only a timer waiting on later edits can slide.
+A suspended writer must validate its own document generations as
+before. A dirty edit that arrives while it waits requests one follow-up
+if the snapshot loses that race. A successful live snapshot satisfies
+the request, including one made during explicit Save As or rename.
+Wait for outstanding explicit publishers to finish before starting
+an edit-only write. Leave Quit's cancellation, drain and bounded retry
+in charge. Never spin after a recovery or publication failure.
+
+A window with unresolved cleanup still blocks the global record.
+Remember a waiting edit and observe the cleanup transition, including
+success in another window, without polling. Do not revive a timer
+retired because a refused stdin publication left an uncertain file.
+A genuine subsequent edit may arm a new timer. Hidden stages and
+closed controllers cannot request a refresh.
+
 ## Verification plan
 
 Run a failing-before regression with a real controller, workspace
