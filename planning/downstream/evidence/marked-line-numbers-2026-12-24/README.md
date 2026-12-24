@@ -352,3 +352,26 @@ committing a real accent still produces a separate edit, and that
 Backspace after a completed edit still works. Keep the keyboard
 control distinct from a full CJK input-method acceptance run.
 No change to the highlighting budget or any release policy.
+
+### Event boundary in the mounted editor
+
+At 7b4eb8e0, setting the marked text in the mounted editor and then
+delivering a real Backspace key event left the accent at offset 5 after
+Undo. In the ordinary keyboard run the first Undo left the typed letter.
+These are different intermediate states. Both missed the expected
+return to the original text in one step. Four of the 19 failed checks
+in this Debug run concerned the editor. The other 15 concerned recovery.
+
+The change in 7e884af1 waits until the input method finishes processing
+that Backspace event before releasing the provisional Undo manager.
+The focused package rerun passed 50 tests in seven suites in 77.321 s.
+A second run at 651ab9f5 passed 41 tests in five suites including external
+replacement during Backspace and the Markdown delimiter controls.
+These totals include recovery tests and overlap.
+
+| Debug receipt | SHA-256 |
+|---|---|
+| First test archive | `e249ebea2a6155692747019794463e850da38cb8e4f084b01ee27925cc5b278c` |
+| First run, 10 tests in 3.146 s | `586d10a9a99cfaae04c944b3ec0d36af8d4dedc90855f33b56bfdda39ae1c888` |
+| 50-test run | `4d143658bede0f63682671faf6e71514fe80e975fc55de76e571f8da6c48d3ef` |
+| 41-test run | `517966e23201bd5c8db8699da003a0f7f1eb65390dd0dd43504512fe59c49892` |

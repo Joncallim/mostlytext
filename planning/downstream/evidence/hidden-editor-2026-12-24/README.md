@@ -75,3 +75,13 @@ input, command focus and the existing return-to-split cases. Keep
 native keyboard access, title and selection semantics. Review the
 integrated code before merge. Final installed and localized app
 testing still belongs to its candidate.
+
+## Mounted Debug result
+
+Both original cases passed at dc75fbad in the private Mac host.
+The selection included the hidden source checks, Outline jumps,
+command refresh, scoped Find and JSON formatting. All 20 tests in
+six suites passed in 21.586 seconds. Source review checked the
+visible command owner and stale position guards separately.
+Log SHA-256
+`9e3375a566998381b547e4aba9e3f939f94563c30207091d41f8cced4ae9374b`.

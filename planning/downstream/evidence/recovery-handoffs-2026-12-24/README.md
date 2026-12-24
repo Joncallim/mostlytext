@@ -307,3 +307,38 @@ Debug archive SHA-256 at ade7fc02
 `749c1e14ef8f5222b8a0e3e1705914dc5bad67970b6d4a7283b7c1ce77221a01`.
 First log SHA-256
 `09c230f02abab2bb1cb023cc8bad5699c0c08807473e1c09834263ce25f26e65`.
+
+### Bound the number of copies when session saves keep failing
+
+The first package compile exposed inaccessible fields on the new
+cross-module draft record. Package visibility corrected the build.
+At 651ab9f5 the 41 focused Debug tests in five suites passed in
+11.138 s. The recovery cases included both new restart failures.
+
+Review then identified a repeatable storage cost when publication
+stays blocked. Keep the following two failures separate.
+
+* The first repetition at 1c16ccdd let the test window write to the
+  canonical session on its delayed save, even after the coordinator
+  refused publication. Both cases failed before proving the copy count
+  (17.543 seconds). The app uses separate stores for these owners.
+* At 4c968ca3 only the coordinator could publish to the shared file.
+  The immediate case passed. With publication refused twice the
+  second restart restored the right text, but issued a different
+  untitled ID and left four recovery files where the first restart
+  had left three. Two assertions failed in 1.145 seconds.
+
+Reuse the existing detached draft on a cold retry only. Give a newly
+detached tab its own fresh managed recovery epoch as its untitled ID.
+Require the exact direct redirect from the old session, that same
+managed ID and epoch, readable bytes and confirmed current ownership.
+Never reuse an already active lifetime, infer an owner from the file
+name or clean up another document's draft. No new ledger field or
+directory scan is needed. Preserve the last edit across two refused
+publications, a successful publication and the following restart.
+
+| Debug log | SHA-256 |
+|---|---|
+| 41 focused tests | `517966e23201bd5c8db8699da003a0f7f1eb65390dd0dd43504512fe59c49892` |
+| Earlier test window published | `fbcd48cd3ff8470eb91c6e67a9802db226e19a8f97e7ffeb949551f12663b9d9` |
+| Separate stores, extra draft | `730c97033ef3ed2f8db64b019e93573ba567a2bd17163506ba1d647c1f3822b7` |
