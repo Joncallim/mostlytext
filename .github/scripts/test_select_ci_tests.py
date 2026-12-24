@@ -210,6 +210,8 @@ class DebugProbeTests(unittest.TestCase):
     probes = (
         "✔ Test preEditPlainParagraphWindowRefusesStructuralEdits() passed\n"
         "✔ Test consecutiveEditsAndViewportMoveKeepExactVisibleCaptures() passed\n"
+        "✔ Test inWordInsertionKeepsOneMegabyteVisibleCapturesExact() passed\n"
+        "✔ Test realSectionCapturesPaintThroughPublicStylerAcrossEditsAndViewportMoves() passed\n"
         "✔ Test oracleRootWindowsAndInlineCapturesAfterEdits() passed\n"
         "✔ Test run with 5 tests in 3 suites passed after 258 seconds.\n"
     )
@@ -232,7 +234,9 @@ class DebugProbeTests(unittest.TestCase):
             ((0, self.rest), (0, self.probes)), ((0, self.probes), (0, self.probes)),
             ((0, self.probes), (0, "")), ((0, self.probes), (0, self.rest * 2)),
             ((0, self.probes), (0, "Test run with 0 tests in 0 suites passed")),
-            ((0, self.probes.replace("consecutiveEdits", "absent")), (0, self.rest))
+            ((0, self.probes.replace("consecutiveEdits", "absent")), (0, self.rest)),
+            ((0, self.probes.replace("inWordInsertion", "absent")), (0, self.rest)),
+            ((0, self.probes.replace("realSectionCaptures", "absent")), (0, self.rest))
         ]:
             with self.subTest(first=first, second=second), self.assertRaises(SystemExit):
                 self.exercise(iter([first, second]))

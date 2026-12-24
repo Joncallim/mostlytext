@@ -345,3 +345,43 @@ extension InstallationStartupTests {
         #expect(tabs.tabs.first?.document.text.utf8.elementsEqual(selected.utf8) == true)
     }
 }
+
+extension InstallationStartupTests {
+    @Test func productionStagingKeepsTheNewestEligibleDraftFromTheOriginalInstallation() async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let url = fixture.old.appendingPathComponent("snippets.json")
+        try Data(#"{"version":1,"snippets":[]}"#.utf8).write(to: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        let key = url.standardizedFileURL.absoluteString
+        let old = fixture.old.appendingPathComponent("Recovery")
+        let buffer = RecoveryBuffer(recoveryDirectory: old)
+        let past = "older\r\n"
+        let latest = "\u{feff}newer e\u{301}\r\n"
+        try await buffer.save(content: past, for: key)
+        let name = try #require(try recoveryBytes(old).keys.first)
+        try FileManager.default.setAttributes(
+            [.modificationDate: Date(timeIntervalSince1970: 1_600_000_000)],
+            ofItemAtPath: old.appendingPathComponent(name).path
+        )
+        let epoch = try await buffer.mintRecoveryEpoch()
+        try #require(try await buffer.saveCurrentLifetime(content: latest, for: key, version: 1, epoch: epoch))
+        try #require(try await buffer.load(for: key)?.utf8.elementsEqual(latest.utf8) == true)
+        let session = WorkspaceSession(tabs: [TabRecord(id: UUID(), fileURL: url)])
+        try #require(WorkspaceSessionStore(fileURL: fixture.old.appendingPathComponent("session.json"))
+            .saveSessionVerified(session))
+        let control = try recoveryBytes(old)
+        let controller = fixture.controller { try InstallationPreferences(application: nil, workspace: nil) }
+        await controller.begin()
+        try #require(controller.phase == .ready)
+        let locations = try #require(controller.locations)
+        let saved = locations.preservedDirectory.appendingPathComponent("Recovery")
+        #expect(try recoveryBytes(old) == control)
+        #expect(try recoveryBytes(saved) == control)
+        let tabs = TabStore(sessionStore: WorkspaceSessionStore(fileURL: locations.session),
+                            recoveryBuffer: RecoveryBuffer(recoveryDirectory: locations.recovery))
+        await tabs.restoreSessionIfNeeded()
+        #expect(tabs.tabs.first?.document.text.utf8.elementsEqual(latest.utf8) == true)
+        #expect(try Data(contentsOf: locations.recovery.appendingPathComponent(name)) == Data(past.utf8))
+    }
+}

@@ -18,7 +18,8 @@ struct InstallationMigrationTests {
         #expect(!prepared.isComplete && prepared.adoptsDevelopment)
         #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
         let ready = try await fixture.finish(actor, prepared: prepared, source: source)
-        let original = try Data(contentsOf: fixture.development.appendingPathComponent("Recovery/exact.recovery.md"))
+        let sourceURL = fixture.development.appendingPathComponent("Recovery/exact.recovery.md")
+        let original = try Data(contentsOf: sourceURL)
         let working = try Data(contentsOf: ready.locations.recovery.appendingPathComponent("exact.recovery.md"))
         let backup = try Data(contentsOf: ready.locations.preservedDirectory
             .appendingPathComponent("Recovery/exact.recovery.md"))
@@ -31,6 +32,12 @@ struct InstallationMigrationTests {
         ) ==
             0)
         #expect(workingInfo.st_ino != backupInfo.st_ino)
+        var recorded = stat()
+        try #require(stat(sourceURL.path, &recorded) == 0)
+        for copy in [workingInfo, backupInfo] {
+            #expect(copy.st_mtimespec.tv_sec == recorded.st_mtimespec.tv_sec)
+            #expect(copy.st_mtimespec.tv_nsec == recorded.st_mtimespec.tv_nsec)
+        }
         #expect(!FileManager.default
             .isExecutableFile(atPath: ready.locations.commands.appendingPathComponent("owned.sh").path))
         try Data("later edit".utf8).write(to: ready.locations.recovery.appendingPathComponent("exact.recovery.md"))
