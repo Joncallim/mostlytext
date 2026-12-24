@@ -80,8 +80,7 @@ struct EditorGutterViewDrawPathTests {
         return centre / Double(mask.height - 1)
     }
 
-    @Test func theProductionDrawPathRendersAnUprightSecondLineNumberInTheFlippedGutter() throws {
-        let system = EditingAssistIntegrationSupport.makeSystem(text: "one\ntwo")
+    private func mount(_ system: EditorTextSystem) -> (NSWindow, EditorGutterView) {
         let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
         scrollView.documentView = system.textView
         system.scrollView = scrollView
@@ -96,13 +95,10 @@ struct EditorGutterViewDrawPathTests {
         window.animationBehavior = .none
         window.contentView = scrollView
         window.makeKeyAndOrderFront(nil)
-        defer { window.orderOut(nil) }
-        #expect(gutter.isFlipped)
-        // Keep the orientation specimen an ordinary numeral, as before active
-        // line weight/shape existed. Those cues have separate bitmap controls.
-        system.selectionSet = .init(single: .init(location: 0, length: 0))
-        try #require(system.currentLogicalLine == 1)
+        return (window, gutter)
+    }
 
+    private func secondNumber(_ gutter: EditorGutterView, system: EditorTextSystem) throws -> Mask {
         let bounds = gutter.bounds
         let height = max(1, Int(bounds.height))
         // Rendered at 4x so the glyph has enough pixels for the shape test to be meaningful on any font.
@@ -126,14 +122,51 @@ struct EditorGutterViewDrawPathTests {
         // Measure numeral orientation only in the right-aligned glyph columns.
         let firstColumn = max(0, Int(floor((bounds.width - 6 - width) * CGFloat(scale))) - 1)
         let columns = firstColumn ..< bitmap.pixelsWide
-        print("Gutter orientation primary=\(system.currentLogicalLine) selection=\(system.selectedRange)")
-        let produced = try #require(secondLabelMask(in: bitmap, background: background, columns: columns),
-                                    "two numeral labels must be drawn")
+        return try #require(secondLabelMask(in: bitmap, background: background, columns: columns),
+                            "two numeral labels must be drawn")
+    }
+
+    @Test func theProductionDrawPathRendersAnUprightSecondLineNumberInTheFlippedGutter() throws {
+        let system = EditingAssistIntegrationSupport.makeSystem(text: "one\ntwo")
+        let (window, gutter) = mount(system)
+        defer { window.orderOut(nil) }
+        #expect(gutter.isFlipped)
+        // Keep the orientation specimen an ordinary numeral, as before active
+        // line weight/shape existed. Those cues have separate bitmap controls.
+        system.selectionSet = .init(single: .init(location: 0, length: 0))
+        try #require(system.currentLogicalLine == 1)
+
+        let produced = try secondNumber(gutter, system: system)
         // Mutation-checked: without the production `textMatrix` line the base sits at about 0.19; with it, 0.81.
         let producedScore = widestStrokePosition(produced)
         #expect(
             producedScore > 0.6,
             "the production-drawn '2' must be upright, i.e. its flat base is at the bottom (\(producedScore))"
         )
+    }
+
+    @Test func aHeldAccentKeepsTheNumberTwoOnTheBlankLine() throws {
+        let source = "## Section 00000\n\nParagraph 00000\n\n## Section 00001"
+        let system = EditingAssistIntegrationSupport.makeSystem(text: source)
+        let (window, gutter) = mount(system)
+        defer { window.orderOut(nil) }
+        let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+        defer { withExtendedLifetime(coordinator) {} }
+        let view = system.textView
+        try #require(window.makeFirstResponder(view))
+        system.selectedRange = NSRange(location: 3, length: 0)
+        let ordinaryTwo = try secondNumber(gutter, system: system)
+        try #require(widestStrokePosition(ordinaryTwo) > 0.6)
+        let unset = NSRange(location: NSNotFound, length: 0)
+        view.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
+        try #require(view.hasMarkedText())
+        try #require(system.text == "## ´Section 00000\n\nParagraph 00000\n\n## Section 00001")
+        let during = try secondNumber(gutter, system: system)
+        #expect(during.rows == ordinaryTwo.rows, "The blank line must still be numbered 2 during composition")
+        view.insertText("é", replacementRange: unset)
+        #expect(!view.hasMarkedText())
+        #expect(system.text == "## éSection 00000\n\nParagraph 00000\n\n## Section 00001")
+        let after = try secondNumber(gutter, system: system)
+        #expect(after.rows == ordinaryTwo.rows)
     }
 }
