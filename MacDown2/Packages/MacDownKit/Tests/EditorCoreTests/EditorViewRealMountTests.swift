@@ -376,6 +376,10 @@ extension EditorViewRealMountTests {
         #expect(scroll.contentView.bounds.origin == initial)
         #expect(system.requestedOrVisiblePosition().topVisibleUTF16Offset == 1520)
         #expect(system.selectedRange == selection)
+        EditorView.dismantleNSView(scroll, coordinator: EditingAssistIntegrationSupport.makeCoordinator(system: system))
+        #expect(system.requestedOrVisiblePosition().topVisibleUTF16Offset == 1520)
+        system.scrollView = scroll
+        system.restoreViewportOnMount()
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 630, height: 250),
                               styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false

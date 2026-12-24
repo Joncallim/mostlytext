@@ -6,12 +6,13 @@ import Testing
 import Workspace
 
 extension InstallationStartupTests {
-    @Test(arguments: [false, true])
-    func managedSnippetDraftRelocatesWithExactEpochAndOrdinaryRestore(noncanonical: Bool) async throws {
+    @Test(arguments: ["original", "dotted", "fileDocument"])
+    func managedSnippetDraftRelocatesWithExactEpochAndOrdinaryRestore(variant: String) async throws {
         let fixture = try Fixture(); defer { fixture.cleanup() }
-        let draft = try await seedManagedDraft(fixture)
-        if noncanonical {
-            // The session reader and FileDocument use the standardized ID.
+        let draft = try await seedManagedDraft(fixture, useDocumentID: variant == "fileDocument")
+        if variant != "original" {
+            // Retain the original fixture's raw key and separately test
+            // the standardized key that FileDocument creates today.
             let alias = try #require(URL(string: fixture.old.absoluteString + "./snippets.json"))
             try #require(alias.absoluteString != draft.snippet.absoluteString)
             try #require(alias.standardizedFileURL == draft.snippet.standardizedFileURL)
@@ -61,19 +62,20 @@ extension InstallationStartupTests {
         let epoch: UUID
     }
 
-    private func seedManagedDraft(_ fixture: Fixture) async throws -> ManagedDraft {
+    private func seedManagedDraft(_ fixture: Fixture, useDocumentID: Bool = false) async throws -> ManagedDraft {
         let snippet = fixture.old.appendingPathComponent("snippets.json")
         try Data("{\"version\":1,\"snippets\":[]}".utf8).write(to: snippet)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: snippet.path)
         let recovery = RecoveryBuffer(recoveryDirectory: fixture.old.appendingPathComponent("Recovery"))
         let epoch = try await recovery.mintRecoveryEpoch()
         let draft = "{\"version\":1,\"snippets\":[]}\r\n\u{feff}日本語"
-        _ = try await recovery.saveCurrentLifetime(
+        let current = FileDocument(fileURL: snippet, recoveryBuffer: recovery)
+        try #require(try await recovery.saveCurrentLifetime(
             content: draft,
-            for: snippet.absoluteString,
+            for: useDocumentID ? current.id : snippet.absoluteString,
             version: 1,
             epoch: epoch
-        )
+        ))
         let session = WorkspaceSession(tabs: [
             TabRecord(id: UUID(), fileURL: snippet,
                       documentRecoveryEpoch: epoch, cursorPosition: 3,
@@ -167,7 +169,8 @@ extension InstallationStartupTests {
         }
     }
 
-    @Test func relocationRejectsAnOrdinaryTabAlreadyAtTheMappedDestination() async throws {
+    @Test(arguments: [false, true])
+    func relocationRejectsAnOrdinaryTabAlreadyAtTheMappedDestination(variant: Bool) async throws {
         let fixture = try Fixture()
         defer { fixture.cleanup() }
         let draft = try await seedManagedDraft(fixture)
@@ -175,7 +178,13 @@ extension InstallationStartupTests {
         let locations = ApplicationStorageLocations(dataDirectory: fixture.final, preservedDirectory: fixture.old)
         let store = WorkspaceSessionStore(fileURL: locations.session)
         var session = try #require(store.loadSession())
-        session.tabs.append(TabRecord(id: UUID(), fileURL: locations.snippets))
+        let name = variant ? "SNIPPETS.json" : "snippets.json"
+        let alias = fixture.final.appendingPathComponent(name)
+        if variant, !PhysicalFileIdentity.matches(alias, locations.snippets) {
+            // This volume distinguishes names by case.
+            return
+        }
+        session.tabs.append(TabRecord(id: UUID(), fileURL: alias))
         try #require(store.saveSessionVerified(session))
         let bytes = try Data(contentsOf: locations.session)
         await #expect(throws: LegacyMigrationFailure.invalidRecord) {
@@ -186,7 +195,8 @@ extension InstallationStartupTests {
         #expect(try await fresh.pendingMigrations().isEmpty)
         #expect(try await fresh.load(for: draft.snippet.absoluteString, epoch: draft.epoch)?
             .utf8.elementsEqual(draft.text.utf8) == true)
-        #expect(try await fresh.load(for: locations.snippets.absoluteString, epoch: draft.epoch) == nil)
+        #expect(try await fresh.load(for: locations.snippets.standardizedFileURL.absoluteString,
+                                     epoch: draft.epoch) == nil)
     }
 }
 
@@ -220,6 +230,8 @@ extension InstallationStartupTests {
             }
             #expect(try Data(contentsOf: locations.session) == snapshot)
         } else {
+            let saved = RecoveryBuffer(recoveryDirectory: fixture.old.appendingPathComponent("Recovery"))
+            try await saved.save(content: text, for: old.absoluteString)
             try await buffer.save(content: text, for: old.absoluteString)
             let moved = await buffer.migrateWithOutcome(from: old.absoluteString, to: destination, content: text)
             try #require(moved.isComplete)
@@ -230,5 +242,58 @@ extension InstallationStartupTests {
         let fresh = RecoveryBuffer(recoveryDirectory: locations.recovery)
         #expect(try await fresh.pendingMigrations().isEmpty)
         #expect(try await fresh.load(for: destination, epoch: epoch)?.utf8.elementsEqual(text.utf8) == true)
+    }
+}
+
+extension InstallationStartupTests {
+    @Test(arguments: ["source", "destination", "unrelated", "noBackup"])
+    func anUnversionedSessionCannotPromoteSomeOtherLifetime(_ owner: String) async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let old = fixture.old.appendingPathComponent("snippets.json")
+        try Data("{}".utf8).write(to: old)
+        let tab = TabRecord(id: UUID(), fileURL: old)
+        let store = WorkspaceSessionStore(fileURL: fixture.old.appendingPathComponent("session.json"))
+        try #require(store.saveSessionVerified(WorkspaceSession(tabs: [tab])))
+        try FileManager.default.copyItem(at: fixture.old, to: fixture.final)
+        let locations = ApplicationStorageLocations(dataDirectory: fixture.final, preservedDirectory: fixture.old)
+        let original = try Data(contentsOf: locations.session)
+        let buffer = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        let destination = locations.snippets.standardizedFileURL.absoluteString
+        let source = old.standardizedFileURL.absoluteString
+        let shadowed = owner == "source" ? source : destination
+        let epoch = try await buffer.mintRecoveryEpoch()
+        if owner != "unrelated" {
+            try await buffer.save(content: "Before e\u{301}\r\n", for: shadowed)
+        }
+        if owner == "destination" {
+            try await buffer.save(content: "After é\r\n", for: source)
+        }
+        if owner != "noBackup" {
+            let prior = owner == "unrelated" ? [:] : try recoveryBytes(locations.recovery)
+            for name in prior.keys {
+                try FileManager.default.setAttributes(
+                    [.modificationDate: Date(timeIntervalSince1970: 1_600_000_000)],
+                    ofItemAtPath: locations.recovery.appendingPathComponent(name).path
+                )
+            }
+            try #require(try await buffer.saveCurrentLifetime(
+                content: "After é\r\n", for: shadowed, version: 1, epoch: epoch
+            ))
+            try #require(try await buffer.load(for: shadowed) == "After é\r\n")
+        }
+        let before = try recoveryBytes(locations.recovery)
+        await #expect(throws: LegacyMigrationFailure.invalidRecord) {
+            try await InstallationManagedPaths.relocate(from: fixture.old, to: locations)
+        }
+        #expect(try Data(contentsOf: locations.session) == original)
+        #expect(try recoveryBytes(locations.recovery) == before)
+    }
+
+    private func recoveryBytes(_ root: URL) throws -> [String: Data] {
+        let files = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+        return try Dictionary(uniqueKeysWithValues: files.filter { $0.pathExtension == "md" }.map {
+            try ($0.lastPathComponent, Data(contentsOf: $0))
+        })
     }
 }

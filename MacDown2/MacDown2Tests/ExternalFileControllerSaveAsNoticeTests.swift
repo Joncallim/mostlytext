@@ -267,6 +267,32 @@ extension DocumentWindowSettingsTests {
 }
 
 extension DocumentWindowSettingsTests {
+    @Test func staleSaveAsAdmissionCannotBindTheTabThatActivatedInTheMeantime() async throws {
+        let domain = "save-admission-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let model = coordinator.makeWindowModel()
+        let original = FileDocument(text: "A", recoveryBuffer: coordinator.recoveryBuffer)
+        model.tabStore.newTab(document: original)
+        let owner = coordinator.makeWindowController(model: model)
+        coordinator.addController(owner, addingAsTab: false)
+        let watcher = owner.externalFileController
+        await watcher.bindTask?.value
+        let generation = watcher.lifecycleGeneration
+        let pending = try #require(model.reserveSaveAs(for: original))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(domain).appendingPathComponent("B.md")
+        try Data("B".utf8).write(to: url)
+        let next = try FileDocument(fileURL: url, recoveryBuffer: coordinator.recoveryBuffer).load()
+        model.tabStore.newTab(document: next)
+        try #require(!model.isAdmittedSaveAsCurrent(pending, for: original))
+        await owner.saveDocumentAsFromExplicitOrigin(expecting: original, admission: pending)
+        #expect(watcher.lifecycleGeneration == generation)
+        #expect(watcher.boundURL == nil)
+        #expect(model.activeDocument?.id == next.id)
+        #expect(try Data(contentsOf: url) == Data("B".utf8))
+    }
+
     @Test func firstAdmissionPinsTheWatcherBeforeAnotherTabCanActivate() throws {
         let domain = "two-tabs-\(UUID().uuidString)"
         defer { cleanUp(domain: domain) }

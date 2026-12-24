@@ -2177,3 +2177,23 @@ For installation, simulate interruption after a draft move and before
 the session is published. Verify that an exact durable redirect can be
 resumed, a redirect to another file is left intact and another tab
 already naming the destination cannot be merged into the incoming tab.
+
+### Interruptions before a window is ready
+
+With the mounted editor back on the requested section, also detach it
+before first layout. A fallback of zero must keep the valid source
+line through that handoff. Retain the independent refusal of zero as
+a pixels-only request. Reserve Save As on the original tab and activate
+another before the panel is allowed. A refused request must not rebind
+the later tab or target the wrong editor.
+
+The first installation repair missed an existing raw URL. For an
+existing file in the macOS temporary directory, Foundation rewrites
+the leading private path component in a standardized file URL. Keep
+the recorded key, the URL with dot components removed and the actual
+FileDocument key as separately verified cases. Refuse multiple owners.
+Check legacy reads against the direct storage location a move will
+actually mutate. A date-based fallback is insufficient to authorize
+a write. Use the immutable retained installation to check interrupted
+unversioned moves. Compare paths under the receiving volume's name
+rules without opening unrelated files.
