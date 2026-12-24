@@ -339,7 +339,7 @@ struct WorkspaceRecoveryRequiredNotice: View {
     private func warning(_ message: Text, color: Color = .orange) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle").foregroundStyle(color)
-            message.font(.callout)
+            FileNoticeExplanation(message: message)
         }
     }
 
