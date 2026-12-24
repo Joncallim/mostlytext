@@ -1,0 +1,191 @@
+import AppSettings
+import FileCore
+import Foundation
+@testable import MacDown2
+import Testing
+import Workspace
+
+extension InstallationStartupTests {
+    @Test(arguments: [false, true])
+    func managedSnippetDraftRelocatesWithExactEpochAndOrdinaryRestore(noncanonical: Bool) async throws {
+        let fixture = try Fixture(); defer { fixture.cleanup() }
+        let draft = try await seedManagedDraft(fixture)
+        if noncanonical {
+            // The session reader and FileDocument use the standardized ID.
+            let alias = try #require(URL(string: fixture.old.absoluteString + "./snippets.json"))
+            try #require(alias.absoluteString != draft.snippet.absoluteString)
+            try #require(alias.standardizedFileURL == draft.snippet.standardizedFileURL)
+            let store = WorkspaceSessionStore(fileURL: fixture.old.appendingPathComponent("session.json"))
+            var session = try #require(store.loadSession())
+            session.tabs[0].fileURL = alias
+            try #require(store.saveSessionVerified(session))
+            try #require(store.loadSession()?.tabs.first?.fileURL?.absoluteString == alias.absoluteString)
+        }
+        let originalBytes = try Data(contentsOf: fixture.old.appendingPathComponent("session.json"))
+        return try await verifyManagedDraft(
+            fixture,
+            snippet: draft.snippet,
+            draft: draft.text,
+            epoch: draft.epoch,
+            originalBytes: originalBytes
+        )
+    }
+
+    @Test func relocationRefusesTwoDifferentDraftsForTheSameLifetime() async throws {
+        let fixture = try Fixture(); defer { fixture.cleanup() }
+        let draft = try await seedManagedDraft(fixture)
+        try FileManager.default.copyItem(at: fixture.old, to: fixture.final)
+        let locations = ApplicationStorageLocations(dataDirectory: fixture.final, preservedDirectory: fixture.old)
+        let previousSession = try Data(contentsOf: locations.session)
+        let buffer = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        await buffer.adoptRecoveryEpoch(draft.epoch)
+        let destination = locations.snippets.standardizedFileURL.absoluteString
+        let different = draft.text + "Later\r\n"
+        try #require(try await buffer.saveCurrentLifetime(
+            content: different, for: destination, version: 2, epoch: draft.epoch
+        ))
+        await #expect(throws: LegacyMigrationFailure.invalidRecord) {
+            try await InstallationManagedPaths.relocate(from: fixture.old, to: locations)
+        }
+        let reopened = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        #expect(try Data(contentsOf: locations.session) == previousSession)
+        #expect(try await reopened.load(for: draft.snippet.absoluteString, epoch: draft.epoch)?
+            .utf8.elementsEqual(draft.text.utf8) == true)
+        #expect(try await reopened.load(for: destination, epoch: draft.epoch)?
+            .utf8.elementsEqual(different.utf8) == true)
+    }
+
+    private struct ManagedDraft {
+        let snippet: URL
+        let text: String
+        let epoch: UUID
+    }
+
+    private func seedManagedDraft(_ fixture: Fixture) async throws -> ManagedDraft {
+        let snippet = fixture.old.appendingPathComponent("snippets.json")
+        try Data("{\"version\":1,\"snippets\":[]}".utf8).write(to: snippet)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: snippet.path)
+        let recovery = RecoveryBuffer(recoveryDirectory: fixture.old.appendingPathComponent("Recovery"))
+        let epoch = try await recovery.mintRecoveryEpoch()
+        let draft = "{\"version\":1,\"snippets\":[]}\r\n\u{feff}日本語"
+        _ = try await recovery.saveCurrentLifetime(
+            content: draft,
+            for: snippet.absoluteString,
+            version: 1,
+            epoch: epoch
+        )
+        let session = WorkspaceSession(tabs: [
+            TabRecord(id: UUID(), fileURL: snippet,
+                      documentRecoveryEpoch: epoch, cursorPosition: 3,
+                      selectionLength: 2),
+        ])
+        let oldStore = WorkspaceSessionStore(fileURL: fixture.old.appendingPathComponent("session.json"))
+        #expect(oldStore.saveSessionVerified(session))
+        return ManagedDraft(snippet: snippet, text: draft, epoch: epoch)
+    }
+
+    private func verifyManagedDraft(_ fixture: Fixture, snippet _: URL, draft: String,
+                                    epoch: UUID, originalBytes: Data) async throws {
+        let source = try InstallationPreferences(
+            application: ["appSettings.editor": JSONEncoder().encode(EditorSettings(smartHome: false))],
+            workspace: ["sidebarVisible": false]
+        )
+        let controller = fixture.controller { source }
+        var ready = 0
+        controller.didBecomeReady = { ready += 1 }
+        #expect(ready == 0)
+        await controller.begin()
+        #expect(controller.phase == .ready && ready == 1)
+        let locations = try #require(controller.locations)
+        let migrated = try #require(WorkspaceSessionStore(fileURL: locations.session).loadSession())
+        #expect(migrated.tabs.first?.fileURL == locations.snippets.standardizedFileURL)
+        #expect(migrated.tabs.first?.documentRecoveryEpoch == epoch)
+        #expect(migrated.tabs.first?.cursorPosition == 3 && migrated.tabs.first?.selectionLength == 2)
+        let currentRecovery = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        let text = try await currentRecovery.load(
+            for: locations.snippets.standardizedFileURL.absoluteString,
+            epoch: epoch
+        )
+        #expect(text?.utf8.elementsEqual(draft.utf8) == true)
+        #expect(try Data(contentsOf: fixture.old.appendingPathComponent("session.json")) == originalBytes)
+        #expect(try Data(contentsOf: locations.preservedDirectory.appendingPathComponent("session.json")) ==
+            originalBytes)
+        // No local app/GUI owner exists. The ordinary session model alone can restore this identity.
+        let tabs = TabStore(
+            sessionStore: WorkspaceSessionStore(fileURL: locations.session),
+            recoveryBuffer: currentRecovery
+        )
+        await tabs.restoreSessionIfNeeded()
+        #expect(tabs.tabs.first?.document.text.utf8.elementsEqual(draft.utf8) == true,
+                "restored count: \(tabs.tabs.count), text: \(String(reflecting: tabs.tabs.first?.document.text))")
+    }
+}
+
+extension InstallationStartupTests {
+    @Test(arguments: [false, true])
+    func previouslyMovedDraftMustBelongToThePublishedDestination(diverted: Bool) async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let draft = try await seedManagedDraft(fixture)
+        try FileManager.default.copyItem(at: fixture.old, to: fixture.final)
+        let locations = ApplicationStorageLocations(dataDirectory: fixture.final, preservedDirectory: fixture.old)
+        let session = try Data(contentsOf: locations.session)
+        let buffer = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        await buffer.adoptRecoveryEpoch(draft.epoch)
+        let intended = locations.snippets.standardizedFileURL
+        let target = diverted ? fixture.final.appendingPathComponent("third.json") : intended
+        let moved = await buffer.migrateWithOutcome(
+            from: draft.snippet.absoluteString, to: target.absoluteString, content: draft.text,
+            sourceEpoch: draft.epoch, destinationEpoch: draft.epoch
+        )
+        try #require(moved.isComplete)
+        let links = try await buffer.pendingMigrations()
+        try #require(links.count == 1)
+        if diverted {
+            await #expect(throws: LegacyMigrationFailure.invalidRecord) {
+                try await InstallationManagedPaths.relocate(from: fixture.old, to: locations)
+            }
+            #expect(try Data(contentsOf: locations.session) == session)
+        } else {
+            // Simulate an interruption after the durable move, before the
+            // old session's path was changed. Reopen with fresh readers.
+            try await InstallationManagedPaths.relocate(from: fixture.old, to: locations)
+        }
+        let reopened = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        #expect(try await reopened.pendingMigrations() == links)
+        #expect(try await reopened.load(for: target.absoluteString, epoch: draft.epoch)?
+            .utf8.elementsEqual(draft.text.utf8) == true)
+        if diverted {
+            #expect(try await reopened.load(for: intended.absoluteString, epoch: draft.epoch) == nil)
+        } else {
+            let store = WorkspaceSessionStore(fileURL: locations.session)
+            let record = try #require(store.loadSession()?.tabs.first)
+            #expect(record.fileURL == intended && record.documentRecoveryEpoch == draft.epoch)
+            let tabs = TabStore(sessionStore: store, recoveryBuffer: reopened)
+            await tabs.restoreSessionIfNeeded()
+            #expect(tabs.tabs.first?.document.text.utf8.elementsEqual(draft.text.utf8) == true)
+        }
+    }
+
+    @Test func relocationRejectsAnOrdinaryTabAlreadyAtTheMappedDestination() async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let draft = try await seedManagedDraft(fixture)
+        try FileManager.default.copyItem(at: fixture.old, to: fixture.final)
+        let locations = ApplicationStorageLocations(dataDirectory: fixture.final, preservedDirectory: fixture.old)
+        let store = WorkspaceSessionStore(fileURL: locations.session)
+        var session = try #require(store.loadSession())
+        session.tabs.append(TabRecord(id: UUID(), fileURL: locations.snippets))
+        try #require(store.saveSessionVerified(session))
+        let bytes = try Data(contentsOf: locations.session)
+        await #expect(throws: LegacyMigrationFailure.invalidRecord) {
+            try await InstallationManagedPaths.relocate(from: fixture.old, to: locations)
+        }
+        let fresh = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        #expect(try Data(contentsOf: locations.session) == bytes)
+        #expect(try await fresh.pendingMigrations().isEmpty)
+        #expect(try await fresh.load(for: draft.snippet.absoluteString, epoch: draft.epoch)?
+            .utf8.elementsEqual(draft.text.utf8) == true)
+        #expect(try await fresh.load(for: locations.snippets.absoluteString, epoch: draft.epoch) == nil)
+    }
+}

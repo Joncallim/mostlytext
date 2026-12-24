@@ -2157,3 +2157,23 @@ Verify that two different draft payloads are never silently combined if
 a retry encounters both source and destination records. Keep the source,
 backup, session and recovery bytes available. Do not change valid
 ordinary-file paths or broaden what counts as a managed file.
+
+### Restore a hidden Preview reading position only after attachment
+
+On the same disposable guest, relaunch first showed section 80 as
+requested. Opening Split then moved both panes to section 106 or 107
+and persisted the later position. This occurred before and after the
+motion change, with overlay and always-visible scroll bars. Agreeing
+panes alone do not prove that they show what the reader requested.
+
+Exercise the provisional editor without a window, with pixel fallbacks
+of zero and 1,500. Confirm that the saved source and selection survive
+until the mounted editor measures its real width. Require the original
+section after the direct switch, a parser restart, clean append and
+quit/relaunch. Use the existing revision, selection and attachment
+guards. A new user action must still supersede restoration.
+
+For installation, simulate interruption after a draft move and before
+the session is published. Verify that an exact durable redirect can be
+resumed, a redirect to another file is left intact and another tab
+already naming the destination cannot be merged into the incoming tab.

@@ -82,13 +82,24 @@ extension SessionViewStateRoundTripTests {
                 sessions: reopened, recovery: recovery, selection: selection, draft: draft
             )
         } else {
-            let minimum = opening.readsInPreview ? 77 : (paged ? 96 : 12)
-            try await requireAlignedViewport(in: mounted, editor: editor, minimum: minimum)
+            try await checkFirstSplit(in: mounted, editor: editor, opening: opening, paged: paged)
         }
         #expect(editor.selectedRange == selection)
         let expected = opening.reloadsInPreview ? source + "Note\r\n" : source
         #expect(editor.textView.string.utf8.elementsEqual(expected.utf8))
         #expect(try Data(contentsOf: url) == Data(expected.utf8))
+    }
+
+    private func checkFirstSplit(
+        in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem, opening: Opening, paged: Bool
+    ) async throws {
+        let minimum = opening.readsInPreview ? 77 : (paged ? 96 : 12)
+        try await requireAlignedViewport(in: mounted, editor: editor, minimum: minimum)
+        if opening.readsInPreview {
+            // Both panes can agree on the wrong section. The Preview
+            // gesture selected section 80 before the editor was mounted.
+            #expect(editor.topVisibleUTF16Offset / ("## Section 0000\r\n\r\n" as NSString).length == 80)
+        }
     }
 
     func present(

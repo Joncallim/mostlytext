@@ -267,6 +267,25 @@ extension DocumentWindowSettingsTests {
 }
 
 extension DocumentWindowSettingsTests {
+    @Test func firstAdmissionPinsTheWatcherBeforeAnotherTabCanActivate() throws {
+        let domain = "two-tabs-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let model = coordinator.makeWindowModel()
+        let owner = coordinator.makeWindowController(model: model)
+        coordinator.addController(owner, addingAsTab: false)
+        try #require(model.tabStore.activeTab == nil)
+        let first = UUID()
+        let next = UUID()
+        model.tabStore.newTab(id: first)
+        model.tabStore.newTab(id: next)
+        let expected = owner.editorStore.system(for: first.uuidString, initialText: "", configuration: .default)
+        _ = owner.editorStore.system(for: next.uuidString, initialText: "", configuration: .default)
+        #expect(model.tabStore.activeTabID == next)
+        #expect(owner.externalFileController.boundEditor === expected)
+    }
+
     @Test(arguments: [true, false])
     func recoverySaveAsFollowsTheDestinationWithoutAnExplicitRebind(_ initiallyUntitled: Bool) async throws {
         let domain = "notice-save-\(UUID().uuidString)"

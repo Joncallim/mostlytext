@@ -353,3 +353,42 @@ extension EditorViewRealMountTests {
         #expect(gutter.bounds.contains(gutter.visibleRect))
     }
 }
+
+extension EditorViewRealMountTests {
+    @Test("Preview's source wins over a provisional editor frame", arguments: [0, 1500])
+    func previewLineBeforeWindowAttachment(fallback: Int) async throws {
+        let source = String(repeating: "## Section 0000\r\n\r\n", count: 120)
+        let system = EditorTextSystem(identity: UUID().uuidString, initialText: source, configuration: .default)
+        let selection = NSRange(location: 40, length: 2)
+        system.selectedRange = selection
+        system.scrollOffset = CGFloat(fallback)
+        system.rememberPreviewPosition(line: 161, utf16Offset: 1520, sourceLength: source.utf16.count)
+        try #require(system.requestedOrVisiblePosition().topVisibleUTF16Offset == 1520)
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 100, height: 80))
+        defer { system.prepareForDeallocation() }
+        scroll.documentView = system.textView
+        system.textView.frame = scroll.bounds
+        system.scrollView = scroll
+        let initial = scroll.contentView.bounds.origin
+        system.restoreViewportOnMount()
+        await system.frameSyncTask?.value
+        #expect(system.isRestoringReadingPosition)
+        #expect(scroll.contentView.bounds.origin == initial)
+        #expect(system.requestedOrVisiblePosition().topVisibleUTF16Offset == 1520)
+        #expect(system.selectedRange == selection)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 630, height: 250),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        defer { window.orderOut(nil); window.close() }
+        window.contentView = scroll
+        window.orderFront(nil)
+        scroll.layoutSubtreeIfNeeded()
+        let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+        coordinator.editorAttachmentDidChange()
+        await system.frameSyncTask?.value
+        #expect(!system.isRestoringReadingPosition)
+        #expect(system.topVisibleUTF16Offset == 1520)
+        #expect(system.selectedRange == selection)
+    }
+}
