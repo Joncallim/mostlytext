@@ -188,7 +188,9 @@ struct WindowCoordinatorSaveAsPublicationTests {
         #expect(fixture.sessions.loadSession()?.tabs.first?.fileURL == source.fileURL)
         try await fixture.expectRestoredDraft(WindowSessionFixture.draft)
     }
+}
 
+extension WindowCoordinatorSaveAsPublicationTests {
     @Test(arguments: ["save", "move", "during"])
     func firstEditAtANewPathSurvivesRestartBeforeRetry(_ path: String) async throws {
         let fixture = try WindowSessionFixture()
@@ -237,6 +239,7 @@ struct WindowCoordinatorSaveAsPublicationTests {
         try await model.saveAs(to: second, expecting: #require(model.activeDocument))
         try #require(model.hasPendingRecoveryCleanup)
         let source = folder ? directory : second
+        _ = try SidebarMove(from: fixture.url("A"), coordinator: fixture.coordinator)
 
         #expect(throws: FileTreeOperationError.staleOperation) {
             _ = try SidebarMove(from: source, coordinator: fixture.coordinator)

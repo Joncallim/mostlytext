@@ -208,8 +208,9 @@ extension SidebarView {
                     }
                     do {
                         let move = try SidebarMove(from: source, coordinator: coordinator)
-                        let result = try await fileTreeModel.move(source, intoDirectory: root, context: context)
-                        await move.finish(at: result.url)
+                        try await move.perform {
+                            try await fileTreeModel.move(source, intoDirectory: root, context: context)
+                        }
                     } catch {
                         if fileTreeModel.isCurrent(context) {
                             fileTreeModel.recordOperationError(error)

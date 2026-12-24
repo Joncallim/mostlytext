@@ -62,7 +62,7 @@ struct SidebarMoveLifetimeTests {
         coordinator.recentFolderRoots.record(oldFolder)
         owner.model.tabStore.updateActiveDocument { $0.updatingText(draft) }
         let before = try #require(owner.model.activeDocument)
-        await move.finish(at: destination)
+        try await move.perform { FileTreeOperationResult(url: destination, isCurrent: true) }
         let after = try #require(owner.model.activeDocument)
         #expect(after.fileURL == file)
         #expect(after.recoveryEpoch == before.recoveryEpoch)
@@ -94,7 +94,7 @@ struct SidebarMoveLifetimeTests {
         let move = try SidebarMove(from: source, coordinator: coordinator)
         try FileManager.default.moveItem(at: source, to: target)
         owner.model.tabStore.updateActiveDocument { $0.updatingText(draft) }
-        await move.finish(at: target)
+        try await move.perform { FileTreeOperationResult(url: target, isCurrent: true) }
         let after = try #require(owner.model.activeDocument)
         #expect(after.fileURL == newFile)
         #expect(after.recoveryEpoch != start.recoveryEpoch)
@@ -111,6 +111,45 @@ struct SidebarMoveLifetimeTests {
         #expect(coordinator.recentFolderRoots.roots.first == newRoot)
         #expect(try Data(contentsOf: newFile) == Data("baseline".utf8))
         try await verifySession(coordinator, file: newFile, epoch: after.recoveryEpoch)
+    }
+
+    @Test func interruptedMoveChecksTheSourceAgainWithoutApplyingTheIntermediateNotice() async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let tree = try FolderSearchModelTests.TempTree(["document.md": "baseline"])
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let file = tree.root.appendingPathComponent("document.md")
+        let owner = try await window(coordinator, document: file, folder: tree.root)
+        let source = try #require(owner.model.activeDocument)
+        let controller = owner.externalFileController
+        let move = try SidebarMove(from: file, coordinator: coordinator)
+        var delivered = false
+        var refreshed = false
+        controller.afterObservationContextHandled = { context in
+            if case .missing = context.observation {
+                delivered = true
+            } else if case .available = context.observation, delivered {
+                refreshed = true
+            }
+        }
+        defer { controller.afterObservationContextHandled = nil }
+        do {
+            try await move.perform {
+                let request = await controller.monitor.currentRequestGeneration()
+                controller.handle(DocumentFileObservationContext(
+                    observation: .missing(file), bindingGeneration: controller.lifecycleGeneration,
+                    requestGeneration: request, expectedURL: file
+                ))
+                try await ExternalSourceFidelityTests().waitUntil("old binding notification") { delivered }
+                #expect(owner.model.activeDocument?.mutationGeneration == source.mutationGeneration)
+                #expect(owner.model.activeDocument?.backingState == .available)
+                throw FileTreeOperationError.staleOperation
+            }
+            Issue.record("The interrupted file operation should surface its error")
+        } catch FileTreeOperationError.staleOperation {}
+        try await ExternalSourceFidelityTests().waitUntil("fresh probe after failed move") { refreshed }
+        #expect(owner.model.activeDocument?.recoveryEpoch == source.recoveryEpoch)
+        #expect(owner.model.activeDocument?.backingState == .available)
+        #expect(owner.model.activeDocument?.text == "baseline")
     }
 
     @Test func newRootChoiceAtTheSameNameKeepsItsOwnSelection() async throws {
@@ -130,7 +169,7 @@ struct SidebarMoveLifetimeTests {
         await owner.setFileTreeRoot(root)
         coordinator.recentFolderRoots.record(root)
         try #require(await owner.fileTreeModel.reveal(other))
-        await move.finish(at: moved)
+        try await move.perform { FileTreeOperationResult(url: moved, isCurrent: true) }
         #expect(owner.model.activeDocument?.fileURL == moved.appendingPathComponent("A.md"))
         #expect(owner.model.folderURL == root)
         #expect(owner.fileTreeModel.root == root)
@@ -152,7 +191,7 @@ struct SidebarMoveLifetimeTests {
         let original = try #require(owner.model.activeDocument)
         try FileManager.default.moveItem(at: source, to: target)
         try Data("other".utf8).write(to: target, options: .atomic)
-        await move.finish(at: target)
+        try await move.perform { FileTreeOperationResult(url: target, isCurrent: true) }
         #expect(owner.model.activeDocument?.recoveryEpoch == original.recoveryEpoch)
         #expect(owner.model.activeDocument?.fileURL == source)
         #expect(owner.model.activeDocument?.text.isExactlyEqual(to: draft) == true)
@@ -182,7 +221,7 @@ struct SidebarMoveLifetimeTests {
         let destination = try #require(second.model.activeDocument)
         try #require(first.model.activeDocument?.fileURL == file)
         try #require(await coordinator.saveSessionResult().persisted)
-        await move.finish(at: target)
+        try await move.perform { FileTreeOperationResult(url: target, isCurrent: true) }
         #expect(coordinator.controllerForDocument(url: target) === second)
         #expect(first.model.activeDocument?.fileURL == file)
         #expect(first.model.activeDocument?.recoveryEpoch == source.recoveryEpoch)

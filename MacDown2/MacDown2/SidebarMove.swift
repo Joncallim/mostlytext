@@ -24,7 +24,14 @@ struct SidebarMove {
         updateRecents = coordinator.recentFolderRoots.prepareRemap(from: url)
     }
 
-    func finish(at destination: URL) async {
+    @discardableResult
+    func perform(_ operation: () async throws -> FileTreeOperationResult) async throws -> FileTreeOperationResult {
+        let result = try await operation()
+        await finish(at: result.url)
+        return result
+    }
+
+    private func finish(at destination: URL) async {
         guard let coordinator, !source.path.utf8.elementsEqual(destination.path.utf8),
               Self.identity(at: destination) == object else { return }
         var accepted = [Recipient]()

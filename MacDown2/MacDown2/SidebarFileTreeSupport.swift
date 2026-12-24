@@ -101,8 +101,9 @@ struct FileTreeRowView: View {
                             continue
                         }
                         let move = try SidebarMove(from: source, coordinator: coordinator)
-                        let result = try await model.move(source, intoDirectory: destination, context: context)
-                        await move.finish(at: result.url)
+                        try await move.perform {
+                            try await model.move(source, intoDirectory: destination, context: context)
+                        }
                     } catch {
                         if model.isCurrent(context) {
                             model.recordOperationError(error)
@@ -177,8 +178,9 @@ struct FileTreeRowView: View {
             defer { renameSubmitted = false }
             do {
                 let move = try SidebarMove(from: old, coordinator: coordinator)
-                let result = try await model.rename(old, to: newName, context: context)
-                await move.finish(at: result.url)
+                let result = try await move.perform {
+                    try await model.rename(old, to: newName, context: context)
+                }
                 if result.isCurrent {
                     model.renamingURL = nil
                 }
