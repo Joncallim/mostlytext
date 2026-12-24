@@ -60,3 +60,23 @@ struct JSONFormattingCommandTests {
         #expect(matching.editor.text.utf8.elementsEqual(sorted.utf8))
     }
 }
+
+extension JSONFormattingCommandTests {
+    @Test func formattingKeepsThePrimaryOfTwoDisjointSelections() async throws {
+        let original = #"["cat","cat"]"#
+        let selection = Selection(original)
+        let editor = try #require(selection.current?.editor)
+        let top = NSRange(location: 2, length: 3)
+        let primary = NSRange(location: 8, length: 3)
+        editor.selectionSet = EditorSelectionSet(ranges: [top, primary], primaryIndex: 1)
+        try #require(editor.textView.selectedRanges.count == 2)
+        try #require(editor.selectedRange == top && editor.selectionSet.primaryRange == primary)
+        let started = JSONFormattingCommand.start(sortKeys: false) { selection.current }
+        let task = try #require(started)
+        try #require(await task.value)
+        #expect(editor.selectionSet == EditorSelectionSet(single: primary))
+        #expect(editor.text != original)
+        editor.undoManager.undo()
+        #expect(editor.text.isExactlyEqual(to: original))
+    }
+}

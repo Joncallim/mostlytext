@@ -209,3 +209,59 @@ struct ExternalFileControllerSaveAsNoticeTests {
         #expect(controller.notice == .none)
     }
 }
+
+extension DocumentWindowSettingsTests {
+    @Test(arguments: [false, true])
+    func newDocumentStillProtectsComposedTextAfterFirstSave(addAsTab: Bool) async throws {
+        let domain = "delayed-editor-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let first = coordinator.makeWindowModel()
+        first.tabStore.newTab(document: FileDocument(text: "Host", recoveryBuffer: coordinator.recoveryBuffer))
+        let host = coordinator.makeWindowController(model: first)
+        coordinator.addController(host, addingAsTab: false)
+        let original = "First\r\n"
+        coordinator.newDocument(addAsTab: addAsTab, relativeTo: host.window, initialText: original)
+        let owner = try #require(coordinator.controllers.first { $0 !== host })
+        await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
+        let tab = try #require(owner.model.tabStore.activeTab)
+        let identity = tab.id.uuidString
+        let window = try #require(owner.window)
+        let helper = ExternalSourceFidelityTests()
+        try await helper.waitUntil("new document editor") {
+            owner.editorStore.existingSystem(for: identity)?.canApplyCommandEdit == true
+        }
+        let editor = try #require(owner.editorStore.existingSystem(for: identity))
+        let external = owner.externalFileController
+        #expect(external.boundEditor === editor)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(domain)
+            .appendingPathComponent("New.md")
+        await owner.model.saveAs(to: file, expecting: tab.document)
+        let saved = try #require(owner.model.activeDocument)
+        try #require(saved.state == .clean && saved.text.isExactlyEqual(to: original))
+        try #require(try Data(contentsOf: file) == Data(original.utf8))
+        external.synchronize(with: saved)
+        #expect(external.boundEditor === editor)
+        try #require(window.makeFirstResponder(editor.textView))
+        editor.textView.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0),
+                                      replacementRange: NSRange(location: 0, length: 0))
+        defer { editor.textView.unmarkText() }
+        try #require(editor.textView.hasMarkedText())
+        #expect(external.isComposing)
+        let onDisk = Data("External\r\n".utf8)
+        try onDisk.write(to: file, options: .atomic)
+        let snapshot = try saved.fileStore.readSnapshot(from: file)
+        external.handle(.available(snapshot))
+        try await helper.waitUntil("decision about the disk edit") {
+            external.compositionRefresh != nil || owner.model.activeDocument?.text == snapshot.text
+        }
+        #expect(owner.model.activeDocument?.text.isExactlyEqual(to: original) == true)
+        #expect(editor.textView.hasMarkedText())
+        #expect(try Data(contentsOf: file) == onDisk)
+        #expect(first.activeDocument?.text == "Host")
+        try #require(external.isComposing)
+        #expect(!owner.windowShouldClose(window))
+        #expect(coordinator.controllers.contains { $0 === owner })
+    }
+}

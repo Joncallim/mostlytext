@@ -117,15 +117,17 @@ struct OutlineActionOwnershipTests {
         #expect(session.result?.text.utf8.elementsEqual(second.text.utf8) == true)
     }
 
-    @Test(arguments: [false, true])
-    func previewOnlyOutlineSelectsOnlyAnExactRetainedSource(_ stale: Bool) async throws {
-        let source = "# Å\n\n# Destination"
-        try await withEditor("retained.md", text: source) { _, owner, system, _, _ in
+    @Test(arguments: ["md", "json"], [false, true])
+    func previewOnlyOutlineSelectsOnlyAnExactRetainedSource(format: String, stale: Bool) async throws {
+        let json = format == "json"
+        let source = json ? #"{"k":"Å","other":1}"# : "# Å\n\n# Destination"
+        try await withEditor("retained." + format, text: source) { _, owner, system, _, _ in
             let outline = owner.outlineController
             let id = try #require(owner.model.tabStore.activeTabID)
             owner.model.tabStore.setPreviewLayout(.previewOnly, for: id)
             try await waitFor {
-                outline.items.count == 2 && system.isDetachedFromEditorView && system.textView.window == nil
+                (json ? !outline.jsonItems.isEmpty : outline.items.count == 2)
+                    && system.isDetachedFromEditorView && system.textView.window == nil
             }
             let hidden = stale ? source.replacingOccurrences(of: "Å", with: "Å") : source
             if stale {
@@ -135,10 +137,16 @@ struct OutlineActionOwnershipTests {
             let initial = EditorSelectionSet(single: NSRange(location: 0, length: 0))
             system.selectionSet = initial
             let responder = owner.window?.firstResponder
-            outline.activate(1)
-            try #require(outline.pendingJumpLineRange != nil)
-            try await waitFor { outline.pendingJumpLineRange == nil }
-            let heading = (source as NSString).range(of: "# Destination", options: .literal)
+            if json {
+                outline.activateJSON("$.other")
+                try #require(outline.pendingJSONJumpSourceRange != nil)
+                try await waitFor { outline.pendingJSONJumpSourceRange == nil }
+            } else {
+                outline.activate(1)
+                try #require(outline.pendingJumpLineRange != nil)
+                try await waitFor { outline.pendingJumpLineRange == nil }
+            }
+            let heading = (source as NSString).range(of: json ? "1" : "# Destination", options: .literal)
             #expect(system.selectionSet == (stale ? initial : EditorSelectionSet(single: heading)))
             #expect(system.isDetachedFromEditorView && system.textView.window == nil)
             #expect(owner.window?.firstResponder === responder)

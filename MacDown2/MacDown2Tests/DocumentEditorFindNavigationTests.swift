@@ -349,3 +349,41 @@ extension DocumentEditorFindNavigationTests {
         #expect(findModel.pendingRevealNavigationToken == nil)
     }
 }
+
+extension DocumentEditorFindNavigationTests {
+    @Test func findInSelectionUsesThePrimaryInsteadOfTheTopmostMatch() async throws {
+        let coordinator = Self.makeCoordinator()
+        let model = coordinator.makeWindowModel()
+        let text = "cat xxx cat"
+        model.tabStore.newTab(document: FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer))
+        let tab = try #require(model.tabStore.activeTab)
+        let identity = tab.id.uuidString
+        let editors = EditorTextSystemStore()
+        let store = EditorFindModelStore()
+        let split = Self.makeSplit(model: model, tab: tab, text: text, editorStore: editors, findStore: store)
+        let (_, window) = Self.mountInWindow(AnyView(EditorView(
+            text: .constant(text), identity: identity, configuration: .default, store: editors
+        )))
+        defer { window.contentView = nil; window.close() }
+        let editor = try #require(editors.existingSystem(for: identity))
+        let first = NSRange(location: 0, length: 3)
+        let second = NSRange(location: 8, length: 3)
+        editor.selectionSet = EditorSelectionSet(ranges: [first, second], primaryIndex: 1)
+        try #require(editor.textView.selectedRanges.count == 2)
+        try #require(editor.selectedRange == first && editor.selectionSet.primaryRange == second)
+        let find = store.model(for: identity)
+        find.query = "cat"
+        find.options.searchesSelectionOnly = true
+        find.isActive = true
+        let (bar, signals) = Self.makeFindBar(
+            findModel: find, text: text, system: editor, split: split, coordinator: coordinator
+        )
+        bar.recomputeMatches(anchor: second.location, sampleSelection: true)
+        try #require(await Self.waitForSignal(signals))
+        #expect(find.searchDomain == second)
+        let transaction = try #require(find.replaceAllTransaction(with: "dog"))
+        #expect(transaction.replacements.map(\.range) == [second])
+        split.applyFindReplacement(transaction, model: find)
+        #expect(editor.text.isExactlyEqual(to: "cat xxx dog"))
+    }
+}
