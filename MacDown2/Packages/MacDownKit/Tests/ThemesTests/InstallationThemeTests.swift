@@ -77,10 +77,17 @@ struct InstallationThemeTests {
         root["tokenStyles"] = [Any]()
         let bytes = try JSONSerialization.data(withJSONObject: root)
         try bytes.write(to: fixture.url(file.stableID))
-        #expect(throws: ThemeFileError.self) { try ThemeFile.decode(bytes) }
+        #expect(throws: ThemeFileError.invalidField("array")) { try ThemeFile.decode(bytes) }
         #expect(try rejected(fixture).currentURL == fixture.url(file.stableID))
         try ThemeCatalogStore.validateInstallationThemes(in: fixture.root, context: .establishedCatalog)
         #expect(try fixture.bytes(file.stableID) == bytes)
+    }
+
+    @Test func wrongContainerTypesStillCheckEachElementBeforeReportingItsShape() {
+        let duplicate = Data(#"{"tokenStyles":[{},{"a":1,"\u0061":2}]}"#.utf8)
+        let nested = Data(#"{"tokenStyles":[[[[[[[[0]]]]]]]]}"#.utf8)
+        #expect(throws: ThemeFileError.duplicateKey("a")) { try ThemeFile.decode(duplicate) }
+        #expect(throws: ThemeFileError.excessiveNesting) { try ThemeFile.decode(nested) }
     }
 
     @Test func anEstablishedCatalogStillRefusesAmbiguousForeignOrUnsafeEntries() throws {
