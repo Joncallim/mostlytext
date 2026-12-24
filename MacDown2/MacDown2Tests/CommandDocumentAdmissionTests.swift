@@ -120,12 +120,6 @@ extension CommandStdinIntegrationTests {
         defer { fixture.close() }
         let store = fixture.store
         store.ambiguous = true
-        let coordinator = fixture.coordinator
-        coordinator.afterSessionRecoveryPersisted = {
-            coordinator.afterSessionRecoveryPersisted = nil
-            #expect(coordinator.commandStdinStages.count == 1)
-            #expect(coordinator.saveTask == nil)
-        }
         var writes = 0
         store.afterWrite = { [unowned store] attempted in
             writes += 1
@@ -133,10 +127,8 @@ extension CommandStdinIntegrationTests {
         }
         let bytes = Data("pipe\r\ncafe\u{301}".utf8)
         let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
-        let mailbox = CommandReplyMailbox()
-        try fixture.receiver.submit(CommandValidatedInput(request: request, bytes: bytes),
-                                    subscriber: UUID(), mailbox: mailbox)
-        try await wait { mailbox.snapshot?.isTerminal == true }
+        let input = try CommandValidatedInput(request: request, bytes: bytes)
+        let mailbox = try await submitForReadback(input, in: fixture)
         if observation != "published" {
             // Let any pending coordinator save complete before looking for
             // a second write over the uncertain or competing session.
@@ -165,6 +157,47 @@ extension CommandStdinIntegrationTests {
                 #expect(Data(restored.text.utf8) == bytes)
             }
         }
+    }
+
+    /// A fresh request finishes its handler only after the admission has
+    /// published its answer. Recovery writes can still be in flight at the
+    /// old polling deadline, before the session write under test even starts.
+    private func submitForReadback(
+        _ input: CommandValidatedInput, in fixture: Fixture
+    ) async throws -> CommandReplyMailbox {
+        let mailbox = CommandReplyMailbox()
+        let coordinator = fixture.coordinator
+        var recovered: ContinuousClock.Instant?
+        coordinator.afterSessionRecoveryPersisted = {
+            coordinator.afterSessionRecoveryPersisted = nil
+            recovered = .now
+            #expect(coordinator.commandStdinStages.count == 1)
+            #expect(coordinator.commandStdinStages.first?.window?.isVisible == false)
+            #expect(coordinator.saveTask == nil)
+            #expect(mailbox.snapshot?.isTerminal != true)
+        }
+
+        let finished = AsyncStream.makeStream(of: Void.self)
+        defer { finished.continuation.finish() }
+        let start = ContinuousClock.now
+        // Use the command acceptance ceiling once, including preparation.
+        let deadline = start.advanced(by: .seconds(40))
+        try fixture.receiver.submit(input, subscriber: UUID(), mailbox: mailbox) {
+            finished.continuation.yield(())
+        }
+        let remaining = ContinuousClock.now.duration(to: deadline)
+        guard remaining > .zero, await FolderSearchGate.waitForEntry(finished.stream, timeout: remaining) else {
+            fixture.receiver.suspendAdmission()
+            throw CommandSocketError.timedOut
+        }
+        let end = ContinuousClock.now
+        let ready = try #require(recovered)
+        let publication = ready.duration(to: end)
+        print("stdin recovery \(start.duration(to: ready)), publication \(publication)")
+        #expect(end < deadline)
+        #expect(publication < .seconds(5))
+        try #require(mailbox.snapshot?.isTerminal == true)
+        return mailbox
     }
 
     private func simulateReadback(_ observation: String, of attempted: WorkspaceSession, in store: Store) {
