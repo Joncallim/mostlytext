@@ -73,3 +73,15 @@ copies independent. A current UUID may be carried to an unversioned
 destination only when both recovery trees establish the same choice.
 Keep earlier payloads intact. Refuse a conflicting or ambiguous copy.
 Do not reapply migration to a completed installation.
+
+Preserve that date even when the source directory has another case
+spelling on a case-insensitive disk. Keep exact date verification
+before the exclusive rename. For an already published but incomplete
+installation, the original plan records dates even though the first
+installer copied only file contents. Keep its plan and marker format.
+Resume only if every original validation still holds and the copies
+cannot change which competing draft wins. Check each tree separately.
+A single draft has no competitor. Where a date differs, require the
+same strict order within each document family, including any older
+fallback that a retirement could expose. A changed order or a new tie
+requires recovery. Never rewrite a published file to make it pass.

@@ -184,3 +184,69 @@ struct InstallationMigrationTests {
         let second = try fixture.makeActor(); await second.close()
     }
 }
+
+extension InstallationMigrationTests {
+    /// The first installer recorded original dates in its plan but only
+    /// transferred file bytes. Recreate that exact interrupted boundary.
+    @Test(arguments: ["single", "ordered", "reverseState", "reverseSource", "tied"])
+    func earlierPublishedDraftsRequireTheSameChoice(scenario: String) async throws {
+        let fixture = try InstallationFixture(); defer { fixture.cleanup() }
+        let prefix = String(repeating: "a", count: 64)
+        let base = prefix + ".recovery.md"
+        let recent = prefix + "." + UUID().uuidString + ".recovery.md"
+        try fixture.put("old", relative: "Recovery/" + base)
+        let original = fixture.development.appendingPathComponent("Recovery")
+        try setDraftDate(original, base, 1_500_000_000)
+        if scenario != "single" {
+            try fixture.put("new", relative: "Recovery/" + recent)
+            try setDraftDate(original, recent, 1_600_000_000)
+        }
+        let actor = try fixture.makeActor()
+        let source = try fixture.source()
+        let staged = try await actor.prepare(
+            sourcePreferences: source,
+            currentPreferences: fixture.publisher.snapshot()
+        )
+        let ready = try await actor.publishFiles(staged)
+        await actor.close()
+        let state = ready.locations.recovery
+        let backup = ready.locations.preservedDirectory.appendingPathComponent("Recovery")
+        for (folder, reverse) in [(state, "reverseState"), (backup, "reverseSource")] {
+            try setDraftDate(folder, base, 1_700_000_000)
+            if scenario != "single" {
+                let delta: Double = scenario == "tied" ? 0 : (scenario == reverse ? -30 : 30)
+                try setDraftDate(folder, recent, 1_700_000_000 + delta)
+            }
+        }
+        let reopened = try fixture.makeActor()
+        if scenario == "single" || scenario == "ordered" {
+            let pending = try #require(try await reopened.resumePublished())
+            let finished = try await fixture.finish(reopened, prepared: pending, source: source)
+            #expect(finished.locations.recovery == state)
+        } else {
+            await #expect(throws: LegacyMigrationFailure.changedStorage) { try await reopened.resumePublished() }
+        }
+        await reopened.close()
+        for folder in [original, state, backup] {
+            #expect(try Data(contentsOf: folder.appendingPathComponent(base)) == Data("old".utf8))
+        }
+    }
+
+    private func setDraftDate(_ folder: URL, _ name: String, _ seconds: Double) throws {
+        try FileManager.default.setAttributes(
+            [.modificationDate: Date(timeIntervalSince1970: seconds)],
+            ofItemAtPath: folder.appendingPathComponent(name).path
+        )
+    }
+
+    @Test func freshlyStagedDatesAreVerifiedBeforePublishing() async throws {
+        let fixture = try InstallationFixture(); defer { fixture.cleanup() }
+        let actor = try fixture.makeActor()
+        try fixture.put("original", relative: "Recovery/a.recovery.md")
+        let prepared = try await actor.prepare(sourcePreferences: fixture.source(),
+                                               currentPreferences: fixture.publisher.snapshot())
+        try setDraftDate(prepared.locations.recovery, "a.recovery.md", 1_500_000_000)
+        await #expect(throws: LegacyMigrationFailure.changedStorage) { try await actor.publishFiles(prepared) }
+        await actor.close()
+    }
+}

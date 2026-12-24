@@ -347,18 +347,25 @@ extension InstallationStartupTests {
 }
 
 extension InstallationStartupTests {
-    @Test func productionStagingKeepsTheNewestEligibleDraftFromTheOriginalInstallation() async throws {
+    @Test(arguments: ["Recovery", "recovery"])
+    func productionStagingKeepsTheNewestEligibleDraftFromTheOriginalInstallation(directory: String) async throws {
         let fixture = try Fixture()
         defer { fixture.cleanup() }
         let url = fixture.old.appendingPathComponent("snippets.json")
         try Data(#"{"version":1,"snippets":[]}"#.utf8).write(to: url)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
         let key = url.standardizedFileURL.absoluteString
-        let old = fixture.old.appendingPathComponent("Recovery")
+        let old = fixture.old.appendingPathComponent(directory)
+        if directory != "Recovery", try fixture.old.resourceValues(
+            forKeys: [.volumeSupportsCaseSensitiveNamesKey]
+        ).volumeSupportsCaseSensitiveNames == true {
+            return
+        }
         let buffer = RecoveryBuffer(recoveryDirectory: old)
         let past = "older\r\n"
         let latest = "\u{feff}newer e\u{301}\r\n"
         try await buffer.save(content: past, for: key)
+        try #require(PhysicalFileIdentity.matches(old, fixture.old.appendingPathComponent("Recovery")))
         let name = try #require(try recoveryBytes(old).keys.first)
         try FileManager.default.setAttributes(
             [.modificationDate: Date(timeIntervalSince1970: 1_600_000_000)],
