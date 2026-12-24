@@ -69,7 +69,7 @@ class Release(NamedTuple):
                     dmg_sha256=self.digest, commit=self.commit, tree=self.tree)
 
 
-def recorded_image(manifest, name, plist_bytes, summary_bytes):
+def checksum_entries(manifest):
     # The sole public archive and both identity files must share one record.
     # Use its original paths for comparison only, so the output folder can move.
     entries = {}
@@ -81,6 +81,11 @@ def recorded_image(manifest, name, plist_bytes, summary_bytes):
         require(sep and re.fullmatch('[0-9a-f]{64}', digest) and file.name
                 and '..' not in file.parts and file not in entries, 'invalid or duplicate checksum entry')
         entries[file] = digest
+    return entries
+
+
+def recorded_image(manifest, name, plist_bytes, summary_bytes):
+    entries = checksum_entries(manifest)
     image = next(iter(entries), None)
     require(image and image.name == name and sum(p.suffix.lower() == '.dmg' for p in entries) == 1,
             'expected exactly one release DMG')
@@ -93,6 +98,11 @@ def recorded_image(manifest, name, plist_bytes, summary_bytes):
 
 def release(path):
     plist_bytes = read_file(path / 'MostlyText.app/Contents/Info.plist')
+    return release_record(path / 'evidence', plist_bytes)
+
+
+def release_record(evidence, plist_bytes):
+    """Check either the original app metadata or the bytes read from its disk image."""
     info = plistlib.loads(plist_bytes)
     require(isinstance(info, dict) and info.get('CFBundleIdentifier') == BUNDLE
             and info.get('MostlyTextDistributionChannel') == 'production'
@@ -104,7 +114,6 @@ def release(path):
     version, build = info.get('CFBundleShortVersionString'), info.get('CFBundleVersion')
     require(isinstance(version, str) and re.fullmatch(r'[0-9]{1,18}(?:\.[0-9]{1,18}){2}', version)
             and isinstance(build, str) and re.fullmatch(r'[1-9][0-9]{0,17}', build), 'invalid app version')
-    evidence = path / 'evidence'
     summary = {}
     summary_bytes = read_file(evidence / 'summary.txt')
     for line in summary_bytes.decode().splitlines():
