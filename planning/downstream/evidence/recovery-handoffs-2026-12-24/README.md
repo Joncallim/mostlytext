@@ -271,3 +271,39 @@ All three cases reproduced. Nine functions, 11 failed assertions in
 Keep the decisions inside FileCore's existing recovery and publication
 operations. These are controlled interleavings. The tests do not
 claim that Finder or the app normally opens the same file twice.
+
+### A second launch changes the evidence for ownership
+
+The Debug tests at 7b4eb8e0 reported 15 failures on reused names and
+four editor failures. Both groups passed in the 50 focused tests at
+7e884af1 (77.321 seconds). Independent review then identified two
+assumptions that only hold while the app stays open.
+
+At ade7fc02 a fresh reader recovered the moved text, but put it in a
+tab for a different file that had taken the original name. Publication
+of the next edit failed and a second restart lost that edit. Also, the
+return to A failed in three cases after relaunch. The ledger still
+knew which saved document owned A, but the new process had no memory
+of removing its recovery copy. The 12 Debug tests took 4.500 seconds
+and reported 15 failed assertions. The marked Backspace controls for
+external replacement and paired punctuation passed in this run.
+
+* Keep the exact source and destination lifetime checks. A restored
+  predecessor must be live, agree with every current owner, have no
+  outstanding write and have no draft on disk. A failed lookup cannot
+  prove absence. Only use this rule at confirmation or when returning
+  along that same chain of moves.
+* When a verified redirect leads to another path and someone else owns
+  the original name, restore the draft as a separate unsaved tab. It
+  gets its own ID and epoch. Preserve its position and encoding. Do
+  not carry over a path or a base hash that would authorize a save to
+  the other file. Read the complete session before publishing anything.
+* Recheck the redirected bytes and owner before committing the new
+  recovery. Keep the old session's redirect readable until a replacement
+  session is verified. Use the existing session format and ledger.
+  Leave both files and the other owner's recovery untouched.
+
+Debug archive SHA-256 at ade7fc02
+`749c1e14ef8f5222b8a0e3e1705914dc5bad67970b6d4a7283b7c1ce77221a01`.
+First log SHA-256
+`09c230f02abab2bb1cb023cc8bad5699c0c08807473e1c09834263ce25f26e65`.
