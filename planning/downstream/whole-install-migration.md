@@ -85,3 +85,16 @@ A single draft has no competitor. Where a date differs, require the
 same strict order within each document family, including any older
 fallback that a retirement could expose. A changed order or a new tie
 requires recovery. Never rewrite a published file to make it pass.
+
+Check only the competing names recognized by the reader. A digest
+and an optional UUID in the recovery directory can identify competing
+versions. Two unrelated paths with dots in their sanitized names, a
+nested backup and a non-UUID suffix do not compete.
+
+The file and preference completion marker can precede the session-path
+marker. Before that handoff only, compare the original recorded draft
+order with the preserved tree and any remaining competitors in the
+working tree. A move already recorded by the recovery store may have
+removed a working name. The existing path and ledger checks still own
+its destination. Do not require an unchanged working tree or replay
+preferences. Once paths are acknowledged, skip this check entirely.

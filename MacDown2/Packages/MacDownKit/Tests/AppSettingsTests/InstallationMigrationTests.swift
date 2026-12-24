@@ -250,3 +250,80 @@ extension InstallationMigrationTests {
         await actor.close()
     }
 }
+
+extension InstallationMigrationTests {
+    @Test(arguments: ["legacy", "suffix", "nested"])
+    func independentDraftNamesNeverCompeteOnResume(scenario: String) async throws {
+        let fixture = try InstallationFixture(); defer { fixture.cleanup() }
+        let hash = String(repeating: "b", count: 64)
+        let base = scenario == "legacy" ? "file___Users_writer_Todo.md" : hash
+        let extra = switch scenario {
+        case "legacy": "file___Users_writer_Todo.txt"
+        case "nested": "Archive/" + hash + "." + UUID().uuidString
+        default: hash + ".backup"
+        }
+        let first = base + ".recovery.md"
+        let second = extra + ".recovery.md"
+        let original = fixture.development.appendingPathComponent("Recovery")
+        try fixture.put("first", relative: "Recovery/" + first)
+        try fixture.put("second", relative: "Recovery/" + second)
+        try setDraftDate(original, first, 1_500_000_000)
+        try setDraftDate(original, second, 1_600_000_000)
+        let actor = try fixture.makeActor()
+        let staged = try await actor.prepare(sourcePreferences: fixture.source(),
+                                             currentPreferences: fixture.publisher.snapshot())
+        let ready = try await actor.publishFiles(staged)
+        await actor.close()
+        try setDraftDate(ready.locations.recovery, first, 1_700_000_000)
+        let reopened = try fixture.makeActor()
+        let resumed = try #require(try await reopened.resumePublished())
+        #expect(!resumed.isComplete)
+        #expect(try await reopened.retireUnapplied(currentPreferences: fixture.publisher.snapshot()))
+        await reopened.close()
+    }
+
+    @Test(arguments: ["unchanged", "moved", "reverseState", "reverseSource", "acknowledged"])
+    func interruptedPathHandoffChecksOnlyThePendingDraftChoice(scenario: String) async throws {
+        let fixture = try InstallationFixture(); defer { fixture.cleanup() }
+        let hash = String(repeating: "a", count: 64)
+        let direct = hash + ".recovery.md"
+        let newer = hash + "." + UUID().uuidString + ".recovery.md"
+        let original = fixture.development.appendingPathComponent("Recovery")
+        try fixture.put("direct", relative: "Recovery/" + direct)
+        try fixture.put("uuid", relative: "Recovery/" + newer)
+        try setDraftDate(original, direct, 1_500_000_000)
+        try setDraftDate(original, newer, 1_600_000_000)
+        let actor = try fixture.makeActor()
+        let source = try fixture.source()
+        let prepared = try await actor.prepare(
+            sourcePreferences: source,
+            currentPreferences: fixture.publisher.snapshot()
+        )
+        let ready = try await fixture.finish(actor, prepared: prepared, source: source)
+        if scenario == "acknowledged" {
+            try await actor.acknowledgePaths(ready)
+        }
+        await actor.close()
+        let saved = ready.locations.preservedDirectory.appendingPathComponent("Recovery")
+        let state = ready.locations.recovery
+        if scenario == "moved" {
+            try FileManager.default.moveItem(at: state.appendingPathComponent(newer),
+                                             to: state.appendingPathComponent("destination.recovery.md"))
+        } else if scenario != "unchanged" {
+            try setDraftDate(scenario == "reverseSource" ? saved : state, direct, 1_700_000_000)
+        }
+        let reopened = try fixture.makeActor()
+        let resumed = try #require(try await reopened.resumePublished())
+        try #require(resumed.isComplete)
+        if scenario.hasPrefix("reverse") {
+            await #expect(throws: LegacyMigrationFailure.changedStorage) {
+                try await reopened.pathsAcknowledged(resumed)
+            }
+        } else {
+            let acknowledged = try await reopened.pathsAcknowledged(resumed)
+            #expect(acknowledged == (scenario == "acknowledged"))
+        }
+        await reopened.close()
+        #expect(try Data(contentsOf: saved.appendingPathComponent(newer)) == Data("uuid".utf8))
+    }
+}
