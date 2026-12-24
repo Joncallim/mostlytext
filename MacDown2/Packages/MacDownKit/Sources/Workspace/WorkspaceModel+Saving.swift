@@ -194,10 +194,7 @@ public extension WorkspaceModel {
     ) async {
         guard let replacement = saveAsReplacement(saved: saved, source: document, context: context) else { return }
         let oldID = document.id
-        let recoveryOutcome = await finalizeSaveAsRecovery(replacement, source: document, context: context)
-        if case .failed = recoveryOutcome {
-            return
-        }
+        guard await finalizeSaveAsRecovery(replacement, source: document, context: context) else { return }
         guard let finalReplacement = await prepareSaveAsDestination(
             saved,
             source: document,
@@ -205,25 +202,25 @@ public extension WorkspaceModel {
             context: context,
             progress: progress
         ) else { return }
-        if recoveryOutcome == .migrationPending || document.id == finalReplacement.id {
-            await onSaveAsDestinationSessionPublished?(document, finalReplacement)
-            let acknowledged = await document.recoveryBuffer.acknowledgeMigration(
-                from: document.id,
-                sourceEpoch: document.recoveryEpoch,
-                to: finalReplacement.id,
-                destinationEpoch: finalReplacement.recoveryEpoch
+        // A first edit can install a redirect while the session is
+        // being written even when the adopted file started clean.
+        await onSaveAsDestinationSessionPublished?(document, finalReplacement)
+        let acknowledged = await document.recoveryBuffer.acknowledgeMigration(
+            from: document.id,
+            sourceEpoch: document.recoveryEpoch,
+            to: finalReplacement.id,
+            destinationEpoch: finalReplacement.recoveryEpoch
+        )
+        guard acknowledged.isAbsent else {
+            enqueueSaveAsRetry(
+                .acknowledgeMigration(source: document, destination: finalReplacement),
+                source: document,
+                replacement: finalReplacement,
+                context: context,
+                phase: .retireSource
             )
-            guard acknowledged.isAbsent else {
-                enqueueSaveAsRetry(
-                    .acknowledgeMigration(source: document, destination: finalReplacement),
-                    source: document,
-                    replacement: finalReplacement,
-                    context: context,
-                    phase: .retireSource
-                )
-                lastError = recoveryCleanupError(acknowledged)
-                return
-            }
+            lastError = recoveryCleanupError(acknowledged)
+            return
         }
         guard await retireFormerSaveAsSource(document, replacing: finalReplacement) else { return }
         latestSaveGenerationByDocumentID.removeValue(forKey: oldID)

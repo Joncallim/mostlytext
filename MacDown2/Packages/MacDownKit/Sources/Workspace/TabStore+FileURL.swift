@@ -150,6 +150,13 @@ public extension TabStore {
                     tabs[accepted.index].document = accepted.replacement
                 }
                 guard await publishRenameSession() else { return false }
+                for change in currentChanges where change.document.state == .clean {
+                    let result = await change.document.recoveryBuffer.acknowledgeMigration(
+                        from: change.document.id, sourceEpoch: change.document.recoveryEpoch,
+                        to: change.replacement.id, destinationEpoch: change.replacement.recoveryEpoch
+                    )
+                    guard result.isAbsent else { return false }
+                }
                 return await acknowledgeRecoveryMigrations(migrations, published: Set(currentChanges.map(\.tabID)))
             }
 

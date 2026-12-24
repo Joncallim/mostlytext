@@ -364,19 +364,17 @@ public final class TabStore {
             let generation = tab.document.mutationGeneration
             let lifetime = tab.document.recoveryEpoch
             let recoveryBuffer = tab.document.recoveryBuffer
-            let persistenceTask: Task<Bool, Never> = Task.detached(priority: .utility) {
-                do {
-                    return try await recoveryBuffer.saveCurrentLifetime(
-                        content: content,
-                        for: documentID,
-                        version: generation,
-                        epoch: lifetime
-                    )
-                } catch {
-                    return false
-                }
+            let persistenceTask = Task.detached(priority: .utility) {
+                try await recoveryBuffer.saveCurrentLifetime(
+                    content: content,
+                    for: documentID,
+                    version: generation,
+                    epoch: lifetime
+                )
             }
-            let persisted = await persistenceTask.value
+            // A failed redirect can leave valid destination bytes with
+            // no path from the last session. Never accept a thrown write.
+            guard let persisted = try? await persistenceTask.value else { return false }
             if !persisted {
                 // A migration may have already written this exact immutable
                 // snapshot at the same version. It is safe to publish only

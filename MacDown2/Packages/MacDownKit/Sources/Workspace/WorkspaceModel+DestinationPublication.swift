@@ -35,12 +35,6 @@ public extension WorkspaceModel {
         defer { isReplayingRecovery = false }
         let revision = errorRevision
         do {
-            // The file may have been clean when first adopted. A newer
-            // edit must remain reachable even if publication fails again.
-            if document.state != .clean, document.id != handoff.source.id {
-                try await linkEditedDestination(document, to: handoff.source)
-                guard isCurrent(document), stillOwnsRetry(action, handoff) else { return false }
-            }
             try await advanceSaveAsRecoveryRetry(action, continuation: handoff, revision: revision)
         } catch {
             if errorRevision == revision {
@@ -62,17 +56,6 @@ public extension WorkspaceModel {
                 && (isSameDocumentLifetime(document, handoff.replacement)
                     || isSameDocumentLifetime(document, handoff.source))
         }
-    }
-
-    private func linkEditedDestination(
-        _ document: FileDocument, to source: FileDocument
-    ) async throws(WorkspaceError) {
-        let outcome = await document.recoveryBuffer.migrateWithOutcome(
-            from: source.id, to: document.id, content: document.text,
-            version: document.mutationGeneration,
-            sourceEpoch: source.recoveryEpoch, destinationEpoch: document.recoveryEpoch
-        )
-        guard outcome.isComplete else { throw recoveryMigrationError(outcome) }
     }
 
     /// The queue is keyed by identity. An operation that waited may

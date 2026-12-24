@@ -124,7 +124,7 @@ extension RecoveryBuffer {
         try loadFenceLedgerIfNeeded()
         guard let epoch = epochIdentifier(epoch) else { return false }
         let lifetime = RecoveryLifetime(documentID: documentID, epoch: epoch)
-        guard !isRetired(lifetime),
+        guard !isRetired(lifetime), unpublishedSource(for: lifetime) == nil,
               latestMutations[lifetime] == RecoveryMutation(version: version, kind: .persist)
         else { return false }
         let url = recoveryURL(for: documentID, epoch: epoch)

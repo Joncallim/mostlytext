@@ -1,6 +1,31 @@
 import Foundation
 
 public extension RecoveryBuffer {
+    /// Clears a staged source-to-destination redirect only after the caller
+    /// has durably published the destination identity. Until this succeeds,
+    /// a relaunch restoring the old session identity follows the redirect and
+    /// cannot lose the dirty snapshot during a rename/save-as crash window.
+    @discardableResult
+    func acknowledgeMigration(
+        from oldID: String,
+        sourceEpoch: UUID,
+        to newID: String,
+        destinationEpoch: UUID
+    ) -> RecoveryCleanupResult {
+        do {
+            try loadFenceLedgerIfNeeded()
+        } catch {
+            return .failed(.markerWriteFailed(recoveryFenceURL, errorCode(error)))
+        }
+        let source = RecoveryLifetime(documentID: oldID, epoch: sourceEpoch.uuidString.lowercased())
+        let destination = RecoveryLifetime(documentID: newID, epoch: destinationEpoch.uuidString.lowercased())
+        let result = finishMigration(source, destination: destination)
+        if result.isAbsent {
+            confirmPath(from: source, to: destination)
+        }
+        return result
+    }
+
     /// Returns durable redirects that still await verified session
     /// acknowledgement after a crash or failed publication.
     func pendingMigrations() throws -> [RecoveryMigration] {
@@ -33,6 +58,7 @@ extension RecoveryBuffer {
 
     enum EpochOrigin: Equatable {
         case minted, restored
+        case unpublished(String, from: RecoveryLifetime)
         case recovered(RecoveredDraft)
     }
 

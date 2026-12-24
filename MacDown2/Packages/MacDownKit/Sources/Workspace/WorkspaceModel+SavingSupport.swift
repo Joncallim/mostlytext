@@ -62,26 +62,24 @@ extension WorkspaceModel {
         _ replacement: FileDocument,
         source document: FileDocument,
         context: SaveContext
-    ) async -> SaveAsRecoveryOutcome {
+    ) async -> Bool {
         if document.id == replacement.id {
             guard await persistDestinationDraft(replacement, from: document) else {
                 enqueueSaveAsRetry(.persist(for: replacement), source: document,
                                    replacement: replacement, context: context, phase: .publishDestination)
                 lastError = .recoveryCleanupRequired(nil)
-                return .failed
+                return false
             }
-            return .readyToPublish
+            return true
         }
         if replacement.state == .clean {
-            let destinationCleanup = await replacement.recoveryBuffer.removeWithOutcome(
-                for: replacement.id, version: replacement.mutationGeneration, epoch: replacement.recoveryEpoch
-            )
+            let destinationCleanup = await replacement.recoveryBuffer.prepareCleanSaveAs(replacement, from: document)
             guard destinationCleanup.isAbsent else {
                 registerPendingRecovery(.remove(for: replacement))
                 lastError = recoveryCleanupError(destinationCleanup)
-                return .failed
+                return false
             }
-            return .readyToPublish
+            return true
         }
         let migration = await document.recoveryBuffer.migrateWithOutcome(
             from: document.id, to: replacement.id, content: replacement.text,
@@ -92,9 +90,9 @@ extension WorkspaceModel {
             enqueueSaveAsRetry(.migrate(source: document, destination: replacement), source: document,
                                replacement: replacement, context: context, phase: .publishDestination)
             lastError = recoveryMigrationError(migration)
-            return .failed
+            return false
         }
-        return .migrationPending
+        return true
     }
 
     func retireFormerSaveAsSource(
@@ -132,19 +130,9 @@ extension WorkspaceModel {
             return await persistDestinationDraft(document, from: source, staged: staged)
         }
         guard document.state != .clean else { return true }
-        if await document.persistRecovery() {
-            return true
-        }
-        do {
-            // Exact scalar comparison: canonical `==` calls U+212B and U+00C5 equal, so after replacing one with the
-            // other a failed recovery write looked durable because the OLD recorded text compared equal.
-            return try await document.recoveryBuffer.load(
-                for: document.id,
-                epoch: document.recoveryEpoch
-            )?.isExactlyEqual(to: document.text) ?? false
-        } catch {
-            return false
-        }
+        // FileDocument also checks an exact duplicate. A direct read
+        // could accept bytes that the old session still cannot reach.
+        return await document.persistRecovery()
     }
 
     /// A retry must never remove or fence a recovery payload that has become
@@ -379,4 +367,3 @@ struct SaveAsRecoveryContinuation: Sendable {
 }
 
 enum SaveAsRecoveryRetryPhase: Sendable { case publishDestination, sessionPublished, retireSource }
-enum SaveAsRecoveryOutcome { case readyToPublish, migrationPending, failed }

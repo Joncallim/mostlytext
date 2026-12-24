@@ -171,7 +171,7 @@ extension ExternalFileController {
         // Publish the accepted identity before clearing its migration redirect.
         // If the session write fails, retaining the redirect remains the safe
         // crash-recovery outcome.
-        if await model.tabStore.publishRenameSession(), move.source.state != .clean,
+        if await model.tabStore.publishRenameSession(),
            !disposed, model.activeDocument?.id == replacement.id,
            model.activeDocument?.recoveryEpoch == replacement.recoveryEpoch {
             _ = await move.source.recoveryBuffer.acknowledgeMigration(

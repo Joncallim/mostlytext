@@ -84,6 +84,12 @@ public actor RecoveryBuffer {
         epoch: String?,
         replacingActiveLifetime: Bool
     ) throws -> Bool {
+        if let epoch, case let .unpublished(id, source) = liveEpochs[epoch] {
+            guard replacingActiveLifetime, let version, id.utf8.elementsEqual(documentID.utf8) else { return false }
+            try saveFirstDraft(content, version: version, at: RecoveryLifetime(documentID: id, epoch: epoch),
+                               from: source)
+            return true
+        }
         if let epoch, case let .recovered(reservation) = liveEpochs[epoch] {
             guard replacingActiveLifetime, let version,
                   reservation.source.documentID.utf8.elementsEqual(documentID.utf8)
@@ -269,6 +275,13 @@ public actor RecoveryBuffer {
         else {
             return .rejected
         }
+        if let sourceLifetime, let destinationEpoch,
+           let result = migrateUnpublishedPaths(
+               content, version: version, from: sourceLifetime,
+               to: RecoveryLifetime(documentID: newID, epoch: destinationEpoch)
+           ) {
+            return result
+        }
         if let failure = writeMigrationDestination(
             content,
             id: newID,
@@ -283,28 +296,6 @@ public actor RecoveryBuffer {
             epoch: sourceEpoch,
             destinationID: newID,
             destinationEpoch: destinationEpoch
-        )
-    }
-
-    /// Clears a staged source-to-destination redirect only after the caller
-    /// has durably published the destination identity. Until this succeeds,
-    /// a relaunch restoring the old session identity follows the redirect and
-    /// cannot lose the dirty snapshot during a rename/save-as crash window.
-    @discardableResult
-    public func acknowledgeMigration(
-        from oldID: String,
-        sourceEpoch: UUID,
-        to newID: String,
-        destinationEpoch: UUID
-    ) -> RecoveryCleanupResult {
-        do {
-            try loadFenceLedgerIfNeeded()
-        } catch {
-            return .failed(.markerWriteFailed(recoveryFenceURL, errorCode(error)))
-        }
-        return finishMigration(
-            RecoveryLifetime(documentID: oldID, epoch: epochIdentifier(sourceEpoch) ?? ""),
-            destination: RecoveryLifetime(documentID: newID, epoch: epochIdentifier(destinationEpoch) ?? "")
         )
     }
 }
