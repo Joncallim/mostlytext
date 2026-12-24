@@ -85,21 +85,15 @@ extension EditorTextView {
     private func drawMissingSelections(
         _ selection: EditorSelectionSet, system: EditorTextSystem, in dirtyRect: NSRect
     ) {
-        guard selection.ranges.contains(where: { $0.length > 0 && $0 != selection.primaryRange }),
-              let visible = system.visibleUTF16Range, visible.length > 0 else { return }
         let storage = system.contentStorage
         let origin = textContainerOrigin
         let color = selectedTextAttributes[.backgroundColor] as? NSColor ?? .selectedTextBackgroundColor
         color.withAlphaComponent(0.55).setFill()
-        for (index, range) in selection.ranges.enumerated() {
-            if range.location >= visible.upperBound {
-                break
-            }
-            guard index != selection.primaryIndex, let span = range.intersection(visible), span.length > 0,
-                  let start = storage.location(storage.documentRange.location, offsetBy: span.location),
+        forEachMissingWord(selection, system: system, in: dirtyRect) { span in
+            guard let start = storage.location(storage.documentRange.location, offsetBy: span.location),
                   let end = storage.location(start, offsetBy: span.length),
                   let target = NSTextRange(location: start, end: end)
-            else { continue }
+            else { return }
             system.layoutManager.enumerateTextSegments(
                 in: target, type: .selection, options: [.rangeNotRequired]
             ) { _, frame, _, _ in
@@ -109,6 +103,22 @@ extension EditorTextView {
                 }
                 return true
             }
+        }
+    }
+
+    func forEachMissingWord(
+        _ selection: EditorSelectionSet, system: EditorTextSystem, in _: NSRect,
+        visit: (NSRange) -> Void
+    ) {
+        guard selection.ranges.contains(where: { $0.length > 0 && $0 != selection.primaryRange }),
+              let visible = system.visibleUTF16Range, visible.length > 0 else { return }
+        for (index, range) in selection.ranges.enumerated() {
+            if range.location >= visible.upperBound {
+                break
+            }
+            guard index != selection.primaryIndex, let span = range.intersection(visible),
+                  span.length > 0 else { continue }
+            visit(span)
         }
     }
 }

@@ -148,6 +148,29 @@ struct EditorSecondaryCaretTests {
         #expect(changedPixels(baseline, painted, in: dirty, bounds: canvas) > 10)
     }
 
+    @Test(arguments: [8, 8192])
+    func oneRowOfMatchesOnlyNeedsThatRowsTextSegments(count: Int) throws {
+        let mounted = try mount(text: "zero " + String(repeating: "cat ", count: count))
+        defer { mounted.window.orderOut(nil) }
+        let view = mounted.textView
+        let words = (0 ..< count).map { NSRange(location: 5 + $0 * 4, length: 3) }
+        let targets = EditorSelectionSet(ranges: [NSRange(location: 0, length: 0)] + words, primaryIndex: 0)
+        func wordRect(_ word: NSRange) -> NSRect {
+            view.convert(mounted.window.convertFromScreen(
+                view.firstRect(forCharacterRange: word, actualRange: nil)
+            ), from: nil)
+        }
+        let first = wordRect(words[0])
+        let dirty = NSRect(x: 0, y: first.midY, width: 200, height: 1)
+        try #require(wordRect(words[7]).minY > dirty.maxY)
+        let expected = words.prefix(8).filter { wordRect($0).intersects(dirty) }
+        try #require(!expected.isEmpty)
+        var observed: [NSRange] = []
+        view.forEachMissingWord(targets, system: mounted.system, in: dirty) { observed.append($0) }
+        #expect(observed.count == expected.count)
+        #expect(Array(observed.prefix(8)) == expected)
+    }
+
     private func changedPixels(_ before: NSBitmapImageRep, _ after: NSBitmapImageRep,
                                in target: NSRect, bounds: NSRect) -> Int {
         var count = 0
