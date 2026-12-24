@@ -92,3 +92,88 @@ existing renderer owns admission, execution, cancellation and caching.
   unbounded retries or any need to relax a limit. A recovery control
   does not by itself settle the cold startup cause, the complete
   non-English walkthrough, or signed release acceptance.
+
+## Results on 24 December 2026
+
+In the isolated macOS 26.6.2 (25G83) arm64 guest, the mounted
+Release test first failed on the unchanged application at `a30b814d`.
+All three adapters lacked an accessible Retry action. A controlled
+renderer returned a typed failure before success. The test then
+passed at `f077f2f0`, including the displayed image, call count
+and unchanged context. The first broad selection passed 19
+tests. The initial local test harness build needed two supporting
+test files before it could execute.
+
+Expanded tests identified two further defects. At `171d2ac8` a
+held result survived a change between canonically equivalent spellings
+in the isolated adapter (22 of 23 passed). This does not demonstrate
+document loss. The outer Preview already distinguishes block bytes.
+At `9e7a5025` the narrow action could shrink to 10 by 8 points.
+The expanded test also needed a visible fixture type for its generated
+extension and a conversion to screen coordinates for its bounds check.
+
+At `ab7eea34` the adapter carries exact bytes before SwiftUI compares
+inputs. Narrow views use a labelled symbol. **23 tests passed in seven
+suites** including translated controls over 12 language/width pairs,
+changing source and context, held work, removal, repeated failure,
+syntax and size refusals, neighbouring diagrams, clipboard contents
+and the three real renderers. Run these suites serially with Swift
+Testing (`--no-parallel`).
+
+```text
+DiagramPreviewRecoveryTests
+DiagramFailurePresentationTests
+DiagramClipboardTests
+MermaidPreviewIntegrationTests
+D2PreviewIntegrationTests
+GraphvizPreviewIntegrationTests
+MixedDiagramRendererIntegrationTests
+```
+
+The guest used a temporary Release test entry point in a copy of the
+app target with these tests compiled in. The ordinary locked Debug
+build-for-testing also produced the real test bundles. The focused run
+does not replace normal hosted tests. The application subtree at
+`a2eb5737` is unchanged from the passing revision. The localization
+inventory now points to the four moved lines. SwiftFormat, strict
+SwiftLint on all six changed Swift files, both string audits and their
+tests, renderer localization, catalog checks and both compliance
+checks passed. Independent source and evidence review rechecked the
+spelling and narrow layout repairs.
+
+| Retained record | SHA-256 |
+|---|---|
+| Original failure log | `c2c66eb7897c8990c53106f225405eec491a58fdfe066f4c58ef56bf22e1ea8c` |
+| Spelling failure log | `3128de3133eddf88ba5485cd557100d6cd3a29a8cb6c3f2871410f5457841200` |
+| Narrow test log | `c3245af197c48e597316896ba5978561880f3a11df69708338f05dce75fa15a9` |
+| Last mounted test executable | `e293cb36c0aed39c49f069d35997ebafdb77b0d1e6d56ec1e642a3ac5c484a5c` |
+| Passing log | `09d5d2ea59c2fdaf782606d8beda4c633f9378fbd36f07033b434b9e19d913b7` |
+
+### Ordinary app control
+
+A separate local merge of `05c522e7` and `a2eb5737` produced tree
+`10d57e194c4ab7171327cd0db0372b4d0fe38017`. The locked Release app
+and command line tool built. Compiled catalog checks exercised 3,014
+lookups (2,995 direct and 19 known Math fallbacks). A clean French
+profile opened the same 801-byte sample in its first tab. All three
+nodes appeared. Copy as SVG (the vector image) produced the expected
+labels. In a second document D2 and Graphviz also rendered and copied
+correctly. Malformed Mermaid showed its localized error without Retry.
+A separate oversize Graphviz viewport produced the unavailable detail
+and **Réessayer**. It still refused the oversized input after a click.
+All three file inputs and the sample recovery text retained their
+expected hashes. The mounted tests above establish the request counts
+and eventual success on a recoverable failure.
+
+| Ordinary ad hoc control | SHA-256 |
+|---|---|
+| Executable, updates off | `65037416f00a03586bf57229d7edfbe755d3bcfa2020d80fbced17a22b799f29` |
+| Sample SVG | `c6d61f47f7a25c35b4553a7f584fac201f731cb044e23c3d6ffddb0820a27e32` |
+| Mixed input, 164 bytes | `d5d1d5239aecf72da473a3e1b77b9ecedf99c59107c067d3b571f77d0e07a4ac` |
+| D2 SVG | `df15a0cb69b642d293a18423e3d0d5c5134c4774cb08f977c71280958c452eb2` |
+| Graphviz SVG | `0b768a76e22a69c374b9c2a5f84bd58ab1eae2d81e6b6ff6c9c56fe0851d94c2` |
+| Graphviz refusal input, 93 bytes | `887243cdfccaabc7ed5fdd8cb1cf8fe41d59631665400f22fa6ac064b34f57f3` |
+
+This leaves physical keyboard navigation, a retained menu invocation
+after removal, the cause of the first timeout, full language review
+and the exact signed candidate outside the observations above.
