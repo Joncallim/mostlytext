@@ -68,6 +68,19 @@ extension FindBarLayoutTests {
         #expect(editor.selectionSet.primaryRange == second)
         let transaction = try #require(find.replaceCurrentTransaction(with: "dog"))
         #expect(transaction.replacements.map(\.range) == [second])
+        let limit = ContinuousClock.now.advanced(by: .seconds(3))
+        while editor.textView.selectedRanges.map(\.rangeValue) != [second], ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(editor.textView.selectedRanges.map(\.rangeValue) == [second])
+        test.coordinator.toggleFind(find, in: editor)
+        try #require(!find.isActive && test.window.firstResponder === editor.textView)
+        #expect(editor.selectionSet == EditorSelectionSet(single: second))
+        editor.textView.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(editor.text.utf8.elementsEqual("cat xxx x".utf8))
+        try #require(editor.undoManager.canUndo)
+        editor.undoManager.undo()
+        #expect(editor.text.utf8.elementsEqual(source.utf8))
     }
 
     private func waitForHits(_ find: EditorFindModel) async throws {

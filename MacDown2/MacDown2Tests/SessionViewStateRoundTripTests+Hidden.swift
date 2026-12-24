@@ -85,3 +85,32 @@ extension SessionViewStateRoundTripTests {
         }
     }
 }
+
+extension SessionViewStateRoundTripTests {
+    func reloadInHiddenEditor(
+        _ mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem, opening: Opening
+    ) async throws {
+        let controller = mounted.fixture.controller
+        let document = try #require(controller.model.activeDocument)
+        let url = try #require(document.fileURL)
+        if opening == .hiddenMultiSelection {
+            try #require(editor.textView.window == nil && editor.isRestoringReadingPosition)
+            try #require(editor.selectedRange == NSRange(location: 0, length: 2))
+            try #require(editor.selectionSet.primaryRange == (mounted.source as NSString)
+                .range(of: "Section 0040"))
+        }
+        let replacement = mounted.source + "Note\r\n"
+        try Data(replacement.utf8).write(to: url, options: .atomic)
+        let snapshot = try document.fileStore.readSnapshot(from: url)
+        controller.externalFileController.handle(.available(snapshot))
+        try await HeadingNativeHarness.wait(in: mounted, stage: "hidden clean reload") {
+            editor.textView.string.utf8.elementsEqual(replacement.utf8)
+                && controller.model.activeDocument?.state == .clean
+        }
+        if opening == .hiddenMultiSelection {
+            let primary = (mounted.source as NSString).range(of: "Section 0040")
+            #expect(editor.selectionSet == EditorSelectionSet(single: primary))
+            #expect(editor.committedSelectionForSession == primary)
+        }
+    }
+}

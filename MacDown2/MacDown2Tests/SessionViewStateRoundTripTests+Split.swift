@@ -10,7 +10,7 @@ import Workspace
 extension SessionViewStateRoundTripTests {
     enum Opening: CaseIterable, Sendable {
         case split, paged, editorOnly, previewOnly, roundTrip, previewMoved, previewReload, previewReparse
-        case previewQuit, previewQuitNewerDraft
+        case hiddenMultiSelection, previewQuit, previewQuitNewerDraft
 
         var relaunches: Bool {
             self == .previewQuit || self == .previewQuitNewerDraft
@@ -21,12 +21,12 @@ extension SessionViewStateRoundTripTests {
         }
 
         var reloadsInPreview: Bool {
-            self == .previewReload || relaunches
+            self == .previewReload || self == .hiddenMultiSelection || relaunches
         }
 
         var layout: PreviewLayoutMode {
             switch self {
-            case .split, .paged, .roundTrip: .split(fraction: 0.5)
+            case .split, .paged, .roundTrip, .hiddenMultiSelection: .split(fraction: 0.5)
             case .editorOnly: .editorOnly
             case .previewOnly, .previewMoved, .previewReload, .previewReparse, .previewQuit,
                  .previewQuitNewerDraft: .previewOnly
@@ -235,8 +235,13 @@ extension SessionViewStateRoundTripTests {
     ) async throws {
         let controller = mounted.fixture.controller
         let id = mounted.fixture.tabID
-        if opening == .roundTrip {
+        if opening == .roundTrip || opening == .hiddenMultiSelection {
             try await requireAlignedViewport(in: mounted, editor: editor, minimum: 12)
+            if opening == .hiddenMultiSelection {
+                let primary = (mounted.source as NSString).range(of: "Section 0040")
+                editor.selectionSet = EditorSelectionSet(ranges: [NSRange(location: 0, length: 2), primary],
+                                                         primaryIndex: 1)
+            }
             let offset = editor.scrollOffset
             controller.model.tabStore.setPreviewLayout(.previewOnly, for: id)
             try await HeadingNativeHarness.wait(in: mounted, stage: "hidden editor") {
@@ -269,16 +274,7 @@ extension SessionViewStateRoundTripTests {
                 scroll.targetSourceLine == nil
             }
             if opening.reloadsInPreview {
-                let document = try #require(controller.model.activeDocument)
-                let url = try #require(document.fileURL)
-                let replacement = mounted.source + "Note\r\n"
-                try Data(replacement.utf8).write(to: url, options: .atomic)
-                let snapshot = try document.fileStore.readSnapshot(from: url)
-                controller.externalFileController.handle(.available(snapshot))
-                try await HeadingNativeHarness.wait(in: mounted, stage: "hidden clean reload") {
-                    editor.textView.string.utf8.elementsEqual(replacement.utf8)
-                        && controller.model.activeDocument?.state == .clean
-                }
+                try await reloadInHiddenEditor(mounted, editor: editor, opening: opening)
             }
             try await HeadingNativeHarness.wait(in: mounted, stage: "settled parser") {
                 !session.isParsing && session.publishedText?.utf8.elementsEqual(editor.textView.string.utf8) == true

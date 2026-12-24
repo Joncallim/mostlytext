@@ -2219,3 +2219,34 @@ serially from the same locked binary. Check both execution receipts,
 coverage totals and the named witnesses. Preserve each test's timeout,
 the per-process watchdog, 40-minute job, bitmap baseline, mutation
 control and independent Release performance checks.
+
+### Reload while Preview owns the reading position
+
+A normal viewport snapshot records the primary selection. A pending
+reading request has another job. It tracks the native range that owned
+the viewport when the editor disappeared. In a multiple selection,
+AppKit can report the first range in document order even when the last
+range is primary. A pending request can reach external replacement
+before the ordinary snapshot is read.
+
+Exercise this by hiding a mounted editor with two disjoint selections,
+moving Preview, and accepting an atomic write before showing the editor.
+Require the primary selection after the reload and on remount, the
+accepted Preview anchor, exact file and editor bytes, and a clean
+document. Keep the single-selection case. If the primary is lost,
+choose the current primary only when consuming the current request.
+Keep checks on revision, native selection, input composition, source
+anchor and tab ownership. Restore one clamped range, with no new edit,
+undo entry or general change to session persistence.
+
+### Typing after Find reveals one of several ranges
+
+The editor keeps a plural selection when AppKit can display only its
+primary. An explicit jump to a single result can have the same native
+shape as that display fallback. A replacement transaction alone cannot
+show what the next native keystroke will change. Open Find with two
+occurrences selected and the second primary. Require one selected native
+range after the reveal, return focus to the editor, type a character
+through its input client and undo. A deliberate single reveal owns
+one range. A scroll without a selection change and Select All Matches
+must keep their multiple ranges. Preserve cancellation of older reveals.
