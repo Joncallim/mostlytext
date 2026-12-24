@@ -4,6 +4,19 @@ import AppKit
 /// derived state (line index, multi-cursor cache, the SwiftUI binding) has to be repaired when a composition ends,
 /// and Undo/Redo must not run against text that holds a marked range its undo records know nothing about.
 public extension EditorTextView {
+    override func keyDown(with event: NSEvent) {
+        owningSystem?.cancelPendingExternalViewport()
+        if markedInsertion != nil, hasMarkedText(), event.keyCode == 51,
+           event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift, .function]) {
+            // Backspace can commit a dead key and delete it in the
+            // same event. Let the input method finish both callbacks
+            // before deciding whether the tab has an edit to undo.
+            withMarkedInsertion { super.keyDown(with: event) }
+        } else {
+            super.keyDown(with: event)
+        }
+    }
+
     /// Setting empty marked text (backspacing a pinyin composition down to nothing) ends the composition without
     /// an `unmarkText` call.
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
@@ -74,12 +87,12 @@ extension EditorTextView {
     }
 
     private func withInputUndo(replacing range: NSRange?, _ operation: () -> Void) {
+        if let range, range.location != NSNotFound, range.length > 0, range != markedRange() {
+            markedInsertion?.replacedOutsideMark = true
+        }
         guard let pending = markedInsertion, inputUndoManager == nil else {
             operation()
             return
-        }
-        if let range, range.location != NSNotFound, range.length > 0, range != markedRange() {
-            pending.replacedOutsideMark = true
         }
         inputUndoManager = pending.actions
         operation()
