@@ -73,19 +73,22 @@ struct EditorSecondaryCaretTests {
         return count
     }
 
-    @Test func mixedSearchShowsEveryReplacementTarget() async throws {
+    @Test(arguments: [false, true])
+    func mixedSearchShowsEveryReplacementTarget(trailingCaret: Bool) async throws {
         let text = "zero cat top"
         let mounted = try mount(text: text)
         defer { mounted.window.orderOut(nil) }
         let system = mounted.system
         let view = mounted.textView
-        let model = EditorFindModel(query: "(?=zero)|cat|(?=top)", options: SearchOptions(isRegex: true))
+        let query = trailingCaret ? "(?=zero)|cat|(?=top)" : "(?=zero)|cat"
+        let model = EditorFindModel(query: query, options: SearchOptions(isRegex: true))
         try #require(await model.updateMatches(in: text))
         let targets = try #require(model.selectionSetForAllMatches)
         let caret = NSRange(location: 0, length: 0)
         let word = NSRange(location: 5, length: 3)
         let trailing = NSRange(location: 9, length: 0)
-        try #require(targets.ranges == [caret, word, trailing] && targets.primaryRange == caret)
+        let expected = trailingCaret ? [caret, word, trailing] : [caret, word]
+        try #require(targets.ranges == expected && targets.primaryRange == caret)
         system.selectedRange = caret
         let baseline = try render(view)
         system.selectionSet = targets
@@ -106,7 +109,7 @@ struct EditorSecondaryCaretTests {
         #expect(changedPixels(baseline, carets, in: frame, bounds: view.bounds) == 0)
         system.selectionSet = targets
         view.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
-        #expect(system.text == "xzero x xtop")
+        #expect(system.text == (trailingCaret ? "xzero x xtop" : "xzero x top"))
         try #require(system.undoManager.canUndo)
         system.undoManager.undo()
         #expect(system.text == text)

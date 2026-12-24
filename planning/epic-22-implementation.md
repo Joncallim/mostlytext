@@ -2266,3 +2266,19 @@ respect native selection drawing, and leave storage, syntax styling,
 input composition and undo untouched. A definite new single placement
 must retire fallback ranges without affecting Option-click, rectangular
 selection or a scroll-only handoff.
+
+The initial assumption that AppKit would always collapse a word and a
+caret was too strong. On macOS 26.6.2 it reported both in document
+order but the word had no selection on the actual screen. With two
+carets and a word it reported only the primary. Make the display path
+explicit for every multiple selection that contains a caret. Preserve
+AppKit's native treatment for an ordinary set of words. The editor
+retains all intended targets while the multiple selection is active.
+
+An unmodified left click at exactly the primary insertion can leave
+AppKit's range unchanged. Release the fallback before handing that
+gesture to AppKit, even when there will be no selection notification.
+Keep modified gestures and marked input under their existing owners.
+Compare the word on screen against an insertion-only baseline and a
+native word selection. Check real clicks at the same interior character,
+the exact next edit and Undo in the disposable guest.

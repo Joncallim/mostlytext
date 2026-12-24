@@ -11,13 +11,11 @@ public extension EditorTextSystem {
     /// (topmost) entry of `selectedRanges`, the same range this type's own
     /// from-AppKit reconstruction below treats as primary by default.
     ///
-    /// AppKit's `selectedRanges` has no concept of "primary" at all, and
-    /// (§6.9's architecture-correction note) cannot even hold more than one
-    /// simultaneous zero-length (bare-caret) range, or a mix of one with
-    /// anything else, at any spacing — confirmed empirically with direct
-    /// probes. So this property's `storedSelectionSet` cache is the actual
-    /// source of truth for a caret set AppKit itself cannot fully
-    /// corroborate.
+    /// AppKit does not record which range is primary. It can also
+    /// report a bare caret and a word without drawing the word. Use
+    /// the native primary and draw the other targets ourselves for
+    /// a set that includes any caret. See the mounted controls in
+    /// planning/downstream/evidence/document-save-2026-12-23.
     ///
     /// Keeping that cache correct requires actively invalidating it whenever
     /// selection changes through any path other than this property's own
@@ -85,18 +83,15 @@ public extension EditorTextSystem {
             isUpdatingSelectionSet = true
             defer { isUpdatingSelectionSet = false }
             storedSelectionSet = newValue
-            textView.selectedRanges = newValue.asNSValueArray
-            // Verify the write actually survived intact. If AppKit silently
-            // collapsed/merged it (only possible when there is more than
-            // one range: a single range always round-trips), fall back to
-            // showing just the primary natively rather than leaving AppKit
-            // in whatever partial/collapsed shape it produced on its own —
-            // `storedSelectionSet` above already retains the correct full
-            // model regardless. `clampedToLiveText` guards this fallback
-            // write itself against an out-of-bounds `primaryRange` (a
-            // hostile-review-found gap: this is the property's own safety
-            // net and must not itself be able to fail silently).
-            if newValue.isMultiple, textView.selectedRanges.map(\.rangeValue) != newValue.ranges {
+            // A round trip through selectedRanges cannot tell us that
+            // AppKit actually painted the words next to a bare caret.
+            let includesCaret = newValue.isMultiple && newValue.ranges.contains { $0.length == 0 }
+            if !includesCaret {
+                textView.selectedRanges = newValue.asNSValueArray
+            }
+            // AppKit may merge touching ranges. Fall back to the
+            // primary in that case too. Keep every edit target above.
+            if includesCaret || (newValue.isMultiple && textView.selectedRanges.map(\.rangeValue) != newValue.ranges) {
                 textView.selectedRanges = [NSValue(range: clampedToLiveText(newValue.primaryRange))]
             }
             invalidateCurrentLinePresentation()

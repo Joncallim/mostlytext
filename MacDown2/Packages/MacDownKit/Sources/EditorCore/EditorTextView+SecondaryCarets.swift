@@ -5,6 +5,18 @@ import AppKit
 /// file-length budget, matching `EditorTextView+FindHighlights.swift`'s own
 /// extraction for the same reason.
 extension EditorTextView {
+    /// AppKit can leave the visible range unchanged when a click lands
+    /// on the primary caret. Such a click still ends a fallback selection.
+    func retireFallbackSelection(for event: NSEvent) {
+        guard event.type == .leftMouseDown,
+              event.modifierFlags.isDisjoint(with: [.option, .command, .shift, .control]),
+              !hasMarkedText(), selectedRanges.count == 1,
+              let owningSystem, owningSystem.storedSelectionSet?.isMultiple == true
+        else { return }
+        owningSystem.storedSelectionSet = nil
+        owningSystem.invalidateCurrentLinePresentation()
+    }
+
     /// Every caret beyond the primary one lives only in
     /// `EditorTextSystem.selectionSet`, never in `textView.selectedRanges` —
     /// `NSTextView` cannot represent more than one simultaneous zero-length

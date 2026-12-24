@@ -296,6 +296,7 @@ public final class EditorTextView: NSTextView {
                 return
             }
         }
+        retireFallbackSelection(for: event)
         super.mouseDown(with: event)
     }
 
