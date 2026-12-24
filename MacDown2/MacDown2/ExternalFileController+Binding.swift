@@ -31,6 +31,19 @@ extension ExternalFileController {
         }
     }
 
+    func endSidebarMove() {
+        guard let held = sidebarMove else { return }
+        sidebarMove = nil
+        guard !disposed, ownsActiveTab, held.binding == lifecycleGeneration else { return }
+        // A successful rebind probes the new URL itself. A refused move,
+        // including a changed draft, can leave the original binding live.
+        synchronize(with: model?.activeDocument)
+        guard let url = boundURL, held.binding == lifecycleGeneration else { return }
+        Task { [monitor] in
+            await monitor.requestRefresh(expectedURL: url, bindingToken: held.binding)
+        }
+    }
+
     func synchronize(with document: FileDocument?) {
         // A deferred panel can return after another tab became active.
         // Preserve this tab's watcher and any inactive-draft retry.

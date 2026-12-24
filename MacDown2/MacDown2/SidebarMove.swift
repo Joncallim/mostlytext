@@ -20,12 +20,43 @@ struct SidebarMove {
         self.coordinator = coordinator
         source = url.standardizedFileURL
         self.object = object
-        windows = coordinator.controllers.filter { !$0.isClosed }.map(Recipient.init)
+        let recipients = coordinator.controllers.filter { !$0.isClosed }
+        for owner in recipients where Self.affectedTab(of: owner, by: source) != nil {
+            guard Self.mayMove(owner) else { throw .staleOperation }
+        }
+        windows = recipients.map(Recipient.init)
         updateRecents = coordinator.recentFolderRoots.prepareRemap(from: url)
     }
 
+    private static func affectedTab(of owner: WindowController, by source: URL) -> WorkspaceTab? {
+        guard let tab = owner.model.tabStore.activeTab, let url = tab.document.fileURL,
+              url.standardizedFileURL.pathComponents.starts(with: source.pathComponents) else { return nil }
+        return tab
+    }
+
+    private static func mayMove(_ owner: WindowController) -> Bool {
+        let observer = owner.externalFileController
+        return owner.model.canChangeFileIdentity && observer.sidebarMove == nil && observer
+            .preparingMoveGeneration == nil
+            && observer.pendingMove == nil
+    }
+
+    /// Hold only the affected live bindings across the disk operation,
+    /// directory refresh and recovery handoff. Never hold a file descriptor
+    /// or a monitor task here. Also resume on a thrown operation.
     @discardableResult
     func perform(_ operation: () async throws -> FileTreeOperationResult) async throws -> FileTreeOperationResult {
+        guard let coordinator else { throw FileTreeOperationError.staleOperation }
+        var held: [ExternalFileController] = []
+        defer { held.forEach { $0.endSidebarMove() } }
+        for window in windows {
+            guard let owner = window.live(in: coordinator), let tab = Self.affectedTab(of: owner, by: source),
+                  window.owns(tab) else { continue }
+            guard Self.mayMove(owner) else { throw FileTreeOperationError.staleOperation }
+            let observer = owner.externalFileController
+            observer.sidebarMove = (observer.lifecycleGeneration, tab.document.recoveryEpoch)
+            held.append(observer)
+        }
         let result = try await operation()
         await finish(at: result.url)
         return result

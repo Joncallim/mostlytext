@@ -46,6 +46,7 @@ final class ExternalFileController {
     @ObservationIgnored var recoveryTail: Task<Void, Never>?
     @ObservationIgnored var recoveryRetryAction: RecoveryAction?
     @ObservationIgnored var preparingMoveGeneration: UInt?
+    @ObservationIgnored var sidebarMove: (binding: UInt, epoch: UUID)?
     var deferredMoveGeneration: UInt?
     @ObservationIgnored var pendingMove: PendingMove?
     @ObservationIgnored var pendingClose: PendingClose?
@@ -117,6 +118,11 @@ final class ExternalFileController {
         // the former URL; never apply it to the new destination during that
         // handoff.
         guard activeDocumentMatchesBoundURL(document) else { return }
+        if let sidebarMove, sidebarMove.binding == generation, sidebarMove.epoch == document.recoveryEpoch {
+            // The sidebar owns this exact rename. Re-read the surviving
+            // binding on exit instead of applying an intermediate state.
+            return
+        }
 
         guard await applyObservedFileState(observation, to: document, model: model) else { return }
         if case .monitorFailed = notice {
