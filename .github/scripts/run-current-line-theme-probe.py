@@ -109,6 +109,51 @@ def qualify_hundred_caret(root, output, binary, helper, environment):
     print("Three isolated mounted 100-caret Release budget passes verified")
 
 
+# Each of these suites compares a real 1 MiB edit with a fresh full parse.
+# Together they took 258 s before the 600 s Debug process watchdog fired.
+# Keep the exact complement in the second serial process using the same binary.
+DEBUG_ORACLES = {
+    "MarkdownPreEditWindowProbeTests": "preEditPlainParagraphWindowRefusesStructuralEdits",
+    "MarkdownSectionCacheSequentialProbeTests": "consecutiveEditsAndViewportMoveKeepExactVisibleCaptures",
+    "MarkdownViewportWindowProbeTests": "oracleRootWindowsAndInlineCapturesAfterEdits",
+}
+
+
+def run_debug_groups(selection, root, environment, output):
+    if selection[-2:] != ["--filter", "EditorCoreTests|HighlightingTests|ThemesTests"]:
+        raise SystemExit("Unexpected Debug target selection")
+    oracles = "|".join(DEBUG_ORACLES)
+    commands = [selection[:-1] + [oracles], selection + ["--skip", oracles]]
+    groups = []
+    with (output / "probe.log").open("w+") as log:
+        for index, command in enumerate(commands):
+            log.write("Debug selection " + " ".join(command[command.index("--filter"):]) + "\n")
+            log.flush()
+            start = log.tell()
+            status = {"arguments": command, "returncode": None}
+            groups.append(status)
+            try:
+                result = subprocess.run(command, cwd=root, env=environment, stdout=log,
+                                        stderr=subprocess.STDOUT, timeout=600)
+                status["returncode"] = result.returncode
+            finally:
+                (output / "status.json").write_text(json.dumps({"groups": groups, "returncode": None}) + "\n")
+            log.seek(start)
+            part = re.sub(r"\x1b\[[0-9;]*m", "", log.read())
+            counts = re.findall(r"Test run with (\d+) tests in (\d+) suites passed", part)
+            if result.returncode or len(counts) != 1:
+                raise SystemExit("A Debug group failed or did not produce exactly one pass summary")
+            tests, suites = map(int, counts[0])
+            if not tests or not suites or (index == 0 and suites != len(DEBUG_ORACLES)):
+                raise SystemExit("Empty or incomplete Debug selection")
+            for witness in DEBUG_ORACLES.values():
+                if part.count("Test " + witness + "() passed") != (1 if index == 0 else 0):
+                    raise SystemExit("Missing or duplicated full-parse comparison: " + witness)
+            status.update(tests=tests, suites=suites)
+    (output / "status.json").write_text(json.dumps({"returncode": 0, "groups": groups}) + "\n")
+    return sum(g["tests"] for g in groups), sum(g["suites"] for g in groups)
+
+
 def qualify(root, output, configuration, baseline, themes_only=False):
     output.mkdir()
     sources = inventory(root)
@@ -152,10 +197,14 @@ def qualify(root, output, configuration, baseline, themes_only=False):
         # functional cases here; require both unchanged Release budget suites
         # independently below, without waiving a test or raising a ceiling.
         selection += ["--skip", "HighlightPerformanceTests|EditorHundredCaretPerformanceTests"]
-    with (output / "probe.log").open("w") as log:
-        result = subprocess.run(selection, cwd=root, env=environment,
-                                stdout=log, stderr=subprocess.STDOUT, timeout=600)
-    (output / "status.json").write_text(json.dumps({"returncode": result.returncode}) + "\n")
+    debug_counts = None
+    if configuration == "debug" and not baseline and not themes_only:
+        debug_counts = run_debug_groups(selection, root, environment, output)
+    else:
+        with (output / "probe.log").open("w") as log:
+            result = subprocess.run(selection, cwd=root, env=environment,
+                                    stdout=log, stderr=subprocess.STDOUT, timeout=600)
+        (output / "status.json").write_text(json.dumps({"returncode": result.returncode}) + "\n")
     if inventory(root) != sources or lock.read_bytes() != original_lock:
         raise SystemExit("Native probe source or immutable lock changed")
     if any(hashlib.sha256((package / name).read_bytes()).hexdigest() != digest for name, digest in copied.items()):
@@ -190,8 +239,13 @@ def qualify(root, output, configuration, baseline, themes_only=False):
         completed = re.search(r"Test run with (\d+) tests in (\d+) suites passed", log)
         # Added passing controls grow this selected suite; retain the established
         # minimum and the named controls below without pinning a stale total.
-        if (result.returncode != 0 or completed is None
-                or int(completed.group(1)) < 1106 or int(completed.group(2)) < 151):
+        if debug_counts is None:
+            if result.returncode != 0 or completed is None:
+                raise SystemExit("All selected real editor/highlighter/theme tests must execute and pass")
+            counts = tuple(map(int, completed.groups()))
+        else:
+            counts = debug_counts
+        if counts[0] < 1106 or counts[1] < 151:
             raise SystemExit("All selected real editor/highlighter/theme tests must execute and pass")
         for name in ["preEditPlainParagraphWindowRefusesStructuralEdits",
                      "oracleRootWindowsAndInlineCapturesAfterEdits",
