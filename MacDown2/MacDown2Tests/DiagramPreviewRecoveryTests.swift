@@ -39,6 +39,157 @@ struct DiagramPreviewRecoveryTests {
         #expect(renderer.contexts.first == renderer.contexts.last)
     }
 
+    @Test
+    func permanentFailuresAndLiteralDiagnosticsDoNotTriggerMoreWork() async throws {
+        let errors: [(any Error)?] = [
+            MermaidRenderError.invalidSyntax("rendering timed out"),
+            MermaidRenderError.sourceTooLarge(byteCount: 9_000_000),
+            MermaidRenderError.outputTooLarge(byteCount: 9_000_000),
+            NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "renderer unavailable"]),
+            nil, // Missing PNG.
+        ]
+        for error in errors {
+            let renderer = TestRenderer()
+            renderer.firstFailure = error
+            let window = mount(Block(engine: .mermaid, source: "graph LR", renderer: renderer))
+            defer { window.close() }
+            try await HeadingNativeHarness.requireOwnAccessibilityRole()
+            _ = try await waitFor("mermaidDiagramError", in: window)
+            #expect(find("mermaidDiagramRetry", in: window) == nil)
+            #expect(renderer.inputs.count == 1)
+        }
+    }
+
+    @Test
+    func changingLocaleKeepsTheFailureAndOffersAnUnclippedAction() async throws {
+        let request = MutableRequest()
+        let renderer = TestRenderer()
+        let window = mount(MutableBlock(request: request, renderer: renderer).frame(width: 200))
+        defer { window.close() }
+        try await HeadingNativeHarness.requireOwnAccessibilityRole()
+        let choices = [("en", "Retry"), ("fr", "Réessayer"), ("ja", "再試行"), ("pl", "Spróbuj ponownie")]
+        for (language, translation) in choices {
+            request.language = language
+            try await wait {
+                guard let node = find("mermaidDiagramRetry", in: window) else { return false }
+                let button: AnyObject = node
+                return button.accessibilityTitle?() == translation || button.accessibilityLabel?() == translation
+            }
+            let node = try #require(find("mermaidDiagramRetry", in: window))
+            let button: AnyObject = node
+            let bounds = try #require(button.accessibilityFrame?())
+            let width = (translation as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 13)]).width
+            #expect(bounds.width >= width)
+            #expect(bounds.minX >= window.frame.midX - 100 && bounds.maxX <= window.frame.midX + 100)
+            #expect(renderer.inputs.count == 1)
+        }
+        try press(#require(find("mermaidDiagramRetry", in: window)))
+        _ = try await waitFor("mermaidDiagramImage", in: window)
+        #expect(renderer.inputs.count == 2)
+    }
+
+    @Test
+    func equalSourceInAnotherBlockDoesNotRetryWithItsNeighbour() async throws {
+        let first = TestRenderer()
+        let second = TestRenderer()
+        let window = mount(VStack {
+            Block(engine: .mermaid, source: "graph LR", renderer: first)
+            Block(engine: .mermaid, source: "graph LR", renderer: second)
+        })
+        defer { window.close() }
+        try await HeadingNativeHarness.requireOwnAccessibilityRole()
+        try await wait { first.inputs.count == 1 && second.inputs.count == 1 }
+        try await press(waitFor("mermaidDiagramRetry", in: window))
+        _ = try await waitFor("mermaidDiagramImage", in: window)
+        #expect([first.inputs.count, second.inputs.count].sorted() == [1, 2])
+        #expect(find("mermaidDiagramRetry", in: window) != nil)
+    }
+
+    enum Replacement: CaseIterable {
+        case spelling, context, removal, anotherFailure
+    }
+
+    @Test(arguments: Replacement.allCases)
+    func retiredRetryCannotPublishOrConsumeANewerAction(_ change: Replacement) async throws {
+        let request = MutableRequest()
+        let renderer = TestRenderer()
+        renderer.holdSecond = true
+        let window = mount(MutableBlock(request: request, renderer: renderer))
+        defer {
+            renderer.release()
+            window.close()
+        }
+        try await HeadingNativeHarness.requireOwnAccessibilityRole()
+        let oldButton = try await waitFor("mermaidDiagramRetry", in: window)
+        try press(oldButton)
+        try await wait { renderer.holding }
+        #expect(find("mermaidDiagramRetry", in: window) == nil)
+        #expect(find("mermaidDiagramImage", in: window) == nil)
+        switch change {
+        case .spelling:
+            request.decomposed = true
+        case .context:
+            request.screen = true
+        case .removal:
+            request.visible = false
+        case .anotherFailure:
+            break
+        }
+        if change == .removal {
+            try await wait { find("mermaidDiagramLoading", in: window) == nil }
+        } else if change != .anotherFailure {
+            // The new image must arrive while the old task is still suspended.
+            _ = try await waitFor("mermaidDiagramImage", in: window)
+            try #require(renderer.inputs.count == 3)
+            #expect((renderer.inputs[1] != renderer.inputs[2]) == (change == .spelling))
+            #expect((renderer.contexts[1] != renderer.contexts[2]) == (change == .context))
+        }
+        renderer.release()
+        try await wait { renderer.cancelledOnReturn != nil }
+        #expect(renderer.cancelledOnReturn == (change != .anotherFailure))
+        if change == .anotherFailure {
+            let next = try await waitFor("mermaidDiagramRetry", in: window)
+            #expect(renderer.inputs.count == 2)
+            try press(next)
+            _ = try await waitFor("mermaidDiagramImage", in: window)
+        }
+        #expect(renderer.inputs.count == (change == .removal ? 2 : 3))
+        #expect(find("mermaidDiagramError", in: window) == nil)
+        #expect((find("mermaidDiagramImage", in: window) != nil) == (change != .removal))
+    }
+
+    @Observable
+    private final class MutableRequest {
+        var decomposed = false
+        var screen = false
+        var visible = true
+        var language = "en"
+    }
+
+    private struct MutableBlock: View {
+        let request: MutableRequest
+        let renderer: TestRenderer
+
+        var body: some View {
+            if request.visible {
+                MermaidDiagramBlockView(
+                    source: request.decomposed ? "Cafe\u{301}" : "Café",
+                    context: MermaidRenderContext(destination: request.screen ? .screen : .print),
+                    renderer: renderer
+                )
+                .environment(\.locale, Locale(identifier: request.language))
+            }
+        }
+    }
+
+    private func wait(_ predicate: () -> Bool) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(4))
+        while !predicate(), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(predicate())
+    }
+
     private struct Block: View {
         let engine: Engine
         let source: String
@@ -107,9 +258,31 @@ private final class TestRenderer: MermaidDiagramRendering, D2DiagramRendering, G
         return inputs.count == 1
     }
 
+    var firstFailure: (any Error)? = MermaidRenderError.timedOut
+    var holdSecond = false
+    var holding: Bool {
+        held != nil
+    }
+
+    private var held: CheckedContinuation<Void, Never>?
+    private(set) var cancelledOnReturn: Bool?
+
+    func release() {
+        held?.resume()
+        held = nil
+    }
+
     func render(_ fence: MermaidFence, context: MermaidRenderContext) async throws -> RenderedMermaidDiagram {
         if isFirst(fence.source, context.fingerprint) {
-            throw MermaidRenderError.timedOut
+            if let firstFailure {
+                throw firstFailure
+            }
+            return .init(svg: svg, pngData: nil, naturalWidth: 48, naturalHeight: 24)
+        }
+        if holdSecond, inputs.count == 2 {
+            await withCheckedContinuation { held = $0 }
+            cancelledOnReturn = Task.isCancelled
+            throw MermaidRenderError.rendererUnavailable
         }
         let png = Data(base64Encoded:
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
