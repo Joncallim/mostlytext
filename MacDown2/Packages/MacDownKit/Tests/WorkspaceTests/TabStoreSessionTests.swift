@@ -98,7 +98,10 @@ struct TabStoreSessionTests {
             activeTabID: nil
         ))
 
-        let store = TabStore(sessionStore: sessionStore)
+        let store = TabStore(
+            sessionStore: sessionStore,
+            recoveryBuffer: RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        )
         await store.restoreSessionIfNeeded()
 
         #expect(store.tabs.isEmpty)
@@ -110,7 +113,10 @@ struct TabStoreSessionTests {
         let url = directory.appendingPathComponent("session.json")
         try? "not json".write(to: url, atomically: true, encoding: .utf8)
 
-        let store = TabStore(sessionStore: WorkspaceSessionStore(fileURL: url))
+        let store = TabStore(
+            sessionStore: WorkspaceSessionStore(fileURL: url),
+            recoveryBuffer: RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        )
         await store.restoreSessionIfNeeded()
 
         #expect(store.tabs.isEmpty)
@@ -169,7 +175,12 @@ struct TabStoreSessionTests {
     }
 
     @Test func previewLayoutIsClampedWhenStored() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let store = TabStore(
+            sessionStore: FakeSessionStore(),
+            recoveryBuffer: RecoveryBuffer(recoveryDirectory: directory)
+        )
         store.newTab()
         let id = store.tabs[0].id
         store.setPreviewLayout(.split(fraction: 0.95), for: id)

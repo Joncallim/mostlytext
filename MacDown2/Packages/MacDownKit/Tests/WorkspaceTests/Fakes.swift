@@ -26,8 +26,7 @@ final class FakeSessionStore: WorkspaceSessionStoring {
 
 /// One fixture per Swift Testing case. A fake session alone still lets an edited
 /// document publish recovery to the account's default Application Support folder.
-@MainActor
-final class WorkspaceTestStorage {
+final class WorkspaceTestStorage: Sendable {
     private let directory: URL
     let buffer: RecoveryBuffer
 
@@ -40,6 +39,7 @@ final class WorkspaceTestStorage {
         try FileDocument(fileURL: url, fileStore: fileStore, recoveryBuffer: buffer).load()
     }
 
+    @MainActor
     func makeTabStore() -> TabStore {
         TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
     }

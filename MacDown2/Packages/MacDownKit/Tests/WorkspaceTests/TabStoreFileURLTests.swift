@@ -5,9 +5,12 @@ import Testing
 
 @MainActor
 @Test func documentFileIntentsUseStandardizedURLs() async {
-    let store = TabStore(sessionStore: FakeSessionStore())
+    let directory = temporaryDirectory()
+    defer { cleanup(directory) }
+    let buffer = RecoveryBuffer(recoveryDirectory: directory)
+    let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
     let url = URL(fileURLWithPath: "/tmp/../tmp/notes.md")
-    let document = FileDocument(fileURL: url, text: "notes")
+    let document = FileDocument(fileURL: url, text: "notes", recoveryBuffer: buffer)
     store.newTab(document: document)
     #expect(store.activeTabID != nil)
     let id = store.activeTabID ?? UUID()
@@ -23,10 +26,13 @@ import Testing
 
 @MainActor
 @Test func folderRenameAndDeletionApplyToDescendantOpenDocuments() async throws {
-    let store = TabStore(sessionStore: FakeSessionStore())
+    let directory = temporaryDirectory()
+    defer { cleanup(directory) }
+    let buffer = RecoveryBuffer(recoveryDirectory: directory)
+    let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
     let oldFolder = URL(fileURLWithPath: "/tmp/project", isDirectory: true)
     let oldFile = oldFolder.appendingPathComponent("nested/notes.md")
-    let document = FileDocument(fileURL: oldFile, text: "notes")
+    let document = FileDocument(fileURL: oldFile, text: "notes", recoveryBuffer: buffer)
     store.newTab(document: document)
 
     let newFolder = URL(fileURLWithPath: "/tmp/renamed-project", isDirectory: true)
@@ -69,8 +75,11 @@ import Testing
     try Data("notes".utf8).write(to: file)
     try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: file)
 
-    let store = TabStore(sessionStore: FakeSessionStore())
-    let document = FileDocument(fileURL: file, text: "notes")
+    let directory = temporaryDirectory()
+    defer { cleanup(directory) }
+    let buffer = RecoveryBuffer(recoveryDirectory: directory)
+    let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
+    let document = FileDocument(fileURL: file, text: "notes", recoveryBuffer: buffer)
     store.newTab(document: document)
     let id = try #require(store.activeTabID)
 
@@ -83,8 +92,11 @@ import Testing
     let lower = URL(fileURLWithPath: "/case-sensitive-volume/foo.md")
     let upper = URL(fileURLWithPath: "/case-sensitive-volume/FOO.md")
     let renamed = URL(fileURLWithPath: "/case-sensitive-volume/renamed.md")
-    let store = TabStore(sessionStore: FakeSessionStore())
-    store.newTab(document: FileDocument(fileURL: lower, text: "foo"))
+    let directory = temporaryDirectory()
+    defer { cleanup(directory) }
+    let buffer = RecoveryBuffer(recoveryDirectory: directory)
+    let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
+    store.newTab(document: FileDocument(fileURL: lower, text: "foo", recoveryBuffer: buffer))
     let id = store.activeTabID
 
     #expect(await store.documentWasRenamed(from: upper, to: renamed))

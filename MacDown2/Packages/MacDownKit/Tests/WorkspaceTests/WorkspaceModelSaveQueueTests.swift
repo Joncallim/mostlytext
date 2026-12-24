@@ -5,13 +5,15 @@ import Testing
 
 @Suite("DocumentWriter queued saves")
 struct WorkspaceModelSaveQueueTests {
+    private let storage = WorkspaceTestStorage()
+
     @Test func sequentialSavesCompactAcceptedLineageAfterTerminalAdoption() async throws {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }
         let url = directory.appendingPathComponent("compact-lineage.md")
         _ = try FileStore().write("seed", to: url)
         let writer = DocumentWriter()
-        var document = try FileDocument(fileURL: url).load().edited(text: "0")
+        var document = try storage.loadDocument(at: url).edited(text: "0")
 
         // A long editing session must not leave one accepted revision mapping
         // behind for every completed save once no caller is queued.
@@ -33,8 +35,7 @@ struct WorkspaceModelSaveQueueTests {
         let barrier = SavePublicationBarrier()
         let delayedStore = FileStore(afterBaselineVerification: { _ in barrier.arriveAndWait() })
         let writer = DocumentWriter(onRequestQueued: { barrier.secondSaveEnteredWriterLane() })
-        let document = try FileDocument(fileURL: url, fileStore: delayedStore)
-            .load()
+        let document = try storage.loadDocument(at: url, fileStore: delayedStore)
             .edited(text: "first")
         let thirdDocument = document.edited(text: "second").edited(text: "third")
         let fourthDocument = thirdDocument.edited(text: "fourth")
@@ -71,7 +72,7 @@ struct WorkspaceModelSaveQueueTests {
         let url = directory.appendingPathComponent("result-acknowledgement.md")
         _ = try FileStore().write("baseline", to: url)
         let writer = DocumentWriter()
-        let original = try FileDocument(fileURL: url).load().edited(text: "first")
+        let original = try storage.loadDocument(at: url).edited(text: "first")
 
         let first = try await writer.save(original)
         let secondInput = original.edited(text: "second")
@@ -93,7 +94,7 @@ struct WorkspaceModelSaveQueueTests {
         try "café".write(to: url, atomically: true, encoding: .utf8)
         let writer = DocumentWriter()
         let latin1 = FileEncodingMetadata(encoding: .isoLatin1, bom: .none)
-        let original = try FileDocument(fileURL: url).load().edited(text: "café 1")
+        let original = try storage.loadDocument(at: url).edited(text: "café 1")
 
         let encodingSave = try await writer.save(original, encodingOverride: latin1)
         let staleSnapshot = original.edited(text: "café 2")
@@ -114,7 +115,7 @@ struct WorkspaceModelSaveQueueTests {
         try "café".write(to: url, atomically: true, encoding: .utf8)
         let writer = DocumentWriter()
         let latin1 = FileEncodingMetadata(encoding: .isoLatin1, bom: .none)
-        let original = try FileDocument(fileURL: url).load().edited(text: "café 1")
+        let original = try storage.loadDocument(at: url).edited(text: "café 1")
         let encodingSave = try await writer.save(original, encodingOverride: latin1)
 
         // The stale snapshot still says UTF-8, but the queued save inherits Latin-1,
@@ -141,7 +142,7 @@ struct WorkspaceModelSaveQueueTests {
         try "cafe".write(to: url, atomically: true, encoding: .utf8)
         let writer = DocumentWriter()
         let latin1 = FileEncodingMetadata(encoding: .isoLatin1, bom: .none)
-        let original = try FileDocument(fileURL: url).load().edited(text: "cafe 1")
+        let original = try storage.loadDocument(at: url).edited(text: "cafe 1")
 
         let first = try await writer.save(original, encodingOverride: latin1)
         let second = try await writer.save(original.edited(text: "cafe 2"), encodingOverride: .utf8Default)
@@ -157,7 +158,7 @@ struct WorkspaceModelSaveQueueTests {
         let url = directory.appendingPathComponent("reachable-lineage.md")
         _ = try FileStore().write("baseline", to: url)
         let writer = DocumentWriter()
-        let original = try FileDocument(fileURL: url).load().edited(text: "A")
+        let original = try storage.loadDocument(at: url).edited(text: "A")
 
         let first = try await writer.save(original)
         let second = try await writer.save(original.edited(text: "B"))
@@ -205,7 +206,7 @@ struct WorkspaceModelSaveQueueTests {
         try "café".write(to: url, atomically: true, encoding: .utf8)
         let writer = DocumentWriter()
         let latin1 = FileEncodingMetadata(encoding: .isoLatin1, bom: .none)
-        let original = try FileDocument(fileURL: url).load().edited(text: "café 1")
+        let original = try storage.loadDocument(at: url).edited(text: "café 1")
         let encodingSave = try await writer.save(original, encodingOverride: latin1)
         let staleSnapshot = original.edited(text: "café 2")
         #expect(staleSnapshot.encoding == .utf8Default)
@@ -224,7 +225,7 @@ struct WorkspaceModelSaveQueueTests {
         let url = directory.appendingPathComponent("plain-save-as.txt")
         try "café".write(to: url, atomically: true, encoding: .utf8)
         let writer = DocumentWriter()
-        let document = try FileDocument(fileURL: url).load().edited(text: "café 1")
+        let document = try storage.loadDocument(at: url).edited(text: "café 1")
         let destination = directory.appendingPathComponent("copy.txt")
 
         let saved = try await writer.saveAs(document, to: destination)

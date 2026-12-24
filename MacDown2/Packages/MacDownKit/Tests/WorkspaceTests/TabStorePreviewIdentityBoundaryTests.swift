@@ -6,13 +6,20 @@ import Testing
 @MainActor
 @Suite("Preview document identity publication")
 struct TabStorePreviewIdentityBoundaryTests {
+    private let storage = WorkspaceTestStorage()
+
     @Test func documentReplacementNotifiesBeforePublicationButTextEditDoesNot() {
-        let store = TabStore(sessionStore: FakeSessionStore())
-        let first = FileDocument(fileURL: URL(fileURLWithPath: "/tmp/first.md"), text: "first")
+        let store = storage.makeTabStore()
+        let first = FileDocument(
+            fileURL: URL(fileURLWithPath: "/tmp/first.md"),
+            text: "first",
+            recoveryBuffer: storage.buffer
+        )
         store.newTab(document: first)
         let firstRevision = store.activeIdentityRevision
         var oldIDs: [String?] = []
         var newIDs: [String?] = []
+        defer { store.setActiveIdentityWillChange(nil) }
         store.setActiveIdentityWillChange { old, new in
             #expect(store.activeDocument?.id == old?.documentID)
             #expect(store.activeDocument?.fileURL == old?.fileURL)
@@ -24,7 +31,11 @@ struct TabStorePreviewIdentityBoundaryTests {
         #expect(oldIDs.isEmpty)
         #expect(store.activeIdentityRevision == firstRevision)
 
-        let second = FileDocument(fileURL: URL(fileURLWithPath: "/tmp/second.md"), text: "second")
+        let second = FileDocument(
+            fileURL: URL(fileURLWithPath: "/tmp/second.md"),
+            text: "second",
+            recoveryBuffer: storage.buffer
+        )
         store.updateActiveDocument { _ in second }
         #expect(oldIDs == [first.id])
         #expect(newIDs == [second.id])
@@ -33,11 +44,16 @@ struct TabStorePreviewIdentityBoundaryTests {
     }
 
     @Test func sameDocumentInDifferentTabStillInvalidatesBeforeActivation() throws {
-        let store = TabStore(sessionStore: FakeSessionStore())
-        let document = FileDocument(fileURL: URL(fileURLWithPath: "/tmp/same.md"), text: "same")
+        let store = storage.makeTabStore()
+        let document = FileDocument(
+            fileURL: URL(fileURLWithPath: "/tmp/same.md"),
+            text: "same",
+            recoveryBuffer: storage.buffer
+        )
         store.newTab(document: document)
         let firstTab = try #require(store.activeTabID)
         var changes: [(ActiveDocumentIdentity?, ActiveDocumentIdentity?)] = []
+        defer { store.setActiveIdentityWillChange(nil) }
         store.setActiveIdentityWillChange { old, new in
             changes.append((old, new))
         }
@@ -60,12 +76,13 @@ struct TabStorePreviewIdentityBoundaryTests {
     }
 
     @Test func directRenameAndDeletionNotifyBeforeOldIdentityDisappears() async {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         let oldURL = URL(fileURLWithPath: "/tmp/preview-old.md")
         let newURL = URL(fileURLWithPath: "/tmp/preview-new.md")
-        store.newTab(document: FileDocument(fileURL: oldURL, text: "saved"))
+        store.newTab(document: FileDocument(fileURL: oldURL, text: "saved", recoveryBuffer: storage.buffer))
         var seenOldURLs: [URL?] = []
         var seenNewURLs: [URL?] = []
+        defer { store.setActiveIdentityWillChange(nil) }
         store.setActiveIdentityWillChange { old, new in
             #expect(store.activeDocument?.fileURL == old?.fileURL)
             seenOldURLs.append(old?.fileURL)
