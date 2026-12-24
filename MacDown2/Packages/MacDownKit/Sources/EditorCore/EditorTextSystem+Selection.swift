@@ -103,6 +103,18 @@ public extension EditorTextSystem {
         }
     }
 
+    /// A single selection is deliberate even if AppKit was already
+    /// displaying just the primary of a larger set. Navigation callers
+    /// still own the reveal and must not cancel it through a public setter.
+    internal func selectSingleRange(_ range: NSRange) {
+        let hadSecondary = storedSelectionSet?.isMultiple == true
+        storedSelectionSet = nil
+        textView.setSelectedRange(range)
+        if hadSecondary {
+            invalidateCurrentLinePresentation()
+        }
+    }
+
     /// Called by `EditorView.Coordinator.textViewDidChangeSelection` for
     /// every selection-changed notification the setter above did not itself
     /// post (`isUpdatingSelectionSet` guards that distinction). Clears

@@ -114,6 +114,9 @@ public extension EditorTextSystem {
         clearUndo: Bool
     ) {
         let continuesReading = pendingReadingPosition == snapshot
+        // A pending request tracks AppKit's first range for viewport
+        // ownership. The one range that survives a reload is the primary.
+        let selection = continuesReading ? selectionSet.primaryRange : snapshot.selectedRange
         cancelPendingExternalViewport()
         isPerformingProgrammaticTextUpdate = true
         defer { isPerformingProgrammaticTextUpdate = false }
@@ -129,7 +132,7 @@ public extension EditorTextSystem {
         // See `setText`'s identical reset for why: a stale multi-selection
         // cache must never survive a whole-document replacement.
         storedSelectionSet = nil
-        textView.setSelectedRange(clampedToLiveText(snapshot.selectedRange))
+        textView.setSelectedRange(clampedToLiveText(selection))
         pendingScrollOffset = max(0, snapshot.scrollOffset)
         if continuesReading {
             // Another write may precede first layout. Keep a current

@@ -8,7 +8,7 @@ public extension EditorTextSystem {
         get { textView.selectedRange() }
         set {
             cancelPendingExternalViewport()
-            textView.setSelectedRange(newValue)
+            selectSingleRange(newValue)
         }
     }
 
@@ -154,7 +154,7 @@ public extension EditorTextSystem {
         }
         syncFrameHeightToContent()
         guard isCurrent() else { return }
-        textView.setSelectedRange(clamped)
+        selectSingleRange(clamped)
         guard isCurrent() else { return }
         ensureLayout(for: clamped)
         guard isCurrent() else { return }
