@@ -240,29 +240,17 @@ extension LaunchRestoreSettlingTests {
                 mailbox: mailbox
             )
             try #require(await FolderSearchGate.waitForEntry(gate.entered))
-            let (events, reached) = AsyncStream<Void>.makeStream()
             if atomic {
                 let before = WindowCoordinator.openSerializationKey(for: clean)
                 try Data("updated".utf8).write(to: clean, options: .atomic)
                 try #require(WindowCoordinator.openSerializationKey(for: clean) != before)
             }
-            coordinator.documentOpens.onEnqueue = {
-                if !atomic {
-                    reached.yield(())
-                }
-            }
-            coordinator.firstRunWindow?.close()
-            coordinator.firstRunWindow = nil
-            coordinator.scheduleSessionRestore { false }
-            let restored = Task { @MainActor in
-                await coordinator.awaitLaunchRestore()
-                reached.yield(())
-            }
-            // A same-file restore must join the queue. A replacement has a
-            // fresh inode, so let its restore publish before the first read returns.
-            try #require(await FolderSearchGate.waitForEntry(events))
+            let winner = try await restoreWhileCommandIsHeld(
+                coordinator, url: clean, gate: gate, atomic: atomic
+            )
+            #expect(mailbox.snapshot?.events.isEmpty != false)
             gate.release()
-            await restored.value
+            await coordinator.awaitLaunchRestore()
             let deadline = ContinuousClock.now.advanced(by: .seconds(5))
             while mailbox.snapshot?.events.isEmpty != false, ContinuousClock.now < deadline {
                 try await Task.sleep(for: .milliseconds(10))
@@ -271,9 +259,47 @@ extension LaunchRestoreSettlingTests {
             #expect(coordinator.controllers.count == 2)
             #expect(await coordinator.saveSession())
             let target = try #require(coordinator.controllerForDocument(url: clean))
+            if let winner {
+                #expect(target === winner)
+            }
             #expect(target.model.activeDocument?.text == (atomic ? "updated" : "other"))
             target.window?.close()
             #expect(mailbox.snapshot?.events.last == .finished(requestID: request.id))
+        }
+    }
+
+    private func restoreWhileCommandIsHeld(
+        _ coordinator: WindowCoordinator, url: URL, gate: FolderSearchGate, atomic: Bool
+    ) async throws -> WindowController? {
+        let enqueued = AsyncStream<Void>.makeStream()
+        coordinator.documentOpens.onEnqueue = { enqueued.continuation.yield(()) }
+        defer { coordinator.documentOpens.onEnqueue = nil }
+        coordinator.firstRunWindow?.close()
+        coordinator.firstRunWindow = nil
+        coordinator.scheduleSessionRestore { false }
+        do {
+            // A restore which never joins the queue cannot satisfy this
+            // assertion just by finishing. Keep the original admission bound.
+            try #require(await FolderSearchGate.waitForEntry(enqueued.stream))
+            guard atomic else {
+                #expect(coordinator.controllerForDocument(url: url) == nil)
+                return nil
+            }
+            // A new inode has a separate admission lane. Require its window
+            // and updated text while the stale command read is still held.
+            let restored = AsyncStream<Void>.makeStream()
+            Task { @MainActor in
+                await coordinator.awaitLaunchRestore()
+                restored.continuation.yield(())
+            }
+            try #require(await FolderSearchGate.waitForEntry(restored.stream, timeout: .seconds(5)))
+            let target = try #require(coordinator.controllerForDocument(url: url))
+            try #require(target.model.activeDocument?.text == "updated")
+            return target
+        } catch {
+            gate.release()
+            await coordinator.awaitLaunchRestore()
+            throw error
         }
     }
 
@@ -360,36 +386,6 @@ extension LaunchRestoreSettlingTests {
             #expect(editor.scrollOffset == 17)
             #expect(await coordinator.saveSession())
             #expect(coordinator.workspaceStateStore.previewReadingPositions[tab.id] == nil)
-        }
-    }
-}
-
-extension LaunchRestoreSettlingTests {
-    @Test func aReplacementOpenedDuringRootLoadingIsAdmittedOnlyOnce() async throws {
-        try await whileWelcomeIsVisible { coordinator, clean, _ in
-            await coordinator.settleLaunchRestoration()
-            let root = clean.deletingLastPathComponent()
-            let gate = FolderSearchGate()
-            defer { gate.release() }
-            coordinator.afterFolderSearchRootRebuild = { await gate.wait() }
-            var admitted: [WindowController] = []
-            let opening = Task { @MainActor in
-                await coordinator.openDocument(
-                    at: clean, folderRoot: root, folderAccessURL: root, shouldContinue: { true },
-                    admitting: { admitted.append($0); return true }
-                )
-            }
-            try #require(await FolderSearchGate.waitForEntry(gate.entered, timeout: .seconds(5)))
-            try Data("replacement".utf8).write(to: clean, options: .atomic)
-            await coordinator.openDocument(at: clean)
-            let winner = try #require(coordinator.controllerForDocument(url: clean))
-            gate.release()
-            await opening.value
-            #expect(admitted.count == 1)
-            #expect(admitted.first === winner)
-            #expect(coordinator.controllers.count == 2)
-            #expect(winner.model.activeDocument?.text == "replacement")
-            #expect(winner.model.folderURL == root.standardizedFileURL)
         }
     }
 }

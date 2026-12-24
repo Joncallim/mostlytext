@@ -159,6 +159,16 @@ extension DocumentEditorFindNavigationTests {
         try #require(system.selectedRange == (moved as NSString).range(of: "x" + second))
         #expect(text == moved)
         let manager = system.undoManager
+        // Direct text input has no second hardware event to wake a quiet
+        // AppKit loop. Leave ownership of the undo boundary to AppKit.
+        if NSApp.isRunning, manager.groupingLevel > 0,
+           let boundary = NSEvent.otherEvent(
+               with: .applicationDefined, location: .zero, modifierFlags: [],
+               timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+               context: nil, subtype: 0, data1: 0, data2: 0
+           ) {
+            NSApp.postEvent(boundary, atStart: false)
+        }
         for _ in 0 ..< 100 where manager.groupingLevel > 0 {
             try await Task.sleep(for: .milliseconds(10))
         }
