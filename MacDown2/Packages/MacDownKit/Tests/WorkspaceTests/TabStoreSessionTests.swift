@@ -6,7 +6,40 @@ import Testing
 @MainActor
 @Suite("TabStoreSession")
 struct TabStoreSessionTests {
-    @Test func anotherOwnerAtTheOldPathDoesNotStrandARestoredDraft() async throws {
+    private func restartWithRefusedSessions(_ attempts: Int, at root: URL,
+                                            session: WorkspaceSessionStore) async throws -> String {
+        var writer = session
+        writer.beforePublication = { _ in throw CocoaError(.fileWriteNoPermission) }
+        let original = try #require(session.loadSession())
+        var expected = "moved draft"
+        var previousID: String?
+        var copies: [String]?
+        for attempt in 0 ..< attempts {
+            let store = TabStore(sessionStore: writer, recoveryBuffer: RecoveryBuffer(recoveryDirectory: root))
+            await store.restoreSessionIfNeeded()
+            let draft = try #require(store.activeDocument)
+            #expect(draft.text.isExactlyEqual(to: expected))
+            #expect(draft.fileURL == nil)
+            if let previousID {
+                #expect(previousID == draft.id)
+            }
+            previousID = draft.id
+            expected += "\r\nedit \(attempt) e\u{301}"
+            store.updateActiveDocument { $0.edited(text: expected) }
+            try #require(await !store.saveSession(verifyingPublication: true))
+            try #require(session.loadSession() == original)
+            let files = try FileManager.default.contentsOfDirectory(atPath: root.path)
+                .filter { $0.hasSuffix(".recovery.md") }.sorted()
+            if let copies {
+                #expect(files == copies)
+            }
+            copies = files
+        }
+        return expected
+    }
+
+    @Test(arguments: [0, 2])
+    func anotherOwnerAtTheOldPathDoesNotStrandARestoredDraft(refusals: Int) async throws {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }
         let root = directory.appendingPathComponent("Recovery")
@@ -31,9 +64,10 @@ struct TabStoreSessionTests {
         try #require(await moved.edited(text: "moved draft").persistRecovery())
         try #require(session.loadSession()?.tabs.first?.fileURL == before.standardizedFileURL)
 
+        let expected = try await restartWithRefusedSessions(refusals, at: root, session: session)
         let fresh = TabStore(sessionStore: session, recoveryBuffer: RecoveryBuffer(recoveryDirectory: root))
         await fresh.restoreSessionIfNeeded()
-        try #require(fresh.activeDocument?.text == "moved draft")
+        try #require(fresh.activeDocument?.text.isExactlyEqual(to: expected) == true)
         #expect(fresh.activeDocument?.fileURL == nil)
         #expect(fresh.activeDocument?.state != .clean)
         #expect(fresh.activeDocument?.id != other.id)
