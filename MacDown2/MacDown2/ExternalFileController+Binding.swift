@@ -32,7 +32,9 @@ extension ExternalFileController {
     }
 
     func synchronize(with document: FileDocument?) {
-        guard !disposed else { return }
+        // A deferred panel can return after another tab became active.
+        // Preserve this tab's watcher and any inactive-draft retry.
+        guard !disposed, ownsActiveTab else { return }
 
         // A successful Save As can publish a healthy destination before
         // rebinding. Its first observation may be a no-op. Retire the old

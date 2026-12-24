@@ -30,7 +30,8 @@ final class ExternalFileController {
     @ObservationIgnored let monitor: DocumentFileMonitor
     @ObservationIgnored weak var model: WorkspaceModel?
     @ObservationIgnored private let editorStore: EditorTextSystemStore
-    @ObservationIgnored private var editorIdentity: String?
+    @ObservationIgnored private let initialEditorIdentity: String?
+    @ObservationIgnored private var firstTab: UUID?
     @ObservationIgnored let recoveryExecutor: any RecoveryActionExecuting
     @ObservationIgnored weak var coordinator: WindowCoordinator?
     @ObservationIgnored weak var owner: WindowController?
@@ -74,7 +75,8 @@ final class ExternalFileController {
     ) {
         self.model = model
         self.editorStore = editorStore
-        editorIdentity = identity
+        initialEditorIdentity = identity
+        firstTab = model.tabStore.activeTabID
         self.coordinator = coordinator
         self.monitor = monitor
         self.recoveryExecutor = recoveryExecutor
@@ -108,7 +110,7 @@ final class ExternalFileController {
 
     private func apply(_ observation: DocumentFileObservation, generation: UInt) async {
         guard generation == lifecycleGeneration else { return }
-        guard !disposed, let model, let document = model.activeDocument else { return }
+        guard !disposed, ownsActiveTab, let model, let document = model.activeDocument else { return }
         // A Save As publishes its destination before the window controller
         // rebinds this watcher. An already queued observation still describes
         // the former URL; never apply it to the new destination during that
@@ -229,13 +231,17 @@ final class ExternalFileController {
     /// New windows may precede recovery admission. Pin the first identity
     /// synchronously, before another selection can coalesce with its publication.
     func admitFirstTab(_ id: UUID?) {
-        if !disposed, editorIdentity == nil {
-            editorIdentity = id?.uuidString
+        if !disposed, firstTab == nil {
+            firstTab = id
         }
     }
 
+    var ownsActiveTab: Bool {
+        firstTab == model?.tabStore.activeTabID
+    }
+
     var boundEditor: EditorTextSystem? {
-        guard let editorIdentity else { return nil }
+        guard let editorIdentity = initialEditorIdentity ?? firstTab?.uuidString else { return nil }
         return editorStore.existingSystem(for: editorIdentity)
     }
 
@@ -243,7 +249,7 @@ final class ExternalFileController {
     /// A tab switch must not retire this document's pending recovery work.
     func followPublishedDestination() {
         guard !disposed, let tab = model?.tabStore.activeTab, let url = tab.document.fileURL,
-              url != boundURL, tab.id.uuidString == editorIdentity, url.standardizedFileURL != boundURL else { return }
+              url != boundURL, tab.id == firstTab, url.standardizedFileURL != boundURL else { return }
         synchronize(with: tab.document)
     }
 

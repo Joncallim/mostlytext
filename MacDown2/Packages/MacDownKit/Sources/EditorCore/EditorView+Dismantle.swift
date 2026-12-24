@@ -40,7 +40,7 @@ public extension EditorView {
             system.cancelPendingExternalViewport()
             system.scrollView = nil
             if let request {
-                system.restoreReadingPosition(request)
+                system.resumeReadingPosition(request)
             } else if offset.isFinite {
                 system.pendingScrollOffset = max(0, offset)
             }

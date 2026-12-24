@@ -43,10 +43,17 @@ public extension EditorTextSystem {
     /// The caller has validated the document lifetime and source. A
     /// fragment may only start at a real line boundary in this revision.
     func restoreReadingPosition(_ snapshot: EditorViewportSnapshot) {
+        guard snapshot.scrollOffset > 0 else { return }
+        resumeReadingPosition(snapshot)
+    }
+
+    /// A pane can disappear before its first measured frame. An accepted
+    /// source paragraph is still usable with a zero pixel fallback.
+    internal func resumeReadingPosition(_ snapshot: EditorViewportSnapshot) {
         guard !textView.hasMarkedText(), snapshot.selectedRange == selectedRange,
-              snapshot.scrollOffset > 0, snapshot.scrollOffset.isFinite else { return }
+              snapshot.scrollOffset >= 0, snapshot.scrollOffset.isFinite else { return }
         let pixelsOnly = snapshot.topVisibleUTF16Offset == nil && snapshot.topVisibleFragmentOffset == nil
-        guard pixelsOnly || hasReadingAnchor(snapshot) else { return }
+        guard pixelsOnly ? snapshot.scrollOffset > 0 : hasReadingAnchor(snapshot) else { return }
         cancelPendingExternalViewport()
         readingRequest = UUID()
         pendingExternalViewport = snapshot
