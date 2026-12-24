@@ -20,7 +20,14 @@ public extension RecoveryBuffer {
         let source = RecoveryLifetime(documentID: oldID, epoch: sourceEpoch.uuidString.lowercased())
         let destination = RecoveryLifetime(documentID: newID, epoch: destinationEpoch.uuidString.lowercased())
         let result = finishMigration(source, destination: destination)
-        if result.isAbsent {
+        if result.isAbsent, unpublishedSource(for: destination) == source {
+            // A clean move can leave the saved path's empty lifetime
+            // active. Release only that exact owner after confirmation,
+            // so a subsequent Finder Undo can use the path again.
+            if latestMutations[source]?.kind == .remove, activeLifetimes[oldID] == source.epoch {
+                let retirement = retire(source)
+                guard retirement.isAbsent else { return retirement }
+            }
             confirmPath(from: source, to: destination)
         }
         return result

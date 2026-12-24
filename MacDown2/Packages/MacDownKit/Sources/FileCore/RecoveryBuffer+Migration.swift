@@ -5,9 +5,13 @@ extension RecoveryBuffer {
         _ content: String,
         id: String,
         version: UInt?,
-        epoch: String?
+        epoch: String?,
+        returningFrom sources: [RecoveryLifetime] = []
     ) -> RecoveryMigrationOutcome? {
         do {
+            // Matching bytes from a failed attempt do not establish
+            // ownership. A new opening may have superseded this one.
+            guard canMigrate(to: id, epoch: epoch, returningFrom: sources) else { return .rejected }
             try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
             let destination = recoveryURL(for: id, epoch: epoch)
             let accepted = destinationAlreadyContains(content, at: destination, for: id, version: version, epoch: epoch)
@@ -15,8 +19,7 @@ extension RecoveryBuffer {
                 if let epoch, case .recovered = liveEpochs[epoch] {
                     return .rejected
                 }
-                guard canMigrate(to: id, epoch: epoch),
-                      canApply(version, kind: .persist, for: id, epoch: epoch),
+                guard canApply(version, kind: .persist, for: id, epoch: epoch),
                       try authorizeLifetime(id, epoch: epoch, maySupersede: true)
                 else { return .rejected }
                 // Durable: the ledger redirect recorded next is flushed (#449) and the source is deleted after it,

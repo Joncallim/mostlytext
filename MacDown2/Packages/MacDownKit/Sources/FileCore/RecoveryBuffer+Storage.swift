@@ -118,13 +118,18 @@ extension RecoveryBuffer {
             : max(documentHighWater, fenceLedger.globalHighestGeneration)
     }
 
-    func canMigrate(to id: String, epoch: String?) -> Bool {
+    func canMigrate(to id: String, epoch: String?, returningFrom sources: [RecoveryLifetime]) -> Bool {
         guard let epoch else { return true }
-        if let active = activeLifetimes[id] {
-            return active == epoch
-        }
+        guard !isRetired(RecoveryLifetime(documentID: id, epoch: epoch)) else { return false }
         let current = fenceLedger.currentByDocument[documentDigest(id)]
-        return current == nil || current == epoch
+        for owner in Set([activeLifetimes[id], current].compactMap(\.self)) where owner != epoch {
+            // A → B → A before publication can still have A as the
+            // recorded owner. Permit only that clean, empty predecessor.
+            let prior = RecoveryLifetime(documentID: id, epoch: owner)
+            guard sources.contains(prior), latestMutations[prior]?.kind == .remove,
+                  (try? Self.recoveryItemExists(recoveryURL(for: id, epoch: owner))) == false else { return false }
+        }
+        return true
     }
 
     func destinationAlreadyContains(

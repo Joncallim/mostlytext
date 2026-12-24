@@ -72,12 +72,10 @@ extension RecoveryBuffer {
         while let old = cursor {
             guard visited.insert(old).inserted else { return nil }
             let link = fenceLedger.migrations[old.fenceKey]
-            guard link == expected || (link == nil && canRemoveSource(
-                old.documentID,
-                version: version,
-                epoch: old.epoch
-            ))
-            else { return nil }
+            // The old path may now belong to a newer epoch. Only the
+            // earlier exact session key may forward to this destination.
+            let priorIsSafe = isRetired(old) || canRemoveSource(old.documentID, version: version, epoch: old.epoch)
+            guard link == expected || (link == nil && priorIsSafe) else { return nil }
             sources.append(old)
             cursor = unpublishedSource(for: old)
         }
@@ -93,7 +91,7 @@ extension RecoveryBuffer {
               let sources = outstandingSources(from: source, to: destination, version: version)
         else { return .rejected }
         if let failure = writeMigrationDestination(
-            text, id: destination.documentID, version: version, epoch: destination.epoch
+            text, id: destination.documentID, version: version, epoch: destination.epoch, returningFrom: sources
         ) {
             return failure
         }
