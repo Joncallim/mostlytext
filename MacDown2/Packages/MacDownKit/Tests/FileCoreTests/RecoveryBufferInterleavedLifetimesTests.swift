@@ -44,7 +44,27 @@ struct RecoveryBufferInterleavedLifetimesTests {
         }
     }
 
-    @Test func equalNewBytesWithoutTheOldSessionsRedirectAreNotADurableHandoff() async throws {
+    @Test func reopeningTheSourceSeparatelyDoesNotBlockTheMovedDraft() async throws {
+        let (buffer, directory) = makeBuffer()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let oldURL = directory.appendingPathComponent("previous")
+        let old = try await FileDocument.create(fileURL: oldURL, recoveryBuffer: buffer)
+        let moved = try await old.renamed(to: directory.appendingPathComponent("next"), preparedBy: buffer)
+        let other = try await FileDocument.create(fileURL: oldURL, recoveryBuffer: buffer).edited(text: "new owner")
+        try #require(await other.persistRecovery())
+        let edit = moved.edited(text: "moved draft")
+        #expect(await edit.persistRecovery())
+
+        let reader = RecoveryBuffer(recoveryDirectory: directory)
+        #expect(try await reader.load(for: other.id, epoch: other.recoveryEpoch) == "new owner")
+        #expect(try await reader.load(for: edit.id, epoch: edit.recoveryEpoch) == "moved draft")
+        #expect(try await reader.load(for: old.id, epoch: old.recoveryEpoch) == "moved draft")
+        #expect(await !old.edited(text: "late").persistRecovery())
+        #expect(await other.edited(text: "another edit").persistRecovery())
+    }
+
+    @Test(arguments: [false, true])
+    func equalNewBytesWithoutTheOldSessionsRedirectAreNotADurableHandoff(reopened: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let failure = LegacyRemovalFailure()
@@ -59,10 +79,40 @@ struct RecoveryBufferInterleavedLifetimesTests {
         let reader = RecoveryBuffer(recoveryDirectory: directory)
         #expect(try await reader.load(for: first.id, epoch: first.recoveryEpoch) == "prior")
         #expect(try await reader.load(for: edit.id, epoch: edit.recoveryEpoch) == "after")
+        if reopened {
+            let other = try await FileDocument.create(fileURL: second.fileURL, recoveryBuffer: buffer)
+                .edited(text: "independent")
+            try #require(await other.persistRecovery())
+            #expect(await !edit.persistRecovery())
+            let restarted = RecoveryBuffer(recoveryDirectory: directory)
+            #expect(try await restarted.load(for: first.id, epoch: first.recoveryEpoch) == "prior")
+            #expect(try await restarted.load(for: other.id, epoch: other.recoveryEpoch) == "independent")
+            #expect(try await restarted.pendingMigrations().isEmpty)
+            return
+        }
         try #require(await edit.persistRecovery())
         let restarted = RecoveryBuffer(recoveryDirectory: directory)
         #expect(try await restarted.load(for: first.id, epoch: first.recoveryEpoch) == "after")
         #expect(await !first.edited(text: "stale").persistRecovery())
+    }
+
+    @Test func renamingBackToASavedPathKeepsItsNewDraftReachable() async throws {
+        let (buffer, directory) = makeBuffer()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let original = directory.appendingPathComponent("A")
+        let first = try await FileDocument.create(fileURL: original, text: "saved", recoveryBuffer: buffer)
+        try #require(await first.persistRecovery())
+        try #require(await buffer.removeWithOutcome(
+            for: first.id, version: first.mutationGeneration, epoch: first.recoveryEpoch
+        ).isAbsent)
+        let second = try await first.renamed(to: directory.appendingPathComponent("B"), preparedBy: buffer)
+        let back = try await second.renamed(to: original, preparedBy: buffer).edited(text: "new")
+        #expect(await back.persistRecovery())
+        let reader = RecoveryBuffer(recoveryDirectory: directory)
+        for path in [first, second, back] {
+            #expect(try await reader.load(for: path.id, epoch: path.recoveryEpoch) == "new")
+        }
+        #expect(await !first.edited(text: "delayed").persistRecovery())
     }
 
     @Test func anOlderMintedLifetimeOfAnotherDocumentCanStillPersist() async throws {
