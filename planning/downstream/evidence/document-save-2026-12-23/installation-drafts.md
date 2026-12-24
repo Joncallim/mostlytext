@@ -110,6 +110,41 @@ used the owned SwiftPM helper and `--testing-library swift-testing
 `plainTextDisplayNameUsesTheCompiledFileCoreCatalog` and
 `noPackageSourceLooksUpALocalisedStringInTheMainBundle`.
 
+## Confirmation on physical case-sensitive storage
+
+On 24 December UTC, a separate run used a 160 MiB case-sensitive
+APFS disk image inside the disposable macOS 26.6.2 guest with volume
+ownership enabled. Each fixture verified different directory inodes
+for `Recovery` and `recovery`. Both held a digest-named record and an
+epoch record with the same names as their counterparts in the other
+directory. The payloads were unique and included CRLF and Unicode.
+
+Use the existing installation fixture with its temporary root on the
+volume. Start a real migration and stop after publishing files. Put
+the original timestamps for one directory before those of the other.
+Regenerate the timestamps in the working and preserved trees in the
+opposite order between directories. Preserve order within each family.
+Repeat with the order of the two lowercase records reversed only in
+the working tree and then only in the preserved tree.
+
+| Run | Result |
+|---|---|
+| [Original key](https://github.com/Joncallim/mostlytext/commit/cf425c20d1cbc94e806d7092da478926825266ab) | Refused the valid cross-directory case with `changedStorage`. |
+| [Parent and digest](https://github.com/Joncallim/mostlytext/commit/319e197bd4ebcfe06cdd6472b9c879ec52a44acf) | Resumed the valid case. Rejected both real reversals with `changedStorage`. |
+| Integrated Release package objects | Same three outcomes. All 12 files across original, preserved and working trees remained byte-identical to their individual inputs in each case. |
+
+The integrated run came first. The paired comparison then built the
+two AppSettings revisions with the same Swift 6 optimized settings,
+JSONSupport objects and fixture. Only the key in
+`InstallationTree+Recovery.swift` differed in those modules. This
+exercise ends at `resumePublished`. The final settings write and
+installed application remain separate checks.
+
+Local integrated log SHA-256
+`79ed25cdffcf752ca83f65f3eb660a9982b0d5ed2e92b6cc30e4ff4371f97288`.
+Paired log SHA-256
+`f047d354e632dba907ca62cd1c632290923c547ff6bea4eecab4f2ece64a817a`.
+
 ## Receipt digests
 
 SHA-256 of the original local logs for the folder control and wider checks

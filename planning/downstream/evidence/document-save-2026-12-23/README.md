@@ -11,6 +11,12 @@ The [selection and file ownership review](selection-and-handoff.md)
 covers the corrections after integration. The [installation review](installation-drafts.md)
 checks which draft survives when old sessions and case aliases coexist.
 
+The [follow-up review](integration.md) links the tested product tree
+and the [next edit after Find or reload](mixed-selections.md). The
+[qualification record](qualification.md) separates an extra repaint
+during initial layout from the settled jumps and records the corrected
+Preview test counts.
+
 ## First failures
 
 The [first report](https://github.com/Joncallim/mostlytext/issues/17#issuecomment-7983800926)
