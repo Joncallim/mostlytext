@@ -30,7 +30,7 @@ final class ExternalFileController {
     @ObservationIgnored let monitor: DocumentFileMonitor
     @ObservationIgnored weak var model: WorkspaceModel?
     @ObservationIgnored private let editorStore: EditorTextSystemStore
-    @ObservationIgnored private let initialEditorIdentity: String?
+    @ObservationIgnored private var editorIdentity: String?
     @ObservationIgnored let recoveryExecutor: any RecoveryActionExecuting
     @ObservationIgnored weak var coordinator: WindowCoordinator?
     @ObservationIgnored weak var owner: WindowController?
@@ -74,7 +74,7 @@ final class ExternalFileController {
     ) {
         self.model = model
         self.editorStore = editorStore
-        initialEditorIdentity = identity
+        editorIdentity = identity
         self.coordinator = coordinator
         self.monitor = monitor
         self.recoveryExecutor = recoveryExecutor
@@ -226,11 +226,25 @@ final class ExternalFileController {
         coordinator?.scheduleSaveSession()
     }
 
+    /// New windows may precede recovery admission. Pin the first identity
+    /// synchronously, before another selection can coalesce with its publication.
+    func admitFirstTab(_ id: UUID?) {
+        if !disposed, editorIdentity == nil {
+            editorIdentity = id?.uuidString
+        }
+    }
+
     var boundEditor: EditorTextSystem? {
-        // A new window is created before recovery admits its first tab.
-        // Resolve that tab only within the window's own model and editor store.
-        guard let key = initialEditorIdentity ?? model?.tabStore.activeTabID?.uuidString else { return nil }
-        return editorStore.existingSystem(for: key)
+        guard let editorIdentity else { return nil }
+        return editorStore.existingSystem(for: editorIdentity)
+    }
+
+    /// Save As through a recovery notice can publish outside the File menu.
+    /// A tab switch must not retire this document's pending recovery work.
+    func followPublishedDestination() {
+        guard !disposed, let tab = model?.tabStore.activeTab, let url = tab.document.fileURL,
+              url != boundURL, tab.id.uuidString == editorIdentity, url.standardizedFileURL != boundURL else { return }
+        synchronize(with: tab.document)
     }
 
     func replaceEditorText(with text: String) {

@@ -316,18 +316,16 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         // chose for that one.
         await model.saveAs(to: choice, expecting: document, admission: admission)
     }
-}
 
-extension WindowController {
+    func saveDocumentAs() async {
+        await saveDocumentAsFromExplicitOrigin()
+    }
+
     private func startWindowObservations() {
         fileTreeModel.startObservingPreferences()
         updateTitleAndEditedState()
         startObservingActiveDocument()
         externalFileController.start()
-    }
-
-    func saveDocumentAs() async {
-        await saveDocumentAsFromExplicitOrigin()
     }
 }
 
@@ -365,6 +363,7 @@ private extension WindowController {
             state?.invalidateForIdentityChange()
         }
         model.tabStore.setActiveIdentityWillChange { [weak self] old, new in
+            self?.externalFileController.admitFirstTab(new?.tabID)
             self?.outlineListFocus.cancel()
             self?.revokeExportsForIdentityChange(from: old?.tabID, to: new?.tabID)
             invalidate()

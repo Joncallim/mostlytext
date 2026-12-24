@@ -13,15 +13,7 @@ extension WindowController {
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self, !self.isClosed else { return }
-                // Recovery notices and deferred Save As can publish a new
-                // destination outside the explicit File menu save path.
-                // Leave existing and same-file bindings alone on every edit.
-                let document = model.activeDocument
-                let url = document?.fileURL
-                if url != externalFileController.boundURL,
-                   url?.standardizedFileURL != externalFileController.boundURL {
-                    externalFileController.synchronize(with: document)
-                }
+                externalFileController.followPublishedDestination()
                 updateTitleAndEditedState()
                 startObservingActiveDocument()
             }
