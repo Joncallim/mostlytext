@@ -27,8 +27,7 @@ public extension RecoveryBuffer {
     func installationEpochCopy(for id: String, preserved: URL) throws -> (text: String, moved: String?)? {
         try loadFenceLedgerIfNeeded()
         let direct = recoveryURL(for: id, epoch: nil)
-        guard try !Self.recoveryItemExists(direct),
-              try Self.recoveryItemExists(preserved, directory: true),
+        guard try Self.recoveryItemExists(preserved, directory: true),
               let selected = try recoveryURLToLoad(for: id, epoch: nil) else { return nil }
         let prefix = documentDigest(id) + "."
         let suffix = ".recovery.md"
@@ -49,13 +48,28 @@ public extension RecoveryBuffer {
         let text = try Self.readExactUTF8(at: selected)
         guard try Self.readExactUTF8(at: saved).utf8.elementsEqual(text.utf8) else { return nil }
 
-        let unversioned = preserved.appendingPathComponent(direct.lastPathComponent)
-        guard try Self.recoveryItemExists(unversioned) else { return (text, nil) }
+        return try Self.checkPreservedOrder(text, saved: saved, direct: direct)
+    }
+
+    private static func checkPreservedOrder(_ text: String, saved: URL, direct: URL) throws
+        -> (text: String, moved: String?)? {
+        let unversioned = saved.deletingLastPathComponent().appendingPathComponent(direct.lastPathComponent)
+        let hasDirect = try Self.recoveryItemExists(direct)
+        guard try Self.recoveryItemExists(unversioned) else { return hasDirect ? nil : (text, nil) }
         let keys: Set<URLResourceKey> = [.contentModificationDateKey]
         guard let original = try saved.resourceValues(forKeys: keys).contentModificationDate,
-              let newer = try unversioned.resourceValues(forKeys: keys).contentModificationDate,
-              newer > original else { return nil }
-        return try (text, Self.readExactUTF8(at: unversioned))
+              let other = try unversioned.resourceValues(forKeys: keys).contentModificationDate else { return nil }
+        let legacy = try Self.readExactUTF8(at: unversioned)
+        if hasDirect {
+            // A newer UUID wins on both sides. Leave the older payload
+            // alone and copy only the independently verified selection.
+            guard original > other, try Self.readExactUTF8(at: direct).utf8.elementsEqual(legacy.utf8) else {
+                return nil
+            }
+            return (text, nil)
+        }
+        guard other > original else { return nil }
+        return (text, legacy)
     }
 
     /// A UUID selected by a pre-epoch session must remain intact. Write

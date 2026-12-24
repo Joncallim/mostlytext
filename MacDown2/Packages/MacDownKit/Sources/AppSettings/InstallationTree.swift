@@ -25,6 +25,13 @@ struct InstallationTreeEntry: Codable, Sendable {
     let directory: Bool
     let identity: InstallationFileIdentity
     let digest: String?
+
+    /// A version-one session chooses the newest eligible draft. The
+    /// directory's sorted copy order must not rewrite that decision.
+    var recoveryTimestamp: timespec? {
+        guard !directory, path.hasPrefix("Recovery/"), path.hasSuffix(".recovery.md") else { return nil }
+        return timespec(tv_sec: Int(identity.modified), tv_nsec: Int(identity.modifiedNanos))
+    }
 }
 
 struct InstallationTreeSnapshot: Codable, Sendable {
@@ -130,7 +137,8 @@ struct InstallationTree {
                 else { throw LegacyMigrationFailure.changedStorage }
                 try write(bytes, beneath: destination, components: parts,
                           mode: workingCommands && parts.first == "Commands" && entry.identity
-                              .mode & 0o100 != 0 ? 0o700 : 0o600)
+                              .mode & 0o100 != 0 ? 0o700 : 0o600,
+                          recoveryTimestamp: entry.recoveryTimestamp)
             }
         }
         guard try self.snapshot(url).encoded() == snapshot.encoded()
@@ -149,6 +157,12 @@ struct InstallationTree {
             let mode: mode_t = entry.directory || (workingCommands && parts.first == "Commands"
                 && entry.identity.mode & 0o100 != 0) ? 0o700 : 0o600
             try storage.validate(child, kind: entry.directory ? S_IFDIR : S_IFREG, mode: mode)
+            if let expected = entry.recoveryTimestamp {
+                let observed = try info(child, kind: S_IFREG)
+                guard observed.modified == expected.tv_sec, observed.modifiedNanos == expected.tv_nsec else {
+                    throw LegacyMigrationFailure.changedStorage
+                }
+            }
             if !entry.directory {
                 guard try LegacyEditorJournalPlan.digest(read(child)) == entry.digest else {
                     throw LegacyMigrationFailure.changedStorage
@@ -180,7 +194,8 @@ struct InstallationTree {
         } catch { Darwin.close(current); throw error }
     }
 
-    func write(_ bytes: Data, beneath root: Int32, components: [String], mode: mode_t = 0o600) throws {
+    func write(_ bytes: Data, beneath root: Int32, components: [String], mode: mode_t = 0o600,
+               recoveryTimestamp: timespec? = nil) throws {
         let parent = try openParent(root, components: Array(components.dropLast()))
         defer { Darwin.close(parent) }
         let descriptor = try openat(
@@ -193,6 +208,13 @@ struct InstallationTree {
         defer { Darwin.close(descriptor) }
         try storage.validate(descriptor, kind: S_IFREG, mode: mode)
         try storage.write(bytes, to: descriptor)
+        if let recoveryTimestamp {
+            var info = stat()
+            guard fstat(descriptor, &info) == 0,
+                  futimens(descriptor, [info.st_atimespec, recoveryTimestamp]) == 0 else {
+                throw LegacyMigrationFailure.unavailable(errno)
+            }
+        }
         try storage.syncFile(descriptor)
         guard fsync(parent) == 0 else { throw LegacyMigrationFailure.unavailable(errno) }
     }
