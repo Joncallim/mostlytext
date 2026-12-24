@@ -66,7 +66,8 @@ struct EditorCompositionStateTests {
 }
 
 extension EditorCompositionStateTests {
-    @Test func backspaceDuringAnAccentDoesNotLeaveAnEmptyUndoStep() async throws {
+    @Test(arguments: [false, true])
+    func backspaceDuringAnAccentDoesNotLeaveAnEmptyUndoStep(replacement: Bool) async throws {
         let source = "## Heading\r\n"
         let model = CompositionReplacementModel(source)
         let (system, window) = mountCompositionEditor(model)
@@ -80,14 +81,18 @@ extension EditorCompositionStateTests {
         try #require(system.text == typed)
         view.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
         try #require(view.hasMarkedText())
-        let backspace = try #require(NSEvent.keyEvent(
-            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
-            windowNumber: window.windowNumber, context: nil,
-            characters: "\u{7f}", charactersIgnoringModifiers: "\u{7f}", isARepeat: false, keyCode: 51
-        ))
+        let backspace = try backspaceEvent(in: window)
+        let external = "EXTERNAL VERSION FROM DISK\r\n"
+        if replacement {
+            model.text = external
+        }
         view.keyDown(with: backspace)
         try await waitForUndoBoundary(in: system, window: window)
         try #require(!view.hasMarkedText())
+        if replacement {
+            try await checkReplacement(external, in: system, window: window, model: model)
+            return
+        }
         try #require(system.text == typed)
         #expect(model.text == typed)
         #expect(system.selectedRange == NSRange(location: 4, length: 0))
@@ -104,6 +109,60 @@ extension EditorCompositionStateTests {
         #expect(model.text == typed)
         #expect(system.selectedRange == NSRange(location: 4, length: 0))
         #expect(system.lineIndex == EditorLineIndex(text: typed as NSString))
+    }
+
+    private func checkReplacement(
+        _ external: String, in system: EditorTextSystem, window: NSWindow, model: CompositionReplacementModel
+    ) async throws {
+        #expect(system.text == external)
+        #expect(model.text == external)
+        #expect(!system.undoManager.canUndo && !system.undoManager.canRedo)
+        system.selectedRange = NSRange(location: 0, length: 0)
+        system.textView.insertText("!", replacementRange: unset)
+        try await waitForUndoBoundary(in: system, window: window)
+        #expect(model.text == "!" + external)
+        system.undoManager.undo()
+        try await waitForUndoBoundary(in: system, window: window)
+        #expect(model.text == external && system.text == external)
+        #expect(!system.undoManager.canUndo)
+    }
+
+    private func backspaceEvent(in window: NSWindow) throws -> NSEvent {
+        try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: window.windowNumber, context: nil,
+            characters: "\u{7f}", charactersIgnoringModifiers: "\u{7f}", isARepeat: false, keyCode: 51
+        ))
+    }
+
+    @Test(arguments: [false, true])
+    func markdownBackspaceDistinguishesAnAccentFromAnEmptyPair(marked: Bool) async throws {
+        let source = marked ? "a`b" : "a``b"
+        let model = CompositionReplacementModel(source)
+        var configuration = EditorConfiguration.default
+        configuration.editingAssists = .markdownDefault
+        let (system, window) = mountCompositionEditor(model, configuration: configuration)
+        defer { window.orderOut(nil) }
+        let view = system.textView
+        try #require(window.makeFirstResponder(view))
+        system.selectedRange = NSRange(location: marked ? 1 : 2, length: 0)
+        if marked {
+            view.setMarkedText("`", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
+            try #require(view.hasMarkedText())
+        }
+        try #require(system.editingAssistConfiguration.completesMarkdownDelimiters)
+        try #require(system.editingAssistConfiguration.isEnabled)
+        try view.keyDown(with: backspaceEvent(in: window))
+        try await waitForUndoBoundary(in: system, window: window)
+        #expect(!view.hasMarkedText())
+        #expect(system.text == (marked ? source : "ab"))
+        #expect(system.selectedRange == NSRange(location: 1, length: 0))
+        #expect(model.text == system.text)
+        #expect(system.undoManager.canUndo == !marked)
+        if !marked {
+            system.undoManager.undo()
+            #expect(system.text == source)
+        }
     }
 
     @Test func repeatedMarkedEditsStaySeparateFromTypingAndReplayInBothDirections() async throws {

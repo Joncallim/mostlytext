@@ -6,6 +6,47 @@ import Testing
 @MainActor
 @Suite("TabStoreSession")
 struct TabStoreSessionTests {
+    @Test func anotherOwnerAtTheOldPathDoesNotStrandARestoredDraft() async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let root = directory.appendingPathComponent("Recovery")
+        let before = directory.appendingPathComponent("before.md")
+        let after = directory.appendingPathComponent("after.md")
+        try Data("old".utf8).write(to: before)
+        let buffer = RecoveryBuffer(recoveryDirectory: root)
+        let session = WorkspaceSessionStore(fileURL: directory.appendingPathComponent("session.json"))
+        let store = TabStore(sessionStore: session, recoveryBuffer: buffer)
+        let first = try await FileDocument.create(fileURL: before, recoveryBuffer: buffer).load()
+        store.newTab(document: first)
+        try #require(await store.saveSession(verifyingPublication: true))
+        store.setRenameSessionPublisher { false }
+        try FileManager.default.moveItem(at: before, to: after)
+        try #require(await !store.documentWasRenamed(from: before, to: after))
+        let moved = try #require(store.activeDocument)
+        try #require(moved.fileURL == after.standardizedFileURL)
+        try Data("another file".utf8).write(to: before)
+        let other = try await FileDocument.create(fileURL: before, recoveryBuffer: buffer).load()
+            .edited(text: "other draft")
+        try #require(await other.persistRecovery())
+        try #require(await moved.edited(text: "moved draft").persistRecovery())
+        try #require(session.loadSession()?.tabs.first?.fileURL == before.standardizedFileURL)
+
+        let fresh = TabStore(sessionStore: session, recoveryBuffer: RecoveryBuffer(recoveryDirectory: root))
+        await fresh.restoreSessionIfNeeded()
+        try #require(fresh.activeDocument?.text == "moved draft")
+        #expect(fresh.activeDocument?.fileURL != before.standardizedFileURL)
+        let later = "later edit\r\ne\u{301}"
+        fresh.updateActiveDocument { $0.edited(text: later) }
+        #expect(await fresh.saveSession(verifyingPublication: true))
+        let reader = RecoveryBuffer(recoveryDirectory: root)
+        let again = TabStore(sessionStore: session, recoveryBuffer: reader)
+        await again.restoreSessionIfNeeded()
+        #expect(again.activeDocument?.text.isExactlyEqual(to: later) == true)
+        #expect(try await reader.load(for: other.id, epoch: other.recoveryEpoch) == "other draft")
+        #expect(try Data(contentsOf: before) == Data("another file".utf8))
+        #expect(try Data(contentsOf: after) == Data("old".utf8))
+    }
+
     @Test func sessionRoundTripRestoresTabsOrderAndActiveTab() async {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }

@@ -96,17 +96,28 @@ struct RecoveryBufferInterleavedLifetimesTests {
         #expect(await !first.edited(text: "stale").persistRecovery())
     }
 
-    @Test(arguments: [false, true])
-    func renamingBackToASavedPathKeepsItsNewDraftReachable(confirmed: Bool) async throws {
-        let (buffer, directory) = makeBuffer()
+    @Test(arguments: [false, true], ["live", "restored", "restored after Finder moved the file"])
+    func renamingBackToASavedPathKeepsItsNewDraftReachable(confirmed: Bool, origin: String) async throws {
+        let (initial, directory) = makeBuffer()
         defer { try? FileManager.default.removeItem(at: directory) }
         let original = directory.appendingPathComponent("A")
-        let first = try await FileDocument.create(fileURL: original, text: "saved", recoveryBuffer: buffer)
+        var first = try await FileDocument.create(fileURL: original, text: "saved", recoveryBuffer: initial)
         try #require(await first.persistRecovery())
-        try #require(await buffer.removeWithOutcome(
+        try #require(await initial.removeWithOutcome(
             for: first.id, version: first.mutationGeneration, epoch: first.recoveryEpoch
         ).isAbsent)
+        let buffer = origin == "live" ? initial : RecoveryBuffer(recoveryDirectory: directory)
+        if origin != "live" {
+            await buffer.adoptRecoveryEpoch(first.recoveryEpoch)
+            first = FileDocument(fileURL: original, text: "saved",
+                                 recoveryBuffer: buffer, recoveryEpoch: first.recoveryEpoch)
+        }
         let second = try await first.renamed(to: directory.appendingPathComponent("B"), preparedBy: buffer)
+        if origin == "restored after Finder moved the file" {
+            try #require(await buffer.removeWithOutcome(
+                for: first.id, version: second.mutationGeneration, epoch: first.recoveryEpoch
+            ).isAbsent)
+        }
         if confirmed {
             try #require(await buffer.acknowledgeMigration(
                 from: first.id, sourceEpoch: first.recoveryEpoch,

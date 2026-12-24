@@ -36,8 +36,9 @@ private struct CompositionReplacementHost: View {
 /// Mount through EditorView so the same observer as in the app publishes
 /// undo and redo even when AppKit omits the ordinary edit notification.
 @MainActor
-func mountCompositionEditor(_ model: CompositionReplacementModel) -> (EditorTextSystem, NSWindow) {
-    let configuration = EditorConfiguration.default
+func mountCompositionEditor(
+    _ model: CompositionReplacementModel, configuration: EditorConfiguration = .default
+) -> (EditorTextSystem, NSWindow) {
     let store = EditorTextSystemStore()
     let identity = UUID().uuidString
     let hosting = NSHostingView(rootView: CompositionReplacementHost(
