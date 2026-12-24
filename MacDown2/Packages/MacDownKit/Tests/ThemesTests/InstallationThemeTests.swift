@@ -83,6 +83,18 @@ struct InstallationThemeTests {
         #expect(try fixture.bytes(file.stableID) == bytes)
     }
 
+    @Test func aBrokenArrayValueRemainsAMalformedEntryRatherThanAMigration() throws {
+        let fixture = try ThemeDirectoryFixture()
+        defer { fixture.cleanup() }
+        let id = UUID()
+        let bytes = Data(#"{"schemaVersion":1,"tokenStyles":[keyword]}"#.utf8)
+        try bytes.write(to: fixture.url(id))
+        #expect(throws: ThemeFileError.invalidJSON) { try ThemeFile.decode(bytes) }
+        #expect(try rejected(fixture).currentURL == fixture.url(id))
+        try ThemeCatalogStore.validateInstallationThemes(in: fixture.root, context: .establishedCatalog)
+        #expect(try fixture.bytes(id) == bytes)
+    }
+
     @Test func wrongContainerTypesStillCheckEachElementBeforeReportingItsShape() {
         let duplicate = Data(#"{"tokenStyles":[{},{"a":1,"\u0061":2}]}"#.utf8)
         let nested = Data(#"{"tokenStyles":[[[[[[[[0]]]]]]]]}"#.utf8)
