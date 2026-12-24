@@ -49,6 +49,10 @@ final class TextFilterProcessGroup: @unchecked Sendable {
         case allocationFailed(step: String)
 
         var description: String {
+            message(in: .module)
+        }
+
+        func message(in _: Bundle) -> String {
             switch self {
             case let .posixError(code, step):
                 "\(step): \(String(cString: strerror(code)))"

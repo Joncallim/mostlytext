@@ -56,6 +56,25 @@ struct TextFilterProcessGroupTests {
 
     // MARK: - Checked setup/spawn failures
 
+    @Test func commandSetupLocalizesItsOwnDetailAndKeepsTheSystemMessage() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).bundle")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let translation = #""insufficient memory for %@" = "MEM[%@]";"#
+        try translation.write(
+            to: folder.appendingPathComponent("Localizable.strings"),
+            atomically: true,
+            encoding: .utf8
+        )
+        let bundle = try #require(Bundle(url: folder))
+        for step in ["strdup(argv0)", "strdup(environment)"] {
+            let failure = TextFilterProcessGroup.SpawnError.allocationFailed(step: step)
+            #expect(failure.message(in: bundle) == "MEM[\(step)]")
+        }
+        let posix = TextFilterProcessGroup.SpawnError.posixError(ENOENT, step: "chdir")
+        #expect(posix.message(in: bundle) == "chdir: \(String(cString: strerror(ENOENT)))")
+    }
+
     @Test func aNonexistentWorkingDirectoryFailsTheSpawnRatherThanSilentlyLaunching() {
         let group = TextFilterProcessGroup()
         let pipes = TextFilterProcessGroup.StandardStreamPipes(stdin: Pipe(), stdout: Pipe(), stderr: Pipe())

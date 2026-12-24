@@ -13,6 +13,21 @@ encoding and search resources, with explicit unreviewed language deltas.
 Final E16 follows private candidate 1/native verification; no final freeze is
 claimed by interim source checks.
 
+### Command setup failure in the current language
+
+The Commands sheet formats a failed launch through
+`TextFilterError.launchFailed`. The alert already translates its title
+and the outer sentence. If copying an argument or environment entry fails,
+the process group adds an English explanation inside that sentence.
+
+The TextFilters package owns that explanation. Resolve it in its existing
+catalog at the point the launch detail becomes a string. Preserve the exact
+step identifier, operating system message and any output from the user's
+command. Keep the same error cases and process lifetime. No command should
+start when setup fails. Exercise both allocation sites with the same error
+values that the process group throws, without exhausting memory. Compare
+all four compiled languages and check that a real system detail is unchanged.
+
 ### Duplicating themes in Settings
 
 When a user duplicates a theme, the new name starts with the label they
