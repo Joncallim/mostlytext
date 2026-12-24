@@ -9,25 +9,37 @@ struct DiagramPreviewBlock: View {
         case failed(DiagramFailurePresentation)
     }
 
-    let source: String
-    let fingerprint: String
+    /// Store byte identity on the outer engine adapter. SwiftUI can compare
+    /// that view before evaluating its body. Swift String equality would
+    /// skip a replacement that only changed Unicode normalization.
+    struct Request: Hashable {
+        let source: String
+        private let bytes: Data
+        private let fingerprint: String
+
+        init(_ source: String, fingerprint: String) {
+            self.source = source
+            bytes = Data(source.utf8)
+            self.fingerprint = fingerprint
+        }
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.fingerprint == rhs.fingerprint && lhs.bytes == rhs.bytes
+        }
+
+        func hash(into hasher: inout Hasher) {
+            hasher.combine(fingerprint)
+            hasher.combine(bytes)
+        }
+    }
+
+    let request: Request
     let identifier: String
     let render: @MainActor () async -> Output?
 
     var body: some View {
         Presentation(block: self)
-            .id(Request(source: source, fingerprint: fingerprint))
-    }
-
-    /// The renderer keys its work on the supplied bytes. A canonically
-    /// equivalent spelling can still produce different SVG and copy text.
-    private struct Request: Hashable {
-        let source: String
-        let fingerprint: String
-
-        static func == (lhs: Self, rhs: Self) -> Bool {
-            lhs.fingerprint == rhs.fingerprint && lhs.source.utf8.elementsEqual(rhs.source.utf8)
-        }
+            .id(request)
     }
 
     private struct Presentation: View {
@@ -51,7 +63,7 @@ struct DiagramPreviewBlock: View {
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: min(width, 640), maxHeight: height)
-                        .accessibilityLabel(Text(verbatim: block.source))
+                        .accessibilityLabel(Text(verbatim: block.request.source))
                         .accessibilityIdentifier(block.identifier + "Image")
                         .contextMenu {
                             Button("Copy as SVG") {
@@ -77,31 +89,54 @@ struct DiagramPreviewBlock: View {
         }
 
         private func diagnostic(_ failure: DiagramFailurePresentation, current: Int) -> some View {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: "exclamationmark.triangle")
-                    .foregroundStyle(.orange)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("This diagram could not be rendered.")
-                        .font(.callout)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier(block.identifier + "Error")
-                    if failure.offersRetry {
-                        Button("Retry") {
-                            guard current == attempt, case let .failed(reason) = output,
-                                  reason.offersRetry else { return }
-                            output = nil
-                            attempt &+= 1
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .foregroundStyle(.orange)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("This diagram could not be rendered.")
+                            .font(.callout)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier(block.identifier + "Error")
+                        if failure.offersRetry {
+                            retryButton(current: current)
+                                .labelStyle(.titleOnly)
+                                .fixedSize()
                         }
-                        .accessibilityIdentifier(block.identifier + "Retry")
                     }
                 }
-                Spacer(minLength: 0)
+                .frame(idealWidth: 168, alignment: .leading)
+                .padding(.horizontal, 12)
+
+                // A split pane can leave under 50 points after its insets.
+                // Keep both accessible names when only the symbols fit.
+                VStack(spacing: 6) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .foregroundStyle(.orange)
+                        .accessibilityLabel(Text("This diagram could not be rendered."))
+                        .accessibilityIdentifier(block.identifier + "Error")
+                    if failure.offersRetry {
+                        retryButton(current: current)
+                            .labelStyle(.iconOnly)
+                            .help(Text("Retry"))
+                    }
+                }
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 8)
             .background(.orange.opacity(0.1))
             .help(Text(verbatim: failure.message(locale: locale)))
+        }
+
+        private func retryButton(current: Int) -> some View {
+            Button("Retry", systemImage: "arrow.clockwise") {
+                guard current == attempt, case let .failed(reason) = output, reason.offersRetry else { return }
+                output = nil
+                attempt &+= 1
+            }
+            .accessibilityIdentifier(block.identifier + "Retry")
         }
     }
 }

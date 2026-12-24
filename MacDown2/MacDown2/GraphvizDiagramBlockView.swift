@@ -7,17 +7,22 @@ import SwiftUI
 /// `D2DiagramBlockView` exactly: displays `RenderedGraphvizDiagram.svg`
 /// directly via `NSImage(data:)`, no raster snapshot needed.
 struct GraphvizDiagramBlockView: View {
-    let source: String
-    let context: GraphvizRenderContext
-    let renderer: any GraphvizDiagramRendering
+    private let request: DiagramPreviewBlock.Request
+    private let context: GraphvizRenderContext
+    private let renderer: any GraphvizDiagramRendering
+
+    init(source: String, context: GraphvizRenderContext, renderer: any GraphvizDiagramRendering) {
+        request = DiagramPreviewBlock.Request(source, fingerprint: context.fingerprint)
+        self.context = context
+        self.renderer = renderer
+    }
 
     var body: some View {
-        DiagramPreviewBlock(source: source, fingerprint: context.fingerprint,
-                            identifier: "graphvizDiagram", render: render)
+        DiagramPreviewBlock(request: request, identifier: "graphvizDiagram", render: render)
     }
 
     private func render() async -> DiagramPreviewBlock.Output? {
-        let fence = GraphvizFence(source: source, sourceRange: 0 ..< 0)
+        let fence = GraphvizFence(source: request.source, sourceRange: 0 ..< 0)
         do {
             let diagram = try await renderer.render(fence, context: context)
             guard !Task.isCancelled else { return nil }

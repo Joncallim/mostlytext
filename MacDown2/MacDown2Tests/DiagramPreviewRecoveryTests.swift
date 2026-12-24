@@ -84,7 +84,7 @@ struct DiagramPreviewRecoveryTests {
             #expect(bounds.height >= 16)
             #expect(bounds.minX >= window.frame.midX - column / 2)
             #expect(bounds.maxX <= window.frame.midX + column / 2)
-            #expect(window.contentLayoutRect.contains(bounds))
+            #expect(window.convertToScreen(window.contentLayoutRect).contains(bounds))
             #expect(renderer.inputs.count == 1)
         }
         try press(#require(find("mermaidDiagramRetry", in: window)))

@@ -13,17 +13,22 @@ import SwiftUI
 /// image so the "Copy as SVG" context menu (issue #86) can copy the real
 /// vector markup rather than the raster snapshot the user sees on screen.
 struct MermaidDiagramBlockView: View {
-    let source: String
-    let context: MermaidRenderContext
-    let renderer: any MermaidDiagramRendering
+    private let request: DiagramPreviewBlock.Request
+    private let context: MermaidRenderContext
+    private let renderer: any MermaidDiagramRendering
+
+    init(source: String, context: MermaidRenderContext, renderer: any MermaidDiagramRendering) {
+        request = DiagramPreviewBlock.Request(source, fingerprint: context.fingerprint)
+        self.context = context
+        self.renderer = renderer
+    }
 
     var body: some View {
-        DiagramPreviewBlock(source: source, fingerprint: context.fingerprint,
-                            identifier: "mermaidDiagram", render: render)
+        DiagramPreviewBlock(request: request, identifier: "mermaidDiagram", render: render)
     }
 
     private func render() async -> DiagramPreviewBlock.Output? {
-        let fence = MermaidFence(source: source, sourceRange: 0 ..< 0)
+        let fence = MermaidFence(source: request.source, sourceRange: 0 ..< 0)
         do {
             let diagram = try await renderer.render(fence, context: context)
             guard !Task.isCancelled else { return nil }

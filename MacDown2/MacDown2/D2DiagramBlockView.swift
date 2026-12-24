@@ -11,17 +11,22 @@ import SwiftUI
 /// resolution-independent vector display on screen, not merely a fixed
 /// raster image.
 struct D2DiagramBlockView: View {
-    let source: String
-    let context: D2RenderContext
-    let renderer: any D2DiagramRendering
+    private let request: DiagramPreviewBlock.Request
+    private let context: D2RenderContext
+    private let renderer: any D2DiagramRendering
+
+    init(source: String, context: D2RenderContext, renderer: any D2DiagramRendering) {
+        request = DiagramPreviewBlock.Request(source, fingerprint: context.fingerprint)
+        self.context = context
+        self.renderer = renderer
+    }
 
     var body: some View {
-        DiagramPreviewBlock(source: source, fingerprint: context.fingerprint,
-                            identifier: "d2Diagram", render: render)
+        DiagramPreviewBlock(request: request, identifier: "d2Diagram", render: render)
     }
 
     private func render() async -> DiagramPreviewBlock.Output? {
-        let fence = D2Fence(source: source, sourceRange: 0 ..< 0)
+        let fence = D2Fence(source: request.source, sourceRange: 0 ..< 0)
         do {
             let diagram = try await renderer.render(fence, context: context)
             guard !Task.isCancelled else { return nil }
