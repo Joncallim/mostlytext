@@ -2250,3 +2250,19 @@ range after the reveal, return focus to the editor, type a character
 through its input client and undo. A deliberate single reveal owns
 one range. A scroll without a selection change and Select All Matches
 must keep their multiple ranges. Preserve cancellation of older reveals.
+
+### Find matches that include a caret and a word
+
+A search can yield both empty matches and real text ranges. AppKit
+may display only the primary range. Drawing just additional carets
+would leave any other words invisible even though the next keystroke
+can replace them. Test a real mixed query in a mounted text view.
+After clearing Find, compare the visible word with the same native
+primary alone. Check deliberate multi-edit and Undo separately from
+the next plain click, including a click on the already visible caret.
+
+If a range is missing, draw only the visible missing selection segments,
+respect native selection drawing, and leave storage, syntax styling,
+input composition and undo untouched. A definite new single placement
+must retire fallback ranges without affecting Option-click, rectangular
+selection or a scroll-only handoff.

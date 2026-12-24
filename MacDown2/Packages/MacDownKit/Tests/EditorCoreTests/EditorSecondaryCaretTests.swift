@@ -2,6 +2,7 @@ import AppKit
 @testable import EditorCore
 import Foundation
 import Testing
+import TextSearch
 
 /// EPIC-22 Slice 3b-i — the multi-caret rendering foundation §6.10
 /// designed: every caret beyond the primary one lives only in
@@ -65,6 +66,54 @@ struct EditorSecondaryCaretTests {
             for pixelY in 0 ..< bitmap.pixelsHigh {
                 guard let pixel = bitmap.colorAt(x: pixelX, y: pixelY)?.usingColorSpace(.deviceRGB) else { continue }
                 if pixel.redComponent - max(pixel.greenComponent, pixel.blueComponent) > 0.3 {
+                    count += 1
+                }
+            }
+        }
+        return count
+    }
+
+    @Test func mixedSearchShowsEveryReplacementTarget() async throws {
+        let text = "zero cat"
+        let mounted = try mount(text: text)
+        defer { mounted.window.orderOut(nil) }
+        let system = mounted.system
+        let view = mounted.textView
+        let model = EditorFindModel(query: "(?=zero)|cat", options: SearchOptions(isRegex: true))
+        try #require(await model.updateMatches(in: text))
+        let targets = try #require(model.selectionSetForAllMatches)
+        let caret = NSRange(location: 0, length: 0)
+        let word = NSRange(location: 5, length: 3)
+        try #require(targets.ranges == [caret, word] && targets.primaryRange == caret)
+        system.selectedRange = caret
+        let baseline = try render(view)
+        system.selectionSet = targets
+        system.scrollToVisible(utf16Range: caret)
+        system.setFindHighlights(matches: [], currentIndex: nil)
+        try #require(system.selectionSet == targets)
+        let highlighted = try render(view)
+        let frame = view.convert(mounted.window.convertFromScreen(
+            view.firstRect(forCharacterRange: word, actualRange: nil)
+        ), from: nil)
+        try #require(frame.width > 0 && frame.height > 0)
+        #expect(changedPixels(baseline, highlighted, in: frame, bounds: view.bounds) > 10)
+        view.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(system.text == "xzero x")
+        try #require(system.undoManager.canUndo)
+        system.undoManager.undo()
+        #expect(system.text == text)
+    }
+
+    private func changedPixels(_ before: NSBitmapImageRep, _ after: NSBitmapImageRep,
+                               in target: NSRect, bounds: NSRect) -> Int {
+        var count = 0
+        for pixelY in 0 ..< before.pixelsHigh {
+            for pixelX in 0 ..< before.pixelsWide {
+                let point = NSPoint(x: (CGFloat(pixelX) + 0.5) * bounds.width / CGFloat(before.pixelsWide),
+                                    y: (CGFloat(pixelY) + 0.5) * bounds.height / CGFloat(before.pixelsHigh))
+                guard target.contains(point) || target.contains(NSPoint(x: point.x, y: bounds.height - point.y))
+                else { continue }
+                if before.colorAt(x: pixelX, y: pixelY) != after.colorAt(x: pixelX, y: pixelY) {
                     count += 1
                 }
             }
