@@ -168,3 +168,74 @@ placeholder images. Its first run also lacked the comparison licence at
 the host path inside the guest. Keep that issue open. The normal Release
 app contained no test entry point. Candidate verification and hosted
 checks remain separate.
+
+## Keyboard focus and the Format menu · 24 December
+
+A user who opens Find should see Bold turn off before typing. Escape
+and a second Command-F should enable it again only if the editor
+actually regained focus. A stale menu gives misleading feedback even
+when the command itself refuses to change the wrong document.
+
+### First failure
+
+On [05c522e7](https://github.com/Joncallim/mostlytext/commit/05c522e7ed3d2b39bb7466557015b8be38690642)
+the [hosted original](https://github.com/Joncallim/mostlytext/actions/runs/51541511190/job/159299995453)
+failed EditingAssistsUITests.swift:249 on macOS 26.7.3 with Xcode
+26.0.1. The positive control, document, sidebar, return to document
+and query existence steps passed. The 21.571 s original check failed
+before it could type in Find. Both accessibility snapshots of Bold
+still had `enabled = true`. The recording showed a caret in Find.
+The [first receipt](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8030117343)
+retains the archive digest and scope.
+
+### Ownership and verification
+
+The key window supplies the actual responder. Its coordinator owns
+the observation revision that causes the menu to read it again.
+A SwiftUI keyboard equivalent can run the command without
+DocumentWindow.sendEvent. A field editing notification does not
+guarantee notification when an empty query simply gains focus.
+
+Run the production command on a registered, mounted Markdown window
+without passing through sendEvent. Require actual editor eligibility
+before the transfer. Inspect the responder, revision and command guard
+before typing. Check both return routes and unchanged document bytes.
+If notification is missing, refresh from the synchronous Find transfer
+after the responder changes. Include the fallback that clears editor
+focus. Keep query identity, modal, selection, composition and action
+guards. Do not add a timer, force a menu open, alter every keystroke,
+or change the original test or its time limit. Check the original UI
+case again on the proposed revision.
+
+### Reproduction and correction
+
+A mounted regression in [e21d2b0a](https://github.com/Joncallim/mostlytext/commit/e21d2b0af59d430477561321d33e26541f39f4d2)
+caught the lost notification without a timer or a synthetic invalid
+selection. The registered Markdown window really gave the field editor
+focus. Bold refused to act, then became eligible again on dismissal.
+The command revision stayed at 2 at both transfers for both Escape
+and a second toggle. The first Debug run failed four expectations.
+Its log SHA-256 is
+`cd3c613dce42fd421ff7e7a0912055ad8cf7bee7414b860d263c6b190e591699`.
+
+[66090c52](https://github.com/Joncallim/mostlytext/commit/66090c52483de10051fbf1a4391c85174d81c432)
+compares the actual responder across the synchronous transfer and
+refreshes the owning window's command state on change. The correction
+also covers relinquishing the editor if the field is not ready. It
+does not enable the command on its own. Independent code review found
+no further blocking concern in the transfer, editor guards or tests.
+
+On a disposable arm64 macOS 26.6.2 guest the serial, foreground Swift
+Testing app host ran the production views and coordinator. It used
+the locked packages, a test entry point and the existing command,
+Find layout and navigation tests. The new test includes both return
+paths, the disabled action and exact editor and file bytes.
+
+| Build | Passed | Duration | Log SHA-256 |
+|---|---:|---:|---|
+| Debug | 26/26 | 3.907 s | `a888dc69a5485e5e1d0bc40b3bca560af23c88e002c0a69bcd647ad21ed68a07` |
+| Release | 26/26 | 3.841 s | `cdba558e93de03a694316e1323e56e6027836527bea18d0edeb34cd595cd3513` |
+
+These checks exercise the focus transfer and command state. The
+original automation still has to read the actual menu on the proposed
+head. Neither its assertions nor its timeout changed.

@@ -50,7 +50,7 @@ extension WindowCoordinator {
             guard model.isActive, system.textView.window === window, system.canApplyCommandEdit,
                   !FindQueryInput.isComposing(in: window) else { return }
             if !FindQueryInput.takeFocus(for: model, in: window), window.firstResponder === system.textView {
-                window.makeFirstResponder(nil)
+                FindQueryInput.moveFocus(to: nil, in: window)
             }
             return
         }
