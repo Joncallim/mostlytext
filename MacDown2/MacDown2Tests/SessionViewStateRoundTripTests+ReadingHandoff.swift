@@ -35,16 +35,29 @@ extension SessionViewStateRoundTripTests {
         }
     }
 
-    @Test("Marked input arriving during publication cannot replace a committed cursor")
-    func readingDuringComposition() async throws {
+    @Test("Marked input arriving during publication cannot replace a committed cursor", arguments: [false, true])
+    func readingDuringComposition(movedDuringSave: Bool) async throws {
         try await withReadingWindow { mounted, editor, tab, sessions in
             let coordinator = mounted.fixture.coordinator
             let view = editor.textView
             try #require(mounted.window.makeFirstResponder(view))
-            let end = tab.document.text.utf16.count
-            editor.selectedRange = NSRange(location: end, length: 0)
+            let controller = mounted.fixture.controller
+            if movedDuringSave {
+                let draft = tab.document.text + "draft"
+                editor.setText(draft)
+                controller.model.tabStore.updateActiveDocument { $0.edited(text: draft) }
+                controller.updateTitleAndEditedState()
+                await coordinator.awaitScheduledSessionSaveForTesting()
+            }
+            let document = try #require(controller.model.activeDocument)
+            let end = document.text.utf16.count
+            let caret = NSRange(location: end, length: 0)
+            editor.selectedRange = movedDuringSave ? NSRange(location: 3, length: 2) : caret
             coordinator.afterSessionRecoveryPersisted = {
                 coordinator.afterSessionRecoveryPersisted = nil
+                if movedDuringSave {
+                    editor.selectedRange = caret
+                }
                 view.setMarkedText("拼音", selectedRange: NSRange(location: 2, length: 0),
                                    replacementRange: NSRange(location: NSNotFound, length: 0))
             }
@@ -53,8 +66,15 @@ extension SessionViewStateRoundTripTests {
             try #require(view.hasMarkedText() && editor.selectedRange.location == end + 2)
             try #require(result.persisted)
             let record = try #require(sessions.session?.tabs.first)
+            try #require(editor.committedSelectionForSession == caret)
             #expect(record.cursorPosition == end)
             #expect(record.selectionLength == 0)
+            if movedDuringSave {
+                try #require(document.state == .dirty)
+                #expect(record.documentRecoveryEpoch == document.recoveryEpoch)
+                let saved = try await document.recoveryBuffer.load(for: document.id, epoch: document.recoveryEpoch)
+                #expect(saved?.utf8.elementsEqual(document.text.utf8) == true)
+            }
             #expect(sessions.workspaceState.editorReadingPositions[tab.id] == nil)
 
             // A second publication can begin while the same IME still owns

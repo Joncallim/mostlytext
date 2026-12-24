@@ -106,3 +106,23 @@ blocked recovery, launch, selection and restore controls. Repeat the
 ordinary file sequence including the preserved-state restart. Stop
 on stale source, lost history, failed restoration or interference with
 explicit publication. Keep the exact signed-app checks separate.
+
+## Late selection and composition
+
+A user can move from a selection to a caret and begin composing
+while a publication is waiting for recovery. At publication, use the
+most recent committed primary range belonging to the captured
+document. Never read the provisional caret, retain an old selection
+just because it still fits, or derive a reading hint from marked
+text. A second publication during the same composition must agree.
+Retain the existing validation of tab, lifetime, text and generation.
+A cursor move alone must not trigger a new write.
+
+Extend the mounted reading handoff test. Keep the original clean
+file case. In a dirty file, start from an in-bounds selection. Move
+to the end immediately before composing inside the held writer.
+Before attempting a second publication, inspect the saved range,
+epoch, recovered source and absence of a reading hint. If the
+selection is stale, use the same pre-composition selection as the
+initial snapshot when refreshing the range. Skip geometry refresh
+until the marked text has ended. No new observer or timer is needed.
