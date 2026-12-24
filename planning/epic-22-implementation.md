@@ -1,5 +1,45 @@
 # EPIC-22 implementation architecture: Editor essentials (power-text workflows before macOS 1.0)
 
+## 24 December · Which selection survives a document action?
+
+A person can add a second selection below the first and make it primary.
+Find, In Selection, Format JSON and a reload should agree about which
+selection that is. A new document should also keep its own editor through
+first save, composition and closing. A JSON Outline action while Preview
+Only is active should select its destination when the editor reappears.
+
+### Contract for the integrated review
+
+Main at `e7040b45` and the pending editor work at `216b5461` use a single
+active document per window. A new window can precede its tab while recovery
+is being prepared. AppKit orders disjoint ranges by location. Only the
+editor selection set knows which range is primary. These two differences
+matter at the existing integration points.
+
+* The external-file controller must look up the editor for the tab owned
+  by its window, including an initially empty window. Explicit bindings
+  in isolated tests remain exact. Keep the lifecycle, URL, composition,
+  closed-window and revision guards. A missing editor never borrows a
+  different window's editor.
+* The viewport snapshot and whole-document formatting retain the live
+  primary range. Continue to collapse multiple selections on replacing
+  document contents and clamp the surviving range. Never revive stale
+  secondary ranges. Preserve pending scroll ownership and undo policy.
+* Use the primary for both the Find opening anchor and a fresh selection
+  scope. A later search still uses the retained scope and exact revision.
+  Keep marked input and a lost selection protected.
+* Resolve a JSON Outline jump against the exact current document and
+  analysis. Keep visible-editor behavior. A hidden editor may retain a
+  validated selection using the existing Markdown route. Never expose
+  hidden UI, change focus, or mutate a stale document or marked input.
+
+Exercise these boundaries first on the unchanged product with two disjoint
+native ranges, growth and shrink, a delayed new tab and window, and exact
+and canonically different JSON. Repeat the failing cases, existing lifecycle
+and input tests and required integration checks after the repair. Keep
+first failures, ordinary production execution and final signed evidence
+separate. No new persistent state or access grants are needed.
+
 > **22 December 2026** · The [owner amendment](RELEASE_HARDENING.md)
 > moves only the large-file 50 ms edit-to-visible-highlighting target to
 > 1.0.1. Keep measuring this path for 1.0. The 100-caret budget is separate.
