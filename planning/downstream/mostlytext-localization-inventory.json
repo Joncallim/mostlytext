@@ -25252,6 +25252,42 @@
       "review_state": "unknown_no_native_review_record_in_checkout"
     },
     {
+      "target": "TextFilters",
+      "catalog": "MacDown2/Packages/MacDownKit/Sources/TextFilters/Resources/Localizable.xcstrings",
+      "bundle": "Bundle.module (SwiftPM processed resource)",
+      "key": "insufficient memory for %@",
+      "source_default_value": "insufficient memory for %@",
+      "translator_comment": "Cause after a command failed to start. Keep the single placeholder for the system operation, such as strdup(argv0).",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [
+          {
+            "position": 1,
+            "type": "@"
+          }
+        ],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
       "target": "TextSearch",
       "catalog": "MacDown2/Packages/MacDownKit/Sources/TextSearch/Resources/Localizable.xcstrings",
       "bundle": "Bundle.module (SwiftPM processed resource)",
