@@ -48,11 +48,24 @@ struct FindQueryInput: NSViewRepresentable {
         (window?.firstResponder as? NSTextInputClient)?.hasMarkedText() == true
     }
 
+    /// A menu key equivalent can bypass DocumentWindow.sendEvent.
+    /// A field can also gain focus without any text editing notification.
+    /// Refresh command eligibility only after the responder has changed.
+    @discardableResult
+    static func moveFocus(to target: NSResponder?, in window: NSWindow) -> Bool {
+        let previous = window.firstResponder
+        let accepted = window.makeFirstResponder(target)
+        if previous !== window.firstResponder {
+            (window as? DocumentWindow)?.coordinator?.commandStateDidChange()
+        }
+        return accepted
+    }
+
     static func takeFocus(for model: EditorFindModel, in window: NSWindow) -> Bool {
         guard model.isActive, window.isKeyWindow, window.attachedSheet == nil, !isComposing(in: window),
               let root = window.contentView, let field = query(in: root, for: model),
               field.window === window, !field.isHiddenOrHasHiddenAncestor,
-              window.makeFirstResponder(field) else { return false }
+              moveFocus(to: field, in: window) else { return false }
         return field.currentEditor() === window.firstResponder
     }
 
@@ -69,7 +82,7 @@ struct FindQueryInput: NSViewRepresentable {
               receiver === field.currentEditor() || field.enclosingScrollView
               .map({ receiver.isDescendant(of: $0) }) == true
         else { return }
-        window.makeFirstResponder(source)
+        moveFocus(to: source, in: window)
     }
 
     private static func query(in root: NSView, for model: EditorFindModel) -> QueryField? {
