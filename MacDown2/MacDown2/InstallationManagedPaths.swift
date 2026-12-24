@@ -12,24 +12,17 @@ enum InstallationManagedPaths {
         let store = WorkspaceSessionStore(fileURL: locations.session)
         let snapshot = try store.installationSnapshot()
         guard var session = snapshot.session else { return }
-        let recovery = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        var moves: [DraftMove] = []
         var changed = false
         for index in session.tabs.indices {
             let original = session.tabs[index]
             if let old = original.fileURL, let new = mapped(old, from: source, to: locations.dataDirectory) {
                 try validateOwned(new, beneath: locations.dataDirectory)
-                let epoch = original.documentRecoveryEpoch
-                if let epoch {
-                    await recovery.adoptRecoveryEpoch(epoch)
-                }
-                let oldContent = try await recovery.load(for: old.absoluteString, epoch: epoch)
-                let newContent = try await recovery.load(for: new.absoluteString, epoch: epoch)
-                if let content = oldContent ?? newContent {
-                    let result = await recovery.migrateWithOutcome(from: old.absoluteString, to: new.absoluteString,
-                                                                   content: content, sourceEpoch: epoch,
-                                                                   destinationEpoch: epoch)
-                    guard result.isComplete else { throw LegacyMigrationFailure.invalidRecord }
-                }
+                moves.append(DraftMove(
+                    source: old.standardizedFileURL.absoluteString,
+                    destination: new.standardizedFileURL.absoluteString,
+                    epoch: original.documentRecoveryEpoch
+                ))
                 session.tabs[index].fileURL = new
                 changed = true
             }
@@ -43,8 +36,79 @@ enum InstallationManagedPaths {
                 changed = true
             }
         }
+        if !moves.isEmpty {
+            try await relocateDrafts(moves, in: session, directory: locations.recovery)
+        }
         if changed, !store.publishInstallationSession(session, expecting: snapshot.rawDigest) {
             throw LegacyMigrationFailure.transactionExists
+        }
+    }
+
+    private struct DraftMove {
+        let source: String
+        let destination: String
+        let epoch: UUID?
+
+        /// Reading a UUID draft can follow a durable redirect. Only the
+        /// exact interrupted move is evidence for publishing this path.
+        func validate(_ links: [RecoveryMigration]) throws -> Bool {
+            let lifetime = epoch?.uuidString.lowercased()
+            var resuming = false
+            for link in links {
+                if lifetime == nil || link.sourceEpoch == lifetime {
+                    guard link.sourceDocumentID != destination else { throw LegacyMigrationFailure.invalidRecord }
+                    if link.sourceDocumentID == source {
+                        guard link.sourceEpoch == lifetime, link.destinationDocumentID == destination,
+                              link.destinationEpoch == lifetime else { throw LegacyMigrationFailure.invalidRecord }
+                        resuming = true
+                    }
+                }
+                if link.destinationDocumentID == destination, lifetime == nil || link.destinationEpoch == lifetime {
+                    guard link.sourceDocumentID == source, link.sourceEpoch == lifetime else {
+                        throw LegacyMigrationFailure.invalidRecord
+                    }
+                }
+            }
+            return resuming
+        }
+    }
+
+    /// Validate every touched path against the complete proposed session
+    /// before migrating anything in the copied installation. Unrelated
+    /// ordinary tabs retain their original URLs.
+    private static func relocateDrafts(_ moves: [DraftMove], in session: WorkspaceSession,
+                                       directory: URL) async throws {
+        let paths = session.tabs.compactMap { $0.fileURL?.standardizedFileURL.absoluteString }
+        let counts = Dictionary(grouping: paths, by: { $0 }).mapValues(\.count)
+        let recovery = RecoveryBuffer(recoveryDirectory: directory)
+        let links = try await recovery.pendingMigrations()
+        var writes: [(DraftMove, String)] = []
+        for move in moves {
+            guard counts[move.destination] == 1 else { throw LegacyMigrationFailure.invalidRecord }
+            let resuming = try move.validate(links)
+            if let epoch = move.epoch {
+                await recovery.adoptRecoveryEpoch(epoch)
+            }
+            let original = try await recovery.load(for: move.source, epoch: move.epoch)
+            let existing = try await recovery.load(for: move.destination, epoch: move.epoch)
+            if let original, let existing, !original.utf8.elementsEqual(existing.utf8) {
+                throw LegacyMigrationFailure.invalidRecord
+            }
+            guard !resuming || existing != nil else { throw LegacyMigrationFailure.invalidRecord }
+            if let original {
+                writes.append((move, original))
+            } else if existing != nil, move.epoch != nil {
+                // Legacy moves have no UUID redirect between removal and
+                // publication. An unlinked UUID draft has no such excuse.
+                throw LegacyMigrationFailure.invalidRecord
+            }
+        }
+        for (move, content) in writes {
+            let result = await recovery.migrateWithOutcome(
+                from: move.source, to: move.destination, content: content,
+                sourceEpoch: move.epoch, destinationEpoch: move.epoch
+            )
+            guard result.isComplete else { throw LegacyMigrationFailure.invalidRecord }
         }
     }
 

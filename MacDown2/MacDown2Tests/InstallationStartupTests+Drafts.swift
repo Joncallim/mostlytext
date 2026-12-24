@@ -189,3 +189,46 @@ extension InstallationStartupTests {
         #expect(try await fresh.load(for: locations.snippets.absoluteString, epoch: draft.epoch) == nil)
     }
 }
+
+extension InstallationStartupTests {
+    @Test(arguments: [false, true])
+    func destinationOnlyRecoveryNeedsALegacySessionOrTheMatchingRedirect(legacy: Bool) async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let old = fixture.old.appendingPathComponent("snippets.json")
+        try Data("{}".utf8).write(to: old)
+        let epoch = legacy ? nil : UUID()
+        let tab = TabRecord(id: UUID(), fileURL: old, documentRecoveryEpoch: epoch)
+        let store = WorkspaceSessionStore(fileURL: fixture.old.appendingPathComponent("session.json"))
+        try #require(store.saveSessionVerified(WorkspaceSession(tabs: [tab])))
+        try FileManager.default.copyItem(at: fixture.old, to: fixture.final)
+        let locations = ApplicationStorageLocations(dataDirectory: fixture.final, preservedDirectory: fixture.old)
+        let snapshot = try Data(contentsOf: locations.session)
+        let buffer = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        let destination = locations.snippets.standardizedFileURL.absoluteString
+        let text = "draft e\u{301}\r\n"
+        if let epoch {
+            await buffer.adoptRecoveryEpoch(epoch)
+            try #require(try await buffer.saveCurrentLifetime(
+                content: text,
+                for: destination,
+                version: 1,
+                epoch: epoch
+            ))
+            await #expect(throws: LegacyMigrationFailure.invalidRecord) {
+                try await InstallationManagedPaths.relocate(from: fixture.old, to: locations)
+            }
+            #expect(try Data(contentsOf: locations.session) == snapshot)
+        } else {
+            try await buffer.save(content: text, for: old.absoluteString)
+            let moved = await buffer.migrateWithOutcome(from: old.absoluteString, to: destination, content: text)
+            try #require(moved.isComplete)
+            try await InstallationManagedPaths.relocate(from: fixture.old, to: locations)
+            let final = WorkspaceSessionStore(fileURL: locations.session)
+            #expect(final.loadSession()?.tabs.first?.fileURL == locations.snippets.standardizedFileURL)
+        }
+        let fresh = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        #expect(try await fresh.pendingMigrations().isEmpty)
+        #expect(try await fresh.load(for: destination, epoch: epoch)?.utf8.elementsEqual(text.utf8) == true)
+    }
+}
