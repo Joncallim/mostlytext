@@ -1,3 +1,4 @@
+import FileCore
 import Foundation
 import Workspace
 
@@ -20,6 +21,31 @@ final class FakeSessionStore: WorkspaceSessionStoring {
 
     func saveSession(_ session: WorkspaceSession) {
         savedSession = session
+    }
+}
+
+/// One fixture per Swift Testing case. A fake session alone still lets an edited
+/// document publish recovery to the account's default Application Support folder.
+@MainActor
+final class WorkspaceTestStorage {
+    private let directory: URL
+    let buffer: RecoveryBuffer
+
+    init() {
+        directory = temporaryDirectory()
+        buffer = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+    }
+
+    func loadDocument(at url: URL, fileStore: FileStore = FileStore()) throws -> FileDocument {
+        try FileDocument(fileURL: url, fileStore: fileStore, recoveryBuffer: buffer).load()
+    }
+
+    func makeTabStore() -> TabStore {
+        TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
+    }
+
+    deinit {
+        cleanup(directory)
     }
 }
 
