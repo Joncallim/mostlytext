@@ -120,10 +120,11 @@ extension CommandStdinIntegrationTests {
         defer { fixture.close() }
         let store = fixture.store
         store.ambiguous = true
+        let competingEpoch = UUID()
         var writes = 0
         store.afterWrite = { [unowned store] attempted in
             writes += 1
-            simulateReadback(observation, of: attempted, in: store)
+            simulateReadback(observation, of: attempted, in: store, competingEpoch: competingEpoch)
         }
         let bytes = Data("pipe\r\ncafe\u{301}".utf8)
         let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
@@ -137,17 +138,26 @@ extension CommandStdinIntegrationTests {
         #expect(writes == 1)
         #expect(fixture.coordinator.commandStdinStages.isEmpty)
         if observation == "published" {
+            try #require(fixture.coordinator.controllers.count == 1)
+            let owner = try #require(fixture.coordinator.controllers.first)
+            #expect(owner.window?.isVisible == true)
+            let live = try #require(owner.model.activeDocument)
+            #expect(Data(live.text.utf8) == bytes)
             let restart = TabStore(sessionStore: store.base, recoveryBuffer: fixture.recovery)
             await restart.restoreSessionIfNeeded()
             let restored = try #require(restart.activeTab?.document)
             #expect(Data(restored.text.utf8) == bytes)
             #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
-            #expect(fixture.coordinator.controllers.first?.model.activeDocument?.recoveryEpoch == restored
-                .recoveryEpoch)
+            #expect(live.id == restored.id)
+            #expect(live.recoveryEpoch == restored.recoveryEpoch)
         } else {
             #expect(mailbox.snapshot?.events == [.rejected(requestID: request.id, reason: .recoveryUnavailable)])
             #expect(fixture.coordinator.controllers.isEmpty)
-            #expect(store.base.loadSession()?.tabs.count == 1)
+            let saved = try #require(store.base.loadSession())
+            #expect(saved.tabs.count == 1)
+            if observation == "replaced" {
+                #expect(saved.tabs.first?.documentRecoveryEpoch == competingEpoch)
+            }
             if observation == "partial" || observation == "unreadable" {
                 // Refusal cannot erase a write that actually reached its destination.
                 store.observation = nil
@@ -200,7 +210,9 @@ extension CommandStdinIntegrationTests {
         return mailbox
     }
 
-    private func simulateReadback(_ observation: String, of attempted: WorkspaceSession, in store: Store) {
+    private func simulateReadback(
+        _ observation: String, of attempted: WorkspaceSession, in store: Store, competingEpoch: UUID
+    ) {
         switch observation {
         case "partial": store.observation = .partiallyReadable(attempted)
         case "unreadable": store.observation = .unreadable
@@ -210,7 +222,7 @@ extension CommandStdinIntegrationTests {
                 return
             }
             var other = attempted
-            other.tabs[0].documentRecoveryEpoch = UUID()
+            other.tabs[0].documentRecoveryEpoch = competingEpoch
             #expect(store.base.saveSessionVerified(other))
         default: break
         }
