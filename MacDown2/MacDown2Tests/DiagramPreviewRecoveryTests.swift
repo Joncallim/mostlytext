@@ -114,6 +114,7 @@ struct DiagramPreviewRecoveryTests {
         let request = MutableRequest()
         let renderer = TestRenderer()
         renderer.holdSecond = true
+        renderer.lateSuccess = change == .context || change == .removal
         let window = mount(MutableBlock(request: request, renderer: renderer))
         defer {
             renderer.release()
@@ -159,7 +160,7 @@ struct DiagramPreviewRecoveryTests {
     }
 
     @Observable
-    private final class MutableRequest {
+    fileprivate final class MutableRequest {
         var decomposed = false
         var screen = false
         var visible = true
@@ -260,6 +261,7 @@ private final class TestRenderer: MermaidDiagramRendering, D2DiagramRendering, G
 
     var firstFailure: (any Error)? = MermaidRenderError.timedOut
     var holdSecond = false
+    var lateSuccess = false
     var holding: Bool {
         held != nil
     }
@@ -282,7 +284,9 @@ private final class TestRenderer: MermaidDiagramRendering, D2DiagramRendering, G
         if holdSecond, inputs.count == 2 {
             await withCheckedContinuation { held = $0 }
             cancelledOnReturn = Task.isCancelled
-            throw MermaidRenderError.rendererUnavailable
+            if !lateSuccess {
+                throw MermaidRenderError.rendererUnavailable
+            }
         }
         let png = Data(base64Encoded:
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
