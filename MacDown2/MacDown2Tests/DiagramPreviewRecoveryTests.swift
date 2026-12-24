@@ -60,11 +60,12 @@ struct DiagramPreviewRecoveryTests {
         }
     }
 
-    @Test
-    func changingLocaleKeepsTheFailureAndOffersAnUnclippedAction() async throws {
+    @Test(arguments: [200, 64, 47])
+    func translatedRetryFitsTheAvailableColumn(_ points: Int) async throws {
+        let column = CGFloat(points)
         let request = MutableRequest()
         let renderer = TestRenderer()
-        let window = mount(MutableBlock(request: request, renderer: renderer).frame(width: 200))
+        let window = mount(MutableBlock(request: request, renderer: renderer).frame(width: column).clipped())
         defer { window.close() }
         try await HeadingNativeHarness.requireOwnAccessibilityRole()
         let choices = [("en", "Retry"), ("fr", "Réessayer"), ("ja", "再試行"), ("pl", "Spróbuj ponownie")]
@@ -79,8 +80,11 @@ struct DiagramPreviewRecoveryTests {
             let button: AnyObject = node
             let bounds = try #require(button.accessibilityFrame?())
             let width = (translation as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 13)]).width
-            #expect(bounds.width >= width)
-            #expect(bounds.minX >= window.frame.midX - 100 && bounds.maxX <= window.frame.midX + 100)
+            #expect(bounds.width >= (points == 200 ? width : 20))
+            #expect(bounds.height >= 16)
+            #expect(bounds.minX >= window.frame.midX - column / 2)
+            #expect(bounds.maxX <= window.frame.midX + column / 2)
+            #expect(window.contentLayoutRect.contains(bounds))
             #expect(renderer.inputs.count == 1)
         }
         try press(#require(find("mermaidDiagramRetry", in: window)))
@@ -110,7 +114,7 @@ struct DiagramPreviewRecoveryTests {
     }
 
     @Test(arguments: Replacement.allCases)
-    func retiredRetryCannotPublishOrConsumeANewerAction(_ change: Replacement) async throws {
+    func changingTheRequestDiscardsHeldResultsAndAnotherFailureAllowsRetry(_ change: Replacement) async throws {
         let request = MutableRequest()
         let renderer = TestRenderer()
         renderer.holdSecond = true
@@ -140,6 +144,7 @@ struct DiagramPreviewRecoveryTests {
             try await wait { find("mermaidDiagramLoading", in: window) == nil }
         } else if change != .anotherFailure {
             // The new image must arrive while the old task is still suspended.
+            try await wait { renderer.inputs.count == 3 }
             _ = try await waitFor("mermaidDiagramImage", in: window)
             try #require(renderer.inputs.count == 3)
             #expect((renderer.inputs[1] != renderer.inputs[2]) == (change == .spelling))
