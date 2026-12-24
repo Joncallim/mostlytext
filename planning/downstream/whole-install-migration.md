@@ -105,3 +105,8 @@ For recovery candidates returned from that directory, require an
 exact UTF-8 filename in the same physical parent. Do not case-fold
 document identifiers, UUIDs or filenames, and do not promote a lossy
 legacy name to a direct binding.
+
+A case-sensitive volume can store two physical folders named
+`Recovery` and `recovery`. Preserve dates under either spelling.
+Compare versions only inside the same enumerated directory, even
+when a different folder happens to contain an identical document key.

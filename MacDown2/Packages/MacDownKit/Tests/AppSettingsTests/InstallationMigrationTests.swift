@@ -327,3 +327,25 @@ extension InstallationMigrationTests {
         #expect(try Data(contentsOf: saved.appendingPathComponent(newer)) == Data("uuid".utf8))
     }
 }
+
+extension InstallationMigrationTests {
+    /// A case-sensitive installation can contain both physical directories.
+    /// Exercise the plan even on a case-insensitive test volume.
+    @Test func matchingDigestInAnotherFolderIsNotACompetingRevision() throws {
+        let digest = String(repeating: "d", count: 64)
+        let epoch = UUID().uuidString.lowercased()
+        func record(_ name: String) -> InstallationTreeEntry {
+            InstallationTreeEntry(path: name + ".recovery.md", directory: false,
+                                  identity: InstallationFileIdentity(stat()), digest: nil)
+        }
+
+        let main = try #require(record("Recovery/" + digest).recoveryFamily)
+        let alias = try #require(record("recovery/" + digest).recoveryFamily)
+        #expect(main != alias)
+        #expect(record("Recovery/" + digest + "." + epoch).recoveryFamily == main)
+        #expect(record("recovery/" + digest + "." + epoch).recoveryFamily == alias)
+        #expect(record("Recovery/" + digest + ".backup").recoveryFamily == nil)
+        #expect(record("Recovery/Archive/" + digest).recoveryFamily == nil)
+        #expect(record("Recovery/" + digest.uppercased()).recoveryFamily == nil)
+    }
+}
