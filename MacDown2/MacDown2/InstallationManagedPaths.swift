@@ -41,6 +41,12 @@ enum InstallationManagedPaths {
         }
     }
 
+    private struct DraftInput {
+        let id: String
+        let text: String
+        let copyOnly: Bool
+    }
+
     private struct DraftMove {
         let sources: Set<String>
         let destination: URL
@@ -79,35 +85,53 @@ enum InstallationManagedPaths {
         }
 
         func payload(in recovery: RecoveryBuffer, links: [RecoveryMigration],
-                     preserved: RecoveryBuffer) async throws -> (String, String)? {
+                     preserved: URL) async throws -> DraftInput? {
             let resuming = try resumingSource(links)
             if let epoch {
                 await recovery.adoptRecoveryEpoch(epoch)
-            } else {
-                for id in sources.union([target]) {
-                    guard try await recovery.installationUsesDirectKey(for: id) else {
-                        throw LegacyMigrationFailure.invalidRecord
-                    }
-                }
-            }
-            var selected: (String, String)?
-            for id in sources {
-                guard let text = try await recovery.load(for: id, epoch: epoch) else { continue }
-                guard selected == nil, resuming == nil || resuming == id else {
-                    throw LegacyMigrationFailure.invalidRecord
-                }
-                selected = (id, text)
+            } else if try await !recovery.installationUsesDirectKey(for: target) {
+                throw LegacyMigrationFailure.invalidRecord
             }
             let existing = try await recovery.load(for: target, epoch: epoch)
             guard resuming == nil || existing != nil else { throw LegacyMigrationFailure.invalidRecord }
+            var selected: DraftInput?
+            for id in sources {
+                guard let input = try await read(id, from: recovery, preserved: preserved, existing: existing) else {
+                    continue
+                }
+                guard selected == nil, resuming == nil || resuming == id else {
+                    throw LegacyMigrationFailure.invalidRecord
+                }
+                selected = input
+            }
             if let existing {
-                if let (_, text) = selected {
-                    guard text.utf8.elementsEqual(existing.utf8) else { throw LegacyMigrationFailure.invalidRecord }
-                } else {
-                    try await checkLegacyReplay(existing, in: preserved)
+                guard let selected else {
+                    try await checkLegacyReplay(existing, in: RecoveryBuffer(recoveryDirectory: preserved))
+                    return nil
+                }
+                guard selected.text.utf8.elementsEqual(existing.utf8) else {
+                    throw LegacyMigrationFailure.invalidRecord
+                }
+                if selected.copyOnly {
+                    return nil
                 }
             }
             return selected
+        }
+
+        private func read(_ id: String, from recovery: RecoveryBuffer,
+                          preserved: URL, existing: String?) async throws -> DraftInput? {
+            if epoch == nil, try await !recovery.installationUsesDirectKey(for: id) {
+                guard let copy = try await recovery.installationEpochCopy(for: id, preserved: preserved) else {
+                    throw LegacyMigrationFailure.invalidRecord
+                }
+                if copy.moved != nil, existing == nil {
+                    throw LegacyMigrationFailure.invalidRecord
+                }
+                return DraftInput(id: id, text: copy.moved ?? copy.text, copyOnly: true)
+            }
+            guard let text = try await recovery.load(for: id, epoch: epoch) else { return nil }
+            return DraftInput(id: id, text: text, copyOnly: false)
         }
 
         private func checkLegacyReplay(_ existing: String, in preserved: RecoveryBuffer) async throws {
@@ -131,7 +155,10 @@ enum InstallationManagedPaths {
             if values.volumeSupportsCaseSensitiveNames == true {
                 return path
             }
-            return path.folding(options: .caseInsensitive, locale: Locale(identifier: "en_US_POSIX"))
+            return path.precomposedStringWithCanonicalMapping.folding(
+                options: [.caseInsensitive, .widthInsensitive],
+                locale: Locale(identifier: "en_US_POSIX")
+            )
         }
         let paths = session.tabs.compactMap { $0.fileURL.map(key) }
         let counts = Dictionary(grouping: paths, by: { $0 }).mapValues(\.count)
@@ -143,6 +170,7 @@ enum InstallationManagedPaths {
     private struct DraftTransfer {
         let move: DraftMove
         let source: String
+        let copyOnly: Bool
         let digest: SHA256.Digest
     }
 
@@ -152,23 +180,33 @@ enum InstallationManagedPaths {
                                        locations: ApplicationStorageLocations) async throws {
         try validateDestinations(moves, session: session, root: locations.dataDirectory)
         let recovery = RecoveryBuffer(recoveryDirectory: locations.recovery)
-        let backup = locations.preservedDirectory.appendingPathComponent("Recovery", isDirectory: true)
-        let preserved = RecoveryBuffer(recoveryDirectory: backup)
+        let preserved = locations.preservedDirectory.appendingPathComponent("Recovery", isDirectory: true)
         let links = try await recovery.pendingMigrations()
         var writes: [DraftTransfer] = []
         for move in moves {
-            if let (id, text) = try await move.payload(in: recovery, links: links, preserved: preserved) {
-                writes.append(DraftTransfer(move: move, source: id, digest: SHA256.hash(data: Data(text.utf8))))
+            if let input = try await move.payload(in: recovery, links: links, preserved: preserved) {
+                writes.append(DraftTransfer(
+                    move: move, source: input.id, copyOnly: input.copyOnly,
+                    digest: SHA256.hash(data: Data(input.text.utf8))
+                ))
             }
         }
         for transfer in writes {
             let move = transfer.move
-            guard let (id, content) = try await move.payload(in: recovery, links: links, preserved: preserved),
-                  id == transfer.source, SHA256.hash(data: Data(content.utf8)) == transfer.digest else {
+            guard let input = try await move.payload(in: recovery, links: links, preserved: preserved),
+                  input.id == transfer.source, input.copyOnly == transfer.copyOnly,
+                  SHA256.hash(data: Data(input.text.utf8)) == transfer.digest else {
                 throw LegacyMigrationFailure.invalidRecord
             }
+            if input.copyOnly {
+                guard try await recovery.copyInstallationEpoch(input.text, to: move.target) else {
+                    throw LegacyMigrationFailure.invalidRecord
+                }
+                continue
+            }
             let result = await recovery.migrateWithOutcome(
-                from: id, to: move.target, content: content, sourceEpoch: move.epoch, destinationEpoch: move.epoch
+                from: input.id, to: move.target, content: input.text, sourceEpoch: move.epoch,
+                destinationEpoch: move.epoch
             )
             guard result.isComplete else { throw LegacyMigrationFailure.invalidRecord }
         }

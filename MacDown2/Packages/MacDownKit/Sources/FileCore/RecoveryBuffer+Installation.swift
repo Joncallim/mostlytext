@@ -20,6 +20,52 @@ public extension RecoveryBuffer {
         return try Self.readExactUTF8(at: path)
     }
 
+    /// A version-one session can still restore a UUID payload. Confirm
+    /// the same unique owner in the two verified copies before using it.
+    /// If removing the unversioned record exposed an older UUID, only
+    /// the newer, preserved unversioned bytes can prove an interrupted move.
+    func installationEpochCopy(for id: String, preserved: URL) throws -> (text: String, moved: String?)? {
+        try loadFenceLedgerIfNeeded()
+        let direct = recoveryURL(for: id, epoch: nil)
+        guard try !Self.recoveryItemExists(direct),
+              try Self.recoveryItemExists(preserved, directory: true),
+              let selected = try recoveryURLToLoad(for: id, epoch: nil) else { return nil }
+        let prefix = documentDigest(id) + "."
+        let suffix = ".recovery.md"
+        let name = selected.lastPathComponent
+        guard name.hasPrefix(prefix), name.hasSuffix(suffix),
+              let epoch = UUID(uuidString: String(name.dropFirst(prefix.count).dropLast(suffix.count))),
+              selected == recoveryURL(for: id, epoch: epochIdentifier(epoch)) else { return nil }
+
+        let saved = preserved.appendingPathComponent(name)
+        for directory in [recoveryDirectory, preserved] {
+            let candidates = try FileManager.default.contentsOfDirectory(atPath: directory.path).filter {
+                $0.hasPrefix(prefix) && $0.hasSuffix(suffix)
+                    && UUID(uuidString: String($0.dropFirst(prefix.count).dropLast(suffix.count))) != nil
+            }
+            guard candidates == [name] else { return nil }
+        }
+        guard try Self.recoveryItemExists(saved), try Self.recoveryItemExists(selected) else { return nil }
+        let text = try Self.readExactUTF8(at: selected)
+        guard try Self.readExactUTF8(at: saved).utf8.elementsEqual(text.utf8) else { return nil }
+
+        let unversioned = preserved.appendingPathComponent(direct.lastPathComponent)
+        guard try Self.recoveryItemExists(unversioned) else { return (text, nil) }
+        let keys: Set<URLResourceKey> = [.contentModificationDateKey]
+        guard let original = try saved.resourceValues(forKeys: keys).contentModificationDate,
+              let newer = try unversioned.resourceValues(forKeys: keys).contentModificationDate,
+              newer > original else { return nil }
+        return try (text, Self.readExactUTF8(at: unversioned))
+    }
+
+    /// A UUID selected by a pre-epoch session must remain intact. Write
+    /// only a new unversioned destination and never remove a fallback path.
+    func copyInstallationEpoch(_ text: String, to destination: String) throws -> Bool {
+        try loadFenceLedgerIfNeeded()
+        guard try recoveryURLToLoad(for: destination, epoch: nil) == nil else { return false }
+        return writeMigrationDestination(text, id: destination, version: nil, epoch: nil) == nil
+    }
+
     /// Never initialize an older recovery owner by ignoring a future ledger
     /// member. This read-only check does not quarantine, repair or rewrite it.
     static func admitsInstallationLedger(_ data: Data) -> Bool {
