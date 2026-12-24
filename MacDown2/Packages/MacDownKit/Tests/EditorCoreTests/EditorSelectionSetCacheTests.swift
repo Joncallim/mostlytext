@@ -33,6 +33,37 @@ import Testing
 struct EditorSelectionSetCacheTests {
     private let support = EditingAssistIntegrationSupport.self
 
+    enum Navigation: CaseIterable {
+        case assignment, reveal, animatedReveal
+    }
+
+    @Test(arguments: Navigation.allCases, [0, 3])
+    func choosingOnlyThePrimaryAfterScrollingRetiresOtherRanges(_ navigation: Navigation,
+                                                                secondaryLength: Int) throws {
+        let source = "cat xxx cat"
+        let system = support.makeSystem(text: source)
+        let window = support.mountInWindow(system)
+        defer { window.orderOut(nil) }
+        let first = NSRange(location: 0, length: secondaryLength)
+        let match = NSRange(location: 8, length: 3)
+        let multiple = EditorSelectionSet(ranges: [first, match], primaryIndex: 1)
+        system.selectionSet = multiple
+        system.scrollToVisible(utf16Range: match)
+        try #require(system.selectionSet == multiple)
+        switch navigation {
+        case .assignment: system.selectedRange = match
+        case .reveal, .animatedReveal:
+            system.revealSelection(utf16Range: match, flash: false, animated: navigation == .animatedReveal)
+        }
+        try #require(system.textView.selectedRanges.map(\.rangeValue) == [match])
+        #expect(system.selectionSet == EditorSelectionSet(single: match))
+        system.textView.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(system.text.utf8.elementsEqual("cat xxx x".utf8))
+        try #require(system.undoManager.canUndo)
+        system.undoManager.undo()
+        #expect(system.text.utf8.elementsEqual(source.utf8))
+    }
+
     @Test func selectionSetReflectsRealAppKitSelectedRanges() {
         let system = support.makeSystem(text: "one two three")
         let window = support.mountInWindow(system)
