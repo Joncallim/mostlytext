@@ -70,6 +70,21 @@ extension RecoveryBuffer {
         case recovered(RecoveredDraft)
     }
 
+    /// Until the session can be published, its old key can lead straight
+    /// back to the detached draft. Only this handoff gives a new untitled
+    /// tab its managed recovery epoch as its document ID. Require the
+    /// exact direct link and the current ledger owner on a cold restore.
+    func detachedSessionEpoch(for owner: RecoveryLifetime, from source: RecoveryLifetime) -> UUID? {
+        guard let epoch = UUID(uuidString: owner.epoch), RecoveryLifetimeEpoch.generation(for: owner.epoch) != nil,
+              owner.documentID.utf8.elementsEqual(epoch.uuidString.utf8),
+              liveEpochs[owner.epoch] == nil,
+              fenceLedger.currentByDocument[documentDigest(owner.documentID)] == owner.epoch,
+              let link = fenceLedger.migrations[source.fenceKey],
+              link.destinationDocumentID.utf8.elementsEqual(owner.documentID.utf8),
+              link.destinationEpoch == owner.epoch else { return nil }
+        return epoch
+    }
+
     /// A saved session can still name an old path after a failed rename.
     /// Neither a delayed launch nor a second restore may displace a newer
     /// owner. Keep the original path readable until the ledger commit.

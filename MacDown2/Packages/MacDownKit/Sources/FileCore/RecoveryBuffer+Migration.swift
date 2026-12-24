@@ -222,11 +222,13 @@ package extension RecoveryBuffer {
                 if owner.epoch == current, let resolved = UUID(uuidString: owner.epoch) {
                     return SessionDraft(content: content, epoch: resolved, untitledID: nil)
                 }
+            } else if let resumed = detachedSessionEpoch(for: owner, from: cursor) {
+                return SessionDraft(content: content, epoch: resumed, untitledID: owner.documentID)
             } else {
                 // Another file can already own the old path. Do not
                 // grant the rescued draft permission to save over it.
-                let independent = current == nil || current == start ? nil : UUID().uuidString
                 let fresh = try mintRecoveryEpoch()
+                let independent = current == nil || current == start ? nil : fresh.uuidString
                 liveEpochs[fresh.uuidString.lowercased()] = .recovered(
                     RecoveredDraft(documentID: independent ?? id, source: cursor, owner: owner, digest: digest(content))
                 )
