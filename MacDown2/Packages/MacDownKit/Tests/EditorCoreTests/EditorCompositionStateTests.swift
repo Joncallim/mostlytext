@@ -66,6 +66,46 @@ struct EditorCompositionStateTests {
 }
 
 extension EditorCompositionStateTests {
+    @Test func backspaceDuringAnAccentDoesNotLeaveAnEmptyUndoStep() async throws {
+        let source = "## Heading\r\n"
+        let model = CompositionReplacementModel(source)
+        let (system, window) = mountCompositionEditor(model)
+        defer { window.orderOut(nil) }
+        let view = system.textView
+        try #require(window.makeFirstResponder(view))
+        system.selectedRange = NSRange(location: 3, length: 0)
+        view.insertText("a", replacementRange: unset)
+        try await waitForUndoBoundary(in: system, window: window)
+        let typed = "## aHeading\r\n"
+        try #require(system.text == typed)
+        view.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
+        try #require(view.hasMarkedText())
+        let backspace = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: window.windowNumber, context: nil,
+            characters: "\u{7f}", charactersIgnoringModifiers: "\u{7f}", isARepeat: false, keyCode: 51
+        ))
+        view.keyDown(with: backspace)
+        try await waitForUndoBoundary(in: system, window: window)
+        try #require(!view.hasMarkedText())
+        try #require(system.text == typed)
+        #expect(model.text == typed)
+        #expect(system.selectedRange == NSRange(location: 4, length: 0))
+        system.undoManager.undo()
+        try await waitForUndoBoundary(in: system, window: window)
+        #expect(system.text == source)
+        #expect(model.text == source)
+        #expect(system.selectedRange == NSRange(location: 3, length: 0))
+        #expect(!system.undoManager.canUndo)
+        try #require(system.undoManager.canRedo)
+        system.undoManager.redo()
+        try await waitForUndoBoundary(in: system, window: window)
+        #expect(system.text == typed)
+        #expect(model.text == typed)
+        #expect(system.selectedRange == NSRange(location: 4, length: 0))
+        #expect(system.lineIndex == EditorLineIndex(text: typed as NSString))
+    }
+
     @Test func repeatedMarkedEditsStaySeparateFromTypingAndReplayInBothDirections() async throws {
         let source = "👩🏻‍💻\r\n"
         let model = CompositionReplacementModel(source)

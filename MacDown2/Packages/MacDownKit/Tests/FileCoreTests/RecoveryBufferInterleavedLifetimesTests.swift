@@ -96,7 +96,8 @@ struct RecoveryBufferInterleavedLifetimesTests {
         #expect(await !first.edited(text: "stale").persistRecovery())
     }
 
-    @Test func renamingBackToASavedPathKeepsItsNewDraftReachable() async throws {
+    @Test(arguments: [false, true])
+    func renamingBackToASavedPathKeepsItsNewDraftReachable(confirmed: Bool) async throws {
         let (buffer, directory) = makeBuffer()
         defer { try? FileManager.default.removeItem(at: directory) }
         let original = directory.appendingPathComponent("A")
@@ -106,11 +107,19 @@ struct RecoveryBufferInterleavedLifetimesTests {
             for: first.id, version: first.mutationGeneration, epoch: first.recoveryEpoch
         ).isAbsent)
         let second = try await first.renamed(to: directory.appendingPathComponent("B"), preparedBy: buffer)
+        if confirmed {
+            try #require(await buffer.acknowledgeMigration(
+                from: first.id, sourceEpoch: first.recoveryEpoch,
+                to: second.id, destinationEpoch: second.recoveryEpoch
+            ).isAbsent)
+        }
         let back = try await second.renamed(to: original, preparedBy: buffer).edited(text: "new")
         #expect(await back.persistRecovery())
         let reader = RecoveryBuffer(recoveryDirectory: directory)
         for path in [first, second, back] {
-            #expect(try await reader.load(for: path.id, epoch: path.recoveryEpoch) == "new")
+            let expected: String? = path.id == first.id && path.recoveryEpoch == first.recoveryEpoch && confirmed
+                ? nil : "new"
+            #expect(try await reader.load(for: path.id, epoch: path.recoveryEpoch) == expected)
         }
         #expect(await !first.edited(text: "delayed").persistRecovery())
     }
