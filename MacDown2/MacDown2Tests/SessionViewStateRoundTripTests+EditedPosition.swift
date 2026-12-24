@@ -231,6 +231,7 @@ extension SessionViewStateRoundTripTests {
         await coordinator.awaitScheduledSessionSaveForTesting()
         #expect(sessions.publicationCount == before)
         #expect(coordinator.saveTask == nil)
+        #expect(await !coordinator.saveSessionResult(allowingSaveAsPublicationFor: second.model).persisted)
         await first.model.retryRecoveryCleanup()
         try #require(!first.model.hasPendingRecoveryCleanup)
         try await waitForCondition { sessions.publicationCount > before }

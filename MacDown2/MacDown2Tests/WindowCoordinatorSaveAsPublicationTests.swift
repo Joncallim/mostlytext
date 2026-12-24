@@ -168,6 +168,54 @@ struct WindowCoordinatorSaveAsPublicationTests {
         #expect(model.activeDocument == nil)
     }
 
+    @Test func anotherSaveAsCannotSkipAnUnwritableSessionOrLoseAnEdit() async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let model = try fixture.openDraft("A")
+        fixture.sessions.acceptsWrites = true
+        try #require(await fixture.coordinator.saveSession())
+        let second = fixture.url("B")
+        let final = fixture.url("C")
+        fixture.sessions.acceptsWrites = false
+        try await model.saveAs(to: second, expecting: #require(model.activeDocument))
+        try #require(model.hasPendingRecoveryCleanup)
+        let latest = "still on B e\u{301}\r\n"
+        model.tabStore.updateActiveDocument { $0.edited(text: latest) }
+        let current = try #require(model.activeDocument)
+        await model.saveAs(to: final, expecting: current)
+
+        #expect(!FileManager.default.fileExists(atPath: final.path))
+        #expect(model.activeDocument?.recoveryEpoch == current.recoveryEpoch)
+        #expect(model.hasPendingRecoveryCleanup)
+        #expect(fixture.coordinator.hasPendingSaveAsDestination(second))
+        try await fixture.expectRestoredDraft(latest)
+        fixture.sessions.acceptsWrites = true
+        await model.saveAs(to: final, expecting: current)
+        #expect(try Data(contentsOf: final) == Data(latest.utf8))
+        #expect(!model.hasPendingRecoveryCleanup)
+    }
+
+    @Test func aWindowRemovedDuringMovePublicationCannotAcknowledgeTheRedirect() async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let model = try fixture.openDraft("A")
+        let source = try #require(model.activeDocument)
+        fixture.sessions.acceptsWrites = true
+        try #require(await fixture.coordinator.saveSession())
+        let owner = try #require(fixture.coordinator.controllers.first)
+        defer { owner.close() }
+        fixture.coordinator.afterSessionRecoveryPersisted = { [weak coordinator = fixture.coordinator] in
+            coordinator?.afterSessionRecoveryPersisted = nil
+            coordinator?.controllers.removeAll()
+        }
+        try await fixture.move(model, to: fixture.url("B"))
+        #expect(fixture.coordinator.controllers.isEmpty)
+        let redirects = try await source.recoveryBuffer.pendingMigrations()
+        #expect(redirects.contains { $0.sourceDocumentID == source.id })
+        #expect(fixture.sessions.loadSession()?.tabs.first?.fileURL == source.fileURL)
+        try await fixture.expectRestoredDraft(WindowSessionFixture.draft)
+    }
+
     @Test func saveSessionReportsFailureWhenNoControllerCanOwnAnUnverifiedPublication() async {
         let sessions = ToggleSessionStore()
         let preferences = FileTreePreferences.isolated()
