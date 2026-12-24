@@ -204,10 +204,7 @@ struct ViewportCaretReflowTests {
         await session.waitForPendingParse()
         let heading = (source as NSString).range(of: "Final")
         let insertion = NSRange(location: heading.location, length: 0)
-        system.revealSelection(utf16Range: insertion, flash: false)
-        container.widthTracksTextView = false
-        let before = try #require(system.visibleUTF16Range)
-        try #require(NSLocationInRange(insertion.location, before))
+        try establishVisibleInsertion(insertion, in: system, scroll: scroll, container: container)
         scroll.contentView.postsBoundsChangedNotifications = false
         let publish = try #require(session.onPublication)
         let clip = scroll.contentView.bounds
@@ -357,6 +354,20 @@ extension ViewportCaretReflowTests {
             #expect(completed == 1)
             #expect(model.text == source)
         }
+    }
+
+    private func establishVisibleInsertion(_ insertion: NSRange, in system: EditorTextSystem,
+                                           scroll: NSScrollView, container: NSTextContainer) throws {
+        // Parse completion does not establish a settled wrapping width.
+        // Finish tiling before selecting, not between reveal and readback.
+        scroll.layoutSubtreeIfNeeded()
+        container.widthTracksTextView = false
+        system.layoutManager.textViewportLayoutController.layoutViewport()
+        system.textView.layoutSubtreeIfNeeded()
+        system.revealSelection(utf16Range: insertion, flash: false)
+        let before = try #require(system.visibleUTF16Range)
+        try #require(NSLocationInRange(insertion.location, before))
+        try requireVisibleInsertion(insertion, system: system, scroll: scroll)
     }
 
     private func requireVisibleInsertion(_ target: NSRange, system: EditorTextSystem, scroll: NSScrollView) throws {
