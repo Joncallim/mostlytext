@@ -146,7 +146,11 @@ def run_debug_groups(selection, root, environment, output):
             tests, suites = map(int, counts[0])
             if not tests or not suites or (index == 0 and suites != len(DEBUG_ORACLES)):
                 raise SystemExit("Empty or incomplete Debug selection")
-            for witness in DEBUG_ORACLES.values():
+            witnesses = [*DEBUG_ORACLES.values(), "inWordInsertionKeepsOneMegabyteVisibleCapturesExact",
+                         "realSectionCapturesPaintThroughPublicStylerAcrossEditsAndViewportMoves"]
+            if index == 0 and tests < len(witnesses):
+                raise SystemExit("Too few full-parse comparisons")
+            for witness in witnesses:
                 if part.count("Test " + witness + "() passed") != (1 if index == 0 else 0):
                     raise SystemExit("Missing or duplicated full-parse comparison: " + witness)
             status.update(tests=tests, suites=suites)
