@@ -67,3 +67,5 @@ b770fcd806e8ac0af319e63d15c361f108a0e8c7c63356f95f2897938dfacf5a  guest23-p8-opt
 5a153d8fbd669a4d87bda7d37b877e5ede44cb08870ae81fea4ea86cc746030e  review-68-caret.md
 558253eb44d75b604eb9b7422c78f22b240ad03c412f4bbcaedc40bbc25109cb  review-68-scroller.md
 ```
+
+[Follow-up on immediate caret visibility during resize](reveal.md)

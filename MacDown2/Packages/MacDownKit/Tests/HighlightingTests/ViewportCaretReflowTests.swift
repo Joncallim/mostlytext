@@ -204,10 +204,7 @@ struct ViewportCaretReflowTests {
         await session.waitForPendingParse()
         let heading = (source as NSString).range(of: "Final")
         let insertion = NSRange(location: heading.location, length: 0)
-        system.revealSelection(utf16Range: insertion, flash: false)
-        container.widthTracksTextView = false
-        let before = try #require(system.visibleUTF16Range)
-        try #require(NSLocationInRange(insertion.location, before))
+        try establishVisibleInsertion(insertion, in: system, scroll: scroll, container: container)
         scroll.contentView.postsBoundsChangedNotifications = false
         let publish = try #require(session.onPublication)
         let clip = scroll.contentView.bounds
@@ -318,5 +315,69 @@ private final class ReflowSource {
     var text: String
     init(_ text: String) {
         self.text = text
+    }
+}
+
+extension ViewportCaretReflowTests {
+    @Test("One selection reveal keeps the caret visible when the scrollbar changes the wrap width",
+          arguments: [130, 164, 550], [false, true])
+    func immediateRevealAcrossScrollerTransition(width: Int, lockWidth: Bool) async throws {
+        let source = String(repeating: "plain words ", count: 25) + "\n\n## Final\n\n"
+            + String(repeating: "ordinary paragraph\n", count: 53000)
+        let target = NSRange(location: (source as NSString).range(of: "Final").location, length: 0)
+        try await withEditor(source: source) { system, highlighter, model in
+            let view = system.textView
+            let window = try #require(view.window)
+            let host = try #require(window.contentView)
+            let scroll = try #require(view.enclosingScrollView)
+            let container = try #require(view.textContainer)
+            let session = try #require(highlighter.viewportSession)
+            scroll.scrollerStyle = .legacy
+            scroll.tile()
+            await session.waitForPendingParse()
+            window.setContentSize(NSSize(width: width, height: 290))
+            host.layoutSubtreeIfNeeded()
+            system.scrollOffset = 295
+            scroll.scrollerStyle = .overlay
+            scroll.tile()
+            window.setContentSize(NSSize(width: 550, height: 290))
+            scroll.scrollerStyle = .legacy
+            scroll.tile()
+            try #require(scroll.scrollerStyle == .legacy)
+            var completed = 0
+            system.revealSelection(utf16Range: target, flash: false) { completed += 1 }
+            if lockWidth {
+                container.widthTracksTextView = false
+            }
+            try requireVisibleInsertion(target, system: system, scroll: scroll)
+            #expect(system.selectedRange == target)
+            #expect(completed == 1)
+            #expect(model.text == source)
+        }
+    }
+
+    private func establishVisibleInsertion(_ insertion: NSRange, in system: EditorTextSystem,
+                                           scroll: NSScrollView, container: NSTextContainer) throws {
+        // Parse completion does not establish a settled wrapping width.
+        // Finish tiling before selecting, not between reveal and readback.
+        scroll.layoutSubtreeIfNeeded()
+        container.widthTracksTextView = false
+        system.layoutManager.textViewportLayoutController.layoutViewport()
+        system.textView.layoutSubtreeIfNeeded()
+        system.revealSelection(utf16Range: insertion, flash: false)
+        let before = try #require(system.visibleUTF16Range)
+        try #require(NSLocationInRange(insertion.location, before))
+        try requireVisibleInsertion(insertion, system: system, scroll: scroll)
+    }
+
+    private func requireVisibleInsertion(_ target: NSRange, system: EditorTextSystem, scroll: NSScrollView) throws {
+        let visible = try #require(system.visibleUTF16Range)
+        #expect(NSLocationInRange(target.location, visible))
+        let caret = try #require(system.insertionRect(target, in: scroll))
+        let bounds = scroll.contentView.bounds
+        #expect(caret.height > 0)
+        #expect(caret.minY >= bounds.minY)
+        #expect(caret.maxY <= bounds.maxY)
+        #expect(caret.minX >= bounds.minX && caret.minX < bounds.maxX)
     }
 }

@@ -172,6 +172,7 @@ public extension EditorTextSystem {
             )
         } else if isCurrent() {
             textView.scrollRangeToVisible(clamped)
+            settleImmediateInsertion(clamped, during: reveal)
         }
         if flash, isCurrent() {
             textView.showFindIndicator(for: clamped)

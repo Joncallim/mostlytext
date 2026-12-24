@@ -48,6 +48,44 @@ struct EditorSourceRevealTests {
         }
     }
 
+    @Test("New navigation during an immediate selection reveal wins without a late scroll")
+    func cancelImmediateInsertion() async throws {
+        try await withWindow { system, scroll, tail in
+            var completions = 0
+            let target = NSRange(location: tail.location, length: 0)
+            var interrupted = false
+            scroll.onNextRead = {
+                interrupted = true
+                system.scrollOffset = 0
+            }
+            system.revealSelection(utf16Range: target, flash: false) { completions += 1 }
+            try #require(interrupted)
+            #expect(completions == 1)
+            #expect(system.scrollOffset < 100)
+            #expect(system.sourceReveal == nil)
+        }
+    }
+
+    @Test("A replacement scroll cancels the insertion correction even with the same selection")
+    func cancelWhileMeasuringInsertion() async throws {
+        try await withWindow { system, scroll, tail in
+            let target = NSRange(location: tail.location, length: 0)
+            system.selectedRange = target
+            system.scrollOffset = 0
+            let reveal = try #require(system.beginSourceReveal(at: target.location))
+            var interrupted = false
+            scroll.onNextRead = {
+                interrupted = true
+                system.scrollOffset = 0
+            }
+            system.settleImmediateInsertion(target, during: reveal)
+            try #require(interrupted)
+            #expect(system.selectedRange == target)
+            #expect(system.scrollOffset < 100)
+            #expect(system.sourceReveal == nil)
+        }
+    }
+
     @Test("An invalidated position cannot be reported at the end of a jump")
     func cancellationInsideFinalRead() async throws {
         try await withWindow { system, scroll, _ in
@@ -354,38 +392,5 @@ private extension EditorSourceRevealTests {
             #expect(clip.onRead == nil)
             #expect(system.scrollView === newer)
         }
-    }
-}
-
-@MainActor
-private final class SourceRevealScrollView: NSScrollView {
-    var onNextRead: (@MainActor () -> Void)?
-
-    override var contentView: NSClipView {
-        get {
-            let action = onNextRead
-            onNextRead = nil
-            action?()
-            return super.contentView
-        }
-        set { super.contentView = newValue }
-    }
-}
-
-/// AppKit can tile a zero-sized clip again before the delayed frame pass.
-/// Control one observation without changing its window or document view.
-@MainActor
-private final class ReadingClipView: NSClipView {
-    var pendingLayout = false
-    var onRead: (@MainActor () -> Void)?
-
-    override var bounds: NSRect {
-        get {
-            let action = onRead
-            onRead = nil
-            action?()
-            return pendingLayout ? .zero : super.bounds
-        }
-        set { super.bounds = newValue }
     }
 }

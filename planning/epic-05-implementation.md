@@ -917,3 +917,25 @@ an unmeasured edit at a later redraw. Check the visible paragraph, the
 actual wrapped segment, the exact selection and the model. Retain the
 original reflow test and its controls, including focus changes. Do not
 add a new layout pass or another correction loop.
+
+### Reveal an insertion while the scrollbar changes the wrap width
+
+A separate hosted failure occurred before the edit or focus change.
+The test had not established that layout was ready at the visible width.
+Retain its initial visibility requirement and verify the actual insertion
+segment too. Establish width and layout before exercising the redraw.
+
+A mounted control exposed a second problem during a real change of
+scroller style and window size. At widths of 130 and 164 points the
+first immediate reveal could stop above the selected line. At the
+ordinary width, a jump from a starting offset of 295 points instead
+reached the correct line. These observations do not identify the
+precise sequence on the hosted runner.
+
+Exercise a single immediate selection reveal at both narrow widths and
+the ordinary width. Measure independently with automatic width tracking
+and after fixing the observed width. Check exact selection, text and
+one completion. If the first scroll leaves the current insertion outside
+the clip, correct it synchronously under the existing reveal owner.
+Do not schedule another scroll, follow typing, or interfere with a new
+selection, reader scroll, text change, remount or composition.

@@ -97,6 +97,20 @@ extension EditorTextSystem {
         observer.onScrollChange?(top)
     }
 
+    /// A changing scrollbar can replace the wrap estimate while AppKit
+    /// scrolls. Measure the selected insertion and allow at most one more
+    /// native scroll on this turn. Never follow subsequent typing or layout.
+    func settleImmediateInsertion(_ target: NSRange, during reveal: EditorSourceReveal?) {
+        guard target.length == 0, let reveal else { return }
+        func isCurrent() -> Bool {
+            ownsReveal(reveal) && selectedRange == target
+        }
+        guard isCurrent(), let caret = insertionRect(target, in: reveal.scroll), isCurrent() else { return }
+        let visible = reveal.scroll.contentView.bounds
+        guard EditorCaretJump.correction(for: caret, in: visible) != nil, isCurrent() else { return }
+        textView.scrollRangeToVisible(target)
+    }
+
     func ensureLayout(for range: NSRange) {
         let documentStart = contentStorage.documentRange.location
         guard let start = contentStorage.location(documentStart, offsetBy: range.location),
