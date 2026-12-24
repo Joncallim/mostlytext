@@ -2070,3 +2070,26 @@ normal model push. Do not synthesize an Undo, republish text or wait
 for another render. Test both growing and shrinking digit counts with
 a writable document binding, as well as normal Undo and Redo and
 observer removal on teardown.
+
+### Follow-up after the first integrated run
+
+Closing Find remembers its last hit. Reopening from a newly selected
+range should start at that selection even when the previous query is
+unchanged. Retain the remembered hit for an empty caret and the current
+hit on view remount. Keep the generation and explicit-navigation checks.
+Exercise the keyboard command through the mounted Find bar, including
+the range a single Replace would change.
+
+An editor can have a single native selection while its command model
+still retains secondaries. Verify Format JSON in a mounted editor and
+a stand-alone editor, including formatted bytes and one undo. Install
+the clamped primary through the selection model.
+
+Save As from the recovery notice and a deferred recovery retry may first
+publish a destination through the workspace model. Use the window's existing
+one-shot observation of the published document to catch a URL change that
+the explicit save path missed. Compare the live standardized URL to the
+monitor binding before doing work. Preserve same-URL edit, cancellation,
+managed move, monitor generation and closed-window behavior. Test both
+an untitled and a previously bound document with a real atomic disk edit
+at the new destination, without calling the binding helper from the test.

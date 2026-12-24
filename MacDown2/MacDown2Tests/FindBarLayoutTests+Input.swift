@@ -41,6 +41,43 @@ extension FindBarLayoutTests {
         return FindFixture(coordinator: coordinator, window: window, editor: editor, find: find)
     }
 
+    @Test(arguments: [false, true])
+    func reopeningFindPrefersANewPrimarySelection(_ multiple: Bool) async throws {
+        let source = "cat xxx cat"
+        let test = try mountFind(source)
+        defer { test.close() }
+        let find = test.find
+        let editor = test.editor
+        let first = NSRange(location: 0, length: 3)
+        let second = NSRange(location: 8, length: 3)
+        editor.selectedRange = first
+        test.coordinator.toggleFind(find, in: editor)
+        try await waitForHits(find)
+        try #require(find.currentMatch?.range == first)
+        test.coordinator.toggleFind(find, in: editor)
+        try #require(!find.isActive && find.dismissedAnchor == first.location)
+        test.window.contentView?.layoutSubtreeIfNeeded()
+        await Task.yield()
+        editor.selectionSet = multiple
+            ? EditorSelectionSet(ranges: [first, second], primaryIndex: 1)
+            : EditorSelectionSet(single: second)
+        try #require(editor.selectionSet.primaryRange == second)
+        test.coordinator.toggleFind(find, in: editor)
+        try await waitForHits(find)
+        #expect(find.currentMatch?.range == second)
+        #expect(editor.selectionSet.primaryRange == second)
+        let transaction = try #require(find.replaceCurrentTransaction(with: "dog"))
+        #expect(transaction.replacements.map(\.range) == [second])
+    }
+
+    private func waitForHits(_ find: EditorFindModel) async throws {
+        let limit = ContinuousClock.now.advanced(by: .seconds(3))
+        while find.currentMatch == nil, ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(find.matches.count == 2 && !find.isSearching)
+    }
+
     @Test func immediateQueryInputCannotReplaceTheDocument() async throws {
         let source = "One zebra.\r\nTwo 🦓."
         let test = try mountFind(source)

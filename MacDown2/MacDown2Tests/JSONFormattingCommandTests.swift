@@ -3,6 +3,7 @@ import FileCore
 import Foundation
 import JSONSupport
 @testable import MacDown2
+import SwiftUI
 import Testing
 
 @MainActor
@@ -62,9 +63,19 @@ struct JSONFormattingCommandTests {
 }
 
 extension JSONFormattingCommandTests {
-    @Test func formattingKeepsThePrimaryOfTwoDisjointSelections() async throws {
+    @Test(arguments: [false, true])
+    func formattingKeepsThePrimaryOfTwoDisjointSelections(_ mounted: Bool) async throws {
         let original = #"["cat","cat"]"#
         let selection = Selection(original)
+        let store = EditorTextSystemStore()
+        let identity = UUID().uuidString
+        let attachment = mounted ? DocumentEditorFindNavigationTests.mountInWindow(AnyView(EditorView(
+            text: .constant(original), identity: identity, configuration: .default, store: store
+        ))) : nil
+        defer { attachment?.1.contentView = nil; attachment?.1.close() }
+        if mounted {
+            selection.current?.editor = try #require(store.existingSystem(for: identity))
+        }
         let editor = try #require(selection.current?.editor)
         let top = NSRange(location: 2, length: 3)
         let primary = NSRange(location: 8, length: 3)
@@ -75,7 +86,8 @@ extension JSONFormattingCommandTests {
         let task = try #require(started)
         try #require(await task.value)
         #expect(editor.selectionSet == EditorSelectionSet(single: primary))
-        #expect(editor.text != original)
+        #expect(editor.text.isExactlyEqual(to: "[\n  \"cat\",\n  \"cat\"\n]\n"))
+        #expect(editor.textView.selectedRanges.map(\.rangeValue) == [primary])
         editor.undoManager.undo()
         #expect(editor.text.isExactlyEqual(to: original))
     }

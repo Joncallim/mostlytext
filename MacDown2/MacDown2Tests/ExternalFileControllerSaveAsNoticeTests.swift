@@ -265,3 +265,46 @@ extension DocumentWindowSettingsTests {
         #expect(coordinator.controllers.contains { $0 === owner })
     }
 }
+
+extension DocumentWindowSettingsTests {
+    @Test(arguments: [true, false])
+    func recoverySaveAsFollowsTheDestinationWithoutAnExplicitRebind(_ initiallyUntitled: Bool) async throws {
+        let domain = "notice-save-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let model = coordinator.makeWindowModel()
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(domain)
+        let source = directory.appendingPathComponent("Old.md")
+        let destination = directory.appendingPathComponent("New.md")
+        let original = "Original\r\n"
+        try Data(original.utf8).write(to: source)
+        let recovery = coordinator.recoveryBuffer
+        let document = initiallyUntitled
+            ? FileDocument(text: original, recoveryBuffer: recovery)
+            : try FileDocument(fileURL: source, recoveryBuffer: recovery).load()
+        model.tabStore.newTab(document: document)
+        let owner = coordinator.makeWindowController(model: model)
+        coordinator.addController(owner, addingAsTab: false)
+        let external = owner.externalFileController
+        await external.bindTask?.value
+        try #require(external.boundURL == document.fileURL?.standardizedFileURL)
+        // The recovery notice and its continuation publish via the model directly.
+        await model.saveAs(to: destination, expecting: document)
+        try #require(model.activeDocument?.fileURL?.standardizedFileURL == destination.standardizedFileURL)
+        try #require(try Data(contentsOf: destination) == Data(original.utf8))
+        let helper = ExternalSourceFidelityTests()
+        try await helper.waitUntil("watcher to follow the published destination") {
+            external.boundURL == destination.standardizedFileURL
+        }
+        await external.bindTask?.value
+        let fresh = "On disk\r\n"
+        try Data(fresh.utf8).write(to: destination, options: .atomic)
+        try await helper.waitUntil("atomic destination reload") {
+            model.activeDocument?.text.isExactlyEqual(to: fresh) == true
+                && external.boundEditor?.text.isExactlyEqual(to: fresh) == true
+        }
+        #expect(try Data(contentsOf: source) == Data(original.utf8))
+        #expect(model.activeDocument?.state == .clean)
+    }
+}
