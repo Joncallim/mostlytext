@@ -55,11 +55,14 @@ existing renderer owns admission, execution, cancellation and caching.
 1. A fresh block or a change in exact UTF-8 source or resolved render
    context starts with a clean view identity. A previous image, Copy
    action or retry capability cannot represent the new request.
-2. On success, show the diagram. On timeout or temporary
-   unavailability, retain the inline diagnostic, help text and a
-   keyboard-accessible Retry. For syntax, size, decode and unknown
-   errors keep the diagnostic without a new request. Never treat
-   user text as an action or translation key.
+2. On success, show the diagram. On the typed timeout or
+   renderer-unavailable errors, retain the inline diagnostic, help text and a
+   keyboard-accessible Retry. For syntax, typed source/output size
+   errors, local image decode failures and unknown errors keep the diagnostic without a new request. Never treat
+   user text as an action or translation key. The renderer-unavailable
+   category also includes some deterministic engine refusals (e.g.
+   pixel limits). Preserve that classification without promising that
+   another attempt will succeed.
 3. Accept a press only for the current failed attempt. Withdraw the
    button synchronously. Start the replacement using a SwiftUI task
    scoped to this block. Revalidate on completion. A second failure
