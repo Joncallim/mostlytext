@@ -132,6 +132,8 @@ targets:
         CFBundleShortVersionString: '$(MOSTLYTEXT_RELEASE_VERSION)'
         CFBundleVersion: '$(MOSTLYTEXT_BUILD_NUMBER)'
         MostlyTextDistributionChannel: '$(MOSTLYTEXT_DISTRIBUTION_CHANNEL)'
+        # Sparkle consent belongs to this product, independent of imported app settings.
+        SUDefaultsDomain: app.mostlytext.MostlyText.Updates
         SUFeedURL: '$(MOSTLYTEXT_UPDATE_FEED_URL)'
         SUPublicEDKey: '$(MOSTLYTEXT_UPDATE_PUBLIC_ED_KEY)'
         SUVerifyUpdateBeforeExtraction: true

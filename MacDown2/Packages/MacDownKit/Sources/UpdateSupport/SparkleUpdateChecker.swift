@@ -1,4 +1,5 @@
 import Combine
+import Foundation
 import Sparkle
 
 /// The app owns admission and lifetime. This interface keeps Sparkle outside
@@ -12,12 +13,24 @@ public protocol UpdateChecking: AnyObject {
 
 @MainActor
 public final class SparkleUpdateChecker: UpdateChecking {
+    public static let productionFeed = "https://mostlytext.app/appcast.xml"
+    public static let preferencesDomain = "app.mostlytext.MostlyText.Updates"
+
+    /// Sparkle consults the delegate before any stored feed override.
+    /// Keep it alive for the whole checker lifetime. Sparkle retains it weakly.
+    private final class FeedDelegate: NSObject, SPUUpdaterDelegate {
+        func feedURLString(for _: SPUUpdater) -> String? {
+            SparkleUpdateChecker.productionFeed
+        }
+    }
+
+    private let feedDelegate = FeedDelegate()
     private let controller: SPUStandardUpdaterController
 
     public init() {
         controller = SPUStandardUpdaterController(
             startingUpdater: false,
-            updaterDelegate: nil,
+            updaterDelegate: feedDelegate,
             userDriverDelegate: nil
         )
     }

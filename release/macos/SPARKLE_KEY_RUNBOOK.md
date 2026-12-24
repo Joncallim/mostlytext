@@ -90,6 +90,7 @@ and stapled DMGs together. Do not substitute a closed beta, a dry run or an
 untrusted download for either directory.
 
 Both apps must use the same team and public key, the production channel,
+the separate `app.mostlytext.MostlyText.Updates` preferences domain,
 `https://mostlytext.app/appcast.xml`, macOS 26.0 and both required signature
 flags. Use consecutive build numbers and never move the marketing version
 backwards. The tool compares both app plists to the release summaries and
@@ -134,11 +135,14 @@ Keep the receipt and exact feed bytes. Never modify the signed file.
    create a route, grant access or upload anything. Keep public clients off
    the rehearsal response. Verify the returned feed and image hashes against
    the receipt from the test client.
-2. On an isolated macOS 26 desktop, install the earlier app. Seed preferences,
-   themes, workspace roots and bookmarks, tabs, unsaved recovery text and
-   recent documents. Save a state inventory and source hashes. Use the app's
-   update command, verify the new build and signature, compare state and file
-   bytes, then quit and relaunch twice. Retain first failures. Rehearse the
+2. On an isolated macOS 26 desktop, install the earlier app. Start it normally,
+   quit and reopen it. On a fresh update domain, expect Sparkle to ask on
+   this second launch. Record a choice to decline automatic checks and keep
+   the manual update available. Seed preferences, themes, workspace roots
+   and bookmarks, tabs, unsaved recovery text and recent documents. Save
+   a state inventory and source hashes. Use the app's update command.
+   Verify the new build and signature, then compare state, consent and file
+   bytes. Quit and relaunch twice. Retain first failures. Rehearse the
    legacy import and development namespace migration separately.
 3. Remove rehearsal routing and check public responses again. For the first
    public feed, use the reviewed GitHub Releases asset URL

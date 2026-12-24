@@ -106,6 +106,7 @@ def release_record(evidence, plist_bytes):
     info = plistlib.loads(plist_bytes)
     require(isinstance(info, dict) and info.get('CFBundleIdentifier') == BUNDLE
             and info.get('MostlyTextDistributionChannel') == 'production'
+            and info.get('SUDefaultsDomain') == BUNDLE + '.Updates'
             and info.get('SUFeedURL') == FEED and info.get('LSMinimumSystemVersion') == '26.0'
             and info.get('SUVerifyUpdateBeforeExtraction') is True
             and info.get('SURequireSignedFeed') is True, 'unexpected app or update settings')

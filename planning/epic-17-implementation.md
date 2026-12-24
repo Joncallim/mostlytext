@@ -482,3 +482,41 @@ application or signed launch is exercised by local controls. The binding source
 unit, real-file tests and limits are in `downstream/bounded-cli-metadata.md`.
 This is source hardening for #18/#183, not installed CLI or signed native
 acceptance. Local app/UI targets compile only; full hosted checks remain required.
+
+## Keeping update consent separate from imported settings
+
+Sparkle normally asks about automatic checks on the
+[second launch](https://github.com/sparkle-project/Sparkle/blob/ab7d71291238df6e0492143b120c9b696a35f603/Sparkle/SPUUpdater.m#L398-L421)
+in MostlyText's own updater domain. A development preference must neither choose another
+feed nor grant automatic downloads. A choice made in this domain must
+survive an ordinary upgrade. Keep the migration journal, its hashes and its
+copy of the old settings intact.
+
+Sparkle 2.10.1 reads an optional
+[SUDefaultsDomain](https://sparkle-project.org/documentation/customization/)
+from the bundle. Use `app.mostlytext.MostlyText.Updates`. Otherwise
+[the host](https://github.com/sparkle-project/Sparkle/blob/ab7d71291238df6e0492143b120c9b696a35f603/Sparkle/SUHost.m#L53-L70)
+uses ordinary application defaults. In that case an imported feed takes
+priority over the Info.plist and the old automatic-check preference can
+suppress the first prompt. Keep a strong reference to an updater delegate.
+It returns [the fixed production feed](https://github.com/sparkle-project/Sparkle/blob/ab7d71291238df6e0492143b120c9b696a35f603/Sparkle/SPUUpdater.m#L1154-L1168)
+even if a feed override is present in updater defaults.
+
+Check both settings before activation, before submitting a staged release
+and on both members of the private upgrade rehearsal. Preserve the existing
+key and signed feed checks. Do not start Sparkle until installation is ready.
+Retest with isolated old preferences and explicit opt-in and opt-out in the
+new domain. Confirm the actual prompt and remembered choice separately
+on the installed pair. Development and beta builds remain inactive.
+
+
+An isolated stopped updater from the pinned framework reproduced the failure.
+An application domain containing `SUFeedURL`, `SUEnableAutomaticChecks`
+and `SUAutomaticallyUpdate` overrode the bundled URL and enabled both
+automatic checks and installs. With the dedicated domain, the same probe
+saw the bundled URL and both options off. A conflicting URL in the
+updater domain also left the feed unchanged. Toggling automatic checks
+there changed only the updater's decision. The application values were
+unchanged. This exercise used a temporary bundle and private preference
+suites without starting the updater or issuing a request. Prompt timing
+and a completed upgrade require the running signed app.

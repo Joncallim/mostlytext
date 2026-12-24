@@ -10,6 +10,7 @@ struct UpdateChannelConfigurationTests {
         let valid: [String: Any] = [
             "MostlyTextDistributionChannel": "production",
             "SUFeedURL": "https://mostlytext.app/appcast.xml",
+            "SUDefaultsDomain": "app.mostlytext.MostlyText.Updates",
             "SUPublicEDKey": key,
             "SUVerifyUpdateBeforeExtraction": true,
             "SURequireSignedFeed": true,
@@ -19,6 +20,9 @@ struct UpdateChannelConfigurationTests {
         let invalidValues: [(String, Any)] = [
             ("MostlyTextDistributionChannel", "closed-beta"),
             ("MostlyTextDistributionChannel", "unknown"),
+            ("SUDefaultsDomain", "app.mostlytext.MostlyText"),
+            ("SUDefaultsDomain", ""),
+            ("SUDefaultsDomain", "app.mostlytext.MostlyText.Updates.extra"),
             ("SUFeedURL", "http://mostlytext.app/appcast.xml"),
             ("SUFeedURL", "https://other.example/appcast.xml"),
             ("SUFeedURL", "https://mostlytext.app/appcast.xml?preview=1"),
@@ -33,6 +37,9 @@ struct UpdateChannelConfigurationTests {
         unmarked.removeValue(forKey: "MostlyTextDistributionChannel")
         #expect(!UpdateChannelController.hasReleaseConfiguration(info: unmarked))
 
+        var sharedDefaults = valid
+        sharedDefaults.removeValue(forKey: "SUDefaultsDomain")
+        #expect(!UpdateChannelController.hasReleaseConfiguration(info: sharedDefaults))
         for (field, replacement) in invalidValues {
             var changed = valid
             changed[field] = replacement
