@@ -62,12 +62,16 @@ extension WindowController {
     func captureReadingPosition(in record: inout TabRecord, digest: Data?) -> EditorReadingPosition? {
         guard let tab = model.tabStore.activeTab, tab.id == record.id,
               let editor = editorStore.existingSystem(for: tab.id.uuidString) else { return nil }
-        guard !editor.textView.hasMarkedText(), editor.text.isExactlyEqual(to: tab.document.text) else {
-            return nil
-        }
-        let primary = editor.selectionSet.primaryRange
+        // A selection can move before composition starts during the
+        // recovery write. Keep the last committed range, just as the
+        // initial capture does. The writer still validates the document.
+        let composing = editor.textView.hasMarkedText()
+        guard composing || editor.text.isExactlyEqual(to: tab.document.text),
+              let primary = editor.committedSelectionForSession else { return nil }
         record.cursorPosition = primary.location
         record.selectionLength = primary.length
+        // A marked string changes the visible geometry provisionally.
+        guard !composing else { return nil }
         record.scrollOffset = Double(editor.scrollOffset)
         guard let digest, tab.previewLayout?.showsEditor != false else { return nil }
         let position = editor.requestedOrVisiblePosition()
