@@ -303,7 +303,7 @@ struct WorkspaceCommands: Commands {
                 }
             }
             .keyboardShortcut("f", modifiers: [.command])
-            .disabled(licenseFindAction == nil && coordinator?.keyModel?.hasActiveDocument != true)
+            .disabled(licenseFindAction == nil && coordinator?.keyEditorController == nil)
         }
 
         textFormattingCommands

@@ -16,8 +16,7 @@ extension WindowCoordinator {
     /// already showing. A no-op with no live editor in the key window's
     /// active tab, mirroring `toggleGoToLine()`'s same guard.
     func toggleFind() {
-        guard let originWindow = NSApp.keyWindow,
-              let originController = controllers.first(where: { $0.window == originWindow }),
+        guard let originController = keyEditorController,
               let activeTab = originController.model.tabStore.activeTab,
               let system = originController.editorStore.existingSystem(for: activeTab.id.uuidString)
         else { return }

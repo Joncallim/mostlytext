@@ -110,6 +110,7 @@ extension DocumentEditorSplitView {
                 // return from Preview Only where the tab survived the pane.
                 reportedSelection = editorStore.existingSystem(for: identity)?.selectionSet.primaryRange
                 attachHighlighter()
+                coordinator?.commandStateDidChange()
             }
 
             // `system.text`/`system.lineIndex` are read together from the SAME

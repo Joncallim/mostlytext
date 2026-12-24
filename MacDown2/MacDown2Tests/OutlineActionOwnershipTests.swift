@@ -176,6 +176,7 @@ struct OutlineActionOwnershipTests {
             owner.model.tabStore.setPreviewLayout(.previewOnly, for: id)
             try await waitFor { system.isDetachedFromEditorView && system.textView.window == nil }
             try #require(find.isActive && find.searchDomain == selection && window.isKeyWindow)
+            #expect(coordinator.keyEditorController == nil)
             #expect(!coordinator.canPerformJSONFormatting)
             coordinator.performJSONFormatting(sortKeys: true)
             coordinator.toggleFind()
@@ -184,6 +185,7 @@ struct OutlineActionOwnershipTests {
             #expect(find.matches.map(\.range) == [selection])
             owner.model.tabStore.setPreviewLayout(.defaultMode, for: id)
             try await waitFor { system.canApplyCommandEdit && system.textView.window === window }
+            #expect(coordinator.keyEditorController === owner)
             #expect(coordinator.canPerformJSONFormatting)
             #expect(find.isActive && find.searchDomain == selection)
             #expect(find.matches.map(\.range) == [selection])

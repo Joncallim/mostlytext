@@ -392,7 +392,8 @@ private extension DocumentEditorSplitView {
                 scroll?.releaseJumpHold(hold)
             }
         } else if !previewLayout.showsEditor, let target {
-            rememberOutlineSelection(map.utf16Range(ofLines: lines), matching: target.text)
+            rememberOutlineSelection(map.utf16Range(ofLines: lines), matching: target.text,
+                                     markdownLine: lines.lowerBound)
         }
     }
 }

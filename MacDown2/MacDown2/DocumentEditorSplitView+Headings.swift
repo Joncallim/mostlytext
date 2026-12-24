@@ -9,13 +9,18 @@ extension DocumentEditorSplitView {
     /// An explicit Outline click selects its source even in Preview Only.
     /// Retain the selection for a later remount without revealing a hidden
     /// view, moving focus or authorizing any edits on a detached system.
-    func rememberOutlineSelection(_ range: NSRange, matching source: String) {
+    func rememberOutlineSelection(_ range: NSRange, matching source: String, markdownLine: Int? = nil) {
         guard let editor = editorStore.existingSystem(for: identity),
               editor.isDetachedFromEditorView, editor.textView.window == nil,
               !editor.textView.hasMarkedText(), !editor.isPerformingEditingAssist,
               !editor.isPerformingProgrammaticTextUpdate,
               source.isExactlyEqual(to: editor.text) else { return }
         editor.selectionSet = EditorSelectionSet(single: range)
+        // Changing the selection cancels any earlier reading request.
+        // Bind the new one to that selection and the current Preview.
+        if let markdownLine {
+            rememberPreviewLine(markdownLine, in: editor)
+        }
     }
 
     struct PreviewAnalysisTrigger: Equatable {

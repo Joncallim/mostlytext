@@ -2,6 +2,25 @@ import AppKit
 import EditorCore
 import FileCore
 import JSONSupport
+import Workspace
+
+extension WindowCoordinator {
+    /// A hidden text system still owns the selection, Undo and Find
+    /// scope. It cannot receive commands until its editor returns.
+    var keyEditorController: WindowController? {
+        _ = commandStateRevision
+        guard let window = NSApp.keyWindow, window.attachedSheet == nil,
+              let controller = controllers.first(where: { $0.window === window && !$0.isClosed }),
+              let tab = controller.model.tabStore.activeTab,
+              (tab.previewLayout ?? DocumentEditorSplitView.defaultPreviewLayout(
+                  from: appSettings.previewExport
+              )).showsEditor,
+              let editor = controller.activeEditorTextSystem,
+              !editor.isDetachedFromEditorView, editor.textView.window === window
+        else { return nil }
+        return controller
+    }
+}
 
 // MARK: - Markdown formatting command bridge
 
@@ -88,11 +107,11 @@ extension WindowCoordinator {
     }
 
     /// The key window's controller whose active document is JSON and whose
-    /// editor text system exists.
+    /// editor can receive edits.
     private var keyJSONController: WindowController? {
-        guard let controller = controllers.first(where: { $0.window == NSApp.keyWindow }),
+        guard let controller = keyEditorController,
               controller.model.activeDocument?.format.id == "json",
-              controller.activeEditorTextSystem != nil
+              controller.activeEditorTextSystem?.canApplyCommandEdit == true
         else { return nil }
         return controller
     }
