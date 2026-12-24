@@ -20,7 +20,7 @@ public extension EditorTextView {
             breakUndoCoalescing()
             markedInsertion = MarkedInsertion(sourceLength: length)
         }
-        withMarkedInsertion(replacing: replacementRange) {
+        withMarkedInsertion(replacing: replacementRange, settingMark: true) {
             super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
         }
         if wasComposing, !hasMarkedText() {
@@ -65,7 +65,15 @@ extension EditorTextView {
         }
     }
 
-    func withMarkedInsertion(replacing range: NSRange? = nil, _ operation: () -> Void) {
+    func withMarkedInsertion(replacing range: NSRange? = nil, settingMark: Bool = false, _ operation: () -> Void) {
+        if settingMark || markedLines != nil {
+            trackMarkedLines { withInputUndo(replacing: range, operation) }
+        } else {
+            withInputUndo(replacing: range, operation)
+        }
+    }
+
+    private func withInputUndo(replacing range: NSRange?, _ operation: () -> Void) {
         guard let pending = markedInsertion, inputUndoManager == nil else {
             operation()
             return
@@ -93,6 +101,7 @@ extension EditorTextView {
 
     func discardMarkedInsertion() {
         markedStorageGeneration &+= 1
+        markedLines = nil
         guard let pending = markedInsertion else { return }
         markedInsertion = nil
         breakUndoCoalescing()

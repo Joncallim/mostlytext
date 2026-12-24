@@ -1,6 +1,6 @@
 import AppKit
 
-extension EditorTextSystem {
+extension EditorPresentedLines {
     struct EmptyRow {
         let bounds: CGRect
         let baseline: CGFloat
@@ -8,9 +8,10 @@ extension EditorTextSystem {
 
     /// TextKit may synthesize a final empty row inside the preceding
     /// paragraph. Only the actual final logical empty line owns that row.
+    @MainActor
     func trailingEmptyLine(in fragment: NSTextLayoutFragment, startingAt offset: Int) -> EmptyRow? {
-        let length = lineIndex.utf16Length
-        guard lineIndex.lineStartOffsets.last == length, (0 ... length).contains(offset),
+        let length = utf16Length
+        guard (0 ... length).contains(offset), numberStarting(at: length) != nil,
               let row = fragment.textLineFragments.last, row.characterRange.length == 0,
               row.characterRange.location == length - offset else { return nil }
         let bounds = row.typographicBounds
@@ -26,7 +27,9 @@ extension EditorTextSystem {
         }
         return EmptyRow(bounds: bounds, baseline: bounds.minY + row.glyphOrigin.y)
     }
+}
 
+extension EditorTextSystem {
     /// Editing and configuration changes invalidate the last measurement.
     /// The size comes from the current fragment, never a saved height.
     var visibleEmptyRowExtent: CGFloat? {
@@ -58,7 +61,7 @@ extension EditorTextSystem {
         else { return nil }
         let start = contentStorage.offset(from: contentStorage.documentRange.location,
                                           to: fragment.rangeInElement.location)
-        guard let row = trailingEmptyLine(in: fragment, startingAt: start),
+        guard let row = EditorPresentedLines(lineIndex).trailingEmptyLine(in: fragment, startingAt: start),
               !onlyOverflow || row.bounds.maxY > fragment.layoutFragmentFrame.height else { return nil }
         return fragment.layoutFragmentFrame.minY + row.bounds.maxY
     }

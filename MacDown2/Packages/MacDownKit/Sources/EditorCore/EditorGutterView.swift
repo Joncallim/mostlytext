@@ -2,7 +2,7 @@ import AppKit
 import CoreText
 
 /// Line-number gutter for the editor's `NSScrollView`, backed by
-/// `EditorTextSystem.lineIndex` and `enumerateVisibleLineFragments(_:)`.
+/// `EditorTextSystem.presentedLines` and `enumerateVisibleLineFragments(_:)`.
 /// Draws only the currently visible, already-laid-out lines — never walks
 /// the whole document — per epic-22-implementation.md §6.6's
 /// viewport-laziness contract. A wrapped logical line's continuation
@@ -46,7 +46,7 @@ public final class EditorGutterView: NSRulerView {
     /// needs one more/fewer digit of width) and after font changes.
     public func updateThickness() {
         guard let system else { return }
-        let digitCount = String(max(1, system.lineIndex.lineCount)).count
+        let digitCount = String(max(1, system.presentedLines.lineCount)).count
         let font = system.textView.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
         let digitWidth = max(Self.widestDigitWidth(in: font), Self.widestDigitWidth(in: Self.activeLineFont(for: font)))
         let needed = digitWidth * CGFloat(digitCount) + Self.horizontalPadding * 2
@@ -110,7 +110,7 @@ public final class EditorGutterView: NSRulerView {
         system.enumerateVisibleLineFragments { offset, baselineY in
             fragments.append((offset, baselineY))
         }
-        let labels = EditorGutterLayout.labels(for: fragments, lineIndex: system.lineIndex)
+        let labels = EditorGutterLayout.labels(for: fragments, lines: system.presentedLines)
 
         let activeLine = system.currentLogicalLine
         let activeFont = Self.activeLineFont(for: font)

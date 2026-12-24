@@ -53,6 +53,8 @@ public final class EditorTextView: NSTextView {
     var markedInsertion: MarkedInsertion?
     var inputUndoManager: UndoManager?
     var markedStorageGeneration: UInt64 = 0
+    var markedLines: EditorPresentedLines.Mark?
+    var trackingMarkedLines = false
 
     /// AppKit registers provisional marked text synchronously. Outside
     /// those calls and their replay, Undo always belongs to this tab.

@@ -169,4 +169,44 @@ struct EditorGutterViewDrawPathTests {
         let after = try secondNumber(gutter, system: system)
         #expect(after.rows == ordinaryTwo.rows)
     }
+
+    @Test func aMarkedLineBreakAtTheEndResizesTheRulerAndKeepsTheLastRowVisible() throws {
+        let source = String(repeating: "row\n", count: 98) + "last"
+        var settings = EditorConfiguration.default
+        settings.scrollsPastEnd = false
+        let system = EditingAssistIntegrationSupport.makeSystem(text: source, configuration: settings)
+        let (window, gutter) = mount(system)
+        defer { window.orderOut(nil) }
+        let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+        defer { withExtendedLifetime(coordinator) {} }
+        let view = try #require(system.textView as? EditorTextView)
+        try #require(window.makeFirstResponder(view))
+        system.selectedRange = NSRange(location: source.utf16.count, length: 0)
+        let unset = NSRange(location: NSNotFound, length: 0)
+        let initial = gutter.ruleThickness
+        for input in ["x", "\n"] {
+            view.setMarkedText(input, selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
+            try #require(view.hasMarkedText())
+            system.syncFrameHeightToContent()
+            view.scrollRangeToVisible(view.selectedRange())
+            window.contentView?.layoutSubtreeIfNeeded()
+        }
+        #expect(gutter.ruleThickness > initial)
+        #expect(system.currentLogicalLine == 100)
+        #expect(system.visibleEmptyRowExtent == nil)
+        var last: [CGFloat] = []
+        system.enumerateVisibleLineFragments { offset, baseline in
+            if offset == source.utf16.count + 1 {
+                last.append(baseline + view.textContainerInset.height)
+            }
+        }
+        #expect(last.count == 1)
+        if let baseline = last.first {
+            #expect(baseline > view.visibleRect.minY && baseline < view.visibleRect.maxY)
+        }
+        view.cancelComposition()
+        #expect(system.text == source)
+        #expect(gutter.ruleThickness == initial)
+        #expect(system.currentLogicalLine == 99)
+    }
 }
