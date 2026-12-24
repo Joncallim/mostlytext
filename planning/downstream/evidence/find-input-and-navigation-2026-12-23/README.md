@@ -206,3 +206,36 @@ focus. Keep query identity, modal, selection, composition and action
 guards. Do not add a timer, force a menu open, alter every keystroke,
 or change the original test or its time limit. Check the original UI
 case again on the proposed revision.
+
+### Reproduction and correction
+
+A mounted regression in [e21d2b0a](https://github.com/Joncallim/mostlytext/commit/e21d2b0af59d430477561321d33e26541f39f4d2)
+caught the lost notification without a timer or a synthetic invalid
+selection. The registered Markdown window really gave the field editor
+focus. Bold refused to act, then became eligible again on dismissal.
+The command revision stayed at 2 at both transfers for both Escape
+and a second toggle. The first Debug run failed four expectations.
+Its log SHA-256 is
+`cd3c613dce42fd421ff7e7a0912055ad8cf7bee7414b860d263c6b190e591699`.
+
+[66090c52](https://github.com/Joncallim/mostlytext/commit/66090c52483de10051fbf1a4391c85174d81c432)
+compares the actual responder across the synchronous transfer and
+refreshes the owning window's command state on change. The correction
+also covers relinquishing the editor if the field is not ready. It
+does not enable the command on its own. Independent code review found
+no further blocking concern in the transfer, editor guards or tests.
+
+On a disposable arm64 macOS 26.6.2 guest the serial, foreground Swift
+Testing app host ran the production views and coordinator. It used
+the locked packages, a test entry point and the existing command,
+Find layout and navigation tests. The new test includes both return
+paths, the disabled action and exact editor and file bytes.
+
+| Build | Passed | Duration | Log SHA-256 |
+|---|---:|---:|---|
+| Debug | 26/26 | 3.907 s | `a888dc69a5485e5e1d0bc40b3bca560af23c88e002c0a69bcd647ad21ed68a07` |
+| Release | 26/26 | 3.841 s | `cdba558e93de03a694316e1323e56e6027836527bea18d0edeb34cd595cd3513` |
+
+These checks exercise the focus transfer and command state. The
+original automation still has to read the actual menu on the proposed
+head. Neither its assertions nor its timeout changed.
