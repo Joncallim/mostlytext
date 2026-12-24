@@ -121,6 +121,49 @@ struct EditorMarkedLineTests {
         }
     }
 
+    @Test func aSecondReplacementFarFromTheFirstCommitsBothLineChanges() throws {
+        let source = "A12\n34\n\none\ntwo\nthree\nfour\nend 56\n"
+        try mounted(source) { system, view in
+            system.selectedRange = NSRange(location: 1, length: 3)
+            view.setMarkedText("x\ny", selectedRange: NSRange(location: 3, length: 0), replacementRange: unset)
+            try verifyActive(system)
+            let next = (system.text as NSString).range(of: "56")
+            try #require(next.location != NSNotFound)
+            view.setMarkedText("次\n", selectedRange: NSRange(location: 2, length: 0), replacementRange: next)
+            try verifyActive(system)
+            let beforeCommit = system.text
+            view.insertText("終\n", replacementRange: unset)
+            #expect(!view.hasMarkedText())
+            #expect(view.markedLines == nil)
+            let committed = system.text
+            #expect(committed == beforeCommit.replacingOccurrences(of: "次\n", with: "終\n"))
+            #expect(system.lineIndex == EditorLineIndex(text: committed as NSString))
+            try #require(system.undoManager.canUndo)
+            system.undoManager.undo()
+            #expect(system.lineIndex == EditorLineIndex(text: system.text as NSString))
+            try #require(system.undoManager.canRedo)
+            system.undoManager.redo()
+            #expect(system.text.utf8.elementsEqual(committed.utf8))
+            #expect(system.lineIndex == EditorLineIndex(text: system.text as NSString))
+        }
+    }
+
+    @Test func aSingleNativeMarkDoesNotIncludeTheUnchangedDocument() throws {
+        let source = "## Heading\n\n" + String(repeating: "a short paragraph\n\n", count: 55200)
+        try mounted(source) { system, view in
+            system.selectedRange = NSRange(location: 3, length: 0)
+            view.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
+            let lines = system.presentedLines
+            let mark = try #require(lines.mark)
+            #expect(mark.span.count < 64)
+            #expect(lines.numberStarting(at: 12) == 3)
+            #expect(lines.numberStarting(at: lines.utf16Length) == system.lineIndex.lineCount)
+            view.cancelComposition()
+            #expect(view.markedLines == nil)
+            #expect(system.text.utf8.elementsEqual(source.utf8))
+        }
+    }
+
     @Test func replacingTheDocumentDiscardsAnUncommittedSelectionOfTheSameLength() throws {
         try mounted("one\ntwo\n") { system, view in
             system.selectedRange = NSRange(location: 0, length: 4)
