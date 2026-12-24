@@ -333,3 +333,29 @@ final class LegacyRemovalFailure: @unchecked Sendable {
         }
     }
 }
+
+@Test func installationBindsDirectAndUUIDRecordsUnderTheActualDirectorySpelling() async throws {
+    let manager = FileManager.default
+    let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    defer { try? manager.removeItem(at: root) }
+    let actual = root.appendingPathComponent("recovery", isDirectory: true)
+    let declared = root.appendingPathComponent("Recovery", isDirectory: true)
+    let backup = root.appendingPathComponent("preserved", isDirectory: true)
+    let writer = RecoveryBuffer(recoveryDirectory: actual)
+    try await writer.save(content: "plain", for: "first")
+    let epoch = try await writer.mintRecoveryEpoch()
+    try #require(try await writer.saveCurrentLifetime(content: "uuid", for: "second", version: 1, epoch: epoch))
+    try manager.copyItem(at: actual, to: backup)
+    let sensitive = try actual.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey])
+        .volumeSupportsCaseSensitiveNames
+    let folder = sensitive == true ? actual : declared
+    try #require(PhysicalFileIdentity.matches(actual, folder))
+    let reader = RecoveryBuffer(recoveryDirectory: folder)
+    #expect(try await reader.installationUsesDirectKey(for: "first"))
+    #expect(try await !reader.installationUsesDirectKey(for: "second"))
+    let selected = try await reader.installationEpochCopy(for: "second", preserved: backup)
+    #expect(selected?.text == "uuid")
+    #expect(selected?.moved == nil)
+    try Data("unrelated".utf8).write(to: folder.appendingPathComponent("alias.recovery.md"))
+    #expect(try await !reader.installationUsesDirectKey(for: "alias"))
+}

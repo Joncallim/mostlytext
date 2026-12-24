@@ -98,3 +98,10 @@ working tree. A move already recorded by the recovery store may have
 removed a working name. The existing path and ledger checks still own
 its destination. Do not require an unchanged working tree or replay
 preferences. Once paths are acknowledged, skip this check entirely.
+
+Foundation enumerates the stored spelling of a directory. Even
+standardized file URLs can differ when the caller used a case alias.
+For recovery candidates returned from that directory, require an
+exact UTF-8 filename in the same physical parent. Do not case-fold
+document identifiers, UUIDs or filenames, and do not promote a lossy
+legacy name to a direct binding.
