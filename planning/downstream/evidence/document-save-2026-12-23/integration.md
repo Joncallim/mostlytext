@@ -64,3 +64,83 @@ timeout (#5), prolonged WebKit case (#15), deferred 50 ms highlighting
 target (#18), localization review and exact candidate journeys retain
 their own dispositions. Keep the full F/R ledger, final severity
 decision and distribution checks separate.
+
+## Later verification on 24 December
+
+An additional pass found that retrying Save As could write to the
+original file, a damaged managed theme could block startup and some
+test fixtures could write to the guest's regular development profile.
+The first two required product changes. The third required test
+isolation. Keep the earlier results scoped to their respective inputs.
+
+* [Failed saves and recovery](retry.md) covers origin, authorization,
+  file and encoding choices, action visibility and a real save sheet.
+  Its [storage comparison](retry.md#keep-test-data-out-of-existing-profiles)
+  covers the fixture correction and separate-process reruns.
+* [Startup with damaged and missing themes](../migration-window-2026-12-23/managed-themes.md)
+  covers refusal, fallback and repair on a managed installation.
+* [The tested source](https://github.com/Joncallim/mostlytext/commit/a95fa1cc23b4c198c8dedda5d0928ab1be6e5524)
+  includes the updater and installed-file checks from main at 411216c0.
+  Its MacDown2 subtree is `278607a2463565bb3cfbddf686299bdd78c2109f`.
+  After 4137b5fd only test fixtures changed. The locked Debug app test
+  build succeeded, the localization inventory matched all 861 parsed
+  Swift files, and both compliance checks reported zero unverified
+  items. Earlier pin, fixture and harness failures remain recorded
+  with their scopes.
+
+Review the landed tree before using this evidence for the final review.
+Keep the actual signed journeys, language review and publication decisions
+separate.
+
+### Release measurements on the integrated source
+
+The a95fa1cc Release test bundle ran serially on a macOS 26.6.2 arm64
+guest. The shipped path and the probe have different scopes. Run the
+locked Swift Testing selection with `MACDOWN_VIEWPORT_DISPLAY_BENCH=1`
+and filter `ViewportDisplayBudgetBenchmarkTests`. Use the mounted window
+and the real storage, publication, styling and display readback boundaries.
+
+The first insertion changed 1,060,414 UTF-8 bytes and 1,060,411 UTF-16
+units to 1,060,415 and 1,060,412 respectively. All ten edits matched
+the independent oracle and preserved the expected editor and binding
+text. Each showed nonblank sampled glyphs in the expected accent color.
+Only two met 50 ms. The [earlier hosted run](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8006377051)
+missed all ten. Preserve both results. The time target is deferred to
+1.0.1. The test's successful exit describes correctness and collection.
+
+| Edit | Input to display readback, ms |
+|---|---:|
+| Beginning | 22.1 |
+| Middle | 46.7 |
+| End | 60.0 |
+| Delete at start | 129.4 |
+| Word boundary | 51.0 |
+| Unicode replacement | 86.9 |
+| CRLF replacement | 91.9 |
+| Structural newline | 95.1 |
+| Shrink | 56.7 |
+| Grow | 53.3 |
+
+The other 17 tests across six suites passed. Select
+`HighlightPerformanceTests`, `EditorPerformanceTests`,
+`EditorHundredCaretPerformanceTests`, `ViewportCacheRetirementBudgetTests`,
+`MarkdownViewportBudgetBenchmarkTests` and
+`ViewportHighlighterBudgetBenchmarkTests` with
+`MACDOWN_VIEWPORT_BUDGET_BENCH=1` and
+`MACDOWN_VIEWPORT_CACHE_RETIREMENT_BENCH=1`.
+
+* Full parse plus query on 1,000,008 bytes took 226.879 ms under the
+  500 ms ceiling. The 100-caret insert took 9.334 ms. The gutter test
+  met its 8 ms best-trial budget. These measure separate components.
+* In the 1,048,804-byte mounted highlighter test with the viewport
+  enabled, open took 715.297 ms and the twelve word-edit settlement
+  times reached 6.812 ms. Undo took 9.270 ms and Redo 8.300 ms.
+  These include waiting for the parse and explicitly requesting paint.
+  They cannot establish the synchronous viewport slice or replace the
+  edit-to-display test. No full-app open-time pass follows from these data.
+
+The transfer archive SHA-256 was
+`bde27785269292c87fa909f56de7fe93b5a558bef0dd5f3ac3b6e7ef04d947d0`.
+The display and component logs respectively hash to
+`b2bdc77a24a583e2a53007d2706d9793ee4950d556fdc321a736727079a3589a`
+and `1f1bb5101ad8cf15a9bb9d9e5c4896b53706f826ac38ae85f7cf5b7bb856cbeb`.
