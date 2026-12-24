@@ -9,14 +9,17 @@ struct FileNoticeActions<Content: View>: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // Native compact controls let even the longest French choice
-            // fit next to a wide sidebar, with scrolling as a last resort.
+            // A vertical scroll bar can take 17 points out of a 186-point
+            // notice. Keep the full label and reduce the bezel first.
+            let gutter: CGFloat = NSScroller.preferredScrollerStyle == .legacy ? 17 : 0
+            let width = max(0, proxy.size.width - gutter)
             let compact = proxy.size.width < 225
             let inset: CGFloat = compact ? 2 : 8
             ScrollView([.horizontal, .vertical]) {
-                FileNoticeLayout(width: max(0, proxy.size.width - 2 * inset)) {
+                FileNoticeLayout(width: max(0, width - 2 * inset)) {
                     content
                 }
+                .buttonStyle(FileNoticeButtonStyle(narrow: width < 185))
                 .controlSize(compact ? .small : .regular)
                 .padding(inset)
                 .onGeometryChange(for: CGFloat.self) { ceil($0.size.height) } action: { height = $0 }
@@ -25,6 +28,23 @@ struct FileNoticeActions<Content: View>: View {
         }
         .frame(minHeight: 40, maxHeight: min(max(height ?? 80, 40), 166))
         .layoutPriority(1)
+    }
+}
+
+/// The longest compact title takes 161 points before its standard
+/// bezel. Keep native keyboard and accessibility handling in both styles.
+private struct FileNoticeButtonStyle: PrimitiveButtonStyle {
+    let narrow: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        if narrow {
+            Button(configuration)
+                .buttonStyle(.borderless)
+                .font(.system(size: NSFont.smallSystemFontSize))
+                .frame(minHeight: 20)
+        } else {
+            Button(configuration).buttonStyle(.automatic)
+        }
     }
 }
 
