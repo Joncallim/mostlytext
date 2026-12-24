@@ -50,6 +50,23 @@ extension PseudoLocalizationLayoutTests {
         ], "pl", file: file)
     }
 
+    @Test func longDestinationNamesKeepTheirRecoveryActionsInView() async throws {
+        let model = WorkspaceModel(tabStore: TabStore(sessionStore: NoOpSessionStore()))
+        let notice = WorkspaceRecoveryRequiredNotice(model: model)
+        let name = String(repeating: "Long-name-", count: 23) + ".md"
+        let file = URL(fileURLWithPath: "/tmp").appendingPathComponent(name)
+        model.lastError = .conditionalPublicationRecoveryRequired(file)
+        try await checkNotice(notice, [
+            "conditionalPublicationRevealButton", "conditionalPublicationSaveAsButton",
+        ], "fr", file: file)
+        model.lastError = .destinationOpenInAnotherWindow(name: name)
+        try await checkNotice(notice, ["openDestinationSaveAsButton", "openDestinationDismissButton"], "ja", file: file)
+        model.lastError = .recoveryCleanupRequired(file)
+        try await checkNotice(notice, [
+            "recoveryCleanupRevealButton", "recoveryCleanupRetryButton", "recoveryCleanupSaveAsButton",
+        ], "pl", file: file)
+    }
+
     @Test(arguments: [true, false])
     func conflictKeepsTheEditorUsableWhileResizing(wrapping: Bool) async throws {
         let fixture = try MountedEditor(layout: .editorOnly, text: "A draft that should not change.")
@@ -187,7 +204,7 @@ extension PseudoLocalizationLayoutTests {
         _ names: [String], controls: [MountedElement], visible: CGRect,
         full: inout [String: MountedElement]
     ) throws {
-        let prefixes = ["external", "saveFailed", "openDestination", "recoveryCleanup"]
+        let prefixes = ["external", "saveFailed", "openDestination", "recoveryCleanup", "conditionalPublication"]
         let buttons = controls.filter { element in
             guard element.role == "AXButton", let identifier = element.identifier else { return false }
             return prefixes.contains { identifier.hasPrefix($0) }

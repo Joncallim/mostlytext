@@ -53,3 +53,20 @@ protected app, repeat with two windows, a real sheet and Finder. Check
 the visible file, byte order mark, title, document state, error text,
 focus and retained drafts before and after Retry, cancellation and close.
 
+## Recovery notices in narrow windows
+
+The first mounted failure at `0dc2c852` showed a fourth risk here.
+For the Polish recovery notice with a 64-character stem, the lower Save
+As edge was 11 points outside the visible area at width 228 and 27 points
+outside at width 186. Retry retained the correct target and encoding in
+the separate two-window test. Scrolling away from the message to find an
+action is still a poor recovery path.
+
+Keep the existing file-notice layout, 166-point outer limit, natural
+button widths and identifiers. Share the external recovery explanation's
+46-point vertical scroller with workspace warnings. Short text should
+keep its natural height. Longer text must remain available to scrolling
+and accessibility, including the whole filename. No new translated
+copy, competing layout owner or menu command is needed. Exercise both
+kinds of recovery, the competing file and an already-open destination
+at narrow and wide sizes. Keep the existing visibility assertions.
