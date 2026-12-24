@@ -46,8 +46,10 @@ extension EditorTextView {
         trackingMarkedLines = true
         let generation = markedStorageGeneration
         let change = ChangedSpan(previous: markedLines, length: storage.length)
+        // After attribute fixing a one-character edit may include the
+        // whole paragraph. Only read the character span before that pass.
         let token = NotificationCenter.default.addObserver(
-            forName: NSTextStorage.didProcessEditingNotification, object: storage, queue: nil
+            forName: NSTextStorage.willProcessEditingNotification, object: storage, queue: nil
         ) { [weak self] _ in
             // This observer runs synchronously on our main-thread storage.
             MainActor.assumeIsolated {
