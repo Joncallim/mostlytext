@@ -37,6 +37,15 @@ struct FindBarView: View {
         FindQueryInput.isComposing(in: editor()?.textView.window)
     }
 
+    private func openingAnchor(revealing: Bool) -> Int {
+        // Explicit Find takes its query and anchor from the same selection.
+        // Remounting the bar or resuming at a caret keeps the last match.
+        if revealing, let selection = editor()?.selectionSet.primaryRange, selection.length > 0 {
+            return selection.location
+        }
+        return model.currentMatch?.range.location ?? model.dismissedAnchor ?? initialAnchor
+    }
+
     var body: some View {
         let copy = FindBarLocalizedCopy(locale: locale)
         VStack(spacing: 6) {
@@ -143,7 +152,7 @@ struct FindBarView: View {
                 model.reconcileRemount(in: editor()?.text ?? text)
             }
             recomputeMatches(
-                anchor: model.currentMatch?.range.location ?? model.dismissedAnchor ?? initialAnchor,
+                anchor: openingAnchor(revealing: navigationToken != nil),
                 sampleSelection: navigationToken != nil,
                 reveal: navigationToken != nil,
                 navigationToken: navigationToken

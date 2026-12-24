@@ -34,7 +34,9 @@ public extension EditorTextSystem {
             min(max(0, selection.location), newLength)
         }
         let length = min(max(0, selection.length), newLength - location)
-        textView.setSelectedRange(NSRange(location: location, length: length))
+        // A single native range equal to the cached primary can also
+        // represent multiple selections. Replace the model explicitly.
+        selectionSet = EditorSelectionSet(single: NSRange(location: location, length: length))
         if undoManager.canUndo {
             undoManager.setActionName(undoActionName)
         }
