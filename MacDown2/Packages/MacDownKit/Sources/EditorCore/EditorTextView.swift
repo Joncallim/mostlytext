@@ -177,7 +177,7 @@ public final class EditorTextView: NSTextView {
         if showsInvisibles, let textLayoutManager {
             drawInvisibles(in: dirtyRect, layoutManager: textLayoutManager)
         }
-        drawSecondaryCarets()
+        drawSecondaryCarets(in: dirtyRect)
     }
 
     /// Multi-selection typing (§6.9, §7.2): when more than one selection is

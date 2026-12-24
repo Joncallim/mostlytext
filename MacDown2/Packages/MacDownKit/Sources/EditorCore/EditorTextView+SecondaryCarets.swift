@@ -40,10 +40,13 @@ extension EditorTextView {
     /// an already-fast, layout-caching API per caret. If a future, much
     /// larger cursor count is found to actually violate the budget, add
     /// the filter then, informed by a real measurement rather than a guess.
-    func drawSecondaryCarets() {
+    func drawSecondaryCarets(in dirtyRect: NSRect) {
         guard let owningSystem else { return }
         let selection = owningSystem.selectionSet
-        guard selection.isMultiple else { return }
+        guard selection.isMultiple, !hasMarkedText() else { return }
+        if selectedRanges.count == 1 {
+            drawMissingSelections(selection, system: owningSystem, in: dirtyRect)
+        }
         let secondaryOffsets = selection.ranges.enumerated()
             .filter { index, range in index != selection.primaryIndex && range.length == 0 }
             .map(\.element.location)
@@ -61,6 +64,39 @@ extension EditorTextView {
             viewRect.size.width = max(viewRect.width, 1.5)
             color.setFill()
             NSBezierPath(rect: viewRect).fill()
+        }
+    }
+
+    /// AppKit can show just the primary when a search selects both
+    /// words and bare carets. Highlight any missing words that typing
+    /// would replace. Keep this separate from the transient Find overlay.
+    private func drawMissingSelections(
+        _ selection: EditorSelectionSet, system: EditorTextSystem, in dirtyRect: NSRect
+    ) {
+        guard selection.ranges.contains(where: { $0.length > 0 && $0 != selection.primaryRange }),
+              let visible = system.visibleUTF16Range, visible.length > 0 else { return }
+        let storage = system.contentStorage
+        let origin = textContainerOrigin
+        let color = selectedTextAttributes[.backgroundColor] as? NSColor ?? .selectedTextBackgroundColor
+        color.withAlphaComponent(0.55).setFill()
+        for (index, range) in selection.ranges.enumerated() {
+            if range.location >= visible.upperBound {
+                break
+            }
+            guard index != selection.primaryIndex, let span = range.intersection(visible), span.length > 0,
+                  let start = storage.location(storage.documentRange.location, offsetBy: span.location),
+                  let end = storage.location(start, offsetBy: span.length),
+                  let target = NSTextRange(location: start, end: end)
+            else { continue }
+            system.layoutManager.enumerateTextSegments(
+                in: target, type: .selection, options: [.rangeNotRequired]
+            ) { _, frame, _, _ in
+                let rect = frame.offsetBy(dx: origin.x, dy: origin.y).intersection(dirtyRect)
+                if !rect.isEmpty {
+                    NSBezierPath(rect: rect).fill()
+                }
+                return true
+            }
         }
     }
 }
