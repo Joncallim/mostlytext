@@ -109,9 +109,14 @@ extension SessionViewStateRoundTripTests {
         gate.release()
         await first.value
         #expect(sessions.publicationCount == 0)
+        // The initial publication still has not succeeded. Keep this
+        // second deadline even if input continues before it fires.
+        let followUp = try #require(coordinator.saveTask)
+        try typeDraft("fourth 🦋", in: controller)
+        #expect(!followUp.isCancelled)
         await coordinator.awaitScheduledSessionSaveForTesting()
         #expect(sessions.publicationCount == 1)
-        #expect(sessions.session?.tabs.first?.cursorPosition == "third 🦋".utf16.count)
+        #expect(sessions.session?.tabs.first?.cursorPosition == "fourth 🦋".utf16.count)
         #expect(coordinator.saveTask == nil)
     }
 
@@ -154,7 +159,8 @@ extension SessionViewStateRoundTripTests {
         #expect(coordinator.saveTask == nil)
     }
 
-    @Test func firstWindowsCleanupRetryReleasesTheSecondDraftWithoutAnotherEdit() async throws {
+    @Test(arguments: [false, true])
+    func firstWindowsCleanupRetryReleasesTheSecondDraftWithoutAnotherEdit(newDraft: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let firstRemoval = DispatchSemaphore(value: 1)
@@ -170,14 +176,24 @@ extension SessionViewStateRoundTripTests {
         let coordinator = try coordinatorWithOneTab(sessions: sessions, directory: directory, recoveryBuffer: recovery)
         try await settleInitialMonitoring(of: coordinator)
         let first = try #require(coordinator.controllers.first)
-        let second = try await makeDraft(in: coordinator)
+        try #require(await coordinator.saveSession())
+        let second: WindowController
+        if newDraft {
+            _ = await first.model.saveWithoutDestinationPrompt()
+            try #require(first.model.hasPendingRecoveryCleanup)
+            second = try await makeDraft(in: coordinator)
+            coordinator.scheduleSaveSession(for: second)
+        } else {
+            second = try await makeDraft(in: coordinator)
+            try typeDraft("before", in: second)
+            await coordinator.awaitScheduledSessionSaveForTesting()
+            _ = await first.model.saveWithoutDestinationPrompt()
+            try #require(first.model.hasPendingRecoveryCleanup)
+        }
         let secondID = try #require(second.model.tabStore.activeTabID)
-        try typeDraft("before", in: second)
-        await coordinator.awaitScheduledSessionSaveForTesting()
         let before = sessions.publicationCount
-        _ = await first.model.saveWithoutDestinationPrompt()
-        try #require(first.model.hasPendingRecoveryCleanup)
         try typeDraft("later", in: second)
+        try #require(await second.model.tabStore.saveSession())
         await coordinator.awaitScheduledSessionSaveForTesting()
         #expect(sessions.publicationCount == before)
         #expect(coordinator.saveTask == nil)
@@ -188,5 +204,11 @@ extension SessionViewStateRoundTripTests {
         #expect(record.cursorPosition == 5)
         #expect(sessions.publicationCount == before + 1)
         #expect(coordinator.saveTask == nil)
+        let restored = TabStore(sessionStore: sessions, recoveryBuffer: recovery)
+        await restored.restoreSessionIfNeeded()
+        let draft = try #require(restored.tabs.first { $0.id == secondID })
+        #expect(draft.document.text.isExactlyEqual(to: "later"))
+        #expect(draft.document.recoveryEpoch == second.model.activeDocument?.recoveryEpoch)
+        #expect(draft.cursorPosition == 5)
     }
 }
