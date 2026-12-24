@@ -89,6 +89,13 @@ extension WindowCoordinator {
         let excludedFromWindowMenu = controller.window?.isExcludedFromWindowsMenu ?? false
         controller.window?.isExcludedFromWindowsMenu = true
         commandStdinStages.append(controller)
+        // This invalidates an in-flight visible snapshot. If admission
+        // fails without changing the session, let the existing writer
+        // take one fresh snapshot. A waiting timer has not captured yet.
+        // Publication or a competing file retires this request.
+        if saveTask?.isCancelled == false, !editRefresh.waiting {
+            editRefresh.requested = true
+        }
         sessionPublicationOrder.invalidateCapturedSnapshots()
         defer {
             if commandStdinStages.contains(where: { $0 === controller }) {
