@@ -2197,3 +2197,25 @@ actually mutate. A date-based fallback is insufficient to authorize
 a write. Use the immutable retained installation to check interrupted
 unversioned moves. Compare paths under the receiving volume's name
 rules without opening unrelated files.
+
+### Retain an older recovery lifetime on a version-one installation
+
+A session without a saved lifetime can still reference an existing UUID
+draft. Exercise a copy with one such draft and a replay after a newer
+unversioned draft moved. Require an exact match to the independently
+preserved copy before carrying a UUID payload forward. A copy must
+never remove that UUID file. A destination reached after interruption
+may be accepted only when its unversioned bytes agree with the preserved
+selection. Keep the simultaneous conflicting-source tests in the batch.
+
+### Keep the hosted Debug comparison bounded
+
+The full Debug harness reached its 600-second process watchdog with
+1,156 passing test results and no assertion failure. The prior two
+complete logs took 543.435 and 499.378 seconds. The three Markdown
+full-document comparison suites accounted for 258.494 seconds of the
+failed run. Execute those suites separately and their exact complement
+serially from the same locked binary. Check both execution receipts,
+coverage totals and the named witnesses. Preserve each test's timeout,
+the per-process watchdog, 40-minute job, bitmap baseline, mutation
+control and independent Release performance checks.

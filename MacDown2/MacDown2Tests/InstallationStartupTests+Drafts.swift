@@ -297,3 +297,51 @@ extension InstallationStartupTests {
         })
     }
 }
+
+extension InstallationStartupTests {
+    @Test(arguments: [false, true])
+    func legacyOwnerSurvivesALaterCopyOrAnInterruptedDirectMove(interrupted: Bool) async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let url = fixture.old.appendingPathComponent("snippets.json")
+        try Data("{}".utf8).write(to: url)
+        let source = url.standardizedFileURL.absoluteString
+        let old = fixture.old.appendingPathComponent("Recovery")
+        let saved = RecoveryBuffer(recoveryDirectory: old)
+        let epoch = try await saved.mintRecoveryEpoch()
+        let first = "\u{feff}Selected e\u{301}\r\n"
+        try #require(try await saved.saveCurrentLifetime(content: first, for: source, version: 1, epoch: epoch))
+        let payload = await saved.recoveryLocation(for: source, epoch: epoch)
+        let selected = interrupted ? "Newer legacy draft\r\n" : first
+        if interrupted {
+            try FileManager.default.setAttributes(
+                [.modificationDate: Date(timeIntervalSince1970: 1_600_000_000)], ofItemAtPath: payload.path
+            )
+            try await saved.save(content: selected, for: source)
+        }
+        try #require(try await saved.load(for: source)?.utf8.elementsEqual(selected.utf8) == true)
+        let tab = TabRecord(id: UUID(), fileURL: url)
+        let store = WorkspaceSessionStore(fileURL: fixture.old.appendingPathComponent("session.json"))
+        try #require(store.saveSessionVerified(WorkspaceSession(tabs: [tab])))
+        let untouched = try recoveryBytes(old)
+        try FileManager.default.copyItem(at: fixture.old, to: fixture.final)
+        let locations = ApplicationStorageLocations(dataDirectory: fixture.final, preservedDirectory: fixture.old)
+        let destination = locations.snippets.standardizedFileURL.absoluteString
+        if interrupted {
+            let buffer = RecoveryBuffer(recoveryDirectory: locations.recovery)
+            let moved = await buffer.migrateWithOutcome(from: source, to: destination, content: selected)
+            try #require(moved.isComplete)
+            try #require(try await buffer.load(for: source)?.utf8.elementsEqual(first.utf8) == true)
+        }
+        try await InstallationManagedPaths.relocate(from: fixture.old, to: locations)
+        let fresh = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        #expect(try await fresh.load(for: destination)?.utf8.elementsEqual(selected.utf8) == true)
+        #expect(try await fresh.load(for: source, epoch: epoch)?.utf8.elementsEqual(first.utf8) == true)
+        #expect(try recoveryBytes(old) == untouched)
+        let sessions = WorkspaceSessionStore(fileURL: locations.session)
+        #expect(sessions.loadSession()?.tabs.first?.fileURL == locations.snippets.standardizedFileURL)
+        let tabs = TabStore(sessionStore: sessions, recoveryBuffer: fresh)
+        await tabs.restoreSessionIfNeeded()
+        #expect(tabs.tabs.first?.document.text.utf8.elementsEqual(selected.utf8) == true)
+    }
+}
