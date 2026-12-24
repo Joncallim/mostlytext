@@ -88,7 +88,8 @@ struct FindBarLayoutTests {
         #expect(actual.height >= 164)
     }
 
-    @Test func theSmallestSplitKeepsBothTheQueryAndSourceInView() throws {
+    @Test(arguments: [true, false], [CGFloat(144), 193])
+    func theSmallestSplitKeepsBothTheQueryAndSourceInView(wrapping: Bool, width: CGFloat) throws {
         typealias Harness = DocumentEditorFindNavigationTests
         let coordinator = Harness.makeCoordinator()
         let model = coordinator.makeWindowModel()
@@ -105,16 +106,20 @@ struct FindBarLayoutTests {
         let split = Harness.makeSplit(
             model: model, tab: tab, text: source, editorStore: systems, findStore: searches
         )
-        // The sidebar and title can leave just 144 points of document width
-        // in a 400 x 300 window. The source pane then gets only 21.6 points.
+        // Exercise the minimum document width and a narrower host proposal.
+        coordinator.appSettings.editor.wrapsLines = wrapping
         let (host, window) = Harness.mountInWindow(AnyView(
-            split.environment(\.windowCoordinator, coordinator).frame(width: 144, height: 164)
+            split.environment(\.windowCoordinator, coordinator)
+                .environment(\.appSettings, coordinator.appSettings)
+                .frame(width: width, height: 164)
         ))
         defer { window.contentView = nil; window.close() }
         let editor = try #require(systems.existingSystem(for: id.uuidString))
         let scrollView = try #require(editor.textView.enclosingScrollView)
         let query = try #require(field(in: host, matching: find.query))
+        try #require(scrollView.hasHorizontalScroller == !wrapping)
         #expect(query.visibleRect.width >= 64)
+        #expect(query.visibleRect.height >= 16)
         #expect(scrollView.contentView.bounds.height >= 22)
         #expect(scrollView.contentView.visibleRect.height >= 48)
         let roomForText = scrollView.contentView.visibleRect.width - 2 * editor.textView.textContainerInset.width

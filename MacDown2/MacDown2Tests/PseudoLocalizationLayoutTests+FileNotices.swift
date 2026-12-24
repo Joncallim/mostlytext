@@ -55,7 +55,7 @@ extension PseudoLocalizationLayoutTests {
             scroll.scrollerStyle = .legacy
         }
         fixture.controller.externalFileController.notice = .conflict
-        for width in [700, 400, 228, 186, 700, 225, 224, 700] {
+        for width in [700, 400, 228, 186, 193, 700, 225, 224, 700] {
             window.setContentSize(.init(width: CGFloat(width), height: frame.height))
             host.layoutSubtreeIfNeeded()
             host.displayIfNeeded()

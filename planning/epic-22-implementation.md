@@ -2093,3 +2093,29 @@ monitor binding before doing work. Preserve same-URL edit, cancellation,
 managed move, monitor generation and closed-window behavior. Test both
 an untitled and a previously bound document with a real atomic disk edit
 at the new destination, without calling the binding helper from the test.
+
+### When macOS always shows scroll bars
+
+First hosted app failures at [216b5461](https://github.com/Joncallim/mostlytext/actions/runs/51470281145/job/159057425877)
+included four tests. In a disposable macOS 26.6.2 Release host, setting
+Show scroll bars to Always reproduced the same five layout failures.
+The visible source in a short split fell to 42 points. Two French conflict
+choices were wider than the 169 points left by a vertical scroll bar.
+
+Keep Find and the notice scrollable. Budget room for the status bar and
+the editor's optional horizontal scroller, keep the original split preference
+and show at least 48 points of text. Lay out file actions using the space
+left after a vertical indicator. Keep the full accessible titles, existing
+actions, keyboard focus, selection and visible document. Check 186, 193
+and the controls' transition widths with wrapping on and off. Also check
+the prior 144-point stress case, overlay indicators, natural title widths
+and the return to a wide window.
+
+Keep two separate test failures visible. The hosted undo case stopped at
+group level one in both line-ending orders. Exercise the real AppKit event
+boundary between the simulated edits as in the composition suite. Never
+force an undo group closed in the test. The atomic launch case exhausted
+a shared two-second wait. Observe queue admission separately from completed
+window publication. Verify the published winner before releasing the held
+command and again after its acceptance. Retain all end-state checks. The
+hosted cause is still unproven.
