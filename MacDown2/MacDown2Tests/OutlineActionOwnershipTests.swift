@@ -161,6 +161,39 @@ struct OutlineActionOwnershipTests {
         }
     }
 
+    @Test func previewOnlyCannotFormatJSONOrClearTheEditorsFindScope() async throws {
+        let source = #"{"a":"cat","b":"cat"}"#
+        try await withEditor("scope.json", text: source) { coordinator, owner, system, key, _ in
+            let id = try #require(owner.model.tabStore.activeTabID)
+            let window = try #require(owner.window)
+            try await waitFor { window.isKeyWindow && coordinator.canPerformJSONFormatting }
+            let find = owner.findStore.model(for: key)
+            let selection = (source as NSString).range(of: "cat", options: .backwards)
+            system.selectionSet = EditorSelectionSet(single: selection)
+            find.options.searchesSelectionOnly = true
+            coordinator.toggleFind()
+            try await waitFor { find.isActive && find.searchDomain == selection && find.matches.count == 1 }
+            owner.model.tabStore.setPreviewLayout(.previewOnly, for: id)
+            try await waitFor { system.isDetachedFromEditorView && system.textView.window == nil }
+            try #require(find.isActive && find.searchDomain == selection && window.isKeyWindow)
+            #expect(!coordinator.canPerformJSONFormatting)
+            coordinator.performJSONFormatting(sortKeys: true)
+            coordinator.toggleFind()
+            #expect(find.isActive)
+            #expect(find.searchDomain == selection)
+            #expect(find.matches.map(\.range) == [selection])
+            owner.model.tabStore.setPreviewLayout(.defaultMode, for: id)
+            try await waitFor { system.canApplyCommandEdit && system.textView.window === window }
+            #expect(coordinator.canPerformJSONFormatting)
+            #expect(find.isActive && find.searchDomain == selection)
+            #expect(find.matches.map(\.range) == [selection])
+            #expect(system.text.isExactlyEqual(to: source))
+            #expect(owner.model.activeDocument?.text.isExactlyEqual(to: source) == true)
+            coordinator.toggleFind()
+            #expect(!find.isActive)
+        }
+    }
+
     @Test func aClickDuringMarkdownDebounceNeverJumpsToUnrelatedText() async throws {
         let original = "# A\n\n# B\n"
         let prefix = "XYZ\n\n"

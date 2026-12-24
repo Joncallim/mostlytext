@@ -114,6 +114,46 @@ extension SessionViewStateRoundTripTests {
         }
     }
 
+    @Test("An Outline click in Preview Only keeps the same section in Split", arguments: [false, true])
+    func readingAfterHiddenOutlineJump(earlierPosition: Bool) async throws {
+        try await withReadingWindow { mounted, editor, tab, _ in
+            let owner = mounted.fixture.controller
+            let outline = owner.outlineController
+            let width = "## Section 0000\r\n\r\n".utf16.count
+            let target = 80 * width
+            owner.model.tabStore.setPreviewLayout(.previewOnly, for: tab.id)
+            try await HeadingNativeHarness.wait(in: mounted, stage: "detached preview and outline") {
+                editor.isDetachedFromEditorView && editor.textView.window == nil && outline.items.count == 120
+                    && owner.markdownPreviewNavigation.displayedFrame != nil
+            }
+            if earlierPosition {
+                let scroll = try #require(owner.markdownPreviewNavigation.mounted?.scroll)
+                scroll.queueHeadingJump(toLine: 41, animated: false) { true }
+                try await self.requireAlignedViewport(in: mounted, editor: editor, minimum: 18, previewSection: 20)
+                try #require(editor.requestedOrVisiblePosition().topVisibleUTF16Offset == 20 * width)
+            }
+
+            outline.activate(80)
+            try #require(outline.pendingJumpLineRange?.lowerBound == 161)
+            try await HeadingNativeHarness.wait(in: mounted, stage: "Outline request consumed") {
+                outline.pendingJumpLineRange == nil
+            }
+            let heading = editor.selectedRange
+            #expect(heading.location == target && heading.length >= "## Section 0080".utf16.count)
+            #expect(editor.isRestoringReadingPosition)
+            #expect(editor.requestedOrVisiblePosition().topVisibleUTF16Offset == target)
+            try await self.requireAlignedViewport(in: mounted, editor: editor, minimum: 77, previewSection: 80)
+            owner.model.tabStore.setPreviewLayout(.defaultMode, for: tab.id)
+            try await HeadingNativeHarness.wait(in: mounted, stage: "new reader position settled") {
+                editor.textView.window === owner.window && !editor.isRestoringReadingPosition
+            }
+            try await self.requireAlignedViewport(in: mounted, editor: editor, minimum: 77, previewSection: 80)
+            #expect(editor.topVisibleUTF16Offset == target)
+            #expect(editor.selectedRange == heading)
+            #expect(editor.text.isExactlyEqual(to: tab.document.text))
+        }
+    }
+
     private func withReadingWindow(
         _ check: @MainActor (HeadingNativeHarness.Mounted, EditorTextSystem, WorkspaceTab,
                              MemorySessionStore) async throws -> Void
