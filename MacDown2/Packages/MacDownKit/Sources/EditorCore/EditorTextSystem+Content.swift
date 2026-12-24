@@ -59,10 +59,14 @@ public extension EditorTextSystem {
         else { return }
         let fallback = scrollOffset
         cancelPendingExternalViewport()
+        // The accepted Preview line owns the next mount, even when the
+        // hidden editor has never scrolled. Wait for the attached text
+        // container's width before measuring the top of its paragraph.
+        readingRequest = UUID()
         pendingScrollOffset = fallback
         pendingExternalViewport = EditorViewportSnapshot(
             selectedRange: selectedRange, scrollOffset: fallback,
-            topVisibleUTF16Offset: utf16Offset
+            topVisibleUTF16Offset: utf16Offset, topVisibleFragmentOffset: 0
         )
         pendingExternalViewportRevision = editRevision
     }
