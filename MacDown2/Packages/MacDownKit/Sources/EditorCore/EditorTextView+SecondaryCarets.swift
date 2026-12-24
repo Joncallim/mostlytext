@@ -106,19 +106,59 @@ extension EditorTextView {
         }
     }
 
+    /// Only ask TextKit for selection segments on damaged rows. A single
+    /// paragraph can wrap onto thousands of lines, and the last paragraph
+    /// need not fit the highlighter's separate viewport admission limit.
     func forEachMissingWord(
-        _ selection: EditorSelectionSet, system: EditorTextSystem, in _: NSRect,
+        _ selection: EditorSelectionSet, system: EditorTextSystem, in dirtyRect: NSRect,
         visit: (NSRange) -> Void
     ) {
-        guard selection.ranges.contains(where: { $0.length > 0 && $0 != selection.primaryRange }),
-              let visible = system.visibleUTF16Range, visible.length > 0 else { return }
-        for (index, range) in selection.ranges.enumerated() {
-            if range.location >= visible.upperBound {
-                break
+        let origin = textContainerOrigin
+        let rect = dirtyRect.intersection(visibleRect).offsetBy(dx: -origin.x, dy: -origin.y)
+        let layout = system.layoutManager
+        guard !rect.isEmpty, rect.maxY > 0,
+              let first = layout.textLayoutFragment(for: CGPoint(x: 0, y: max(0, rect.minY)))
+        else { return }
+        layout.enumerateTextLayoutFragments(from: first.rangeInElement.location, options: []) { fragment in
+            let frame = fragment.layoutFragmentFrame
+            guard frame.minY < rect.maxY else { return false }
+            guard frame.maxY > rect.minY else { return true }
+            let start = layout.offset(from: layout.documentRange.location, to: fragment.rangeInElement.location)
+            let lines = fragment.textLineFragments
+            let row = firstIndex(in: lines) { $0.typographicBounds.maxY > rect.minY - frame.minY }
+            for line in lines[row...] {
+                if line.typographicBounds.minY + frame.minY >= rect.maxY {
+                    break
+                }
+                let local = line.characterRange
+                let range = NSRange(location: start + local.location, length: local.length)
+                let ranges = selection.ranges
+                let lower = firstIndex(in: ranges) { $0.upperBound > range.location }
+                for index in lower ..< ranges.count {
+                    if ranges[index].location >= range.upperBound {
+                        break
+                    }
+                    guard index != selection.primaryIndex, let span = ranges[index].intersection(range),
+                          span.length > 0 else { continue }
+                    visit(span)
+                }
             }
-            guard index != selection.primaryIndex, let span = range.intersection(visible),
-                  span.length > 0 else { continue }
-            visit(span)
+            return true
         }
+    }
+
+    /// Both the rows and the disjoint selections are ordered by their end.
+    private func firstIndex<T>(in values: [T], where reaches: (T) -> Bool) -> Int {
+        var low = 0
+        var high = values.count
+        while low < high {
+            let middle = low + (high - low) / 2
+            if reaches(values[middle]) {
+                high = middle
+            } else {
+                low = middle + 1
+            }
+        }
+        return low
     }
 }
