@@ -2,6 +2,24 @@ import Foundation
 import JSONSupport
 
 public extension RecoveryBuffer {
+    /// A pre-epoch session normally reads the most recent eligible record.
+    /// Relocation, however, writes and removes the exact unversioned file.
+    /// Never let a dated UUID or a lossy legacy alias stand in for that path.
+    func installationUsesDirectKey(for id: String) throws -> Bool {
+        try loadFenceLedgerIfNeeded()
+        guard let selected = try recoveryURLToLoad(for: id, epoch: nil) else { return true }
+        return selected == recoveryURL(for: id, epoch: nil)
+    }
+
+    /// Consult the immutable Source copy without opening or repairing its
+    /// ledger. Only a pre-epoch move can leave no redirect on interruption.
+    func preservedInstallationDraft(for id: String) throws -> String? {
+        guard try Self.recoveryItemExists(recoveryDirectory, directory: true) else { return nil }
+        let path = recoveryURL(for: id, epoch: nil)
+        guard try Self.recoveryItemExists(path) else { return nil }
+        return try Self.readExactUTF8(at: path)
+    }
+
     /// Never initialize an older recovery owner by ignoring a future ledger
     /// member. This read-only check does not quarantine, repair or rewrite it.
     static func admitsInstallationLedger(_ data: Data) -> Bool {

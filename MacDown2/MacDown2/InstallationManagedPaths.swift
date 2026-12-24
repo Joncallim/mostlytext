@@ -1,4 +1,5 @@
 import AppSettings
+import CryptoKit
 import FileCore
 import FileTree
 import Foundation
@@ -18,11 +19,7 @@ enum InstallationManagedPaths {
             let original = session.tabs[index]
             if let old = original.fileURL, let new = mapped(old, from: source, to: locations.dataDirectory) {
                 try validateOwned(new, beneath: locations.dataDirectory)
-                moves.append(DraftMove(
-                    source: old.standardizedFileURL.absoluteString,
-                    destination: new.standardizedFileURL.absoluteString,
-                    epoch: original.documentRecoveryEpoch
-                ))
+                moves.append(DraftMove(from: old, to: new, epoch: original.documentRecoveryEpoch))
                 session.tabs[index].fileURL = new
                 changed = true
             }
@@ -37,7 +34,7 @@ enum InstallationManagedPaths {
             }
         }
         if !moves.isEmpty {
-            try await relocateDrafts(moves, in: session, directory: locations.recovery)
+            try await relocateDrafts(moves, in: session, locations: locations)
         }
         if changed, !store.publishInstallationSession(session, expecting: snapshot.rawDigest) {
             throw LegacyMigrationFailure.transactionExists
@@ -45,68 +42,133 @@ enum InstallationManagedPaths {
     }
 
     private struct DraftMove {
-        let source: String
-        let destination: String
+        let sources: Set<String>
+        let destination: URL
         let epoch: UUID?
 
-        /// Reading a UUID draft can follow a durable redirect. Only the
-        /// exact interrupted move is evidence for publishing this path.
-        func validate(_ links: [RecoveryMigration]) throws -> Bool {
+        init(from old: URL, to new: URL, epoch: UUID?) {
+            // The session reader uses standardizedFileURL. Older records
+            // can use the original spelling, including /private/tmp.
+            sources = [old.standardizedFileURL.absoluteString, old.standardized.absoluteString, old.absoluteString]
+            destination = new.standardizedFileURL
+            self.epoch = epoch
+        }
+
+        var target: String {
+            destination.absoluteString
+        }
+
+        /// Only a matching interrupted move may redirect either lookup.
+        func resumingSource(_ links: [RecoveryMigration]) throws -> String? {
             let lifetime = epoch?.uuidString.lowercased()
-            var resuming = false
+            var resumed: String?
             for link in links {
-                if lifetime == nil || link.sourceEpoch == lifetime {
-                    guard link.sourceDocumentID != destination else { throw LegacyMigrationFailure.invalidRecord }
-                    if link.sourceDocumentID == source {
-                        guard link.sourceEpoch == lifetime, link.destinationDocumentID == destination,
-                              link.destinationEpoch == lifetime else { throw LegacyMigrationFailure.invalidRecord }
-                        resuming = true
-                    }
+                let ownsSource = sources.contains(link.sourceDocumentID)
+                let ownsTarget = link.destinationDocumentID == target
+                let fromHere = (ownsSource || link.sourceDocumentID == target)
+                    && (lifetime == nil || link.sourceEpoch == lifetime)
+                let toHere = ownsTarget && (lifetime == nil || link.destinationEpoch == lifetime)
+                guard fromHere || toHere else { continue }
+                guard ownsSource, ownsTarget, link.sourceEpoch == lifetime,
+                      link.destinationEpoch == lifetime, resumed == nil else {
+                    throw LegacyMigrationFailure.invalidRecord
                 }
-                if link.destinationDocumentID == destination, lifetime == nil || link.destinationEpoch == lifetime {
-                    guard link.sourceDocumentID == source, link.sourceEpoch == lifetime else {
+                resumed = link.sourceDocumentID
+            }
+            return resumed
+        }
+
+        func payload(in recovery: RecoveryBuffer, links: [RecoveryMigration],
+                     preserved: RecoveryBuffer) async throws -> (String, String)? {
+            let resuming = try resumingSource(links)
+            if let epoch {
+                await recovery.adoptRecoveryEpoch(epoch)
+            } else {
+                for id in sources.union([target]) {
+                    guard try await recovery.installationUsesDirectKey(for: id) else {
                         throw LegacyMigrationFailure.invalidRecord
                     }
                 }
             }
-            return resuming
+            var selected: (String, String)?
+            for id in sources {
+                guard let text = try await recovery.load(for: id, epoch: epoch) else { continue }
+                guard selected == nil, resuming == nil || resuming == id else {
+                    throw LegacyMigrationFailure.invalidRecord
+                }
+                selected = (id, text)
+            }
+            let existing = try await recovery.load(for: target, epoch: epoch)
+            guard resuming == nil || existing != nil else { throw LegacyMigrationFailure.invalidRecord }
+            if let existing {
+                if let (_, text) = selected {
+                    guard text.utf8.elementsEqual(existing.utf8) else { throw LegacyMigrationFailure.invalidRecord }
+                } else {
+                    try await checkLegacyReplay(existing, in: preserved)
+                }
+            }
+            return selected
+        }
+
+        private func checkLegacyReplay(_ existing: String, in preserved: RecoveryBuffer) async throws {
+            guard epoch == nil else { throw LegacyMigrationFailure.invalidRecord }
+            var found = false
+            for id in sources {
+                guard let text = try await preserved.preservedInstallationDraft(for: id) else { continue }
+                guard !found, existing.utf8.elementsEqual(text.utf8) else { throw LegacyMigrationFailure.invalidRecord }
+                found = true
+            }
+            guard found else { throw LegacyMigrationFailure.invalidRecord }
         }
     }
 
-    /// Validate every touched path against the complete proposed session
-    /// before migrating anything in the copied installation. Unrelated
-    /// ordinary tabs retain their original URLs.
-    private static func relocateDrafts(_ moves: [DraftMove], in session: WorkspaceSession,
-                                       directory: URL) async throws {
-        let paths = session.tabs.compactMap { $0.fileURL?.standardizedFileURL.absoluteString }
+    /// Compare lexical paths under the receiving volume's name rules.
+    /// A saved ordinary URL never grants permission to open its target.
+    private static func validateDestinations(_ moves: [DraftMove], session: WorkspaceSession, root: URL) throws {
+        let values = try root.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey])
+        func key(_ url: URL) -> String {
+            let path = url.standardizedFileURL.path
+            if values.volumeSupportsCaseSensitiveNames == true {
+                return path
+            }
+            return path.folding(options: .caseInsensitive, locale: Locale(identifier: "en_US_POSIX"))
+        }
+        let paths = session.tabs.compactMap { $0.fileURL.map(key) }
         let counts = Dictionary(grouping: paths, by: { $0 }).mapValues(\.count)
-        let recovery = RecoveryBuffer(recoveryDirectory: directory)
+        guard moves.allSatisfy({ counts[key($0.destination)] == 1 }) else {
+            throw LegacyMigrationFailure.invalidRecord
+        }
+    }
+
+    private struct DraftTransfer {
+        let move: DraftMove
+        let source: String
+        let digest: SHA256.Digest
+    }
+
+    /// Preflight every owner before touching any draft. Retain only the
+    /// identity and digest between passes, never the whole installation.
+    private static func relocateDrafts(_ moves: [DraftMove], in session: WorkspaceSession,
+                                       locations: ApplicationStorageLocations) async throws {
+        try validateDestinations(moves, session: session, root: locations.dataDirectory)
+        let recovery = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        let backup = locations.preservedDirectory.appendingPathComponent("Recovery", isDirectory: true)
+        let preserved = RecoveryBuffer(recoveryDirectory: backup)
         let links = try await recovery.pendingMigrations()
-        var writes: [(DraftMove, String)] = []
+        var writes: [DraftTransfer] = []
         for move in moves {
-            guard counts[move.destination] == 1 else { throw LegacyMigrationFailure.invalidRecord }
-            let resuming = try move.validate(links)
-            if let epoch = move.epoch {
-                await recovery.adoptRecoveryEpoch(epoch)
-            }
-            let original = try await recovery.load(for: move.source, epoch: move.epoch)
-            let existing = try await recovery.load(for: move.destination, epoch: move.epoch)
-            if let original, let existing, !original.utf8.elementsEqual(existing.utf8) {
-                throw LegacyMigrationFailure.invalidRecord
-            }
-            guard !resuming || existing != nil else { throw LegacyMigrationFailure.invalidRecord }
-            if let original {
-                writes.append((move, original))
-            } else if existing != nil, move.epoch != nil {
-                // Legacy moves have no UUID redirect between removal and
-                // publication. An unlinked UUID draft has no such excuse.
-                throw LegacyMigrationFailure.invalidRecord
+            if let (id, text) = try await move.payload(in: recovery, links: links, preserved: preserved) {
+                writes.append(DraftTransfer(move: move, source: id, digest: SHA256.hash(data: Data(text.utf8))))
             }
         }
-        for (move, content) in writes {
+        for transfer in writes {
+            let move = transfer.move
+            guard let (id, content) = try await move.payload(in: recovery, links: links, preserved: preserved),
+                  id == transfer.source, SHA256.hash(data: Data(content.utf8)) == transfer.digest else {
+                throw LegacyMigrationFailure.invalidRecord
+            }
             let result = await recovery.migrateWithOutcome(
-                from: move.source, to: move.destination, content: content,
-                sourceEpoch: move.epoch, destinationEpoch: move.epoch
+                from: id, to: move.target, content: content, sourceEpoch: move.epoch, destinationEpoch: move.epoch
             )
             guard result.isComplete else { throw LegacyMigrationFailure.invalidRecord }
         }
