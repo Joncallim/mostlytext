@@ -173,9 +173,9 @@ extension CommandStdinIntegrationTests {
     /// published its answer. Recovery writes can still be in flight at the
     /// old polling deadline, before the session write under test even starts.
     /// An intervening save belongs inside the publication budget.
-    func submitForReadback(
+    private func submitForReadback(
         _ input: CommandValidatedInput, in fixture: Fixture,
-        afterRecovery: (@MainActor () async -> Void)? = nil
+        afterRecovery: (@MainActor (CommandReplyMailbox) async -> Void)? = nil
     ) async throws -> CommandReplyMailbox {
         let mailbox = CommandReplyMailbox()
         let coordinator = fixture.coordinator
@@ -188,7 +188,7 @@ extension CommandStdinIntegrationTests {
             #expect(coordinator.saveTask == nil)
             #expect(mailbox.snapshot?.isTerminal != true)
             if let afterRecovery {
-                await afterRecovery()
+                await afterRecovery(mailbox)
                 #expect(mailbox.snapshot?.events.isEmpty == true)
             }
         }
@@ -214,6 +214,39 @@ extension CommandStdinIntegrationTests {
         #expect(publication < .seconds(5))
         try #require(mailbox.snapshot?.isTerminal == true)
         return mailbox
+    }
+
+    /// Observe both verified writes before the hidden window is bound.
+    /// A later save from showing the window must not mask either one.
+    func submitWithAutosave(
+        _ input: CommandValidatedInput, in fixture: Fixture
+    ) async throws -> (CommandReplyMailbox, [WorkspaceSession]) {
+        let store = fixture.store
+        let coordinator = fixture.coordinator
+        var attempts: [WorkspaceSession] = []
+        var writes: [WorkspaceSession] = []
+        store.beforeSave = { attempts.append($0) }
+        defer {
+            store.beforeSave = nil
+            store.afterWrite = nil
+        }
+        let mailbox = try await submitForReadback(input, in: fixture) { reply in
+            store.afterWrite = { [base = store.base] session in
+                guard writes.count < 2 else { return }
+                #expect(reply.snapshot?.events.isEmpty == true)
+                #expect(coordinator.commandStdinStages.first?.window?.isVisible == false)
+                #expect(base.loadSession() == session)
+                writes.append(session)
+            }
+            let save = await coordinator.saveSessionResult(isAutosave: true)
+            #expect(save.persisted)
+            #expect(writes.count == 1)
+            #expect(coordinator.commandStdinStages.first?.window?.isVisible == false)
+        }
+        #expect(writes.count == 2)
+        #expect(Array(attempts.prefix(2)) == writes)
+        #expect(attempts.last?.tabs.count == 2)
+        return (mailbox, writes)
     }
 
     private func simulateReadback(

@@ -364,21 +364,14 @@ extension CommandStdinIntegrationTests {
         // intervening autosave below must run during hidden admission.
         owner.updateTitleAndEditedState()
         await coordinator.awaitScheduledSessionSaveForTesting()
-        var sessions: [WorkspaceSession] = []
-        fixture.store.beforeSave = { sessions.append($0) }
         let bytes = Data("accepted pipe".utf8)
         let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
         let input = try CommandValidatedInput(request: request, bytes: bytes)
-        let mailbox = try await submitForReadback(input, in: fixture) {
-            let save = await coordinator.saveSessionResult(isAutosave: true)
-            #expect(save.persisted)
-            #expect(sessions.count == 1)
-            #expect(coordinator.commandStdinStages.first?.window?.isVisible == false)
-        }
-        // Restoring or showing the window can legitimately write the session again.
-        #expect(sessions.count >= 2)
+        let (mailbox, sessions) = try await submitWithAutosave(input, in: fixture)
         #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
+        #expect(sessions.first?.tabs.count == 1)
         #expect(sessions.first?.tabs.compactMap(\.untitledDocumentID) == [old.id])
+        #expect(sessions.first?.tabs.first?.documentRecoveryEpoch == old.recoveryEpoch)
         #expect(sessions.last?.tabs.count == 2)
         #expect(coordinator.controllers.count == 2 && coordinator.commandStdinStages.isEmpty)
         let live = coordinator.controllers.compactMap(\.model.activeDocument)
@@ -386,6 +379,10 @@ extension CommandStdinIntegrationTests {
         #expect(pipe.text.utf8.elementsEqual(bytes))
         let publication = try #require(sessions.dropFirst().first)
         #expect(Set(publication.tabs.compactMap(\.untitledDocumentID)) == [old.id, pipe.id])
+        for document in [old, pipe] {
+            let record = try #require(publication.tabs.first { $0.untitledDocumentID == document.id })
+            #expect(record.documentRecoveryEpoch == document.recoveryEpoch)
+        }
         let restarted = TabStore(sessionStore: fixture.store, recoveryBuffer: fixture.recovery)
         await restarted.restoreSessionIfNeeded()
         #expect(Set(restarted.tabs.map(\.document.text)) == [old.text, "accepted pipe"])
