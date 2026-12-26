@@ -162,6 +162,15 @@ public extension EditorTextSystem {
               clip.bounds == bounds, ownsRequest() else { return }
         var target = bounds
         target.origin.x = max(-left, caret.minX - left - width / 2)
+        // The initial document frame can be narrower than the first
+        // measured row. Give the clip room to reach that row, using
+        // existing layout only and at most half a pane beyond the caret.
+        let measured = layoutManager.usageBoundsForTextContainer.maxX + textView.textContainerInset.width * 2
+        let needed = min(target.maxX, ceil(max(caret.minX + 1, measured)))
+        if needed.isFinite, needed > textView.frame.width, ownsRequest() {
+            textView.frame.size.width = needed
+        }
+        guard clip.bounds == bounds, ownsRequest() else { return }
         let constrained = clip.constrainBoundsRect(target)
         guard clip.bounds == bounds, ownsRequest() else { return }
         clip.scroll(to: NSPoint(x: constrained.minX, y: bounds.minY))
