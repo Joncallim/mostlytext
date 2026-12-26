@@ -17,6 +17,10 @@ and the [next edit after Find or reload](mixed-selections.md). The
 during initial layout from the settled jumps and records the corrected
 Preview test counts.
 
+The [launch recovery checks](launch-recovery.md) cover the first
+file observation and the background save while an explicit save
+is trying to record a restored draft.
+
 ## First failures
 
 The [first report](https://github.com/Joncallim/mostlytext/issues/17#issuecomment-7983800926)
