@@ -92,3 +92,9 @@ file_filter = MacDown2/Packages/MacDownKit/Sources/TextSearch/Resources/Localiza
 source_file = MacDown2/Packages/MacDownKit/Sources/TextSearch/Resources/Localizable.xcstrings
 source_lang = en
 type = XCSTRINGS
+
+[o:macdown-2--core:p:macdown-2:r:preview]
+file_filter = MacDown2/Packages/MacDownKit/Sources/Preview/Resources/Localizable.xcstrings
+source_file = MacDown2/Packages/MacDownKit/Sources/Preview/Resources/Localizable.xcstrings
+source_lang = en
+type = XCSTRINGS

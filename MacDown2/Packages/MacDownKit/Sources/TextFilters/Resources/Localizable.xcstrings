@@ -256,6 +256,29 @@
           }
         }
       }
+    },
+    "insufficient memory for %@": {
+      "comment": "Cause after a command failed to start. Keep the single placeholder for the system operation, such as strdup(argv0).",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "mémoire insuffisante pour %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ に必要なメモリが不足しています"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "za mało pamięci na operację %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

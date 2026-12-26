@@ -17,24 +17,9 @@ import Testing
 import Themes
 import Workspace
 
-/// E15 deterministic visual evidence, in place of whole-screen capture
-/// (blocked in this environment by a hard `audio/video capture failure`
-/// and a declined System Settings/VoiceOver Utility grant -- see
-/// `RELEASE_EVIDENCE.md`'s E15 row). Every state here is rendered from a
-/// real production view via SwiftUI's `ImageRenderer` -- the same engine
-/// `MathImageRenderer.swift` already uses in shipping code for math
-/// export -- never a screenshot and never a test-only mock view.
-///
-/// PNGs are written to `FileManager.default.temporaryDirectory/
-/// MacDown2RenderEvidence/` and deliberately not cleaned up, so a human
-/// (or a later automated pass) can open and look at exactly what these
-/// tests certify was rendered. There is no golden-image baseline: adding
-/// a snapshot-diffing dependency and a baseline-maintenance burden was
-/// judged not worth it for a first pass, so each test instead asserts the
-/// render actually produced a non-trivial image (correct size, not a
-/// uniformly blank canvas) -- real, if modest, regression coverage for
-/// "this view silently stopped rendering anything," not a claim that
-/// every layout detail is pixel-verified.
+/// Render the real E15 surfaces in a local AppKit host. The saved PNGs
+/// support manual review. Dimensions and colour variation alone cannot
+/// prove that a native control or translated title is complete.
 @MainActor
 @Suite("Rendered state evidence (E15)")
 struct RenderedStateEvidenceTests {
@@ -60,120 +45,66 @@ struct RenderedStateEvidenceTests {
     | 1 | 2 |
     """
 
-    private struct RenderResult {
-        let width: Int
-        let height: Int
-        let nonBlank: Bool
-    }
-
-    /// Renders `view` at a fixed, concrete size (most production views here
-    /// use `.frame(maxWidth: .infinity, ...)`, which has no intrinsic size
-    /// for `ImageRenderer` to lay out into on its own) and writes the
-    /// result as a PNG. Returns the pixel dimensions so callers can assert
-    /// on them.
-    @discardableResult
     private static func renderPNG(
-        _ view: some View,
-        named name: String,
-        size: CGSize = CGSize(width: 900, height: 600),
-        scale: CGFloat = 2
-    ) throws -> RenderResult {
-        try FileManager.default.createDirectory(at: evidenceDirectory, withIntermediateDirectories: true)
-        let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height))
-        renderer.scale = scale
-        guard let cgImage = renderer.cgImage else {
-            Issue.record("ImageRenderer produced no image for \(name)")
-            return RenderResult(width: 0, height: 0, nonBlank: false)
-        }
-        guard let pngData = NSBitmapImageRep(cgImage: cgImage).representation(using: .png, properties: [:]) else {
-            Issue.record("Could not encode PNG for \(name)")
-            return RenderResult(width: cgImage.width, height: cgImage.height, nonBlank: false)
-        }
-        try pngData.write(to: evidenceDirectory.appendingPathComponent("\(name).png"))
-        return RenderResult(width: cgImage.width, height: cgImage.height, nonBlank: isVisuallyNonBlank(cgImage))
+        _ view: some View, named name: String, size: CGSize = CGSize(width: 900, height: 600),
+        previewHeading: String? = nil, verify: (NSView) throws -> Void = { _ in }
+    ) async throws -> MountedViewCapture {
+        try await MountedViewCapture.capture(
+            view,
+            size: size,
+            url: evidenceDirectory.appendingPathComponent("\(name).png"),
+            previewHeading: previewHeading,
+            verify: verify
+        )
     }
 
     /// Writes raw PNG bytes already produced by a real renderer (math,
-    /// Mermaid) directly to the evidence directory, without a second
-    /// `ImageRenderer` pass.
+    /// Mermaid) directly to the evidence directory.
     private static func writePNG(_ data: Data, named name: String) throws {
         try FileManager.default.createDirectory(at: evidenceDirectory, withIntermediateDirectories: true)
         try data.write(to: evidenceDirectory.appendingPathComponent("\(name).png"))
     }
 
-    /// A coarse, sparse-sampled "is this a solid single color" check --
-    /// enough to catch a view that silently rendered nothing (a blank
-    /// canvas) without needing a full pixel-diff baseline.
-    private static func isVisuallyNonBlank(_ cgImage: CGImage) -> Bool {
-        guard let data = cgImage.dataProvider?.data, let ptr = CFDataGetBytePtr(data) else { return false }
-        let length = CFDataGetLength(data)
-        guard length >= 4 else { return false }
-        let first = (ptr[0], ptr[1], ptr[2])
-        var index = 0
-        while index + 4 <= length {
-            if (ptr[index], ptr[index + 1], ptr[index + 2]) != first {
-                return true
-            }
-            index += 4 * 37
-        }
-        return false
-    }
-
-    private struct ContentAreaFixture {
-        let view: ContentAreaView
-    }
-
-    private static func makeContentAreaFixture(layout: PreviewLayoutMode, text: String) -> ContentAreaFixture {
-        let model = WorkspaceModel(tabStore: TabStore())
-        model.newDocument()
-        model.tabStore.updateActiveDocument { $0.edited(text: text) }
-        if let activeTabID = model.tabStore.activeTabID {
-            model.tabStore.setPreviewLayout(layout, for: activeTabID)
-        }
-        let view = ContentAreaView(
-            model: model,
-            editorStore: EditorTextSystemStore(),
-            findStore: EditorFindModelStore(),
-            highlightStore: SyntaxHighlightStore(),
-            parseStore: MarkdownParseStore(),
-            jsonAnalysisStore: JSONAnalysisStore(),
-            themeController: ThemeController(),
-            outlineController: OutlineController(),
-            externalFileController: ExternalFileController(
-                model: model,
-                editorStore: EditorTextSystemStore(),
-                identity: model.tabStore.activeTabID?.uuidString ?? "evidence"
-            )
-        )
-        return ContentAreaFixture(view: view)
-    }
-
     // MARK: - Editor / preview states
 
-    @Test func emptyEditorStateRenders() throws {
-        let fixture = Self.makeContentAreaFixture(layout: .editorOnly, text: "")
-        let result = try Self.renderPNG(fixture.view, named: "01-empty-editor")
+    @Test func emptyEditorStateRenders() async throws {
+        let fixture = try MountedEditor(layout: .editorOnly, text: "")
+        defer { fixture.dispose() }
+        let result = try await Self.renderPNG(fixture.view, named: "01-empty-editor", verify: fixture.verifyEditor)
         #expect(result.width == 1800 && result.height == 1200)
     }
 
-    @Test func populatedMarkdownEditorStateRenders() throws {
-        let fixture = Self.makeContentAreaFixture(layout: .split(fraction: 0.5), text: Self.sampleMarkdown)
-        let result = try Self.renderPNG(fixture.view, named: "02-populated-editor-split")
+    @Test func populatedMarkdownEditorStateRenders() async throws {
+        let fixture = try MountedEditor(layout: .split(fraction: 0.5), text: Self.sampleMarkdown)
+        defer { fixture.dispose() }
+        let result = try await Self.renderPNG(
+            fixture.view,
+            named: "02-populated-editor-split",
+            previewHeading: "Rendered State Evidence",
+            verify: fixture.verifyEditor
+        )
         #expect(result.width == 1800 && result.height == 1200)
         #expect(result.nonBlank, "populated editor+preview split rendered a uniformly blank image")
     }
 
-    @Test func previewOnlyStateRenders() throws {
-        let fixture = Self.makeContentAreaFixture(layout: .previewOnly, text: Self.sampleMarkdown)
-        let result = try Self.renderPNG(fixture.view, named: "03-preview-only")
+    @Test func previewOnlyStateRenders() async throws {
+        let fixture = try MountedEditor(layout: .previewOnly, text: Self.sampleMarkdown)
+        defer { fixture.dispose() }
+        let result = try await Self.renderPNG(
+            fixture.view,
+            named: "03-preview-only",
+            previewHeading: "Rendered State Evidence"
+        )
         #expect(result.nonBlank, "preview-only rendered a uniformly blank image")
     }
 
-    @Test func populatedEditorDarkModeStateRenders() throws {
-        let fixture = Self.makeContentAreaFixture(layout: .split(fraction: 0.5), text: Self.sampleMarkdown)
-        let result = try Self.renderPNG(
+    @Test func populatedEditorDarkModeStateRenders() async throws {
+        let fixture = try MountedEditor(layout: .split(fraction: 0.5), text: Self.sampleMarkdown, appearance: .dark)
+        defer { fixture.dispose() }
+        let result = try await Self.renderPNG(
             fixture.view.environment(\.colorScheme, .dark),
-            named: "04-populated-editor-dark"
+            named: "04-populated-editor-dark", previewHeading: "Rendered State Evidence",
+            verify: fixture.verifyEditor
         )
         #expect(result.nonBlank, "dark-mode editor+preview rendered a uniformly blank image")
     }
@@ -189,50 +120,58 @@ struct RenderedStateEvidenceTests {
     /// ARE genuinely settable per-view accessibility conditions, so this
     /// test exercises those instead -- real, controllable accessibility
     /// evidence in place of the two that are not.
-    @Test func populatedEditorBoldTextStateRenders() throws {
-        let fixture = Self.makeContentAreaFixture(layout: .split(fraction: 0.5), text: Self.sampleMarkdown)
-        let result = try Self.renderPNG(
+    @Test func populatedEditorBoldTextStateRenders() async throws {
+        let fixture = try MountedEditor(layout: .split(fraction: 0.5), text: Self.sampleMarkdown)
+        defer { fixture.dispose() }
+        let result = try await Self.renderPNG(
             fixture.view.environment(\.legibilityWeight, .bold),
-            named: "05-populated-editor-bold-text"
+            named: "05-populated-editor-bold-text", previewHeading: "Rendered State Evidence",
+            verify: fixture.verifyEditor
         )
         #expect(result.nonBlank, "bold-text (legibilityWeight) editor+preview rendered a uniformly blank image")
     }
 
-    @Test func populatedEditorAccessibilityLargeTextStateRenders() throws {
-        let fixture = Self.makeContentAreaFixture(layout: .split(fraction: 0.5), text: Self.sampleMarkdown)
-        let result = try Self.renderPNG(
+    @Test func populatedEditorAccessibilityLargeTextStateRenders() async throws {
+        let fixture = try MountedEditor(layout: .split(fraction: 0.5), text: Self.sampleMarkdown)
+        defer { fixture.dispose() }
+        let result = try await Self.renderPNG(
             fixture.view.dynamicTypeSize(.accessibility3),
-            named: "06-populated-editor-accessibility-large-text"
+            named: "06-populated-editor-accessibility-large-text", previewHeading: "Rendered State Evidence",
+            verify: fixture.verifyEditor
         )
         #expect(result.nonBlank, "accessibility-large-text editor+preview rendered a uniformly blank image")
     }
 
     // MARK: - First-run and settings
 
-    @Test func firstRunWelcomeStateRenders() throws {
+    @Test func firstRunWelcomeStateRenders() async throws {
         let view = FirstRunView(onStartWriting: {}, onOpenSample: {})
-        let result = try Self.renderPNG(view, named: "07-first-run-welcome", size: CGSize(width: 560, height: 460))
+        let result = try await Self.renderPNG(
+            view,
+            named: "07-first-run-welcome",
+            size: CGSize(width: 560, height: 460)
+        )
         #expect(result.nonBlank, "first-run welcome screen rendered a uniformly blank image")
     }
 
-    @Test func settingsStateRenders() throws {
-        let view = SettingsView()
-        let result = try Self.renderPNG(view, named: "08-settings", size: SettingsView.contentSize)
+    @Test func settingsStateRenders() async throws {
+        let result = try await MountedViewCapture.settings(
+            locale: .current, url: Self.evidenceDirectory.appendingPathComponent("08-settings.png")
+        )
         #expect(result.nonBlank, "settings view rendered a uniformly blank image")
     }
 
     // MARK: - Notices / errors
 
-    @Test func externalFileConflictNoticeStateRenders() throws {
-        let model = WorkspaceModel(tabStore: TabStore())
-        model.newDocument()
+    @Test func externalFileConflictNoticeStateRenders() async throws {
+        let model = WorkspaceModel(tabStore: TabStore(sessionStore: NoOpSessionStore()))
         let controller = ExternalFileController(
             model: model,
             editorStore: EditorTextSystemStore(),
             identity: "evidence-conflict"
         )
         controller.notice = .conflict
-        let result = try Self.renderPNG(
+        let result = try await Self.renderPNG(
             ExternalFileStatusView(controller: controller),
             named: "09-external-file-conflict-notice",
             size: CGSize(width: 700, height: 80)
@@ -240,16 +179,15 @@ struct RenderedStateEvidenceTests {
         #expect(result.nonBlank, "conflict notice banner rendered a uniformly blank image")
     }
 
-    @Test func externalFileUnavailableNoticeStateRenders() throws {
-        let model = WorkspaceModel(tabStore: TabStore())
-        model.newDocument()
+    @Test func externalFileUnavailableNoticeStateRenders() async throws {
+        let model = WorkspaceModel(tabStore: TabStore(sessionStore: NoOpSessionStore()))
         let controller = ExternalFileController(
             model: model,
             editorStore: EditorTextSystemStore(),
             identity: "evidence-unavailable"
         )
         controller.notice = .unavailable(.missingOrMoved)
-        let result = try Self.renderPNG(
+        let result = try await Self.renderPNG(
             ExternalFileStatusView(controller: controller),
             named: "10-external-file-unavailable-notice",
             size: CGSize(width: 700, height: 80)
@@ -298,7 +236,7 @@ struct RenderedStateEvidenceTests {
         )
         let rendered = try await D2PreviewRenderer.shared.render(fence, context: context)
         let image = try #require(NSImage(data: Data(rendered.svg.utf8)), "D2's SVG output did not decode as an image")
-        let result = try Self.renderPNG(
+        let result = try await Self.renderPNG(
             Image(nsImage: image).resizable().scaledToFit(),
             named: "14-d2-diagram",
             size: CGSize(width: 640, height: 400)
@@ -317,7 +255,7 @@ struct RenderedStateEvidenceTests {
             NSImage(data: Data(rendered.svg.utf8)),
             "Graphviz's SVG output did not decode as an image"
         )
-        let result = try Self.renderPNG(
+        let result = try await Self.renderPNG(
             Image(nsImage: image).resizable().scaledToFit(),
             named: "15-graphviz-diagram",
             size: CGSize(width: 640, height: 400)

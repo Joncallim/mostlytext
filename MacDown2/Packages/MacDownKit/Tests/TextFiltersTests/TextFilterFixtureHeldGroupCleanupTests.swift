@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import TextFilters
 
-@Suite("TextFilter held-group cleanup")
+@Suite("TextFilter held-group cleanup", .serialized)
 struct FixtureHeldGroupCleanupTests {
     private enum FixtureFailure: Error {
         case heldGroupDidNotBecomeEmpty
@@ -78,13 +78,13 @@ struct FixtureHeldGroupCleanupTests {
         let pipes = TextFilterProcessGroup.StandardStreamPipes(stdin: Pipe(), stdout: Pipe(), stderr: Pipe())
         let ready = directory.appendingPathComponent("ready")
         let release = directory.appendingPathComponent("release")
-        let script = try TextFilterFixtures.makeExecutableScript(
-            "#!/bin/sh\ntouch '\(ready.path)'\nwhile [ ! -f '\(release.path)' ]; do sleep 0.01; done\n",
-            named: "held.sh",
-            in: directory
-        )
+        // The case needs a live group, a ready marker and an explicit release. Queue this
+        // small, fixed fixture before spawn so readiness only waits for the held shell itself.
+        let input = Data(": > ready || exit 1\nwhile [ ! -f release ]; do sleep 0.01; done\n".utf8)
+        try pipes.stdin.fileHandleForWriting.write(contentsOf: input)
+        try pipes.stdin.fileHandleForWriting.close()
         try group.spawn(
-            executableURL: script,
+            executableURL: URL(fileURLWithPath: "/bin/sh"),
             workingDirectoryURL: directory,
             environment: [:],
             pipes: pipes

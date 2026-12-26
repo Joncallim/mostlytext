@@ -6,7 +6,7 @@ import Testing
 /// Direct, sub-`TextFilterRunner` coverage of `TextFilterProcessGroup`
 /// itself: checked spawn setup, identity-pinned exit observation/reaping,
 /// and verified process-group membership.
-@Suite("TextFilterProcessGroup")
+@Suite("TextFilterProcessGroup", .serialized)
 struct TextFilterProcessGroupTests {
     private enum FixtureFailure: Error {
         case readiness
@@ -55,6 +55,25 @@ struct TextFilterProcessGroupTests {
     }
 
     // MARK: - Checked setup/spawn failures
+
+    @Test func commandSetupLocalizesItsOwnDetailAndKeepsTheSystemMessage() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).bundle")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let translation = #""insufficient memory for %@" = "MEM[%@]";"#
+        try translation.write(
+            to: folder.appendingPathComponent("Localizable.strings"),
+            atomically: true,
+            encoding: .utf8
+        )
+        let bundle = try #require(Bundle(url: folder))
+        for step in ["strdup(argv0)", "strdup(environment)"] {
+            let failure = TextFilterProcessGroup.SpawnError.allocationFailed(step: step)
+            #expect(failure.message(in: bundle) == "MEM[\(step)]")
+        }
+        let posix = TextFilterProcessGroup.SpawnError.posixError(ENOENT, step: "chdir")
+        #expect(posix.message(in: bundle) == "chdir: \(String(cString: strerror(ENOENT)))")
+    }
 
     @Test func aNonexistentWorkingDirectoryFailsTheSpawnRatherThanSilentlyLaunching() {
         let group = TextFilterProcessGroup()
@@ -166,10 +185,10 @@ struct TextFilterProcessGroupTests {
             while group.verifiedMembershipState() == .live, ContinuousClock.now < deadline {
                 try await Task.sleep(for: .milliseconds(20))
             }
-            #expect(group.verifiedMembershipState() == .empty, "the leader must have reached its held-zombie state")
-
-            cleanup.reapLeader()
-
+            // With the observer disabled a failed reap leaves nobody to resume waitForExit.
+            // Keep cleanup armed until the registered owner can prove the leader has exited.
+            try #require(group.verifiedMembershipState() == .empty, "the leader must be a held zombie")
+            try #require(cleanup.reapLeader(), "reap the pinned leader before waiting for its status")
             #expect(kill(pid, 0) == -1 && errno == ESRCH)
             #expect(await group.waitForExit() == 0, "pre-reap observation must preserve the exit fact for late waiters")
         }

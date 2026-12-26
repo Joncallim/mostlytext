@@ -6,6 +6,10 @@ import Foundation
 /// test — real subprocess launches, not mocked (epic-14-implementation.md
 /// §14's note that this evidence is not subject to the no-macOS-runtime
 /// caveat that applies to on-device UI journeys).
+///
+/// Suites that launch multiple real process groups run one case at a time within each suite.
+/// Otherwise dozens of helpers can start together and miss readiness and shutdown deadlines.
+/// Different suites still overlap. Concurrent command tests still run their processes together.
 enum TextFilterFixtures {
     /// Parse the complete, newline-delimited PID record produced by a fixture.
     /// A partial or malformed record is never treated as readiness: callers

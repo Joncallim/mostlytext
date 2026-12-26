@@ -49,11 +49,15 @@ final class TextFilterProcessGroup: @unchecked Sendable {
         case allocationFailed(step: String)
 
         var description: String {
+            message(in: .module)
+        }
+
+        func message(in bundle: Bundle) -> String {
             switch self {
             case let .posixError(code, step):
                 "\(step): \(String(cString: strerror(code)))"
             case let .allocationFailed(step):
-                "\(step): allocation failed"
+                String(localized: "insufficient memory for \(step)", bundle: bundle)
             }
         }
     }
