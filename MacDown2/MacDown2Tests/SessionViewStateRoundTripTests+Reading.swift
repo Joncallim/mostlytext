@@ -87,7 +87,8 @@ extension SessionViewStateRoundTripTests {
 }
 
 extension SessionViewStateRoundTripTests {
-    @Test func restoredUnwrappedSplitShowsTheFirstEditedHeading() async throws {
+    @Test(arguments: [4, 34])
+    func restoredUnwrappedSplitShowsTheFirstEditedHeading(position: Int) async throws {
         let domain = "app.mostlytext.tests.unwrapped.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: domain))
         defer { defaults.removePersistentDomain(forName: domain) }
@@ -96,7 +97,8 @@ extension SessionViewStateRoundTripTests {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let source = "## a" + LargeMarkdownPreviewAppTests.source().dropFirst(3)
+        let lead = position == 4 ? "## a" : "## a" + String(repeating: "x", count: 60)
+        let source = lead + LargeMarkdownPreviewAppTests.source().dropFirst(3)
         let url = directory.appendingPathComponent("unwrapped.md")
         try Data(source.utf8).write(to: url)
         let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
@@ -106,7 +108,7 @@ extension SessionViewStateRoundTripTests {
         let coordinator = makeCoordinator(sessions: sessions, recovery: recovery, settings: settings)
         let tab = try WorkspaceTab(
             document: FileDocument(fileURL: url, recoveryBuffer: recovery).load(),
-            cursorPosition: 4, selectionLength: 0,
+            cursorPosition: position, selectionLength: 0,
             scrollOffset: 0.1, previewLayout: .split(fraction: 0.5)
         )
         let mounted = try present(tab, in: coordinator)
@@ -115,13 +117,13 @@ extension SessionViewStateRoundTripTests {
         window.setFrame(NSRect(origin: window.frame.origin, size: NSSize(width: 780, height: 553)), display: true)
         let editor = try #require(mounted.fixture.controller.editorStore.existingSystem(for: tab.id.uuidString))
         try #require(window.makeFirstResponder(editor.textView))
-        try await checkFirstInsertion(4, mounted: mounted, editor: editor)
+        try await checkFirstInsertion(position, mounted: mounted, editor: editor)
         let view = editor.textView
         view.insertText("b", replacementRange: NSRange(location: NSNotFound, length: 0))
-        try await checkFirstInsertion(5, mounted: mounted, editor: editor)
-        let expected = "## ab" + source.dropFirst(4)
+        try await checkFirstInsertion(position + 1, mounted: mounted, editor: editor)
+        let expected = source.prefix(position) + "b" + source.dropFirst(position)
         #expect(editor.text.utf8.elementsEqual(expected.utf8))
-        #expect(mounted.fixture.controller.model.activeDocument?.text == expected)
+        #expect(mounted.fixture.controller.model.activeDocument?.text == String(expected))
         #expect(try Data(contentsOf: url) == Data(source.utf8))
     }
 
