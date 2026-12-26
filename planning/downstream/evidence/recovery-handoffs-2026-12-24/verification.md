@@ -496,3 +496,64 @@ No production signature or public update was created.
 | Locked checkout comparison | `337e02bca0ee62779613e9a3c48edd763c11a09b8c30d8f9c831572223942d0a` |
 | Offline signature check | `0b0bdce90e2315fb374264d12ae3ab51e83e8c71c4ec9f5c1415034057178d0e` |
 | Timer and fixture re-review | `4b69d30b2a7914da1e433125e01a6bb030d50734de650ba4ae6a07d2fd385c27` |
+
+## First jump on the combined editor, 26 December
+
+A selection could leave half a point of the insertion line outside the
+window. The [first jump investigation](../live-preview-2026-12-23/first-jump.md)
+records the original hosted range miss, the smaller local clipping failure
+and two stale corrections during a resize. Only the latter defects have
+a demonstrated cause and a failing control. Keep the hosted miss on #5.
+
+The combined revision `175afcd806a92014479f9ff747f98c195347d903`
+has tree `3a3eb96e180c14f0cc33306044b3e66b96fba9ba`. Relative to
+`0a820644`, the only production change is the immediate selection reveal
+in EditorCore. The existing app, command line, launch recovery and Finder
+results above retain their original scope. The packaged source comparison
+matched 1,382 files, the 198 copied test files and all 25 pinned revisions.
+
+In a fresh disposable macOS 26.6.2 guest, the locked current-line package
+passed 80 tests in ten suites in Debug (83.661 seconds) and Release
+(38.963 seconds), with no skips. The selection was
+
+```text
+ViewportCaretReflowTests
+EditorSourceRevealTests
+EditorAnimatedJumpTests
+EditorLargeScrollGeometryTests
+EditorGutterViewTests
+EditorGutterViewDrawPathTests
+EditorGutterLayoutTests
+EditorExternalViewportIntentTests
+EditorScrollAPITests
+EditorGutterBaselineAlignmentTests
+```
+
+Three more fresh Release processes each passed all five tests in
+`EditorHundredCaretPerformanceTests`. In a mounted 1,000,000-byte editor
+the 100-caret insert took 8.068, 8.069 and 12.690 ms. The clock covers
+the insertion call. The test separately checks the primary caret, all
+ranges, line index, one Undo and Redo. It does not time a visible highlight.
+
+An additional Debug run used test-only instrumentation in a separate copy
+of the harness. The production files stayed unchanged. All 1,284 edge
+positions passed, including the eight earlier misses. So did 24 starting
+geometries, 48 resize cases, 48 focus cases and five horizontal positions
+beside the ruler. In each group of 48, the scroll reached the requested
+layout check
+during the jump in 20 cases. The guest and its cached image
+were removed after testing. These checks do not qualify a signed build.
+
+The normal and strict compliance checks both had zero unverified entries.
+The default suite passed 500 tests and skipped two. One applies only off
+macOS. The other is the separate offline update signature check above.
+Its test, signing script and dependency lock have identical hashes here.
+The 64 language checks, SwiftFormat and strict SwiftLint passed.
+
+| Local record | SHA-256 |
+|---|---|
+| Combined source comparison | `96389ef29ad091fce532de5e72f521f9a7d68728d703296c4a101974eddf62d1` |
+| Debug test output | `b234e1555c2bd430c47232e6de36c6e94879ce350c56e67331b0ad23bf66b8ff` |
+| Release test output | `e56cf5f898a58f9007714d87536408173b9e5192d9976024805ab61942a5b43c` |
+| Additional Debug output | `20cb96b9d60ed63036a521d90a7468aff52059a0e0b9d7d85583fad7eeb3e557` |
+| Guest results including first failures and all three timings | `40574978281b08c4933858eb7bccce5a4f0f4004ebb013d84dea68135e5ef640` |
