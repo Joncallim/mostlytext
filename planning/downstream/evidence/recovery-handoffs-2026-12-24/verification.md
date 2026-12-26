@@ -557,3 +557,89 @@ The 64 language checks, SwiftFormat and strict SwiftLint passed.
 | Release test output | `e56cf5f898a58f9007714d87536408173b9e5192d9976024805ab61942a5b43c` |
 | Additional Debug output | `20cb96b9d60ed63036a521d90a7468aff52059a0e0b9d7d85583fad7eeb3e557` |
 | Guest results including first failures and all three timings | `40574978281b08c4933858eb7bccce5a4f0f4004ebb013d84dea68135e5ef640` |
+
+## Restoring the column with a permanent scrollbar
+
+The [resize investigation](../hidden-editor-2026-12-24/unwrapped.md#a-column-still-hidden-after-widening-the-editor)
+connects both [first hosted failures](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8097166169)
+to the mounted reproduction. The tested product revision was
+`a42d2f0b7634dc2d4c76b3a67acadead8519efa0`. Its MacDown2 tree was
+`3bd871df35f58b1ec4655c5b0d04c6882434b736`. Comparing the previous
+hosted inventory of 1,915 files, the only changes were the reading
+position implementation and three test files. The locked package
+matched 1,382 inputs including the 198 tests projected into the
+hosted probe. All 25 pins matched.
+
+The disposable arm64 Mac ran 26.6.2 (25G83). The earlier test passed
+with the default overlay scrollbars. The explicit permanent scrollbar
+failed in both configurations. Four new interruption controls initially
+failed to put the caret on the required row. The fixture now turns off
+scrolling past the end and checks the position before the interruption.
+The corrected controls exposed the late scroll failure. Independent
+review found a selection case that failed on the first repair. Both
+first failures and the fixture failures remain in the local record.
+
+| Mounted test group | Debug | Release |
+|---|---|---|
+| 2× display, EditorCore and viewport reflow | 1,032 in 117 suites, 110.748 s | 1,032 in 117 suites, 62.853 s |
+| 1× display, the ten viewport suites listed above | 81 in 77.840 s | 81 in 40.248 s |
+
+Both configurations passed without skips. The 81 are a subset of the
+1,032. Both display modes used 1,024 by 768 points. In each, the two
+focused methods passed all twelve combinations of owner and scrollbar
+style and seven interruptions. These include same-position navigation,
+a late selection change and a one-pixel move with a live scroll
+notification. The extra Debug probes passed all 24 window and offset
+combinations and all 30 offset samples at each density. The original
+2× probes missed 18 and 19 respectively. The guest, cached system
+image and test executables were removed after log and checksum checks.
+
+Three fresh Release processes passed all five 100-caret tests each.
+The mounted million-byte insert took 7.880, 9.632 and 7.389 ms. The
+highlight timing target remains scheduled for 1.0.1. The earlier
+[vertical range miss](../live-preview-2026-12-23/first-jump.md)
+remains unexplained. The targeted review and combined review found
+no further high-priority defect in the repaired paths.
+
+The locked Release app and standalone CLI built with Xcode 26.6.
+The first local lock comparison paired a raw file with its digest
+record. Comparing the two raw locks and the two digest records
+separately passed. The embedded CLI and seven document declarations
+passed. Both compliance modes and the strict unsigned app check found
+zero unverified entries. Of 502 compliance tests, 500 passed in the
+default run. The opt-in Sparkle test passed separately using a
+temporary key. The remaining case applies off macOS.
+
+All 64 language checks passed. Across 852 compiler inputs only the
+reading position file changed digest. All 748 keys retained their
+routes. The raw English position format exception described above
+was identical. The three formatted comparisons passed again, as did
+the 3,014 lookups. These checks do not replace signed app acceptance
+or language review.
+
+| Local record | SHA-256 |
+|---|---|
+| Mounted test inputs | `252bf1e7c601c25116874d90e5b08b783f531be42c0090f3d612218a1ed190d3` |
+| Guest logs including the failed controls | `734cd217cac8a0b72316d164cec1e66471d09fc371990d60ef4bb6cc8c374b42` |
+| Debug editor output | `e32a08e1759710a5329ae4865c14fa8d52759fc47b5f5593bdc8fead841d22cf` |
+| Release editor output | `e32379f9faa202805f39ca2fc3a884896d28b4ab14a4b23ccfff990b9b4b6b02` |
+| Compiled language coverage | `e6d6e9345f29d5a534f5cadc2c29df72d7d38ad522dc170565e477d9245cae45` |
+| Combined review | `0b18cdf252eeb923e4ff063609aedfdf4a206b41a3baac86cef81d7f1a6c8ae4` |
+
+## Finishing all three Release Preview builds
+
+The [first incomplete job](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8098415295)
+reached GitHub's 35-minute limit while compiling the restored app's
+tests. Its original build, selection check and expected failure with
+the restoration removed are preserved separately. No restored result
+was produced.
+
+In ten recent workflows, counting each repeated job record only once
+by run, name and actual execution times, 22 passing Release jobs took
+up to 34 minutes 44 seconds. The 23 passing Debug jobs took up to
+21 minutes 2 seconds. Allow 45 minutes for the complete Release job.
+Debug keeps 35. The individual build and test deadlines, executable
+identity checks, all six combinations and all 13 steps stay unchanged.
+The parsed workflow comparison, actionlint and 30 controls passed.
+Independent review confirmed the change in scope. Only a successful
+execution on the new revision can supply the missing hosted result.
