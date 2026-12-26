@@ -295,7 +295,7 @@ extension EditorSourceRevealTests {
         }
     }
 
-    private func withWindow(
+    func withWindow(
         line: String = String(repeating: "plain words ", count: 15) + "\n",
         controlsBounds: Bool = false,
         _ test: @MainActor (EditorTextSystem, SourceRevealScrollView, NSRange) async throws -> Void
