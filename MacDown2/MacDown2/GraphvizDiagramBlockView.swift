@@ -7,87 +7,46 @@ import SwiftUI
 /// `D2DiagramBlockView` exactly: displays `RenderedGraphvizDiagram.svg`
 /// directly via `NSImage(data:)`, no raster snapshot needed.
 struct GraphvizDiagramBlockView: View {
-    let source: String
-    let context: GraphvizRenderContext
-    let renderer: any GraphvizDiagramRendering
+    private let request: DiagramPreviewBlock.Request
+    private let context: GraphvizRenderContext
+    private let renderer: any GraphvizDiagramRendering
 
-    private enum RenderState {
-        case loading
-        case rendered(NSImage, width: Double, height: Double, svg: String)
-        case failed(String)
+    init(source: String, context: GraphvizRenderContext, renderer: any GraphvizDiagramRendering) {
+        request = DiagramPreviewBlock.Request(source, fingerprint: context.fingerprint)
+        self.context = context
+        self.renderer = renderer
     }
-
-    @State private var renderState: RenderState = .loading
 
     var body: some View {
-        Group {
-            switch renderState {
-            case .loading:
-                ProgressView()
-                    .controlSize(.small)
-                    .frame(maxWidth: .infinity, minHeight: 40, alignment: .center)
-                    .accessibilityIdentifier("graphvizDiagramLoading")
-            case let .rendered(image, width, height, svg):
-                Image(nsImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: min(width, 640), maxHeight: height)
-                    .accessibilityLabel(Text(verbatim: source))
-                    .accessibilityIdentifier("graphvizDiagramImage")
-                    .contextMenu {
-                        Button("Copy as SVG") {
-                            DiagramClipboard.copySVG(svg)
-                        }
-                        .accessibilityIdentifier("graphvizDiagramCopyAsSVG")
-                    }
-            case let .failed(message):
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
-                    Text("This diagram could not be rendered.")
-                        .font(.callout)
-                    Spacer()
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(.orange.opacity(0.1))
-                .accessibilityIdentifier("graphvizDiagramError")
-                .help(message)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .task(id: [source, context.fingerprint]) {
-            await render()
-        }
+        DiagramPreviewBlock(request: request, identifier: "graphvizDiagram", render: render)
     }
 
-    private func render() async {
-        let fence = GraphvizFence(source: source, sourceRange: 0 ..< 0)
+    private func render() async -> DiagramPreviewBlock.Output? {
+        let fence = GraphvizFence(source: request.source, sourceRange: 0 ..< 0)
         do {
             let diagram = try await renderer.render(fence, context: context)
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled else { return nil }
             guard let svgData = diagram.svg.data(using: .utf8), let image = NSImage(data: svgData) else {
-                renderState = .failed(DiagramFailurePresentation.noPreviewImage.message())
-                return
+                return .failed(.noPreviewImage)
             }
-            renderState = .rendered(image, width: diagram.naturalWidth, height: diagram.naturalHeight, svg: diagram.svg)
+            return .rendered(image, width: diagram.naturalWidth, height: diagram.naturalHeight, svg: diagram.svg)
         } catch {
-            guard !Task.isCancelled else { return }
-            renderState = .failed(Self.describe(error))
+            guard !Task.isCancelled else { return nil }
+            return .failed(Self.describe(error))
         }
     }
 
-    private static func describe(_ error: Error) -> String {
+    private static func describe(_ error: Error) -> DiagramFailurePresentation {
         guard let renderError = error as? GraphvizRenderError else {
-            return error.localizedDescription
+            return .literal(error.localizedDescription)
         }
         switch renderError {
-        case let .invalidSyntax(message): return message
-        case .timedOut: return DiagramFailurePresentation.timedOut.message()
-        case .sourceTooLarge: return DiagramFailurePresentation.sourceTooLarge.message()
+        case let .invalidSyntax(message): return .literal(message)
+        case .timedOut: return .timedOut
+        case .sourceTooLarge: return .sourceTooLarge
         case let .outputTooLarge(byteCount):
-            return DiagramFailurePresentation.outputTooLarge(byteCount: byteCount).message()
-        case .rendererUnavailable: return DiagramFailurePresentation.rendererUnavailable.message()
+            return .outputTooLarge(byteCount: byteCount)
+        case .rendererUnavailable: return .rendererUnavailable
         }
     }
 }
