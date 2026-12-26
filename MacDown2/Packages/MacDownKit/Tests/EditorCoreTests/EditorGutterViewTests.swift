@@ -327,3 +327,58 @@ extension EditorGutterViewTests {
         #expect(!system.undoManager.canUndo)
     }
 }
+
+extension EditorGutterViewTests {
+    enum ReadingSource: CaseIterable {
+        case session, preview, reload
+    }
+
+    @Test(arguments: ReadingSource.allCases)
+    func onlyTheRestoredSessionCanRevealAnOldColumn(_ owner: ReadingSource) async throws {
+        let prefix = "## Start\n"
+        let source = prefix + String(repeating: "abcdefghij", count: 14) + "\nMore\n"
+        let selection = NSRange(location: prefix.utf16.count + 80, length: 0)
+        let store = EditorTextSystemStore()
+        var config = EditorConfiguration.default
+        config.wrapsLines = false
+        let system = store.system(for: "column", initialText: source, configuration: config)
+        system.selectedRange = selection
+        let initial = EditorViewportSnapshot(selectedRange: selection, scrollOffset: 0)
+        system.restoreReadingPosition(initial)
+        try #require(system.isRestoringReadingPosition)
+        var text = source
+        switch owner {
+        case .session:
+            break
+        case .preview:
+            system.rememberPreviewPosition(line: 1, utf16Offset: 0, sourceLength: source.utf16.count)
+        case .reload:
+            text += "Reloaded\n"
+            system.replaceTextFromExternal(text, preserving: initial, clearUndo: true)
+        }
+        let mounted = EditorViewRealMountSupport.mount(
+            initialText: text, store: store, identity: "column", configuration: config
+        )
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let scroll = try #require(system.textView.enclosingScrollView)
+        let clip = scroll.contentView
+        let deadline = ContinuousClock.now + .seconds(4)
+        while system.isRestoringReadingPosition, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        mounted.hostingView.layoutSubtreeIfNeeded()
+        mounted.window.displayIfNeeded()
+        try #require(!system.isRestoringReadingPosition)
+        let caret = try #require(system.insertionRect(selection, in: scroll))
+        let left = clip.bounds.minX + clip.contentInsets.left
+        try #require(clip.bounds.minY <= caret.midY && caret.midY < clip.bounds.maxY)
+        if owner == .session {
+            #expect(left <= caret.minX && caret.minX < clip.bounds.maxX)
+        } else {
+            #expect(abs(left) < 1)
+            #expect(caret.minX >= clip.bounds.maxX)
+        }
+        #expect(system.selectedRange == selection && system.text == text && !system.undoManager.canUndo)
+        #expect(mounted.document.text == text)
+    }
+}
