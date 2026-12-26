@@ -174,6 +174,9 @@ extension CommandStdinIntegrationTests {
         gate.release()
         await save.value
         #expect(owner.model.activeDocument?.fileURL == destination)
+        let record = try #require(fixture.store.loadSession()?.tabs.first)
+        #expect(record.fileURL == destination)
+        #expect(record.documentRecoveryEpoch == owner.model.activeDocument?.recoveryEpoch)
         #expect(!manager.fileExists(atPath: moved.path))
         #expect(!owner.model.hasPendingRecoveryCleanup)
         #expect(try Data(contentsOf: destination) == Data(original.text.utf8))
