@@ -20,7 +20,7 @@
     "MacDown2/MacDown2/ValidatedExportPanel.swift": "80a277a6cd22ba769f20ca731686dff72fc198150c49c522f0c115344853526a",
     "MacDown2/MacDown2/WindowController+Close.swift": "c4bd6b5c15bd4e4063645ce7dadde863950b55f21f8a40797d2c682881f1e47a",
     "MacDown2/MacDown2/WindowController+Encoding.swift": "264e9afbb0b3ab4e1402f8e42cf5409aad0d83130e1e3f60ae0f806d6935979d",
-    "MacDown2/MacDown2/WindowController.swift": "951cae9bc0e7dbac5ac0b8f4ce686c2b8795a307217a9579e87d9699cb2fe79a",
+    "MacDown2/MacDown2/WindowController.swift": "7ea230992a5b929ee9fe1a67050e86e908430e1d3fbcaeec69e57ebae7499d38",
     "MacDown2/MacDown2/WindowCoordinator+FileTree.swift": "144204c97b5aa3844b1923b9b8243b8558b7d6138f14e00641f3c21ba4b252d9",
     "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift": "1db1f5d1f44842ec3a3b5031b8f41dc1f9ffe9c4b0071a107e9f268600affdf1",
     "MacDown2/MacDown2/WindowCoordinator+OpenWithEncoding.swift": "032de76f1322ca9c960d8376e063ed54ed20e3064d3015f4865af445ee3e1331",
@@ -28,7 +28,7 @@
     "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift": "e486575e272df847e56eddf87dd0f5213eef608dba8552517505c1a791fc1539",
     "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorGutterView.swift": "c5643e093f3e71beefcf2c6ce8c8b545161138d7f221b8cd8763628d30b5f8ef",
     "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift": "735a0ba6832bb5ed021d3d225ba102923f50e89fae8cbbf391469b7157a53638",
-    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift": "8760be27ac245da3f6b36274e8ce556c5d8630571b595e560f00c6bb25657965"
+    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift": "3cfce84df055a44456afc470075e904a3b4f341bcab0b54432df4853a9f1e212"
   },
   "sites": [
     {
@@ -453,7 +453,7 @@
     },
     {
       "path": "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift",
-      "line": 69,
+      "line": 70,
       "kind": "workspace_save_name",
       "literal": "\"Untitled\"",
       "route": "localized"
