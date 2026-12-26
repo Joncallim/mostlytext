@@ -450,3 +450,49 @@ signed app gates still need separate decisions.
 | Editing and presentation | `ef8c1a7d41a781821b758d25b00bf844e9b06a54aca87960af5718449bdb0b44` |
 | Final Finder changes | `dc4e9afc10a30adb434aa7224bec437bbe667f155aa7943f39b100f436850209` |
 | Verified pipe writes | `ce1efda510d7c6d4bf63ab0c42223178486801a9c9dfc8814e55905259a581e2` |
+
+## Restored drafts during launch · 26 December 2026
+
+The [first hosted failure and the two competing saves](../document-save-2026-12-23/launch-recovery.md)
+now have a regression on both branches. The editor changes already
+included the repair. Integrating [the launch checks](https://github.com/Joncallim/mostlytext/commit/5724bb46fc4679c265a9bc2f9b3a79c72a3e0621)
+at `a7049cc1b168f8501985138bbafbb743275586f8` changed two test
+files and two evidence documents relative to `938f55ed`. The app,
+packages, command-line tool and release scripts match `ad558cb4`.
+The combined tree is `7c1e4c2b76207019a4a90152db53d64c6066e050`.
+The only conflict was the file inventory for the language audit. Keep the integrated editor record. The 64 language guard tests
+passed and the scan covered 853 production files.
+
+The targeted re-review of `370a1611` confirmed that the new tests keep
+the timer handle even if the task has already run, still reject a retry after
+two real file observations, and preserve the original folder
+fixture. The [first failures and corrections](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8091939224)
+are still recorded. The two launch test files match the reviewed
+ones byte for byte.
+
+All 159 tests in 15 suites passed in 270.210 seconds, with zero
+skips. This was a serial Release run with a separate Swift Testing
+entry point in a foreground macOS 26.6.2 guest. It included recovery
+during launch, Quit, a second file change, interrupted pipe writes,
+Save As retries, moves and reuse of the old name in Finder, and
+restoration of editor and Preview positions. The earlier 384-test
+run above retains its own scope. Neither run covers the signed
+installed app.
+
+Checked 1,667 Swift inputs in the guest build directory. Compared
+1,381 local package files to the checkout. An old SwiftPM cache path
+no longer existed after a move. The check read the 25 repositories
+at their present location and matched each working tree and commit
+to the lock, inventory and software bill of materials. The generated
+lock matched the committed one. The opt-in update signature test
+also passed with the pinned Sparkle 2.10.1 tool and a disposable key.
+No production signature or public update was created.
+
+| Local record | SHA-256 |
+|---|---|
+| Release guest archive | `c30d30d4652892e3907cf04f82b6df5394c07076860c61274145a69fe55d049d` |
+| Guest executable | `79dfa426b98c1cf76ae223d890e07fe6378e6068853a53eaeede446213b5c104` |
+| Combined Release log | `91e503b5897aea3f5a0b0621da1c9474693d394087bb6232cf7fa913d32ac71f` |
+| Locked checkout comparison | `337e02bca0ee62779613e9a3c48edd763c11a09b8c30d8f9c831572223942d0a` |
+| Offline signature check | `0b0bdce90e2315fb374264d12ae3ab51e83e8c71c4ec9f5c1415034057178d0e` |
+| Timer and fixture re-review | `4b69d30b2a7914da1e433125e01a6bb030d50734de650ba4ae6a07d2fd385c27` |
