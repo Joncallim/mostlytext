@@ -87,7 +87,7 @@ extension SessionViewStateRoundTripTests {
 }
 
 extension SessionViewStateRoundTripTests {
-    @Test(arguments: [4, 34, 54])
+    @Test(arguments: [4, 34, 54, 60])
     func restoredUnwrappedSplitShowsTheFirstEditedHeading(position: Int) async throws {
         let domain = "app.mostlytext.tests.unwrapped.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: domain))
@@ -109,9 +109,9 @@ extension SessionViewStateRoundTripTests {
         let tab = try WorkspaceTab(
             document: FileDocument(fileURL: url, recoveryBuffer: recovery).load(),
             cursorPosition: position, selectionLength: 0,
-            scrollOffset: position == 54 ? 0 : 0.1, previewLayout: .split(fraction: 0.5)
+            scrollOffset: position >= 54 ? 0 : 0.1, previewLayout: .split(fraction: 0.5)
         )
-        let mounted = try present(tab, in: coordinator)
+        let mounted = try present(tab, in: coordinator, background: position == 60)
         defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
         let window = mounted.window
         window.setFrame(NSRect(origin: window.frame.origin, size: NSSize(width: 780, height: 553)), display: true)

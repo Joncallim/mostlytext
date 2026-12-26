@@ -330,7 +330,7 @@ extension EditorGutterViewTests {
 
 extension EditorGutterViewTests {
     enum ReadingSource: CaseIterable {
-        case session, preview, reload
+        case session, background, preview, reload
     }
 
     @Test(arguments: ReadingSource.allCases)
@@ -341,14 +341,17 @@ extension EditorGutterViewTests {
         let store = EditorTextSystemStore()
         var config = EditorConfiguration.default
         config.wrapsLines = false
-        let system = store.system(for: "column", initialText: source, configuration: config)
+        let system = store.system(
+            for: "column", initialText: source, configuration: owner == .background ? .default : config
+        )
+        system.setAwaitingEditorView(owner == .background)
         system.selectedRange = selection
-        let initial = EditorViewportSnapshot(selectedRange: selection, scrollOffset: 0)
+        let initial = EditorViewportSnapshot(selectedRange: selection, scrollOffset: owner == .background ? 0.1 : 0)
         system.restoreReadingPosition(initial)
         try #require(system.isRestoringReadingPosition)
         var text = source
         switch owner {
-        case .session:
+        case .session, .background:
             break
         case .preview:
             system.rememberPreviewPosition(line: 1, utf16Offset: 0, sourceLength: source.utf16.count)
@@ -375,7 +378,7 @@ extension EditorGutterViewTests {
         let left = clip.bounds.minX + clip.contentInsets.left
         print("Reading column", owner, caret, clip.bounds, left, system.textView.frame)
         try #require(clip.bounds.minY <= caret.midY && caret.midY < clip.bounds.maxY)
-        if owner == .session {
+        if owner == .session || owner == .background {
             #expect(left <= caret.minX && caret.minX < clip.bounds.maxX)
         } else {
             #expect(abs(left) < 1)

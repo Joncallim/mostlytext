@@ -103,8 +103,16 @@ extension SessionViewStateRoundTripTests {
     }
 
     func present(
-        _ tab: WorkspaceTab, in coordinator: WindowCoordinator
+        _ tab: WorkspaceTab, in coordinator: WindowCoordinator, background: Bool = false
     ) throws -> HeadingNativeHarness.Mounted {
+        if background {
+            let owner = coordinator.makeRestoredController(tab: tab, background: true)
+            coordinator.controllers.append(owner)
+            coordinator.applyRestoredState(controller: owner, tab: tab)
+            let system = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))
+            #expect(system.textView.window == nil)
+            return try fixture(in: coordinator, tab: tab, restored: owner, presented: owner.window)
+        }
         let (restored, presented) = coordinator.restore(tabs: [tab])
         return try fixture(in: coordinator, tab: tab, restored: restored, presented: presented)
     }
