@@ -342,3 +342,38 @@ publications, a successful publication and the following restart.
 | 41 focused tests | `517966e23201bd5c8db8699da003a0f7f1eb65390dd0dd43504512fe59c49892` |
 | Earlier test window published | `fbcd48cd3ff8470eb91c6e67a9802db226e19a8f97e7ffeb949551f12663b9d9` |
 | Separate stores, extra draft | `730c97033ef3ed2f8db64b019e93573ba567a2bd17163506ba1d647c1f3822b7` |
+
+## Close, Quit and sidebar moves during an unfinished save
+
+A file on disk can be clean while the window still owns a recovery
+retry. Losing that window can leave a stale session. The integrated
+review of `970a7608` (main `c172ccc3`, editor stack `69b4af64`)
+identified three ways to lose or move that owner. The contract for
+#12, #17 and #8 is to retain the owner without a new store, background
+wait or permission.
+
+* Reuse the workspace's active save, destination reservation and
+  recovery records. Check them when requesting Close and when applying
+  an asynchronous sheet choice. Revalidate the original tab and the
+  retired lifetime, including intervening edits and marked text. A
+  retained editor still needs a writable recovery lifetime. A clean
+  destination alone cannot release a publishing window.
+* Quit owns the last snapshot decision. Refuse an unsettled save there
+  without preventing the saving document from publishing its own
+  session. Keep Retry and a later normal Close or Quit available.
+* A sidebar operation must cover the entry reached through a different
+  parent spelling. Compare actual parent and ancestor identities as
+  well as the entry, without following a moved final link or treating
+  a second hard link as the same entry. Preserve existing path spelling
+  and guard the interval before mutation. An uncertain move can be
+  refused before disk changes. Do not expand access or infer a new
+  bookmark.
+
+First exercise the production sheet continuation, held and refused
+publication, failure arriving after a Quit snapshot and a pending
+destination under a linked parent. Use deterministic barriers and
+positive controls for normal retirement, successful retry and
+unrelated moves. Keep the first failures, then run the affected
+workspace and mounted app suites in Debug and Release and re-review
+the boundaries. Neither these checks nor the previous signed alpha
+establish acceptance of the final installed candidate.
