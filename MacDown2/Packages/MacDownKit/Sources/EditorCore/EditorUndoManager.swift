@@ -6,6 +6,7 @@ import AppKit
 final class EditorUndoManager: UndoManager {
     weak var system: EditorTextSystem?
     private var resetAfterReplay = false
+    private var lastMoveRevision: UInt64?
     private(set) var replacementGeneration: UInt64 = 0
 
     override func undo() {
@@ -27,6 +28,9 @@ final class EditorUndoManager: UndoManager {
     func recordLineMoveSelection(_ selection: EditorSelectionSet, onUndo: Bool) {
         guard isUndoRegistrationEnabled, !resetAfterReplay,
               let view = system?.textView, view.allowsUndo, view.undoManager === self else { return }
+        if !onUndo, !isUndoing, !isRedoing {
+            lastMoveRevision = system?.editRevision
+        }
         registerUndo(withTarget: self) { history in
             guard let system = history.system, !history.resetAfterReplay else { return }
             history.recordLineMoveSelection(selection, onUndo: onUndo)
@@ -35,6 +39,25 @@ final class EditorUndoManager: UndoManager {
                   selection.ranges.allSatisfy({ NSMaxRange($0) <= length }) else { return }
             system.selectionSet = selection
         }
+    }
+
+    /// A later native edit in the same group may leave the moved range
+    /// selected when replayed in an inactive window. Preserve the actual
+    /// endpoint of that edit too. Navigation alone must not change it.
+    override func endUndoGrouping() {
+        if groupingLevel == 1 {
+            if let lastMoveRevision, let system, system.editRevision != lastMoveRevision,
+               !isUndoing, !isRedoing, canUndo {
+                recordLineMoveSelection(system.selectionSet, onUndo: false)
+            }
+            lastMoveRevision = nil
+        }
+        super.endUndoGrouping()
+    }
+
+    override func removeAllActions() {
+        lastMoveRevision = nil
+        super.removeAllActions()
     }
 
     func adoptPendingReplacement() -> Bool {
