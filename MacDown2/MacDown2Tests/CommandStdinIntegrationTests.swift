@@ -366,23 +366,32 @@ extension CommandStdinIntegrationTests {
         await coordinator.awaitScheduledSessionSaveForTesting()
         var sessions: [WorkspaceSession] = []
         fixture.store.beforeSave = { sessions.append($0) }
-        coordinator.afterSessionRecoveryPersisted = {
-            coordinator.afterSessionRecoveryPersisted = nil
-            #expect(coordinator.commandStdinStages.count == 1)
-            _ = await coordinator.saveSessionResult(isAutosave: true)
-        }
         let bytes = Data("accepted pipe".utf8)
         let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
-        let mailbox = CommandReplyMailbox()
-        try fixture.receiver.submit(CommandValidatedInput(request: request, bytes: bytes),
-                                    subscriber: UUID(), mailbox: mailbox)
-        try await wait { mailbox.snapshot?.isTerminal == true }
+        let input = try CommandValidatedInput(request: request, bytes: bytes)
+        let mailbox = try await submitForReadback(input, in: fixture) {
+            let save = await coordinator.saveSessionResult(isAutosave: true)
+            #expect(save.persisted)
+            #expect(sessions.count == 1)
+            #expect(coordinator.commandStdinStages.first?.window?.isVisible == false)
+        }
+        // Restoring or showing the window can legitimately write the session again.
+        #expect(sessions.count >= 2)
         #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
         #expect(sessions.first?.tabs.compactMap(\.untitledDocumentID) == [old.id])
         #expect(sessions.last?.tabs.count == 2)
         #expect(coordinator.controllers.count == 2 && coordinator.commandStdinStages.isEmpty)
+        let live = coordinator.controllers.compactMap(\.model.activeDocument)
+        let pipe = try #require(live.first { $0.id != old.id })
+        #expect(pipe.text.utf8.elementsEqual(bytes))
+        let publication = try #require(sessions.dropFirst().first)
+        #expect(Set(publication.tabs.compactMap(\.untitledDocumentID)) == [old.id, pipe.id])
         let restarted = TabStore(sessionStore: fixture.store, recoveryBuffer: fixture.recovery)
         await restarted.restoreSessionIfNeeded()
         #expect(Set(restarted.tabs.map(\.document.text)) == [old.text, "accepted pipe"])
+        let drafts = restarted.tabs.map(\.document)
+        #expect(drafts.count == 2)
+        #expect(drafts.contains { $0.id == old.id && $0.text.utf8.elementsEqual(old.text.utf8) })
+        #expect(drafts.contains { $0.id == pipe.id && $0.text.utf8.elementsEqual(bytes) })
     }
 }

@@ -172,8 +172,10 @@ extension CommandStdinIntegrationTests {
     /// A fresh request finishes its handler only after the admission has
     /// published its answer. Recovery writes can still be in flight at the
     /// old polling deadline, before the session write under test even starts.
-    private func submitForReadback(
-        _ input: CommandValidatedInput, in fixture: Fixture
+    /// An intervening save belongs inside the publication budget.
+    func submitForReadback(
+        _ input: CommandValidatedInput, in fixture: Fixture,
+        afterRecovery: (@MainActor () async -> Void)? = nil
     ) async throws -> CommandReplyMailbox {
         let mailbox = CommandReplyMailbox()
         let coordinator = fixture.coordinator
@@ -185,6 +187,10 @@ extension CommandStdinIntegrationTests {
             #expect(coordinator.commandStdinStages.first?.window?.isVisible == false)
             #expect(coordinator.saveTask == nil)
             #expect(mailbox.snapshot?.isTerminal != true)
+            if let afterRecovery {
+                await afterRecovery()
+                #expect(mailbox.snapshot?.events.isEmpty == true)
+            }
         }
 
         let finished = AsyncStream.makeStream(of: Void.self)
