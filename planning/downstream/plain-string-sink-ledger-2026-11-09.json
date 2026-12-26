@@ -7,7 +7,7 @@
     "Computed string flows, SwiftUI implicit keys, Info.plist/project.yml OS labels, built-in snippet and format names require separate policy and native audit.",
     "Catalog and translation quality, language overrides, accessibility layout, and final string freeze require independent evidence."
   ],
-  "production_swift_inputs_scanned": 851,
+  "production_swift_inputs_scanned": 852,
   "source_sha256": {
     "MacDown2/MacDown2/ExportCoordinator.swift": "6987563537c880afd18fcc13fc9054d7e928ed0932249252ae408cc79b3763e7",
     "MacDown2/MacDown2/FirstRunWindowController.swift": "b8737772a8974cab6944c2b6c63bd711d35b24d47d99f4179b14085b1ebf4dbf",

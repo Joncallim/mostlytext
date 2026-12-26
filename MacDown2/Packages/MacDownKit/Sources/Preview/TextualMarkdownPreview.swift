@@ -116,6 +116,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
         pendingPagedNavigation?.ready
     }
 
+    @State var eagerLanding = PreviewEagerLanding()
     @State var landingVerification: Task<Void, Never>?
 
     var sourceIdentity: String {
@@ -185,7 +186,9 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     .coordinateSpace(name: "previewScrollContent")
                 }
                 .background(theme.background.swiftUIColor)
-                .onScrollPhaseChange { _, newPhase in previewPhaseDidChange(newPhase) }
+                .onScrollPhaseChange { _, newPhase in
+                    previewPhaseDidChange(newPhase, using: proxy)
+                }
                 .onScrollGeometryChange(for: Double.self) { geometry in
                     geometry.contentOffset.y
                 } action: { _, newOffset in
@@ -205,6 +208,8 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                         visibleBlockTracker.recordViewportOffset(newOffset, frameKey: frameKey)
                         if usesPages {
                             updateMountedPages()
+                        } else {
+                            checkEagerLanding(using: proxy)
                         }
                     }
                     // Source replacement, first layout and scrollTo all emit
@@ -248,7 +253,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     geometryAuthority.beginFrame(frameKey)
                     visibleBlockTracker.beginFrame(frameKey, blocks: newBlocks, layoutOffset: layoutOffset)
                     visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
-                    clearPagedNavigation()
+                    clearNavigation()
                     // Drop only the stale *tail* — entries past the new block
                     // count would otherwise inflate the scroll map's totals
                     // once the document gets shorter. Surviving entries are
@@ -334,40 +339,9 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 }
                 .onDisappear {
                     previewDidDisappear()
-                    clearPagedNavigation()
+                    clearNavigation()
                 }
             }
-        }
-    }
-}
-
-private extension TextualMarkdownPreview {
-    /// A width change can interrupt an explicit jump without an idle
-    /// callback. Check once, independently of the arrival of more frames.
-    /// Direct gestures, disappearance and replacement already cancel
-    /// landingVerification. A later editor request supersedes it here.
-    func scrollEager(
-        to fraction: Double, preciseBlock: PreviewBlockTarget?, animated: Bool,
-        using proxy: ScrollViewProxy, viewportHeight: Double
-    ) {
-        landingVerification?.cancel()
-        scroll(to: fraction, preciseBlock: preciseBlock, animated: animated,
-               using: proxy, viewportHeight: viewportHeight)
-        guard animated, let target = preciseBlock, let line = controller.lastVisibleSourceLine,
-              let block = displayBlocks[safe: target.blockIndex] else { return }
-        let key = frameKey
-        landingVerification = Task { @MainActor in
-            try? await Task.sleep(for: ScrollSyncController.jumpSettleWindow)
-            guard !Task.isCancelled, geometryAuthority.ownsFrame(key),
-                  !geometryAuthority.allowsGeometry(for: key) else { return }
-            let height = visibleBlockTracker.viewportHeight
-            let gap = target.blockIndex == 0 ? 0 : PreviewTypography.gapAbove(block.kind)
-            heightBatch.flush(to: controller)
-            guard controller.missedEagerJump(
-                target, line: line, offset: visibleBlockTracker.scrollOffset,
-                viewportHeight: height, insets: (Self.previewPadding, gap)
-            ) else { return }
-            scroll(to: 0, preciseBlock: target, animated: false, using: proxy, viewportHeight: height)
         }
     }
 }

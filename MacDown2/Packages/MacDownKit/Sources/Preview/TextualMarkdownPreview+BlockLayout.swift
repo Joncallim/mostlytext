@@ -33,7 +33,7 @@ extension TextualMarkdownPreview {
             range = pageWindow.covering(offset: offset, viewportHeight: viewportHeight)
             if let pending = pendingPagedNavigation,
                !range.contains(pending.target.blockIndex / PreviewPagePlan.pageSize) {
-                clearPagedNavigation()
+                clearNavigation()
             }
         }
         guard range != pageWindow.mounted else { return }
@@ -98,7 +98,8 @@ extension TextualMarkdownPreview {
         }
     }
 
-    func clearPagedNavigation() {
+    func clearNavigation() {
+        eagerLanding.cancel()
         landingVerification?.cancel()
         landingVerification = nil
         pendingPagedNavigation = nil
@@ -361,11 +362,13 @@ extension TextualMarkdownPreview {
         }
     }
 
-    func previewPhaseDidChange(_ phase: ScrollPhase) {
+    func previewPhaseDidChange(_ phase: ScrollPhase, using proxy: ScrollViewProxy) {
         geometryAuthority.phaseDidChange(to: phase, frameKey: frameKey)
         if geometryAuthority.allowsGeometry(for: frameKey) {
             reanchorSchedule.cancel()
-            clearPagedNavigation()
+            clearNavigation()
+        } else if !usesPages, phase == .idle {
+            checkEagerLanding(using: proxy)
         }
     }
 

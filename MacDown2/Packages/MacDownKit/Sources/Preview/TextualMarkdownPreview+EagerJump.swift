@@ -1,0 +1,88 @@
+import SwiftUI
+
+/// The animation can finish after its nominal duration. A native clip
+/// reset can also stop it at the original position without reporting
+/// idle. Keep only the request, never a view or scroll proxy.
+@MainActor
+final class PreviewEagerLanding {
+    struct Request {
+        let target: PreviewBlockTarget
+        let line: Int
+        let origin: Double
+    }
+
+    private var pending: Request?
+    private var elapsed = false
+    private var travelled = false
+
+    func begin(_ target: PreviewBlockTarget, line: Int, origin: Double) {
+        pending = Request(target: target, line: line, origin: origin)
+        elapsed = false
+        travelled = false
+    }
+
+    func cancel() {
+        pending = nil
+    }
+
+    /// Take the request at most once, after both the normal settle
+    /// window and either the final frame or an observed return.
+    func takeIfReady(offset: Double, animating: Bool, deadlineReached: Bool = false) -> Request? {
+        guard let pending else { return nil }
+        if deadlineReached {
+            elapsed = true
+        }
+        let atOrigin = abs(pending.origin - offset) <= 1
+        if !atOrigin {
+            travelled = true
+        }
+        guard elapsed, !animating || (travelled && atOrigin) else { return nil }
+        self.pending = nil
+        return pending
+    }
+}
+
+extension TextualMarkdownPreview {
+    func scrollEager(
+        to fraction: Double, preciseBlock: PreviewBlockTarget?, animated: Bool,
+        using proxy: ScrollViewProxy, viewportHeight: Double
+    ) {
+        landingVerification?.cancel()
+        eagerLanding.cancel()
+        let origin = visibleBlockTracker.scrollOffset
+        scroll(to: fraction, preciseBlock: preciseBlock, animated: animated,
+               using: proxy, viewportHeight: viewportHeight)
+        guard animated, let target = preciseBlock, let line = controller.lastVisibleSourceLine else { return }
+        eagerLanding.begin(target, line: line, origin: origin)
+        landingVerification = Task { @MainActor in
+            try? await Task.sleep(for: ScrollSyncController.jumpSettleWindow)
+            guard !Task.isCancelled else { return }
+            checkEagerLanding(using: proxy, deadlineReached: true)
+        }
+    }
+
+    func checkEagerLanding(using proxy: ScrollViewProxy, deadlineReached: Bool = false) {
+        let key = frameKey
+        guard geometryAuthority.ownsFrame(key),
+              let request = eagerLanding.takeIfReady(
+                  offset: visibleBlockTracker.scrollOffset, animating: geometryAuthority.isAnimating,
+                  deadlineReached: deadlineReached
+              ),
+              let block = displayBlocks[safe: request.target.blockIndex] else { return }
+        // Leave the geometry callback before reading its final measurements.
+        // The same cancellation path handles gestures, another jump, frame
+        // replacement and disappearance, including during this last turn.
+        landingVerification = Task { @MainActor in
+            guard !Task.isCancelled, geometryAuthority.ownsFrame(key),
+                  !geometryAuthority.allowsGeometry(for: key) else { return }
+            let height = visibleBlockTracker.viewportHeight
+            let gap = request.target.blockIndex == 0 ? 0 : PreviewTypography.gapAbove(block.kind)
+            heightBatch.flush(to: controller)
+            guard controller.missedEagerJump(
+                request.target, line: request.line, offset: visibleBlockTracker.scrollOffset,
+                viewportHeight: height, insets: (Self.previewPadding, gap)
+            ) else { return }
+            scroll(to: 0, preciseBlock: request.target, animated: false, using: proxy, viewportHeight: height)
+        }
+    }
+}
