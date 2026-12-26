@@ -18,8 +18,7 @@ extension LaunchRestoreSettlingTests {
     func onlyACurrentRestoredDraftCanPublishAcrossAnAutosave(_ event: SaveInterruption) async throws {
         let (coordinator, root) = try await makeCoordinatorWithADirtySession(isolateDocument: true)
         defer {
-            coordinator.afterSessionPublicationRejected = nil
-            coordinator.afterSessionRecoveryPersisted = nil
+            clearPublicationHooks(coordinator)
             coordinator.controllers.forEach { $0.close() }
             try? FileManager.default.removeItem(at: root)
         }
@@ -31,22 +30,24 @@ extension LaunchRestoreSettlingTests {
         let controller = try #require(coordinator.controllers.first)
         let refreshAgain = event == .secondFileRead
         var captures = 0
+        var timer: Task<Void, Never>?
+        var callbackError: (any Error)?
         var changedRejections: [Bool] = []
         coordinator.afterSessionPublicationRejected = { superseded, changed in
             changedRejections.append(superseded && changed)
         }
-        coordinator.afterSessionRecoveryPersisted = { [weak coordinator, weak controller] in
+        coordinator.afterSessionRecoveryPersisted = { [weak controller] in
             captures += 1
-            guard let coordinator, let controller, captures <= 2 else { return }
+            guard let controller, captures <= 2, callbackError == nil else { return }
             do {
                 if captures == 1 || refreshAgain {
-                    try await self.observeRestoredBaseline(controller)
+                    timer = try await self.observeRestoredBaseline(controller)
                 }
                 if !refreshAgain, captures == 2 || event == .timerBeforeRetry {
-                    try await self.waitForTimer(coordinator, sessionURL: sessionURL, unchanged: before)
+                    try await self.waitForTimer(timer, sessionURL: sessionURL, unchanged: before)
                 }
             } catch {
-                Issue.record(error)
+                callbackError = error
             }
         }
 
@@ -55,14 +56,21 @@ extension LaunchRestoreSettlingTests {
         } else {
             #expect(await coordinator.saveSession())
         }
-        coordinator.afterSessionRecoveryPersisted = nil
-        coordinator.afterSessionPublicationRejected = nil
+        clearPublicationHooks(coordinator)
+        if let callbackError {
+            throw callbackError
+        }
         #expect(captures == 2)
         #expect(changedRejections == (refreshAgain ? [true, true] : [true]))
         if refreshAgain {
             #expect(await coordinator.saveSession())
         }
         try await checkRestoredDraft(coordinator, original: original, sessionURL: sessionURL, pinned: true)
+    }
+
+    private func clearPublicationHooks(_ coordinator: WindowCoordinator) {
+        coordinator.afterSessionRecoveryPersisted = nil
+        coordinator.afterSessionPublicationRejected = nil
     }
 
     private func checkRefusal(
@@ -78,9 +86,17 @@ extension LaunchRestoreSettlingTests {
         try await checkRestoredDraft(coordinator, original: original, sessionURL: sessionURL, pinned: false)
     }
 
-    private func waitForTimer(_ coordinator: WindowCoordinator, sessionURL: URL, unchanged: Data) async throws {
-        let timer = try #require(coordinator.saveTask)
-        await timer.value
+    private func waitForTimer(_ scheduled: Task<Void, Never>?, sessionURL: URL, unchanged: Data) async throws {
+        let timer = try #require(scheduled)
+        // A regression could let the timer itself enter the recovery callback.
+        // A bounded wait reports that failure instead of awaiting itself forever.
+        let finished = AsyncStream<Void>.makeStream()
+        defer { finished.continuation.finish() }
+        Task { @MainActor in
+            await timer.value
+            finished.continuation.yield(())
+        }
+        try #require(await FolderSearchGate.waitForEntry(finished.stream, timeout: .seconds(5)))
         #expect(!timer.isCancelled)
         #expect(try Data(contentsOf: sessionURL) == unchanged)
     }
@@ -101,7 +117,8 @@ extension LaunchRestoreSettlingTests {
         try #require(controller.model.tabStore.activeTab?.isPinned == true)
     }
 
-    private func observeRestoredBaseline(_ controller: WindowController) async throws {
+    @discardableResult
+    private func observeRestoredBaseline(_ controller: WindowController) async throws -> Task<Void, Never>? {
         let external = controller.externalFileController
         let document = try #require(controller.model.activeDocument)
         let file = try #require(document.fileURL).standardizedFileURL
@@ -109,10 +126,14 @@ extension LaunchRestoreSettlingTests {
         let previous = await external.monitor.currentRequestGeneration()
         let signal = AsyncStream<Void>.makeStream()
         var handled: DocumentFileObservationContext?
-        external.afterObservationContextHandled = { context in
+        var scheduled: Task<Void, Never>?
+        external.afterObservationContextHandled = { [weak controller] context in
             guard context.bindingGeneration == binding, context.requestGeneration > previous,
                   context.expectedURL.standardizedFileURL == file else { return }
             handled = context
+            // A pending timer can already have yielded and cleared its slot by the
+            // next recovery callback. Keep the one scheduled by this observation.
+            scheduled = controller?.coordinator?.saveTask
             signal.continuation.yield(())
         }
         defer {
@@ -133,6 +154,7 @@ extension LaunchRestoreSettlingTests {
         try #require(live.mutationGeneration > document.mutationGeneration)
         try #require(live.recoveryEpoch == document.recoveryEpoch)
         try #require(live.state == .dirty && live.text.isExactlyEqual(to: "unsaved"))
+        return scheduled
     }
 
     func checkRestoredDraft(
