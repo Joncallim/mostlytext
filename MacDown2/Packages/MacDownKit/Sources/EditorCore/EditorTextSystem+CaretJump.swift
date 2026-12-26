@@ -97,18 +97,38 @@ extension EditorTextSystem {
         observer.onScrollChange?(top)
     }
 
-    /// A changing scrollbar can replace the wrap estimate while AppKit
-    /// scrolls. Measure the selected insertion and allow at most one more
-    /// native scroll on this turn. Never follow subsequent typing or layout.
+    /// Tiling can replace the wrap estimate during a native scroll. Asking
+    /// AppKit to repeat it can also leave a fractional edge clipped. Use the
+    /// measured insertion for one synchronous correction while we own it.
     func settleImmediateInsertion(_ target: NSRange, during reveal: EditorSourceReveal?) {
-        guard target.length == 0, let reveal else { return }
-        func isCurrent() -> Bool {
-            ownsReveal(reveal) && selectedRange == target
+        guard target.length == 0, let reveal, sourceReveal === reveal else { return }
+        let scroll = reveal.scroll
+        let clip = scroll.contentView
+        let width = textView.textContainer?.size.width
+        func isCurrent(in measured: NSRect? = nil) -> Bool {
+            // Reading the mount or clip can itself finish a resize. Even
+            // without an edit, a different wrap width moves the insertion.
+            guard scroll.contentView === clip, ownsReveal(reveal) else { return false }
+            if let measured, clip.bounds != measured {
+                return false
+            }
+            return selectedRange == target && textView.textContainer?.size.width == width && sourceReveal === reveal
         }
-        guard isCurrent(), let caret = insertionRect(target, in: reveal.scroll), isCurrent() else { return }
-        let visible = reveal.scroll.contentView.bounds
-        guard EditorCaretJump.correction(for: caret, in: visible) != nil, isCurrent() else { return }
-        textView.scrollRangeToVisible(target)
+        guard isCurrent(), let caret = insertionRect(target, in: scroll), isCurrent() else { return }
+        let visible = clip.bounds
+        guard var origin = EditorCaretJump.correction(for: caret, in: visible), isCurrent() else { return }
+
+        // A line already partly in view needs just the missing edge, not a
+        // full line of context. A distant jump keeps its normal context.
+        if caret.height <= visible.height, caret.maxY > visible.minY, caret.minY < visible.maxY {
+            origin.y = min(caret.minY, max(visible.minY, caret.maxY - visible.height))
+        }
+
+        let proposed = clip.constrainBoundsRect(CGRect(origin: origin, size: visible.size))
+        guard isCurrent(in: visible) else { return }
+        clip.scroll(to: proposed.origin)
+        guard isCurrent() else { return }
+        scroll.reflectScrolledClipView(clip)
     }
 
     func ensureLayout(for range: NSRange) {

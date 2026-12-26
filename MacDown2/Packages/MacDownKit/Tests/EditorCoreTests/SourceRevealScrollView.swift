@@ -23,6 +23,16 @@ final class ReadingClipView: NSClipView {
     var pendingLayout = false
     var onRead: (@MainActor () -> Void)?
 
+    var onConstraint: (@MainActor () -> Void)?
+
+    override func constrainBoundsRect(_ proposedBounds: NSRect) -> NSRect {
+        let result = super.constrainBoundsRect(proposedBounds)
+        let action = onConstraint
+        onConstraint = nil
+        action?()
+        return result
+    }
+
     override var bounds: NSRect {
         get {
             let action = onRead
