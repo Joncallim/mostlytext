@@ -54,6 +54,7 @@ public extension WorkspaceModel {
             }
             let release = try beginSaveAsDestination?(url)
             defer { release?() }
+            noteSaveSnapshot(of: expected)
             let baseline = try await Task.detached(priority: .userInitiated) {
                 try destination.baseline(for: expected)
             }.value

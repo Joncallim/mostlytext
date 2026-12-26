@@ -147,7 +147,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         makeSessionsForActiveTab()
         externalFileController.attach(owner: self)
         installFolderSearchHooks()
-        installSaveAsGuard()
+        installSaveHandlers()
         window.delegate = self
         startWindowObservations()
     }

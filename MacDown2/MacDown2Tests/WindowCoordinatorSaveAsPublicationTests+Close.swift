@@ -61,7 +61,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
             #expect(!owner.isClosed)
         }
         defer { coordinator.afterSessionRecoveryPersisted = nil }
-        try await model.saveAs(to: destination, expecting: document)
+        await model.saveAs(to: destination, expecting: document)
         #expect(reached)
         #expect(coordinator.controllers.first === owner)
         #expect(fixture.sessions.loadSession()?.tabs.first?.fileURL == destination)

@@ -98,6 +98,7 @@ public extension WorkspaceModel {
         }
         guard inFlightSaveAsByDocumentID[document.id] == nil else { return .handled }
 
+        noteSaveSnapshot(of: document)
         let context = beginSave(for: document)
         let operation = continuingOperation ?? beginSavingIndicator(for: document)
         if continuingOperation != nil {
@@ -119,19 +120,18 @@ public extension WorkspaceModel {
                 context: context
             )
             await documentWriter.acknowledge(result)
-        } catch {
-            if case FileStoreError.fileChangedDuringRead = error {
-                return await reconcileSaveConflict(
-                    for: document,
-                    context: context,
-                    retry: SaveConflictRetry(
-                        isRetry: isRetry,
-                        destinationPolicy: destinationPolicy,
-                        encodingOverride: encodingOverride,
-                        operation: operation
-                    )
+        } catch FileStoreError.fileChangedDuringRead {
+            return await reconcileSaveConflict(
+                for: document,
+                context: context,
+                retry: SaveConflictRetry(
+                    isRetry: isRetry,
+                    destinationPolicy: destinationPolicy,
+                    encodingOverride: encodingOverride,
+                    operation: operation
                 )
-            }
+            )
+        } catch {
             guard shouldSurfaceSaveFailure(for: document, context: context, error: error) else { return .handled }
             lastError = saveFailure(error, for: document, request: .save(encoding: encodingOverride))
         }
@@ -331,6 +331,14 @@ public extension WorkspaceModel {
             registerPendingRecovery(.remove(for: saved))
         }
         publishCleanupResult(cleanup, since: context.errorRevision)
+    }
+
+    /// A metadata retry can belong to a tab that is no longer active.
+    /// Save As also needs this before it starts reading the destination baseline.
+    internal func noteSaveSnapshot(of document: FileDocument) {
+        if let id = owningTabID(of: document) {
+            onSaveSnapshot?(id)
+        }
     }
 
     private func beginSave(for document: FileDocument) -> SaveContext {

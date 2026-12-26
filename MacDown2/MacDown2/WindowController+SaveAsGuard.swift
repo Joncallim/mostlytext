@@ -1,9 +1,20 @@
+import AppKit
+import EditorCore
 import FileCore
 import Foundation
 
 extension WindowController {
-    /// Save As must not take over a file that another window has open.
-    func installSaveAsGuard() {
+    func installSaveHandlers() {
+        model.onSaveSnapshot = { [weak self] id in
+            guard let self, !isClosed,
+                  let editor = editorStore.existingSystem(for: id.uuidString) else { return }
+            // The input method already separates its provisional edits.
+            let view = editor.textView
+            if !view.hasMarkedText() {
+                view.breakUndoCoalescing()
+            }
+        }
+        // Save As must not take over a file that another window has open.
         model.isOpenInAnotherWindow = { [weak self, weak coordinator] url in
             guard let coordinator else { return false }
             return coordinator.controllerForDocument(url: url, excluding: self) != nil

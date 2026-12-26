@@ -145,6 +145,9 @@ public final class WorkspaceModel {
         pendingSaveAsRecoveryContinuations.values.compactMap(\.replacement.fileURL)
     }
 
+    /// The host can separate later typing from the snapshot waiting for disk.
+    @ObservationIgnored public var onSaveSnapshot: (@MainActor (UUID) -> Void)?
+
     /// Carries the actual predecessor and successor of an existing file.
     public var onDocumentWritten: (@MainActor (FileRewrite) -> Void)?
     /// Test seam: runs after a recovery-retry step finished persisting a replacement, before it revalidates and
