@@ -30,7 +30,9 @@ public final class MarkdownParseSession {
     private var pendingTask: Task<Void, Never>?
     private var pendingGeneration: Int = 0
     private var nextRevision: Int = 1
-    private var lastText: String = ""
+    // Only setOptions reads this private input. Synthesized observation
+    // would compare the entire bridged editor string on each keystroke.
+    @ObservationIgnored private var lastText = ""
     private var immediateParseCount = 0
     private var debouncedParseCount = 0
 
@@ -133,21 +135,34 @@ public final class MarkdownParseSession {
         textDidChange(lastText)
     }
 
+    /// A TextKit-backed string can require per-character access for every
+    /// UTF-8 consumer. Prepare one contiguous value after debounce and off
+    /// the main actor. Keep the exact UTF-8 bytes, including combining marks.
+    @concurrent
+    private static func contiguousSource(_ text: String) async -> String {
+        var source = text
+        source.makeContiguousUTF8()
+        return source
+    }
+
     @discardableResult
     private func parse(text: String, revision: Int, generation: Int) async -> MarkdownDocument? {
         isParsing = true
         defer { refreshParsingState() }
 
         do {
-            let result = try await engine.parse(text, options: options, revision: revision)
+            let source = text.isContiguousUTF8 ? text : await Self.contiguousSource(text)
+            guard !Task.isCancelled, pendingGeneration == generation else { return nil }
+            let result = try await engine.parse(source, options: options, revision: revision)
             // Session cancellation and newer requests also revoke publication, even when the immediate
             // caller itself remains alive. Physical work stays counted until its own await returns.
             guard !Task.isCancelled, pendingGeneration == generation else { return nil }
             guard result.revision > (document?.revision ?? 0) else {
                 return nil
             }
+            lastText = source
             document = result
-            publishedText = text
+            publishedText = source
             completedParseCount += 1
             return result
         } catch is CancellationError {

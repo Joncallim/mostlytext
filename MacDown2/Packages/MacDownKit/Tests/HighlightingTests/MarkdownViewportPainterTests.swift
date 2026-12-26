@@ -65,8 +65,8 @@ struct MarkdownViewportPainterTests {
         painter.paintVisible()
         try #require(hasRedRenderingAttributes(system.textView, in: bold))
 
-        // The synchronous storage callback schedules the next paint; it must
-        // still remember where TextKit moved the old rendering attributes.
+        // Track where TextKit moved the old rendering attributes immediately.
+        // The session will request the next paint after the storage callback.
         let prefix = String(repeating: "x", count: 800)
         let insertion = NSRange(location: 3, length: 0)
         system.textView.insertText(prefix, replacementRange: insertion)
@@ -213,9 +213,7 @@ struct MarkdownViewportPainterTests {
         scroll.documentView = system.textView
         scroll.layoutSubtreeIfNeeded()
         try #require(system.visibleUTF16Range != nil)
-        for _ in 0 ..< 100 where painter.validationPassCount == count {
-            await Task.yield()
-        }
+        try await waitForViewportWork(while: painter.validationPassCount == count)
         #expect(painter.validationPassCount > count)
         #expect(hasRedRenderingAttributes(system.textView, in: lastVisible))
 
@@ -225,9 +223,7 @@ struct MarkdownViewportPainterTests {
         painter.refreshAfterPublication(.parsed)
         #expect(painter.validationPassCount == restored + 1)
         try #require(painter.hasPendingCoverageCheck)
-        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
-            await Task.yield()
-        }
+        try await waitForViewportWork(while: painter.hasPendingCoverageCheck)
         #expect(!painter.hasPendingCoverageCheck)
         #expect(painter.validationPassCount == restored + 1)
     }
@@ -268,9 +264,7 @@ struct MarkdownViewportPainterTests {
         let settled = try #require(system.visibleUTF16Range)
         try #require(NSIntersectionRange(settled, heading) == heading)
         try #require(!hasRedRenderingAttributes(system.textView, in: heading))
-        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
-            await Task.yield()
-        }
+        try await waitForViewportWork(while: painter.hasPendingCoverageCheck)
         #expect(!painter.hasPendingCoverageCheck)
         #expect(scroll.contentView.bounds == clip)
         #expect(painter.validationPassCount == 2)
@@ -314,26 +308,27 @@ private extension MarkdownViewportPainterTests {
         }
         #expect(painted == expected, "Mounted viewport paint differs from a fresh full parse")
     }
+}
 
-    func hasRedRenderingAttributes(_ textView: NSTextView, in visible: NSRange) -> Bool {
-        guard let layout = textView.textLayoutManager,
-              let content = layout.textContentManager
-        else { return false }
-        var found = false
-        layout
-            .enumerateRenderingAttributes(from: content.documentRange.location,
-                                          reverse: false) { _, attributes, range in
-                let location = content.offset(from: content.documentRange.location, to: range.location)
-                let length = content.offset(from: range.location, to: range.endLocation)
-                if NSIntersectionRange(NSRange(location: location, length: length), visible).length > 0,
-                   let color = attributes[.foregroundColor] as? NSColor,
-                   color.isEqual(NSColor.systemRed) {
-                    found = true
-                }
-                return !found
+@MainActor
+func hasRedRenderingAttributes(_ textView: NSTextView, in visible: NSRange) -> Bool {
+    guard let layout = textView.textLayoutManager,
+          let content = layout.textContentManager
+    else { return false }
+    var found = false
+    layout
+        .enumerateRenderingAttributes(from: content.documentRange.location,
+                                      reverse: false) { _, attributes, range in
+            let location = content.offset(from: content.documentRange.location, to: range.location)
+            let length = content.offset(from: range.location, to: range.endLocation)
+            if NSIntersectionRange(NSRange(location: location, length: length), visible).length > 0,
+               let color = attributes[.foregroundColor] as? NSColor,
+               color.isEqual(NSColor.systemRed) {
+                found = true
             }
-        return found
-    }
+            return !found
+        }
+    return found
 }
 
 @MainActor
@@ -342,5 +337,16 @@ private final class PainterSourceBox {
 
     init(_ text: String) {
         self.text = text
+    }
+}
+
+/// Yielding can immediately resume the test while the painter is still
+/// waiting to run. Suspend between observations of its actual state.
+/// Keep the final assertion at each call site, including on timeout.
+@MainActor
+func waitForViewportWork(while pending: @autoclosure () -> Bool) async throws {
+    let deadline = ContinuousClock.now + .seconds(1)
+    while pending(), ContinuousClock.now < deadline {
+        try await Task.sleep(for: .milliseconds(5))
     }
 }

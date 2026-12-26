@@ -2,7 +2,10 @@
 
 import importlib.util
 import pathlib
+import subprocess
+import tempfile
 import unittest
+from unittest import mock
 
 
 SCRIPT = pathlib.Path(__file__).with_name("select-ci-tests.py")
@@ -182,6 +185,65 @@ class SelectionTests(unittest.TestCase):
             sampler, "MacDown2/Packages/MacDownKit/Sources/GraphvizRendering/GraphvizWebRenderer.swift",
         ], self.manifest)
         self.assertEqual((mode, selected, app_mode), ("selected", "GraphvizRenderingTests", "selected"))
+
+
+
+class DebugProbeTests(unittest.TestCase):
+    def exercise(self, runs):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = pathlib.Path(temporary)
+
+            def complete(command, **options):
+                self.assertEqual(options["timeout"], 600)
+                status, contents = next(runs)
+                options["stdout"].write(contents)
+                if status is None:
+                    raise subprocess.TimeoutExpired(command, 600)
+                return subprocess.CompletedProcess(command, status)
+
+            with mock.patch.object(THEME_SELECTOR.subprocess, "run", side_effect=complete) as invoked:
+                result = THEME_SELECTOR.run_debug_groups(
+                    ["owned", "--no-parallel", "--filter", "EditorCoreTests|HighlightingTests|ThemesTests"],
+                    output, {}, output)
+                return result, [call.args[0] for call in invoked.call_args_list], (output / "probe.log").read_text()
+
+    probes = (
+        "✔ Test preEditPlainParagraphWindowRefusesStructuralEdits() passed\n"
+        "✔ Test consecutiveEditsAndViewportMoveKeepExactVisibleCaptures() passed\n"
+        "✔ Test inWordInsertionKeepsOneMegabyteVisibleCapturesExact() passed\n"
+        "✔ Test realSectionCapturesPaintThroughPublicStylerAcrossEditsAndViewportMoves() passed\n"
+        "✔ Test oracleRootWindowsAndInlineCapturesAfterEdits() passed\n"
+        "✔ Test run with 5 tests in 3 suites passed after 258 seconds.\n"
+    )
+    rest = "✔ Test run with 1286 tests in 182 suites passed after 285 seconds.\n"
+
+    def test_nested_filter_and_its_complement_share_the_binary(self):
+        counts, commands, log = self.exercise(iter([(0, self.probes), (0, self.rest)]))
+        self.assertEqual(counts, (1291, 185))
+        self.assertEqual(len(commands), 2)
+        selector = "MarkdownPreEditWindowProbeTests|MarkdownSectionCacheSequentialProbeTests|MarkdownViewportWindowProbeTests"
+        self.assertEqual(commands[0], ["owned", "--no-parallel", "--filter", selector])
+        self.assertEqual(commands[1], ["owned", "--no-parallel", "--filter",
+                                       "EditorCoreTests|HighlightingTests|ThemesTests", "--skip", selector])
+        self.assertIn(self.probes, log)
+        self.assertIn(self.rest, log)
+
+    def test_empty_duplicated_missing_or_failed_executions_are_rejected(self):
+        for first, second in [
+            ((1, self.probes), (0, self.rest)), ((0, self.probes), (1, self.rest)),
+            ((0, self.rest), (0, self.probes)), ((0, self.probes), (0, self.probes)),
+            ((0, self.probes), (0, "")), ((0, self.probes), (0, self.rest * 2)),
+            ((0, self.probes), (0, "Test run with 0 tests in 0 suites passed")),
+            ((0, self.probes.replace("consecutiveEdits", "absent")), (0, self.rest)),
+            ((0, self.probes.replace("inWordInsertion", "absent")), (0, self.rest)),
+            ((0, self.probes.replace("realSectionCaptures", "absent")), (0, self.rest))
+        ]:
+            with self.subTest(first=first, second=second), self.assertRaises(SystemExit):
+                self.exercise(iter([first, second]))
+
+    def test_a_timeout_cannot_use_the_other_result(self):
+        with self.assertRaises(subprocess.TimeoutExpired):
+            self.exercise(iter([(0, self.probes), (None, self.rest)]))
 
 
 if __name__ == "__main__":

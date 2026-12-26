@@ -140,23 +140,39 @@ public extension EditorTextSystem {
         completion: (@MainActor @Sendable () -> Void)? = nil
     ) {
         cancelPendingExternalViewport()
-        syncFrameHeightToContent()
+        let revision = editRevision
         let clamped = clampedToLiveText(range)
+        let reveal = animated ? nil : beginSourceReveal(at: clamped.location)
+        var awaitingAnimation = false
+        defer {
+            finishSourceReveal(reveal)
+            if !awaitingAnimation {
+                completion?()
+            }
+        }
+        func isCurrent() -> Bool {
+            reveal.map(ownsReveal) ?? (editRevision == revision)
+        }
+        syncFrameHeightToContent()
+        guard isCurrent() else { return }
         textView.setSelectedRange(clamped)
+        guard isCurrent() else { return }
         ensureLayout(for: clamped)
+        guard isCurrent() else { return }
         retainNavigationFrame(to: clamped.location)
+        guard isCurrent() else { return }
 
         if animated, let scrollView, let targetFrame = layoutFragmentFrame(atUTF16Location: clamped.location) {
             if clamped.length == 0, lineIndex.utf16Length > ContentHeightMeter.estimationThreshold {
                 pendingCaretJump = EditorCaretJump(range: clamped, revision: editRevision)
             }
+            awaitingAnimation = true
             animateScroll(toY: targetFrame.minY, in: scrollView, completion: completion)
-        } else {
+        } else if isCurrent() {
             textView.scrollRangeToVisible(clamped)
-            completion?()
+            settleImmediateInsertion(clamped, during: reveal)
         }
-
-        if flash {
+        if flash, isCurrent() {
             textView.showFindIndicator(for: clamped)
         }
     }
@@ -244,32 +260,6 @@ public extension EditorTextSystem {
         }
     }
 
-    private func ensureLayout(for range: NSRange) {
-        let documentStart = contentStorage.documentRange.location
-        guard let start = contentStorage.location(documentStart, offsetBy: range.location),
-              let end = contentStorage.location(start, offsetBy: range.length),
-              let textRange = NSTextRange(location: start, end: end)
-        else {
-            return
-        }
-        layoutManager.ensureLayout(for: textRange)
-    }
-
-    /// TextKit 2 may estimate an offscreen fragment beyond the current frame
-    /// on a very large source. The frame must cover the observed target before
-    /// AppKit clamps an explicit scroll or outline reveal against its height.
-    private func retainNavigationFrame(to location: Int) {
-        guard (textView.textStorage?.length ?? 0) > ContentHeightMeter.estimationThreshold,
-              let scrollView,
-              let target = layoutFragmentFrame(atUTF16Location: location)
-        else { return }
-        let needed = target.maxY + textView.textContainerInset.height
-            + scrollView.contentView.bounds.height
-        guard needed.isFinite, needed > measuredContentHeight else { return }
-        measuredContentHeight = needed
-        textView.frame.size.height = needed
-    }
-
     /// Applies any pending scroll offset once the text view is inside a scroll
     /// view. Called by ``EditorView`` after mounting the text view.
     internal func applyPendingScrollOffset() {
@@ -284,6 +274,7 @@ public extension EditorTextSystem {
     /// New input supersedes both late jump corrections and disk reload passes.
     /// Keep unrelated session offsets and frame-height synchronization intact.
     internal func cancelPendingExternalViewport() {
+        redrawAnchor = nil
         pendingCaretJump = nil
         sourceReveal = nil
         guard pendingExternalViewport != nil else { return }
@@ -293,6 +284,7 @@ public extension EditorTextSystem {
     }
 
     internal func cancelExternalViewportForChangedSelection() {
+        cancelRedrawForChangedSelection()
         if let jump = pendingCaretJump, selectedRange != jump.range {
             pendingCaretJump = nil
         }

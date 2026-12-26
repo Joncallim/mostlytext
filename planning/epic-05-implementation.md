@@ -697,3 +697,115 @@ bounded destination layout. Check ownership after each call. No delayed
 jump, inferred paint range, full-document layout or synthetic selection
 is allowed. Verify a single scroll report, later navigation, selection
 and composition, and repeat the original display and history oracles.
+
+### Keep the active line in view while the new Preview and colours arrive
+
+The [installed repro](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7978744856)
+uses the 1 MiB fixture, both panes visible and the final Markdown heading.
+Input, recovery and Preview were correct. In two fresh processes, the
+editor lost its visible insertion point after the text first appeared.
+The monitor did not send another key or scroll at that time. The earlier
+navigation repair could reach the line and finish before the next edit.
+That still leaves the editor vulnerable to reflow during a later redraw.
+
+Keep the repair local to the editor and its existing presentation owner.
+Reproduce the movement without Preview using a mounted editor first. Compare
+the visible source range, selection, frame and offset across the edit,
+layout and the existing presentation notifications. Isolate a mechanism
+with a control before changing production code.
+
+Prefer eliminating a spurious reflow to making another navigation request.
+Leave the first responder, authored bytes, undo, composition, range checks,
+offscreen cleanup and independent full-parse paint checks intact. Preserve
+the user's scroll intent even when the selection has not changed. Recheck
+ownership after calls that can reenter. Do not add a timer, scroll just
+because the caret is offscreen or force whole-document layout. Repeat
+the two-pane journey on the integrated Release app after the repair.
+
+### One correction for a displaced insertion point
+
+The mounted editor alone reproduced this. At a fixed clip origin of
+1,251,681 the visible UTF-16 range changed from [1,048,152, 1,048,575)
+to [1,046,742, 1,047,143) on the final attribute notification. The
+character edit had already completed. Sending only the bounded attribute
+notification was sufficient. Styling plus display invalidation held
+position but left the restored heading visibly plain. Keep the actual
+notification, including its independent visible-colour requirement.
+
+For a large document, remember a single visible insertion point at
+the first bounded redraw following the edit. Check the actual insertion
+segment since a paragraph can span many screens. The existing coverage
+check can correct a displaced insertion once when the clip has not
+moved. Use the same geometry as an explicit jump without starting a new
+jump or changing selection, then measure again for colour. A different
+mount, responder, text, selection, presentation, composition, user scroll,
+explicit jump, replacement or teardown must defeat the correction. There
+is no general caret following during background layout or reading.
+
+The mounted regression forces the same change of visible paragraphs with
+a stable clip by changing an earlier paragraph's wrapping at publication.
+Only the untouched view lost the required visible caret before the fix.
+A new scroll back to the identical coordinate must also win.
+
+### A short frame estimate can also move the clip before colour returns
+
+A second mounted trace found a different failure during the pending
+plain-text redraw. In three of nine runs at 12 points and 1.4 line
+height, applying a temporarily smaller content height moved the clip
+up before the parse returned. In one, the document height fell from
+1,326,905 to 1,324,734.68 points. The clip moved from 1,326,523 to
+1,324,352.5. The old height came back, but the edited line did not.
+
+Use the first bounded redraw after a character edit to remember the
+visible insertion. While that exact request still owns the same active
+viewport, refuse a transient frame reduction below its lower edge.
+This only protects a frame already visible in this revision. Never
+preserve the old height across a genuine replacement or width change.
+The frame synchronizer still issues no scroll. On final publication,
+transfer the request to the single existing coverage check. If a new
+layout moved the insertion outside the unchanged clip, use the existing
+caret geometry and constrained clip correction. Drop the request when
+the reader takes control, even at the same coordinate.
+
+A second mounted regression applies the short measurement between
+redraws. With the final-colour repair alone the clip moved up 1,784
+points and offset 1,007,004 was outside [1,005,100, 1,005,404). A
+live scroll must still release that lower bound.
+
+
+When AppKit repeats a selection notification for the original unmarked
+insertion, leave its measured position intact. Cancel it as soon as the
+reader moves, even if they return to the same place. A repeated redraw
+can carry the measurement only within one storage, parser and presentation
+generation. The [Debug failure](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8000681065)
+and the [independent Release control](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8000586298)
+require the same geometry checks before and after this change.
+
+If layout is missing on the final publication, clear the old paint and
+use the existing coverage task for one fresh measurement under the same
+parser and presentation ownership. Only a successful redraw can schedule
+a subsequent coverage check. If measurement still fails, release the
+request. If reading the clip synchronously changes the editor, apply only
+the latest measurement for the same mount and revision.
+
+### Reveal an insertion while the scrollbar changes the wrap width
+
+A separate hosted failure occurred before the edit or focus change.
+The test had not established that layout was ready at the visible width.
+Retain its initial visibility requirement and verify the actual insertion
+segment too. Establish width and layout before exercising the redraw.
+
+A mounted control exposed a second problem during a real change of
+scroller style and window size. At widths of 130 and 164 points the
+first immediate reveal could stop above the selected line. At the
+ordinary width, a jump from a starting offset of 295 points instead
+reached the correct line. These observations do not identify the
+precise sequence on the hosted runner.
+
+Exercise a single immediate selection reveal at both narrow widths and
+the ordinary width. Measure independently with automatic width tracking
+and after fixing the observed width. Check exact selection, text and
+one completion. If the first scroll leaves the current insertion outside
+the clip, correct it synchronously under the existing reveal owner.
+Do not schedule another scroll, follow typing, or interfere with a new
+selection, reader scroll, text change, remount or composition.

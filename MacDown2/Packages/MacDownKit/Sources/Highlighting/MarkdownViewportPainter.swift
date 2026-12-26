@@ -12,8 +12,13 @@ final class MarkdownViewportPainter {
     private let immediate = ImmediateValidation()
     private let styler: TextSystemStyler<TextViewSystemInterface>
     private var scrollObserver: NSObjectProtocol?
-    private var refreshScheduled = false
-    private var pendingCoverage: MarkdownViewportSession.PaintViewport?
+    private(set) var refreshScheduled = false
+    private var editedRange: NSRange?
+    private var editTicket: MarkdownParseAuthority.Ticket?
+    /// Keep the active clip tall enough between the plain and styled
+    /// redraw. Only the final pass can correct a displaced caret.
+    private var pendingInsertion: EditorRedrawAnchor?
+    private var pendingCoverage: (viewport: MarkdownViewportSession.PaintViewport, anchor: EditorRedrawAnchor?)?
     var hasPendingCoverageCheck: Bool {
         pendingCoverage != nil
     }
@@ -50,6 +55,8 @@ final class MarkdownViewportPainter {
     /// applying rendering attributes is deferred until it returns.
     func didEdit(newRange: NSRange, delta: Int) {
         guard isActive else { return }
+        pendingInsertion = nil
+        editTicket = session.paintTicket
         let postLength = textSystem.textView.textStorage?.length ?? 0
         let (oldLength, overflow) = newRange.length.subtractingReportingOverflow(delta)
         guard !overflow, oldLength >= 0,
@@ -68,11 +75,16 @@ final class MarkdownViewportPainter {
             ) else { invalidateMalformedEdit(postLength: postLength); return }
             self.lastPaintedRange = updated
         }
+        editedRange = textSystem.isPerformingProgrammaticTextUpdate || textSystem.isApplyingMultiRangeTransaction
+            ? nil : newRange
+        // The session already owns the deferred plain paint and the
+        // finished parse. A second request here can invalidate TextKit's
+        // layout just before a ready result repaints the same paragraphs.
         styler.didChangeContent(in: NSRange(location: newRange.location, length: oldLength), delta: delta)
-        scheduleRefresh()
     }
 
     private func invalidateMalformedEdit(postLength: Int) {
+        editedRange = nil
         // Fail closed for malformed geometry: a bounded whole-source cleanup
         // on the next main turn is safer than retaining an untrusted range.
         lastPaintedRange = NSRange(location: 0,
@@ -124,16 +136,30 @@ final class MarkdownViewportPainter {
         guard isActive else { return }
         switch publication {
         case .invalidated:
+            // A queued redraw can measure the edit before the session's
+            // plain paint request arrives. Only a different presentation
+            // should retire this edit before the final colour pass.
+            if editTicket != session.paintTicket {
+                editedRange = nil
+                pendingInsertion = nil
+            }
             scheduleRefresh(redrawVisibleText: true)
         case .parsed:
             refreshScheduled = false
             needsViewportRedraw = true
             attachScrollObserverIfNeeded()
-            paintVisible(checkCoverage: true)
-            // Layout may briefly have no visible range. Preserve one deferred
-            // attempt without starting a retry loop or touching marked text.
-            if needsViewportRedraw, !textSystem.textView.hasMarkedText() {
-                scheduleRefresh()
+            let edit = takeEditedRange()
+            let insertion = pendingInsertion
+            pendingInsertion = nil
+            guard let viewport = session.paintViewport(), isActive else { return }
+            if viewport.range == nil {
+                // Layout may be temporarily unavailable. Use the same
+                // ticketed turn for one attempt, never an unbounded retry.
+                needsViewportRedraw = false
+                checkSettledCoverage(after: viewport, anchor: insertion)
+                clearLastPaintedRange()
+            } else {
+                apply(viewport, checkCoverage: true, edit: edit, anchor: insertion)
             }
         }
     }
@@ -155,6 +181,7 @@ final class MarkdownViewportPainter {
     func tearDown() {
         guard isActive else { return }
         isActive = false
+        pendingInsertion = nil
         pendingCoverage = nil
         styler.deactivate()
         if let scrollObserver {
@@ -163,12 +190,21 @@ final class MarkdownViewportPainter {
         }
     }
 
-    func paintVisible(checkCoverage: Bool = false) {
-        guard isActive, let viewport = session.paintViewport(), isActive else { return }
-        apply(viewport, checkCoverage: checkCoverage)
+    /// Only the first redraw of this edit may establish that the caret
+    /// was visible. If layout is missing, no later theme or scroll owns it.
+    private func takeEditedRange() -> NSRange? {
+        defer { editedRange = nil }
+        return editedRange
     }
 
-    private func apply(_ viewport: MarkdownViewportSession.PaintViewport, checkCoverage: Bool) {
+    func paintVisible() {
+        let edit = needsViewportRedraw ? takeEditedRange() : nil
+        guard isActive, let viewport = session.paintViewport(), isActive else { return }
+        apply(viewport, checkCoverage: false, edit: edit)
+    }
+
+    private func apply(_ viewport: MarkdownViewportSession.PaintViewport, checkCoverage: Bool,
+                       edit: NSRange? = nil, anchor: EditorRedrawAnchor? = nil) {
         guard let visible = viewport.range else {
             clearLastPaintedRange()
             return
@@ -194,8 +230,16 @@ final class MarkdownViewportPainter {
             // as full-mode recovery but limiting it to the bounded viewport.
             // Install before notifying storage. A reentrant publication must
             // be free to replace this ticket with its newer measurement.
+            var insertion = anchor
+            if let edit {
+                insertion = textSystem.visibleInsertion(after: edit, in: visible)
+                guard isActive, session.ownsPaint(viewport) else { return }
+                if !checkCoverage {
+                    pendingInsertion = insertion
+                }
+            }
             if checkCoverage {
-                checkSettledCoverage(after: viewport)
+                checkSettledCoverage(after: viewport, anchor: insertion)
             }
             storage.beginEditing()
             storage.edited(.editedAttributes, range: visible, changeInLength: 0)
@@ -206,22 +250,37 @@ final class MarkdownViewportPainter {
     /// Undo and Redo can move the bottom TextKit fragment without changing
     /// the clip bounds. Compare once after publication. A stable layout needs
     /// no second validation, and a corrective redraw never schedules itself.
-    private func checkSettledCoverage(after viewport: MarkdownViewportSession.PaintViewport) {
+    private func checkSettledCoverage(after viewport: MarkdownViewportSession.PaintViewport,
+                                      anchor: EditorRedrawAnchor?) {
         let scheduled = pendingCoverage != nil
-        pendingCoverage = viewport
+        pendingCoverage = (viewport, anchor)
         guard !scheduled else { return }
         Task { @MainActor [weak self] in
             await Task.yield()
             guard let self, isActive, let previous = pendingCoverage else { return }
             pendingCoverage = nil
-            guard let settled = session.paintViewport(after: previous), isActive,
-                  let visible = settled.range, visible != lastPaintedRange
-            else { return }
+            guard var settled = session.paintViewport(after: previous.viewport), isActive else { return }
+            if previous.viewport.range == nil {
+                guard settled.range != nil else { return }
+                needsViewportRedraw = true
+                apply(settled, checkCoverage: true, anchor: previous.anchor)
+                return
+            }
+            if let anchor = previous.anchor {
+                textSystem.restoreDisplacedInsertion(anchor) {
+                    isActive && session.ownsPaint(settled)
+                }
+                guard isActive, let current = session.paintViewport(after: settled), isActive else { return }
+                settled = current
+            }
+            guard let visible = settled.range, visible != lastPaintedRange else { return }
             needsViewportRedraw = true
             apply(settled, checkCoverage: false)
         }
     }
+}
 
+private extension MarkdownViewportPainter {
     /// Layout can temporarily lose the mounted viewport. Remove only the
     /// previously painted bounded range so stale colour cannot survive there.
     private func clearLastPaintedRange() {

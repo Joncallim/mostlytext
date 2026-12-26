@@ -93,30 +93,55 @@ extension EditorTextSystem {
         observer.onScrollChange?(top)
     }
 
+    func ensureLayout(for range: NSRange) {
+        let documentStart = contentStorage.documentRange.location
+        guard let start = contentStorage.location(documentStart, offsetBy: range.location),
+              let end = contentStorage.location(start, offsetBy: range.length),
+              let textRange = NSTextRange(location: start, end: end)
+        else {
+            return
+        }
+        layoutManager.ensureLayout(for: textRange)
+    }
+
+    /// TextKit 2 may estimate an offscreen fragment beyond the current frame
+    /// on a very large source. The frame must cover the observed target before
+    /// AppKit clamps an explicit scroll or outline reveal against its height.
+    func retainNavigationFrame(to location: Int) {
+        guard (textView.textStorage?.length ?? 0) > ContentHeightMeter.estimationThreshold,
+              let scrollView,
+              let target = layoutFragmentFrame(atUTF16Location: location)
+        else { return }
+        let needed = target.maxY + textView.textContainerInset.height
+            + scrollView.contentView.bounds.height
+        guard needed.isFinite, needed > measuredContentHeight else { return }
+        measuredContentHeight = needed
+        textView.frame.size.height = needed
+    }
+
+    /// A changing scrollbar can replace the wrap estimate while AppKit
+    /// scrolls. Measure the selected insertion and allow at most one more
+    /// native scroll on this turn. Never follow subsequent typing or layout.
+    func settleImmediateInsertion(_ target: NSRange, during reveal: EditorSourceReveal?) {
+        guard target.length == 0, let reveal else { return }
+        func isCurrent() -> Bool {
+            ownsReveal(reveal) && selectedRange == target
+        }
+        guard isCurrent(), let caret = insertionRect(target, in: reveal.scroll), isCurrent() else { return }
+        let visible = reveal.scroll.contentView.bounds
+        guard EditorCaretJump.correction(for: caret, in: visible) != nil, isCurrent() else { return }
+        textView.scrollRangeToVisible(target)
+    }
+
     /// Runs within the explicit animation's existing Preview echo hold.
     /// No selection change, text edit or ordinary frame sync starts this work.
     func settleCaretJump(_ jump: EditorCaretJump, in scroll: NSScrollView, final: Bool) -> Bool {
         guard pendingCaretJump === jump, scrollView === scroll, scroll.documentView === textView,
               !isDetachedFromEditorView, textView.window != nil,
               editRevision == jump.revision, selectedRange == jump.range, !textView.hasMarkedText(),
-              let location = contentStorage.location(contentStorage.documentRange.location,
-                                                     offsetBy: jump.range.location),
-              let range = NSTextRange(location: location, end: location)
+              let caret = insertionRect(jump.range, in: scroll), pendingCaretJump === jump
         else { return false }
-
-        // Use the actual insertion segment, which can be on a wrapped row
-        // well below its paragraph's origin. Resolve just this one location.
-        var segment: CGRect?
-        layoutManager.enumerateTextSegments(
-            in: range, type: .selection, options: [.rangeNotRequired]
-        ) { _, frame, _, _ in
-            segment = frame
-            return false
-        }
-        guard let segment else { return false }
         let clip = scroll.contentView
-        let inset = textView.textContainerOrigin
-        let caret = clip.convert(segment.offsetBy(dx: inset.x, dy: inset.y), from: textView)
         if let origin = EditorCaretJump.correction(for: caret, in: clip.bounds) {
             let bounds = CGRect(origin: origin, size: clip.bounds.size)
             clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
@@ -128,5 +153,26 @@ extension EditorTextSystem {
             caretJumpSettledObserver?()
         }
         return true
+    }
+
+    func insertionRect(_ insertion: NSRange, in scroll: NSScrollView) -> CGRect? {
+        guard let location = contentStorage.location(contentStorage.documentRange.location,
+                                                     offsetBy: insertion.location),
+            let range = NSTextRange(location: location, end: location)
+        else { return nil }
+
+        // Use the actual insertion segment, which can be on a wrapped row
+        // well below its paragraph's origin. Resolve just this one location.
+        var segment: CGRect?
+        layoutManager.enumerateTextSegments(
+            in: range, type: .selection, options: [.rangeNotRequired]
+        ) { _, frame, _, _ in
+            segment = frame
+            return false
+        }
+        guard let segment else { return nil }
+        let clip = scroll.contentView
+        let inset = textView.textContainerOrigin
+        return clip.convert(segment.offsetBy(dx: inset.x, dy: inset.y), from: textView)
     }
 }

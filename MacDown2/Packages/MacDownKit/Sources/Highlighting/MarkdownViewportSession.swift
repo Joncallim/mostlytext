@@ -51,6 +51,10 @@ final class MarkdownViewportSession {
     }
 
     var onPublication: ((Publication) -> Void)?
+    var paintTicket: MarkdownParseAuthority.Ticket? {
+        authority.ticket()
+    }
+
     private(set) var selectedWindowCount = 0
     private(set) var matchedWindowCount = 0
     private(set) var unpairedWindowCount = 0
@@ -231,11 +235,7 @@ final class MarkdownViewportSession {
     }
 
     private func boundedViewport() -> NSRange? {
-        guard let visible = textSystem.visibleUTF16Range,
-              visible.length > 0,
-              visible.length <= MarkdownSectionCache.windowLimit
-        else { return nil }
-        return visible
+        textSystem.highlightViewport(limit: MarkdownSectionCache.windowLimit)
     }
 
     /// TextKit can temporarily remove layout authority during undo/redo.
