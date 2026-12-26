@@ -330,7 +330,7 @@ extension EditorGutterViewTests {
 
 extension EditorGutterViewTests {
     enum ReadingSource: CaseIterable {
-        case session, background, preview, reload
+        case session, background, wrapped, preview, reload
     }
 
     @Test(arguments: ReadingSource.allCases)
@@ -340,18 +340,19 @@ extension EditorGutterViewTests {
         let selection = NSRange(location: prefix.utf16.count + 80, length: 0)
         let store = EditorTextSystemStore()
         var config = EditorConfiguration.default
-        config.wrapsLines = false
+        config.wrapsLines = owner == .wrapped
+        let waiting = owner == .background || owner == .wrapped
         let system = store.system(
-            for: "column", initialText: source, configuration: owner == .background ? .default : config
+            for: "column", initialText: source, configuration: waiting ? .default : config
         )
-        system.setAwaitingEditorView(owner == .background)
+        system.setAwaitingEditorView(waiting)
         system.selectedRange = selection
         let initial = EditorViewportSnapshot(selectedRange: selection, scrollOffset: owner == .background ? 0.1 : 0)
         system.restoreReadingPosition(initial)
         try #require(system.isRestoringReadingPosition)
         var text = source
         switch owner {
-        case .session, .background:
+        case .session, .background, .wrapped:
             break
         case .preview:
             system.rememberPreviewPosition(line: 1, utf16Offset: 0, sourceLength: source.utf16.count)
@@ -380,6 +381,8 @@ extension EditorGutterViewTests {
         try #require(clip.bounds.minY <= caret.midY && caret.midY < clip.bounds.maxY)
         if owner == .session || owner == .background {
             #expect(left <= caret.minX && caret.minX < clip.bounds.maxX)
+        } else if owner == .wrapped {
+            #expect(!system.textView.isHorizontallyResizable && clip.bounds.minX <= 0)
         } else {
             #expect(abs(left) < 1)
             #expect(caret.minX >= clip.bounds.maxX)
