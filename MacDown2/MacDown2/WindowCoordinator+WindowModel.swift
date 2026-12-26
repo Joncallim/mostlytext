@@ -48,8 +48,17 @@ extension WindowCoordinator {
         // bookmark still names its old location. Check before taking
         // the Quit snapshot and again after the recovery wait. The
         // move must remain free to publish its own destination.
-        if terminationSaveInProgress, model == nil, documentHandoffs.hasPendingMove {
-            return .sessionPublicationFailed
+        if terminationSaveInProgress, model == nil {
+            if documentHandoffs.hasPendingMove || controllers.contains(where: {
+                !$0.isClosed && $0.externalFileController.isPreparingObservedMove
+            }) {
+                return .sessionPublicationFailed
+            }
+            if let owner = controllers.first(where: {
+                !$0.isClosed && $0.externalFileController.pendingMoveRetryEpoch != nil
+            }) {
+                return .pendingRecoveryCleanup(owner)
+            }
         }
         // A clean save can still fail cleanup without changing the captured
         // document. Quit needs a settled owner at commit. Keep the saving
@@ -59,6 +68,22 @@ extension WindowCoordinator {
             return .pendingRecoveryCleanup(saving)
         }
         return pendingCleanup(excluding: model, includingPeers: true).map(SessionSaveResult.pendingRecoveryCleanup)
+    }
+
+    /// A Retry button must not consume a different operation that arrived
+    /// while the alert was open. Use the same queue as the window's Retry.
+    func terminationRecoveryRetry(for target: WindowController?) -> @MainActor () async -> Void {
+        guard let target, let epoch = target.externalFileController.pendingMoveRetryEpoch else {
+            return { [weak target] in await target?.model.retryRecoveryCleanup() }
+        }
+        return { [weak self, weak target] in
+            guard let self, let target, !target.isClosed,
+                  controllers.contains(where: { $0 === target }) else { return }
+            let observer = target.externalFileController
+            guard !observer.isPreparingObservedMove, observer.pendingMoveRetryEpoch == epoch else { return }
+            observer.retryRecoveryCleanup()
+            await observer.drainRecovery()
+        }
     }
 
     /// Native windows contribute exactly their first tab. If a window

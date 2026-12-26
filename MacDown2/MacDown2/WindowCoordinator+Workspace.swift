@@ -339,12 +339,12 @@ extension WindowCoordinator {
         alert.alertStyle = .critical
         alert.addButton(withTitle: TerminationRecoveryPresentation.retryTitle)
         alert.addButton(withTitle: TerminationRecoveryPresentation.saveAsTitle)
+        let retry = terminationRecoveryRetry(for: target)
         alert.beginSheetModal(for: window) { [weak self] response in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 if response == .alertFirstButtonReturn {
-                    let retryTarget = target ?? terminationRecoveryController
-                    await retryTarget?.model.retryRecoveryCleanup()
+                    await retry()
                     switch await saveSessionForTermination() {
                     case .saved:
                         terminationRecoveryState = .none

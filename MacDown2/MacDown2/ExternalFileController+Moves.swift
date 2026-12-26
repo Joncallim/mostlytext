@@ -104,6 +104,20 @@ extension ExternalFileController {
         return true
     }
 
+    /// A Finder move has already changed the disk path when we learn about it.
+    /// Until this binding adopts the new identity, Quit cannot promise to reopen it.
+    var isPreparingObservedMove: Bool {
+        !disposed && ownsActiveTab && preparingMoveGeneration == lifecycleGeneration
+    }
+
+    /// Remember only the destination lifetime. The retry itself stays on the
+    /// controller and must still match the live source when the user responds.
+    var pendingMoveRetryEpoch: UUID? {
+        guard ownsActiveTab, let model, let move = pendingMove, ownsPendingMove(move, in: model),
+              let recoveryRetryAction, matchesPendingMoveRetry(recoveryRetryAction) else { return nil }
+        return move.replacement.recoveryEpoch
+    }
+
     private func destinationIsOpen(_ url: URL) -> Bool {
         guard let coordinator, let owner else { return false }
         return coordinator.controllerForDocument(url: url, excluding: owner) != nil
