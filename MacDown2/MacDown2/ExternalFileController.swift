@@ -50,6 +50,7 @@ final class ExternalFileController {
     var deferredMoveGeneration: UInt?
     @ObservationIgnored var awaitingMoveReadGeneration: UInt?
     @ObservationIgnored var pendingMove: PendingMove?
+    @ObservationIgnored var moveRollback: MoveRollback?
     @ObservationIgnored var pendingClose: PendingClose?
     @ObservationIgnored var onInitialMoveRecoveryPrepared: (@MainActor () async -> Void)?
     @ObservationIgnored var lifecycleGeneration: UInt = 0

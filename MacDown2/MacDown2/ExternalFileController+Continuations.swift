@@ -18,49 +18,32 @@ extension ExternalFileController {
     }
 
     func prepareMoveRecovery(from document: FileDocument, to replacement: FileDocument) async -> Bool {
+        let buffer = document.recoveryBuffer
         let action: RecoveryAction
-        let context: RecoveryActionContext
-        if replacement.state == .dirty || replacement.state == .conflict {
+        let migrating = replacement.state == .dirty || replacement.state == .conflict
+        if migrating {
             action = .migrate(
-                document.recoveryBuffer,
-                oldID: document.id,
-                sourceEpoch: document.recoveryEpoch,
-                document: replacement,
-                ownerID: document.id,
-                ownerEpoch: document.recoveryEpoch,
-                lifecycleGeneration
+                buffer, oldID: document.id, sourceEpoch: document.recoveryEpoch,
+                document: replacement, ownerID: document.id, ownerEpoch: document.recoveryEpoch, lifecycleGeneration
             )
-            context = RecoveryActionContext(
-                action: action,
-                id: document.id,
-                epoch: document.recoveryEpoch,
-                generation: lifecycleGeneration
-            )
+        } else {
+            action = .remove(buffer, document.id, replacement.mutationGeneration,
+                             document.recoveryEpoch, lifecycleGeneration)
+        }
+        let context = RecoveryActionContext(
+            action: action, id: document.id, epoch: document.recoveryEpoch, generation: lifecycleGeneration
+        )
+        if moveRollback != nil {
+            guard let model, let move = pendingMove,
+                  await finishRollbackBeforeMoving(move, retry: action, in: model) else { return false }
+        }
+        if migrating {
             return await performRecoveryMigration(
-                document.recoveryBuffer,
-                oldID: document.id,
-                sourceEpoch: document.recoveryEpoch,
-                document: replacement,
-                context: context
+                buffer, oldID: document.id, sourceEpoch: document.recoveryEpoch, document: replacement, context: context
             ).isComplete
         }
-        action = .remove(
-            document.recoveryBuffer,
-            document.id,
-            replacement.mutationGeneration,
-            document.recoveryEpoch,
-            lifecycleGeneration
-        )
-        context = RecoveryActionContext(
-            action: action,
-            id: document.id,
-            epoch: document.recoveryEpoch,
-            generation: lifecycleGeneration
-        )
         return await performRecoveryRemoval(
-            document.recoveryBuffer,
-            version: replacement.mutationGeneration,
-            context: context
+            buffer, version: replacement.mutationGeneration, context: context
         ).isAbsent
     }
 

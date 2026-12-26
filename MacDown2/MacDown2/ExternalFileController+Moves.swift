@@ -245,35 +245,88 @@ extension ExternalFileController {
         return accepted
     }
 
-    /// The old session can still name A after its draft was moved to B.
-    /// Roll that exact copy back to the newly protected A. A crash before
-    /// publication follows A → B → A′. Never touch another opening of B.
+    /// A refusal leaves only identity information. The next attempt must
+    /// read the live draft instead of replaying a captured block of text.
+    struct MoveRollback: Equatable {
+        let id: String
+        let source: UUID
+        let unusedID: String
+        let unused: UUID
+        let owner: UUID
+        let generation: UInt
+    }
+
     func rollBackPreparedMove(_ move: PendingMove, to preserved: FileDocument, in model: WorkspaceModel) async {
-        let source = move.source
-        let unused = move.replacement
-        let buffer = source.recoveryBuffer
-        let context = OperationContext(document: preserved, generation: move.context.generation)
-        guard preserved.id == source.id, preserved.recoveryEpoch != source.recoveryEpoch,
-              preserved.state != .clean, !disposed, ownsActiveTab,
-              let links = try? await buffer.pendingMigrations(),
-              links.contains(where: {
-                  $0.sourceDocumentID == source.id && $0.sourceEpoch == source.recoveryEpoch.uuidString.lowercased()
-                      && $0.destinationDocumentID == unused.id
-                      && $0.destinationEpoch == unused.recoveryEpoch.uuidString.lowercased()
-              }),
-              isCurrent(context, in: model),
-              await recoveryExecutor.migrate(
-                  buffer, oldID: unused.id, sourceEpoch: unused.recoveryEpoch, document: preserved
-              ).isComplete,
-              isCurrent(context, in: model), await model.tabStore.publishRenameSession(),
-              isCurrent(context, in: model) else { return }
-        guard await buffer.acknowledgeMigration(
-            from: source.id, sourceEpoch: source.recoveryEpoch, to: unused.id, destinationEpoch: unused.recoveryEpoch
-        ).isAbsent else { return }
-        await buffer.acknowledgeMigration(
-            from: unused.id, sourceEpoch: unused.recoveryEpoch, to: preserved.id,
-            destinationEpoch: preserved.recoveryEpoch
+        guard preserved.id == move.source.id, preserved.recoveryEpoch != move.source.recoveryEpoch,
+              preserved.state != .clean, lifecycleGeneration == move.context.generation else { return }
+        moveRollback = MoveRollback(
+            id: move.source.id, source: move.source.recoveryEpoch, unusedID: move.replacement.id,
+            unused: move.replacement.recoveryEpoch, owner: preserved.recoveryEpoch, generation: move.context.generation
         )
+        await finishMoveRollback(in: model)
+    }
+
+    private func rollbackOwner(_ rollback: MoveRollback, in model: WorkspaceModel) -> FileDocument? {
+        guard !disposed, ownsActiveTab, lifecycleGeneration == rollback.generation,
+              moveRollback == rollback, let current = model.activeDocument,
+              current.id == rollback.id, current.recoveryEpoch == rollback.owner else { return nil }
+        return current
+    }
+
+    /// A saved session can still name A after its draft was moved to B.
+    /// Roll that exact copy back to the protected A. A crash before
+    /// publication follows A → B → A′. Never touch another opening of B.
+    func finishMoveRollback(in model: WorkspaceModel) async {
+        guard let rollback = moveRollback else { return }
+        guard let buffer = rollbackOwner(rollback, in: model)?.recoveryBuffer else {
+            moveRollback = nil
+            return
+        }
+        guard let links = try? await buffer.pendingMigrations(),
+              let latest = rollbackOwner(rollback, in: model) else { return }
+        guard links.contains(where: {
+            $0.sourceDocumentID == rollback.id && $0.sourceEpoch == rollback.source.uuidString.lowercased()
+                && $0.destinationDocumentID == rollback.unusedID
+                && $0.destinationEpoch == rollback.unused.uuidString.lowercased()
+        }) else {
+            moveRollback = nil
+            return
+        }
+        guard latest.state != .clean,
+              await recoveryExecutor.migrate(
+                  buffer, oldID: rollback.unusedID, sourceEpoch: rollback.unused, document: latest
+              ).isComplete,
+              rollbackOwner(rollback, in: model) != nil else { return }
+        moveRollback = nil
+        guard await model.tabStore.publishRenameSession(), !disposed, ownsActiveTab,
+              lifecycleGeneration == rollback.generation, model.activeDocument?.recoveryEpoch == rollback.owner,
+              await buffer.acknowledgeMigration(
+                  from: rollback.id, sourceEpoch: rollback.source, to: rollback.unusedID,
+                  destinationEpoch: rollback.unused
+              ).isAbsent else { return }
+        await buffer.acknowledgeMigration(
+            from: rollback.unusedID, sourceEpoch: rollback.unused, to: rollback.id, destinationEpoch: rollback.owner
+        )
+    }
+
+    /// Settle the previous recovery first. A further refusal belongs
+    /// to the new observation's normal, owner-bound Retry action.
+    func finishRollbackBeforeMoving(
+        _ move: PendingMove, retry action: RecoveryAction, in model: WorkspaceModel
+    ) async -> Bool {
+        await finishMoveRollback(in: model)
+        guard ownsPendingMove(move, in: model) else { return false }
+        if moveRollback == nil, isCurrent(move.context, in: model) {
+            return true
+        }
+        let location = await move.source.recoveryBuffer.recoveryLocation(
+            for: move.source.id, epoch: move.source.recoveryEpoch
+        )
+        guard ownsPendingMove(move, in: model) else { return false }
+        recoveryRetryAction = action
+        noticeTask?.cancel()
+        notice = .recoveryCleanup(location)
+        return false
     }
 
     func matchesPendingMoveRetry(_ action: RecoveryAction) -> Bool {
