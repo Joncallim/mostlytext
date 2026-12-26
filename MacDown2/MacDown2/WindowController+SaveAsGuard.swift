@@ -55,6 +55,10 @@ final class DocumentHandoffs {
         writers.values.contains { SidebarMove.affects($0.destination, moving: source) }
     }
 
+    var hasPendingMove: Bool {
+        !movingEntries.isEmpty
+    }
+
     func beginMove(from source: URL) -> @MainActor () -> Void {
         let id = UUID()
         movingEntries[id] = source

@@ -44,6 +44,13 @@ extension WindowCoordinator {
         for model: WorkspaceModel?, original: WorkspaceTab?, committing: Bool = false
     ) -> SessionSaveResult? {
         guard includesDestination(of: model, original: original) else { return .sessionPublicationFailed }
+        // A rename may already be on disk while a window or folder
+        // bookmark still names its old location. Check before taking
+        // the Quit snapshot and again after the recovery wait. The
+        // move must remain free to publish its own destination.
+        if terminationSaveInProgress, model == nil, documentHandoffs.hasPendingMove {
+            return .sessionPublicationFailed
+        }
         // A clean save can still fail cleanup without changing the captured
         // document. Quit needs a settled owner at commit. Keep the saving
         // model free to publish its own destination during this interval.
