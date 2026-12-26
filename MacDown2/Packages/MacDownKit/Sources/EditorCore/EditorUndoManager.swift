@@ -19,6 +19,23 @@ final class EditorUndoManager: UndoManager {
         finishReplay()
     }
 
+    /// Native history restores the text of the whole swap. Only the
+    /// moved lines were selected. Bracket the text actions so the original
+    /// ranges run last on Undo and the new ones last on Redo, even when
+    /// the caller groups another edit with the move.
+    func recordLineMoveSelection(_ selection: EditorSelectionSet, onUndo: Bool) {
+        guard isUndoRegistrationEnabled, !resetAfterReplay,
+              let view = system?.textView, view.allowsUndo, view.undoManager === self else { return }
+        registerUndo(withTarget: self) { history in
+            guard let system = history.system, !history.resetAfterReplay else { return }
+            history.recordLineMoveSelection(selection, onUndo: onUndo)
+            guard history.isUndoing == onUndo,
+                  let length = system.textView.textStorage?.length,
+                  selection.ranges.allSatisfy({ NSMaxRange($0) <= length }) else { return }
+            system.selectionSet = selection
+        }
+    }
+
     private func adoptPendingReplacement() -> Bool {
         guard let system, let coordinator = system.textView.delegate as? EditorView.Coordinator,
               coordinator.system === system else { return false }

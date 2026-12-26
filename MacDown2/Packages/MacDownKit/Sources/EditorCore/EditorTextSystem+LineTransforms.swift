@@ -25,12 +25,12 @@ public extension EditorTextSystem {
 
     @discardableResult
     func moveLinesUp() -> Bool {
-        performLineTransform(EditorLineTransforms.moveLinesUpTransaction)
+        performLineTransform(EditorLineTransforms.moveLinesUpTransaction, movingLines: true)
     }
 
     @discardableResult
     func moveLinesDown() -> Bool {
-        performLineTransform(EditorLineTransforms.moveLinesDownTransaction)
+        performLineTransform(EditorLineTransforms.moveLinesDownTransaction, movingLines: true)
     }
 
     @discardableResult
@@ -39,11 +39,20 @@ public extension EditorTextSystem {
     }
 
     private func performLineTransform(
-        _ transform: (NSString, EditorLineIndex, EditorSelectionSet) -> EditorEditTransaction?
+        _ transform: (NSString, EditorLineIndex, EditorSelectionSet) -> EditorEditTransaction?,
+        movingLines: Bool = false
     ) -> Bool {
         guard canApplyCommandEdit, let text = assistTextSource else { return false }
-        guard let transaction = transform(text, lineIndex, selectionSet) else { return false }
+        let before = selectionSet
+        guard let transaction = transform(text, lineIndex, before) else { return false }
+        if movingLines {
+            guard textView.isEditable else { return false }
+            history.recordLineMoveSelection(before, onUndo: true)
+        }
         apply(transaction)
+        if movingLines {
+            history.recordLineMoveSelection(selectionSet, onUndo: false)
+        }
         return true
     }
 }
