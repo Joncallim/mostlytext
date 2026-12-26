@@ -152,7 +152,8 @@ extension SessionViewStateRoundTripTests {
             }
             try await Task.sleep(for: .milliseconds(40))
         }
-        try #require(ready != nil)
+        let settled = try #require(ready)
+        try #require(settled.duration(to: .now) >= .milliseconds(400))
         #expect(view.isHorizontallyResizable)
         #expect(editor.selectedRange == expected)
         let bounds = clip.bounds

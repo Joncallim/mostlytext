@@ -282,3 +282,48 @@ struct EditorGutterViewTests {
         mounted.gutter.drawHashMarksAndLabels(in: bounds)
     }
 }
+
+extension EditorGutterViewTests {
+    @Test func initialRulerAlignmentLeavesReadingAndLaterSidewaysScrollingAlone() async throws {
+        let text = String(repeating: String(repeating: "abcdefghij", count: 16) + "\n", count: 120)
+        let store = EditorTextSystemStore()
+        var config = EditorConfiguration.default
+        config.wrapsLines = false
+        let system = store.system(for: "unwrapped", initialText: text, configuration: config)
+        system.selectedRange = NSRange(location: 2, length: 0)
+        system.scrollOffset = 480
+        let mounted = EditorViewRealMountSupport.mount(
+            initialText: text, store: store, identity: "unwrapped", configuration: config
+        )
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let scroll = try #require(system.textView.enclosingScrollView)
+        let clip = scroll.contentView
+        let deadline = ContinuousClock.now + .seconds(4)
+        while system.isRestoringReadingPosition, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        mounted.hostingView.layoutSubtreeIfNeeded()
+        mounted.window.displayIfNeeded()
+        try #require(!system.isRestoringReadingPosition)
+        try #require(system.textView.isHorizontallyResizable)
+        let gutter = try #require(scroll.verticalRulerView)
+        let first = system.textView.convert(NSPoint.zero, to: scroll).x
+        let edge = gutter.convert(gutter.bounds, to: scroll).maxX
+        #expect(first >= edge - 0.5)
+        #expect(abs(clip.bounds.minY - 480) < 1)
+        #expect(system.topVisibleUTF16Offset > 2)
+        for horizontal in [CGFloat(48), 0] {
+            let position = NSPoint(x: horizontal, y: 560)
+            clip.scroll(to: position)
+            scroll.reflectScrolledClipView(clip)
+            try #require(clip.bounds.origin == position)
+            scroll.needsLayout = true
+            mounted.hostingView.layoutSubtreeIfNeeded()
+            mounted.window.displayIfNeeded()
+            #expect(clip.bounds.origin == position)
+        }
+        #expect(system.selectedRange == NSRange(location: 2, length: 0))
+        #expect(system.text == text && mounted.document.text == text)
+        #expect(!system.undoManager.canUndo)
+    }
+}
