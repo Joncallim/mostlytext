@@ -439,3 +439,24 @@ chooses Save. It does not automate a click on the sheet.
 | `17ec21dd` | Debug app including Outline | 62/62 | `1c2ace7cbf5ecb4fa4339322b3415a88f4acea7106cb5024d1979340bc397bf4` |
 | `17ec21dd` | Debug Workspace | 344/344 | `2b68b3961abe5ef48587fadde1b91738aae07b76114739b0ef944b6ba125c386` |
 | `17ec21dd` | Release app | 61/61 | `31658b9da0c8e8d50f4aeb83ef9040f7670ba4db4893c7e72020f60bae4a509a` |
+
+### Protect the last session while a sidebar move finishes
+
+The post-fix review of `6f2367b8` identified one more boundary for
+#12 and #17. A successful disk rename is followed by an asynchronous
+tree refresh. The window may still show the old file or folder name
+until the operation returns. A final Quit snapshot in this gap can
+name a missing clean file or drop a folder bookmark, even though
+the file bytes survived. A registered move has an existing lifetime
+in the coordinator. Use it to refuse a final Quit snapshot while that
+move is active, including a move begun during recovery work. There is
+no need to wait on a task that may itself be publishing a session.
+Distinguish a refused session from a failed recovery write. Keep
+the rename's own publication, ordinary Close and separate documents
+available. No new bookmarks, dialogs, storage or access policy.
+
+Exercise a real disk move and ask for Quit before acknowledging the
+operation. Read back any incorrectly accepted session in a new tab
+store. Check both a clean file and a folder-only association, plus a
+failed operation and a move starting during the last snapshot. The
+next Quit must be able to publish and reopen the settled path.
