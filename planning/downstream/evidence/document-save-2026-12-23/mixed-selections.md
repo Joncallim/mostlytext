@@ -277,3 +277,20 @@ line endings, more than one cycle, moves in both directions, multiple
 selections, document replacement and boundary no-ops. Check an
 ordinary app through the keyboard and inspect exact draft bytes
 before saving. Keep private signed acceptance separate.
+
+### If the model changes during the command
+
+A pending model replacement can reach the binding before the view.
+It can also arrive while AppKit is processing the swap. The same
+numeric range may be valid in both files and select unrelated text.
+A bounds check cannot decide which document owns that range.
+
+Before a move, check the binding against the last synchronized value
+using the editor's existing replacement code. If that adopts a new
+model, stop. During a transaction, a wholesale history reset cancels
+the remaining edits, outgoing selection and any registration still
+due. A rejected move must leave no history on the replacement. Check
+both arrival orders with six UTF-16 units on each side, then type Q
+and Undo it. All six replacement characters must survive. Also check a
+second edit in the same group. On Redo the later edit must still own
+the resulting caret.
