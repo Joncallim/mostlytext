@@ -357,3 +357,42 @@ struct WindowSessionFixture {
         try? FileManager.default.removeItem(at: directory)
     }
 }
+
+extension WindowSessionFixture {
+    func openForFinderMove(
+        clean: Bool, executor: any RecoveryActionExecuting = DefaultRecoveryActionExecutor(), live: Bool = false
+    ) async throws -> WindowController {
+        let file = url("A")
+        try Data("disk".utf8).write(to: file)
+        let model = coordinator.makeWindowModel(panel: FakeFilePanelProvider())
+        let source = try FileDocument(fileURL: file, recoveryBuffer: coordinator.recoveryBuffer).load()
+        model.tabStore.newTab(document: clean ? source : source.updatingText(Self.draft))
+        let window = WindowController(
+            model: model, coordinator: coordinator, themeController: coordinator.themeController,
+            grammarRegistry: coordinator.grammarRegistry, fileTreePreferences: coordinator.fileTreePreferences,
+            recoveryExecutor: executor
+        )
+        coordinator.controllers.append(window)
+        let observer = window.externalFileController
+        await observer.bindTask?.value
+        if !live {
+            // Deliver the exact observation ourselves. Leave the window and binding intact.
+            await observer.monitor.cancel()
+        }
+        sessions.acceptsWrites = true
+        try #require(await coordinator.saveSessionResult().persisted)
+        try #require(sessions.loadSession()?.tabs.first?.fileURL == file)
+        return window
+    }
+
+    func expectFinderRestart(clean: Bool, at name: String = "B") async {
+        let store = TabStore(
+            sessionStore: sessions,
+            recoveryBuffer: RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        )
+        await store.restoreSessionIfNeeded()
+        #expect(store.tabs.count == 1)
+        #expect(store.activeDocument?.fileURL == url(name))
+        #expect(store.activeDocument?.text.isExactlyEqual(to: clean ? "disk" : Self.draft) == true)
+    }
+}

@@ -281,11 +281,16 @@ private func expectRestoredMoveRetrySession(
 }
 
 actor FailFirstMoveMigrationExecutor: RecoveryActionExecuting {
-    private var shouldFailMigration = true
+    private var shouldFailMigration: Bool
+    private var afterPersist: (@MainActor @Sendable () async -> Void)?
     private var shouldFailRemoval: Bool
     private let afterSuccess: @MainActor @Sendable () -> Void
 
-    init(failRemoval: Bool = false, afterSuccess: @escaping @MainActor @Sendable () -> Void = {}) {
+    init(
+        failRemoval: Bool = false, failMigration: Bool = true,
+        afterSuccess: @escaping @MainActor @Sendable () -> Void = {}
+    ) {
+        shouldFailMigration = failMigration
         shouldFailRemoval = failRemoval
         self.afterSuccess = afterSuccess
     }
@@ -294,8 +299,17 @@ actor FailFirstMoveMigrationExecutor: RecoveryActionExecuting {
         shouldFailRemoval = true
     }
 
+    func afterNextPersist(failReturn: Bool, _ action: @escaping @MainActor @Sendable () async -> Void) {
+        shouldFailMigration = failReturn
+        afterPersist = action
+    }
+
     func persist(_ document: FileDocument) async -> Bool {
-        await document.persistRecovery()
+        let result = await document.persistRecovery()
+        let action = afterPersist
+        afterPersist = nil
+        await action?()
+        return result
     }
 
     func remove(

@@ -131,45 +131,6 @@ extension WindowCoordinatorSaveAsPublicationTests {
     }
 }
 
-private extension WindowSessionFixture {
-    func openForFinderMove(
-        clean: Bool, executor: any RecoveryActionExecuting = DefaultRecoveryActionExecutor(), live: Bool = false
-    ) async throws -> WindowController {
-        let file = url("A")
-        try Data("disk".utf8).write(to: file)
-        let model = coordinator.makeWindowModel(panel: FakeFilePanelProvider())
-        let source = try FileDocument(fileURL: file, recoveryBuffer: coordinator.recoveryBuffer).load()
-        model.tabStore.newTab(document: clean ? source : source.updatingText(Self.draft))
-        let window = WindowController(
-            model: model, coordinator: coordinator, themeController: coordinator.themeController,
-            grammarRegistry: coordinator.grammarRegistry, fileTreePreferences: coordinator.fileTreePreferences,
-            recoveryExecutor: executor
-        )
-        coordinator.controllers.append(window)
-        let observer = window.externalFileController
-        await observer.bindTask?.value
-        if !live {
-            // Deliver the exact observation ourselves. Leave the window and binding intact.
-            await observer.monitor.cancel()
-        }
-        sessions.acceptsWrites = true
-        try #require(await coordinator.saveSessionResult().persisted)
-        try #require(sessions.loadSession()?.tabs.first?.fileURL == file)
-        return window
-    }
-
-    func expectFinderRestart(clean: Bool, at name: String = "B") async {
-        let store = TabStore(
-            sessionStore: sessions,
-            recoveryBuffer: RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
-        )
-        await store.restoreSessionIfNeeded()
-        #expect(store.tabs.count == 1)
-        #expect(store.activeDocument?.fileURL == url(name))
-        #expect(store.activeDocument?.text.isExactlyEqual(to: clean ? "disk" : Self.draft) == true)
-    }
-}
-
 extension WindowCoordinatorSaveAsPublicationTests {
     @Test func quitWaitsForTheObservationDeferredBySaveAs() async throws {
         let fixture = try WindowSessionFixture()
@@ -302,9 +263,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
             #expect(try Data(contentsOf: first) == Data("unrelated".utf8))
         }
     }
-}
 
-extension WindowCoordinatorSaveAsPublicationTests {
     @Test func losingThePreparedCleanDestinationKeepsTheOnlyCopy() async throws {
         let fixture = try WindowSessionFixture()
         defer { fixture.finish() }
@@ -392,5 +351,47 @@ extension WindowCoordinatorSaveAsPublicationTests {
             #expect(await fixture.coordinator.saveSessionForTermination().persisted)
         }
         await fixture.expectFinderRestart(clean: false)
+    }
+
+    @Test(arguments: [false, true])
+    func retryUsesTheLatestDraftAfterAnInterruptedReturn(failReturn: Bool) async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let executor = FailFirstMoveMigrationExecutor(failMigration: false)
+        let owner = try await fixture.openForFinderMove(clean: false, executor: executor)
+        let observer = owner.externalFileController
+        let source = try #require(owner.model.activeDocument)
+        let destination = fixture.url("B")
+        let latest = failReturn ? source.text : source.text + "edited again\r\n"
+        try FileManager.default.moveItem(at: fixture.url("A"), to: destination)
+        let snapshot = try source.fileStore.readSnapshot(from: destination)
+        fixture.sessions.acceptsWrites = false
+        observer.onInitialMoveRecoveryPrepared = {
+            observer.onInitialMoveRecoveryPrepared = nil
+            do {
+                try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 1234)],
+                                                      ofItemAtPath: destination.path)
+                await executor.afterNextPersist(failReturn: failReturn) {
+                    guard !failReturn else { return }
+                    owner.model.tabStore.updateActiveDocument { $0.updatingText(latest) }
+                    #expect(await owner.model.activeDocument?.persistRecovery() == true)
+                }
+            } catch {
+                Issue.record(error)
+            }
+        }
+        await observer.applyMove(snapshot, to: source, model: owner.model)
+        try await fixture.expectRestoredDraft(latest)
+        let current = try #require(owner.model.activeDocument)
+        let fresh = try source.fileStore.readSnapshot(from: destination)
+        fixture.sessions.acceptsWrites = true
+        await observer.applyMove(fresh, to: current, model: owner.model)
+        observer.retryRecoveryCleanup()
+        await observer.drainRecovery()
+        #expect(observer.recoveryRetryKind == nil)
+        #expect(owner.model.activeDocument?.fileURL == destination)
+        #expect(await fixture.coordinator.saveSessionForTermination().persisted)
+        #expect(try Data(contentsOf: destination) == Data("disk".utf8))
+        try await fixture.expectRestoredDraft(latest)
     }
 }
