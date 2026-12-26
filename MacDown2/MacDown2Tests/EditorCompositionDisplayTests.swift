@@ -161,11 +161,14 @@ extension DocumentEditorFindNavigationTests {
         try #require(manager.groupsByEvent)
         try #require(manager.groupingLevel == 0)
         let movedRange = (moved as NSString).range(of: "x" + second)
+        var immediate: MovedSelection?
         try await boundary.moveSelection(in: system, window: window) {
-            #expect(system.text == moved)
-            #expect(system.selectedRange == movedRange)
-            #expect(text == moved)
+            immediate = MovedSelection(source: system.text, selection: system.selectedRange, binding: text)
         }
+        let captured = try #require(immediate)
+        #expect(captured.source == moved)
+        try #require(captured.selection == movedRange)
+        #expect(captured.binding == moved)
         try #require(store.existingSystem(for: "line") === system)
         try #require(system.undoManager === manager)
         try #require(window.firstResponder === view)
@@ -182,6 +185,12 @@ extension DocumentEditorFindNavigationTests {
         #expect(text == original)
         #expect(system.lineIndex == EditorLineIndex(text: original as NSString))
     }
+}
+
+private struct MovedSelection {
+    let source: String
+    let selection: NSRange
+    let binding: String
 }
 
 /// Run the editor command on the application's default loop. A nested
@@ -217,13 +226,13 @@ private final class LineMoveUndoBoundary: NSObject {
         move = nil
     }
 
-    func moveSelection(in system: EditorTextSystem, window: NSWindow, check: @escaping () -> Void) async throws {
+    func moveSelection(in system: EditorTextSystem, window: NSWindow, capture: @escaping () -> Void) async throws {
         let manager = system.undoManager
         let deadline = ContinuousClock.now + .seconds(1)
         move = {
             guard window.firstResponder === system.textView else { return false }
             guard system.moveLinesDown() else { return false }
-            check()
+            capture()
             return true
         }
         defer {
