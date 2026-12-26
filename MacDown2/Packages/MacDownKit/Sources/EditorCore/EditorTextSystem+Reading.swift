@@ -43,7 +43,6 @@ public extension EditorTextSystem {
     /// The caller has validated the document lifetime and source. A
     /// fragment may only start at a real line boundary in this revision.
     func restoreReadingPosition(_ snapshot: EditorViewportSnapshot) {
-        guard snapshot.scrollOffset > 0 else { return }
         resumeReadingPosition(snapshot)
     }
 
@@ -53,7 +52,10 @@ public extension EditorTextSystem {
         guard !textView.hasMarkedText(), snapshot.selectedRange == selectedRange,
               snapshot.scrollOffset >= 0, snapshot.scrollOffset.isFinite else { return }
         let pixelsOnly = snapshot.topVisibleUTF16Offset == nil && snapshot.topVisibleFragmentOffset == nil
-        guard pixelsOnly ? snapshot.scrollOffset > 0 : hasReadingAnchor(snapshot) else { return }
+        // An unwrapped caret can be outside the pane even at the very top.
+        let column = textView.isHorizontallyResizable && snapshot.selectedRange.length == 0 &&
+            snapshot.selectedRange.location > 0
+        guard pixelsOnly ? (snapshot.scrollOffset > 0 || column) : hasReadingAnchor(snapshot) else { return }
         cancelPendingExternalViewport()
         readingRequest = UUID()
         pendingExternalViewport = snapshot
@@ -122,9 +124,49 @@ public extension EditorTextSystem {
         scheduleFrameHeightSync()
     }
 
-    internal func finishReadingPosition(_ request: UUID?) {
+    internal func finishReadingPosition(_ request: UUID?, selection: NSRange?) {
         guard let request, readingRequest == request else { return }
+        if let selection {
+            revealSavedColumn(selection, request: request)
+        }
+        guard readingRequest == request else { return }
         readingRequest = nil
         (textView.delegate as? EditorView.Coordinator)?.reportSettledReadingPosition(in: self)
+    }
+
+    /// A saved selection may be on a different page from the reader.
+    /// Only a visible insertion row can justify moving sideways. The
+    /// line numbers cover part of the clip, even when the clip starts at zero.
+    private func revealSavedColumn(_ selection: NSRange, request: UUID) {
+        guard selection.length == 0, selection.location > 0,
+              textView.isHorizontallyResizable, let scroll = scrollView,
+              let window = textView.window else { return }
+        let revision = editRevision
+        let clip = scroll.contentView
+        let bounds = clip.bounds
+        let insets = clip.contentInsets
+        func ownsRequest() -> Bool {
+            scroll.documentView === textView && scroll.contentView === clip &&
+                textView.window === window && scrollView === scroll && !isDetachedFromEditorView &&
+                textView.isHorizontallyResizable && !textView.hasMarkedText() && selectedRange == selection &&
+                editRevision == revision && readingRequest == request
+        }
+        guard ownsRequest(), let visible = visibleUTF16Range,
+              visible.location <= selection.location, selection.location <= NSMaxRange(visible),
+              ownsRequest(), let caret = insertionRect(selection, in: scroll),
+              caret.height > 0, caret.midY >= bounds.minY, caret.midY < bounds.maxY,
+              caret.minX.isFinite else { return }
+        let left = max(0, insets.left)
+        let width = bounds.width - left - max(0, insets.right)
+        guard width > 0, caret.minX < bounds.minX + left || caret.minX >= bounds.minX + left + width,
+              clip.bounds == bounds, ownsRequest() else { return }
+        var target = bounds
+        target.origin.x = max(-left, caret.minX - left - width / 2)
+        let constrained = clip.constrainBoundsRect(target)
+        guard clip.bounds == bounds, ownsRequest() else { return }
+        clip.scroll(to: NSPoint(x: constrained.minX, y: bounds.minY))
+        if ownsRequest() {
+            scroll.reflectScrolledClipView(clip)
+        }
     }
 }

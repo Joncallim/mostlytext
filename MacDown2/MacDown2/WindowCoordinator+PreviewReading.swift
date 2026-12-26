@@ -36,11 +36,12 @@ extension WindowCoordinator {
             }
             // The selected tab may already be mounted at a provisional
             // height. Its pixel fallback needs the same measured frame.
-            if layout.showsEditor, scrollOffset > 0, !textSystem.isRestoringReadingPosition {
+            if layout.showsEditor, !textSystem.isRestoringReadingPosition {
                 textSystem.restoreReadingPosition(EditorViewportSnapshot(
                     selectedRange: textSystem.selectedRange, scrollOffset: CGFloat(scrollOffset)
                 ))
-            } else if !textSystem.isRestoringReadingPosition {
+            }
+            if !textSystem.isRestoringReadingPosition {
                 textSystem.scrollOffset = CGFloat(scrollOffset)
             }
         }
