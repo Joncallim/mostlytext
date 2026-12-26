@@ -197,6 +197,7 @@ extension WindowCoordinator {
             if result.persisted {
                 saveReadingPositions(positions)
                 workspaceStateStore.editorReadingPositions = reading.hints
+                snapshot.forEach { $0.controller.externalFileController.didPublishCleanMove($0.tab) }
             }
             return result
         }

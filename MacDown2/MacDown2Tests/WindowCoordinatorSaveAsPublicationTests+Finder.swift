@@ -316,6 +316,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
         try #require(await fixture.coordinator.saveSessionResult().persisted)
         try #require(fixture.sessions.loadSession()?.tabs.first?.fileURL == confirmed)
         await observer.drainRecovery()
+        try await expectUnusedDraftRetired(fixture.coordinator.recoveryBuffer, at: destination)
         let edit = text + "after retry\r\n"
         owner.model.tabStore.updateActiveDocument { $0.updatingText(edit) }
         let current = try #require(owner.model.activeDocument)

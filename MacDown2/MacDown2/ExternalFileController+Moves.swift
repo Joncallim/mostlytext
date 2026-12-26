@@ -205,7 +205,7 @@ extension ExternalFileController {
             return nil
         }
         pendingMove = nil
-        let rollback = moveRollback
+        let receipt = CleanMoveReceipt(moveRollback, after: move)
         moveRollback = nil
         let replacement = replacementForMove(move)
         let snapshot = move.snapshot
@@ -230,24 +230,32 @@ extension ExternalFileController {
         }
 
         afterMovePublication?()
+        await publishMove(move, replacement: replacement, receipt: receipt, model: model)
+        coordinator?.scheduleSaveSession()
+        return accepted
+    }
+
+    private func publishMove(
+        _ move: PendingMove, replacement: FileDocument, receipt: CleanMoveReceipt?, model: WorkspaceModel
+    ) async {
         // Publish the accepted identity before clearing its migration redirect.
         // If the session write fails, retaining the redirect remains the safe
         // crash-recovery outcome.
-        if await model.tabStore.publishRenameSession(),
-           !disposed, model.activeDocument?.id == replacement.id,
+        let published = await model.tabStore.publishRenameSession()
+        if !disposed, model.activeDocument?.id == replacement.id,
            model.activeDocument?.recoveryEpoch == replacement.recoveryEpoch {
-            _ = await move.source.recoveryBuffer.acknowledgeMigration(
-                from: move.source.id,
-                sourceEpoch: move.source.recoveryEpoch,
-                to: replacement.id,
-                destinationEpoch: replacement.recoveryEpoch
-            )
-            if let rollback {
-                await finishCleanRollback(rollback, after: move)
+            if published {
+                _ = await move.source.recoveryBuffer.acknowledgeMigration(
+                    from: move.source.id,
+                    sourceEpoch: move.source.recoveryEpoch,
+                    to: replacement.id,
+                    destinationEpoch: replacement.recoveryEpoch
+                )
+                await receipt?.retireUnusedCopy()
+            } else if let receipt {
+                unpublishedCleanMove = receipt
             }
         }
-        coordinator?.scheduleSaveSession()
-        return accepted
     }
 
     /// A refusal leaves only identity information. The next attempt must
@@ -337,22 +345,6 @@ extension ExternalFileController {
         noticeTask?.cancel()
         notice = .recoveryCleanup(location)
         return false
-    }
-
-    /// A returned source can already match the draft. Do not write the
-    /// old text back. Release only our abandoned copy after the clean
-    /// destination has been accepted and its session verified.
-    private func finishCleanRollback(_ rollback: MoveRollback, after move: PendingMove) async {
-        let buffer = move.source.recoveryBuffer
-        guard move.source.state == .clean, move.replacement.state == .clean,
-              rollback.generation == move.context.generation, rollback.id == move.source.id,
-              rollback.owner == move.source.recoveryEpoch,
-              let links = try? await buffer.pendingMigrations(), links.contains(where: rollback.matches),
-              await buffer.acknowledgeMigration(
-                  from: rollback.id, sourceEpoch: rollback.source,
-                  to: rollback.unusedID, destinationEpoch: rollback.unused
-              ).isAbsent else { return }
-        await buffer.retireWithOutcome(for: rollback.unusedID, epoch: rollback.unused)
     }
 
     func matchesPendingMoveRetry(_ action: RecoveryAction) -> Bool {

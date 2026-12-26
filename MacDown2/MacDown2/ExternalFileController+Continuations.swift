@@ -205,3 +205,48 @@ extension ExternalFileController {
         await renewRecoveryAfterRetirement(current, model: model, reversing: move)
     }
 }
+
+extension ExternalFileController {
+    struct CleanMoveReceipt {
+        let rollback: MoveRollback
+        let destination: String
+        let epoch: UUID
+        let buffer: RecoveryBuffer
+
+        init?(_ rollback: MoveRollback?, after move: PendingMove) {
+            guard let rollback, move.source.state == .clean, move.replacement.state == .clean,
+                  rollback.generation == move.context.generation, rollback.id == move.source.id,
+                  rollback.owner == move.source.recoveryEpoch else { return nil }
+            self.rollback = rollback
+            destination = move.replacement.id
+            epoch = move.replacement.recoveryEpoch
+            buffer = move.source.recoveryBuffer
+        }
+
+        /// The file returned clean. Only a verified session can release
+        /// the old draft. A different owner at that name is never eligible.
+        func retireUnusedCopy() async {
+            guard let links = try? await buffer.pendingMigrations(), links.contains(where: rollback.matches),
+                  await buffer.acknowledgeMigration(
+                      from: rollback.id, sourceEpoch: rollback.source,
+                      to: rollback.unusedID, destinationEpoch: rollback.unused
+                  ).isAbsent else { return }
+            await buffer.retireWithOutcome(for: rollback.unusedID, epoch: rollback.unused)
+        }
+    }
+
+    /// The original move couldn't publish. Consume its receipt only when
+    /// a later verified session contains that exact destination. Serialize
+    /// cleanup with recovery Retry without suspending the session commit.
+    func didPublishCleanMove(_ tab: TabSnapshot) {
+        guard let receipt = unpublishedCleanMove, !disposed, ownsActiveTab,
+              tab.documentID == receipt.destination, tab.documentRecoveryEpoch == receipt.epoch,
+              model?.activeDocument?.recoveryEpoch == receipt.epoch else { return }
+        unpublishedCleanMove = nil
+        let previous = recoveryTail
+        recoveryTail = Task {
+            await previous?.value
+            await receipt.retireUnusedCopy()
+        }
+    }
+}

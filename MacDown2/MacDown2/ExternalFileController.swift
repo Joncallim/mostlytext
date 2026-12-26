@@ -51,6 +51,7 @@ final class ExternalFileController {
     @ObservationIgnored var awaitingMoveReadGeneration: UInt?
     @ObservationIgnored var pendingMove: PendingMove?
     @ObservationIgnored var moveRollback: MoveRollback?
+    @ObservationIgnored var unpublishedCleanMove: CleanMoveReceipt?
     @ObservationIgnored var pendingClose: PendingClose?
     @ObservationIgnored var onInitialMoveRecoveryPrepared: (@MainActor () async -> Void)?
     @ObservationIgnored var lifecycleGeneration: UInt = 0
@@ -189,6 +190,7 @@ final class ExternalFileController {
         latestExternalSnapshot = nil
         pendingMove = nil
         moveRollback = nil
+        unpublishedCleanMove = nil
         pendingClose = nil
         boundURL = nil
         bindTask = Task { [monitor] in await monitor.cancel() }
