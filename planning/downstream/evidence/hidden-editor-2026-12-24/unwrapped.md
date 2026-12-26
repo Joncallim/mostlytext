@@ -39,3 +39,32 @@ correction after text, selection, window or navigation changes. Do not
 measure every line in order to reveal a single visible caret. Cover
 an intentional sideways scroll and a reader whose selected line is
 out of view. Repeat the keyboard test in an ordinary private app.
+## Both edges of a narrow pane
+
+The real ruler overlapped 59 points of a 316-point clip. Measuring
+against the raw clip alone passed even with the insertion hidden.
+A first-layout shift to the negative left inset revealed the start of
+the line. Doing only that narrowed the visible portion on the right.
+A reviewer asked for a saved insertion at UTF-16 offset 34 in an
+extended heading. The controlled comparison on the same guest found
+the regression before typing.
+
+| Mounted Debug build | Offset 4, then 5 | Offset 34, then 35 |
+| --- | --- | --- |
+| `3916aa17` with the previous layout | 432 and 440, behind the ruler ending at 451 | 429 and 437, inside the right edge at 464 |
+| `be43bbc8` with only initial alignment | 491 and 499, visible | Empty insertion rectangle, then visible at 330 only after typing |
+
+These are screen points. Each case uses its own window and checks
+both edges of that window. The second test adds 60 ASCII letters to
+the first heading. Both cases restore y = 0.1. Also test y = 0 on a
+later column. The observer independently checks screen coordinates,
+editable text, selected range, Preview readiness and the disk file.
+
+Keep the one-time ruler alignment for new mounts. At the end of an
+explicit session restore, use the existing TextKit insertion segment
+for one visible row. Reveal it horizontally only if the usable pane
+clips it. Never change the vertical reading position to reach a
+distant selection. The session owner must still match after measuring
+and constraining. A live scroll, edit, jump, marked text or a new
+mount takes priority. Do not queue another retry or use the scroll
+callback as a permanent caret tracker.
