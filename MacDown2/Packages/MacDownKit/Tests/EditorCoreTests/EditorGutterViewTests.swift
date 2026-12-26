@@ -284,6 +284,16 @@ struct EditorGutterViewTests {
 }
 
 extension EditorGutterViewTests {
+    private func settleReading(_ system: EditorTextSystem, in mounted: EditorViewRealMountSupport.Mounted) async throws {
+        let deadline = ContinuousClock.now + .seconds(4)
+        while system.isRestoringReadingPosition, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        mounted.hostingView.layoutSubtreeIfNeeded()
+        mounted.window.displayIfNeeded()
+        try #require(!system.isRestoringReadingPosition)
+    }
+
     @Test func initialRulerAlignmentLeavesReadingAndLaterSidewaysScrollingAlone() async throws {
         let text = String(repeating: String(repeating: "abcdefghij", count: 16) + "\n", count: 120)
         let store = EditorTextSystemStore()
@@ -298,13 +308,7 @@ extension EditorGutterViewTests {
         defer { EditorViewRealMountSupport.close(mounted) }
         let scroll = try #require(system.textView.enclosingScrollView)
         let clip = scroll.contentView
-        let deadline = ContinuousClock.now + .seconds(4)
-        while system.isRestoringReadingPosition, ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        mounted.hostingView.layoutSubtreeIfNeeded()
-        mounted.window.displayIfNeeded()
-        try #require(!system.isRestoringReadingPosition)
+        try await settleReading(system, in: mounted)
         try #require(system.textView.isHorizontallyResizable)
         let gutter = try #require(scroll.verticalRulerView)
         let first = system.textView.convert(NSPoint.zero, to: scroll).x
@@ -368,13 +372,7 @@ extension EditorGutterViewTests {
         mounted.hostingView.layoutSubtreeIfNeeded()
         let scroll = try #require(system.textView.enclosingScrollView)
         let clip = scroll.contentView
-        let deadline = ContinuousClock.now + .seconds(4)
-        while system.isRestoringReadingPosition, ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        mounted.hostingView.layoutSubtreeIfNeeded()
-        mounted.window.displayIfNeeded()
-        try #require(!system.isRestoringReadingPosition)
+        try await settleReading(system, in: mounted)
         let caret = try #require(system.insertionRect(selection, in: scroll))
         let left = clip.bounds.minX + clip.contentInsets.left
         print("Reading column", owner, caret, clip.bounds, left, system.textView.frame)
