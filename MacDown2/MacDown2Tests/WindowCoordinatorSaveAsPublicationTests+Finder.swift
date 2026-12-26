@@ -228,7 +228,11 @@ extension WindowCoordinatorSaveAsPublicationTests {
     }
 
     enum Interruption: CaseIterable {
-        case edit, failReturn, failPersist, returnedClean
+        case edit, failReturn, failPersist, returnedClean, refuseCleanSession
+
+        var returnsClean: Bool {
+            self == .returnedClean || self == .refuseCleanSession
+        }
     }
 
     @Test(arguments: Interruption.allCases)
@@ -267,7 +271,16 @@ extension WindowCoordinatorSaveAsPublicationTests {
             try await retryFailedPersist(observer)
         }
         try await fixture.expectRestoredDraft(latest)
-        fixture.sessions.acceptsWrites = true
+        try await checkNextMove(interruption, latest: latest, fixture: fixture, owner: owner)
+    }
+
+    private func checkNextMove(
+        _ interruption: Interruption, latest: String, fixture: WindowSessionFixture, owner: WindowController
+    ) async throws {
+        let observer = owner.externalFileController
+        let source = try #require(owner.model.activeDocument)
+        let destination = fixture.url("B")
+        fixture.sessions.acceptsWrites = interruption != .refuseCleanSession
         let target = try await nextMove(interruption, latest: latest, fixture: fixture, owner: owner)
         let current = try #require(owner.model.activeDocument)
         let fresh = try source.fileStore.readSnapshot(from: target)
@@ -276,13 +289,47 @@ extension WindowCoordinatorSaveAsPublicationTests {
         await observer.drainRecovery()
         #expect(observer.recoveryRetryKind == nil)
         #expect(owner.model.activeDocument?.fileURL == target)
+        if interruption == .refuseCleanSession {
+            try await checkLaterPublication(fixture, owner: owner, text: latest)
+            return
+        }
         #expect(observer.moveRollback == nil)
-        if interruption == .returnedClean {
+        if interruption.returnsClean {
             try await expectUnusedDraftRetired(source.recoveryBuffer, at: destination)
         }
         #expect(await fixture.coordinator.saveSessionForTermination().persisted)
-        #expect(try Data(contentsOf: target) == Data((interruption == .returnedClean ? latest : "disk").utf8))
+        #expect(try Data(contentsOf: target) == Data((interruption.returnsClean ? latest : "disk").utf8))
         try await fixture.expectRestoredDraft(latest)
+    }
+
+    private func checkLaterPublication(
+        _ fixture: WindowSessionFixture, owner: WindowController, text: String
+    ) async throws {
+        let observer = owner.externalFileController
+        await observer.bindTask?.value
+        await observer.monitor.cancel()
+        let destination = fixture.url("B")
+        let confirmed = fixture.url("C")
+        try #require(fixture.sessions.loadSession()?.tabs.first?.fileURL == fixture.url("A"))
+        try await fixture.expectRestoredDraft(text)
+        fixture.sessions.acceptsWrites = true
+        try #require(await fixture.coordinator.saveSessionResult().persisted)
+        try #require(fixture.sessions.loadSession()?.tabs.first?.fileURL == confirmed)
+        await observer.drainRecovery()
+        let edit = text + "after retry\r\n"
+        owner.model.tabStore.updateActiveDocument { $0.updatingText(edit) }
+        let current = try #require(owner.model.activeDocument)
+        try #require(await current.persistRecovery())
+        try FileManager.default.moveItem(at: confirmed, to: destination)
+        let snapshot = try current.fileStore.readSnapshot(from: destination)
+        await observer.applyMove(snapshot, to: current, model: owner.model)
+        observer.retryRecoveryCleanup()
+        await observer.drainRecovery()
+        #expect(observer.recoveryRetryKind == nil)
+        #expect(owner.model.activeDocument?.fileURL == destination)
+        #expect(await fixture.coordinator.saveSessionForTermination().persisted)
+        #expect(try Data(contentsOf: destination) == Data(text.utf8))
+        try await fixture.expectRestoredDraft(edit)
     }
 
     private func retryFailedPersist(_ observer: ExternalFileController) async throws {
@@ -301,7 +348,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
         _ interruption: Interruption, latest: String, fixture: WindowSessionFixture, owner: WindowController
     ) async throws -> URL {
         let destination = fixture.url("B")
-        guard interruption == .returnedClean else { return destination }
+        guard interruption.returnsClean else { return destination }
 
         // Finder puts A back. An external save then matches the draft.
         let observer = owner.externalFileController
