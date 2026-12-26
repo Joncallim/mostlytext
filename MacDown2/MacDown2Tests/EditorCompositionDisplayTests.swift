@@ -139,7 +139,7 @@ extension DocumentEditorFindNavigationTests {
 
 extension DocumentEditorFindNavigationTests {
     @Test(arguments: ["\r\n", "\n"])
-    func aMovedSelectionReplacesOnlyItsNewLineAndUndoesTheNextKeystroke(first: String) throws {
+    func aMovedSelectionReplacesOnlyItsNewLineAndUndoesTheNextKeystroke(first: String) async throws {
         let second = first == "\n" ? "\r\n" : "\n"
         let original = "x" + first + "y" + second + "z"
         let moved = "y" + first + "x" + second + "z"
@@ -159,12 +159,13 @@ extension DocumentEditorFindNavigationTests {
         boundary.observe(manager)
         defer { NotificationCenter.default.removeObserver(boundary) }
         try #require(manager.groupsByEvent)
-        try #require(system.moveLinesDown())
-        #expect(system.text == moved)
+        try #require(manager.groupingLevel == 0)
         let movedRange = (moved as NSString).range(of: "x" + second)
-        try #require(system.selectedRange == movedRange)
-        #expect(text == moved)
-        try boundary.requireClosed(manager)
+        try await boundary.moveSelection(in: system, window: window) {
+            #expect(system.text == moved)
+            #expect(system.selectedRange == movedRange)
+            #expect(text == moved)
+        }
         try #require(store.existingSystem(for: "line") === system)
         try #require(system.undoManager === manager)
         try #require(window.firstResponder === view)
@@ -175,6 +176,7 @@ extension DocumentEditorFindNavigationTests {
         #expect(text == system.text)
         manager.undo()
         #expect(system.text == moved)
+        #expect(text == moved)
         manager.undo()
         #expect(system.text == original)
         #expect(text == original)
@@ -182,9 +184,9 @@ extension DocumentEditorFindNavigationTests {
     }
 }
 
-/// A direct command can return while AppKit still owns the current
-/// event's Undo group. Give the default run loop its normal opportunity
-/// to finish that group before simulating the next input event.
+/// Run the editor command on the application's default loop. A nested
+/// loop inside the test can dispatch events without ever letting AppKit
+/// close the outer Undo group. Observe that close before typing again.
 @MainActor
 private final class LineMoveUndoBoundary: NSObject {
     private var opened = 0
@@ -207,16 +209,43 @@ private final class LineMoveUndoBoundary: NSObject {
         closed += 1
     }
 
-    func requireClosed(_ manager: UndoManager) throws {
-        let deadline = ProcessInfo.processInfo.systemUptime + 1
-        var turns = 0
-        while manager.groupingLevel > 0 {
-            let remaining = deadline - ProcessInfo.processInfo.systemUptime
-            guard remaining > 0 else { break }
-            turns += 1
-            guard RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: min(remaining, 0.01)))
-            else { break }
+    private var move: (() -> Bool)?
+    private var moved: Bool?
+
+    @objc private func performMove() {
+        moved = move?()
+        move = nil
+    }
+
+    func moveSelection(in system: EditorTextSystem, window: NSWindow, check: @escaping () -> Void) async throws {
+        let manager = system.undoManager
+        let deadline = ContinuousClock.now + .seconds(1)
+        move = {
+            guard window.firstResponder === system.textView else { return false }
+            guard system.moveLinesDown() else { return false }
+            check()
+            return true
         }
-        try #require(manager.groupingLevel == 0, "Default loop turns \(turns), opened \(opened), closed \(closed)")
+        defer {
+            RunLoop.main.cancelPerformSelectors(withTarget: self)
+            move = nil
+        }
+        RunLoop.main.perform(#selector(performMove), target: self, argument: nil, order: 0, modes: [.default])
+        // Wake an idle application. Posting an event alone is not evidence
+        // that the command ran or that the manager finished grouping it.
+        if let event = NSEvent.otherEvent(
+            with: .applicationDefined, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, subtype: 0, data1: 0, data2: 0
+        ) {
+            NSApp.postEvent(event, atStart: false)
+        }
+        while moved == nil || manager.groupingLevel > 0 {
+            guard ContinuousClock.now < deadline else { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        try #require(moved == true)
+        try #require(opened > 0 && closed == opened, "Opened \(opened), closed \(closed)")
+        try #require(manager.groupingLevel == 0)
     }
 }
