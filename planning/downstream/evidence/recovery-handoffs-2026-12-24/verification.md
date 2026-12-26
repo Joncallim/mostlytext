@@ -185,3 +185,268 @@ entries in ordinary and release modes. The 39 preflight and metadata
 tests, four app test runner checks, 64 localization controls and
 the source and notice checks above passed. Log SHA-256
 `137c1067c957cc1be182fe029569df7090613c61d54f45306306f413b72a8733`.
+
+## Finder, Quit and recovery on the integrated app
+
+The [Finder controls](finder-quit.md) reproduce the original lost
+tab, then cover a deferred Save As, repeated moves, changes during
+recovery and refusal to save the session. The final Debug guest
+selection on `ad558cb4` passed 136 tests, including five ways of
+interrupting the return of a draft and four live watcher cases.
+
+The same app sources were retained when including main at
+`b382d153`. The complete Git trees of `ad558cb4` and `287e6c9d`
+are both `977dbfad84a60aecc730f51fc74c62619e4d74fa`.
+SwiftFormat 0.63.1 and strict SwiftLint 0.65.1 passed on all 94
+changed Swift files relative to `d4a44989`.
+
+The Debug FileCore and Workspace selection used the unchanged
+MacDownKit tree `179f776323906ef5d4bdff250b751d024e8a30bb`.
+The first guest run **failed**. Of 651 tests in 104 suites, 650
+passed. The guest had no `xcstringstool`. The command returned
+72 and the display-name test reported three assertions in
+`FileFormatTests.swift` at lines 84, 87 and 88. The save during a
+tab switch passed. Elapsed time 317.958 s. Log SHA-256
+`c1160f36f60e93a891b6f94922f39205140d6ec28924e5532af2663e287f2305`.
+
+The same test binary ran just
+`plainTextDisplayNameUsesTheCompiledFileCoreCatalog` with Xcode
+available and a temporary home. It passed in 2.247 s. This compiler
+test does not launch the app. Log SHA-256
+`6274b34d37d01a9e019a5d8224a65ac28b0b830e97bbf4dc58835c7bb6e71898`.
+
+A fresh integrated compliance run on `ad558cb4` passed 501 of 502
+tests. The only skip checks refusal on a non-macOS host. The
+locked Sparkle signer round trip used no Keychain. Both ordinary
+and release checks reported zero unverified items. The 39
+preflight, execution and metadata checks, four app runner checks,
+64 localization controls and the parser and renderer source and
+notice checks passed. Log SHA-256
+`f277e3fa18f66e07e59895f341c772ad640b1dd5940fb3e81fb800f57e120498`.
+
+The ordinary arm64 Release app and CLI built from `ad558cb4`.
+All seven document declarations passed. With only source line
+numbers omitted, the same 4,883 SwiftSyntax occurrences compared
+equal. SHA-256 of this ordered comparison
+`ea74738b28cccde8963d097fb8f8691f31657badb20d065040057d1b83ff42a2`.
+All 748 compiler keys had a route in the 16 catalogs. The raw
+comparison reproduced the same single positional format exception
+for the English line and column error. All 3,014 English checks
+including the three format comparisons passed. The local ad hoc
+app executable SHA-256 was
+`b9de9bd65e72ed6fd8d2d583bdd84b6aba9622448ddad51cb2b610253b88d040`.
+Build summary SHA-256
+`17ef4c5cdfb0d18440aaed534ed6a270396db7dd656c4a9d63848d2d901a8bc7`.
+There was no submission. The diff from this tree to `2a1cbbd5` changes
+only `CommandStdinIntegrationTests.swift` and
+`CommandDocumentAdmissionTests.swift`.
+
+## Piping a draft into the app during autosave
+
+### First result and timing
+
+The [first joint run](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8090006705)
+on `ad558cb4` failed. Of 384 tests in 57 suites, 383 passed
+and none skipped in 447.486 s. The 11 opening cases in split
+Preview and the Finder cases passed. One TextKit diagnostic was
+logged separately. The Release test host executable SHA-256 was
+`70d7180c07d1773e34d534229eb9304c3a927c7197c7f869cf98221f9027d066`.
+Log SHA-256
+`e5ea9515e6f8ccbe3f97b6210ec86baef8d1461323df868ddcbbb80fc1d863ef`.
+
+`admittedPipeAloneCanPublishItsStageAfterInterveningAutosave`
+threw `.timedOut` in `CommandStdinIntegrationTests.swift` at
+line 356 after 32.389 s for the entire case. The only timed wait
+polled for a terminal reply for five seconds. It threw before
+checking the saved sessions and the restarted drafts. At
+`6155e746` this case had passed in 1.193 s.
+
+The original process ran in the guest from 09:36:11 UTC on
+26 December. Its first four suites and the preceding tests
+in this suite took about 48 s in total. During the failing case's
+approximate interval, the guest recorded a 27.577 s gap between
+messages from process 38897. The temporary files were on disk2s5.
+The guest kernel recorded the following APFS flushes on disk2.
+
+| UTC | Transaction | Time to sync and write the superblock |
+|---|---:|---:|
+| 09:37:06.514 | 101197 | 4.167647 s |
+| 09:37:15.701 | 101198 | 4.535242 s |
+| 09:37:29.493 | 101199 | 4.376269 s |
+
+The message gap runs from 09:37:02.474 to 09:37:30.051.
+These are volume measurements. They do not identify the file,
+time the main thread or establish which operation delayed this
+reply. Filtered timing excerpt SHA-256
+`7baf654703e7aa1a651c371dc097f8482580834ca4ecea4b4aa92ea4a4d79593`.
+
+### What the test now checks
+
+A separate Release control on the same tree at `287e6c9d`
+held the preceding job in the real stdin queue. Submission
+returned in 0.131 ms. The old poll expired at 5.006 s with
+no attempted session writes, no staged document and an
+empty, nonterminal mailbox. On release, recovery completed
+at 5.314 s, the one-tab and two-tab writes started in that
+order, the command finished at 5.437 s and both drafts were
+restored at 5.450 s. Without the hold, both observations
+finished within 0.403 s. The unchanged test also passed.
+Control log SHA-256
+`4610819a388a135a6132ee52adb91d9f9ceb8e5fc85108b1ab9d5dd4568cbb23`.
+
+At `7eb99f15` this case uses the same
+[completion signal](../redo-recovery-2026-12-24/README.md#distinguish-stdin-recovery-from-session-readback)
+as the uncertain-write test. For a fresh request the receiver
+calls the handler, finishes admission, then signals completion.
+The overall 40 s deadline begins before direct submission.
+The five-second publication budget starts at the first recovery
+checkpoint and includes the intervening autosave, retry and final
+reply. Neither the main-actor handoff nor socket delivery runs
+in this test. Production deadlines, recovery and general polling
+helpers are unchanged. All 13 selected tests passed in 22.866 s.
+Log SHA-256
+`cad859e758bc616783b1021ad2fef4f67251b0be9af06f132c8e4133479d129e`.
+
+Following independent review, `2a1cbbd5` also reads the session
+back at both verified writes while the stage is hidden and the
+mailbox is empty. The first contains the original draft alone.
+The next includes the piped draft. Check both identities and
+recovery epochs, the exact reply, and both restored IDs and
+UTF-8 byte sequences. A later save cannot hide a wrong
+intermediate session. All 13 tests passed in 21.176 s. Recovery
+and publication in the affected case took 0.251 s and 0.138 s.
+Log SHA-256
+`3ad18178bbc6fc2061ff5039d25cd099b8f6422ebe2dac277d7b31973709f721`.
+
+### Does the wait still catch an actual delay?
+
+Run the affected test normally and in a separate Debug copy on
+`2a1cbbd5`. For the controls, hold the preceding entry in the real
+stdin queue, pause for three seconds before each full sync of the
+recovery ledger, or hold the final publication after the competing
+autosave. The file and directory syncs still run. No injected
+delays or diagnostic code are part of the PR. The guest's prior
+session checksum matched after each process exited.
+
+| Control | Result |
+|---|---|
+| Ordinary, then queued | Recovery and publication took 0.274 s and 0.148 s. Holding the previous operation for 5.649 s moved recovery to 5.982 s and publication took 0.182 s. Both passed. |
+| Delayed recovery, original wait | The old poll expired at 5.007 s, with no staged window, session write or reply. First recovery completed at 6.876 s. The reply arrived by 6.979 s and both drafts restored by 7.014 s. |
+| Delayed recovery, revised wait | Passed both verified writes, reply and restart checks. Recovery took 6.319 s and publication took 0.145 s. |
+| Delayed publication | **Expected failure.** After 0.294 s for recovery, the delay after autosave raised publication to 5.484 s. The sole failure was the five-second assertion. |
+
+The independent review checked the two writes, timing and
+ownership at `2a1cbbd5`. The controls establish that the test
+can stop too early and that it still detects a late publication.
+The precise wait in the first failed process remains unknown.
+Keep its verdict and the repeated release checks under
+[the hardening policy](../../../RELEASE_HARDENING.md#12-test-evidence-and-flakiness-policy).
+
+| Debug control | SHA-256 |
+|---|---|
+| Loaded library | `8333231404aedf6c5841573611cb3f9f8d8ec8d00bbe5e2e6dd8bfe92418b432` |
+| Temporary recovery writer diff | `78d33bcb78f87ae7246feae29d1ff4ffc8e68ea9b1434510f7a88f9ba5e33656` |
+| Ordinary and queued log | `4297e7b93e889573faf446528a094d228fe648333a75d98b8ad7056578059766` |
+| Delayed recovery log | `92f13835e58044331a3fa60fe429ce078efd80fe0c7d229ea1e67995d88640c3` |
+| Delayed publication log | `24b0ce9b2eb8e03d6215dbc64069ce14910bfeb8e4cda33ecbe9316eac642288` |
+
+## Combined Release selection and actual Save dialog
+
+Tested `2a1cbbd5d36f56a95c864911169e1f37a7b37f93`, tree
+`30d610ac753248487190c72e8a3e0f34f4c98720`,
+`MacDown2` tree `409cd7a0ff4fea721c8389fc5eb0c5a87720fb74`.
+SwiftFormat and strict SwiftLint passed on all 95 changed Swift
+files relative to `d4a44989`. The 129 direct inputs in the
+guest build were checked, including both updated test files.
+The executable contained none of the timing controls.
+
+* The [second run](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8090554029)
+  passed 384 tests in 57 suites in 452.868 s, none skipped. The
+  affected pipe case passed in 1.062 s, including 0.250 s for
+  recovery and 0.120 s for publication. The earlier TextKit
+  diagnostic appeared once in the cancelled composition case.
+  That case passed. The release candidate still needs its own
+  repeated package and app suites.
+* The Finder test that reuses the first destination passed both
+  cases in 37.791 s. The guest again recorded slow disk flushes
+  from 10:07:38 through 10:08:11 UTC. The longest reported
+  superblock write in that interval was 4.662 s. Keep this slow
+  observation separate from the correctness result.
+* The [three-window procedure](#three-real-windows) again found
+  three file descriptors and three parent watchers. Process
+  interrupt and platform idle wakeups were 193 / 177 in 20.720 s
+  with watching, 169 / 159 in 20.865 s with the same windows
+  unbound and 171 / 154 in 20.866 s after rebinding. A real
+  external edit produced 12 / 9. The counts mix all activity
+  in the test process. They cannot isolate the cost of the
+  watchers or certify idle use in the signed app.
+
+### A second window with a different draft
+
+The [Save As retry procedure](../document-save-2026-12-23/retry.md)
+ran separately with the same Release executable. After the
+user chose B, a different writer changed it. Retry presented
+a real macOS Save dialog on A alone. Cancel kept A edited and
+Retry available. The second Retry opened a new dialog on A.
+The operator checked the three fixture files and selected
+a fresh C in that same directory. Go to Folder initially
+recalled an older location. No save was made there.
+
+The test checked the selected file identity and all 19 UTF-8
+bytes, including CRLF, the accent and the pencil character.
+The original file, the competing writer's file and the neighbouring
+file stayed unchanged. The neighbour remained edited throughout.
+C was clean with no pending retry. The test passed in 116.454 s
+including operator time. The guest session checksum matched
+after both runs.
+
+| Release test record | SHA-256 |
+|---|---|
+| App archive | `5235be58e0f192f7dc5a95ad79d2a0e0b75e747a8579d9dff252628505ee4b54` |
+| Executable | `af9f9d02ca2b3b229f6660c2861a7e137f847830c9065c835cf721aa2e803ca8` |
+| Combined log | `2f91d3b2a444d5ccc075c7a31163e4a168eaa8694152b53dd40cefc4c126cce1` |
+| Save dialog log | `5486d6741d31f6676c4d316fc32235c4f82235fa61bf06156dfe1b2dfd2fe032` |
+
+## Independent review after the repairs
+
+Two reviewers examined the integrated code at
+`93671e52ac05e68fc578e5672cd42c91bd87545e`. They checked
+source and existing results independently. The foreground tests
+above ran separately. The review repeated the areas identified
+in [the first pass](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-8014191756)
+as well as the changes in editing, presentation and release work.
+
+* Editing and presentation included line numbering during
+  composition, Undo, selection, the visible viewport, large-file
+  measurements, managed theme fallback, Preview navigation,
+  language resources, local renderer and Quick Look behavior.
+  The JSON review covered duplicate keys, source identity, depth,
+  formatting and stale selections. The JSONSupport tree stayed at
+  `bd41bf4da1b9087dc966d9b0e44da44cca1a0e34`.
+* Files and distribution included file-tree actions, search,
+  conditional writes, document ownership, Save As, closing and
+  recovery, the command-line entry point, pipe admission, migration,
+  update consent, app identity, installation and signing scripts.
+  This pass found a release-relevant **P2** in Quit during a
+  Finder move. Reopening could lose the tab despite a successful
+  save. The [failure and repair record](finder-quit.md) includes
+  the cases found during re-review.
+
+After that point the only production changes through
+`2a1cbbd5` were in the external file controller and
+the window coordinator. Each changed recovery boundary received
+a targeted review. The final file review at `ad558cb4` and
+the two test reviews at `7eb99f15` and `2a1cbbd5` found no
+further blocking defect in their scope.
+
+These are engineering findings. The exact merged revision,
+outstanding ownership checks, hardware input, actual installed
+workflows, new and recurring failures and the private and final
+signed app gates still need separate decisions.
+
+| Review | SHA-256 of local report |
+|---|---|
+| Files and distribution | `a9cf440a56dce3316a89a4f59fdb0def4adb9dabe6858c99dc0922e84684fa86` |
+| Editing and presentation | `ef8c1a7d41a781821b758d25b00bf844e9b06a54aca87960af5718449bdb0b44` |
+| Final Finder changes | `dc4e9afc10a30adb434aa7224bec437bbe667f155aa7943f39b100f436850209` |
+| Verified pipe writes | `ce1efda510d7c6d4bf63ab0c42223178486801a9c9dfc8814e55905259a581e2` |

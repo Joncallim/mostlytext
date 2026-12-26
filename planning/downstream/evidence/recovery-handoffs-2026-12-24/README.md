@@ -509,5 +509,8 @@ identifies what ran.
 | Before | `fa624d50ef51fe1203e2eb2b672007ce7b7df30f5efd614f46f8f37db98b45ab` | `b7725ff2c68fc49e9f97365806fedfb60e4c93bc3d1cbbedaec8c086360a2ade` |
 | After | `4b4562d55647a068446f1b283a75dc4e3b7eac4d3b23264b2ad4a37581b8f60a` | `1ac454d70c4c9d2ff725368db90f409d5ad8a35f4f4c0a49ae654c5a79ca62f7` |
 
-See [Undo across Save](save-undo.md) and the [combined test
-record](verification.md) for the later keyboard and recovery checks.
+See [Undo across Save](save-undo.md) and
+[Quit during a Finder move](finder-quit.md) for the later
+keyboard and recovery checks. The [combined test record](verification.md)
+includes the first failure while piping a draft into the app,
+the timing controls and the checks on both saved sessions.
