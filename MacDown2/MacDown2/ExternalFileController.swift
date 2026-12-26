@@ -188,6 +188,7 @@ final class ExternalFileController {
         noticeTask = nil
         latestExternalSnapshot = nil
         pendingMove = nil
+        moveRollback = nil
         pendingClose = nil
         boundURL = nil
         bindTask = Task { [monitor] in await monitor.cancel() }

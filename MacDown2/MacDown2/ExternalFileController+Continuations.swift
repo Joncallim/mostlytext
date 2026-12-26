@@ -153,13 +153,23 @@ extension ExternalFileController {
             model.tabStore.updateActiveDocument { _ in replacement }
             synchronize(with: replacement)
 
+            // Keep the move obligation through a refusal of this first
+            // persist. A later Retry still owns the same renewed tab.
+            if let move {
+                reserveMoveRollback(move, to: replacement)
+            }
             let action = RecoveryAction.persist(replacement, lifecycleGeneration)
             let replacementContext = OperationContext(document: replacement, generation: lifecycleGeneration)
             // A document that became clean during the mint (Use Disk Version, a Save) has nothing to recover; writing
             // its text would leave a stale record that a later relaunch restores as a false conflict.
             let persisted = replacement.state == .clean ? true : await recoveryExecutor.persist(replacement)
             guard persisted else {
-                guard isCurrent(replacementContext, in: model) else { return }
+                guard isCurrent(replacementContext, in: model) else {
+                    if move != nil {
+                        await finishMoveRollback(in: model)
+                    }
+                    return
+                }
                 recoveryRetryAction = action
                 let location = await replacement.recoveryBuffer.recoveryLocation(
                     for: replacement.id,
@@ -169,8 +179,8 @@ extension ExternalFileController {
                 notice = .recoveryCleanup(location)
                 return
             }
-            if let move {
-                await rollBackPreparedMove(move, to: replacement, in: model)
+            if move != nil {
+                await finishMoveRollback(in: model)
             }
             coordinator?.scheduleSaveSession()
         } catch {

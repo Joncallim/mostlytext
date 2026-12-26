@@ -264,10 +264,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
         }
         await observer.applyMove(snapshot, to: source, model: owner.model)
         if interruption == .failPersist {
-            try #require(observer.recoveryRetryKind == .persist)
-            observer.retryRecoveryCleanup()
-            await observer.drainRecovery()
-            try #require(observer.recoveryRetryKind == nil)
+            try await retryFailedPersist(observer)
         }
         try await fixture.expectRestoredDraft(latest)
         fixture.sessions.acceptsWrites = true
@@ -279,9 +276,25 @@ extension WindowCoordinatorSaveAsPublicationTests {
         await observer.drainRecovery()
         #expect(observer.recoveryRetryKind == nil)
         #expect(owner.model.activeDocument?.fileURL == target)
+        #expect(observer.moveRollback == nil)
+        if interruption == .returnedClean {
+            try await expectUnusedDraftRetired(source.recoveryBuffer, at: destination)
+        }
         #expect(await fixture.coordinator.saveSessionForTermination().persisted)
         #expect(try Data(contentsOf: target) == Data((interruption == .returnedClean ? latest : "disk").utf8))
         try await fixture.expectRestoredDraft(latest)
+    }
+
+    private func retryFailedPersist(_ observer: ExternalFileController) async throws {
+        try #require(observer.recoveryRetryKind == .persist)
+        observer.retryRecoveryCleanup()
+        await observer.drainRecovery()
+        try #require(observer.recoveryRetryKind == nil)
+    }
+
+    private func expectUnusedDraftRetired(_ buffer: RecoveryBuffer, at destination: URL) async throws {
+        #expect(try await buffer.pendingMigrations().isEmpty)
+        #expect(try await buffer.load(for: destination.absoluteString) == nil)
     }
 
     private func nextMove(

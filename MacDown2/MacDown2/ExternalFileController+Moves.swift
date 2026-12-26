@@ -205,6 +205,8 @@ extension ExternalFileController {
             return nil
         }
         pendingMove = nil
+        let rollback = moveRollback
+        moveRollback = nil
         let replacement = replacementForMove(move)
         let snapshot = move.snapshot
         model.tabStore.updateActiveDocument { _ in replacement }
@@ -240,6 +242,9 @@ extension ExternalFileController {
                 to: replacement.id,
                 destinationEpoch: replacement.recoveryEpoch
             )
+            if let rollback {
+                await finishCleanRollback(rollback, after: move)
+            }
         }
         coordinator?.scheduleSaveSession()
         return accepted
@@ -254,16 +259,20 @@ extension ExternalFileController {
         let unused: UUID
         let owner: UUID
         let generation: UInt
+
+        func matches(_ link: RecoveryMigration) -> Bool {
+            link.sourceDocumentID == id && link.sourceEpoch == source.uuidString.lowercased()
+                && link.destinationDocumentID == unusedID && link.destinationEpoch == unused.uuidString.lowercased()
+        }
     }
 
-    func rollBackPreparedMove(_ move: PendingMove, to preserved: FileDocument, in model: WorkspaceModel) async {
+    func reserveMoveRollback(_ move: PendingMove, to preserved: FileDocument) {
         guard preserved.id == move.source.id, preserved.recoveryEpoch != move.source.recoveryEpoch,
-              preserved.state != .clean, lifecycleGeneration == move.context.generation else { return }
+              move.replacement.state != .clean, lifecycleGeneration == move.context.generation else { return }
         moveRollback = MoveRollback(
             id: move.source.id, source: move.source.recoveryEpoch, unusedID: move.replacement.id,
             unused: move.replacement.recoveryEpoch, owner: preserved.recoveryEpoch, generation: move.context.generation
         )
-        await finishMoveRollback(in: model)
     }
 
     private func rollbackOwner(_ rollback: MoveRollback, in model: WorkspaceModel) -> FileDocument? {
@@ -284,11 +293,7 @@ extension ExternalFileController {
         }
         guard let links = try? await buffer.pendingMigrations(),
               let latest = rollbackOwner(rollback, in: model) else { return }
-        guard links.contains(where: {
-            $0.sourceDocumentID == rollback.id && $0.sourceEpoch == rollback.source.uuidString.lowercased()
-                && $0.destinationDocumentID == rollback.unusedID
-                && $0.destinationEpoch == rollback.unused.uuidString.lowercased()
-        }) else {
+        guard links.contains(where: rollback.matches) else {
             moveRollback = nil
             return
         }
@@ -314,6 +319,11 @@ extension ExternalFileController {
     func finishRollbackBeforeMoving(
         _ move: PendingMove, retry action: RecoveryAction, in model: WorkspaceModel
     ) async -> Bool {
+        // A clean source can move directly. Keep the old draft until
+        // publication above verifies the new path.
+        if move.source.state == .clean, move.replacement.state == .clean {
+            return true
+        }
         await finishMoveRollback(in: model)
         guard ownsPendingMove(move, in: model) else { return false }
         if moveRollback == nil, isCurrent(move.context, in: model) {
@@ -327,6 +337,22 @@ extension ExternalFileController {
         noticeTask?.cancel()
         notice = .recoveryCleanup(location)
         return false
+    }
+
+    /// A returned source can already match the draft. Do not write the
+    /// old text back. Release only our abandoned copy after the clean
+    /// destination has been accepted and its session verified.
+    private func finishCleanRollback(_ rollback: MoveRollback, after move: PendingMove) async {
+        let buffer = move.source.recoveryBuffer
+        guard move.source.state == .clean, move.replacement.state == .clean,
+              rollback.generation == move.context.generation, rollback.id == move.source.id,
+              rollback.owner == move.source.recoveryEpoch,
+              let links = try? await buffer.pendingMigrations(), links.contains(where: rollback.matches),
+              await buffer.acknowledgeMigration(
+                  from: rollback.id, sourceEpoch: rollback.source,
+                  to: rollback.unusedID, destinationEpoch: rollback.unused
+              ).isAbsent else { return }
+        await buffer.retireWithOutcome(for: rollback.unusedID, epoch: rollback.unused)
     }
 
     func matchesPendingMoveRetry(_ action: RecoveryAction) -> Bool {

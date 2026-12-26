@@ -234,6 +234,9 @@ extension ExternalFileController {
             if case .recoveryCleanup = notice {
                 notice = .none
             }
+            if moveRollback?.owner == document.recoveryEpoch, let model, !isPreparingObservedMove {
+                await finishMoveRollback(in: model)
+            }
         }
     }
 
