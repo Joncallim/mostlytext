@@ -131,7 +131,9 @@ extension SessionViewStateRoundTripTests {
         let view = editor.textView
         let window = mounted.window
         let expected = NSRange(location: position, length: 0)
-        let clip = try #require(view.enclosingScrollView?.contentView)
+        let scroll = try #require(view.enclosingScrollView)
+        let clip = scroll.contentView
+        let gutter = try #require(scroll.verticalRulerView)
         let deadline = ContinuousClock.now + .seconds(12)
         var ready: ContinuousClock.Instant?
         while ContinuousClock.now < deadline {
@@ -156,10 +158,15 @@ extension SessionViewStateRoundTripTests {
         let bounds = clip.bounds
         let visible = window.convertToScreen(clip.convert(bounds, to: nil))
         let insertion = view.firstRect(forCharacterRange: expected, actualRange: nil)
-        print("Unwrapped insertion \(position) clip \(bounds) visible \(visible) caret \(insertion)")
+        let ruler = window.convertToScreen(gutter.convert(gutter.bounds, to: nil))
+        try #require(scroll.rulersVisible && !gutter.isHidden && ruler.width > 0)
+        let left = max(visible.minX, ruler.maxX)
+        print("Unwrapped insertion \(position) clip \(bounds) visible \(visible) caret \(insertion) " +
+            "ruler \(ruler) insets \(clip.contentInsets) document \(scroll.documentVisibleRect)")
+        #expect(ruler.minY < insertion.midY && insertion.midY < ruler.maxY)
         #expect(insertion.height > 0)
         #expect(visible.minY <= insertion.midY && insertion.midY < visible.maxY)
-        #expect(visible.minX <= insertion.minX && insertion.minX < visible.maxX)
+        #expect(left <= insertion.minX && insertion.minX < visible.maxX)
         #expect(editor.topVisibleUTF16Offset == 0)
     }
 }
