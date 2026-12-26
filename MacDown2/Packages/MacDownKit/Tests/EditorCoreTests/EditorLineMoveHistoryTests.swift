@@ -14,6 +14,8 @@ struct EditorLineMoveHistoryTests {
         let second = first == "\n" ? "\r\n" : "\n"
         let original = "x" + first + "y" + second + "z"
         let moved = "y" + first + "x" + second + "z"
+        let movedRange = (moved as NSString).range(of: "x" + second)
+        let afterTypingUndo = try Self.undoTypingAlone(in: moved, selected: movedRange)
         let mounted = Self.mount(original)
         defer { EditorViewRealMountSupport.close(mounted) }
         let window = mounted.window
@@ -30,15 +32,11 @@ struct EditorLineMoveHistoryTests {
         defer { NotificationCenter.default.removeObserver(boundary) }
         try #require(manager.groupsByEvent)
         try #require(manager.groupingLevel == 0)
-        let movedRange = (moved as NSString).range(of: "x" + second)
         var immediate: MovedSelection?
         try await boundary.moveSelection(in: system, window: window) {
             immediate = MovedSelection(source: system.text, selection: system.selectedRange, binding: text)
         }
-        let captured = try #require(immediate)
-        #expect(captured.source == moved)
-        try #require(captured.selection == movedRange)
-        #expect(captured.binding == moved)
+        try #require(immediate == MovedSelection(source: moved, selection: movedRange, binding: moved))
         try #require(mounted.store.existingSystem(for: "line") === system)
         try #require(system.undoManager === manager)
         try #require(window.firstResponder === view)
@@ -50,7 +48,7 @@ struct EditorLineMoveHistoryTests {
         manager.undo()
         #expect(system.text == moved)
         #expect(text == moved)
-        #expect(system.selectedRange == movedRange)
+        #expect(system.selectedRange == afterTypingUndo)
         manager.undo()
         #expect(system.text == original)
         #expect(text == original)
@@ -63,6 +61,24 @@ struct EditorLineMoveHistoryTests {
         #expect(system.text == "y" + first + "Rz" && text == system.text)
     }
 
+    /// The package helper can leave a caret at the end of restored
+    /// text where the foreground app selects the range. Compare only
+    /// the separate typing step with a window that never moved a line.
+    private static func undoTypingAlone(in text: String, selected: NSRange) throws -> NSRange {
+        let control = mount(text)
+        defer { EditorViewRealMountSupport.close(control) }
+        let system = try #require(control.store.existingSystem(for: control.identity))
+        try #require(control.window.makeFirstResponder(system.textView))
+        system.selectedRange = selected
+        system.textView.insertText("R", replacementRange: NSRange(location: NSNotFound, length: 0))
+        try #require(system.text == (text as NSString).replacingCharacters(in: selected, with: "R"))
+        system.undoManager.undo()
+        try #require(system.text == text && control.document.text == text)
+        let restored = system.selectedRange
+        try #require(restored == selected || restored == NSRange(location: NSMaxRange(selected), length: 0))
+        return restored
+    }
+
     private static func mount(_ text: String) -> EditorViewRealMountSupport.Mounted {
         EditorViewRealMountSupport.mount(
             initialText: text, identity: "line",
@@ -71,7 +87,89 @@ struct EditorLineMoveHistoryTests {
     }
 }
 
-private struct MovedSelection {
+extension EditorLineMoveHistoryTests {
+    @Test func moveUpRestoresTheWholeSelectionAndItsPrimaryOnEveryReplay() throws {
+        let original = "aaa\nbbb\r\nccc\nddd\reee"
+        let mounted = Self.mount(original)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        try #require(mounted.window.makeFirstResponder(system.textView))
+        let before = EditorSelectionSet(ranges: [
+            NSRange(location: 5, length: 0), NSRange(location: 12, length: 2),
+        ], primaryIndex: 1)
+        system.selectionSet = before
+        try #require(system.moveLinesUp())
+        let moved = "bbb\naaa\r\nddd\nccc\reee"
+        let after = EditorSelectionSet(ranges: [
+            NSRange(location: 1, length: 0), NSRange(location: 8, length: 2),
+        ], primaryIndex: 1)
+        try #require(system.selectionSet == after && system.text == moved)
+        for _ in 0 ..< 2 {
+            system.undoManager.undo()
+            #expect(system.selectionSet == before)
+            #expect(system.text == original && mounted.document.text == original)
+            #expect(!system.undoManager.canUndo)
+            system.undoManager.redo()
+            #expect(system.selectionSet == after)
+            #expect(system.text == moved && mounted.document.text == moved)
+            #expect(!system.undoManager.canRedo)
+        }
+        EditorViewRealMountSupport.pushModelText("z", into: mounted)
+        system.undoManager.undo()
+        #expect(system.text == "z" && mounted.document.text == "z")
+        #expect(!system.undoManager.canUndo && !system.undoManager.canRedo)
+        #expect(NSMaxRange(system.selectedRange) <= 1)
+    }
+
+    @Test func caretMoveDoesNotRecordABoundaryNoOpOrAnEditWithUndoDisabled() throws {
+        let mounted = Self.mount("ab\r\ncd")
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        try #require(mounted.window.makeFirstResponder(system.textView))
+        system.selectedRange = NSRange(location: 1, length: 0)
+        let manager = system.undoManager
+        #expect(!system.moveLinesUp())
+        #expect(!manager.canUndo)
+        try #require(system.moveLinesDown())
+        #expect(system.selectedRange == NSRange(location: 5, length: 0))
+        #expect(!system.moveLinesDown())
+        manager.undo()
+        #expect(!manager.canUndo)
+        #expect(system.selectedRange == NSRange(location: 1, length: 0))
+        manager.redo()
+        #expect(system.selectedRange == NSRange(location: 5, length: 0))
+        manager.removeAllActions()
+        manager.disableUndoRegistration()
+        defer { manager.enableUndoRegistration() }
+        #expect(system.moveLinesUp())
+        #expect(!manager.canUndo)
+    }
+
+    @Test func replayDoesNotOverrideAnAdjacentEditInTheSameGroup() throws {
+        let mounted = Self.mount("aa\nbb\ncc")
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        try #require(mounted.window.makeFirstResponder(system.textView))
+        system.selectedRange = NSRange(location: 0, length: 2)
+        let manager = system.undoManager
+        manager.groupsByEvent = false
+        defer { manager.groupsByEvent = true }
+        manager.beginUndoGrouping()
+        let moved = system.moveLinesDown()
+        system.selectedRange = NSRange(location: 8, length: 0)
+        system.textView.insertText("Z", replacementRange: NSRange(location: NSNotFound, length: 0))
+        manager.endUndoGrouping()
+        try #require(moved && system.text == "bb\naa\nccZ")
+        manager.undo()
+        #expect(system.text == "aa\nbb\ncc")
+        #expect(system.selectedRange == NSRange(location: 0, length: 2))
+        manager.redo()
+        #expect(system.text == "bb\naa\nccZ")
+        #expect(system.selectedRange.location >= 8 && NSMaxRange(system.selectedRange) == 9)
+    }
+}
+
+private struct MovedSelection: Equatable {
     let source: String
     let selection: NSRange
     let binding: String
