@@ -133,7 +133,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
 
 private extension WindowSessionFixture {
     func openForFinderMove(
-        clean: Bool, executor: any RecoveryActionExecuting = DefaultRecoveryActionExecutor()
+        clean: Bool, executor: any RecoveryActionExecuting = DefaultRecoveryActionExecutor(), live: Bool = false
     ) async throws -> WindowController {
         let file = url("A")
         try Data("disk".utf8).write(to: file)
@@ -148,8 +148,10 @@ private extension WindowSessionFixture {
         coordinator.controllers.append(window)
         let observer = window.externalFileController
         await observer.bindTask?.value
-        // Deliver the exact observation ourselves. Leave the live window and binding intact.
-        await observer.monitor.cancel()
+        if !live {
+            // Deliver the exact observation ourselves. Leave the window and binding intact.
+            await observer.monitor.cancel()
+        }
         sessions.acceptsWrites = true
         try #require(await coordinator.saveSessionResult().persisted)
         try #require(sessions.loadSession()?.tabs.first?.fileURL == file)
@@ -198,7 +200,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
             }
         }
         defer { coordinator.afterSessionRecoveryPersisted = nil }
-        try await model.saveAs(to: intermediate, expecting: source)
+        await model.saveAs(to: intermediate, expecting: source)
         let snapshot = try #require(observed)
         try #require(model.canChangeFileIdentity)
         observer.refreshDeferredMove(in: model)
@@ -252,6 +254,50 @@ extension WindowCoordinatorSaveAsPublicationTests {
         }
         await fixture.expectFinderRestart(clean: true, at: "C")
         #expect(try Data(contentsOf: final) == Data("disk".utf8))
+        if reuseName {
+            #expect(try Data(contentsOf: first) == Data("unrelated".utf8))
+        }
+    }
+}
+
+extension WindowCoordinatorSaveAsPublicationTests {
+    @Test(arguments: [false, true], [false, true])
+    func liveFinderRefreshFollowsTheSecondMove(clean: Bool, reuseName: Bool) async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let executor = FailFirstMoveMigrationExecutor(failRemoval: clean)
+        let owner = try await fixture.openForFinderMove(clean: clean, executor: executor, live: true)
+        let coordinator = fixture.coordinator
+        let observer = owner.externalFileController
+        let first = fixture.url("B")
+        let final = fixture.url("C")
+        let waiting = ExternalSourceFidelityTests()
+
+        // The actual watcher must deliver both moves. No synthetic callback
+        // or explicit file refresh should be needed, even for the dirty case.
+        try FileManager.default.moveItem(at: fixture.url("A"), to: first)
+        try await waiting.waitUntil("initial recovery refusal") {
+            observer.pendingMoveRetryEpoch != nil && !observer.isPreparingObservedMove
+        }
+        guard case let .pendingRecoveryCleanup(target) = await coordinator.saveSessionForTermination() else {
+            Issue.record("Lost the Finder recovery retry")
+            return
+        }
+        let retry = coordinator.terminationRecoveryRetry(for: target)
+        try FileManager.default.moveItem(at: first, to: final)
+        if reuseName {
+            try Data("unrelated".utf8).write(to: first)
+        }
+        await retry()
+        try await waiting.waitUntil("automatic move after Retry", timeout: .seconds(8)) {
+            owner.model.activeDocument?.fileURL == final && observer.pendingMove == nil
+                && fixture.sessions.loadSession()?.tabs.first?.fileURL == final
+        }
+        await observer.bindTask?.value
+        try #require(await coordinator.saveSessionForTermination().persisted)
+        await fixture.expectFinderRestart(clean: clean, at: "C")
+        #expect(try Data(contentsOf: final) == Data("disk".utf8))
+        #expect(!FileManager.default.fileExists(atPath: fixture.url("A").path))
         if reuseName {
             #expect(try Data(contentsOf: first) == Data("unrelated".utf8))
         }
