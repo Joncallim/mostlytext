@@ -6,6 +6,7 @@ import AppKit
 final class EditorUndoManager: UndoManager {
     weak var system: EditorTextSystem?
     private var resetAfterReplay = false
+    private(set) var replacementGeneration: UInt64 = 0
 
     override func undo() {
         guard !adoptPendingReplacement() else { return }
@@ -36,7 +37,7 @@ final class EditorUndoManager: UndoManager {
         }
     }
 
-    private func adoptPendingReplacement() -> Bool {
+    func adoptPendingReplacement() -> Bool {
         guard let system, let coordinator = system.textView.delegate as? EditorView.Coordinator,
               coordinator.system === system else { return false }
         return coordinator.adoptReplacedModelIfNeeded(into: system)
@@ -45,6 +46,7 @@ final class EditorUndoManager: UndoManager {
     /// A replacement can also arrive from an edit observer. Removing the
     /// active group while AppKit is invoking it unbalances the undo stack.
     func resetForReplacement() {
+        replacementGeneration &+= 1
         if isUndoing || isRedoing {
             resetAfterReplay = true
         } else {

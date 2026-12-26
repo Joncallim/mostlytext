@@ -42,14 +42,20 @@ public extension EditorTextSystem {
         _ transform: (NSString, EditorLineIndex, EditorSelectionSet) -> EditorEditTransaction?,
         movingLines: Bool = false
     ) -> Bool {
-        guard canApplyCommandEdit, let text = assistTextSource else { return false }
+        guard canApplyCommandEdit else { return false }
+        if movingLines, !textView.isEditable || history.adoptPendingReplacement() {
+            return false
+        }
+        guard let text = assistTextSource else { return false }
+        let generation = history.replacementGeneration
         let before = selectionSet
         guard let transaction = transform(text, lineIndex, before) else { return false }
         if movingLines {
-            guard textView.isEditable else { return false }
             history.recordLineMoveSelection(before, onUndo: true)
+            guard history.replacementGeneration == generation else { return false }
         }
         apply(transaction)
+        guard history.replacementGeneration == generation else { return false }
         if movingLines {
             history.recordLineMoveSelection(selectionSet, onUndo: false)
         }
