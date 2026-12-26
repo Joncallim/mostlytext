@@ -85,3 +85,41 @@ six suites passed in 21.586 seconds. Source review checked the
 visible command owner and stale position guards separately.
 Log SHA-256
 `9e3375a566998381b547e4aba9e3f939f94563c30207091d41f8cced4ae9374b`.
+
+## Immediate Outline navigation after a width change
+
+The first protected Debug run of the `970a7608` integration passed
+350 of 351 tests. In `readingAfterHiddenOutlineJump` with no previous
+Preview jump, Split began at section 39. Preview Only started toward
+section 80, briefly showed section 52, then returned to the old offset
+of 1,933.5 points. It stayed there for the whole observation. Returning
+to Split reached 3,975.0 points. Neither the hidden selection nor its
+pending anchor failed. The earlier-position case passed both checks.
+
+A separate diagnostic on the same Preview implementation recorded
+each requested block and actual scroll offset. The initial diagnostic
+could not distinguish Outline and Preview. The corrected one used the
+existing wide-pane lookup. Four transitions without intervention and
+four window resizes reached the target. For two further transitions,
+returning the native clip to the original offset partway through the
+animation reproduced the visible failure. The controller still named
+line 161. The last request was for block 80. Neither a new request nor
+an idle notification followed the interruption in the capture. This
+locates a gap in the handling of an interrupted jump. The initiating
+event in the uninstrumented failure is unknown.
+
+For #6 and #18, retain the original immediate navigation and both
+rendered checks. An explicit jump in an unpaged document gets at most
+one check at the existing animation boundary. Compare the measured
+offset with the requested block in the current frame. Reapply the
+exact block without animation only if it has missed. Preserve end
+clamping, tall content and Reduce Motion. A new scroll request, direct
+gesture, replaced frame or disappearing view cancels that work. Use
+the existing jump task and height index. Do not poll, change the
+editor's selection, extend the input suppression period, add a second
+geometry pass or alter the paged navigation algorithm.
+
+Exercise the controlled interruption independently of the normal
+route, cancellation and clamping. Rerun the rendered app checks and
+the affected package suites in Debug and Release. This is separate
+from visible syntax-paint timing and final candidate testing.
