@@ -300,8 +300,8 @@ extension ScrollSyncControllerJumpTests {
     @Test func aLateAnimationFrameCannotOverwriteAnEarlyCheck() {
         let landing = PreviewEagerLanding()
         let target = PreviewBlockTarget(blockIndex: 80, localProgress: 0)
-        landing.begin(target, line: 161, origin: 1933.5)
-        #expect(landing.takeIfReady(offset: 2629.5, animating: true) == nil)
+        landing.begin(target, line: 161)
+        #expect(landing.takeIfReady(offset: 2629.5, animating: true, movingFrom: 1933.5) == nil)
         #expect(landing.takeIfReady(offset: 2629.5, animating: true, deadlineReached: true) == nil)
         #expect(landing.takeIfReady(offset: 1933.5, animating: false)?.target == target)
         #expect(landing.takeIfReady(offset: 1933.5, animating: false) == nil)
@@ -311,8 +311,11 @@ extension ScrollSyncControllerJumpTests {
     func aResetWithNoIdleSignalStillChecksTheRequestedHeading(earlyReset: Bool) {
         let landing = PreviewEagerLanding()
         let target = PreviewBlockTarget(blockIndex: 80, localProgress: 0)
-        landing.begin(target, line: 161, origin: 1933.5)
-        #expect(landing.takeIfReady(offset: 2455.5, animating: true, deadlineReached: !earlyReset) == nil)
+        landing.begin(target, line: 161)
+        let departure = landing.takeIfReady(
+            offset: 2455.5, animating: true, movingFrom: 1933.5, deadlineReached: !earlyReset
+        )
+        #expect(departure == nil)
         if earlyReset {
             #expect(landing.takeIfReady(offset: 1933.5, animating: true) == nil)
         }
@@ -320,15 +323,27 @@ extension ScrollSyncControllerJumpTests {
         #expect(landing.takeIfReady(offset: 1933.5, animating: false) == nil)
     }
 
+    @Test func aStationaryReparseCanReportZeroUntilTheFirstMotionAfterTheDeadline() {
+        let landing = PreviewEagerLanding()
+        let target = PreviewBlockTarget(blockIndex: 80, localProgress: 0)
+        landing.begin(target, line: 161)
+        #expect(landing.takeIfReady(offset: 0, animating: true, deadlineReached: true) == nil)
+        #expect(landing.takeIfReady(offset: 2324.5, animating: true, movingFrom: 1933.5) == nil)
+        #expect(landing.takeIfReady(offset: 2580, animating: true, movingFrom: 2324.5) == nil)
+        #expect(landing.takeIfReady(offset: 2324.5, animating: true, movingFrom: 2580) == nil)
+        #expect(landing.takeIfReady(offset: 1933.5, animating: true, movingFrom: 2324.5)?.target == target)
+        #expect(landing.takeIfReady(offset: 1933.5, animating: false) == nil)
+    }
+
     @Test func aNewRequestOrCancellationRetiresALateLanding() {
         let landing = PreviewEagerLanding()
         let target = PreviewBlockTarget(blockIndex: 80, localProgress: 0)
-        landing.begin(target, line: 161, origin: 1933.5)
+        landing.begin(target, line: 161)
         #expect(landing.takeIfReady(offset: 2455, animating: true, deadlineReached: true) == nil)
-        landing.begin(.init(blockIndex: 20, localProgress: 0), line: 41, origin: 2455)
+        landing.begin(.init(blockIndex: 20, localProgress: 0), line: 41)
         #expect(landing.takeIfReady(offset: 1933.5, animating: false) == nil)
         #expect(landing.takeIfReady(offset: 987, animating: false, deadlineReached: true)?.line == 41)
-        landing.begin(target, line: 161, origin: 987)
+        landing.begin(target, line: 161)
         landing.cancel()
         #expect(landing.takeIfReady(offset: 2455, animating: false, deadlineReached: true) == nil)
     }

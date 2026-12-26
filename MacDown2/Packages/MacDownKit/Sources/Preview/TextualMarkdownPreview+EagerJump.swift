@@ -8,15 +8,16 @@ final class PreviewEagerLanding {
     struct Request {
         let target: PreviewBlockTarget
         let line: Int
-        let origin: Double
     }
 
     private var pending: Request?
+    private var origin: Double?
     private var elapsed = false
     private var travelled = false
 
-    func begin(_ target: PreviewBlockTarget, line: Int, origin: Double) {
-        pending = Request(target: target, line: line, origin: origin)
+    func begin(_ target: PreviewBlockTarget, line: Int) {
+        pending = Request(target: target, line: line)
+        origin = nil
         elapsed = false
         travelled = false
     }
@@ -27,13 +28,20 @@ final class PreviewEagerLanding {
 
     /// Take the request at most once, after both the normal settle
     /// window and either the final frame or an observed return.
-    func takeIfReady(offset: Double, animating: Bool, deadlineReached: Bool = false) -> Request? {
+    func takeIfReady(
+        offset: Double, animating: Bool, movingFrom previousOffset: Double? = nil, deadlineReached: Bool = false
+    ) -> Request? {
         guard let pending else { return nil }
         if deadlineReached {
             elapsed = true
         }
-        let atOrigin = abs(pending.origin - offset) <= 1
-        if !atOrigin {
+        // A reparse clears the frame's measurements even when the clip
+        // does not move. Only its first motion reports the actual origin.
+        if origin == nil {
+            origin = previousOffset
+        }
+        let atOrigin = origin.map { abs($0 - offset) <= 1 } ?? false
+        if origin != nil, !atOrigin {
             travelled = true
         }
         guard elapsed, !animating || (travelled && atOrigin) else { return nil }
@@ -49,11 +57,10 @@ extension TextualMarkdownPreview {
     ) {
         landingVerification?.cancel()
         eagerLanding.cancel()
-        let origin = visibleBlockTracker.scrollOffset
         scroll(to: fraction, preciseBlock: preciseBlock, animated: animated,
                using: proxy, viewportHeight: viewportHeight)
         guard animated, let target = preciseBlock, let line = controller.lastVisibleSourceLine else { return }
-        eagerLanding.begin(target, line: line, origin: origin)
+        eagerLanding.begin(target, line: line)
         landingVerification = Task { @MainActor in
             try? await Task.sleep(for: ScrollSyncController.jumpSettleWindow)
             guard !Task.isCancelled else { return }
@@ -61,12 +68,14 @@ extension TextualMarkdownPreview {
         }
     }
 
-    func checkEagerLanding(using proxy: ScrollViewProxy, deadlineReached: Bool = false) {
+    func checkEagerLanding(
+        using proxy: ScrollViewProxy, movingFrom previousOffset: Double? = nil, deadlineReached: Bool = false
+    ) {
         let key = frameKey
         guard geometryAuthority.ownsFrame(key),
               let request = eagerLanding.takeIfReady(
                   offset: visibleBlockTracker.scrollOffset, animating: geometryAuthority.isAnimating,
-                  deadlineReached: deadlineReached
+                  movingFrom: previousOffset, deadlineReached: deadlineReached
               ),
               let block = displayBlocks[safe: request.target.blockIndex] else { return }
         // Leave the geometry callback before reading its final measurements.

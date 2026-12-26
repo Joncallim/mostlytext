@@ -191,7 +191,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 }
                 .onScrollGeometryChange(for: Double.self) { geometry in
                     geometry.contentOffset.y
-                } action: { _, newOffset in
+                } action: { oldOffset, newOffset in
                     // The reset itself is the first reliable post-layout
                     // signal when the changed block is outside the viewport.
                     // Restore after that geometry turn, before another pane
@@ -209,7 +209,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                         if usesPages {
                             updateMountedPages()
                         } else {
-                            checkEagerLanding(using: proxy)
+                            checkEagerLanding(using: proxy, movingFrom: oldOffset)
                         }
                     }
                     // Source replacement, first layout and scrollTo all emit
