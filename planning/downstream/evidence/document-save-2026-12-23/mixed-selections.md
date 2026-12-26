@@ -222,3 +222,173 @@ Testing.framework. That attempt ran no test. A disk-write diagnostic
 reported no action taken. Both were saved along with 110 individual
 input logs. The guest was shut down and deleted after the log hashes
 were checked.
+
+## Selection when undoing a line move
+
+Undoing a line move must select the same text the reader originally
+selected. Otherwise the next typed letter can replace the beginning of
+a neighboring line. Redo must recover the selection at its new location.
+This applies in both directions and with mixed line endings.
+
+### Two separate failures on 26 December
+
+In the [Xcode app run](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8086297636)
+at `4ce6e622`, both examples observed an automatic group open without
+seeing it close before the next input. They stopped before typing R.
+The same test in an isolated foreground app passed on the later editor
+branch. These observations do not establish why the hosts differed.
+
+In the [ordinary keyboard run](https://github.com/Joncallim/mostlytext/issues/17#issuecomment-8086471422)
+the move and R had distinct Undo steps. Both restored the exact bytes.
+After the second Undo the selection nevertheless included y. In
+`x\r\ny\nz` it spanned four UTF-16 units instead of three. In
+`x\ny\r\nz` it spanned three instead of two. Typing Q in the
+first example reduced the draft to `Q\nz`. Redo of the move in
+the second example put a bare caret at 3 instead of selecting
+`x\r\n` at 2. Keep both files as controls. Preserve the draft,
+disk and saved cursor observations separately.
+
+### Scope and proof
+
+The line command knows both selections. AppKit replays the larger
+text replacement involved in the swap. Keep that text history and
+record the before and after ranges on the same document's existing
+Undo manager. Apply only the selection that belongs to the completed
+replay. A replacement document must discard the old selection along
+with the old history. Do not retain an editor or copy a whole file.
+Keep no-op moves, the application's grouping behavior and unrelated
+commands unchanged.
+
+Exercise two independent aspects of the same gesture.
+
+* Use a real editor, writable binding and window under the package
+  runner. Keep the production automatic grouping, one-second limit,
+  observed opening and closure on that manager, synchronous move
+  capture, first responder, editor identity and selection checks.
+* Also use the mounted app editor. Give each simulated command its
+  own explicit group on the test's manager to make the range regression
+  reachable even in a nested host. Check the two Undos, both Redos,
+  the binding, the line index and replacement by the next letter.
+  This test cannot establish automatic closure. Use the package
+  check and the real keyboard control for that.
+
+Fail the regression before changing production behavior. Verify both
+line endings, more than one cycle, moves in both directions, multiple
+selections, document replacement and boundary no-ops. Check an
+ordinary app through the keyboard and inspect exact draft bytes
+before saving. Keep private signed acceptance separate.
+
+### If the model changes during the command
+
+A pending model replacement can reach the binding before the view.
+It can also arrive while AppKit is processing the swap. The same
+numeric range may be valid in both files and select unrelated text.
+A bounds check cannot decide which document owns that range.
+
+Before a move, check the binding against the last synchronized value
+using the editor's existing replacement code. If that adopts a new
+model, stop. During a transaction, a wholesale history reset cancels
+the remaining edits, outgoing selection and any registration still
+due. A rejected move must leave no history on the replacement. Check
+both arrival orders with six UTF-16 units on each side, then type Q
+and Undo it. All six replacement characters must survive. Also check a
+second edit in the same group. On Redo the later edit must still own
+the resulting caret.
+
+### Results on the line commands
+
+The first mounted app run at `3642038d` failed both tests with 18
+assertions. The foreground editor repeated the keyboard result in
+both LF/CRLF orders. The app test reached the next Q. The text,
+binding and line index all showed the missing y. The isolated
+package run at the same revision also failed. Its inactive window
+left a caret at 5 after undoing typing, in place of the foreground
+app's selection. An otherwise identical editor that had never moved
+a line behaved the same on this typing step. Keep a comparison to
+that control in the package test and an exact selected-range
+assertion in the app.
+
+The first multi-selection fixture at `ee5499ff` started its second
+selection one unit too soon, on a line break. Selecting the named
+letters placed it on the intended non-adjacent line. All four package
+tests at `fd18c697` then failed with eleven wrong selection results,
+including the primary of a pair of selections.
+
+At `8a22e71c` the editor put the original and destination ranges
+around the existing native text actions. The foreground app passed
+all five tests. One of four package tests still failed. When the
+move and an append shared one group, Redo restored the text but
+left the moved range selected instead of the later insertion. The
+first review also identified a binding change during the command.
+At `2ab7cc53` both arrival orders left an unwanted history entry
+and a selection on the new document. Typing Q deleted unrelated
+letters there too.
+
+A local trace showed that replaying an append alone in an inactive
+window could leave the pre-existing selection at (3, 2) even after
+all nine bytes were present. In the grouped case the selection
+marker ran before the native append as intended. The text changed
+again during Redo, with no separate text-change callback. The
+revision advanced on final publication. The trace was diagnostic
+only. It is absent from the app and the validation builds.
+
+The repair checks the binding before a move. The editor's history
+reset also invalidates any remaining part of an edit and its
+selection if a replacement arrives during input. When an outer
+group closes after an additional edit, it retains that edit's last
+selection for Redo. Changing the selection alone does not qualify.
+The manager retains ranges and a revision, with a weak link back to
+the editor. The existing native actions still own all text changes.
+
+At tree `c9093712877be199ba015952ab8f539b28034710` the serial
+package checks passed 38 of 38 in both Debug (3.077 s) and Release
+(47.411 s). These covered line history, mounted line transforms,
+edit transactions and model replacement during composition. The
+first Release composition test alone took 46.609 s. The foreground
+Debug tests passed 54 of 54 in eight suites (8.935 s). Both changes
+from the scoped review were rechecked. These are correctness runs,
+not latency measurements.
+
+The reviewer also asked whether continuing to type in the next
+group could restore a stale insertion. At `4f6b97538668778c1977c028c51e315b7ce32250`
+the test now continues typing in a second group without moving
+the insertion. It checks every Undo, every Redo and the location
+of the next Q, whether or not the system combined the typing.
+The isolated Debug package passed all five line-history tests.
+The foreground Release app passed all 54 methods in the same eight
+suites in 8.516 s, including both forms of this additional check.
+No product file changed between these runs and `15cbe430`.
+The guest session file was checked before and after each app run.
+
+Both foreground runs logged AppKit's
+`NSTextLayoutManagerBreakOnNilContentManager` message during
+`aCancelledCompositionOverASelectionLeavesTheLineIndexCorrect`.
+That separate test passed. This is the previously observed layout
+diagnostic. The log does not identify the historical read in #19.
+
+The locked package builds used the repository resolution with
+testing enabled. App runs used the same real editors and Swift
+Testing entry point described above, serially, with these filters.
+
+* Package, both configurations: `EditorLineMoveHistoryTests`,
+  `EditorLineTransformsIntegrationTests`, `EditorEditTransactionTests`,
+  `EditorCompositionModelReplacementTests`.
+* Foreground: `EditorLineMoveHistoryTests`,
+  `DocumentEditorFindNavigationTests`, the model replacement,
+  host, state and sync composition suites, occurrence selection,
+  selection cache, presented lines and marked lines.
+
+| Raw log | SHA-256 |
+| --- | --- |
+| First foreground failure | `2e275a3a6c9a8717aa4fd69a5ca484a4ea07483074b4851e8f299e6d979fdee7` |
+| Corrected package fixture before repair | `81419e9288fef495eb3edb00d77d75fcf0183b54079309f3ffc4ed8ae1cbec98` |
+| Debug package, 38 | `6809dac5450319969ff67f83d9277b5788047a1167939cb1bb4103e78723e0aa` |
+| Release package, 38 | `72ee5c7096bd2a5b2c32c61746d332047d51592529ca962a4dcaa9492c6da1bc` |
+| Debug foreground, 54 | `d94e39dd7cf40d2811b6ac56634c3dc440053d6d7aa89aadc3804e99c4ea62a0` |
+| Debug continued typing | `ff9bdfcb141cbb4126740192a8f6fa5b726ffd1026fb291005af623ffc60ca56` |
+| Release foreground, 54 | `e9c3dc2ad09fb1b92078e7e2d8b08d4abc7edcbc34339e133def11e886b1a386` |
+
+Ordinary and strict compliance reported zero unverified inputs.
+The separate ordinary keyboard confirmation belongs with the
+combined editor build. These scoped results do not qualify an
+installer or explain the original hosted run-loop difference.
