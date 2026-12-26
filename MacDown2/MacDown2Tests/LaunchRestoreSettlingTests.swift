@@ -36,10 +36,11 @@ struct LaunchRestoreSettlingTests {
         #expect(accepted.map(\.path) == [markdown.path, alias.path])
     }
 
-    func makeCoordinatorWithADirtySession() async throws -> (WindowCoordinator, URL) {
+    func makeCoordinatorWithADirtySession(isolateDocument: Bool = false) async throws -> (WindowCoordinator, URL) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        // Atomic session replacements must not signal the document's directory watcher.
-        let documents = root.appendingPathComponent("Documents", isDirectory: true)
+        // Isolate controlled writes from directory notifications. Folder-open tests
+        // need the original document at the top of their chosen folder.
+        let documents = isolateDocument ? root.appendingPathComponent("Documents", isDirectory: true) : root
         try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
         let file = documents.appendingPathComponent("doc.md")
         try "on disk".write(to: file, atomically: true, encoding: .utf8)
@@ -112,7 +113,7 @@ struct LaunchRestoreSettlingTests {
 extension LaunchRestoreSettlingTests {
     @Test(arguments: [false, true])
     func aFailedRecoveryReadRetainsTheLaunchSessionForRetry(_ unsavedOnly: Bool) async throws {
-        let (coordinator, root) = try await makeCoordinatorWithADirtySession()
+        let (coordinator, root) = try await makeCoordinatorWithADirtySession(isolateDocument: true)
         defer {
             coordinator.controllers.forEach { $0.close() }
             try? FileManager.default.removeItem(at: root)

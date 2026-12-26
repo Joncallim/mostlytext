@@ -5,12 +5,18 @@ import Testing
 import Workspace
 
 extension LaunchRestoreSettlingTests {
+    enum SaveInterruption: CaseIterable {
+        case timerBeforeRetry
+        case timerDuringRetry
+        case secondFileRead
+    }
+
     /// Even a read of unchanged disk bytes advances a restored dirty document.
     /// Exercise the timer during the last possible attempt, and separately
     /// require a refusal when another real observation invalidates that attempt.
-    @Test(arguments: [false, true])
-    func onlyACurrentRestoredDraftCanPublishAcrossAnAutosave(refreshAgain: Bool) async throws {
-        let (coordinator, root) = try await makeCoordinatorWithADirtySession()
+    @Test(arguments: SaveInterruption.allCases)
+    func onlyACurrentRestoredDraftCanPublishAcrossAnAutosave(_ event: SaveInterruption) async throws {
+        let (coordinator, root) = try await makeCoordinatorWithADirtySession(isolateDocument: true)
         defer {
             coordinator.afterSessionPublicationRejected = nil
             coordinator.afterSessionRecoveryPersisted = nil
@@ -23,6 +29,7 @@ extension LaunchRestoreSettlingTests {
         try await prepareRestoredDraftSave(coordinator, original: original)
         let before = try Data(contentsOf: sessionURL)
         let controller = try #require(coordinator.controllers.first)
+        let refreshAgain = event == .secondFileRead
         var captures = 0
         var changedRejections: [Bool] = []
         coordinator.afterSessionPublicationRejected = { superseded, changed in
@@ -34,7 +41,8 @@ extension LaunchRestoreSettlingTests {
             do {
                 if captures == 1 || refreshAgain {
                     try await self.observeRestoredBaseline(controller)
-                } else {
+                }
+                if !refreshAgain, captures == 2 || event == .timerBeforeRetry {
                     try await self.waitForTimer(coordinator, sessionURL: sessionURL, unchanged: before)
                 }
             } catch {
@@ -43,14 +51,7 @@ extension LaunchRestoreSettlingTests {
         }
 
         if refreshAgain {
-            // Quit drains timers, so only the two file observations can displace these captures.
-            let result = await coordinator.saveSessionForTermination()
-            guard case .sessionPublicationFailed = result else {
-                Issue.record("Expected two stale captures to prevent publication, got \(result)")
-                return
-            }
-            #expect(try Data(contentsOf: sessionURL) == before)
-            try await checkRestoredDraft(coordinator, original: original, sessionURL: sessionURL, pinned: false)
+            try await checkRefusal(coordinator, original: original, sessionURL: sessionURL, unchanged: before)
         } else {
             #expect(await coordinator.saveSession())
         }
@@ -62,6 +63,19 @@ extension LaunchRestoreSettlingTests {
             #expect(await coordinator.saveSession())
         }
         try await checkRestoredDraft(coordinator, original: original, sessionURL: sessionURL, pinned: true)
+    }
+
+    private func checkRefusal(
+        _ coordinator: WindowCoordinator, original: TabRecord, sessionURL: URL, unchanged: Data
+    ) async throws {
+        // Quit drains timers, so only the two file observations can displace these captures.
+        let result = await coordinator.saveSessionForTermination()
+        guard case .sessionPublicationFailed = result else {
+            Issue.record("Expected two stale captures to prevent publication, got \(result)")
+            return
+        }
+        #expect(try Data(contentsOf: sessionURL) == unchanged)
+        try await checkRestoredDraft(coordinator, original: original, sessionURL: sessionURL, pinned: false)
     }
 
     private func waitForTimer(_ coordinator: WindowCoordinator, sessionURL: URL, unchanged: Data) async throws {
