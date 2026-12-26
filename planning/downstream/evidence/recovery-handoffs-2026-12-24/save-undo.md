@@ -122,3 +122,90 @@ after the final quit. The 40-record manifest SHA-256 is
 `589366e22e361d9d01e1eb5b37b54d2fb1e79eea82d9cbc343343e9f40447449`.
 The earlier failing keyboard records have a separate manifest,
 `ff27c2b17086be2700e39f28d32e99679e6f2626a8f9eb7117c0ceb0af28659c`.
+
+## Checking the saved version in the full app suite
+
+The [first hosted app run](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8104832201)
+on `34394752` ran 1,105 tests in 185 suites. All four cases of
+`undoCanReturnToTheSavedDeletion` stopped before the first Undo.
+The manager still had one group open. The log did not distinguish
+the two keys or identify the runner's event mode.
+
+### Why the test stopped
+
+The test sent each key to the window and waited for AppKit to
+finish the event. A task can resume without returning to the outer
+event loop. In a disposable macOS 26.6.2 guest the original test
+passed all four cases. For a controlled comparison I recorded group
+notifications and kept the test running in a second run-loop mode
+while it waited for each key to finish. All four cases then stopped
+after Backspace, with one opening and no closure. The 100 waits
+of 10 ms each could finish in that state.
+
+The normal trace showed AppKit finishing the group in the outer
+application event handler. Running a nested Foundation loop worked
+in a standalone experiment but failed in the foreground app, even
+in the default mode. Looking for another event, delivering the key
+through the application and refreshing the windows also left a
+group open. This reproduces the faulty assumption. It does not
+establish the exact schedule on the hosted machine.
+
+### Keeping the test sensitive to a lost Undo step
+
+Two other controls explain the [test change](https://github.com/Joncallim/mostlytext/commit/90b369583934e533c886562089c0f78d628b8adb).
+
+* Starting a group for **both** keys forced them apart. All four
+  cases then passed even with the save repair removed.
+* Ending an automatic group ourselves reproduced the history errors
+  on the broken copy, but the repaired copy raised an exception
+  when the next key tried to register Undo. I stopped that trial
+  and retained its exception and sample.
+
+The test now owns only the Backspace group. It restores automatic
+grouping before starting Save and requires that the deletion can
+still combine with typing. Immediately before the next letter the
+editor must have ended that sequence. AppKit handles the new key.
+[Undo](https://developer.apple.com/documentation/foundation/undomanager/undo%28%29)
+can finish one open event group before replay. The test rejects
+nested groups, checks for the same manager and requires zero open
+groups after Undo. It still checks the text, binding, selection,
+disk bytes, two Undo steps and both Redo steps.
+
+With this arrangement, the recorded trials in the normal and
+delayed modes each passed all four cases. In each mode removing
+only `view.breakUndoCoalescing()` caused 16 history failures.
+The second letter combined with the deletion. Undo selected the
+original a and no earlier Undo step remained.
+
+### Verification without the event recorder
+
+The guest used the test and product code from `90b36958` using
+the [foreground test arrangement](verification.md). The negative
+copy changed only the call above. Each run used a fresh process,
+serial Swift Testing and the committed package versions. The
+Debug negative took 7.367 s. Each of the four combinations failed
+all four history checks and the new check before typing. With the
+call restored the focused Debug run passed in 3.489 s.
+The focused Release run passed in 3.033 s.
+
+| Selection | Debug | Release |
+|---|---:|---:|
+| Session restoration, including all four save cases | 43 in 213.177 s | 43 in 157.969 s within the combined run |
+| Composition and line moves with automatic grouping controls | 14 in 2.636 s | 14 in 2.446 s |
+| Launch, recovery, document ownership, Finder moves and restoration | — | 159 in 15 suites, 311.429 s |
+
+The combined run had no skips. The groups overlap. These are
+foreground engineering checks, using a separate entry point for
+Swift Testing. They do not establish spontaneous closure of the
+first Backspace in the app test host or acceptance of a signed
+installer. The earlier ordinary keyboard result stands on its
+tested build. An independent reviewer checked the test change,
+group balance, real keyboard delivery and the recorded comparison.
+No production code changed in this step.
+
+| Local evidence | SHA-256 |
+|---|---|
+| First hosted log | `23d267ac84c15aa538e2d4883c399f65423b12edb79076d8555b5b7184889693` |
+| Comparison of guest inputs | `e5c05c5b17c0347f412f7713cfa50a789d2ced33d0841b834e3763cabb1e362e` |
+| Debug without the save break | `d80e7aa42a197c92340e8f587655aa66c6be1f15ca7fa5bc449650b617631ab1` |
+| Guest results including rejected controls | `4f3213eff5c7e5a6dfb2a420775bfb459253fa07cb9847ba099a5e6ebcdf3415` |

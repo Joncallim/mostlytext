@@ -641,5 +641,23 @@ up to 34 minutes 44 seconds. The 23 passing Debug jobs took up to
 Debug keeps 35. The individual build and test deadlines, executable
 identity checks, all six combinations and all 13 steps stay unchanged.
 The parsed workflow comparison, actionlint and 30 controls passed.
-Independent review confirmed the change in scope. Only a successful
-execution on the new revision can supply the missing hosted result.
+Independent review confirmed the change in scope.
+
+All six combinations passed on [34394752](https://github.com/Joncallim/mostlytext/actions/runs/51979623252).
+The three Release jobs took 27 minutes 7 seconds, 28 minutes
+37 seconds and 34 minutes 37 seconds from start to finish.
+The [archive comparison](https://github.com/Joncallim/mostlytext/issues/13#issuecomment-8105822972)
+records which checks failed after removing each behavior and
+which passed after restoration. The earlier incomplete job stays
+in the record.
+
+## Undo after deleting a letter and saving
+
+The [first app-suite failure on that revision](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8104832201)
+was a separate problem. The [save test investigation](save-undo.md#checking-the-saved-version-in-the-full-app-suite)
+records the rejected controls, the four failing cases with the save
+break removed and the subsequent check with normal save behavior.
+Only the mounted test changed under `MacDown2` at `90b36958`.
+The app and package trees stayed at
+`c157fdc524b5573adae8f366b5d449caf2316946` and
+`c2342666e3e639642d7c9d4ff79ec382b8194565`, respectively.
