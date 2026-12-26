@@ -66,12 +66,14 @@ public extension EditorTextSystem {
         guard !textView.hasMarkedText(), snapshot.selectedRange == selectedRange,
               snapshot.scrollOffset >= 0, snapshot.scrollOffset.isFinite else { return }
         let pixelsOnly = snapshot.topVisibleUTF16Offset == nil && snapshot.topVisibleFragmentOffset == nil
-        // An unwrapped caret can be outside the pane even at the very top.
-        let column = restoreColumn && textView.isHorizontallyResizable && snapshot.selectedRange.length == 0 &&
-            snapshot.selectedRange.location > 0
+        // An inactive tab starts with default wrapping. Remember its saved
+        // column even at y = 0 and check the real setting after attachment.
+        let selection = snapshot.selectedRange
+        let column = restoreColumn && selection.length == 0 && selection.location > 0 &&
+            (isDetachedFromEditorView || textView.isHorizontallyResizable)
         guard pixelsOnly ? (snapshot.scrollOffset > 0 || column) : hasReadingAnchor(snapshot) else { return }
         cancelPendingExternalViewport()
-        readingRequest = EditorReadingRequest(column: column ? snapshot.selectedRange : nil)
+        readingRequest = EditorReadingRequest(column: column ? selection : nil)
         pendingExternalViewport = snapshot
         pendingExternalViewportRevision = editRevision
         pendingScrollOffset = snapshot.scrollOffset
