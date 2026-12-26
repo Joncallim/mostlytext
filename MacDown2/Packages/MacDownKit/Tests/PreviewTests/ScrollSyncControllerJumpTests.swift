@@ -242,3 +242,56 @@ struct ScrollSyncControllerJumpTests {
         #expect(!controller.isJumping)
     }
 }
+
+extension ScrollSyncControllerJumpTests {
+    private func jumpController() -> ScrollSyncController {
+        let blocks = [
+            PreviewBlock(kind: .heading(level: 1), source: "# First", lineRange: 1 ... 1),
+            PreviewBlock(kind: .heading(level: 1), source: "# Target", lineRange: 3 ... 3),
+            PreviewBlock(kind: .paragraph, source: "tall", lineRange: 5 ... 25),
+            PreviewBlock(kind: .paragraph, source: "end", lineRange: 27 ... 27),
+        ]
+        return ScrollSyncController(
+            map: ScrollSyncMap(blocks: blocks), blockHeights: [0: 3959, 1: 50, 2: 1400, 3: 20]
+        )
+    }
+
+    @Test func interruptedEagerJumpChecksTheVisibleOffsetUntilSuperseded() throws {
+        let controller = jumpController()
+        controller.jump(toLine: 3)
+        let target = try #require(controller.targetPreviewBlock)
+        func missed(_ offset: Double) -> Bool {
+            controller.missedEagerJump(target, line: 3, offset: offset, viewportHeight: 552, insets: (16, 8))
+        }
+        #expect(!missed(1933.5))
+        controller.targetPreviewBlock = nil
+        controller.targetPreviewFraction = nil
+        #expect(missed(1933.5))
+        #expect(missed(2455.5))
+        #expect(!missed(3974.5))
+        #expect(!missed(3983))
+        #expect(missed(4100))
+        controller.queueHeadingJump(toLine: 1, animated: false) { true }
+        #expect(!missed(1933.5))
+        _ = controller.consumeHeadingJump()
+        #expect(!missed(1933.5))
+    }
+
+    @Test func eagerJumpAcceptsClampingAndThePositionWithinATallBlock() throws {
+        let controller = jumpController()
+        for line in [1, 15, 27] {
+            controller.jump(toLine: line)
+            let target = try #require(controller.targetPreviewBlock)
+            controller.targetPreviewBlock = nil
+            controller.targetPreviewFraction = nil
+            let progress = target.localProgress
+            let position = line == 1 ? 0 : line == 27 ? 4909 : 4025 + progress * 848
+            #expect(!controller.missedEagerJump(
+                target, line: line, offset: position, viewportHeight: 552, insets: (16, 8)
+            ))
+            #expect(controller.missedEagerJump(
+                target, line: line, offset: 1000, viewportHeight: 552, insets: (16, 8)
+            ))
+        }
+    }
+}

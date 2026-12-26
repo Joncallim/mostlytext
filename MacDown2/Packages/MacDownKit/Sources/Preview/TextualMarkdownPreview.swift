@@ -201,9 +201,11 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                             controller.reanchorPreviewAfterContentChange()
                         }
                     }
-                    if usesPages, geometryAuthority.ownsFrame(frameKey) {
+                    if geometryAuthority.ownsFrame(frameKey) {
                         visibleBlockTracker.recordViewportOffset(newOffset, frameKey: frameKey)
-                        updateMountedPages()
+                        if usesPages {
+                            updateMountedPages()
+                        }
                     }
                     // Source replacement, first layout and scrollTo all emit
                     // geometry. Only an actual Preview interaction may drive
@@ -286,7 +288,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     let animated = controller.animatesNextPreviewScroll
                     let preciseBlock = controller.targetPreviewBlock
                     controller.animatesNextPreviewScroll = false
-                    scroll(
+                    scrollEager(
                         to: fraction,
                         preciseBlock: preciseBlock,
                         animated: animated,
@@ -324,7 +326,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     if usesPages {
                         navigatePaged(to: target.block, animated: target.animated)
                     } else {
-                        scroll(
+                        scrollEager(
                             to: 0, preciseBlock: target.block, animated: target.animated,
                             using: proxy, viewportHeight: Double(viewportGeometry.size.height)
                         )
@@ -335,6 +337,37 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     clearPagedNavigation()
                 }
             }
+        }
+    }
+}
+
+private extension TextualMarkdownPreview {
+    /// A width change can interrupt an explicit jump without an idle
+    /// callback. Check once, independently of the arrival of more frames.
+    /// Direct gestures, disappearance and replacement already cancel
+    /// landingVerification. A later editor request supersedes it here.
+    func scrollEager(
+        to fraction: Double, preciseBlock: PreviewBlockTarget?, animated: Bool,
+        using proxy: ScrollViewProxy, viewportHeight: Double
+    ) {
+        landingVerification?.cancel()
+        scroll(to: fraction, preciseBlock: preciseBlock, animated: animated,
+               using: proxy, viewportHeight: viewportHeight)
+        guard animated, let target = preciseBlock, let line = controller.lastVisibleSourceLine,
+              let block = displayBlocks[safe: target.blockIndex] else { return }
+        let key = frameKey
+        landingVerification = Task { @MainActor in
+            try? await Task.sleep(for: ScrollSyncController.jumpSettleWindow)
+            guard !Task.isCancelled, geometryAuthority.ownsFrame(key),
+                  !geometryAuthority.allowsGeometry(for: key) else { return }
+            let height = visibleBlockTracker.viewportHeight
+            let gap = target.blockIndex == 0 ? 0 : PreviewTypography.gapAbove(block.kind)
+            heightBatch.flush(to: controller)
+            guard controller.missedEagerJump(
+                target, line: line, offset: visibleBlockTracker.scrollOffset,
+                viewportHeight: height, insets: (Self.previewPadding, gap)
+            ) else { return }
+            scroll(to: 0, preciseBlock: target, animated: false, using: proxy, viewportHeight: height)
         }
     }
 }
