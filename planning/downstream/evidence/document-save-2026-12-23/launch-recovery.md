@@ -74,3 +74,57 @@ Run the affected restore and publication controls first, then
 the related command, selection and recovery cases in the guest and
 the required hosted checks. Keep signed launch and Quit testing
 on the release checklist.
+
+## Verification on 26 December 2026
+
+[The first failures and the fixes](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8091939224)
+remain separate results. On `01f5b6ee` the new test found an intervening
+write, an explicit refusal, three captures and two rejections. With
+[the existing writer priority change](../redo-recovery-2026-12-24/README.md)
+included, all four cases passed at `98745b13`. Two later findings
+changed only the tests.
+
+* Both folder-open cases failed in the first wider run. They still
+  needed the top-level document. Keep the original layout by default
+  and give just the two publication tests separate directories.
+* Independent review found that a timer finishing before the retry
+  could correctly clear its handle. A new case exposed this at
+  `6ece1e55`. Capture the exact task in the matched observation,
+  await its uncancelled completion within five seconds and propagate
+  any recorded error once. Test completion before retry and a wait
+  in the retry callback. The second case does not timestamp the
+  instant the timer woke. Check the unchanged disk session while the
+  writer is busy, the two captures, rejection count and final tab
+  setting in both cases. Re-review found no further blocker in the
+  changed test and fixture.
+
+At [370a1611](https://github.com/Joncallim/mostlytext/commit/370a16112416d31c0806aac38c43cc22e95c5688)
+the application and tests came from `MacDown2` tree
+`7c016eed55614b3e47cd675295c203704f881a46`. The locked Xcode build
+used the testable app with a local foreground Swift Testing entry
+point in a disposable macOS 26.6.2 guest. App tests were built into
+the module, removing the test import. The selected suites ran
+serially with no skipped tests. The same 1,658 Swift source files
+were checked against the checkout and harness in both configurations.
+The diagnostic tracing used for the reproduction was absent.
+
+| Scope | Tests | Seconds | Log SHA-256 |
+|---|---:|---:|---|
+| Debug, two restore routes, two folder routes and three save interruptions | 3 | 10.821 | `0f88379ba9b1e86e3fbd8df83128d313172c0affd5b559476cbfd99c8cf2f9b9` |
+| Debug, 15 related suites | 131 | 197.590 | `63559bd55886816f2e74acb309cce9ee7567bcb69faa4750b6a8e66223e02716` |
+| Release, same selection | 131 | 187.740 | `c0225d09d10390d2a4bf4094540f0f7cf854a94417be99c4684e6e6a6eaf925a` |
+
+The wider selection covered saved and unsaved launches, Quit,
+disk changes, window ownership, session view state, Save As, opening
+documents from commands, piped text and installation startup.
+The [publication test](../../../../MacDown2/MacDown2Tests/LaunchRestoreSettlingTests+Publication.swift)
+and [restore cases](../../../../MacDown2/MacDown2Tests/LaunchRestoreSettlingTests.swift)
+can also run in the regular app test target under
+`MacDown2Tests/LaunchRestoreSettlingTests`.
+
+Strict lint and formatting passed on the 13 Swift files changed
+since `83a603ca`. All 64 language guard tests passed. The updated
+plain-string inventory covered 848 production inputs. Ordinary and
+strict compliance each reported zero unverified items. Keep the
+regular hosted tests and signed installed launch and Quit checks
+as separate gates.
