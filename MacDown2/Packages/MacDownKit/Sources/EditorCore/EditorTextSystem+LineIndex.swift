@@ -1,4 +1,13 @@
 import AppKit
+import Observation
+
+/// Observed independently of the editor and its highlighter. Cancelling
+/// marked input can restore the same bytes without publishing a document edit.
+@MainActor
+@Observable
+public final class EditorCompositionState {
+    public internal(set) var settlement: UInt = 0
+}
 
 extension EditorTextSystem {
     /// Called once per atomic edit this text system observes — including
@@ -25,6 +34,8 @@ extension EditorTextSystem {
     /// existing `liveSourceLength` makes.
     func noteIncrementalEdit(editedRange: NSRange, replacementUTF16Length: Int) {
         let live = assistTextSource ?? (text as NSString)
+        let conversion = pendingLineEndingEdit
+        pendingLineEndingEdit = nil
         // Marked-text (IME / dead-key) edits post no `didChange`, so the index never saw them; the
         // commit's edit would then be applied to a stale index and scan out of bounds. When the index's
         // length does not account for this edit exactly, rebuild instead of patching.
@@ -32,12 +43,22 @@ extension EditorTextSystem {
             rebuildLineIndex()
             return
         }
+        let oldLength = lineIndex.utf16Length
         lineIndex.applying(
             editedRange: editedRange,
             replacementUTF16Length: replacementUTF16Length,
             newText: assistTextSource ?? (text as NSString)
         )
-        textChangeObserver?(.edit(range: editedRange, replacementLength: replacementUTF16Length))
+        if let conversion {
+            guard conversion.span == editedRange, conversion.replacementLength == replacementUTF16Length,
+                  conversion.sourceLength == oldLength else {
+                textChangeObserver?(.untracked)
+                return
+            }
+            textChangeObserver?(.lineEndings(conversion))
+        } else {
+            textChangeObserver?(.edit(range: editedRange, replacementLength: replacementUTF16Length))
+        }
     }
 
     /// Brings the line index in step after one change notification. Inside a multi-range transaction the
@@ -63,6 +84,12 @@ extension EditorTextSystem {
             } else {
                 notifyEdit(pending)
             }
+        } else if let mark = (textView as? EditorTextView)?.markedLines,
+                  !mark.isCovered(by: pending?.range) {
+            // AppKit can commit only the last of several disjoint marks.
+            // Equal total lengths cannot prove an earlier break stayed put.
+            // Find must not remap a selection using an incomplete edit either.
+            rebuildLineIndex()
         } else if let pending {
             noteIncrementalEdit(editedRange: pending.range, replacementUTF16Length: pending.replacementUTF16Length)
         } else {
@@ -94,7 +121,12 @@ extension EditorTextSystem {
         isPublishingCompositionEnd = true
         textView.didChangeText()
         isPublishingCompositionEnd = false
+        if needsMetricsAfterComposition {
+            needsMetricsAfterComposition = false
+            metricsStore.resumeAfterComposition(in: self)
+        }
         compositionEndedObserver?()
+        composition.settlement &+= 1
     }
 
     /// Full rebuild for edit paths that bypass the incremental hook above

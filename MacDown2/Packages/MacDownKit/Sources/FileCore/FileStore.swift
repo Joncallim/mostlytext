@@ -131,46 +131,6 @@ public struct FileStore: Sendable {
         try readStableBytes(from: url).revision
     }
 
-    private func readStableBytes(from url: URL) throws(FileStoreError) -> (data: Data, revision: FileRevision) {
-        guard url.isFileURL else { throw .invalidURL }
-
-        for attempt in 0 ..< 2 {
-            let before = try metadata(at: url)
-            guard before.isRegularFile else { throw .notRegularFile }
-
-            let data: Data
-            do {
-                // A mapped region can reflect subsequent mutations while it is
-                // being hashed/decoded. Snapshot reads need owned immutable
-                // bytes, with the metadata checks bracketing that copy.
-                data = try Data(contentsOf: url)
-            } catch {
-                throw mapReadError(error)
-            }
-
-            let after = try metadata(at: url)
-            let stable = metadataIsStable(before, after) && after.fileSize == data.count
-            guard stable else {
-                if attempt == 0 {
-                    continue
-                }
-                throw .fileChangedDuringRead
-            }
-
-            return (
-                data,
-                FileRevision(
-                    url: url.standardizedFileURL,
-                    modificationDate: after.modificationDate,
-                    fileSize: data.count,
-                    fileObjectID: after.fileObjectID,
-                    sha256: sha256(data)
-                )
-            )
-        }
-        throw .fileChangedDuringRead
-    }
-
     /// Writes `content` to `url` atomically.
     ///
     /// The implementation writes to a sibling temporary file and then replaces
@@ -195,10 +155,10 @@ public struct FileStore: Sendable {
         within root: FileStoreRootAuthority? = nil
     ) throws(FileStoreError) -> FileRevision {
         guard url.isFileURL else { throw .invalidURL }
-        let (expectedRevision, requireAbsent) = Self.resolveBaseline(expectedRevision, destinationBaseline)
+        let baseline = Self.resolveBaseline(expectedRevision, destinationBaseline)
         // Root-anchored publication is currently only used for a reviewed
         // existing file. Its displaced revision must be verified after swap.
-        guard root == nil || expectedRevision != nil else { throw .fileChangedDuringRead }
+        guard root == nil || baseline.revision != nil else { throw .fileChangedDuringRead }
 
         guard let data = encodedData(content, encoding: encoding, bom: bom) else {
             throw .textNotRepresentable(attempted: FileEncodingMetadata(encoding: encoding, bom: bom))
@@ -206,8 +166,7 @@ public struct FileStore: Sendable {
 
         do {
             return try FilePublicationLocks.shared.withLock(for: url.standardizedFileURL) {
-                try writeLocked(to: url, data: data, expectedRevision: expectedRevision,
-                                requireAbsent: requireAbsent, root: root)
+                try writeLocked(to: url, data: data, baseline: baseline, root: root)
             }
         } catch {
             throw mapWriteError(error)
@@ -224,13 +183,15 @@ public struct FileStore: Sendable {
     private func writeLocked(
         to url: URL,
         data: Data,
-        expectedRevision: FileRevision?,
-        requireAbsent: Bool = false,
-        root: FileStoreRootAuthority? = nil
+        baseline: PublicationBaseline,
+        root: FileStoreRootAuthority?
     ) throws(FileStoreError) -> FileRevision {
+        let expectedRevision = baseline.revision
+        let requireAbsent = baseline.requiresAbsence
+        let authorization = baseline.authorization
+        try authorization?.validate(url)
         if let expectedRevision {
-            let actual = try readRevision(from: url)
-            guard actual.isSameObjectAndContent(as: expectedRevision) else { throw .fileChangedDuringRead }
+            try verifyCurrentRevision(expectedRevision, at: url, under: root)
         }
         try requireAbsentIfNeeded(requireAbsent, at: url)
 
@@ -242,6 +203,7 @@ public struct FileStore: Sendable {
             throw mapWriteError(error)
         }
         defer { privateDirectory.removeIfEmpty() }
+        try authorization?.validate(url, openedParent: privateDirectory.parent)
         let temporaryURL = privateDirectory.url.appendingPathComponent("stage")
         var stage: FileStoreStage?
         do {
@@ -263,9 +225,7 @@ public struct FileStore: Sendable {
             // non-cooperating writer that wins after this check is therefore
             // restored instead of being overwritten.
             if let expectedRevision {
-                let actual = try readRevision(from: url)
-                guard actual.isSameObjectAndContent(as: expectedRevision)
-                else { throw FileStoreError.fileChangedDuringRead }
+                try verifyCurrentRevision(expectedRevision, at: url, under: root)
             }
             // Test seam deliberately positioned in the former verification to
             // replacement window. The conditional swap below must preserve a
@@ -274,6 +234,7 @@ public struct FileStore: Sendable {
             try created.verifyBeforePublication()
             guard privateDirectory.isStillNamed() else { throw FileStoreError.fileChangedDuringRead }
             try beforeStagePublication?(temporaryURL)
+            try authorization?.validate(url, openedParent: privateDirectory.parent)
             try publishStaged(to: url, expectedRevision: expectedRevision,
                               requireAbsent: requireAbsent, stage: created, privateDirectory: privateDirectory)
             try afterReplacement?(url)
@@ -281,17 +242,11 @@ public struct FileStore: Sendable {
             try failAfterStageCleanup(stage, temporaryURL: temporaryURL, error: error)
         }
 
-        let published = try readRevision(from: url)
-        guard published.fileSize == data.count, published.sha256 == sha256(data) else {
-            // A concurrent writer replaced our destination before we could
-            // establish its baseline. Do not return that foreign revision as a
-            // successful save: callers must remain dirty and reconcile it.
-            throw .fileChangedDuringRead
-        }
-        return published
+        return try verifyPublication(at: url, under: root, stage: stage, data: data,
+                                     conditional: expectedRevision != nil || requireAbsent)
     }
 
-    private func metadata(at url: URL) throws(FileStoreError) -> FileMetadata {
+    func metadata(at url: URL) throws(FileStoreError) -> FileMetadata {
         let attributes: [FileAttributeKey: Any]
         do {
             attributes = try FileManager.default.attributesOfItem(atPath: url.path)
@@ -314,20 +269,8 @@ public struct FileStore: Sendable {
         )
     }
 
-    private func sha256(_ data: Data) -> String {
+    func sha256(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-    }
-
-    private func metadataIsStable(_ before: FileMetadata, _ after: FileMetadata) -> Bool {
-        let identityMatches: Bool = if let beforeID = before.fileObjectID, let afterID = after.fileObjectID {
-            beforeID == afterID
-        } else {
-            true
-        }
-        return identityMatches
-            && before.fileSize == after.fileSize
-            && before.modificationDate == after.modificationDate
-            && before.isRegularFile == after.isRegularFile
     }
 
     static var publicationLockCountForTesting: Int {

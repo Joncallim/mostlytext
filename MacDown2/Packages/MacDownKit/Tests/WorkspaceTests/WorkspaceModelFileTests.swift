@@ -6,6 +6,8 @@ import Testing
 @MainActor
 @Suite("WorkspaceModelFileOperations")
 struct WorkspaceModelFileTests {
+    private let storage = WorkspaceTestStorage()
+
     // MARK: - Open file
 
     @Test func openFileLoadsDocument() async {
@@ -17,7 +19,7 @@ struct WorkspaceModelFileTests {
         let panel = FakeFilePanelProvider()
         panel.nextFileURL = url
 
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         await model.openFile()
 
         #expect(model.activeDocument?.text == "# Hello")
@@ -27,7 +29,7 @@ struct WorkspaceModelFileTests {
 
     @Test func openFileCancelledLeavesWorkspaceEmpty() async {
         let panel = FakeFilePanelProvider()
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         await model.openFile()
         #expect(model.activeDocument == nil)
     }
@@ -43,7 +45,7 @@ struct WorkspaceModelFileTests {
         let panel = FakeFilePanelProvider()
         panel.nextFileURL = firstURL
 
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         await model.openFile()
         model.tabStore.updateActiveDocument { $0.updatingText("edited") }
 
@@ -64,7 +66,7 @@ struct WorkspaceModelFileTests {
         let panel = FakeFilePanelProvider()
         panel.nextFileURL = url
 
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         await model.openFile()
         model.newDocument()
         panel.nextFileURL = url
@@ -85,7 +87,7 @@ struct WorkspaceModelFileTests {
         let panel = FakeFilePanelProvider()
         panel.nextFileURL = url
 
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         await model.openFile()
         model.tabStore.updateActiveDocument { $0.updatingText("new") }
 
@@ -104,7 +106,7 @@ struct WorkspaceModelFileTests {
         let panel = FakeFilePanelProvider()
         panel.nextSaveURL = url
 
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("content") }
 
@@ -118,7 +120,7 @@ struct WorkspaceModelFileTests {
 
     @Test func saveCancelledKeepsDocumentOpenAndDirty() async {
         let panel = FakeFilePanelProvider()
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("content") }
 
@@ -129,7 +131,7 @@ struct WorkspaceModelFileTests {
     }
 
     @Test func saveWithoutDocumentSetsError() async {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         await model.save()
 
         if case .noActiveDocument = model.lastError {
@@ -157,7 +159,7 @@ struct WorkspaceModelFileTests {
         let panel = FakeFilePanelProvider()
         panel.nextFileURL = url
 
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         await model.openFile()
         model.tabStore.updateActiveDocument { $0.updatingText("edited") }
 
@@ -179,7 +181,7 @@ struct WorkspaceModelFileTests {
         _ = try store.write("baseline", to: url)
         let panel = FakeFilePanelProvider()
         panel.nextFileURL = url
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         await model.openFile()
         model.tabStore.updateActiveDocument { $0.updatingText("local") }
         _ = try store.write("disk", to: url)
@@ -207,10 +209,10 @@ struct WorkspaceModelFileTests {
         let store = FileStore(afterBaselineVerification: { url in
             try Data("external during debounce".utf8).write(to: url, options: .atomic)
         })
-        let document = try FileDocument(fileURL: url, fileStore: store)
+        let document = try FileDocument(fileURL: url, fileStore: store, recoveryBuffer: storage.buffer)
             .load()
             .edited(text: "local edit")
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let tabStore = storage.makeTabStore()
         tabStore.newTab(document: document)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore())
 
@@ -234,7 +236,7 @@ struct WorkspaceModelFileTests {
         _ = try store.write("baseline", to: url)
         let panel = FakeFilePanelProvider()
         panel.nextFileURL = url
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         await model.openFile()
         model.tabStore.updateActiveDocument { $0.updatingText("first local") }
         await model.save()
@@ -260,10 +262,10 @@ struct WorkspaceModelFileTests {
         _ = try FileStore().write("baseline", to: url)
         let barrier = SavePublicationBarrier()
         let delayedStore = FileStore(afterBaselineVerification: { _ in barrier.arriveAndWait() })
-        let document = try FileDocument(fileURL: url, fileStore: delayedStore)
+        let document = try FileDocument(fileURL: url, fileStore: delayedStore, recoveryBuffer: storage.buffer)
             .load()
             .edited(text: "first local")
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let tabStore = storage.makeTabStore()
         tabStore.newTab(document: document)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore())
 

@@ -18,7 +18,8 @@ struct InstallationMigrationTests {
         #expect(!prepared.isComplete && prepared.adoptsDevelopment)
         #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
         let ready = try await fixture.finish(actor, prepared: prepared, source: source)
-        let original = try Data(contentsOf: fixture.development.appendingPathComponent("Recovery/exact.recovery.md"))
+        let sourceURL = fixture.development.appendingPathComponent("Recovery/exact.recovery.md")
+        let original = try Data(contentsOf: sourceURL)
         let working = try Data(contentsOf: ready.locations.recovery.appendingPathComponent("exact.recovery.md"))
         let backup = try Data(contentsOf: ready.locations.preservedDirectory
             .appendingPathComponent("Recovery/exact.recovery.md"))
@@ -31,6 +32,12 @@ struct InstallationMigrationTests {
         ) ==
             0)
         #expect(workingInfo.st_ino != backupInfo.st_ino)
+        var recorded = stat()
+        try #require(stat(sourceURL.path, &recorded) == 0)
+        for copy in [workingInfo, backupInfo] {
+            #expect(copy.st_mtimespec.tv_sec == recorded.st_mtimespec.tv_sec)
+            #expect(copy.st_mtimespec.tv_nsec == recorded.st_mtimespec.tv_nsec)
+        }
         #expect(!FileManager.default
             .isExecutableFile(atPath: ready.locations.commands.appendingPathComponent("owned.sh").path))
         try Data("later edit".utf8).write(to: ready.locations.recovery.appendingPathComponent("exact.recovery.md"))
@@ -175,5 +182,170 @@ struct InstallationMigrationTests {
         #expect(throws: LegacyMigrationFailure.busy) { try fixture.makeActor() }
         await actor.close()
         let second = try fixture.makeActor(); await second.close()
+    }
+}
+
+extension InstallationMigrationTests {
+    /// The first installer recorded original dates in its plan but only
+    /// transferred file bytes. Recreate that exact interrupted boundary.
+    @Test(arguments: ["single", "ordered", "reverseState", "reverseSource", "tied"])
+    func earlierPublishedDraftsRequireTheSameChoice(scenario: String) async throws {
+        let fixture = try InstallationFixture(); defer { fixture.cleanup() }
+        let prefix = String(repeating: "a", count: 64)
+        let base = prefix + ".recovery.md"
+        let recent = prefix + "." + UUID().uuidString + ".recovery.md"
+        try fixture.put("old", relative: "Recovery/" + base)
+        let original = fixture.development.appendingPathComponent("Recovery")
+        try setDraftDate(original, base, 1_500_000_000)
+        if scenario != "single" {
+            try fixture.put("new", relative: "Recovery/" + recent)
+            try setDraftDate(original, recent, 1_600_000_000)
+        }
+        let actor = try fixture.makeActor()
+        let source = try fixture.source()
+        let staged = try await actor.prepare(
+            sourcePreferences: source,
+            currentPreferences: fixture.publisher.snapshot()
+        )
+        let ready = try await actor.publishFiles(staged)
+        await actor.close()
+        let state = ready.locations.recovery
+        let backup = ready.locations.preservedDirectory.appendingPathComponent("Recovery")
+        for (folder, reverse) in [(state, "reverseState"), (backup, "reverseSource")] {
+            try setDraftDate(folder, base, 1_700_000_000)
+            if scenario != "single" {
+                let delta: Double = scenario == "tied" ? 0 : (scenario == reverse ? -30 : 30)
+                try setDraftDate(folder, recent, 1_700_000_000 + delta)
+            }
+        }
+        let reopened = try fixture.makeActor()
+        if scenario == "single" || scenario == "ordered" {
+            let pending = try #require(try await reopened.resumePublished())
+            let finished = try await fixture.finish(reopened, prepared: pending, source: source)
+            #expect(finished.locations.recovery == state)
+        } else {
+            await #expect(throws: LegacyMigrationFailure.changedStorage) { try await reopened.resumePublished() }
+        }
+        await reopened.close()
+        for folder in [original, state, backup] {
+            #expect(try Data(contentsOf: folder.appendingPathComponent(base)) == Data("old".utf8))
+        }
+    }
+
+    private func setDraftDate(_ folder: URL, _ name: String, _ seconds: Double) throws {
+        try FileManager.default.setAttributes(
+            [.modificationDate: Date(timeIntervalSince1970: seconds)],
+            ofItemAtPath: folder.appendingPathComponent(name).path
+        )
+    }
+
+    @Test func freshlyStagedDatesAreVerifiedBeforePublishing() async throws {
+        let fixture = try InstallationFixture(); defer { fixture.cleanup() }
+        let actor = try fixture.makeActor()
+        try fixture.put("original", relative: "Recovery/a.recovery.md")
+        let prepared = try await actor.prepare(sourcePreferences: fixture.source(),
+                                               currentPreferences: fixture.publisher.snapshot())
+        try setDraftDate(prepared.locations.recovery, "a.recovery.md", 1_500_000_000)
+        await #expect(throws: LegacyMigrationFailure.changedStorage) { try await actor.publishFiles(prepared) }
+        await actor.close()
+    }
+}
+
+extension InstallationMigrationTests {
+    @Test(arguments: ["legacy", "suffix", "nested"])
+    func independentDraftNamesNeverCompeteOnResume(scenario: String) async throws {
+        let fixture = try InstallationFixture(); defer { fixture.cleanup() }
+        let hash = String(repeating: "b", count: 64)
+        let base = scenario == "legacy" ? "file___Users_writer_Todo.md" : hash
+        let extra = switch scenario {
+        case "legacy": "file___Users_writer_Todo.txt"
+        case "nested": "Archive/" + hash + "." + UUID().uuidString
+        default: hash + ".backup"
+        }
+        let first = base + ".recovery.md"
+        let second = extra + ".recovery.md"
+        let original = fixture.development.appendingPathComponent("Recovery")
+        try fixture.put("first", relative: "Recovery/" + first)
+        try fixture.put("second", relative: "Recovery/" + second)
+        try setDraftDate(original, first, 1_500_000_000)
+        try setDraftDate(original, second, 1_600_000_000)
+        let actor = try fixture.makeActor()
+        let staged = try await actor.prepare(sourcePreferences: fixture.source(),
+                                             currentPreferences: fixture.publisher.snapshot())
+        let ready = try await actor.publishFiles(staged)
+        await actor.close()
+        try setDraftDate(ready.locations.recovery, first, 1_700_000_000)
+        let reopened = try fixture.makeActor()
+        let resumed = try #require(try await reopened.resumePublished())
+        #expect(!resumed.isComplete)
+        #expect(try await reopened.retireUnapplied(currentPreferences: fixture.publisher.snapshot()))
+        await reopened.close()
+    }
+
+    @Test(arguments: ["unchanged", "moved", "reverseState", "reverseSource", "acknowledged"])
+    func interruptedPathHandoffChecksOnlyThePendingDraftChoice(scenario: String) async throws {
+        let fixture = try InstallationFixture(); defer { fixture.cleanup() }
+        let hash = String(repeating: "a", count: 64)
+        let direct = hash + ".recovery.md"
+        let newer = hash + "." + UUID().uuidString + ".recovery.md"
+        let original = fixture.development.appendingPathComponent("Recovery")
+        try fixture.put("direct", relative: "Recovery/" + direct)
+        try fixture.put("uuid", relative: "Recovery/" + newer)
+        try setDraftDate(original, direct, 1_500_000_000)
+        try setDraftDate(original, newer, 1_600_000_000)
+        let actor = try fixture.makeActor()
+        let source = try fixture.source()
+        let prepared = try await actor.prepare(
+            sourcePreferences: source,
+            currentPreferences: fixture.publisher.snapshot()
+        )
+        let ready = try await fixture.finish(actor, prepared: prepared, source: source)
+        if scenario == "acknowledged" {
+            try await actor.acknowledgePaths(ready)
+        }
+        await actor.close()
+        let saved = ready.locations.preservedDirectory.appendingPathComponent("Recovery")
+        let state = ready.locations.recovery
+        if scenario == "moved" {
+            try FileManager.default.moveItem(at: state.appendingPathComponent(newer),
+                                             to: state.appendingPathComponent("destination.recovery.md"))
+        } else if scenario != "unchanged" {
+            try setDraftDate(scenario == "reverseSource" ? saved : state, direct, 1_700_000_000)
+        }
+        let reopened = try fixture.makeActor()
+        let resumed = try #require(try await reopened.resumePublished())
+        try #require(resumed.isComplete)
+        if scenario.hasPrefix("reverse") {
+            await #expect(throws: LegacyMigrationFailure.changedStorage) {
+                try await reopened.pathsAcknowledged(resumed)
+            }
+        } else {
+            let acknowledged = try await reopened.pathsAcknowledged(resumed)
+            #expect(acknowledged == (scenario == "acknowledged"))
+        }
+        await reopened.close()
+        #expect(try Data(contentsOf: saved.appendingPathComponent(newer)) == Data("uuid".utf8))
+    }
+}
+
+extension InstallationMigrationTests {
+    /// A case-sensitive installation can contain both physical directories.
+    /// Exercise the plan even on a case-insensitive test volume.
+    @Test func matchingDigestInAnotherFolderIsNotACompetingRevision() throws {
+        let digest = String(repeating: "d", count: 64)
+        let epoch = UUID().uuidString.lowercased()
+        func record(_ name: String) -> InstallationTreeEntry {
+            InstallationTreeEntry(path: name + ".recovery.md", directory: false,
+                                  identity: InstallationFileIdentity(stat()), digest: nil)
+        }
+
+        let main = try #require(record("Recovery/" + digest).recoveryFamily)
+        let alias = try #require(record("recovery/" + digest).recoveryFamily)
+        #expect(main != alias)
+        #expect(record("Recovery/" + digest + "." + epoch).recoveryFamily == main)
+        #expect(record("recovery/" + digest + "." + epoch).recoveryFamily == alias)
+        #expect(record("Recovery/" + digest + ".backup").recoveryFamily == nil)
+        #expect(record("Recovery/Archive/" + digest).recoveryFamily == nil)
+        #expect(record("Recovery/" + digest.uppercased()).recoveryFamily == nil)
     }
 }

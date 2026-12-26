@@ -33,7 +33,7 @@ extension TextualMarkdownPreview {
             range = pageWindow.covering(offset: offset, viewportHeight: viewportHeight)
             if let pending = pendingPagedNavigation,
                !range.contains(pending.target.blockIndex / PreviewPagePlan.pageSize) {
-                clearPagedNavigation()
+                clearNavigation()
             }
         }
         guard range != pageWindow.mounted else { return }
@@ -64,10 +64,9 @@ extension TextualMarkdownPreview {
     /// genuine user scrolling already proved stable under, just with a
     /// proportional anchor instead of a fixed `.top`.
     ///
-    /// `animated` is true only for the outline sidebar's jump-to-heading
-    /// (see `ScrollSyncController.jump(toLine:)`); ordinary live scroll-sync
-    /// leaves it false so the preview snaps instantly and keeps pace with
-    /// the user's own scroll gesture rather than trailing an animation.
+    /// Explicit jumps (Outline, Go to Line) still need the same target and
+    /// landing verification with Reduce Motion. Suppress the transition
+    /// here, after choosing the destination. Live sync is always immediate.
     ///
     /// See `ScrollSyncController.previewScrollTarget(forFraction:viewportHeight:preciseBlock:)`
     /// for why the anchor it returns is 0 (`.top`-equivalent) except when the
@@ -90,7 +89,7 @@ extension TextualMarkdownPreview {
             return
         }
         let anchor = UnitPoint(x: 0, y: target.anchorY)
-        if animated {
+        if animated, !reduceMotion {
             withAnimation(.easeInOut(duration: ScrollSyncController.jumpAnimationDuration)) {
                 proxy.scrollTo(blockID, anchor: anchor)
             }
@@ -99,7 +98,8 @@ extension TextualMarkdownPreview {
         }
     }
 
-    func clearPagedNavigation() {
+    func clearNavigation() {
+        eagerLanding.cancel()
         landingVerification?.cancel()
         landingVerification = nil
         pendingPagedNavigation = nil
@@ -362,11 +362,13 @@ extension TextualMarkdownPreview {
         }
     }
 
-    func previewPhaseDidChange(_ phase: ScrollPhase) {
+    func previewPhaseDidChange(_ phase: ScrollPhase, using proxy: ScrollViewProxy) {
         geometryAuthority.phaseDidChange(to: phase, frameKey: frameKey)
         if geometryAuthority.allowsGeometry(for: frameKey) {
             reanchorSchedule.cancel()
-            clearPagedNavigation()
+            clearNavigation()
+        } else if !usesPages, phase == .idle {
+            checkEagerLanding(using: proxy)
         }
     }
 

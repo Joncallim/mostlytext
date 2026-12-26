@@ -4,6 +4,34 @@ import Foundation
 /// Schema/semantic validation is separate from decoding so unknown fields and
 /// future schemas cannot be silently treated as current theme data.
 enum ThemeFileValidation {
+    /// Classify a failed, bounded decode without loading it as a theme. An
+    /// intact object needs a supported schema even if its shape failed first.
+    static func isDamagedCatalogEntry(_ data: Data, problem: ThemeFileError) -> Bool {
+        switch problem {
+        case .invalidJSON, .invalidField:
+            break
+        case .fileTooLarge, .duplicateKey, .excessiveNesting, .unsupportedVersion, .tooManyTokenStyles:
+            return false
+        }
+        guard let raw = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) else {
+            // No intact JSON record, for example a truncated write.
+            return problem == .invalidJSON
+        }
+        guard problem != .invalidJSON, let root = raw as? [String: Any] else { return false }
+        return (try? requireCurrentSchema(root)) != nil
+    }
+
+    private static func requireCurrentSchema(_ root: [String: Any]) throws {
+        guard let version = root["schemaVersion"] as? NSNumber,
+              CFGetTypeID(version) != CFBooleanGetTypeID(), version.doubleValue.isFinite,
+              version.doubleValue.rounded(.towardZero) == version.doubleValue else {
+            throw ThemeFileError.invalidField("schemaVersion")
+        }
+        guard version.doubleValue == Double(ThemeFile.currentSchemaVersion) else {
+            throw ThemeFileError.unsupportedVersion
+        }
+    }
+
     static func validateStructure(_ data: Data) throws {
         let raw: Any
         do {
@@ -14,14 +42,7 @@ enum ThemeFileValidation {
         let root = try object(raw, path: "theme", required: [
             "schemaVersion", "stableID", "displayName", "appearance", "chrome", "tokenStyles",
         ])
-        guard let version = root["schemaVersion"] as? NSNumber,
-              CFGetTypeID(version) != CFBooleanGetTypeID(), version.doubleValue.isFinite,
-              version.doubleValue.rounded(.towardZero) == version.doubleValue else {
-            throw ThemeFileError.invalidField("schemaVersion")
-        }
-        guard version.doubleValue == Double(ThemeFile.currentSchemaVersion) else {
-            throw ThemeFileError.unsupportedVersion
-        }
+        try requireCurrentSchema(root)
         let chrome = try object(root["chrome"] ?? NSNull(), path: "chrome",
                                 required: ["background", "foreground", "caret", "selection"],
                                 optional: ["currentLine", "invisibles"])

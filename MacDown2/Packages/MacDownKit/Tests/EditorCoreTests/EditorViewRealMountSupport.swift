@@ -8,7 +8,21 @@ import SwiftUI
 /// `updateNSView` and `dismantleNSView` run through SwiftUI itself.
 @MainActor
 enum EditorViewRealMountSupport {
+    @MainActor
+    final class Document {
+        var text: String
+
+        init(_ text: String) {
+            self.text = text
+        }
+
+        var binding: Binding<String> {
+            Binding(get: { self.text }, set: { self.text = $0 })
+        }
+    }
+
     struct Mounted {
+        let document: Document
         let hostingView: NSHostingView<EditorView>
         let window: NSWindow
         let store: EditorTextSystemStore
@@ -20,14 +34,17 @@ enum EditorViewRealMountSupport {
         store: EditorTextSystemStore = EditorTextSystemStore(),
         identity: String = UUID().uuidString,
         contentRect: NSRect = NSRect(x: 0, y: 0, width: 400, height: 300),
+        configuration: EditorConfiguration = .default,
         onLayoutChange: (() -> Void)? = nil
     ) -> Mounted {
-        let binding = Binding<String>(get: { initialText }, set: { _ in })
+        // An immutable getter would present the original text as an
+        // external replacement before Undo, cancelling the action.
+        let document = Document(initialText)
 
         let hostingView = NSHostingView(rootView: EditorView(
-            text: binding,
+            text: document.binding,
             identity: identity,
-            configuration: .default,
+            configuration: configuration,
             store: store,
             onLayoutChange: onLayoutChange
         ))
@@ -45,7 +62,7 @@ enum EditorViewRealMountSupport {
         window.makeKeyAndOrderFront(nil)
         hostingView.layoutSubtreeIfNeeded()
 
-        return Mounted(hostingView: hostingView, window: window, store: store, identity: identity)
+        return Mounted(document: document, hostingView: hostingView, window: window, store: store, identity: identity)
     }
 
     static func waitForSignal(_ stream: AsyncStream<Void>, timeout: Duration = .seconds(2)) async -> Bool {
@@ -70,9 +87,9 @@ enum EditorViewRealMountSupport {
     }
 
     static func pushModelText(_ newText: String, into mounted: Mounted) {
-        let binding = Binding<String>(get: { newText }, set: { _ in })
+        mounted.document.text = newText
         mounted.hostingView.rootView = EditorView(
-            text: binding,
+            text: mounted.document.binding,
             identity: mounted.identity,
             configuration: .default,
             store: mounted.store

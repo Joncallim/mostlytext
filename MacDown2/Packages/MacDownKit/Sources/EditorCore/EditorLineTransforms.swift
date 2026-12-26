@@ -17,10 +17,15 @@ enum EditorLineTransforms {
     /// interact by application order).
     struct LineBlockGroup {
         let startLine: Int
-        let endLine: Int // inclusive
+        private(set) var endLine: Int // inclusive
         /// Indices into the ORIGINAL `EditorSelectionSet.ranges` that
         /// contributed to this group, preserving their original order.
-        let memberIndices: [Int]
+        private(set) var memberIndices: [Int]
+
+        mutating func extend(with next: LineBlockGroup) {
+            endLine = max(endLine, next.endLine)
+            memberIndices.append(contentsOf: next.memberIndices)
+        }
     }
 
     // MARK: - Duplicate Line
@@ -272,12 +277,10 @@ enum EditorLineTransforms {
         let sorted = groups.sorted { $0.startLine < $1.startLine }
         var merged: [LineBlockGroup] = []
         for group in sorted {
-            if let last = merged.last, group.startLine <= last.endLine + 1 {
-                merged[merged.count - 1] = LineBlockGroup(
-                    startLine: last.startLine,
-                    endLine: max(last.endLine, group.endLine),
-                    memberIndices: last.memberIndices + group.memberIndices
-                )
+            // Holding a copy of the last group would force copying every
+            // preceding member on each append to a long run of lines.
+            if let index = merged.indices.last, group.startLine <= merged[index].endLine + 1 {
+                merged[index].extend(with: group)
             } else {
                 merged.append(group)
             }

@@ -8,6 +8,10 @@ struct PreviewGeometryAuthority {
     private var phase: ScrollPhase = .idle
     private var awaitsDirectGesture = true
 
+    var isAnimating: Bool {
+        phase == .animating
+    }
+
     mutating func beginFrame(_ frameKey: PreviewBlockFrameKey) {
         acceptedFrameKey = frameKey
         awaitsDirectGesture = true

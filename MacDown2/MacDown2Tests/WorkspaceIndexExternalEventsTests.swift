@@ -1,9 +1,150 @@
 import Foundation
 @testable import MacDown2
+import SwiftUI
 import Testing
 import TextSearch
 
 extension WorkspaceIndexRefreshBehaviorTests {
+    @Test func openQuickOpenTracksTheSettledIndexWithoutAnotherKeystroke() async throws {
+        let root = try tempRoot(["Maple.md"])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let probe = IndexWalkProbe(unavailableRoot: root, unavailableWalkNumber: 2)
+        let fixture = try await makeController(root: root, index: probe.makeIndex())
+        defer { fixture.retire() }
+        let controller = fixture.controller
+        let panel = QuickOpenPanel(
+            coordinator: fixture.coordinator, originController: controller, index: controller.workspaceFileIndex
+        )
+        fixture.coordinator.quickOpen = panel
+        let host = try #require(panel.contentView as? NSHostingView<QuickOpenView>)
+        let model = host.rootView.model
+        #expect(probe.count == 1)
+        #expect(await controller.workspaceFileIndex.query("map").map(\.relativePath) == ["Maple.md"])
+        model.query = "map"
+        // The hosted view can also issue its first appearance read.
+        while let read = model.pendingQueryForTesting {
+            await read.value
+        }
+        let initial = try #require(model.selectedResult)
+        #expect(initial.path.relativePath == "Maple.md")
+
+        await controller.refreshWorkspaceIndex()
+        await model.pendingQueryForTesting?.value
+        #expect(probe.injectedUnavailabilityWasObserved)
+        #expect(model.isIndexUnavailable)
+        #expect(model.results.isEmpty)
+        #expect(model.selectedResult == nil)
+
+        try FileManager.default.moveItem(
+            at: root.appendingPathComponent("Maple.md"), to: root.appendingPathComponent("Oak.md")
+        )
+        await controller.refreshWorkspaceIndex()
+        await model.pendingQueryForTesting?.value
+        #expect(!model.isIndexUnavailable)
+        #expect(model.results.isEmpty)
+        #expect(model.query == "map")
+
+        try Data().write(to: root.appendingPathComponent("Map.md"))
+        await controller.refreshWorkspaceIndex()
+        await model.pendingQueryForTesting?.value
+        #expect(await controller.workspaceFileIndex.query("map").map(\.relativePath) == ["Map.md"])
+        #expect(model.results.map(\.relativePath) == ["Map.md"])
+        #expect(model.query == "map")
+        #expect(model.selectedResult == nil)
+        model.moveSelection(by: 1)
+        #expect(model.selectedResult?.path.relativePath == "Map.md")
+        #expect(fixture.coordinator.quickOpen === panel)
+    }
+
+    @Test func onlyANewQueryResetsALostChoiceEvenAcrossEmptyRefreshes() async throws {
+        let root = try tempRoot([])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let index = WorkspaceFileIndex()
+        await index.rebuild(root: root)
+        let model = QuickOpenModel(index: index)
+        model.query = "map"
+        await model.pendingQueryForTesting?.value
+        #expect(model.results.isEmpty)
+        let old = root.appendingPathComponent("Maple.md")
+        try Data().write(to: old)
+        await index.rebuild(root: root)
+        model.refresh()
+        await model.pendingQueryForTesting?.value
+        #expect(model.selectedResult?.path.relativePath == "Maple.md")
+
+        try FileManager.default.removeItem(at: old)
+        await index.rebuild(root: root)
+        model.refresh()
+        await model.pendingQueryForTesting?.value
+        #expect(model.results.isEmpty)
+        try Data().write(to: root.appendingPathComponent("Map.md"))
+        await index.rebuild(root: root)
+        model.refresh()
+        await model.pendingQueryForTesting?.value
+        #expect(model.results.map(\.relativePath) == ["Map.md"])
+        #expect(model.selectedResult == nil)
+        model.query = "map."
+        await model.pendingQueryForTesting?.value
+        #expect(model.selectedResult?.path.relativePath == "Map.md")
+    }
+
+    @Test func aDeferredClickCannotFollowAChangedQueryOrReusedRow() async throws {
+        let paths = ["Map.md", "Maple.md"].map { IndexedPath(relativePath: $0, basename: $0) }
+        let model = QuickOpenModel(performRead: { _ in .init(paths: paths, isUnavailable: false) })
+        let submission = QuickOpenSubmission(
+            model: model, onOpen: { _ in false }, onDismiss: {}
+        )
+        model.query = "ma"
+        await model.pendingQueryForTesting?.value
+        let stale = try #require(model.rows.last)
+        model.query = "map"
+        submission.submit(stale)
+        #expect(!submission.isOpening)
+        await model.pendingQueryForTesting?.value
+        let fresh = try #require(model.rows.last)
+        #expect(fresh.path == stale.path)
+        #expect(fresh.queryGeneration != stale.queryGeneration)
+        submission.submit(stale)
+        #expect(!submission.isOpening)
+        #expect(model.selectedIndex == 0)
+        submission.submit(fresh)
+        #expect(submission.isOpening)
+        #expect(model.selectedResult == fresh)
+        submission.panelWillClose()
+        #expect(model.selectedResult == nil)
+    }
+
+    @Test func sameQueryRefreshPreservesThePathAndNeverInheritsItsSlot() async throws {
+        let root = try tempRoot(["Maple.md"])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let index = WorkspaceFileIndex()
+        await index.rebuild(root: root)
+        let model = QuickOpenModel(index: index)
+        model.query = "map"
+        await model.pendingQueryForTesting?.value
+        let old = try #require(model.selectedResult)
+        #expect(old.path.relativePath == "Maple.md")
+
+        try Data().write(to: root.appendingPathComponent("Map.md"))
+        await index.rebuild(root: root)
+        model.refresh()
+        await model.pendingQueryForTesting?.value
+        #expect(model.results.map(\.relativePath) == ["Map.md", "Maple.md"])
+        #expect(model.selectedResult?.path == old.path)
+
+        try FileManager.default.removeItem(at: root.appendingPathComponent("Maple.md"))
+        await index.rebuild(root: root)
+        model.refresh()
+        await model.pendingQueryForTesting?.value
+        #expect(model.results.map(\.relativePath) == ["Map.md"])
+        #expect(model.selectedResult == nil)
+        model.refresh()
+        await model.pendingQueryForTesting?.value
+        #expect(model.selectedResult == nil)
+        model.moveSelection(by: 1)
+        #expect(model.selectedResult?.path.relativePath == "Map.md")
+    }
+
     @Test func aRealNestedExternalEditRefreshesWithoutWindowActivation() async throws {
         let root = try tempRoot(["a.md"])
         defer { try? FileManager.default.removeItem(at: root) }

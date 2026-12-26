@@ -7,13 +7,21 @@ import Highlighting
 @testable import MacDown2
 import Testing
 import Themes
-import Workspace
+@testable import Workspace
 
 @MainActor
 struct CommandStdinIntegrationTests {
-    @MainActor private final class Store: WorkspaceSessionStoring {
+    @MainActor final class Store: WorkspaceSessionStoring {
         let base: WorkspaceSessionStore
         var refuses = false
+        var ambiguous = false
+        var observation: WorkspaceSessionAdmission?
+        var afterWrite: ((WorkspaceSession) -> Void)?
+
+        func inspectSession() -> WorkspaceSessionAdmission {
+            observation ?? base.inspectSession()
+        }
+
         var beforeSave: ((WorkspaceSession) -> Void)?
         init(url: URL) {
             base = WorkspaceSessionStore(fileURL: url)
@@ -29,11 +37,13 @@ struct CommandStdinIntegrationTests {
 
         func saveSessionVerified(_ session: WorkspaceSession) -> Bool {
             beforeSave?(session)
-            return !refuses && base.saveSessionVerified(session)
+            guard !refuses, base.saveSessionVerified(session) else { return false }
+            afterWrite?(session)
+            return !ambiguous
         }
     }
 
-    @MainActor private struct Fixture {
+    @MainActor struct Fixture {
         let directory: URL
         let defaultsName: String
         let coordinator: WindowCoordinator
@@ -158,7 +168,7 @@ struct CommandStdinIntegrationTests {
         #expect(restored.text.isEmpty)
     }
 
-    @MainActor private final class Gate {
+    @MainActor final class Gate {
         var entered = false
         private var continuation: CheckedContinuation<Void, Never>?
         func pass() async {
@@ -200,11 +210,185 @@ struct CommandStdinIntegrationTests {
         #expect(fixture.store.base.loadSession()?.tabs.count == 1)
     }
 
-    private func wait(_ predicate: @MainActor () -> Bool) async throws {
+    func wait(_ predicate: @MainActor () -> Bool) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
         while !predicate() {
             guard ContinuousClock.now < deadline else { throw CommandSocketError.timedOut }
             try await Task.sleep(for: .milliseconds(5))
         }
+    }
+}
+
+extension CommandStdinIntegrationTests {
+    func draft(in fixture: Fixture, text: String = "draft\r\n🦋") async throws -> WindowController {
+        let coordinator = fixture.coordinator
+        coordinator.newDocument()
+        let owner = try #require(coordinator.controllers.last)
+        await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
+        owner.model.tabStore.updateActiveDocument { $0.edited(text: text) }
+        await coordinator.cancelAndDrainScheduledSessionSaveForTermination()
+        try #require(owner.model.activeDocument?.text.utf8.elementsEqual(text.utf8) == true)
+        return owner
+    }
+
+    @Test func saveAsOpenDuringRecoveryHasOneDocumentOwner() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let coordinator = fixture.coordinator
+        let owner = try await draft(in: fixture)
+        let source = try #require(owner.model.activeDocument)
+        let destination = fixture.directory.appendingPathComponent("published.md")
+        let gate = Gate()
+        defer { gate.release() }
+        owner.model.onSaveAsRecoveryFinalized = { await gate.pass() }
+        let save = Task { @MainActor in await owner.model.saveAs(to: destination, expecting: source) }
+        try await wait { gate.entered }
+        try #require(try Data(contentsOf: destination) == Data(source.text.utf8))
+        try #require(owner.model.activeDocument?.fileURL == nil)
+        let opening = Task { @MainActor in await coordinator.openDocument(at: destination) }
+        try await wait { coordinator.documentHandoffs.hasWaitingReader || coordinator.controllers.count > 1 }
+        #expect(coordinator.controllers.count == 1)
+        gate.release()
+        await save.value
+        await opening.value
+        let saved = await coordinator.saveSessionForTermination()
+        #expect(saved.persisted)
+        #expect(coordinator.controllers.count == 1)
+        #expect(coordinator.controllerForDocument(url: destination) === owner)
+        #expect(fixture.store.loadSession()?.tabs.count == 1)
+        #expect(owner.model.activeDocument?.fileURL == destination)
+        #expect(try Data(contentsOf: destination) == Data(source.text.utf8))
+    }
+
+    @Test func saveAsOpenAlreadyReadingRetainsTheOriginalDestination() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let coordinator = fixture.coordinator
+        let owner = try await draft(in: fixture)
+        let source = try #require(owner.model.activeDocument)
+        let destination = fixture.directory.appendingPathComponent("prior.md")
+        let bytes = Data("original\r\n".utf8)
+        try bytes.write(to: destination)
+        let gate = Gate()
+        defer { gate.release() }
+        coordinator.afterFolderSearchFileLoad = { await gate.pass() }
+        let opening = Task { @MainActor in
+            await coordinator.openDocument(at: destination, shouldContinue: { true })
+        }
+        try await wait { gate.entered }
+        await owner.model.saveAs(to: destination, expecting: source)
+        gate.release()
+        await opening.value
+        #expect(owner.model.activeDocument?.fileURL == nil)
+        #expect(owner.model.activeDocument?.text == source.text)
+        if case .destinationOpenInAnotherWindow = owner.model.lastError {
+            // An admitted reader owns the file until it publishes or fails.
+        } else {
+            Issue.record("Save As replaced a destination whose reader was still opening")
+        }
+        #expect(try Data(contentsOf: destination) == bytes)
+        #expect(coordinator.controllers.count == 2)
+        let reader = try #require(coordinator.controllerForDocument(url: destination))
+        #expect(reader !== owner && reader.model.activeDocument?.text == "original\r\n")
+    }
+
+    @Test func rejectedPipeMustNotReappearAfterQuit() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let coordinator = fixture.coordinator
+        var sessions: [WorkspaceSession] = []
+        fixture.store.beforeSave = { sessions.append($0) }
+        var quitPersisted = false
+        coordinator.afterSessionRecoveryPersisted = {
+            coordinator.afterSessionRecoveryPersisted = nil
+            fixture.receiver.suspendAdmission()
+            quitPersisted = await coordinator.saveSessionForTermination().persisted
+        }
+        let bytes = Data("rejected pipe\r\n".utf8)
+        let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes), wait: true)
+        let mailbox = CommandReplyMailbox()
+        try fixture.receiver.submit(CommandValidatedInput(request: request, bytes: bytes),
+                                    subscriber: UUID(), mailbox: mailbox)
+        try await wait { mailbox.snapshot?.isTerminal == true }
+        #expect(quitPersisted)
+        #expect(mailbox.snapshot?.events == [.rejected(requestID: request.id, reason: .recoveryUnavailable)])
+        #expect(coordinator.controllers.isEmpty && coordinator.commandStdinStages.isEmpty)
+        #expect(!sessions.isEmpty && sessions.allSatisfy(\.tabs.isEmpty))
+        let restarted = TabStore(sessionStore: fixture.store, recoveryBuffer: fixture.recovery)
+        await restarted.restoreSessionIfNeeded()
+        #expect(!restarted.tabs.contains { $0.document.text == "rejected pipe\r\n" })
+    }
+}
+
+extension CommandStdinIntegrationTests {
+    @Test func saveAsOpenIsExclusiveAcrossAliasesAndReleasesOnFailure() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let coordinator = fixture.coordinator
+        let writer = try await draft(in: fixture)
+        let rival = try await draft(in: fixture, text: "other")
+        let destination = fixture.directory.appendingPathComponent("written.md")
+        let alias = fixture.directory.appendingPathComponent("alias.md")
+        let source = try #require(writer.model.activeDocument)
+        let other = try #require(rival.model.activeDocument)
+        let invalid = fixture.directory.appendingPathComponent("missing/draft.md")
+        await rival.model.saveAs(to: invalid, expecting: other)
+        try #require(!FileManager.default.fileExists(atPath: invalid.path))
+        #expect(!coordinator.documentHandoffs.contains(invalid))
+        let gate = Gate()
+        defer { gate.release() }
+        writer.model.onSaveAsRecoveryFinalized = { await gate.pass() }
+        let save = Task { @MainActor in await writer.model.saveAs(to: destination, expecting: source) }
+        try await wait { gate.entered }
+        try FileManager.default.linkItem(at: destination, to: alias)
+        await rival.model.saveAs(to: alias, expecting: other)
+        gate.release()
+        await save.value
+        #expect(try Data(contentsOf: alias) == Data(source.text.utf8))
+        #expect(try Data(contentsOf: destination) == Data(source.text.utf8))
+        #expect(rival.model.activeDocument?.fileURL == nil && rival.model.activeDocument?.text == other.text)
+        if case .destinationOpenInAnotherWindow = rival.model.lastError {
+        } else {
+            Issue.record("Rival Save As must respect a hard-link alias of the new file")
+        }
+        #expect(!coordinator.documentHandoffs.contains(destination))
+    }
+
+    @Test func admittedPipeAloneCanPublishItsStageAfterInterveningAutosave() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let coordinator = fixture.coordinator
+        let owner = try await draft(in: fixture)
+        let old = try #require(owner.model.activeDocument)
+        // Settle the visible document's startup observations. The explicit
+        // intervening autosave below must run during hidden admission.
+        owner.updateTitleAndEditedState()
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        let bytes = Data("accepted pipe".utf8)
+        let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
+        let input = try CommandValidatedInput(request: request, bytes: bytes)
+        let (mailbox, sessions) = try await submitWithAutosave(input, in: fixture)
+        #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
+        #expect(sessions.first?.tabs.count == 1)
+        #expect(sessions.first?.tabs.compactMap(\.untitledDocumentID) == [old.id])
+        #expect(sessions.first?.tabs.first?.documentRecoveryEpoch == old.recoveryEpoch)
+        #expect(sessions.last?.tabs.count == 2)
+        #expect(coordinator.controllers.count == 2 && coordinator.commandStdinStages.isEmpty)
+        let live = coordinator.controllers.compactMap(\.model.activeDocument)
+        let pipe = try #require(live.first { $0.id != old.id })
+        #expect(pipe.text.utf8.elementsEqual(bytes))
+        let publication = try #require(sessions.dropFirst().first)
+        #expect(Set(publication.tabs.compactMap(\.untitledDocumentID)) == [old.id, pipe.id])
+        for document in [old, pipe] {
+            let record = try #require(publication.tabs.first { $0.untitledDocumentID == document.id })
+            #expect(record.documentRecoveryEpoch == document.recoveryEpoch)
+        }
+        let restarted = TabStore(sessionStore: fixture.store, recoveryBuffer: fixture.recovery)
+        await restarted.restoreSessionIfNeeded()
+        #expect(Set(restarted.tabs.map(\.document.text)) == [old.text, "accepted pipe"])
+        let drafts = restarted.tabs.map(\.document)
+        #expect(drafts.count == 2)
+        #expect(drafts.contains { $0.id == old.id && $0.text.utf8.elementsEqual(old.text.utf8) })
+        #expect(drafts.contains { $0.id == pipe.id && $0.text.utf8.elementsEqual(bytes) })
     }
 }

@@ -24,7 +24,6 @@ import Testing
 @Suite("EditorView real makeNSView path", .serialized)
 struct EditorViewRealMountTests {
     private typealias Support = EditorViewRealMountSupport
-    private typealias Mounted = Support.Mounted
 
     @Test func attachmentCallbackRunsAfterSameSizeWindowAttachment() async throws {
         let store = EditorTextSystemStore()
@@ -125,22 +124,27 @@ struct EditorViewRealMountTests {
         )
         #expect(system.textView.undoManager === system.undoManager)
 
-        assertUndoRedoDrivesGutter(system: system, gutter: gutter)
-        try assertDismantleLeavesNoObserver(mounted: mounted, scrollView: scrollView, system: system)
+        assertUndoRedoDrivesGutter(system: system, gutter: gutter, document: mounted.document)
+        try assertDismantleLeavesNoObserver(scrollView: scrollView, system: system)
     }
 
     /// Edit past a digit boundary, then undo/redo, asserting the gutter
     /// tracks each direction without any extra prompting.
-    private func assertUndoRedoDrivesGutter(system: EditorTextSystem, gutter: EditorGutterView) {
+    private func assertUndoRedoDrivesGutter(system: EditorTextSystem, gutter: EditorGutterView,
+                                            document: Support.Document) {
         let grownText = (1 ... 200).map { "line \($0)" }.joined(separator: "\n")
         system.textView.insertText(
             grownText,
             replacementRange: NSRange(location: 0, length: (system.text as NSString).length)
         )
-        gutter.updateThickness()
+        #expect(document.text == grownText)
+        #expect(system.undoManager.canUndo)
         let thicknessAfterGrowing = gutter.ruleThickness
 
         system.undoManager.undo()
+        #expect(document.text == "a")
+        #expect(system.text == document.text)
+        #expect(system.undoManager.canRedo)
         #expect(
             gutter.ruleThickness < thicknessAfterGrowing,
             "gutter did not shrink after undo through the real makeNSView-mounted path"
@@ -149,39 +153,56 @@ struct EditorViewRealMountTests {
         // Redo must grow it back too -- proving the fix isn't
         // one-directional (e.g. an observer that only happens to fire once).
         system.undoManager.redo()
+        #expect(document.text == grownText)
+        #expect(system.text == document.text)
         #expect(
             gutter.ruleThickness == thicknessAfterGrowing,
             "gutter did not grow back after redo through the real makeNSView-mounted path"
         )
     }
 
-    /// Calls the REAL `EditorView.dismantleNSView(_:coordinator:)`
-    /// directly, rather than trying to force SwiftUI's own view-identity
-    /// switch to trigger it: empirically, in this headless test process
-    /// (no live `NSApplication` run loop driving an actual display-link
-    /// update cycle), switching a hosted branch and pumping the run loop
-    /// does NOT reliably make `NSHostingView` tear down the outgoing
-    /// `NSViewRepresentable` at all -- confirmed by a first version of this
-    /// test, which found `coordinator.gutterView` still non-nil afterward.
-    /// `dismantleNSView`'s body never reads `self` (only its two
-    /// parameters), so calling it on a throwaway `EditorView` value with
-    /// the REAL `scrollView`/`coordinator` is not a workaround; it
-    /// exercises the exact same production code SwiftUI would call.
-    ///
-    /// A first version of the leak assertion itself only checked the
-    /// ALREADY-mounted `gutter`'s `ruleThickness` afterward, which an
-    /// independent hostile review correctly flagged as unable to
-    /// distinguish "the observer was removed" from "the observer is still
-    /// registered but harmlessly no-ops", since `dismantleNSView`
-    /// unconditionally sets `coordinator.gutterView = nil` REGARDLESS of
-    /// whether `removeObserver` also ran -- `Coordinator.undoManagerDidChange`'s
-    /// entire body is `gutterView?.updateThickness()`, so that version
-    /// would have passed even with `removeObserver` deleted entirely. This
-    /// version reassigns a FRESH `gutterView` onto the same coordinator
-    /// after dismantle, restoring a non-nil target so a still-registered
-    /// observer would have something to visibly act on.
+    enum Action: CaseIterable {
+        case undo, redo, typing
+    }
+
+    @Test("Adopting a replacement before the next render resizes the ruler immediately", arguments: Action.allCases)
+    func replacementBeforeRender(_ action: Action) throws {
+        let grows = action == .redo
+        let mounted = Support.mount(initialText: "a")
+        defer { Support.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        let scroll = try #require(Support.findScrollView(in: mounted.hostingView))
+        let gutter = try #require(scroll.verticalRulerView as? EditorGutterView)
+        let small = gutter.ruleThickness
+        let lines = (1 ... 200).map { "line \($0)" }.joined(separator: "\n")
+        system.textView.insertText(lines, replacementRange: NSRange(location: 0, length: 1))
+        try #require(mounted.document.text == lines)
+        let large = gutter.ruleThickness
+        try #require(large > small)
+        if grows {
+            system.undoManager.undo()
+            try #require(system.undoManager.canRedo)
+            try #require(gutter.ruleThickness == small)
+        }
+        // The new model has arrived but SwiftUI has not pushed it yet.
+        let next = grows ? "new \(lines)" : "new"
+        mounted.document.text = next
+        switch action {
+        case .undo: system.undoManager.undo()
+        case .redo: system.undoManager.redo()
+        case .typing: system.textView.insertText("z", replacementRange: NSRange(location: 1, length: 0))
+        }
+        #expect(system.text == next)
+        #expect(mounted.document.text == next)
+        #expect(!system.undoManager.canRedo)
+        #expect(!system.undoManager.canUndo)
+        #expect(system.lineIndex.lineCount == (grows ? 200 : 1))
+        #expect(gutter.ruleThickness == (grows ? large : small))
+    }
+
+    /// Dispatch through the representable protocol and give any leaked
+    /// observers a live ruler. Nil references alone would mask a callback.
     private func assertDismantleLeavesNoObserver(
-        mounted _: Mounted,
         scrollView: NSScrollView,
         system: EditorTextSystem
     ) throws {
@@ -194,30 +215,24 @@ struct EditorViewRealMountTests {
 
         #expect(coordinator.gutterView == nil, "dismantleNSView did not clear the coordinator's gutterView")
 
-        // Grow the document (directly against `system`, bypassing the now
-        // fully detached view) so a real `updateThickness()` call WOULD
-        // produce a different thickness than this scratch gutter's own
-        // freshly-computed one, giving a leaked observer something to
-        // visibly change.
+        try #require(coordinator.system === system)
+        try #require(system.lineIndex.lineCount == 200)
         let scratchScrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
         let scratchGutter = EditorGutterView(scrollView: scratchScrollView, system: system)
         coordinator.gutterView = scratchGutter
-        system.textView.insertText(
-            (1 ... 500).map { "line \($0)" }.joined(separator: "\n"),
-            replacementRange: NSRange(location: 0, length: (system.text as NSString).length)
-        )
         let thicknessBeforeSyntheticNotifications = scratchGutter.ruleThickness
+        // The detached editor no longer has an editing delegate. Set the
+        // text directly so the index really crosses a digit boundary.
+        system.setText("a")
+        try #require(system.lineIndex.lineCount == 1)
+        try #require(scratchGutter.ruleThickness == thicknessBeforeSyntheticNotifications)
 
         NotificationCenter.default.post(name: .NSUndoManagerDidUndoChange, object: system.undoManager)
         NotificationCenter.default.post(name: .NSUndoManagerDidRedoChange, object: system.undoManager)
 
-        #expect(
-            scratchGutter.ruleThickness == thicknessBeforeSyntheticNotifications,
-            """
-            a synthetic undo/redo notification still reached the coordinator after dismantle -- the \
-            NotificationCenter observer was not actually removed, only masked by gutterView being nil
-            """
-        )
+        #expect(scratchGutter.ruleThickness == thicknessBeforeSyntheticNotifications)
+        scratchGutter.updateThickness()
+        #expect(scratchGutter.ruleThickness < thicknessBeforeSyntheticNotifications)
     }
 
     @Test func gutterResizesAfterAModelTextPushAcrossADigitBoundaryGrowing() throws {
@@ -311,5 +326,73 @@ struct EditorViewRealMountTests {
 
         #expect(system.textView.delegate == nil)
         #expect(system.scrollView == nil)
+    }
+}
+
+extension EditorViewRealMountTests {
+    @Test func gutterVisibleRegionStaysInsideTheEditorAfterAJumpToTheEnd() throws {
+        let text = String(repeating: "line\n", count: 202)
+        let mounted = Support.mount(initialText: text)
+        defer { Support.close(mounted) }
+        let scroll = try #require(Support.findScrollView(in: mounted.hostingView))
+        let gutter = try #require(scroll.verticalRulerView as? EditorGutterView)
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        let clip = scroll.contentView
+        system.textView.selectAll(nil)
+        system.textView.moveRight(nil)
+        let bottom = system.textView.frame.height - clip.bounds.height
+        try #require(bottom > clip.bounds.height)
+        clip.scroll(to: NSPoint(x: 0, y: bottom))
+        scroll.reflectScrolledClipView(clip)
+        mounted.window.displayIfNeeded()
+
+        // The ruler draws visible lines only. A standalone call to its
+        // drawing method would miss AppKit's scrolling and clipping.
+        #expect(system.currentLogicalLine == 203)
+        #expect(!gutter.visibleRect.isEmpty)
+        #expect(gutter.bounds.contains(gutter.visibleRect))
+    }
+}
+
+extension EditorViewRealMountTests {
+    @Test("Preview's source wins over a provisional editor frame", arguments: [0, 1500])
+    func previewLineBeforeWindowAttachment(fallback: Int) async throws {
+        let source = String(repeating: "## Section 0000\r\n\r\n", count: 120)
+        let system = EditorTextSystem(identity: UUID().uuidString, initialText: source, configuration: .default)
+        let selection = NSRange(location: 40, length: 2)
+        system.selectedRange = selection
+        system.scrollOffset = CGFloat(fallback)
+        system.rememberPreviewPosition(line: 161, utf16Offset: 1520, sourceLength: source.utf16.count)
+        try #require(system.requestedOrVisiblePosition().topVisibleUTF16Offset == 1520)
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 100, height: 80))
+        defer { system.prepareForDeallocation() }
+        scroll.documentView = system.textView
+        system.textView.frame = scroll.bounds
+        system.scrollView = scroll
+        let initial = scroll.contentView.bounds.origin
+        system.restoreViewportOnMount()
+        await system.frameSyncTask?.value
+        #expect(system.isRestoringReadingPosition)
+        #expect(scroll.contentView.bounds.origin == initial)
+        #expect(system.requestedOrVisiblePosition().topVisibleUTF16Offset == 1520)
+        #expect(system.selectedRange == selection)
+        EditorView.dismantleNSView(scroll, coordinator: EditingAssistIntegrationSupport.makeCoordinator(system: system))
+        #expect(system.requestedOrVisiblePosition().topVisibleUTF16Offset == 1520)
+        system.scrollView = scroll
+        system.restoreViewportOnMount()
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 630, height: 250),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        defer { window.orderOut(nil); window.close() }
+        window.contentView = scroll
+        window.orderFront(nil)
+        scroll.layoutSubtreeIfNeeded()
+        let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+        coordinator.editorAttachmentDidChange()
+        await system.frameSyncTask?.value
+        #expect(!system.isRestoringReadingPosition)
+        #expect(system.topVisibleUTF16Offset == 1520)
+        #expect(system.selectedRange == selection)
     }
 }

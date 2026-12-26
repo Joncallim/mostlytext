@@ -12,6 +12,71 @@ import TextSearch
 @Suite("FolderSearchModel")
 @MainActor
 struct FolderSearchModelTests {
+    @Test func denseResultsStreamInOrderWithoutInvalidatingTheListForEveryFile() async {
+        let gate = SearchGate()
+        let model = FolderSearchModel(performSearch: { _, query, onMatch in
+            await gate.hold(query, onMatch: onMatch)
+        }, publicationDelay: .seconds(60))
+        model.setRoot(URL(fileURLWithPath: "/tmp/folder-search-burst"))
+        model.query = "burst"
+        await gate.waitUntilPending("burst")
+        let matches = (0 ..< 520).map { index in
+            FolderSearchMatch(
+                relativePath: "row-\(index).txt",
+                matches: [SearchMatch(range: NSRange(location: 0, length: 1))],
+                revision: .placeholder
+            )
+        }
+        var changes = [Int]()
+        var previousCount = 0
+        for match in matches {
+            await gate.emit("burst", match: match)
+            if previousCount != model.presentedResults.count {
+                previousCount = model.presentedResults.count
+                changes.append(previousCount)
+            }
+        }
+        #expect(changes == [1, 257, 513])
+        #expect(!model.canReplace)
+        await gate.release("burst", with: .truncated(filesSearched: 520, filesSkipped: 0, matchCount: 520))
+        await waitUntil { !model.isSearching }
+        #expect(model.results == matches)
+        #expect(model.presentedResults.map(\.match) == matches)
+        #expect(model.presentedResults.map(\.slot) == Array(matches.indices))
+        #expect(model.presentedResults.allSatisfy { model.isCurrentResult($0) })
+        #expect(!model.canReplace)
+    }
+
+    @Test func sparseResultsAppearBeforeCompletionAndCannotFollowASwitch() async {
+        let gate = SearchGate()
+        let model = FolderSearchModel(performSearch: { _, query, onMatch in
+            await gate.hold(query, onMatch: onMatch)
+        })
+        model.setRoot(URL(fileURLWithPath: "/tmp/folder-search-sparse"))
+        model.query = "old"
+        await gate.waitUntilPending("old")
+        let matches = ["first", "second", "retired", "current"].map { name in
+            FolderSearchMatch(
+                relativePath: name, matches: [SearchMatch(range: NSRange(location: 0, length: 1))],
+                revision: .placeholder
+            )
+        }
+        await gate.emit("old", match: matches[0])
+        #expect(model.results == [matches[0]])
+        await gate.emit("old", match: matches[1])
+        await waitUntil { model.results.count == 2 }
+        #expect(model.isSearching)
+        await gate.emit("old", match: matches[2])
+        model.query = "new"
+        await gate.waitUntilPending("new")
+        await gate.emit("new", match: matches[3])
+        await gate.release("old", with: .completed(filesSearched: 3, filesSkipped: 0, matchCount: 3))
+        await gate.release("new", with: .completed(filesSearched: 1, filesSkipped: 0, matchCount: 1))
+        await waitUntil { !model.isSearching }
+        #expect(model.results == [matches[3]])
+        #expect(model.presentedResults.map(\.match) == [matches[3]])
+    }
+
     @Test func timedOutSearchKeepsStreamedRowsButCannotAuthorizeReplace() async {
         let streamed = FolderSearchMatch(
             relativePath: "a.txt", matches: [SearchMatch(range: NSRange(location: 0, length: 1))],
@@ -33,7 +98,7 @@ struct FolderSearchModelTests {
         #expect(!model.isConfirmingReplace)
     }
 
-    private final class TempTree {
+    final class TempTree {
         let root: URL
 
         init(_ files: [String: String]) throws {
@@ -52,63 +117,6 @@ struct FolderSearchModelTests {
         deinit {
             try? FileManager.default.removeItem(at: root)
         }
-    }
-
-    @Test func endToEndSearchFindsMatchesAcrossFiles() async throws {
-        let tree = try TempTree(["a.txt": "hello world", "b.txt": "nothing here", "c.txt": "hello again"])
-        let index = WorkspaceFileIndex()
-        await index.rebuild(root: tree.root)
-        let model = FolderSearchModel(index: index, debounce: .zero)
-
-        model.setRoot(tree.root)
-        model.query = "hello"
-        await waitUntil { model.outcome != nil }
-
-        #expect(Set(model.results.map(\.relativePath)) == ["a.txt", "c.txt"])
-        #expect(model.outcome == .completed(filesSearched: 3, filesSkipped: 0, matchCount: 2))
-        #expect(!model.isSearching)
-    }
-
-    @Test func oldRenderedRowCannotBorrowNewRootsSearchIdentity() async throws {
-        let first = try TempTree(["same.md": "needle"])
-        let second = try TempTree(["same.md": "needle"])
-        let index = WorkspaceFileIndex()
-        await index.rebuild(root: first.root)
-        let model = FolderSearchModel(index: index, debounce: .zero)
-        model.setRoot(first.root)
-        model.query = "needle"
-        await waitUntil { model.presentedResults.count == 1 }
-        let oldRow = try #require(model.presentedResults.first)
-        #expect(model.isCurrentResult(oldRow))
-
-        model.setRoot(nil)
-        #expect(!model.isCurrentResult(oldRow))
-        await index.rebuild(root: second.root)
-        model.setRoot(second.root)
-        await waitUntil { model.presentedResults.count == 1 }
-        let newRow = try #require(model.presentedResults.first)
-
-        #expect(oldRow.match.relativePath == newRow.match.relativePath)
-        #expect(oldRow.id != newRow.id)
-        #expect(!model.isCurrentResult(oldRow))
-        #expect(model.isCurrentResult(newRow))
-    }
-
-    @Test func emptyQueryClearsResultsWithoutSearching() async throws {
-        let tree = try TempTree(["a.txt": "hello world"])
-        let index = WorkspaceFileIndex()
-        await index.rebuild(root: tree.root)
-        let model = FolderSearchModel(index: index, debounce: .zero)
-        model.setRoot(tree.root)
-
-        model.query = "hello"
-        await waitUntil { !model.results.isEmpty }
-
-        model.query = ""
-
-        #expect(model.results.isEmpty)
-        #expect(model.outcome == nil)
-        #expect(!model.isSearching)
     }
 
     @Test func rapidQueryEditsAreDebouncedIntoASingleRealSearch() async {
@@ -203,36 +211,6 @@ struct FolderSearchModelTests {
             "a late-arriving stale query's result must not be appended after a newer query committed"
         )
     }
-
-    @Test func clearingTheRootCancelsTheInFlightSearchTaskRatherThanJustDiscardingItsResult() async {
-        let gate = PauseGate()
-        let observedCancellation = ObservedBool()
-        let model = FolderSearchModel(performSearch: { _, _, _ in
-            await gate.waitUntilReleased()
-            await observedCancellation.set(Task.isCancelled)
-            return .completed(filesSearched: 0, filesSkipped: 0, matchCount: 0)
-        })
-
-        model.setRoot(URL(fileURLWithPath: "/tmp/old-root"))
-        model.query = "needle"
-        await gate.waitUntilPaused()
-
-        // Clearing the root (rather than setting a different one) is
-        // deliberate: `scheduleSearch` only re-runs against a non-`nil`
-        // root, so this isolates "was the OLD task actually cancelled"
-        // from "did a second search also get started", which a
-        // root-to-root change would conflate.
-        model.setRoot(nil)
-        await gate.release()
-        await observedCancellation.waitForSet()
-
-        #expect(
-            await observedCancellation.value,
-            "changing the root must actually cancel the in-flight search task, not just discard its eventual result"
-        )
-        #expect(model.results.isEmpty)
-        #expect(!model.isSearching)
-    }
 }
 
 private extension FileRevision {
@@ -286,39 +264,6 @@ private actor SearchGate {
     }
 }
 
-/// Blocks the model's own `performSearch` call at a known pause point
-/// until the test explicitly releases it — mirrors
-/// `WorkspaceSearchEngineTests`' own `PauseGate`, giving a real,
-/// deterministic point to change the root from and check cancellation
-/// against, rather than racing a hopeful "change it immediately" against
-/// the search's own scheduling.
-private actor PauseGate {
-    private var isPaused = false
-    private var releaseContinuation: CheckedContinuation<Void, Never>?
-    private var pausedContinuations: [CheckedContinuation<Void, Never>] = []
-
-    func waitUntilReleased() async {
-        isPaused = true
-        for continuation in pausedContinuations {
-            continuation.resume()
-        }
-        pausedContinuations.removeAll()
-        await withCheckedContinuation { releaseContinuation = $0 }
-    }
-
-    func waitUntilPaused() async {
-        if isPaused {
-            return
-        }
-        await withCheckedContinuation { pausedContinuations.append($0) }
-    }
-
-    func release() {
-        releaseContinuation?.resume()
-        releaseContinuation = nil
-    }
-}
-
 /// Counts how many times a stub `performSearch` was actually invoked, for
 /// asserting a debounce genuinely coalesced multiple scheduling attempts
 /// into fewer real calls.
@@ -329,38 +274,93 @@ private actor CallCounter {
     }
 }
 
-/// A settable flag with a real wait point, used to deterministically
-/// observe a value set from inside an async closure without polling.
-private actor ObservedBool {
-    private(set) var value = false
-    private var continuation: CheckedContinuation<Void, Never>?
-
-    func set(_ newValue: Bool) {
-        value = newValue
-        continuation?.resume()
-        continuation = nil
-    }
-
-    func waitForSet(timeout _: Duration = .seconds(5)) async {
-        guard !value else { return }
-        await withCheckedContinuation { continuation = $0 }
+/// A real wall-clock deadline, not a fixed iteration/yield-count budget —
+/// same shape as `QuickOpenModelTests`' own `waitUntil` helper.
+extension FolderSearchModelTests {
+    func waitUntil(
+        _ condition: @escaping @MainActor @Sendable () -> Bool,
+        timeout: Duration = .seconds(5)
+    ) async {
+        let clock = ContinuousClock()
+        let deadline = clock.now + timeout
+        while clock.now < deadline {
+            if condition() {
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        Issue.record("Timed out waiting for FolderSearchModel to settle")
     }
 }
 
-/// A real wall-clock deadline, not a fixed iteration/yield-count budget —
-/// same shape as `QuickOpenModelTests`' own `waitUntil` helper.
-@MainActor
-private func waitUntil(
-    _ condition: @escaping @MainActor @Sendable () -> Bool,
-    timeout: Duration = .seconds(5)
-) async {
-    let clock = ContinuousClock()
-    let deadline = clock.now + timeout
-    while clock.now < deadline {
-        if condition() {
-            return
+extension FolderSearchModelTests {
+    @Test func interruptedHiddenReviewCannotReselectBufferedOrNewPaths() async {
+        let gate = SearchGate()
+        let root = FileManager.default.temporaryDirectory
+        let model = FolderSearchModel(performSearch: { _, _, onMatch in
+            await gate.holdNext(onMatch: onMatch)
+        }, publicationDelay: .seconds(60))
+        model.setRoot(root)
+        model.query = "needle"
+        let files = ["a", "b", "c"].map { name in
+            FolderSearchMatch(relativePath: name, matches: [SearchMatch(range: NSRange(location: 0, length: 6))],
+                              revision: .placeholder)
         }
-        try? await Task.sleep(for: .milliseconds(1))
+        let done = FolderSearchOutcome.completed(filesSearched: 2, filesSkipped: 0, matchCount: 2)
+        await gate.waitUntilPending("1")
+        for match in files.prefix(2) {
+            await gate.emit("1", match: match)
+        }
+        await gate.release("1", with: done)
+        await waitUntil { !model.isSearching }
+
+        model.isReplaceVisible = true
+        model.setIncluded(false, path: "b")
+        model.isReplaceVisible = false
+        model.indexDidRefresh(root: root)
+        await gate.waitUntilPending("2")
+        for match in files.prefix(2) {
+            await gate.emit("2", match: match)
+        }
+        #expect(model.results.map(\.relativePath) == ["a"])
+        model.indexDidRefresh(root: root)
+        await gate.waitUntilPending("3")
+        await gate.release("2", with: done)
+        for match in files {
+            await gate.emit("3", match: match)
+        }
+        await gate.release("3", with: .completed(filesSearched: 3, filesSkipped: 0, matchCount: 3))
+        await waitUntil { !model.isSearching }
+        #expect(model.includedResults.map(\.relativePath) == ["a"])
+        #expect(model.excludedPaths == ["b", "c"])
     }
-    Issue.record("Timed out waiting for FolderSearchModel to settle")
+
+    @Test func canonicallyEqualDistinctFileNamesCannotShareARowOrAPermission() async {
+        let model = FolderSearchModel(performSearch: { _, _, onMatch in
+            for name in ["caf\u{e9}.md", "cafe\u{301}.md"] {
+                await onMatch(FolderSearchMatch(
+                    relativePath: name,
+                    matches: [SearchMatch(range: NSRange(location: 0, length: 1))],
+                    revision: .placeholder
+                ))
+            }
+            return .completed(filesSearched: 2, filesSkipped: 0, matchCount: 2)
+        })
+        let root = FileManager.default.temporaryDirectory
+        model.setRoot(root)
+        model.query = "x"
+        await waitUntil { !model.isSearching }
+        #expect(model.outcome == .indexUnavailable)
+        #expect(model.presentedResults.isEmpty)
+        #expect(!model.canReplace)
+        model.isReplaceVisible = true
+        model.requestReplace()
+        #expect(!model.isConfirmingReplace)
+    }
+}
+
+private extension SearchGate {
+    func holdNext(onMatch: @escaping @Sendable (FolderSearchMatch) async -> Void) async -> FolderSearchOutcome {
+        await hold(String(onMatchByQuery.count + 1), onMatch: onMatch)
+    }
 }

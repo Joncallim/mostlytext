@@ -40,7 +40,6 @@ public extension FileDocument {
     /// Re-points an existing file-backed document with a recovery epoch that
     /// has observed the durable ownership ledger first.
     func renamed(to url: URL, preparedBy buffer: RecoveryBuffer) async throws -> FileDocument {
-        let epoch = try await buffer.mintRecoveryEpoch()
-        return renamed(to: url, recoveryEpoch: epoch)
+        try await buffer.prepareRename(self, to: url)
     }
 }

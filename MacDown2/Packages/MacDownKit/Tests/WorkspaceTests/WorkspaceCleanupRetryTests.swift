@@ -74,6 +74,10 @@ struct WorkspaceCleanupRetryTests {
         model.requestCloseDocument()
         await model.resolveClose(.discard)
         #expect(model.hasPendingRecoveryCleanup)
+        guard case .recoveryCleanupRequired(nil) = model.lastError else {
+            Issue.record("Marker failure should keep Retry without a Finder target")
+            return
+        }
         let rotated = try #require(model.activeDocument)
         #expect(rotated.recoveryEpoch != document.recoveryEpoch)
         #expect(RecoveryLifetimeEpoch.generation(for: rotated.recoveryEpoch.uuidString.lowercased()) != nil)

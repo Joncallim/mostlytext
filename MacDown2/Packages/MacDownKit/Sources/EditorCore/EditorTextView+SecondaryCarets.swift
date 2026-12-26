@@ -5,6 +5,18 @@ import AppKit
 /// file-length budget, matching `EditorTextView+FindHighlights.swift`'s own
 /// extraction for the same reason.
 extension EditorTextView {
+    /// AppKit can leave the visible range unchanged when a click lands
+    /// on the primary caret. Such a click still ends a fallback selection.
+    func retireFallbackSelection(for event: NSEvent) {
+        guard event.type == .leftMouseDown,
+              event.modifierFlags.isDisjoint(with: [.option, .command, .shift, .control]),
+              !hasMarkedText(), selectedRanges.count == 1,
+              let owningSystem, owningSystem.storedSelectionSet?.isMultiple == true
+        else { return }
+        owningSystem.storedSelectionSet = nil
+        owningSystem.invalidateCurrentLinePresentation()
+    }
+
     /// Every caret beyond the primary one lives only in
     /// `EditorTextSystem.selectionSet`, never in `textView.selectedRanges` —
     /// `NSTextView` cannot represent more than one simultaneous zero-length
@@ -40,10 +52,13 @@ extension EditorTextView {
     /// an already-fast, layout-caching API per caret. If a future, much
     /// larger cursor count is found to actually violate the budget, add
     /// the filter then, informed by a real measurement rather than a guess.
-    func drawSecondaryCarets() {
+    func drawSecondaryCarets(in dirtyRect: NSRect) {
         guard let owningSystem else { return }
         let selection = owningSystem.selectionSet
-        guard selection.isMultiple else { return }
+        guard selection.isMultiple, !hasMarkedText() else { return }
+        if selectedRanges.count == 1 {
+            drawMissingSelections(selection, system: owningSystem, in: dirtyRect)
+        }
         let secondaryOffsets = selection.ranges.enumerated()
             .filter { index, range in index != selection.primaryIndex && range.length == 0 }
             .map(\.element.location)
@@ -62,5 +77,88 @@ extension EditorTextView {
             color.setFill()
             NSBezierPath(rect: viewRect).fill()
         }
+    }
+
+    /// AppKit can show just the primary when a search selects both
+    /// words and bare carets. Highlight any missing words that typing
+    /// would replace. Keep this separate from the transient Find overlay.
+    private func drawMissingSelections(
+        _ selection: EditorSelectionSet, system: EditorTextSystem, in dirtyRect: NSRect
+    ) {
+        let storage = system.contentStorage
+        let origin = textContainerOrigin
+        let color = selectedTextAttributes[.backgroundColor] as? NSColor ?? .selectedTextBackgroundColor
+        color.withAlphaComponent(0.55).setFill()
+        forEachMissingWord(selection, system: system, in: dirtyRect) { span in
+            guard let start = storage.location(storage.documentRange.location, offsetBy: span.location),
+                  let end = storage.location(start, offsetBy: span.length),
+                  let target = NSTextRange(location: start, end: end)
+            else { return }
+            system.layoutManager.enumerateTextSegments(
+                in: target, type: .selection, options: [.rangeNotRequired]
+            ) { _, frame, _, _ in
+                let rect = frame.offsetBy(dx: origin.x, dy: origin.y).intersection(dirtyRect)
+                if !rect.isEmpty {
+                    NSBezierPath(rect: rect).fill()
+                }
+                return true
+            }
+        }
+    }
+
+    /// Only ask TextKit for selection segments on damaged rows. A single
+    /// paragraph can wrap onto thousands of lines, and the last paragraph
+    /// need not fit the highlighter's separate viewport admission limit.
+    func forEachMissingWord(
+        _ selection: EditorSelectionSet, system: EditorTextSystem, in dirtyRect: NSRect,
+        visit: (NSRange) -> Void
+    ) {
+        let origin = textContainerOrigin
+        let rect = dirtyRect.intersection(visibleRect).offsetBy(dx: -origin.x, dy: -origin.y)
+        let layout = system.layoutManager
+        guard !rect.isEmpty, rect.maxY > 0,
+              let first = layout.textLayoutFragment(for: CGPoint(x: 0, y: max(0, rect.minY)))
+        else { return }
+        layout.enumerateTextLayoutFragments(from: first.rangeInElement.location, options: []) { fragment in
+            let frame = fragment.layoutFragmentFrame
+            guard frame.minY < rect.maxY else { return false }
+            guard frame.maxY > rect.minY else { return true }
+            let start = layout.offset(from: layout.documentRange.location, to: fragment.rangeInElement.location)
+            let lines = fragment.textLineFragments
+            let row = firstIndex(in: lines) { $0.typographicBounds.maxY > rect.minY - frame.minY }
+            for line in lines[row...] {
+                if line.typographicBounds.minY + frame.minY >= rect.maxY {
+                    break
+                }
+                let local = line.characterRange
+                let range = NSRange(location: start + local.location, length: local.length)
+                let ranges = selection.ranges
+                let lower = firstIndex(in: ranges) { $0.upperBound > range.location }
+                for index in lower ..< ranges.count {
+                    if ranges[index].location >= range.upperBound {
+                        break
+                    }
+                    guard index != selection.primaryIndex, let span = ranges[index].intersection(range),
+                          span.length > 0 else { continue }
+                    visit(span)
+                }
+            }
+            return true
+        }
+    }
+
+    /// Both the rows and the disjoint selections are ordered by their end.
+    private func firstIndex<T>(in values: [T], where reaches: (T) -> Bool) -> Int {
+        var low = 0
+        var high = values.count
+        while low < high {
+            let middle = low + (high - low) / 2
+            if reaches(values[middle]) {
+                high = middle
+            } else {
+                low = middle + 1
+            }
+        }
+        return low
     }
 }

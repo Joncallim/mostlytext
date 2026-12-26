@@ -67,7 +67,10 @@ extension WorkspaceModel {
             // retry can keep up with. Stop instead of recursing indefinitely,
             // and say so rather than leaving the document dirty with no
             // explanation.
-            lastError = workspaceError(for: FileStoreError.fileChangedDuringRead)
+            lastError = saveFailure(
+                FileStoreError.fileChangedDuringRead, for: reconciliation.document,
+                request: .save(encoding: retry.encodingOverride)
+            )
             return .handled
         }
         // The write failed only because the on-disk baseline had moved, not

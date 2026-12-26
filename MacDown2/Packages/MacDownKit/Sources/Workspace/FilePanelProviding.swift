@@ -11,6 +11,18 @@ public protocol FilePanelProviding: Sendable {
     /// Prompt for a save destination for an untitled document. Returns `nil` if
     /// the user cancels.
     func chooseSaveLocation(defaultName: String, format: FileFormat) async -> URL?
+
+    /// Native panels take the snapshot in their completion callback.
+    func chooseSaveDestination(defaultName: String, format: FileFormat) async
+        -> Result<SaveAsDestination, FileStoreError>?
+}
+
+public extension FilePanelProviding {
+    /// Scripted panels have no separate acceptance callback.
+    func chooseSaveDestination(defaultName: String,
+                               format: FileFormat) async -> Result<SaveAsDestination, FileStoreError>? {
+        await chooseSaveLocation(defaultName: defaultName, format: format).map(SaveAsDestination.capture)
+    }
 }
 
 // MARK: - Test fakes

@@ -57,6 +57,7 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
         private var page: SecuredHTMLPage?
         private weak var pageOwner: PreviewResourceWindowState?
         private var scheduled: SecuredHTMLIdentity?
+        private var exhausted: SecuredHTMLIdentity?
         private var reloadTask: Task<Void, Never>?
         private var disposed = false
 
@@ -73,10 +74,17 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
             }
             guard document.state == .clean else {
                 cancelScheduled()
+                // A changed grant retires the previous immutable page.
+                // Never replace it with an unsaved render.
+                if page == nil, host.subviews.isEmpty {
+                    showFailure(in: host)
+                }
                 return
             }
             guard page?.identity != identity, scheduled != identity else { return }
             cancelScheduled()
+            // A SwiftUI refresh after a crash must not renew the retry budget.
+            guard exhausted != identity else { return }
             scheduled = identity
             let source = document.text
             reloadTask = Task { @MainActor [weak self, weak host, weak owner] in
@@ -116,6 +124,7 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
                 }
                 return
             }
+            exhausted = nil
             retireCurrent()
             host.subviews.forEach { $0.removeFromSuperview() }
             do {
@@ -233,8 +242,11 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-            guard page?.webView === webView, page?.crashReloads == 0,
-                  scheduled == nil else { return }
+            guard page?.webView === webView else { return }
+            guard page?.crashReloads == 0, scheduled == nil else {
+                failDirectLoad(in: webView)
+                return
+            }
             page?.crashReloads += 1
             guard let navigation = webView.reload() else {
                 failDirectLoad(in: webView)
@@ -256,6 +268,9 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
 
         private func failDirectLoad(in webView: WKWebView) {
             guard page?.webView === webView else { return }
+            if page?.crashReloads == 1 {
+                exhausted = page?.identity
+            }
             let host = webView.superview
             retireCurrent()
             if let host {
@@ -265,12 +280,16 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
 
         private func showFailure(in host: NSView) {
             host.subviews.forEach { $0.removeFromSuperview() }
-            let explanation = NSTextField(labelWithString: String(localized:
+            let explanation = NSTextField(wrappingLabelWithString: String(localized:
                 "HTML preview unavailable for this document. Switch to Source to read it."))
-            explanation.frame = host.bounds.insetBy(dx: 16, dy: 16)
-            explanation.autoresizingMask = [.width, .height]
-            explanation.lineBreakMode = .byWordWrapping
-            host.addSubview(explanation)
+            let scroll = HTMLPreviewExplanation(frame: host.bounds)
+            scroll.autoresizingMask = [.width, .height]
+            scroll.drawsBackground = false
+            scroll.hasVerticalScroller = true
+            scroll.autohidesScrollers = true
+            scroll.documentView = explanation
+            host.addSubview(scroll)
+            scroll.needsLayout = true
         }
 
         func webView(_: WKWebView, createWebViewWith _: WKWebViewConfiguration,
@@ -283,6 +302,22 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
             else { return nil }
             components.fragment = nil
             return components.string
+        }
+    }
+}
+
+/// A split can be narrower than the explanation, or shorter than one
+/// paragraph after the user opens Find. Keep the full message reachable.
+private final class HTMLPreviewExplanation: NSScrollView {
+    override func layout() {
+        super.layout()
+        guard let label = documentView as? NSTextField, let cell = label.cell else { return }
+        let width = max(1, contentSize.width)
+        let proposal = NSRect(x: 0, y: 0, width: width, height: .greatestFiniteMagnitude)
+        let height = ceil(cell.cellSize(forBounds: proposal).height)
+        let size = NSSize(width: width, height: max(height, contentSize.height))
+        if label.frame.size != size {
+            label.setFrameSize(size)
         }
     }
 }

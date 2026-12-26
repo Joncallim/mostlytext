@@ -2,36 +2,31 @@ import FileCore
 import SwiftUI
 import TextSearch
 
-/// Folder search's sidebar content (EPIC-22 §6.16, Slice 7b): a search
-/// field plus results grouped by file, streamed in as `FolderSearchModel`
-/// finds them. Embedded directly in `SidebarView`'s own `List` (inside the
-/// `.search` section's `DisclosureGroup`, like `.folder`/`.outline`), not a
-/// floating panel — see `SidebarSection.search`'s own doc comment for why.
-///
-/// Each result row shows the matched file and its match count; activating
-/// a row opens that file and reveals its first match
-/// (`WindowCoordinator.openFolderSearchResult`), the same "open via the
-/// existing document-open path" precedent Quick Open already established
-/// (§6.15). Per-match line/column and a contextual excerpt (issue #112's
-/// own "file, line, column and contextual excerpt") are deferred to a
-/// follow-up polish pass — `SearchMatch` itself only carries a UTF-16
-/// range today, and computing an excerpt per match would mean re-reading
-/// file content the engine has already discarded once matching finished;
-/// this is a real, disclosed gap, not something to silently skip.
+/// Folder search is scoped to a sidebar window. The file button opens the
+/// first hit and each excerpt opens its own range. Replacement remains a
+/// file-level operation with independent review and revision checks.
 struct FolderSearchView: View {
     @Environment(\.locale) private var locale
     @Bindable var model: FolderSearchModel
-    let onOpen: (FolderSearchModel.PresentedResult) -> Void
+    @State private var compactPrompt = true
+    let reviewWindow: () -> NSWindow?
+    let onOpen: (FolderSearchModel.PresentedResult, Int) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
-                TextField("Search in Folder…", text: $model.query)
+            FindBarLine {
+                // Change only the prompt as the available field width changes.
+                // The same field must keep its editor, selection and marked text.
+                TextField("Search in Folder…", text: $model.query, prompt: compactPrompt ? Text("Search") : nil)
                     .textFieldStyle(.plain)
+                    .onGeometryChange(for: Bool.self) { $0.size.width < 140 } action: { compactPrompt = $0 }
+                    .help("Search in Folder…")
                     .padding(.vertical, 4)
                     .disabled(model.isReplacing)
                     .accessibilityLabel("Folder search")
                     .accessibilityIdentifier("folderSearchField")
+                FolderSearchControls(scope: $model.scope)
+                    .disabled(model.isReplacing)
                 Button {
                     model.isReplaceVisible.toggle()
                 } label: {
@@ -45,25 +40,18 @@ struct FolderSearchView: View {
 
             if model.isReplaceVisible {
                 replaceControls
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             statusLine
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
             replaceSummaryView
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 4)
-        .confirmationDialog(
-            confirmationTitle,
-            isPresented: $model.isConfirmingReplace,
-            titleVisibility: .visible
-        ) {
-            Button("Replace", role: .destructive) { model.confirmReplace() }
-                .accessibilityIdentifier("folderReplaceConfirm")
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(
-                "This rewrites the files on disk and cannot be undone. Files open with unsaved changes are skipped."
-            )
-        }
 
         ForEach(model.presentedResults) { presented in
             let fileMatch = presented.match
@@ -86,7 +74,7 @@ struct FolderSearchView: View {
                             .accessibilityIdentifier("folderReplaceInclude-\(fileMatch.relativePath)")
                     }
                     Button {
-                        onOpen(presented)
+                        onOpen(presented, 0)
                     } label: {
                         FolderSearchResultRow(fileMatch: fileMatch)
                     }
@@ -109,6 +97,8 @@ struct FolderSearchView: View {
                         .accessibilityIdentifier("folderReplacePreviewToggle-\(fileMatch.relativePath)")
                     }
                 }
+                FolderSearchLocations(result: presented, onOpen: onOpen)
+                    .disabled(!model.isCurrentResult(presented))
                 if model.isReplaceVisible, model.isCurrentResult(presented),
                    model.expandedPaths.contains(fileMatch.relativePath) {
                     FolderReplacePreviewView(preview: model.previews[fileMatch.relativePath])
@@ -117,24 +107,32 @@ struct FolderSearchView: View {
         }
     }
 
-    private var confirmationTitle: String {
-        let files = model.includedResults.count
-        let matches = model.includedMatchCount
-        return FolderSearchCountCopy.confirmation(matches: matches, files: files).message(locale: locale)
-    }
-
     @ViewBuilder
     private var replaceControls: some View {
+        if model.scope.options.isRegex {
+            Text("Replacement text is used literally.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
         TextField("Replace with…", text: $model.replacement)
             .textFieldStyle(.plain)
             .padding(.vertical, 4)
             .disabled(model.isReplacing)
             .accessibilityLabel("Replacement text")
             .accessibilityIdentifier("folderReplaceField")
-        HStack {
-            Button("Replace All") { model.requestReplace() }
-                .disabled(!model.canReplace)
-                .accessibilityIdentifier("folderReplaceAll")
+        FindBarLine {
+            Button {
+                FolderReplaceSheet.present(for: model, in: reviewWindow(), locale: locale)
+            } label: {
+                Text("Replace All")
+                    .lineLimit(nil)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .buttonStyle(.bordered)
+            .disabled(!model.canReplace)
+            .accessibilityIdentifier("folderReplaceAll")
             if model.isReplacing {
                 Button("Stop") { model.cancelReplace() }
                     .accessibilityIdentifier("folderReplaceStop")
@@ -223,6 +221,11 @@ struct FolderSearchView: View {
         switch (model.query.isEmpty, model.isSearching, model.outcome) {
         case (true, _, _):
             EmptyView()
+        case (false, false, _) where model.root == nil && model.indexState == .building:
+            Text("Indexing files…")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("folderSearchStatus")
         case (false, true, _):
             Text("Searching…")
                 .font(.caption)
@@ -235,6 +238,11 @@ struct FolderSearchView: View {
                 .accessibilityIdentifier("folderSearchStatus")
         case (false, false, .timedOut):
             Text("Search took too long — results are incomplete")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("folderSearchStatus")
+        case (false, false, .invalidRegex):
+            Text("Invalid regular expression")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("folderSearchStatus")

@@ -66,7 +66,7 @@ extension EditorTextTransforms {
 
         guard !accumulator.replacements.isEmpty else { return nil }
         // Decrease Indent removing the blanks between a lone `\r` and the next `\n` would fuse them.
-        guard !EditorLineTransforms.createsCRLFPair(accumulator.replacements, in: text) else { return nil }
+        guard !EditorLineTransforms.mergesLineBreaks(accumulator.replacements, in: text) else { return nil }
         return EditorLineTransforms.makeTransaction(
             replacements: accumulator.replacements,
             resultsByOriginalIndex: accumulator.resultsByOriginalIndex,
@@ -119,16 +119,10 @@ extension EditorTextTransforms {
             length: endContentRange.location + endContentRange.length - groupStart
         )
         let groupContent = text.substring(with: groupRange)
-        // Matches `transformSelectedLines`' own LF-only splitting convention
-        // (pre-existing Tab/Shift-Tab behavior, not something this new
-        // command changes) -- `groupRange` never includes a trailing
-        // terminator (built the same way Join Lines' own content-only range
-        // is), so there is no synthetic-trailing-empty-line case to handle
-        // here, unlike that shared helper's own more general single-
-        // selection-range input.
+        // The group excludes its final separator. Interior LF, CRLF and CR stay in order.
         let (realLines, separators) = EditorLineTransforms.logicalLines(of: groupContent)
         let (newLines, lineDeltas) = context.decrease
-            ? unindentedLines(realLines, width: context.width)
+            ? MarkdownEditingAssistEngine.unindentedLines(realLines, width: context.width)
             : indentedLines(realLines, unit: context.unit)
         let newContent = EditorLineTransforms.joinLogicalLines(newLines, separators: separators)
 
@@ -158,7 +152,7 @@ extension EditorTextTransforms {
                 rangeLocation: groupRange.location,
                 lineLengths: lineLengths,
                 deltas: lineDeltas,
-                newLength: newLength
+                newLength: newLength + EditorLineTransforms.selectedSuffix(of: original, beyond: groupRange)
             )
             // `remappedSelection` returns a position RELATIVE to
             // `rangeLocation` (confirmed by direct probe against the real,
@@ -181,23 +175,5 @@ extension EditorTextTransforms {
     /// for why) rather than shared.
     private static func indentedLines(_ lines: [String], unit: String) -> (lines: [String], deltas: [Int]) {
         (lines.map { unit + $0 }, lines.map { _ in unit.utf16.count })
-    }
-
-    /// Identical to `MarkdownEditingAssistEngine.unindentSelectedLines`'s
-    /// own per-line closure -- duplicated (see this file's own header
-    /// comment for why) rather than shared.
-    private static func unindentedLines(_ lines: [String], width: Int) -> (lines: [String], deltas: [Int]) {
-        var deltas: [Int] = []
-        let processed = lines.map { line -> String in
-            if line.hasPrefix("\t") {
-                deltas.append(-1)
-                return String(line.dropFirst())
-            }
-            let leadingSpaces = line.prefix { $0 == " " }.count
-            let remove = min(leadingSpaces, width)
-            deltas.append(-remove)
-            return String(line.dropFirst(remove))
-        }
-        return (processed, deltas)
     }
 }

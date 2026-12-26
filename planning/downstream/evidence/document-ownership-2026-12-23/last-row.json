@@ -1,0 +1,255 @@
+{
+  "scope": "Private macOS 26.6.2 arm64 guest. Retain the first hosted failure and the later review findings separately. Combined commits are private local integrations. Recreate ordinary trees from their two parents. Raw logs, images and executables stay private. The wide editor filter skips the two performance suites, which run separately. Test counts overlap.",
+  "applications": [
+    {
+      "configuration": "Ordinary Release before repair",
+      "commit_local": "41fdbe560b5418d32c22429264b3fe958b458b95",
+      "tree": "ea21a53d2d945d2cc1f0ec4b4bf30ec6c8b5aff1",
+      "parents": [
+        "5551edf14e7b96d122dbad4c4a35a082b6f12c8e",
+        "eb7d8da46ae6f1d61b8af14305b1763e2deb24c6"
+      ],
+      "app_sources": "fbbe832ec0316fd47463a8c2dc79e0edd652af15",
+      "archive_sha256": "daf5656f2c38a2d2dfc2f12fe81534eb73ab6b4a838e70d2b54499bd19d1d1ff",
+      "file_count": 388,
+      "file_list_sha256": "4fc516ec1243eeaf6944929cb70c25a4fa7510a4548f0cfd0d7866317616d813",
+      "executable_sha256": "818876e62aff0b12aab686f21c8fd0f5e1597d1f12b46be99f8b262851487c8d",
+      "screens_count": 30,
+      "screens_list_sha256": "85f48078bfe02289cb35c0e1c0aaa2606d95007e103ee5e6bd760d91b5efe92f",
+      "logs_count": 15,
+      "logs_list_sha256": "d4c755ecda7d14fa578e95dcdf320fb4f981465cebcafcd923c599f38b8dae37"
+    },
+    {
+      "configuration": "Private Release with geometry logging",
+      "commit_local": "d5f40765c38cfc89c6a64a1ba806b693fb213080",
+      "tree": "2a0529feefdd9cb0ef750a40f1f5b42d3e652dcc",
+      "parents": [
+        "41fdbe560b5418d32c22429264b3fe958b458b95"
+      ],
+      "app_sources": "9af965c9783fd320f3c8c9fb48e0e1406ea4ecbd",
+      "archive_sha256": "be8ab74baf12ca6c4b8ea307c1def2ff1c5ee9176c9b3abbfd23ad985ae7138f",
+      "file_count": 388,
+      "file_list_sha256": "9065916797ef93a50995d6898b80d6415b21c35169899d22e03fa119ea71bd98",
+      "executable_sha256": "6b257670293c1e11f9ddba8d6d366731d853f28c91b0c811adec2f54e32ebf58",
+      "screens_count": 22,
+      "screens_list_sha256": "b24079331c993904e8e707178453212e4913e1762f048b225b4717583517858d",
+      "logs_count": 15,
+      "logs_list_sha256": "19a8dadc38bb66a57faa6dfdbb4eab481a84bb6ae9f11d57b4b52b48dee29b56"
+    },
+    {
+      "configuration": "Ordinary Release after first repair",
+      "commit_local": "306f870a5a42b186577b3a90914d46fb6892342b",
+      "tree": "63b6106b5acda9796703d26ad94f76a4fd8392ee",
+      "parents": [
+        "73632970cf5ff5d005cba34c40615dee98236b98",
+        "eb7d8da46ae6f1d61b8af14305b1763e2deb24c6"
+      ],
+      "app_sources": "721f763c40b9d518dadc58e28c67d51e0096e28d",
+      "archive_sha256": "2e3de8663211c6b8446479fefdd122b3209771ed22bd1345ad3e6f5cca28058b",
+      "file_count": 388,
+      "file_list_sha256": "aaf6e4da7af30fa95b916d9f716a08f97c8e8444f1bda726915c0a4c28725b1b",
+      "executable_sha256": "9d45aa44232002699f8711bde0520ed94b987effc1006c363a7f6f9559ac0586",
+      "screens_count": 20,
+      "screens_list_sha256": "30ee901244fe98caf63374f957704d4c416e867d88d546cf2caaed312506ebdc",
+      "logs_count": 8,
+      "logs_list_sha256": "2ac9cdf0845ca78afd854488e1b4c4907a86e1ff22c4e74be8e05c3fde788bf6"
+    },
+    {
+      "configuration": "Ordinary Release after review",
+      "commit_local": "eba3386d5b79ef84c6ba4defabe5f15b6feb4c57",
+      "tree": "a4e4a58066dbe08f022d6ff78a095466f7db684f",
+      "parents": [
+        "e7efc50be558eddff137ff55cd3db80d77c89190",
+        "eb7d8da46ae6f1d61b8af14305b1763e2deb24c6"
+      ],
+      "app_sources": "134fd81dd5dda10dae14e786fa139c9ce3f982f2",
+      "archive_sha256": "e93093bcc83fb356047c675d26a2ef797d4bfe687429b5beb42b0f8eda6bc29f",
+      "file_count": 388,
+      "file_list_sha256": "8b3870c6b75a436bdac5f960cf3ac69f4a1b67650c5d1dffdfe7cef51971de2d",
+      "executable_sha256": "c11e85999c689dd03aa0851e8691387e13530420c92b834bfc0dd016867fd901",
+      "screens_count": 33,
+      "screens_list_sha256": "0b69fc309f151b54779890245866ab24146859981c757198474cb199e6380a40",
+      "logs_count": 9,
+      "logs_list_sha256": "5cee9c41bd2f089247b347772a9d729ad5e1b48f01e11ce212ed2dd441546f4c"
+    }
+  ],
+  "tests": {
+    "Before the split-window discovery": {
+      "source": "41fdbe560b5418d32c22429264b3fe958b458b95",
+      "filter": "ViewportCaretReflowTests|EditorLargeScrollGeometryTests|EditorSourceRevealTests",
+      "build": "Release",
+      "archive_sha256": "f6652dd84e1796123c7248d27f9e15c4c5871f901e9cc51ff8996834abe5fcc5",
+      "executable_sha256": "7b0f4c13374b60484e91c323f444e8514da8adfdd3ca66489a2d783726dee5b0",
+      "result": "27 tests in 3 suites passed after 23.549 seconds.",
+      "log_sha256": "882ca7f27f208516b4daf641940cc702f3c727054fa5a920978848f0882bbf5f"
+    },
+    "Earlier combined editor suites": {
+      "source": "41fdbe560b5418d32c22429264b3fe958b458b95",
+      "filter": "EditorCoreTests|HighlightingTests|ThemesTests",
+      "build": "Release",
+      "archive_sha256": "f6652dd84e1796123c7248d27f9e15c4c5871f901e9cc51ff8996834abe5fcc5",
+      "executable_sha256": "7b0f4c13374b60484e91c323f444e8514da8adfdd3ca66489a2d783726dee5b0",
+      "result": "1324 tests in 184 suites passed after 269.531 seconds.",
+      "log_sha256": "48655a9fbdf0febc2460dd0bdaff70271a8f38860951f9c9dbfd3c510f676ca3"
+    },
+    "Earlier combined performance": {
+      "source": "41fdbe560b5418d32c22429264b3fe958b458b95",
+      "filter": "HighlightPerformanceTests|EditorHundredCaretPerformanceTests",
+      "build": "Release",
+      "archive_sha256": "f6652dd84e1796123c7248d27f9e15c4c5871f901e9cc51ff8996834abe5fcc5",
+      "executable_sha256": "7b0f4c13374b60484e91c323f444e8514da8adfdd3ca66489a2d783726dee5b0",
+      "result": "9 tests in 2 suites passed after 1.560 seconds.",
+      "log_sha256": "b876260f2f659387424a68c49bddffedaafbac8cbd245d21c9a4750c8cea07e9"
+    },
+    "Immediate jump failure": {
+      "source": "4483235723f48296f9d00da0fe209776840de345",
+      "filter": "typingAtVisibleEnd",
+      "build": "Release",
+      "archive_sha256": "6ca17064977d9e98a14504d33d578c34ed6e7592c3bd1d1b257c667d4fea7dc5",
+      "executable_sha256": "b09be27cca54721ed8e348b410ee812aace655381bc551c327e3ccef80e1bbf6",
+      "result": "1 test in 1 suite failed after 0.774 seconds with 1 issue.",
+      "log_sha256": "5dc8f4f9e65c9ac9391d10413214f0c874af9dd889c9d7fe0549f60636cf9dd6"
+    },
+    "End-of-file trace": {
+      "source": "4483235723f48296f9d00da0fe209776840de345",
+      "filter": "typingAtVisibleEnd",
+      "build": "Debug",
+      "diagnostic_diff_sha256": "a830b4528b0c48a8402b43874ce67f47db0a64f1abb77be47f3b64e573be3345",
+      "archive_sha256": "69e3664468ed7ef17eeaea7d88272447a96962b77db571e801c87698ec441b65",
+      "executable_sha256": "04cdac0cb9d2b75ef032db4c9a7f15c0b56c2c9441b7b601693c6737e7ba0287",
+      "result": "1 test in 1 suite failed after 0.680 seconds with 1 issue.",
+      "log_sha256": "4c9ae50565291cd06703a097acbe84e6898ae312d86150c0773de76f2a97a8d5"
+    },
+    "Isolated animation change": {
+      "source": "4483235723f48296f9d00da0fe209776840de345",
+      "filter": "typingAtVisibleEnd (H69=518 MENLO=1)",
+      "build": "Debug",
+      "diagnostic_diff_sha256": "c8fffac179bf327aeb63079119fea62c1c94eec5b7d6c75161de30c7e3c666fb",
+      "archive_sha256": "c251dce0d6fef8dc435dc31ad6a8514e200a8aa0c0b24ff5338a28459b7b9af4",
+      "executable_sha256": "82ee44488780970a1d4d08e88a63b95bb23ec2ea102e0c0cc16f0db9c149b582",
+      "result": "1 test in 1 suite passed after 1.683 seconds.",
+      "log_sha256": "03653377718f621f490ce15416214619a6723c6a45ac4d2fdc01ad3a6f11ed77"
+    },
+    "Isolated animation change, resize control": {
+      "source": "4483235723f48296f9d00da0fe209776840de345",
+      "filter": "typingAtVisibleEnd (H69=518 MENLO=1 PRE=1 CYCLE=1 KEY=1)",
+      "build": "Debug",
+      "diagnostic_diff_sha256": "c8fffac179bf327aeb63079119fea62c1c94eec5b7d6c75161de30c7e3c666fb",
+      "archive_sha256": "c251dce0d6fef8dc435dc31ad6a8514e200a8aa0c0b24ff5338a28459b7b9af4",
+      "executable_sha256": "82ee44488780970a1d4d08e88a63b95bb23ec2ea102e0c0cc16f0db9c149b582",
+      "result": "1 test in 1 suite failed after 2.424 seconds with 4 issues.",
+      "log_sha256": "57e0f2b5d147d6aed7f74c12ac873a14a6faf81d9377834b03f57e5378b7ed57"
+    },
+    "First resize regression": {
+      "source": "aa390c38e82cdf2541db88f287373f5d94318fb0",
+      "filter": "typingAtVisibleEnd",
+      "build": "Release",
+      "archive_sha256": "ffd719fc37ea517cc0d8d38a04fafebe3e0013f2f13c33ad6272f93ee069a15c",
+      "executable_sha256": "a2693042c561827eb0da8b4c57b670effc804109962689cd0e68f6b73b6a3a85",
+      "result": "1 test in 1 suite failed after 1.554 seconds with 7 issues.",
+      "log_sha256": "38969774c63a247d3fe9bfa1d975d18e84b2a4b60b697d11f529b4a723ca8e77"
+    },
+    "Initial repair": {
+      "source": "73632970cf5ff5d005cba34c40615dee98236b98",
+      "filter": "typingAtVisibleEnd",
+      "build": "Release",
+      "archive_sha256": "eb82172f25a9365d140965d69774fa370e60d23e8c3f6a4358a7666799c884ec",
+      "executable_sha256": "290bf590004f49b17c336702e84bfc16698527b9122d7fc29e1a1880ba05c43b",
+      "result": "1 test in 1 suite passed after 5.352 seconds.",
+      "log_sha256": "5df7fb4c23df46ea2ff8d7fef3308f0ea5ee712f36483008c25e69f797a25070"
+    },
+    "Review cases, first run": {
+      "source": "a3fd12ffd5efe491100240e53c752ae8099bd226",
+      "filter": "typingAtVisibleEnd|fittingEnd|readerAtEnd",
+      "build": "Release",
+      "archive_sha256": "d7e102a19fb75781e5297daa2e7e5034cd4e42dad0a6664ea69aea6017e66415",
+      "executable_sha256": "485fdb0a45552e24f3d5b35a831114bbe5318631fded82f8300d2b708adc960e",
+      "result": "3 tests in 1 suite failed after 6.761 seconds with 3 issues.",
+      "log_sha256": "7a5567f223c578f18ab1302f3979df9ae1d770558fd6e967b0c40baa0a072f1d"
+    },
+    "Intermediate frame observation": {
+      "source": "f6c3498143c3c4b789b9c66b528645aeec9cb479",
+      "filter": "readerAtEnd",
+      "build": "Release",
+      "archive_sha256": "5b3d73d3d59cbb88e70b86a7fac556fa046d360c55f5a87a1618eac7217f00e9",
+      "executable_sha256": "9ddd49c9bf98ecb053dbfc9ee2c9a54f62dbc3a28c41a62945862675567c0054",
+      "result": "1 test in 1 suite failed after 1.858 seconds with 3 issues.",
+      "log_sha256": "a9e7c420ffb2bce58ce7d6ef38773124758dee499c1ed8fe9ef86054adc6e7bb"
+    },
+    "Two-step measurement": {
+      "source": "f6c3498143c3c4b789b9c66b528645aeec9cb479",
+      "filter": "readerAtEnd",
+      "build": "Release",
+      "diagnostic_diff_sha256": "43a24818977da0fa3ee44d0c98e44ea61b3e6e746071217864a86eef9e4002f4",
+      "archive_sha256": "a83ac037a0ff6fe4360e28eb15cb1fd10d6d7dbc4d839cee14091e8c266860fc",
+      "executable_sha256": "942140b165a82b1eec064643dcbdbba139c5dd3a37424e687447368c0213b06d",
+      "result": "1 test in 1 suite failed after 1.640 seconds with 3 issues.",
+      "log_sha256": "24731390d851519f887d6c2d80ba647694c53d974c67a26a8a6f59541f6aed6d"
+    },
+    "Fit, manual reading and takeover before repair": {
+      "source": "fac96a2302712fbb9614074b1a42a050872759ac",
+      "filter": "fittingEnd|readerAtEnd",
+      "build": "Release",
+      "archive_sha256": "5320fc4d1674b7c39ceba45dc8ab0775b61454614d526c884cc13faf92334de2",
+      "executable_sha256": "0d61df59e9915b52bb009b888acb3bae2f665542fd82a32e0bb2d50e140b9198",
+      "result": "2 tests in 1 suite failed after 2.747 seconds with 4 issues.",
+      "log_sha256": "9c002ecd262c6ac37ecbe0e7391f1dd5ebb66d661133b8d87ea6f97e0eabe5f7"
+    },
+    "First takeover fix and remaining short page failure": {
+      "source": "d924a76db6b8737dbada23728b801c74e0b2e8a1",
+      "filter": "typingAtVisibleEnd|fittingEnd|readerAtEnd",
+      "build": "Release",
+      "archive_sha256": "b6254d35bf5147bf1775dd3cee24ae576b66e8ee31e714c9d13676ac084b7800",
+      "executable_sha256": "d82eb0d427ae58aefb4d39e51789df4e6d9139594e21a3c744c08a71d1e8cb43",
+      "result": "3 tests in 1 suite failed after 8.411 seconds with 1 issue.",
+      "log_sha256": "3541fded3423562b932e446212e9ba57660d2425bbff45a22ab8d3adb74f710b"
+    },
+    "Intermediate sizes and immediate input trace": {
+      "source": "5e91bff701991bf6330e135e47244810d5d85e72",
+      "filter": "fittingEnd|steppedEnd",
+      "build": "Release",
+      "diagnostic_diff_sha256": "600a885ca4576453b9091b66f96ddd7df9d6a5f5ad9515f307821af8314a2311",
+      "archive_sha256": "27626333a8bc2f2229d7c3bc18269546e953fb23c85ec8f8c4931ab908c2cb2b",
+      "executable_sha256": "ac4bd7fec1548adf3edc8d3695d384ce0f3cbc07447d5654536d3f69fae5c43c",
+      "result": "2 tests in 1 suite failed after 4.118 seconds with 5 issues.",
+      "log_sha256": "5c6f94619fcbf869573cc77baecaa159e838a3a191da01733d29847cceb2aa20"
+    },
+    "End visibility, reader and immediate input after repair": {
+      "source": "e7efc50be558eddff137ff55cd3db80d77c89190",
+      "filter": "typingAtVisibleEnd|fittingEnd|readerAtEnd|steppedEnd",
+      "build": "Release",
+      "archive_sha256": "65d0fc1ddceea0387fc482727393c44b53d94011fc982064c481b44d0cf18036",
+      "executable_sha256": "d79c7eac8fd2b0365a70789e0041de4af798d3a73e89024c7815143bc659fa63",
+      "result": "4 tests in 1 suite passed after 10.331 seconds.",
+      "log_sha256": "e880fc84342f643dd5f7a655a6de190e5aa6a5c3a09f52c2064c3515c230f7e8"
+    },
+    "Broader scrolling, caret and reveal controls": {
+      "source": "e7efc50be558eddff137ff55cd3db80d77c89190",
+      "filter": "EditorLargeScrollGeometryTests|EditorAnimatedJumpTests|EditorSourceRevealTests|ViewportCaretReflowTests|EditorViewRealMountTests",
+      "build": "Release",
+      "archive_sha256": "65d0fc1ddceea0387fc482727393c44b53d94011fc982064c481b44d0cf18036",
+      "executable_sha256": "d79c7eac8fd2b0365a70789e0041de4af798d3a73e89024c7815143bc659fa63",
+      "result": "46 tests in 5 suites passed after 32.418 seconds.",
+      "log_sha256": "43ec877128e5c99262563444a132e49aaa4681e7b6f229f25820a710885e80b5"
+    },
+    "Editor checks after repair": {
+      "source": "e7efc50be558eddff137ff55cd3db80d77c89190",
+      "filter": "EditorCoreTests|HighlightingTests|ThemesTests",
+      "build": "Release",
+      "archive_sha256": "65d0fc1ddceea0387fc482727393c44b53d94011fc982064c481b44d0cf18036",
+      "executable_sha256": "d79c7eac8fd2b0365a70789e0041de4af798d3a73e89024c7815143bc659fa63",
+      "result": "1328 tests in 184 suites passed after 284.431 seconds.",
+      "log_sha256": "750be43b4e333d91653d002f5c1bba72d3ce9ae151047e3f643c8e534f2f3863"
+    },
+    "Release budgets after repair": {
+      "source": "e7efc50be558eddff137ff55cd3db80d77c89190",
+      "filter": "HighlightPerformanceTests|EditorHundredCaretPerformanceTests",
+      "build": "Release",
+      "archive_sha256": "65d0fc1ddceea0387fc482727393c44b53d94011fc982064c481b44d0cf18036",
+      "executable_sha256": "d79c7eac8fd2b0365a70789e0041de4af798d3a73e89024c7815143bc659fa63",
+      "result": "9 tests in 2 suites passed after 2.034 seconds.",
+      "log_sha256": "dac255cd07b18add05495255014d5d03acfa2c6c54c85a92366ce3b7ec9cc1af"
+    }
+  },
+  "geometry_log_sha256": "dbeafefec122d0ed3b73248f6e1e6de47000fdb04c6695b32ae6cdc48f1c6a28"
+}

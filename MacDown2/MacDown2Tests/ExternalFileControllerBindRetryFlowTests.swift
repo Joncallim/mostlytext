@@ -88,11 +88,11 @@ struct ExternalFileControllerBindRetryFlowTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let missingParent = directory.appendingPathComponent("later")
         let url = missingParent.appendingPathComponent("doc.txt")
-        let captured = FileDocument(fileURL: url)
-        let recoveryDirectory = directory.appendingPathComponent("Recovery")
+        let buffer = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let captured = FileDocument(fileURL: url, recoveryBuffer: buffer)
         let store = TabStore(
             sessionStore: WorkspaceSessionStore(fileURL: directory.appendingPathComponent("session.json")),
-            recoveryBuffer: RecoveryBuffer(recoveryDirectory: recoveryDirectory)
+            recoveryBuffer: buffer
         )
         store.newTab(document: captured)
         let model = WorkspaceModel(tabStore: store)
@@ -132,7 +132,7 @@ struct ExternalFileControllerBindRetryFlowTests {
         // While the retry waits: the directory appears and a Save with Encoding (Latin-1) succeeds.
         try FileManager.default.createDirectory(at: fixture.missingParent, withIntermediateDirectories: true)
         try "caf\u{E9}".write(to: fixture.url, atomically: true, encoding: .utf8)
-        let loaded = try FileDocument(fileURL: fixture.url).load()
+        let loaded = try FileDocument(fileURL: fixture.url, recoveryBuffer: fixture.captured.recoveryBuffer).load()
         let latin1 = FileEncodingMetadata(encoding: .isoLatin1, bom: .none)
         let live = try loaded.saving(expectedRevision: loaded.lastKnownRevision, encodingOverride: latin1)
         #expect(live.id == fixture.captured.id, "file documents are identified by URL")
@@ -148,6 +148,7 @@ struct ExternalFileControllerBindRetryFlowTests {
             "a successful retry clears the watcher notice and raises no undecodable notice"
         )
         let active = try #require(fixture.model.activeDocument)
+        #expect(active.recoveryBuffer === fixture.captured.recoveryBuffer)
         #expect(active.encoding == latin1)
         #expect(active.state == .clean, "the stale automatic UTF-8 policy must not mark the saved file unavailable")
 
@@ -166,7 +167,10 @@ struct ExternalFileControllerBindRetryFlowTests {
         await fixture.gate.waitUntilEntered()
 
         // A different file becomes the active document while the retry waits (A -> B).
-        let other = FileDocument(fileURL: fixture.directory.appendingPathComponent("other.txt"))
+        let other = FileDocument(
+            fileURL: fixture.directory.appendingPathComponent("other.txt"),
+            recoveryBuffer: fixture.captured.recoveryBuffer
+        )
         fixture.model.tabStore.updateActiveDocument { _ in other }
         try FileManager.default.createDirectory(at: fixture.missingParent, withIntermediateDirectories: true)
 
@@ -186,7 +190,7 @@ struct ExternalFileControllerBindRetryFlowTests {
         await fixture.gate.waitUntilEntered()
         try FileManager.default.createDirectory(at: fixture.missingParent, withIntermediateDirectories: true)
         try "text".write(to: fixture.url, atomically: true, encoding: .utf8)
-        let loaded = try FileDocument(fileURL: fixture.url).load()
+        let loaded = try FileDocument(fileURL: fixture.url, recoveryBuffer: fixture.captured.recoveryBuffer).load()
         fixture.model.tabStore.updateActiveDocument { _ in loaded }
         let generationBefore = controller.lifecycleGeneration
 
@@ -223,8 +227,8 @@ struct ExternalFileControllerBindRetryFlowTests {
         try "a".write(to: fixture.url, atomically: true, encoding: .utf8)
         let otherURL = fixture.directory.appendingPathComponent("other.txt")
         try "b".write(to: otherURL, atomically: true, encoding: .utf8)
-        let documentA = try FileDocument(fileURL: fixture.url).load()
-        let documentB = try FileDocument(fileURL: otherURL).load()
+        let documentA = try FileDocument(fileURL: fixture.url, recoveryBuffer: fixture.captured.recoveryBuffer).load()
+        let documentB = try FileDocument(fileURL: otherURL, recoveryBuffer: fixture.captured.recoveryBuffer).load()
 
         fixture.model.tabStore.updateActiveDocument { _ in documentB }
         controller.synchronize(with: documentB) // B binds

@@ -110,6 +110,23 @@ struct EditorAnimatedJumpTests {
         #expect(far.minY >= clip.minY && far.maxY <= clip.maxY)
     }
 
+    @Test func reducedMotionMovesOnlyTheCurrentClipImmediately() throws {
+        let system = makeSystem(text: String(repeating: "Line\n", count: 200))
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
+        scroll.documentView = system.textView
+        system.scrollView = scroll
+        system.textView.setFrameSize(NSSize(width: 400, height: 3000))
+        scroll.layoutSubtreeIfNeeded()
+        let clip = scroll.contentView
+        let before = clip.bounds.origin
+        #expect(system.startAnimation(to: 600, in: scroll, jump: nil, reduceMotion: true) { false } == nil)
+        #expect(clip.bounds.origin == before)
+        let moved = system.startAnimation(to: 600, in: scroll, jump: nil, reduceMotion: true) { true }
+        let target = try #require(moved)
+        #expect(target.y == 600)
+        #expect(clip.bounds.origin == target)
+    }
+
     @Test("Live scrolling or a newer command cancels pending caret correction")
     func lateCaretJumpCannotOverrideUserNavigation() {
         let system = makeSystem(text: "abc")

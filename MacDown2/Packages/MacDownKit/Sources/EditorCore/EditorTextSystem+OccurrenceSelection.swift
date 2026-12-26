@@ -95,9 +95,14 @@ public extension EditorTextSystem {
         let occurrences = Self.allOccurrenceRanges(of: searchText, in: text)
         guard !occurrences.isEmpty else { return false }
 
-        let primaryLocation = selection.primaryRange.location
-        let primaryIndex = occurrences
-            .firstIndex { $0.location <= primaryLocation && primaryLocation <= $0.location + $0.length } ?? 0
+        // A previous match can end exactly where the primary starts.
+        // Preserve an exact match before considering a touching word or
+        // an overlapping match that was omitted by the search.
+        let primary = selection.primaryRange
+        let primaryIndex = occurrences.firstIndex(of: primary)
+            ?? occurrences.firstIndex { NSLocationInRange(primary.location, $0) }
+            ?? occurrences.firstIndex { primary.length == 0 && primary.location == NSMaxRange($0) }
+            ?? 0
         selectionSet = EditorSelectionSet(ranges: occurrences, primaryIndex: primaryIndex)
         return true
     }

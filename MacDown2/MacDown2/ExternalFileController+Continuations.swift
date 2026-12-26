@@ -18,49 +18,32 @@ extension ExternalFileController {
     }
 
     func prepareMoveRecovery(from document: FileDocument, to replacement: FileDocument) async -> Bool {
+        let buffer = document.recoveryBuffer
         let action: RecoveryAction
-        let context: RecoveryActionContext
-        if replacement.state == .dirty || replacement.state == .conflict {
+        let migrating = replacement.state == .dirty || replacement.state == .conflict
+        if migrating {
             action = .migrate(
-                document.recoveryBuffer,
-                oldID: document.id,
-                sourceEpoch: document.recoveryEpoch,
-                document: replacement,
-                ownerID: document.id,
-                ownerEpoch: document.recoveryEpoch,
-                lifecycleGeneration
+                buffer, oldID: document.id, sourceEpoch: document.recoveryEpoch,
+                document: replacement, ownerID: document.id, ownerEpoch: document.recoveryEpoch, lifecycleGeneration
             )
-            context = RecoveryActionContext(
-                action: action,
-                id: document.id,
-                epoch: document.recoveryEpoch,
-                generation: lifecycleGeneration
-            )
+        } else {
+            action = .remove(buffer, document.id, replacement.mutationGeneration,
+                             document.recoveryEpoch, lifecycleGeneration)
+        }
+        let context = RecoveryActionContext(
+            action: action, id: document.id, epoch: document.recoveryEpoch, generation: lifecycleGeneration
+        )
+        if moveRollback != nil {
+            guard let model, let move = pendingMove,
+                  await finishRollbackBeforeMoving(move, retry: action, in: model) else { return false }
+        }
+        if migrating {
             return await performRecoveryMigration(
-                document.recoveryBuffer,
-                oldID: document.id,
-                sourceEpoch: document.recoveryEpoch,
-                document: replacement,
-                context: context
+                buffer, oldID: document.id, sourceEpoch: document.recoveryEpoch, document: replacement, context: context
             ).isComplete
         }
-        action = .remove(
-            document.recoveryBuffer,
-            document.id,
-            replacement.mutationGeneration,
-            document.recoveryEpoch,
-            lifecycleGeneration
-        )
-        context = RecoveryActionContext(
-            action: action,
-            id: document.id,
-            epoch: document.recoveryEpoch,
-            generation: lifecycleGeneration
-        )
         return await performRecoveryRemoval(
-            document.recoveryBuffer,
-            version: replacement.mutationGeneration,
-            context: context
+            buffer, version: replacement.mutationGeneration, context: context
         ).isAbsent
     }
 
@@ -98,7 +81,8 @@ extension ExternalFileController {
               current.recoveryEpoch == epoch
         else { return }
         self.pendingClose = nil
-        guard !isComposing, current.mutationGeneration == pendingClose.mutationGeneration else {
+        guard !isComposing, !model.saveRequiresWindow,
+              current.mutationGeneration == pendingClose.mutationGeneration else {
             await renewRecoveryAfterRetirement(current, model: model)
             return
         }
@@ -153,7 +137,9 @@ extension ExternalFileController {
         return live
     }
 
-    private func renewRecoveryAfterRetirement(_ document: FileDocument, model: WorkspaceModel) async {
+    private func renewRecoveryAfterRetirement(
+        _ document: FileDocument, model: WorkspaceModel, reversing move: PendingMove? = nil
+    ) async {
         let generation = lifecycleGeneration
         do {
             let epoch = try await document.recoveryBuffer.mintRecoveryEpoch()
@@ -167,13 +153,23 @@ extension ExternalFileController {
             model.tabStore.updateActiveDocument { _ in replacement }
             synchronize(with: replacement)
 
+            // Keep the move obligation through a refusal of this first
+            // persist. A later Retry still owns the same renewed tab.
+            if let move {
+                reserveMoveRollback(move, to: replacement)
+            }
             let action = RecoveryAction.persist(replacement, lifecycleGeneration)
             let replacementContext = OperationContext(document: replacement, generation: lifecycleGeneration)
             // A document that became clean during the mint (Use Disk Version, a Save) has nothing to recover; writing
             // its text would leave a stale record that a later relaunch restores as a false conflict.
             let persisted = replacement.state == .clean ? true : await recoveryExecutor.persist(replacement)
             guard persisted else {
-                guard isCurrent(replacementContext, in: model) else { return }
+                guard isCurrent(replacementContext, in: model) else {
+                    if move != nil {
+                        await finishMoveRollback(in: model)
+                    }
+                    return
+                }
                 recoveryRetryAction = action
                 let location = await replacement.recoveryBuffer.recoveryLocation(
                     for: replacement.id,
@@ -182,6 +178,9 @@ extension ExternalFileController {
                 guard isCurrent(replacementContext, in: model) else { return }
                 notice = .recoveryCleanup(location)
                 return
+            }
+            if move != nil {
+                await finishMoveRollback(in: model)
             }
             coordinator?.scheduleSaveSession()
         } catch {
@@ -198,9 +197,56 @@ extension ExternalFileController {
     /// source snapshot. The old lifetime is then retired, so preserve the
     /// currently visible text under a new managed lifetime instead of leaving
     /// the active document attached to the retired source epoch.
-    func preserveCurrentDocumentAfterStaleInitialMove(in model: WorkspaceModel) async {
+    func preserveCurrentDocumentAfterStaleInitialMove(
+        in model: WorkspaceModel, reversing move: PendingMove? = nil
+    ) async {
         pendingMove = nil
         guard let current = model.activeDocument else { return }
-        await renewRecoveryAfterRetirement(current, model: model)
+        await renewRecoveryAfterRetirement(current, model: model, reversing: move)
+    }
+}
+
+extension ExternalFileController {
+    struct CleanMoveReceipt {
+        let rollback: MoveRollback
+        let destination: String
+        let epoch: UUID
+        let buffer: RecoveryBuffer
+
+        init?(_ rollback: MoveRollback?, after move: PendingMove) {
+            guard let rollback, move.source.state == .clean, move.replacement.state == .clean,
+                  rollback.generation == move.context.generation, rollback.id == move.source.id,
+                  rollback.owner == move.source.recoveryEpoch else { return nil }
+            self.rollback = rollback
+            destination = move.replacement.id
+            epoch = move.replacement.recoveryEpoch
+            buffer = move.source.recoveryBuffer
+        }
+
+        /// The file returned clean. Only a verified session can release
+        /// the old draft. A different owner at that name is never eligible.
+        func retireUnusedCopy() async {
+            guard let links = try? await buffer.pendingMigrations(), links.contains(where: rollback.matches),
+                  await buffer.acknowledgeMigration(
+                      from: rollback.id, sourceEpoch: rollback.source,
+                      to: rollback.unusedID, destinationEpoch: rollback.unused
+                  ).isAbsent else { return }
+            await buffer.retireWithOutcome(for: rollback.unusedID, epoch: rollback.unused)
+        }
+    }
+
+    /// The original move couldn't publish. Consume its receipt only when
+    /// a later verified session contains that exact destination. Serialize
+    /// cleanup with recovery Retry without suspending the session commit.
+    func didPublishCleanMove(_ tab: TabSnapshot) {
+        guard let receipt = unpublishedCleanMove, !disposed, ownsActiveTab,
+              tab.documentID == receipt.destination, tab.documentRecoveryEpoch == receipt.epoch,
+              model?.activeDocument?.recoveryEpoch == receipt.epoch else { return }
+        unpublishedCleanMove = nil
+        let previous = recoveryTail
+        recoveryTail = Task {
+            await previous?.value
+            await receipt.retireUnusedCopy()
+        }
     }
 }

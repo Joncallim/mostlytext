@@ -91,10 +91,6 @@ struct ContentAreaView: View {
                 outlineController: outlineController
             )
             .id(identity)
-            // The split uses a GeometryReader. Leave space for the status
-            // rows, a persistent scroller and a padded line of text before
-            // the higher-priority notice takes its share of a short window.
-            .frame(minHeight: 112)
         }
     }
 
@@ -245,102 +241,123 @@ struct ContentAreaView: View {
     }
 }
 
-private struct WorkspaceRecoveryRequiredNotice: View {
+struct WorkspaceRecoveryRequiredNotice: View {
     @Environment(\.locale) private var locale
+    @Environment(\.windowCoordinator) private var coordinator
     let model: WorkspaceModel
 
     var body: some View {
-        if case let .conditionalPublicationRecoveryRequired(url) = model.lastError {
-            HStack(spacing: 10) {
-                Image(systemName: "externaldrive.badge.exclamationmark")
-                    .foregroundStyle(.orange)
-                Text(
-                    """
-                    A competing version was preserved as \(url.lastPathComponent). \
-                    Reveal it, then use Save As to keep this copy.
-                    """
+        switch model.lastError {
+        case let .conditionalPublicationRecoveryRequired(url):
+            FileNoticeActions {
+                warning(
+                    Text(
+                        """
+                        A competing version was preserved as \(url.lastPathComponent). \
+                        Reveal it, then use Save As to keep this copy.
+                        """
+                    )
                 )
-                .font(.callout)
-                Spacer()
-                Button("Reveal") {
-                    NSWorkspace.shared.activateFileViewerSelecting([url])
-                }
-                .accessibilityIdentifier("conditionalPublicationRevealButton")
-                Button("Save As…") {
-                    Task { await model.saveAs() }
-                }
-                .accessibilityIdentifier("conditionalPublicationSaveAsButton")
+                reveal(url).accessibilityIdentifier("conditionalPublicationRevealButton")
+                saveAs.accessibilityIdentifier("conditionalPublicationSaveAsButton")
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 9)
             .background(.orange.opacity(0.15))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("conditionalPublicationRecoveryNotice")
-        } else if case let .recoveryCleanupRequired(url) = model.lastError {
-            HStack(spacing: 10) {
-                Image(systemName: "externaldrive.badge.exclamationmark")
-                    .foregroundStyle(.orange)
-                Text("Recovery cleanup for \(url.lastPathComponent) needs attention. Reveal it, retry, or use Save As.")
-                    .font(.callout)
-                Spacer()
-                Button("Reveal") {
-                    NSWorkspace.shared.activateFileViewerSelecting([url])
-                }
-                .accessibilityIdentifier("recoveryCleanupRevealButton")
-                Button("Retry") {
-                    Task { await model.retryRecoveryCleanup() }
-                }
-                .accessibilityIdentifier("recoveryCleanupRetryButton")
-                Button("Save As…") {
-                    Task { await model.saveAs() }
-                }
-                .accessibilityIdentifier("recoveryCleanupSaveAsButton")
+        case let .recoveryCleanupRequired(url):
+            cleanupNotice(url)
+        case let .textNotRepresentable(encodingName):
+            FileNoticeActions {
+                warning(Text(verbatim: WorkspaceError.textNotRepresentableCopy(
+                    encodingName: encodingName,
+                    locale: locale
+                )))
+                dismiss.accessibilityIdentifier("textNotRepresentableDismissButton")
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 9)
-            .background(.orange.opacity(0.15))
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("recoveryCleanupRequiredNotice")
-        } else if case let .textNotRepresentable(encodingName) = model.lastError {
-            HStack(spacing: 10) {
-                Image(systemName: "exclamationmark.triangle")
-                    .foregroundStyle(.orange)
-                Text(verbatim: WorkspaceError.textNotRepresentableCopy(encodingName: encodingName, locale: locale))
-                    .font(.callout)
-                Spacer()
-                Button("Dismiss") {
-                    model.dismissLastError()
-                }
-                .accessibilityIdentifier("textNotRepresentableDismissButton")
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 9)
             .background(.orange.opacity(0.15))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("textNotRepresentableNotice")
-        } else if case let .saveFailed(underlying) = model.lastError {
-            // #57: previously nothing rendered this case at all. A save
-            // that failed (permission denied, disk full, a write raced by
-            // another process) left the document dirty with no visible
-            // explanation — indistinguishable from Save silently doing
-            // nothing.
-            HStack(spacing: 10) {
-                Image(systemName: "exclamationmark.triangle")
-                    .foregroundStyle(.red)
-                Text(verbatim: FileSaveFailurePresentation.message(for: underlying, locale: locale))
-                    .font(.callout)
-                Spacer()
-                Button("Retry") {
-                    Task { await model.save() }
-                }
-                .accessibilityIdentifier("saveFailedRetryButton")
+        case let .destinationOpenInAnotherWindow(name):
+            FileNoticeActions {
+                warning(Text(verbatim: WorkspaceError.openDestinationCopy(name: name, locale: locale)))
+                saveAs.accessibilityIdentifier("openDestinationSaveAsButton")
+                dismiss.accessibilityIdentifier("openDestinationDismissButton")
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 9)
+            .background(.orange.opacity(0.15))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("openDestinationNotice")
+        case let .saveFailed(underlying, retry):
+            FileNoticeActions {
+                warning(
+                    Text(verbatim: FileSaveFailurePresentation.message(for: underlying, locale: locale)),
+                    color: .red
+                )
+                if let coordinator, model.canRetrySave(retry) {
+                    Button("Retry") {
+                        Task { await coordinator.retryFailedSave(retry, in: model) }
+                    }
+                    .disabled(model.isSavingActiveDocument)
+                    .accessibilityIdentifier("saveFailedRetryButton")
+                } else {
+                    dismiss.accessibilityIdentifier("saveFailedDismissButton")
+                }
+            }
             .background(.red.opacity(0.12))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("saveFailedNotice")
+        default:
+            EmptyView()
         }
+    }
+
+    private func cleanupNotice(_ url: URL?) -> some View {
+        FileNoticeActions {
+            if let url {
+                warning(
+                    Text(
+                        """
+                        Recovery cleanup for \(url.lastPathComponent) needs attention. \
+                        Reveal it, retry, or use Save As.
+                        """
+                    )
+                )
+                reveal(url).accessibilityIdentifier("recoveryCleanupRevealButton")
+            } else {
+                warning(Text(verbatim: WorkspaceError.pendingRecoveryCopy(locale: locale)))
+            }
+            Button("Retry") {
+                Task { await model.retryRecoveryCleanup() }
+            }
+            .accessibilityIdentifier("recoveryCleanupRetryButton")
+            saveAs.accessibilityIdentifier("recoveryCleanupSaveAsButton")
+        }
+        .background(.orange.opacity(0.15))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("recoveryCleanupRequiredNotice")
+    }
+
+    private func warning(_ message: Text, color: Color = .orange) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle").foregroundStyle(color)
+            FileNoticeExplanation(message: message)
+        }
+    }
+
+    private func reveal(_ url: URL) -> some View {
+        Button("Reveal") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+    }
+
+    private var saveAs: some View {
+        let origin = DocumentActionAuthority(model: model)
+        return Button("Save As…") {
+            guard let coordinator, let owner = coordinator.controllers.first(where: { $0.model === model }),
+                  origin?.isCurrent(in: owner) == true else { return }
+            coordinator.saveDocumentAs(in: owner)
+        }
+    }
+
+    private var dismiss: some View {
+        Button("Dismiss") { model.dismissLastError() }
     }
 }
 

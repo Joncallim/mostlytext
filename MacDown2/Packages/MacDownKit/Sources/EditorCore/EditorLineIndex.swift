@@ -170,17 +170,36 @@ public struct EditorLineIndex: Sendable, Equatable {
     public func line(atUTF16Offset offset: Int) -> Int {
         guard offset >= 0 else { return 1 }
         guard offset < utf16Length else { return lineCount }
+        return Self.countStarts(lineStartOffsets, through: offset)
+    }
+
+    static func countStarts(_ starts: [Int], through offset: Int) -> Int {
         var low = 0
-        var high = lineStartOffsets.count - 1
+        var high = starts.count
         while low < high {
-            let mid = (low + high + 1) / 2
-            if lineStartOffsets[mid] <= offset {
-                low = mid
+            let mid = low + (high - low) / 2
+            if starts[mid] <= offset {
+                low = mid + 1
             } else {
-                high = mid - 1
+                high = mid
             }
         }
-        return low + 1
+        return low
+    }
+
+    /// Logical starts in the closed interval between the replacement
+    /// boundaries. Scan one preceding unit to include changes to a CRLF
+    /// pair, and leave any start beyond the far boundary to the suffix.
+    static func startsTouching(_ span: Range<Int>, in text: NSString) -> [Int] {
+        let first = max(0, span.lowerBound - 1)
+        var starts = scan(text, from: first, to: span.upperBound, firstLineStart: 0).0
+        if span.lowerBound > 0 {
+            starts.removeFirst()
+        }
+        if let last = starts.last, last > span.upperBound {
+            starts.removeLast()
+        }
+        return starts
     }
 
     /// UTF-16 range of one logical line's content, excluding its terminator

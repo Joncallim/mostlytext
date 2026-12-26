@@ -1,0 +1,812 @@
+{
+  "productSource": "18e6221fb1c1262e55a81a3765203c849af530b3",
+  "productTree": "515a3843d746be52b6275bf565873fedf9ca1e97",
+  "combinedSource": "b5621f986f7b84821a03ce176414906b5e9c2c2b",
+  "combinedTree": "92a62b89da8125c41e2ab6eafa9ad9d24c76688d",
+  "combinedProductTree": "71eaf406810a249fc377aed8558c932fee7f91b4",
+  "hostedFirstFailure": {
+    "head": "8d4b43a92606d907a5de0c505dd446f071146ee2",
+    "url": "https://github.com/Joncallim/mostlytext/actions/runs/51169220012/job/158034417804",
+    "logSHA256": "c4b5135fd989fba27d5c08993ab8c634b3f855f5b4f1f3123042d4d7c0b32704"
+  },
+  "individualRuns": [
+    {
+      "name": "seven-pkg-red",
+      "base": "8d4b43a92606d907a5de0c505dd446f071146ee2",
+      "changesSHA256": "0c7d3a46dbf5695ec323a85cff4f47348ae6cc9244c8f0bfd843f63dc835a7dd",
+      "scope": "MacDown2/Packages",
+      "tree": "6193a445d40210dbf29b8bcd44279e597031f6d9",
+      "logSHA256": "be65a2d4ab0bac2664a8681c674e4aca98c8f6a5a4a4298b2c7111c3bdb95fee",
+      "results": [
+        "23 tests in 1 suite failed after 0.514 seconds with 4 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "RecentFileDocumentsTests.swift:385:13"
+      ],
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-red",
+      "base": "8d4b43a92606d907a5de0c505dd446f071146ee2",
+      "changesSHA256": "afe299fe52e0d2e3e146575a4c9b1dcfb3fbad457030e5bf3a1f42badb0e0762",
+      "scope": "MacDown2",
+      "tree": "b06de8980e8faa034b67fe7783b1607c3b997d08",
+      "logSHA256": "3bd3aab3e5cc54b48ecfdd354c438f782e0d5a0693bb1a95efb0248c26d37a8e",
+      "results": [
+        "4 tests in 3 suites failed after 61.688 seconds with 21 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "ApplicationOpenOwnershipTests.swift:374:13",
+        "ApplicationOpenOwnershipTests.swift:380:9",
+        "ApplicationOpenOwnershipTests.swift:381:9",
+        "ApplicationOpenOwnershipTests.swift:387:9",
+        "ApplicationOpenOwnershipTests.swift:388:9",
+        "ApplicationOpenOwnershipTests.swift:412:9",
+        "EditorStatusBarViewTests.swift:208:9",
+        "EditorStatusBarViewTests.swift:201:13",
+        "EditorStatusBarViewTests.swift:206:13",
+        "FolderReplaceModelTests.swift:345:9"
+      ],
+      "inputsSHA256": "13aaab02ae0240f22d8da6d5c2ab5cf770d53a2c1ebaf29657a81a19b194db04",
+      "entrypointSHA256": "92905527b284cb95d91af70999f76ace1359631e38a06a781b3e274dd22897fc",
+      "archiveSHA256": "f9f5122d8f17541954dd8946a3ca20b436da8e165ed09c32b5e388e31e6ef3e1"
+    },
+    {
+      "name": "seven-redb",
+      "base": "8d4b43a92606d907a5de0c505dd446f071146ee2",
+      "changesSHA256": "8795acf214a6570831629634132f20a2468d0062e040d2ff39391e93c87d4ca2",
+      "scope": "MacDown2",
+      "tree": "b746ab4ccc07567e1e368cc3cf66eb730f5efafa",
+      "logSHA256": "f42fbf03db5bdbea5575ff32279df7874e49fefd8e205ccf94253d794ef1f23b",
+      "results": [
+        "7 tests in 4 suites failed after 17.984 seconds with 36 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "ApplicationOpenOwnershipTests.swift:384:13",
+        "ApplicationOpenOwnershipTests.swift:419:9",
+        "EditorStatusBarViewTests.swift:208:9",
+        "EditorStatusBarViewTests.swift:201:13",
+        "EditorStatusBarViewTests.swift:206:13",
+        "FolderReplaceModelTests.swift:345:9",
+        "PreviewDiagramSourceParityTests.swift:106:17"
+      ],
+      "inputsSHA256": "871f0527724fe822f0c558de21da6d2cb27903854897dd32e61dce88488ea35b",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "d7c7d68a828951e4fcbb067c6e741e0db64e0d6a1b507ce5228c84fcb76023f2"
+    },
+    {
+      "name": "seven-redc",
+      "base": "8d4b43a92606d907a5de0c505dd446f071146ee2",
+      "changesSHA256": "6059143ba858e7e3c18af39b3d0a556f97a04e805a73a6feafbb54a05767798a",
+      "scope": "MacDown2",
+      "tree": "5b604e349b9a168821d9434d836f46c318481ee0",
+      "logSHA256": "5be25d60d14f66f8790bbcc97bf3e1ba98ba11630f340748f5d9e4b58a2db39f",
+      "results": [
+        "8 tests in 5 suites failed after 8.939 seconds with 49 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "ApplicationOpenOwnershipTests.swift:387:9",
+        "ApplicationOpenOwnershipTests.swift:388:9",
+        "ApplicationOpenOwnershipTests.swift:394:9",
+        "ApplicationOpenOwnershipTests.swift:395:9",
+        "ApplicationOpenOwnershipTests.swift:419:9",
+        "DocumentEditorFindNavigationTests.swift:367:13",
+        "EditorStatusBarViewTests.swift:208:9",
+        "EditorStatusBarViewTests.swift:201:13",
+        "EditorStatusBarViewTests.swift:206:13",
+        "FolderReplaceModelTests.swift:345:9",
+        "PreviewDiagramSourceParityTests.swift:106:17"
+      ],
+      "inputsSHA256": "2ff1bd90eddd109b163c5316e9f75af7f2fca3cf2ada3fe9075392af37290061",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "c7983f7df5707c1bf41f5a84cd835062d9ba41029152e7f5b99349571ae585a1"
+    },
+    {
+      "name": "seven-redd",
+      "base": "8d4b43a92606d907a5de0c505dd446f071146ee2",
+      "changesSHA256": "8fb4d6698480029a0d9b65da190186b10040b6ba51c816007b1fff984f0ebfee",
+      "scope": "MacDown2",
+      "tree": "dc04fb3207d1801e21e90adb7a4d81731453eb81",
+      "logSHA256": "da3691622b72cef4fe5681eaa7272c5bf3b4f6fa2c85348fcc67503778381198",
+      "results": [
+        "8 tests in 5 suites failed after 7.115 seconds with 51 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "ApplicationOpenOwnershipTests.swift:387:9",
+        "ApplicationOpenOwnershipTests.swift:388:9",
+        "ApplicationOpenOwnershipTests.swift:394:9",
+        "ApplicationOpenOwnershipTests.swift:395:9",
+        "ApplicationOpenOwnershipTests.swift:419:9",
+        "DocumentEditorFindNavigationTests.swift:383:9",
+        "DocumentEditorFindNavigationTests.swift:384:9",
+        "DocumentEditorFindNavigationTests.swift:389:9",
+        "EditorStatusBarViewTests.swift:208:9",
+        "EditorStatusBarViewTests.swift:201:13",
+        "EditorStatusBarViewTests.swift:206:13",
+        "FolderReplaceModelTests.swift:345:9",
+        "PreviewDiagramSourceParityTests.swift:106:17"
+      ],
+      "inputsSHA256": "ea1d01ad5cd378ad4b1c9e334d4038ebf715c32a6722ea66e0b7f18fcd497f9a",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "f327752b3692a9fe2a8bbc5a641e6a4a8546ff7b35490f28dd822141942a2351"
+    },
+    {
+      "name": "seven-file-green",
+      "base": "8d4b43a92606d907a5de0c505dd446f071146ee2",
+      "changesSHA256": "7f895c80c0e5d2474ac25f508876a7fc21f64282f360d7306c655ed96d1d23ff",
+      "scope": "MacDown2",
+      "tree": "67e7ef3065ede3a6d45756b0c8c36d2307463178",
+      "logSHA256": "faa618d93ff25778ae1fbf47aa4422aa5c6ffb04e964214f50e407c728e786c7",
+      "results": [
+        "8 tests in 5 suites failed after 5.913 seconds with 8 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "DocumentEditorFindNavigationTests.swift:388:9",
+        "DocumentEditorFindNavigationTests.swift:389:9",
+        "EditorStatusBarViewTests.swift:208:9",
+        "EditorStatusBarViewTests.swift:201:13",
+        "EditorStatusBarViewTests.swift:206:13"
+      ],
+      "inputsSHA256": "621fa4b16a423c12b3a6ac7be5271416235ea079f3a2a50168a3a14195a5332b",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "c82a1fc077d3ee8ad5711458ddbd987d7c61059b61af4b76de351273d4ef601a"
+    },
+    {
+      "name": "seven-green",
+      "base": "8d4b43a92606d907a5de0c505dd446f071146ee2",
+      "changesSHA256": "6e3d4174cf16a584c5cb7935ef0faa5eca6ff303eed462fd0702dd737201aae7",
+      "scope": "MacDown2",
+      "tree": "6461421ce5fbaf022d64c399db436f9cebf1fa2a",
+      "logSHA256": "fa4c3149f951bfff83bb81b6466e9aa2c90e4da62282336d62e046809ccd8806",
+      "results": [
+        "26 tests in 5 suites passed after 5.312 seconds."
+      ],
+      "tableWarnings": 0,
+      "inputsSHA256": "eba160d7961feb435fe57ff0b7dbf2a1ba69ef8183116cc19c04f1106948d71d",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "12f8597342d3caca3787321efe4fed8523a64dae1055a4ce34ae285a585bd6c8"
+    },
+    {
+      "name": "seven-files",
+      "base": "8d4b43a92606d907a5de0c505dd446f071146ee2",
+      "changesSHA256": "170ef695cfc7bc102df38a2893a06daa13b53d2e6bd5bfd1db2389cfb563c8aa",
+      "scope": "MacDown2/Packages",
+      "tree": "d463d481519aef44d3a47d4425adbc4822e87c77",
+      "logSHA256": "a920703ea849aa726e9b21e4e7694fe246efe7c0ce80d33e8b7b3528e1dca791",
+      "results": [
+        "42 tests in 3 suites passed after 0.258 seconds."
+      ],
+      "tableWarnings": 0,
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-shared-d",
+      "base": "8d4b43a92606d907a5de0c505dd446f071146ee2",
+      "changesSHA256": "cddf8918a33d7c20c37cd8f40355b070b00dfd18208325257c5fadbbec437490",
+      "scope": "MacDown2/Packages",
+      "tree": "124a47623ce9befd1d0d1703051ea72578ce20e5",
+      "logSHA256": "908b5879703047ee6f4252c1973a2fe270bc0b51c894ed7d9e11f61553f436cd",
+      "results": [
+        "986 tests in 157 suites passed after 134.582 seconds."
+      ],
+      "tableWarnings": 0,
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-shared-r",
+      "base": "3fa9dcbb9f542a807d539278fa15e33dbfd6a3de",
+      "changesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "MacDown2/Packages",
+      "tree": "124a47623ce9befd1d0d1703051ea72578ce20e5",
+      "logSHA256": "6f33af23537f30fbddaeb3ea30f140aa3862ec5cfe50427a8ca4d6861e0ffadc",
+      "results": [
+        "986 tests in 157 suites passed after 110.010 seconds."
+      ],
+      "tableWarnings": 0,
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-all",
+      "base": "8d4b43a92606d907a5de0c505dd446f071146ee2",
+      "changesSHA256": "19a81d8d86ca28517d38c9dfa3b5702ed8d7911c6e5d14e84294c7cdedb865ae",
+      "scope": "MacDown2",
+      "tree": "b849843272677558bc46a3a83bec70b8d601872a",
+      "logSHA256": "d65652c63646dd98e3b845ac6c1345c1863f59c0b35c9f678f3c44dc8521cf98",
+      "results": [
+        "292 tests in 41 suites passed after 180.599 seconds."
+      ],
+      "tableWarnings": 1,
+      "inputsSHA256": "ce1435c6c0582569ce735298b65071edc427bc4e5f9ddebeb1609815377d1158",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "46655a49ffbd299f3143bd37a4c036de0f6a39b2984c1c8016d67fa3a5f2c107"
+    },
+    {
+      "name": "after-stage-red",
+      "base": "3fa9dcbb9f542a807d539278fa15e33dbfd6a3de",
+      "changesSHA256": "935ac51781502baeae91b8e14b2c972ab40a9a6735abff1c1e8f2c2bfd7b5764",
+      "scope": "MacDown2/Packages",
+      "tree": "726b6bcc21a51b6930191af9f3fd0763e2f2e9b2",
+      "logSHA256": "b7f04f6f37f46b369de73110c3be1f10041626436c3e61e85b7e9ba8681c8ad3",
+      "results": [
+        "3 tests in 3 suites failed after 0.135 seconds with 17 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "ExternalFileChangesTests.swift:354:25",
+        "RecentFileRewriteTests.swift:79:9",
+        "RecentFileRewriteTests.swift:81:9",
+        "WorkspaceModelSaveRetryIndicatorTests.swift:131:9",
+        "WorkspaceModelSaveRetryIndicatorTests.swift:134:9",
+        "WorkspaceModelSaveRetryIndicatorTests.swift:136:9",
+        "WorkspaceModelSaveRetryIndicatorTests.swift:127:9",
+        "WorkspaceModelSaveRetryIndicatorTests.swift:128:9",
+        "WorkspaceModelSaveRetryIndicatorTests.swift:129:9",
+        "WorkspaceModelSaveRetryIndicatorTests.swift:130:9"
+      ],
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "after-stage-green",
+      "base": "3fa9dcbb9f542a807d539278fa15e33dbfd6a3de",
+      "changesSHA256": "2e2f5bf771a86ff71ecfe84cb0015c395d67349a02e7ef92ecf35d27dbe603be",
+      "scope": "MacDown2/Packages",
+      "tree": "3914a55619b1a29ff811621c2aa3293ba2ee383b",
+      "logSHA256": "b30a8d9d264599c2541fede18034d13af557ab99dacec20352b54c25e71414ad",
+      "results": [
+        "58 tests in 5 suites passed after 4.292 seconds."
+      ],
+      "tableWarnings": 0,
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-more-red",
+      "base": "3fa9dcbb9f542a807d539278fa15e33dbfd6a3de",
+      "changesSHA256": "95fee29081f035d00e0c7ff1bc85565ee45d5942428e552da8c1eaf2346f40d3",
+      "scope": "MacDown2",
+      "tree": "07fd6dbf2c0ddae5d27ed47fa54b5518e1f19a59",
+      "logSHA256": "ad66af2c8c1c139009d3ec9a46598365d4fc6a0267f40fd1553133a62a685a0e",
+      "results": [
+        "2 tests in 1 suite failed after 0.717 seconds with 7 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "EditorCompositionDisplayTests.swift:62:9",
+        "EditorCompositionDisplayTests.swift:63:9",
+        "EditorCompositionDisplayTests.swift:103:9",
+        "EditorCompositionDisplayTests.swift:114:9",
+        "EditorCompositionDisplayTests.swift:116:9",
+        "EditorCompositionDisplayTests.swift:113:27"
+      ],
+      "inputsSHA256": "868c6ef35d9fb7ae29bdbc1ab7f59176dab86c826a04e2e0c62d30ebb5e6790d",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "2a50b98f7a605874248434a997f0b73a97ccdc28a7f930ffad02a07d583900fc"
+    },
+    {
+      "name": "seven-more-green",
+      "base": "3fa9dcbb9f542a807d539278fa15e33dbfd6a3de",
+      "changesSHA256": "62c8e9bc3caf1d47e3359ceafc8427360352289521f426b89d5a59f95c1773ca",
+      "scope": "MacDown2",
+      "tree": "80d82dc5a8783a66ac17f5302108db360eaa94d3",
+      "logSHA256": "c870b6063036f752e04af2adc2bc3ab78560e0a1a6da4d736a39ff1f031de3e4",
+      "results": [
+        "30 tests in 5 suites failed after 5.627 seconds with 1 issue."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "EditorCompositionDisplayTests.swift:113:27"
+      ],
+      "inputsSHA256": "868c6ef35d9fb7ae29bdbc1ab7f59176dab86c826a04e2e0c62d30ebb5e6790d",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "0cca40aec9ad0d56cadd77376f61b571dffc42adfb8ff69ddbd11aca029c2f37"
+    },
+    {
+      "name": "seven-settle",
+      "base": "3fa9dcbb9f542a807d539278fa15e33dbfd6a3de",
+      "changesSHA256": "239a92f316d3ff38fda620cbc4b3bfef340a6853b225e0e27844e4d1ffe4f129",
+      "scope": "MacDown2",
+      "tree": "c7238dcde055781aa36466e0a0ac72eeed5b9880",
+      "logSHA256": "a8e0d9ac746223cd73de8203156d9ed673067e27c854a40eee3f826f306d4491",
+      "results": [
+        "30 tests in 5 suites passed after 5.851 seconds."
+      ],
+      "tableWarnings": 0,
+      "inputsSHA256": "868c6ef35d9fb7ae29bdbc1ab7f59176dab86c826a04e2e0c62d30ebb5e6790d",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "716bd8376521d2b128d92d9146ff135db09c6aa5ac87a5f9c0c7a9beefd76715"
+    },
+    {
+      "name": "seven-stop-retry-red",
+      "base": "3fa9dcbb9f542a807d539278fa15e33dbfd6a3de",
+      "changesSHA256": "b5dc8b2dbf50195746d12d6ff16918c5534c34352200e41168b3e8fcc9c3e2e1",
+      "scope": "MacDown2/Packages",
+      "tree": "6d2eaf76aa7fc3107c2bf6dfc59e6bff2a6bbe47",
+      "logSHA256": "a483a25914379748cb8a9b3f71c24b903d0a40e67ec1de7ccca4f60366945161",
+      "results": [
+        "48 tests in 3 suites failed after 0.363 seconds with 3 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "WorkspaceModelSaveRetryIndicatorTests.swift:167:9",
+        "WorkspaceModelSaveRetryIndicatorTests.swift:168:9",
+        "WorkspaceModelSaveRetryIndicatorTests.swift:169:9"
+      ],
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-stop-retry-green",
+      "base": "3fa9dcbb9f542a807d539278fa15e33dbfd6a3de",
+      "changesSHA256": "2cb692db7c01955771af10c5f2e16fd20d5d30e0e8bc909ec2185518a5905f18",
+      "scope": "MacDown2/Packages",
+      "tree": "1f73212f604f9d948ce9a2c1d562247286f86257",
+      "logSHA256": "875e1fcfaaf328e9d3ab7672be6efdcda8182445afcfd9d1bf345adfa0f6d153",
+      "results": [
+        "51 tests in 4 suites passed after 0.415 seconds."
+      ],
+      "tableWarnings": 0,
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-full-d",
+      "base": "3fa9dcbb9f542a807d539278fa15e33dbfd6a3de",
+      "changesSHA256": "0bbbe02563b87c8796d58af9790421e26aebdb62b3ee728fad61e3188e8d93ff",
+      "scope": "MacDown2/Packages",
+      "tree": "6b358978e172981048a3d413da6668b55c701c79",
+      "logSHA256": "a38b98336de6a0b162ec31d1775bd45a65d350f16a9170bb2638bbf9f21e9646",
+      "results": [
+        "989 tests in 157 suites passed after 122.407 seconds."
+      ],
+      "tableWarnings": 0,
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-alias-red",
+      "base": "57ce97c26103eb5d3756b97f5265b1406dabe8d5",
+      "changesSHA256": "ebbed30d6f58e1838a38deb16730d91af55e55a9f2ce441d76aaeb9dc4d9e909",
+      "scope": "MacDown2/Packages",
+      "tree": "c97bd28d0a82e3eff0f442d60f4c19ad0b5dcf8c",
+      "logSHA256": "d99975557937df87e3acb75258f1bda4e0fb6eecfe155c1137a55212f6c2c5d5",
+      "results": [
+        "26 tests in 1 suite failed after 0.268 seconds with 6 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "RecentFileRewriteTests.swift:85:9",
+        "RecentFileRewriteTests.swift:87:9",
+        "RecentFileRewriteTests.swift:88:9"
+      ],
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-alias-green",
+      "base": "57ce97c26103eb5d3756b97f5265b1406dabe8d5",
+      "changesSHA256": "31301981b9c72fd48a22197b921449ecc13461b43449b68393084f17cb2701cc",
+      "scope": "MacDown2/Packages",
+      "tree": "09a4db4c421f15ccace09efb34548483659202b4",
+      "logSHA256": "84f17f989317761f393c6392f1b079b1701bf5271db747570d95fd39289c8c3e",
+      "results": [
+        "26 tests in 1 suite passed after 0.261 seconds."
+      ],
+      "tableWarnings": 0,
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-final-d",
+      "base": "57ce97c26103eb5d3756b97f5265b1406dabe8d5",
+      "changesSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "MacDown2/Packages",
+      "tree": "1f73212f604f9d948ce9a2c1d562247286f86257",
+      "logSHA256": "745eb496af6fda1144007e8312f8c61b9a96f49a321b7a2be6316128773e0992",
+      "results": [
+        "991 tests in 157 suites passed after 124.070 seconds."
+      ],
+      "tableWarnings": 0,
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-confirm-debug",
+      "base": "57ce97c26103eb5d3756b97f5265b1406dabe8d5",
+      "changesSHA256": "31301981b9c72fd48a22197b921449ecc13461b43449b68393084f17cb2701cc",
+      "scope": "MacDown2/Packages",
+      "tree": "09a4db4c421f15ccace09efb34548483659202b4",
+      "logSHA256": "d39651abf7e5e422304ec246b28a2c10618421cc9a037bded7fdf24ed4b33977",
+      "results": [
+        "991 tests in 157 suites passed after 123.613 seconds."
+      ],
+      "tableWarnings": 0,
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-confirm-release",
+      "base": "57ce97c26103eb5d3756b97f5265b1406dabe8d5",
+      "changesSHA256": "31301981b9c72fd48a22197b921449ecc13461b43449b68393084f17cb2701cc",
+      "scope": "MacDown2/Packages",
+      "tree": "09a4db4c421f15ccace09efb34548483659202b4",
+      "logSHA256": "29e59285350da714bc61dd490f80d6e117768b4b16402c071df5244fa4b8c5ca",
+      "results": [
+        "991 tests in 157 suites passed after 109.575 seconds."
+      ],
+      "tableWarnings": 0,
+      "subsetManifestSHA256": "426ca1ee253e4d4c7c38bf7dd89cf030a54c56a38fb064bd46bd533da814e49b"
+    },
+    {
+      "name": "seven-pipe-red",
+      "base": "57ce97c26103eb5d3756b97f5265b1406dabe8d5",
+      "changesSHA256": "2c444bdb9f121cb9875395e9cb8fd438a7e74b35cb6432deaf09484aa355fd91",
+      "scope": "MacDown2",
+      "tree": "2fb8f6793d8ce4bda57dc4ec935956665c789a83",
+      "logSHA256": "61a85f39ef8044eaa7587edad9bbfed0a9fd3f5536797d77c6d21ce72d847e7a",
+      "results": [
+        "37 tests in 4 suites failed after 11.487 seconds with 10 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "CommandDocumentAdmissionTests.swift:119:9",
+        "CommandDocumentAdmissionTests.swift:132:13",
+        "CommandDocumentAdmissionTests.swift:99:33",
+        "CommandStdinIntegrationTests.swift:375:9",
+        "EditorCompositionDisplayTests.swift:46:17"
+      ],
+      "inputsSHA256": "c86f407d054905b43740e06e5daae9d5f41214f18b21ec25cb8ea935fb640d31",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "c2fa6bc03ed62aa90d374b1ef503acf6fb3cda3b147bb6922be6659d023def6f"
+    },
+    {
+      "name": "seven-pipe-redb",
+      "base": "57ce97c26103eb5d3756b97f5265b1406dabe8d5",
+      "changesSHA256": "a6e328ba41e4e9fe581849b2e16271c77c1d42e4a5499ee8ad9e07e80a0378af",
+      "scope": "MacDown2",
+      "tree": "677c45bffa838bb6c088a6d35a8a586a5a01cc6b",
+      "logSHA256": "08caa9fee9ba35ae89f14cf1c5a0b2670288b44c9ddff3e5f49f1e9a7edd4ee6",
+      "results": [
+        "37 tests in 4 suites failed after 11.765 seconds with 13 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "CommandDocumentAdmissionTests.swift:95:13",
+        "CommandDocumentAdmissionTests.swift:125:9",
+        "CommandDocumentAdmissionTests.swift:138:13",
+        "CommandDocumentAdmissionTests.swift:105:33",
+        "EditorCompositionDisplayTests.swift:74:9",
+        "EditorCompositionDisplayTests.swift:75:9"
+      ],
+      "inputsSHA256": "452809f1aae1d15b46938efd7d7ed36a5d60bcd3ede6c104e381beefdcfa4f89",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "a296dfd7b8451861a77e8758f4e5b548a018306c0176de0dda2002ae68158972"
+    },
+    {
+      "name": "seven-pipe-green",
+      "base": "57ce97c26103eb5d3756b97f5265b1406dabe8d5",
+      "changesSHA256": "827fe77593682f7ffcc972b292a03c714bb905d44251e2c75f0eb908b8137783",
+      "scope": "MacDown2",
+      "tree": "4067c5ff797942ae98859b8e020e111b8fc54557",
+      "logSHA256": "9770abdbb26deaba3ee6437a6ad6a0168d76b058cf4c51382626a98e0c5c9962",
+      "results": [
+        "37 tests in 4 suites passed after 9.038 seconds."
+      ],
+      "tableWarnings": 0,
+      "inputsSHA256": "2f00722101638cfa6c340b0322c69d4c13ad9eff0f8b4eb242d032a0c2c535f4",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "82d7577ea8f8176dbc8fb73a9ecb12fec0d019615740593ff5989df08078bb43"
+    },
+    {
+      "name": "seven-existing-red",
+      "base": "a8ef611a7ec078f27e340d17a7304e48233c1adb",
+      "changesSHA256": "06da4a8e3240805960bf195fefa784c0ff8023046dee9a320ca3913a7943883b",
+      "scope": "MacDown2",
+      "tree": "dbec597dfaaf3c25d0eb97e24c1d77831fc90356",
+      "logSHA256": "6e8976fd943527b4d11662ae138d8bbc0d4de8de2a3d6a6b6f460348384633fc",
+      "results": [
+        "38 tests in 4 suites failed after 12.103 seconds with 1 issue."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "CommandDocumentAdmissionTests.swift:186:13"
+      ],
+      "inputsSHA256": "c55afb05e89269e1cdb1f914b194d1ead300040908b0ad05e8cb09c0b709e305",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "e0ebd52cd1c24369fe40af2b69dbb90bbd36a0c87e2702f9efc888364cddf386"
+    },
+    {
+      "name": "seven-existing-green",
+      "base": "a8ef611a7ec078f27e340d17a7304e48233c1adb",
+      "changesSHA256": "8f1f087cd7a103a6b819d6305d2dff3dcbcf9e7e1d38345dcc511a0ceae54170",
+      "scope": "MacDown2",
+      "tree": "ea3300fac83d2eca5e7a64f45fbf5c0ea1d9e5d8",
+      "logSHA256": "efe5ae18803f4752e2a6b3e71d6a0b61f326b8d6575d099b07e684e14413413e",
+      "results": [
+        "38 tests in 4 suites passed after 13.828 seconds."
+      ],
+      "tableWarnings": 0,
+      "inputsSHA256": "c55afb05e89269e1cdb1f914b194d1ead300040908b0ad05e8cb09c0b709e305",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "f43fd78d250336c5f18a43a5bd8cb74551853f0c1d05fbbbc461382d5c033a9b"
+    },
+    {
+      "name": "seven-hosted-boundary-red",
+      "base": "6cbc35c6fe24063a75bc18b18ae76c739b8be22b",
+      "changesSHA256": "e4c61e373aaeee25775d2b751cf027070220bfb1cf29c5d9550a231b720fc059",
+      "scope": "MacDown2",
+      "tree": "e9b580cfbabce5fb121e0d63def7a4c23ac05d80",
+      "logSHA256": "afd52493a5da4ad1dbe536354fb41bb636b11aa4fc718e579191ebc69328758f",
+      "results": [
+        "18 tests in 4 suites failed after 29.257 seconds with 12 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "ExternalFileControllerCloseRecoveryTests.swift:223:9",
+        "ExternalFileControllerCloseRecoveryTests.swift:227:25",
+        "FolderSearchCancellationTests.swift:44:9",
+        "FolderSearchCancellationTests.swift:65:9",
+        "HeadingNativeHarness.swift:46:9",
+        "HeadingNativeHarness.swift:116:21",
+        "HeadingPreviewAppTests.swift:55:6",
+        "LargeMarkdownPreviewAppTests.swift:221:13"
+      ],
+      "inputsSHA256": "da2a4f749c15767a91f8594baf4886275d1d42075a04de679149891147a4383c",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "27dac0ae0ff312908166c8090f85c1fdfcd08b60b0d64316d9775289e34a8194"
+    },
+    {
+      "name": "seven-hosted-isolation",
+      "base": "6cbc35c6fe24063a75bc18b18ae76c739b8be22b",
+      "changesSHA256": "098d39bf08e2ddef2226875c9412a19f1accce6ba918a70677f01f9fef9e402c",
+      "scope": "MacDown2",
+      "tree": "d6038a06cfcaba2708ef1b3301598f46f5dd84d0",
+      "logSHA256": "14190bdc5633a9ca0e02fc5477753f95fec0e1e8cad12ee42d4cf90939612416",
+      "results": [
+        "18 tests in 4 suites failed after 25.557 seconds with 2 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "ExternalFileControllerCloseRecoveryTests.swift:249:9",
+        "LargeMarkdownPreviewAppTests.swift:221:13"
+      ],
+      "inputsSHA256": "00eb25cf5c21fc5f51090ce5c1454ae1d72e05e9b97425ff81dc4311a2c45277",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "940f40f3c79d52cd2dac5d1dadb52c88a554da7452ad4e9cfd8c88de62969fbc"
+    },
+    {
+      "name": "seven-hosted-retained-red",
+      "base": "6cbc35c6fe24063a75bc18b18ae76c739b8be22b",
+      "changesSHA256": "30c67dd6c6c36eb9ffb6ebb3216165b79c6de13516bb3ec72a4eb80e2e497c38",
+      "scope": "MacDown2",
+      "tree": "8a0c54928946e7f6b024045b75c325393084aeb1",
+      "logSHA256": "98760849d194f0c91900cba5bc7896f7b9b87b9139ef667865e6d22b7f8dfab7",
+      "results": [
+        "2 tests in 2 suites failed after 11.207 seconds with 3 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "ExternalFileControllerCloseRecoveryTests.swift:254:9",
+        "OutlineActionOwnershipTests.swift:108:31"
+      ],
+      "inputsSHA256": "4a9d23d5ce6d61dec9db3d1d817a10665eba41138f66c6d511d94484b1f5c447",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "f49ca5d9d868378657ef5bcd9afe53ffa0181cfbfca57cfbd7e5c12d529bceff"
+    },
+    {
+      "name": "seven-hosted-exact-red",
+      "base": "6cbc35c6fe24063a75bc18b18ae76c739b8be22b",
+      "changesSHA256": "d89194aa0a5f5e0c19a9163e4d65dd13c58523346f9df6e4bfc0fa903c5247f9",
+      "scope": "MacDown2",
+      "tree": "7436d4bce8b62e4be17e84b586eea110feb41fbb",
+      "logSHA256": "6020510ce954f2ec751b8fdd7c1ffd421f13305fada0b4f860960a8c183bb407",
+      "results": [
+        "2 tests in 2 suites failed after 1.351 seconds with 1 issue."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "OutlineActionOwnershipTests.swift:123:13"
+      ],
+      "inputsSHA256": "54fdeacac13cfb8b89ab486e66afaacecf5a35c0787f9d0b2387dc58c8700318",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "6a37fd73b5b7401d0c1ee36ede95bc01eb2b0d24bbf9c5c214880e1d8029f495"
+    },
+    {
+      "name": "seven-hosted-kept",
+      "base": "6cbc35c6fe24063a75bc18b18ae76c739b8be22b",
+      "changesSHA256": "33326769f7ac08fa1f59f3a4e67977e7c22e224b48ab16dd091c30a1dcb1f1e0",
+      "scope": "MacDown2",
+      "tree": "ea8bdf0f3c5a1e44d94b42101c517ddcf5d3abc7",
+      "logSHA256": "60b577bed54d2eb8457eb51f6ba2f9dddde327ec6ca7bcf20dd8d1cb2e2ec378",
+      "results": [
+        "27 tests in 5 suites passed after 39.875 seconds."
+      ],
+      "tableWarnings": 0,
+      "inputsSHA256": "4fcb1beb21e6502866969416913f92a1b55a27de6cd715b7722e238c1442a0a5",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "2ae681e56cd80a57e6392203e2a322d9d453f86ff232e965ddd0eb7a1225e06d"
+    },
+    {
+      "name": "seven-hosted-owner-red",
+      "base": "6cbc35c6fe24063a75bc18b18ae76c739b8be22b",
+      "changesSHA256": "ce0bb6d1d5e0f8e5847943bbab921dff9465c24156d083e4d5b9f71464b31071",
+      "scope": "MacDown2",
+      "tree": "b5febd09c41ad5fba5e944ffa353d1cb906fd479",
+      "logSHA256": "ac83d03879f433978c003f9bbe360be4e8aa78a96ed2022a49e14064119df240",
+      "results": [
+        "1 test in 1 suite failed after 0.602 seconds with 1 issue."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "SessionPublicationDirtyEditTests.swift:28:9"
+      ],
+      "inputsSHA256": "508b7baec0dcfa11faf8c293a8ddd01e00514436cbab7925c856bb1de2d27f98",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "552f943c08a63292ebff39dbd71e55efe260b26a0e1507b780ec1c2741ea3a66"
+    },
+    {
+      "name": "seven-hosted-actual-red",
+      "base": "6cbc35c6fe24063a75bc18b18ae76c739b8be22b",
+      "changesSHA256": "90f28fd02c777210ab0cd64d3f845deb49c698e9efe582b02124972ff13f48fb",
+      "scope": "MacDown2",
+      "tree": "97cd9e5b6901d3121a0a049ba32c2c5ae831ef61",
+      "logSHA256": "4459b3fcd13a1afbc9aaea4936af70bb6ff31adb867a4077a84b2fb733171acd",
+      "results": [
+        "1 test in 1 suite failed after 0.589 seconds with 2 issues."
+      ],
+      "tableWarnings": 0,
+      "failureLocations": [
+        "SessionPublicationDirtyEditTests.swift:43:9",
+        "SessionPublicationDirtyEditTests.swift:46:25"
+      ],
+      "inputsSHA256": "684405aa1018dc75430acd48299946cb93b906e18ccddd09b14a412d49f95f1e",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "79633f6111edd4a6a51b35629029b0fa8e2f6d5d63ded177fbc9572ddcaf0d48"
+    },
+    {
+      "name": "seven-hosted-green",
+      "base": "6cbc35c6fe24063a75bc18b18ae76c739b8be22b",
+      "changesSHA256": "fef0965bc46bbbafe45a914bccf230c2b43cfb443b32b83829e136e415666cac",
+      "scope": "MacDown2",
+      "tree": "515a3843d746be52b6275bf565873fedf9ca1e97",
+      "logSHA256": "5c70e99904b0f9337d50789c4c02314bc18a93e0a855bb2cce1c8596b2c0cf85",
+      "results": [
+        "45 tests in 6 suites passed after 46.903 seconds."
+      ],
+      "tableWarnings": 0,
+      "inputsSHA256": "1c9b6e68f9dc6bef0ed9149792a861c3916631834db7bcb68fef2c8dd1d75b45",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "a2a6a7410b9a59f6ce8306b3f4f8268c01e4c94dc58760386e85218faa1c5bc4"
+    },
+    {
+      "name": "seven-optimized-verified",
+      "base": "b5621f986f7b84821a03ce176414906b5e9c2c2b",
+      "tree": "71eaf406810a249fc377aed8558c932fee7f91b4",
+      "scope": "MacDown2",
+      "inputsSHA256": "c792eeabb254096a7792c2654111d33293b1b01a3d99664e357f6bd1f0638ca6",
+      "entrypointSHA256": "f4155ac6e8d577733fb4ca78c8061d12cd3185823389d5288d5331057e33bce3",
+      "archiveSHA256": "6d111e672bfafb17615b08f30bb2d4f31b8279a1ca4f3b81516ab224dc510845",
+      "logSHA256": "dba4cbeb738bcb7469d49f356724582fff844e5d8ee73ac3c159f4cc8675fb18",
+      "results": [
+        "475 tests in 66 suites passed after 181.793 seconds."
+      ],
+      "tableWarnings": 8
+    }
+  ],
+  "repeatRunsByArchive": {
+    "seven-settle": {
+      "logSHA256": "e561c1fdcc9b124ebcc410ba36a7677cee02dba076ef8105f4bd746b18946d53",
+      "results": [
+        "293 tests in 41 suites passed after 151.091 seconds.",
+        "293 tests in 41 suites passed after 169.057 seconds.",
+        "293 tests in 41 suites failed after 167.254 seconds with 1 issue."
+      ],
+      "tableWarnings": 24,
+      "failureLocations": [
+        "CommandDocumentAdmissionTests.swift:110:9"
+      ]
+    },
+    "seven-pipe-green": {
+      "logSHA256": "115a2e95c4fd2902e519c63b7b963e710aead5aa567ba7886210ffcf45c5bbeb",
+      "results": [
+        "293 tests in 41 suites passed after 159.972 seconds.",
+        "293 tests in 41 suites passed after 198.665 seconds.",
+        "293 tests in 41 suites passed after 136.833 seconds."
+      ],
+      "tableWarnings": 24
+    },
+    "seven-existing-green": {
+      "logSHA256": "acae4926b952ea6e9d4ce8968e2db86a88158fec3e00d523c2fc5862ef040449",
+      "results": [
+        "294 tests in 41 suites passed after 151.409 seconds.",
+        "294 tests in 41 suites passed after 153.843 seconds.",
+        "294 tests in 41 suites passed after 156.291 seconds."
+      ],
+      "tableWarnings": 25
+    },
+    "seven-hosted-green": {
+      "logSHA256": "6782e266c9883ec1944b7752cae99caec86d73b0153cbcdad70a16391c2a16c4",
+      "results": [
+        "321 tests in 46 suites passed after 257.376 seconds.",
+        "321 tests in 46 suites passed after 205.135 seconds.",
+        "321 tests in 46 suites passed after 177.707 seconds."
+      ],
+      "tableWarnings": 18
+    },
+    "seven-all": {
+      "logSHA256": "38cc5499fc1caf360683e36f0b1a850144808e0a7dbde3a1d9a3f1ff73faf1ed",
+      "results": [
+        "11 tests in 3 suites passed after 10.203 seconds."
+      ],
+      "tableWarnings": 8
+    },
+    "sidebarVariation": {
+      "name": "trial-direct",
+      "base": "3fa9dcbb9f542a807d539278fa15e33dbfd6a3de",
+      "changesSHA256": "62c8e9bc3caf1d47e3359ceafc8427360352289521f426b89d5a59f95c1773ca",
+      "scratchDiffSHA256": "e81952834d669792978020292290b5ef3f9d572b09fa1b33c62c2c583e295fe0",
+      "archiveSHA256": "37d9a57bbb99c47f7f79ec9f24706993b2738a44a22571ed3c2af4e28b3543ce",
+      "logSHA256": "9b5fa3c8f74c9fdb807155c580cbd77b41cb4d35c4610b27910e1f5e3bd1f572",
+      "results": [
+        "11 tests in 3 suites passed after 13.642 seconds."
+      ],
+      "tableWarnings": 8
+    }
+  },
+  "screensSHA256": {
+    "seven-hosted-green": {
+      "verified-1/screens/far-edit.png": "570327ce078f307386b9ef8e80cca064bb38c8e04838fa8fe7c18745ff9cd97b",
+      "verified-1/screens/far-undo.png": "d5910d5d4712380df88420ce01c2df643c50996c1b0509fd31f0b52b6341fdff",
+      "verified-1/screens/go-to-line-40000-aligned.png": "d5910d5d4712380df88420ce01c2df643c50996c1b0509fd31f0b52b6341fdff",
+      "verified-1/screens/page-boundary-paragraph.png": "cae489818a4284d57d404a38140ed81969999098113476e58bbab192e7d5b7ec",
+      "verified-2/screens/far-edit.png": "570327ce078f307386b9ef8e80cca064bb38c8e04838fa8fe7c18745ff9cd97b",
+      "verified-2/screens/far-undo.png": "d5910d5d4712380df88420ce01c2df643c50996c1b0509fd31f0b52b6341fdff",
+      "verified-2/screens/go-to-line-40000-aligned.png": "d5910d5d4712380df88420ce01c2df643c50996c1b0509fd31f0b52b6341fdff",
+      "verified-2/screens/page-boundary-paragraph.png": "cae489818a4284d57d404a38140ed81969999098113476e58bbab192e7d5b7ec",
+      "verified-3/screens/far-edit.png": "570327ce078f307386b9ef8e80cca064bb38c8e04838fa8fe7c18745ff9cd97b",
+      "verified-3/screens/far-undo.png": "d5910d5d4712380df88420ce01c2df643c50996c1b0509fd31f0b52b6341fdff",
+      "verified-3/screens/go-to-line-40000-aligned.png": "d5910d5d4712380df88420ce01c2df643c50996c1b0509fd31f0b52b6341fdff",
+      "verified-3/screens/page-boundary-paragraph.png": "cae489818a4284d57d404a38140ed81969999098113476e58bbab192e7d5b7ec"
+    },
+    "seven-optimized-verified": {
+      "screens/far-edit.png": "570327ce078f307386b9ef8e80cca064bb38c8e04838fa8fe7c18745ff9cd97b",
+      "screens/far-undo.png": "d5910d5d4712380df88420ce01c2df643c50996c1b0509fd31f0b52b6341fdff",
+      "screens/go-to-line-40000-aligned.png": "d5910d5d4712380df88420ce01c2df643c50996c1b0509fd31f0b52b6341fdff",
+      "screens/page-boundary-paragraph.png": "cae489818a4284d57d404a38140ed81969999098113476e58bbab192e7d5b7ec"
+    }
+  },
+  "localInputsAndChecksSHA256": {
+    "build": "9a10476c974c3ab9a3214b211cad425e1aab6ec759b2171fcaf436d8c4fae2ea",
+    "pkg-with-search": "c85d8069b721e713f82d6b56d4667f37a8c866912e3475f8740301f4cc6e4e8b",
+    "suites": "2eb603bab9b8d9d7de9873e57e4412c881e6dbeffd9363c4aa05e7d0ef26661a",
+    "ci-suites": "e0fd54eade589b4665488398cd59b0fd633bfcd78b3c027053270a591d47c7db",
+    "ci-build": "6d221a1bba9bce417042a44eefd3901d3ee3dbf8ca1bcc48496a0808e23aff90",
+    "ci-opt-build": "f26507fd9ceab1af16328b1f99fa69cb01eeadca53df92aa1c2f26b58dfa0167",
+    "trial-sidebar.swift": "2615552932221f902abc61df91b793d7b96f537f1dde5048509d048648b94507",
+    "seven-optimized-build": "065b63180db87dd9893e621973c5281e87ba8acf386635ccc043000e1e5d3f5a",
+    "seven-hosted-repro-build": "701fb71b76795d4267983aa4bdf79565b69ad5fabc6daeb6a3de5a57dda95df6",
+    "seven-hosted-green-format.log": "1324d7c3287dba6d0ab783c8bdd641d9fc4acf566905e8c8249f643cbea66188",
+    "seven-hosted-green-hard_coded_string_guard.log": "6d2c85a75be8fd132fca6b7c34ac38a248d8e62ef28252b9639067ac3321b8b4",
+    "seven-hosted-green-lint.log": "b278c9ab5f9a42ebe1f65660e1b5d9ffd16d5586d577ffb76b292035f9357147",
+    "seven-hosted-green-localization_inventory.log": "0cdc17ed07cd1705e3a596b4c32b245c9ab5a8b0630c5a57cd56f411b95584ee",
+    "seven-hosted-green-ordinary.log": "1c5db2ff733b1322bc72e36c65800fef3b2f3a18c967fcbe07d0a34482f810a7",
+    "seven-hosted-green-plain_string_sink_audit.log": "8bee05066328cf6c674855ab86ae17e1a0eaa60d264c5ec58f062940cfb3fd2b",
+    "seven-hosted-green-strict.log": "d403aaac687a64f75155a6530397f15fc94b9f2f7809b7f42b5bda89c563b508",
+    "seven-hosted-green-unit.log": "b19b6ea4486cee82a0f17fbd36fd954fd7d732ba5bce68ce19625b5c6f547c90",
+    "seven-hosted-green-verify_infoplist_type_labels.log": "e36c1a3232482fd38d9d5c8d577fa2297900ededc09f26fb3b70f809bd44580e",
+    "seven-all-hosted-hard_coded_string_guard.log": "2ff7ac65ef7102168b354140fa1e7309dcfffa79c816fe8506a95fd106c9e6e0",
+    "seven-all-hosted-localization_inventory.log": "0cdc17ed07cd1705e3a596b4c32b245c9ab5a8b0630c5a57cd56f411b95584ee",
+    "seven-all-hosted-ordinary.log": "1c5db2ff733b1322bc72e36c65800fef3b2f3a18c967fcbe07d0a34482f810a7",
+    "seven-all-hosted-plain_string_sink_audit.log": "8f1eb29afb04490c7e13b181b8f20b69c284cb31a730ab802ec6376adc12c9a4",
+    "seven-all-hosted-strict.log": "d403aaac687a64f75155a6530397f15fc94b9f2f7809b7f42b5bda89c563b508",
+    "seven-all-hosted-unit.log": "d1714ef045f63c3c1eea720efc6e6536ab43767179c811e252b315b64b7b8120",
+    "seven-all-hosted-verify_infoplist_type_labels.log": "e36c1a3232482fd38d9d5c8d577fa2297900ededc09f26fb3b70f809bd44580e"
+  },
+  "combinedBuildSHA256": {
+    "source": "dcfd5134d12896df40a49cf98c194e4608205e19e24a25550612f51d26b94541",
+    "doc.log": "542478c5e228cffe15731b293460e1c4bc97eab58d811a31f3775a96f09a3ee3",
+    "coverage.log": "70280829d33668391e1d1bd98c7562ecdd8c7d922b29c03dd0121c98b08e32c8",
+    "metadata.log": "0d89d8f3e1701ef9fa1b4086523ea169f3c5a6f0b06859b1fd123d19326cae7e",
+    "checkouts.json": "5b71cfafadfd8c1f30a57268dc1652b92304ba1f2511afc409309fe80da0b34a",
+    "MacDown2.log": "919d324a916859a33c3b13cd9a79aea53da68bac0b664fd17ddaebf8dc359a80",
+    "MostlyTextCLI.log": "b29a38cfa3f4f450d388a8635e3508936d2bf0a155fa04698df4273a61d77ecf",
+    "fields.json": "947dd323761d7d2c6f5199ca21bb018a65042f5b0ac48afc20e8842ba59c2948"
+  }
+}

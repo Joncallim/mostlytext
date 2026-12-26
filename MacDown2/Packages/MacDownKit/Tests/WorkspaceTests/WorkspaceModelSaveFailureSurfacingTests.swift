@@ -8,16 +8,18 @@ import Testing
 @MainActor
 @Suite("WorkspaceModel save failure surfacing (#183 F15)")
 struct WorkspaceModelSaveFailureSurfacingTests {
+    private let storage = WorkspaceTestStorage()
+
     private func failingModel(
         url: URL,
         duringWrite edit: @escaping @MainActor (TabStore) -> Void
     ) throws -> (WorkspaceModel, TabStore) {
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let tabStore = storage.makeTabStore()
         let failing = FileStore(afterBaselineVerification: { _ in
             DispatchQueue.main.sync { MainActor.assumeIsolated { edit(tabStore) } }
             throw POSIXError(.EACCES)
         })
-        try tabStore.newTab(document: FileDocument(fileURL: url, fileStore: failing).load().edited(text: "attempted"))
+        try tabStore.newTab(document: storage.loadDocument(at: url, fileStore: failing).edited(text: "attempted"))
         return (WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore()), tabStore)
     }
 
@@ -59,8 +61,8 @@ struct WorkspaceModelSaveFailureSurfacingTests {
         defer { cleanup(directory) }
         let url = directory.appendingPathComponent("newer.md")
         _ = try FileStore().write("on disk", to: url)
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
-        try tabStore.newTab(document: FileDocument(fileURL: url).load().edited(text: "ok"))
+        let tabStore = storage.makeTabStore()
+        try tabStore.newTab(document: storage.loadDocument(at: url).edited(text: "ok"))
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore())
 
         await model.save()
@@ -86,8 +88,8 @@ struct WorkspaceModelSaveFailureSurfacingTests {
                 MainActor.assumeIsolated { box.model?.lastError = .unresolvedExternalConflict }
             }
         })
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
-        try tabStore.newTab(document: FileDocument(fileURL: url, fileStore: store).load().edited(text: "saved"))
+        let tabStore = storage.makeTabStore()
+        try tabStore.newTab(document: storage.loadDocument(at: url, fileStore: store).edited(text: "saved"))
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore())
         box.model = model
 
@@ -101,7 +103,7 @@ struct WorkspaceModelSaveFailureSurfacingTests {
     }
 
     @Test func clearLastErrorOnlyAppliesWhileTheErrorIsUnchangedSinceTheRevisionWasTaken() {
-        let model = WorkspaceModel(tabStore: TabStore(sessionStore: FakeSessionStore()), stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         let before = model.errorRevision
         model.lastError = .noActiveDocument
 

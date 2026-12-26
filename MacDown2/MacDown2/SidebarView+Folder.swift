@@ -18,16 +18,30 @@ extension SidebarView {
     var folderContent: some View {
         if fileTreeModel.root != nil {
             folderRootHeader
+            folderIndexStatus
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("folderIndexStatus")
             folderFilterMenu
         }
         switch fileTreeModel.availability {
         case .noRoot:
             VStack(alignment: .leading) {
                 Text("No folder opened").foregroundStyle(.secondary)
-                Button("Open Folder…", action: chooseFolderForSidebar)
-                    .accessibilityIdentifier("openFolderButton")
+                Button(action: chooseFolderForSidebar) {
+                    Text("Open Folder…")
+                        .lineLimit(nil)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("openFolderButton")
                 Text("⌘⇧O opens a folder").font(.caption).foregroundStyle(.secondary)
             }
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
             // `.contain`, not the default: without it this identifier leaks
             // down and overrides the button's own more-specific
             // `openFolderButton` identifier instead of just labeling this
@@ -42,9 +56,17 @@ extension SidebarView {
                 if let reason = fileTreeModel.availability.message(locale: locale) {
                     Text(verbatim: reason).foregroundStyle(.secondary)
                 }
-                Button("Choose Another Folder…", action: chooseFolderForSidebar)
-                    .accessibilityIdentifier("openFolderButton")
+                Button(action: chooseFolderForSidebar) {
+                    Text("Choose Another Folder…")
+                        .lineLimit(nil)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("openFolderButton")
             }
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
         case .empty:
             VStack(alignment: .leading) {
                 Text("Empty folder").foregroundStyle(.secondary)
@@ -63,11 +85,7 @@ extension SidebarView {
                     isRenaming: fileTreeModel.renamingURL == row.entry.url,
                     opensOnSingleClick: fileTreeModel.preferences.opensOnSingleClick,
                     activate: activateFileTreeURL,
-                    didRename: { old, new in
-                        Task { await coordinator?.documentWasRenamed(from: old, to: new) }
-                    }, didMove: { old, new in
-                        Task { await coordinator?.documentWasRenamed(from: old, to: new) }
-                    }, didCreate: createdItem
+                    didCreate: createdItem
                 )
                 .tag(SidebarSelection.file(row.id))
                 // The row remains a discoverable accessibility container,
@@ -89,8 +107,22 @@ extension SidebarView {
         }
     }
 
-    private var folderFilterMenu: some View {
-        Menu("Folder Options") {
+    @ViewBuilder
+    private var folderIndexStatus: some View {
+        switch folderSearchModel.indexState {
+        case .empty:
+            EmptyView()
+        case .building:
+            ProgressView("Indexing files…").controlSize(.small)
+        case let .ready(count):
+            Text("Indexed files: \(count)")
+        case .failed:
+            Text("Folder Unavailable")
+        }
+    }
+
+    var folderFilterMenu: some View {
+        Menu {
             Toggle("Show Hidden Files", isOn: filterBinding(\.showsHiddenFiles))
             Toggle("Supported Files Only", isOn: filterBinding(\.supportedFilesOnly))
             Toggle("Folders First", isOn: filterBinding(\.foldersFirst))
@@ -99,7 +131,26 @@ extension SidebarView {
                 get: { fileTreeModel.preferences.opensOnSingleClick },
                 set: { fileTreeModel.preferences.opensOnSingleClick = $0 }
             ))
+        } label: {
+            // The default macOS popup forces a single line, even when the
+            // title accepts more. Keep one menu and let SwiftUI lay it out.
+            HStack(spacing: 4) {
+                Text("Folder Options")
+                    .lineLimit(nil)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
+            .contentShape(Rectangle())
         }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .accessibilityLabel("Folder Options")
         .accessibilityIdentifier("folderOptionsButton")
     }
 
@@ -156,8 +207,10 @@ extension SidebarView {
                         continue
                     }
                     do {
-                        let result = try await fileTreeModel.move(source, intoDirectory: root, context: context)
-                        await coordinator?.documentWasRenamed(from: source, to: result.url)
+                        let move = try SidebarMove(from: source, coordinator: coordinator)
+                        try await move.perform {
+                            try await fileTreeModel.move(source, intoDirectory: root, context: context)
+                        }
                     } catch {
                         if fileTreeModel.isCurrent(context) {
                             fileTreeModel.recordOperationError(error)
@@ -207,33 +260,6 @@ extension SidebarView {
         _ isDirectory: Bool,
         context: FileTreeOperationContext
     ) {
-        let originRoot = fileTreeModel.root
-        let originAccessURL = fileTreeModel.rootAccessURL
-        fileTreeModel.selectedURL = url
-        if isDirectory {
-            fileTreeModel.renamingURL = url
-        } else {
-            // The new document opens in its own native tab. Only that tab
-            // should host the rename field; focus loss in this source tab
-            // must not submit an unchanged "untitled.md" rename.
-            fileTreeModel.renamingURL = nil
-            guard let originWindow = coordinator?.controllers.first(where: { $0.model === model })?.window else {
-                return
-            }
-            fileTreeModel.pendingOpenURL = url
-            Task {
-                await coordinator?.openDocument(
-                    at: url,
-                    folderRoot: originRoot,
-                    folderAccessURL: originAccessURL,
-                    folderSelectionURL: url,
-                    folderRenameURL: url,
-                    relativeTo: originWindow
-                )
-                if fileTreeModel.isCurrent(context), fileTreeModel.root == originRoot {
-                    fileTreeModel.pendingOpenURL = nil
-                }
-            }
-        }
+        coordinator?.selectCreatedItem(url, directory: isDirectory, in: fileTreeModel, context: context)
     }
 }

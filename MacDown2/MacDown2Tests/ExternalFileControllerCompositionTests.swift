@@ -328,3 +328,30 @@ extension ExternalSourceFidelityTests {
         #expect(model.activeDocument?.text == "returned")
     }
 }
+
+extension ExternalSourceFidelityTests {
+    @Test(arguments: ["alpha beta gamma delta!", "alpha beta gam", "short"])
+    func reloadClampsThePrimarySelectionAndDropsSecondaries(_ updated: String) async throws {
+        let fixture = try fixture(original: "alpha beta gamma delta")
+        defer { fixture.close() }
+        let window = try fixture.mount()
+        defer { window.contentView = nil; window.close() }
+        let system = fixture.editor
+        let top = NSRange(location: 0, length: 5)
+        let primary = NSRange(location: 11, length: 5)
+        system.selectionSet = EditorSelectionSet(ranges: [top, primary], primaryIndex: 1)
+        try #require(system.textView.selectedRanges.count == 2)
+        try #require(system.selectedRange == top && system.selectionSet.primaryRange == primary)
+        try Data(updated.utf8).write(to: fixture.url, options: .atomic)
+        let document = try #require(fixture.model.activeDocument)
+        let snapshot = try document.fileStore.readSnapshot(from: fixture.url)
+        fixture.controller.handle(.available(snapshot))
+        try await waitUntil("external replacement") { system.text.isExactlyEqual(to: updated) }
+        let start = min(11, updated.utf16.count)
+        let expected = NSRange(location: start, length: min(5, updated.utf16.count - start))
+        #expect(system.selectionSet == EditorSelectionSet(single: expected))
+        #expect(system.committedSelectionForSession == expected)
+        #expect(fixture.model.activeDocument?.state == .clean)
+        #expect(try Data(contentsOf: fixture.url) == Data(updated.utf8))
+    }
+}

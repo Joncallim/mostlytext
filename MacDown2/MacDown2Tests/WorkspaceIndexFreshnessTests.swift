@@ -25,6 +25,7 @@ struct WorkspaceIndexFreshnessTests {
         let sessionURL = stateDirectory.appendingPathComponent("session.json")
         let coordinator = WindowCoordinator(
             sessionStore: WorkspaceSessionStore(fileURL: sessionURL),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,

@@ -23,7 +23,9 @@ extension WindowCoordinator {
             }
             if input.request.paths.isEmpty, input.bytes == nil {
                 await ensureWindowExistsForReopen()
-                guard let controller = controllers.first(where: { !$0.isClosed }),
+                let focused = currentCommandController(keyWindow: NSApp.keyWindow, mainWindow: NSApp.mainWindow)
+                let live = focused.flatMap { $0.isClosed ? nil : $0 }
+                guard let controller = live ?? controllers.first(where: { !$0.isClosed }),
                       admission.bind(.activation, lifetime: controller.commandDocumentLifetime) else { return }
                 controller.showWindow(nil)
                 controller.window?.makeKeyAndOrderFront(nil)

@@ -34,11 +34,15 @@ public enum EditorGutterLayout {
         for fragments: [(utf16Offset: Int, baselineY: CGFloat)],
         lineIndex: EditorLineIndex
     ) -> [GutterLineLabel] {
+        labels(for: fragments, lines: EditorPresentedLines(lineIndex))
+    }
+
+    static func labels(
+        for fragments: [(utf16Offset: Int, baselineY: CGFloat)],
+        lines: EditorPresentedLines
+    ) -> [GutterLineLabel] {
         fragments.compactMap { fragment in
-            let lineNumber = lineIndex.line(atUTF16Offset: fragment.utf16Offset)
-            guard lineNumber >= 1, lineNumber <= lineIndex.lineCount else { return nil }
-            let lineStart = lineIndex.lineStartOffsets[lineNumber - 1]
-            guard fragment.utf16Offset == lineStart else { return nil }
+            guard let lineNumber = lines.numberStarting(at: fragment.utf16Offset) else { return nil }
             return GutterLineLabel(lineNumber: lineNumber, baselineY: fragment.baselineY)
         }
     }

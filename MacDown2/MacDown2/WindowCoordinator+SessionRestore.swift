@@ -1,12 +1,11 @@
 import AppKit
 import EditorCore
 import FileCore
+import FileTree
 import Foundation
+import Preview
 import Workspace
 
-/// The per-tab half of launch-time session restore. Split out of
-/// `WindowCoordinator.swift` to stay under the type-body-length lint budget
-/// — `restoreSession()` itself (the entry point) stays in the main file.
 /// The session file as it was when the app launched, frozen so a restore that
 /// starts after the first window has triggered an autosave still sees it.
 struct LaunchSessionStore: WorkspaceSessionStoring {
@@ -34,15 +33,24 @@ extension WindowCoordinator {
             return
         }
         guard let session = consumeLaunchSession() else { return }
+        let duringWelcome = firstRunWindow != nil && appSettings.general.launchBehavior == .restorePreviousSession
+        launchPublicationBlocked = true
         let task = Task { @MainActor [self] in
             let tempStore = TabStore(
                 sessionStore: LaunchSessionStore(session: session),
                 recoveryBuffer: recoveryBuffer
             )
-            await tempStore.restoreSessionIfNeeded()
+            guard await admitLaunchTabs(in: tempStore, frozen: session) else {
+                unsavedRestoreTask = nil
+                return
+            }
             let unsaved = Self.unsavedTabs(in: tempStore.tabs)
+            if duringWelcome {
+                let clean = tempStore.tabs.filter { $0.document.state == .clean && $0.document.fileURL != nil }
+                deferredWelcomeFiles = DeferredWelcomeFiles(clean: clean, session: session)
+            }
             guard !unsaved.isEmpty else { return }
-            _ = restore(tabs: unsaved)
+            _ = restore(tabs: unsaved, selectedID: tempStore.activeTabID)
             updateKeyModel()
         }
         unsavedRestoreTask = task
@@ -56,23 +64,97 @@ extension WindowCoordinator {
     /// Reads the session frozen at launch, not the live file: a Quit during the grace period publishes a session
     /// built from the (still empty) window list, and re-reading the file here would restore that emptied session.
     func restoreSession(createsUntitledWhenEmpty: Bool = true) async {
-        let frozen = consumeLaunchSession()
-        let tempStore = TabStore(
-            sessionStore: frozen.map { LaunchSessionStore(session: $0) } ?? sessionStore,
-            recoveryBuffer: recoveryBuffer
-        )
-        await tempStore.restoreSessionIfNeeded()
+        // A command arriving while Welcome was visible may have already
+        // consumed the draft records. The live session file may now describe
+        // open windows and is never a second source of launch records.
+        await unsavedRestoreTask?.value
+        if let deferred = deferredWelcomeFiles {
+            await finishWelcomeRestore(deferred.tabs, activeID: deferred.activeID)
+            deferredWelcomeFiles = nil
+            if createsUntitledWhenEmpty, controllers.isEmpty {
+                newDocument()
+            }
+            return
+        }
+        let frozen = consumeLaunchSession() ?? .empty
+        let tempStore = TabStore(sessionStore: LaunchSessionStore(session: frozen), recoveryBuffer: recoveryBuffer)
+        guard await admitLaunchTabs(in: tempStore, frozen: frozen) else { return }
 
         guard !tempStore.tabs.isEmpty else {
-            if createsUntitledWhenEmpty {
+            if createsUntitledWhenEmpty, controllers.isEmpty {
                 newDocument()
             }
             return
         }
 
-        let (firstController, _) = restore(tabs: tempStore.tabs)
+        let (firstController, _) = restore(tabs: tempStore.tabs, selectedID: tempStore.activeTabID)
         activate(controller: firstController, activeID: tempStore.activeTabID)
         updateKeyModel()
+    }
+
+    /// The command listener may already be opening one of these files.
+    /// Use the same per-file queue and the clean tabs already admitted at
+    /// launch. Only backing files need refreshing after time in Welcome.
+    private func finishWelcomeRestore(_ tabs: [WorkspaceTab], activeID: UUID?) async {
+        // A user can close any previously restored tab between reads.
+        // Resolve only live participants when attaching or activating.
+        var restoredIDs: Set<UUID> = []
+        func belongsToRestore(_ controller: WindowController) -> Bool {
+            guard !controller.isClosed, controller.window != nil,
+                  let id = controller.model.tabStore.activeTabID else { return false }
+            return restoredIDs.contains(id)
+        }
+        for tab in tabs {
+            guard let file = tab.document.fileURL else { continue }
+            let key = Self.openSerializationKey(for: file.resolvingFinalSymlink())
+            await documentOpens.run(key: key) { [self] in
+                guard deferredWelcomeFiles?.contains(tab.id) == true,
+                      controllerForDocument(url: file) == nil else { return }
+                let read = Task.detached(priority: .utility) { try tab.document.load() }
+                guard let loaded = try? await read.value, deferredWelcomeFiles?.contains(tab.id) == true,
+                      controllerForDocument(url: file) == nil else { return }
+                deferredWelcomeFiles?.consume(id: tab.id)
+                if restoredEditorPositions[tab.id] != nil, !tab.document.text.isExactlyEqual(to: loaded.text) {
+                    restoredEditorPositions[tab.id] = nil
+                }
+                var refreshed = tab
+                refreshed.document = loaded
+                let controller = makeRestoredController(tab: refreshed)
+                controllers.append(controller)
+                scheduleSaveSession()
+                applyRestoredState(controller: controller, tab: refreshed)
+                if let front = newerKeyWindow(than: 0), let window = controller.window {
+                    front.addTabbedWindow(window, ordered: .below)
+                } else {
+                    if let previous = controllers.last(where: { belongsToRestore($0) })?.window,
+                       let window = controller.window {
+                        Self.attach(window, after: previous)
+                    }
+                    controller.showWindow(nil)
+                }
+                restoredIDs.insert(tab.id)
+            }
+        }
+        let first = controllers.first { belongsToRestore($0) }
+        activate(controller: first, activeID: activeID)
+        updateKeyModel()
+    }
+
+    /// Ordinary launches arrive with all recovery reads complete. Direct
+    /// restores (including isolated tests) must also keep the frozen session
+    /// through a failed read and refuse publication until it can be retried.
+    private func admitLaunchTabs(in store: TabStore, frozen: WorkspaceSession?) async -> Bool {
+        launchPublicationBlocked = true
+        defer { admittingLaunchFiles = [] }
+        await store.restoreSessionIfNeeded(using: launchRecovery)
+        guard !store.recoveryPublicationBlocked else {
+            launchSession = frozen
+            return false
+        }
+        await prepareEditorPositions(for: store.tabs)
+        launchRecovery = nil
+        launchPublicationBlocked = false
+        return true
     }
 
     /// Waits for whatever launch restore is already running (never starts one). Quit must not publish a session
@@ -88,6 +170,7 @@ extension WindowCoordinator {
     func cancelAndDrainScheduledSessionSaveForTermination() async {
         let pendingSave = saveTask
         saveTask = nil
+        editRefresh.waiting = false
         pendingSave?.cancel()
         await pendingSave?.value
     }
@@ -120,6 +203,7 @@ extension WindowCoordinator {
     /// would otherwise bring every still-unsaved one back a SECOND time — two editors sharing one
     /// document and recovery key.
     func consumeLaunchSession() -> WorkspaceSession? {
+        admittingLaunchFiles = launchSession?.tabs.compactMap(\.fileURL) ?? []
         defer { launchSession = nil }
         return launchSession
     }
@@ -128,31 +212,38 @@ extension WindowCoordinator {
         tabs.filter { $0.document.state == .dirty || $0.document.state == .conflict }
     }
 
-    func restore(tabs: [WorkspaceTab]) -> (WindowController?, NSWindow?) {
-        var firstController: WindowController?
-        var firstWindow: NSWindow?
-        var previousWindow: NSWindow?
-
-        for tab in tabs {
-            let controller = makeRestoredController(tab: tab)
+    func restore(tabs: [WorkspaceTab], selectedID: UUID? = nil) -> (WindowController?, NSWindow?) {
+        // Establish every owner without giving inactive tabs keyboard focus.
+        guard !tabs.isEmpty else { return (nil, nil) }
+        let selected = tabs.firstIndex { $0.id == selectedID } ?? 0
+        // The first window can claim AppKit's shared frame autosave name.
+        let hostController = makeRestoredController(tab: tabs[selected])
+        let restored = tabs.enumerated().map { index, tab in
+            let controller = index == selected ? hostController : makeRestoredController(tab: tab, background: true)
             controllers.append(controller)
             applyRestoredState(controller: controller, tab: tab)
-
-            if firstController == nil {
-                firstController = controller
-                firstWindow = controller.window
-                controller.showWindow(nil)
-            } else if let previousWindow, let newWindow = controller.window {
-                // After the PREVIOUS tab, not the first: AppKit inserts a tab right after
-                // the receiver, so chaining everything off the first window reversed the
-                // restored order (A B C D came back A D C B).
-                Self.attach(newWindow, after: previousWindow)
-                controller.showWindow(nil)
-            }
-            previousWindow = controller.window
+            return controller
         }
-
-        return (firstController, firstWindow)
+        let first = restored[0]
+        scheduleSaveSession()
+        if let front = newerKeyWindow(than: 0) {
+            // A later New Document still owns focus and sits after these tabs.
+            for window in restored.compactMap(\.window) {
+                front.addTabbedWindow(window, ordered: .below)
+            }
+        } else {
+            restored[selected].showWindow(nil)
+            if let host = restored[selected].window {
+                for window in restored[..<selected].compactMap(\.window) {
+                    host.addTabbedWindow(window, ordered: .below)
+                }
+                // AppKit inserts immediately after the receiver.
+                for window in restored[(selected + 1)...].compactMap(\.window).reversed() {
+                    Self.attach(window, after: host)
+                }
+            }
+        }
+        return (first, first.window)
     }
 
     static func attach(_ window: NSWindow, after previous: NSWindow) {
@@ -205,25 +296,25 @@ extension WindowCoordinator {
         }
     }
 
-    func makeRestoredController(tab: WorkspaceTab) -> WindowController {
+    func makeRestoredController(tab: WorkspaceTab, background: Bool = false) -> WindowController {
         let model = makeWindowModel()
         model.tabStore.newTab(id: tab.id, document: tab.document)
-        return makeWindowController(model: model)
+        if tab.isPinned {
+            model.tabStore.togglePin(tab.id)
+        }
+        // Hosting can mount a default split synchronously. Switching to
+        // Preview Only afterwards detaches that editor and loses the
+        // restored offset before the user first shows it.
+        if let previewLayout = tab.previewLayout {
+            model.tabStore.setPreviewLayout(previewLayout, for: tab.id)
+        }
+        return makeWindowController(model: model, restoringInBackground: background)
     }
 
     func applyRestoredState(controller: WindowController, tab: WorkspaceTab) {
         let identity = tab.id.uuidString
         guard let textSystem = controller.editorStore.existingSystem(for: identity) else { return }
-        if let cursorPosition = tab.cursorPosition {
-            let length = tab.selectionLength ?? 0
-            textSystem.selectedRange = NSRange(location: cursorPosition, length: length)
-        }
-        if let scrollOffset = tab.scrollOffset {
-            textSystem.scrollOffset = CGFloat(scrollOffset)
-        }
-        if let previewLayout = tab.previewLayout {
-            controller.model.tabStore.setPreviewLayout(previewLayout, for: tab.id)
-        }
+        applyReadingPosition(tab, to: textSystem, in: controller)
         if let previewMode = tab.previewMode {
             controller.model.tabStore.setPreviewMode(previewMode, for: tab.id)
         }
@@ -232,12 +323,7 @@ extension WindowCoordinator {
         }
         if let bookmark = tab.folderRootBookmark {
             var stale = false
-            if let root = try? URL(
-                resolvingBookmarkData: bookmark,
-                options: [.withSecurityScope],
-                relativeTo: nil,
-                bookmarkDataIsStale: &stale
-            ) {
+            if let root = FolderBookmark.resolve(bookmark, stale: &stale) {
                 let lexical = tab.folderRootAlias.flatMap {
                     PhysicalFileIdentity.matches($0, root) ? $0 : nil
                 } ?? root
@@ -248,11 +334,19 @@ extension WindowCoordinator {
                     // bookmark without changing the session schema.
                     scheduleSaveSession()
                 }
+            } else {
+                // Access can be temporarily unavailable to this process.
+                // Preserve the original bytes for a later launch without
+                // opening, indexing or minting access from the alias.
+                controller.unresolvedSessionFolder = .init(tabID: tab.id, data: bookmark, alias: tab.folderRootAlias)
             }
         }
     }
 
     func activate(controller: WindowController?, activeID: UUID?) {
+        // A deferred Welcome restore may have no clean files left to
+        // present and still remember the previous active dirty tab.
+        guard newerKeyWindow(than: 0) == nil else { return }
         let activeController: WindowController? = {
             guard let activeID else { return nil }
             return controllers.first { $0.model.tabStore.activeTabID == activeID }
@@ -264,5 +358,39 @@ extension WindowCoordinator {
         // next run loop, overwriting the restored active tab.
         windowToActivate.tabGroup?.selectedWindow = windowToActivate
         windowToActivate.makeKeyAndOrderFront(nil)
+    }
+}
+
+/// A command can admit the dirty tabs before Welcome is dismissed.
+/// Keep the other session records in autosaves until their own editors
+/// take over. An explicitly opened and closed file must not come back.
+struct DeferredWelcomeFiles {
+    private(set) var tabs: [WorkspaceTab]
+    private(set) var records: [TabRecord]
+    let activeID: UUID?
+
+    init(clean: [WorkspaceTab], session: WorkspaceSession) {
+        tabs = clean
+        activeID = session.activeTabID
+        let ids = Set(clean.map(\.id))
+        records = session.tabs.filter { ids.contains($0.id) }
+    }
+
+    func contains(_ id: UUID) -> Bool {
+        records.contains { $0.id == id }
+    }
+
+    mutating func consume(id: UUID) {
+        tabs.removeAll { $0.id == id }
+        records.removeAll { $0.id == id }
+    }
+
+    mutating func consume(_ file: URL) {
+        let ids = Set(tabs.compactMap { tab -> UUID? in
+            guard let url = tab.document.fileURL, PhysicalFileIdentity.matches(url, file) else { return nil }
+            return tab.id
+        })
+        tabs.removeAll { ids.contains($0.id) }
+        records.removeAll { ids.contains($0.id) }
     }
 }

@@ -3,14 +3,9 @@ import AppKit
 import Foundation
 import Testing
 
-/// Review of the combined tree: `coreTextMatrixKeepsAsymmetricGlyphsUprightInTheFlippedGutter` only exercised the
-/// static helper with the test's own renderer, so deleting the `textMatrix` line from `drawHashMarksAndLabels` left
-/// every gutter test green. This renders the PRODUCTION draw path into a flipped bitmap (the arrangement AppKit gives
-/// a mounted ruler) and compares the second label ("2", an asymmetric glyph) with an upright and an inverted reference.
 @MainActor
-@Suite("EditorGutterView production draw path")
-struct EditorGutterViewDrawPathTests {
-    private struct Mask {
+struct GutterDrawing {
+    struct Mask {
         var rows: [[Bool]]
         var height: Int {
             rows.count
@@ -72,7 +67,7 @@ struct EditorGutterViewDrawPathTests {
     /// upright and about 0 when vertically inverted. Rows that carry at least 80% of the widest row's ink count, so
     /// the answer does not depend on the installed font, the pixel size or anti-aliasing (a raw ink-count difference
     /// scored 1 instead of > 2 on the hosted runner, and a bottom-versus-top ink ratio was too close to zero).
-    private func widestStrokePosition(_ mask: Mask) -> Double {
+    func widestStrokePosition(_ mask: Mask) -> Double {
         let inkPerRow = mask.rows.map { row in row.filter(\.self).count }
         guard let widest = inkPerRow.max(), widest > 0, mask.height > 1 else { return 0.5 }
         let heavyRows = inkPerRow.indices.filter { Double(inkPerRow[$0]) >= 0.8 * Double(widest) }
@@ -80,8 +75,7 @@ struct EditorGutterViewDrawPathTests {
         return centre / Double(mask.height - 1)
     }
 
-    @Test func theProductionDrawPathRendersAnUprightSecondLineNumberInTheFlippedGutter() throws {
-        let system = EditingAssistIntegrationSupport.makeSystem(text: "one\ntwo")
+    func mount(_ system: EditorTextSystem) -> (NSWindow, EditorGutterView) {
         let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
         scrollView.documentView = system.textView
         system.scrollView = scrollView
@@ -96,13 +90,10 @@ struct EditorGutterViewDrawPathTests {
         window.animationBehavior = .none
         window.contentView = scrollView
         window.makeKeyAndOrderFront(nil)
-        defer { window.orderOut(nil) }
-        #expect(gutter.isFlipped)
-        // Keep the orientation specimen an ordinary numeral, as before active
-        // line weight/shape existed. Those cues have separate bitmap controls.
-        system.selectionSet = .init(single: .init(location: 0, length: 0))
-        try #require(system.currentLogicalLine == 1)
+        return (window, gutter)
+    }
 
+    func secondNumber(_ gutter: EditorGutterView, system: EditorTextSystem) throws -> Mask {
         let bounds = gutter.bounds
         let height = max(1, Int(bounds.height))
         // Rendered at 4x so the glyph has enough pixels for the shape test to be meaningful on any font.
@@ -126,11 +117,34 @@ struct EditorGutterViewDrawPathTests {
         // Measure numeral orientation only in the right-aligned glyph columns.
         let firstColumn = max(0, Int(floor((bounds.width - 6 - width) * CGFloat(scale))) - 1)
         let columns = firstColumn ..< bitmap.pixelsWide
-        print("Gutter orientation primary=\(system.currentLogicalLine) selection=\(system.selectedRange)")
-        let produced = try #require(secondLabelMask(in: bitmap, background: background, columns: columns),
-                                    "two numeral labels must be drawn")
+        return try #require(secondLabelMask(in: bitmap, background: background, columns: columns),
+                            "two numeral labels must be drawn")
+    }
+}
+
+/// Review of the combined tree: `coreTextMatrixKeepsAsymmetricGlyphsUprightInTheFlippedGutter` only exercised the
+/// static helper with the test's own renderer, so deleting the `textMatrix` line from `drawHashMarksAndLabels` left
+/// every gutter test green. This renders the PRODUCTION draw path into a flipped bitmap (the arrangement AppKit gives
+/// a mounted ruler) and compares the second label ("2", an asymmetric glyph) with an upright and an inverted reference.
+@MainActor
+@Suite("EditorGutterView production draw path")
+struct EditorGutterViewDrawPathTests {
+    /// The orientation check in CI runs just this test on an inverted glyph.
+    private let drawing = GutterDrawing()
+
+    @Test func theProductionDrawPathRendersAnUprightSecondLineNumberInTheFlippedGutter() throws {
+        let system = EditingAssistIntegrationSupport.makeSystem(text: "one\ntwo")
+        let (window, gutter) = drawing.mount(system)
+        defer { window.orderOut(nil) }
+        #expect(gutter.isFlipped)
+        // Keep the orientation specimen an ordinary numeral, as before active
+        // line weight/shape existed. Those cues have separate bitmap controls.
+        system.selectionSet = .init(single: .init(location: 0, length: 0))
+        try #require(system.currentLogicalLine == 1)
+
+        let produced = try drawing.secondNumber(gutter, system: system)
         // Mutation-checked: without the production `textMatrix` line the base sits at about 0.19; with it, 0.81.
-        let producedScore = widestStrokePosition(produced)
+        let producedScore = drawing.widestStrokePosition(produced)
         #expect(
             producedScore > 0.6,
             "the production-drawn '2' must be upright, i.e. its flat base is at the bottom (\(producedScore))"

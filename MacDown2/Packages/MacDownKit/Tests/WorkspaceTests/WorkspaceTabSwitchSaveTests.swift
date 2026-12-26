@@ -131,6 +131,8 @@ struct WorkspaceTabSwitchSaveTests {
         let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore())
         defer { barrier.cancelAndAllowPublication() }
 
+        var typingBoundaries: [UUID] = []
+        model.onSaveSnapshot = { typingBoundaries.append($0) }
         let save = Task { await model.save() }
         guard await waitForSignal(
             timeout: .seconds(30),
@@ -149,6 +151,7 @@ struct WorkspaceTabSwitchSaveTests {
         barrier.allowPublication()
         await save.value
 
+        #expect(typingBoundaries == [tabA, tabA])
         let owner = try #require(store.tabs.first { $0.id == tabA }?.document)
         #expect(try FileStore().read(from: urlA).content == "A saved", "the retry must save the owning tab")
         #expect(owner.state == .clean)

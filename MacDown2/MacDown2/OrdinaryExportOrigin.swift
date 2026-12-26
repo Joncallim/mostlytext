@@ -14,6 +14,12 @@ final class OrdinaryExportOrigin {
     private let documentID: String
     private let recoveryEpoch: UUID
     let publicationLease: ExportLifetimeLease
+    private enum Parent {
+        case pending, observing
+        case observed(ExportResourceAccess.SourceDirectory?)
+    }
+
+    private var parent: Parent = .pending
     let operationID = UUID()
     let initialDocument: FileDocument
 
@@ -36,6 +42,33 @@ final class OrdinaryExportOrigin {
         return OrdinaryExportOrigin(controller: controller, window: window, tabID: tabID, document: document)
     }
 
+    /// Bind the command's folder before a sheet can remain open across a
+    /// replacement. Resolving a directory on a remote volume can block.
+    func prepareForPanel(
+        observe: @Sendable (URL?) -> ExportResourceAccess.SourceDirectory? = { .init(observingParentOf: $0) }
+    ) async throws {
+        guard case .pending = parent else { throw CancellationError() }
+        try Task.checkCancellation()
+        let document = try documentAfterPanel()
+        parent = .observing
+        let directory = await Self.observeParent(of: document.fileURL, using: observe)
+        try Task.checkCancellation()
+        _ = try documentAfterPanel()
+        parent = .observed(directory)
+    }
+
+    @concurrent
+    private nonisolated static func observeParent(
+        of file: URL?, using observe: @Sendable (URL?) -> ExportResourceAccess.SourceDirectory?
+    ) async -> ExportResourceAccess.SourceDirectory? {
+        observe(file)
+    }
+
+    func observedDirectory() throws -> ExportResourceAccess.SourceDirectory? {
+        guard case let .observed(directory) = parent else { throw CancellationError() }
+        return directory
+    }
+
     var presentableWindow: NSWindow? {
         guard let controller, !controller.isClosed, let window,
               controller.window === window
@@ -47,13 +80,12 @@ final class OrdinaryExportOrigin {
         !isCancelled && presentableWindow != nil
     }
 
-    /// Called synchronously after the accepted source value is captured and
-    /// before directory acquisition or rendering can suspend. Later Save As
-    /// cannot retarget these frozen inputs.
-    func didFreezeInputs() throws {
-        try publicationLease.checkActive()
-        guard let controller, presentableWindow != nil,
-              controller.model.tabStore.activeTabID == tabID else { throw CancellationError() }
+    /// Until the actual resource directory is held, a Save As or scope
+    /// change must revoke the ordinary export just like a window close.
+    func didFreezeInputs(_ snapshot: OrdinaryExportSnapshot) throws {
+        _ = try documentAfterPanel()
+        guard let controller, snapshot.documentID == documentID,
+              snapshot.recoveryEpoch == recoveryEpoch else { throw CancellationError() }
         controller.freezeOrdinaryExportLease(publicationLease, tabID: tabID)
     }
 
@@ -75,14 +107,15 @@ final class OrdinaryExportOrigin {
 @MainActor
 final class OrdinaryExportPanelSession {
     let panel: NSSavePanel
-    private var continuation: CheckedContinuation<URL?, Never>?
+    typealias Reply = Result<ExportCoordinator.AcceptedExport, Error>
+    private var continuation: CheckedContinuation<Reply?, Never>?
     private var finished = false
 
     init(panel: NSSavePanel) {
         self.panel = panel
     }
 
-    func install(_ continuation: CheckedContinuation<URL?, Never>) -> Bool {
+    func install(_ continuation: CheckedContinuation<Reply?, Never>) -> Bool {
         guard !finished else {
             continuation.resume(returning: nil)
             return false
@@ -91,16 +124,21 @@ final class OrdinaryExportPanelSession {
         return true
     }
 
-    func finish(_ url: URL?) {
+    /// A cancelled sheet can still deliver its completion. Only the winning
+    /// callback may acquire and register the approved filesystem identity.
+    func finish(_ reply: @autoclosure () -> Reply?) {
+        guard !finished, let waiting = continuation else { return }
+        finished = true
+        continuation = nil
+        waiting.resume(returning: reply())
+    }
+
+    func cancel() {
         guard !finished else { return }
         finished = true
         let waiting = continuation
         continuation = nil
-        waiting?.resume(returning: url)
-    }
-
-    func cancel() {
-        finish(nil)
+        waiting?.resume(returning: nil)
         panel.cancel(nil)
     }
 
