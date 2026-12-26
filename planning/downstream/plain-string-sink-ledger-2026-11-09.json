@@ -28,7 +28,7 @@
     "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift": "e486575e272df847e56eddf87dd0f5213eef608dba8552517505c1a791fc1539",
     "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorGutterView.swift": "c5643e093f3e71beefcf2c6ce8c8b545161138d7f221b8cd8763628d30b5f8ef",
     "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift": "735a0ba6832bb5ed021d3d225ba102923f50e89fae8cbbf391469b7157a53638",
-    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift": "5c9d48c44f5390ca5d4d98abcf6034ef6a25995450da51a978a1cb8c9ebed977"
+    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift": "8760be27ac245da3f6b36274e8ce556c5d8630571b595e560f00c6bb25657965"
   },
   "sites": [
     {
