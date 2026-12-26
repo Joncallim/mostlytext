@@ -14,16 +14,21 @@ final class EditorAttachmentScrollView: NSScrollView {
     private var reader: ClampedReader?
     private var resizeGeneration: UInt64 = 0
 
-    func alignInitialText(wrapsLines: Bool) {
-        // The ruler can overlay the clip. At x = 0 an unwrapped
-        // document then starts underneath the line numbers. Establish
-        // the leading edge once, before restoring the vertical position
-        // or observing user scrolls.
+    private var needsInitialAlignment = true
+
+    /// The line numbers can cover the left part of the clip. At x = 0
+    /// the beginning of each unwrapped line is then hidden underneath
+    /// them. Use the real inset at first layout and leave every later
+    /// horizontal position, including a deliberate return to zero, alone.
+    override func layout() {
+        super.layout()
+        guard needsInitialAlignment, rulersVisible, !contentView.bounds.isEmpty else { return }
+        needsInitialAlignment = false
         let clip = contentView
-        if !wrapsLines, clip.bounds.minX == 0, clip.contentInsets.left > 0 {
-            clip.scroll(to: NSPoint(x: -clip.contentInsets.left, y: clip.bounds.minY))
-            reflectScrolledClipView(clip)
-        }
+        guard hasHorizontalScroller, let view = documentView as? EditorTextView,
+              view.isHorizontallyResizable, clip.bounds.minX == 0, clip.contentInsets.left > 0 else { return }
+        clip.scroll(to: NSPoint(x: -clip.contentInsets.left, y: clip.bounds.minY))
+        reflectScrolledClipView(clip)
     }
 
     func cancelResizeCorrection() {
