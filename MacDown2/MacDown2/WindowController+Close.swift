@@ -92,15 +92,7 @@ extension WindowController {
                     if model.activeDocument?.state != .clean {
                         await saveDocumentFromExplicitOrigin()
                     }
-                    if model.activeDocument?.state == .clean {
-                        if let saved = model.activeDocument {
-                            guard await (externalFileController.retireRecovery(
-                                for: saved,
-                                resumeCloseOnSuccess: true
-                            )).isAbsent else { return }
-                            await closeAfterRetire(of: saved)
-                        }
-                    }
+                    await closeIfSaved()
                 case let .discard(current):
                     guard await (externalFileController.retireRecovery(
                         for: current,
@@ -149,16 +141,18 @@ extension WindowController {
                     window.makeKeyAndOrderFront(nil)
                     return
                 }
-                guard model.activeDocument?.state == .clean else { return }
-                if let saved = model.activeDocument {
-                    guard await (externalFileController.retireRecovery(
-                        for: saved,
-                        resumeCloseOnSuccess: true
-                    )).isAbsent else { return }
-                    await closeAfterRetire(of: saved)
-                }
+                await closeIfSaved()
             }
         }
+    }
+
+    func closeIfSaved() async {
+        guard let saved = model.activeDocument, saved.state == .clean,
+              await (externalFileController.retireRecovery(
+                  for: saved,
+                  resumeCloseOnSuccess: true
+              )).isAbsent else { return }
+        await closeAfterRetire(of: saved)
     }
 
     /// Every close path retires the document's recovery lifetime, which awaits I/O. Close only if the document is

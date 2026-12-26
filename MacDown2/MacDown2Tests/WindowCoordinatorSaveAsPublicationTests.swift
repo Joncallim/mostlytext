@@ -265,7 +265,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
 }
 
 @MainActor
-private final class ToggleSessionStore: WorkspaceSessionStoring {
+final class ToggleSessionStore: WorkspaceSessionStoring {
     var acceptsWrites = false
     private(set) var attemptedURLs: [URL] = []
     private var storedSession: WorkspaceSession?
@@ -282,7 +282,7 @@ private final class ToggleSessionStore: WorkspaceSessionStoring {
 }
 
 @MainActor
-private struct WindowSessionFixture {
+struct WindowSessionFixture {
     static let draft = "local \u{212B} e\u{301}\r\n"
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     let sessions = ToggleSessionStore()
