@@ -238,3 +238,87 @@ struct SidebarMoveLifetimeTests {
         #expect(other == "different draft")
     }
 }
+
+extension SidebarMoveLifetimeTests {
+    @Test(arguments: [false, true])
+    func quitDuringRefreshCannotForgetTheMovedDocumentOrFolder(folderOnly: Bool) async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let tree = try FolderSearchModelTests.TempTree(["old/A.md": "baseline", "other.md": "other"])
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let folder = tree.root.appendingPathComponent("old", isDirectory: true)
+        let file = folderOnly ? tree.root.appendingPathComponent("other.md") : folder.appendingPathComponent("A.md")
+        let from = folderOnly ? folder : file
+        let destination = folderOnly ? tree.root.appendingPathComponent("new", isDirectory: true)
+            : folder.appendingPathComponent("B.md")
+        let owner = try await window(coordinator, document: file, folder: folder)
+        let store = try #require(coordinator.sessionStore as? SessionViewStateRoundTripTests.MemorySessionStore)
+        let first = try #require(store.session?.tabs.first)
+        try #require(first.fileURL == file && first.folderRootBookmark != nil)
+        let move = try SidebarMove(from: from, coordinator: coordinator)
+        try await move.perform {
+            try FileManager.default.moveItem(at: from, to: destination)
+            let before = store.publicationCount
+            let result = await coordinator.saveSessionForTermination()
+            #expect(!result.persisted)
+            #expect(store.publicationCount == before)
+            if result.persisted {
+                let reopened = TabStore(sessionStore: store, recoveryBuffer: coordinator.recoveryBuffer)
+                await reopened.restoreSessionIfNeeded()
+                #expect(reopened.tabs.first?.document.fileURL == (folderOnly ? file : destination))
+                #expect(reopened.tabs.first?.folderRootBookmark != nil)
+            }
+            return FileTreeOperationResult(url: destination, isCurrent: true)
+        }
+
+        let document = folderOnly ? file : destination
+        let root = folderOnly ? destination : folder
+        #expect(owner.model.activeDocument?.fileURL == document)
+        #expect(owner.model.folderURL == root)
+        try #require(await coordinator.saveSessionForTermination().persisted)
+        let restored = TabStore(sessionStore: store, recoveryBuffer: coordinator.recoveryBuffer)
+        await restored.restoreSessionIfNeeded()
+        let tab = try #require(restored.tabs.first)
+        #expect(tab.document.fileURL == document)
+        #expect(tab.document.text == (folderOnly ? "other" : "baseline"))
+        #expect(tab.folderRootAlias == root)
+        var stale = false
+        let data = try #require(tab.folderRootBookmark)
+        let resolved = try #require(FolderBookmark.resolve(data, stale: &stale))
+        #expect(FileTreeRootIdentity(url: resolved) == FileTreeRootIdentity(url: root))
+        #expect(try Data(contentsOf: folderOnly ? destination.appendingPathComponent("A.md") : destination) ==
+            Data("baseline".utf8))
+    }
+
+    @Test func quitRechecksTheMoveAtCommitAndAllowsRetryAfterFailure() async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let tree = try FolderSearchModelTests.TempTree(["A.md": "original"])
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let file = tree.root.appendingPathComponent("A.md")
+        let owner = try await window(coordinator, document: file, folder: tree.root)
+        let store = try #require(coordinator.sessionStore as? SessionViewStateRoundTripTests.MemorySessionStore)
+        let before = store.publicationCount
+        var release: (@MainActor () -> Void)?
+        coordinator.afterSessionRecoveryPersisted = {
+            coordinator.afterSessionRecoveryPersisted = nil
+            release = coordinator.documentHandoffs.beginMove(from: file)
+        }
+        let quit = await coordinator.saveSessionForTermination()
+        #expect(!quit.persisted)
+        #expect(store.publicationCount == before)
+        try #require(release != nil)
+        release?()
+
+        let move = try SidebarMove(from: file, coordinator: coordinator)
+        do {
+            try await move.perform {
+                #expect(await coordinator.saveSessionResult(allowingSaveAsPublicationFor: owner.model).persisted)
+                #expect(await coordinator.saveSessionResult().persisted)
+                throw FileTreeOperationError.staleOperation
+            }
+            Issue.record("A refused operation must report the failure")
+        } catch FileTreeOperationError.staleOperation {}
+        #expect(await coordinator.saveSessionForTermination().persisted)
+        #expect(store.session?.tabs.first?.fileURL == file)
+        #expect(try Data(contentsOf: file) == Data("original".utf8))
+    }
+}
