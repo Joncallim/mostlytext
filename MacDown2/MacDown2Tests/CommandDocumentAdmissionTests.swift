@@ -120,23 +120,16 @@ extension CommandStdinIntegrationTests {
         defer { fixture.close() }
         let store = fixture.store
         store.ambiguous = true
-        let coordinator = fixture.coordinator
-        coordinator.afterSessionRecoveryPersisted = {
-            coordinator.afterSessionRecoveryPersisted = nil
-            #expect(coordinator.commandStdinStages.count == 1)
-            #expect(coordinator.saveTask == nil)
-        }
+        let competingEpoch = UUID()
         var writes = 0
         store.afterWrite = { [unowned store] attempted in
             writes += 1
-            simulateReadback(observation, of: attempted, in: store)
+            simulateReadback(observation, of: attempted, in: store, competingEpoch: competingEpoch)
         }
         let bytes = Data("pipe\r\ncafe\u{301}".utf8)
         let request = try CommandOpenRequest(paths: [], stdin: CommandStdinDescriptor(bytes: bytes))
-        let mailbox = CommandReplyMailbox()
-        try fixture.receiver.submit(CommandValidatedInput(request: request, bytes: bytes),
-                                    subscriber: UUID(), mailbox: mailbox)
-        try await wait { mailbox.snapshot?.isTerminal == true }
+        let input = try CommandValidatedInput(request: request, bytes: bytes)
+        let mailbox = try await submitForReadback(input, in: fixture)
         if observation != "published" {
             // Let any pending coordinator save complete before looking for
             // a second write over the uncertain or competing session.
@@ -145,17 +138,26 @@ extension CommandStdinIntegrationTests {
         #expect(writes == 1)
         #expect(fixture.coordinator.commandStdinStages.isEmpty)
         if observation == "published" {
+            try #require(fixture.coordinator.controllers.count == 1)
+            let owner = try #require(fixture.coordinator.controllers.first)
+            #expect(owner.window?.isVisible == true)
+            let live = try #require(owner.model.activeDocument)
+            #expect(Data(live.text.utf8) == bytes)
             let restart = TabStore(sessionStore: store.base, recoveryBuffer: fixture.recovery)
             await restart.restoreSessionIfNeeded()
             let restored = try #require(restart.activeTab?.document)
             #expect(Data(restored.text.utf8) == bytes)
             #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
-            #expect(fixture.coordinator.controllers.first?.model.activeDocument?.recoveryEpoch == restored
-                .recoveryEpoch)
+            #expect(live.id == restored.id)
+            #expect(live.recoveryEpoch == restored.recoveryEpoch)
         } else {
             #expect(mailbox.snapshot?.events == [.rejected(requestID: request.id, reason: .recoveryUnavailable)])
             #expect(fixture.coordinator.controllers.isEmpty)
-            #expect(store.base.loadSession()?.tabs.count == 1)
+            let saved = try #require(store.base.loadSession())
+            #expect(saved.tabs.count == 1)
+            if observation == "replaced" {
+                #expect(saved.tabs.first?.documentRecoveryEpoch == competingEpoch)
+            }
             if observation == "partial" || observation == "unreadable" {
                 // Refusal cannot erase a write that actually reached its destination.
                 store.observation = nil
@@ -167,7 +169,89 @@ extension CommandStdinIntegrationTests {
         }
     }
 
-    private func simulateReadback(_ observation: String, of attempted: WorkspaceSession, in store: Store) {
+    /// A fresh request finishes its handler only after the admission has
+    /// published its answer. Recovery writes can still be in flight at the
+    /// old polling deadline, before the session write under test even starts.
+    /// An intervening save belongs inside the publication budget.
+    private func submitForReadback(
+        _ input: CommandValidatedInput, in fixture: Fixture,
+        afterRecovery: (@MainActor (CommandReplyMailbox) async -> Void)? = nil
+    ) async throws -> CommandReplyMailbox {
+        let mailbox = CommandReplyMailbox()
+        let coordinator = fixture.coordinator
+        var recovered: ContinuousClock.Instant?
+        coordinator.afterSessionRecoveryPersisted = {
+            coordinator.afterSessionRecoveryPersisted = nil
+            recovered = .now
+            #expect(coordinator.commandStdinStages.count == 1)
+            #expect(coordinator.commandStdinStages.first?.window?.isVisible == false)
+            #expect(coordinator.saveTask == nil)
+            #expect(mailbox.snapshot?.isTerminal != true)
+            if let afterRecovery {
+                await afterRecovery(mailbox)
+                #expect(mailbox.snapshot?.events.isEmpty == true)
+            }
+        }
+
+        let finished = AsyncStream.makeStream(of: Void.self)
+        defer { finished.continuation.finish() }
+        let start = ContinuousClock.now
+        // Use the command acceptance ceiling once, including preparation.
+        let deadline = start.advanced(by: .seconds(40))
+        try fixture.receiver.submit(input, subscriber: UUID(), mailbox: mailbox) {
+            finished.continuation.yield(())
+        }
+        let remaining = ContinuousClock.now.duration(to: deadline)
+        guard remaining > .zero, await FolderSearchGate.waitForEntry(finished.stream, timeout: remaining) else {
+            fixture.receiver.suspendAdmission()
+            throw CommandSocketError.timedOut
+        }
+        let end = ContinuousClock.now
+        let ready = try #require(recovered)
+        let publication = ready.duration(to: end)
+        print("stdin recovery \(start.duration(to: ready)), publication \(publication)")
+        #expect(end < deadline)
+        #expect(publication < .seconds(5))
+        try #require(mailbox.snapshot?.isTerminal == true)
+        return mailbox
+    }
+
+    /// Observe both verified writes before the hidden window is bound.
+    /// A later save from showing the window must not mask either one.
+    func submitWithAutosave(
+        _ input: CommandValidatedInput, in fixture: Fixture
+    ) async throws -> (CommandReplyMailbox, [WorkspaceSession]) {
+        let store = fixture.store
+        let coordinator = fixture.coordinator
+        var attempts: [WorkspaceSession] = []
+        var writes: [WorkspaceSession] = []
+        store.beforeSave = { attempts.append($0) }
+        defer {
+            store.beforeSave = nil
+            store.afterWrite = nil
+        }
+        let mailbox = try await submitForReadback(input, in: fixture) { reply in
+            store.afterWrite = { [base = store.base] session in
+                guard writes.count < 2 else { return }
+                #expect(reply.snapshot?.events.isEmpty == true)
+                #expect(coordinator.commandStdinStages.first?.window?.isVisible == false)
+                #expect(base.loadSession() == session)
+                writes.append(session)
+            }
+            let save = await coordinator.saveSessionResult(isAutosave: true)
+            #expect(save.persisted)
+            #expect(writes.count == 1)
+            #expect(coordinator.commandStdinStages.first?.window?.isVisible == false)
+        }
+        #expect(writes.count == 2)
+        #expect(Array(attempts.prefix(2)) == writes)
+        #expect(attempts.last?.tabs.count == 2)
+        return (mailbox, writes)
+    }
+
+    private func simulateReadback(
+        _ observation: String, of attempted: WorkspaceSession, in store: Store, competingEpoch: UUID
+    ) {
         switch observation {
         case "partial": store.observation = .partiallyReadable(attempted)
         case "unreadable": store.observation = .unreadable
@@ -177,7 +261,7 @@ extension CommandStdinIntegrationTests {
                 return
             }
             var other = attempted
-            other.tabs[0].documentRecoveryEpoch = UUID()
+            other.tabs[0].documentRecoveryEpoch = competingEpoch
             #expect(store.base.saveSessionVerified(other))
         default: break
         }
