@@ -276,12 +276,15 @@ extension SessionViewStateRoundTripTests {
         await owner.externalFileController.bindTask?.value
         await coordinator.awaitScheduledSessionSaveForTesting()
         try #require(editor.selectedRange == NSRange(location: 4, length: 0))
-        try await sendInput("\u{7f}", code: 51, in: mounted.window, editor: editor)
+        let manager = editor.undoManager
+        try deleteBeforeSave(in: mounted.window, editor: editor)
+        try #require(editor.textView.isCoalescingUndo)
         let deleted = try #require(owner.model.activeDocument)
         try #require(deleted.text == "## Heading\r\n")
         try await typeAcrossSave(
             mounted, editor: editor, snapshot: deleted, newURL: saveAs ? destination : nil, gate: gate
         )
+        try #require(editor.undoManager === manager)
         try checkSaveHistory(editor, model: owner.model, original: original, saved: deleted.text)
         #expect(try Data(contentsOf: destination) == Data(deleted.text.utf8))
         #expect(try Data(contentsOf: url) == Data((saveAs ? original : deleted.text).utf8))
@@ -303,7 +306,7 @@ extension SessionViewStateRoundTripTests {
         if let gate {
             do {
                 try #require(await gate.waitUntilBlocked())
-                try await sendInput("c", code: 8, in: mounted.window, editor: editor)
+                try typeAfterSaveStarted(in: mounted.window, editor: editor)
             } catch {
                 gate.release()
                 await saving.value
@@ -316,7 +319,7 @@ extension SessionViewStateRoundTripTests {
         try #require(try Data(contentsOf: destination) == Data(snapshot.text.utf8))
         if gate == nil {
             try #require(owner.model.activeDocument?.state == .clean)
-            try await sendInput("c", code: 8, in: mounted.window, editor: editor)
+            try typeAfterSaveStarted(in: mounted.window, editor: editor)
         }
         try #require(owner.model.activeDocument?.state == .dirty)
     }
@@ -328,7 +331,10 @@ extension SessionViewStateRoundTripTests {
         let typed = "## cHeading\r\n"
         try #require(model.activeDocument?.text == typed)
         try #require(editor.text == typed)
+        // undo() finishes a single open event group before replaying it.
+        try #require(manager.groupingLevel <= 1)
         manager.undo()
+        try #require(manager.groupingLevel == 0)
         #expect(editor.text == saved)
         #expect(model.activeDocument?.text == saved)
         #expect(editor.selectedRange == NSRange(location: 3, length: 0))
@@ -347,27 +353,35 @@ extension SessionViewStateRoundTripTests {
         #expect(editor.selectedRange == NSRange(location: 4, length: 0))
     }
 
-    private func sendInput(_ text: String, code: UInt16, in window: NSWindow, editor: EditorTextSystem) async throws {
-        try #require(window.firstResponder === editor.textView)
+    /// Isolate the first event from the app test host, which can resume the
+    /// test before AppKit finishes an event. End only the group we started.
+    private func deleteBeforeSave(in window: NSWindow, editor: EditorTextSystem) throws {
         let manager = editor.undoManager
+        try #require(manager.groupsByEvent)
         try #require(manager.groupingLevel == 0)
+        manager.groupsByEvent = false
+        defer { manager.groupsByEvent = true }
+        manager.beginUndoGrouping()
+        defer { manager.endUndoGrouping() }
+        try sendInput("\u{7f}", code: 51, in: window, editor: editor)
+    }
+
+    private func typeAfterSaveStarted(in window: NSWindow, editor: EditorTextSystem) throws {
+        // A second explicit group would force a new Undo step even if saving
+        // never ended the deletion's typing sequence.
+        try #require(editor.undoManager.groupsByEvent)
+        try #require(editor.undoManager.groupingLevel == 0)
+        #expect(!editor.textView.isCoalescingUndo)
+        try sendInput("c", code: 8, in: window, editor: editor)
+    }
+
+    private func sendInput(_ text: String, code: UInt16, in window: NSWindow, editor: EditorTextSystem) throws {
+        try #require(window.firstResponder === editor.textView)
         let event = try #require(NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
             windowNumber: window.windowNumber, context: nil, characters: text, charactersIgnoringModifiers: text,
             isARepeat: false, keyCode: code
         ))
-        // A direct insert in a manually closed group missed the keyboard failure.
         window.sendEvent(event)
-        if manager.groupingLevel > 0, let boundary = NSEvent.otherEvent(
-            with: .applicationDefined, location: .zero, modifierFlags: [],
-            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-            context: nil, subtype: 0, data1: 0, data2: 0
-        ) {
-            NSApp.postEvent(boundary, atStart: false)
-        }
-        for _ in 0 ..< 100 where manager.groupingLevel > 0 {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        try #require(manager.groupingLevel == 0)
     }
 }
