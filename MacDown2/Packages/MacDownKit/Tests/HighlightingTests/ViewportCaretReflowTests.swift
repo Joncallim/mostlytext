@@ -124,9 +124,7 @@ struct ViewportCaretReflowTests {
             if restored {
                 system.scrollView = scroll
             }
-            for _ in 0 ..< 100 where system.redrawAnchor != nil {
-                await Task.yield()
-            }
+            try await waitForViewportWork(while: system.redrawAnchor != nil)
             #expect(system.redrawAnchor == nil)
             #expect(!painter.hasPendingCoverageCheck)
             #expect(painter.validationPassCount == before + (restored ? 1 : 0))
@@ -149,9 +147,7 @@ struct ViewportCaretReflowTests {
             painter.refreshAfterPublication(.invalidated)
             painter.paintVisible()
             await session.waitForPendingParse()
-            for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
-                await Task.yield()
-            }
+            try await waitForViewportWork(while: painter.hasPendingCoverageCheck)
             try #require(!painter.hasPendingCoverageCheck)
             system.scrollView = scroll
             let before = painter.validationPassCount
@@ -235,9 +231,7 @@ struct ViewportCaretReflowTests {
         } else {
             try #require(NSMaxRange(shifted) <= insertion.location)
         }
-        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
-            await Task.yield()
-        }
+        try await waitForViewportWork(while: painter.hasPendingCoverageCheck)
         try #require(!painter.hasPendingCoverageCheck)
         let restore = order.shouldRestore && (scenario == .paragraph || scenario == .wrapped)
         try verifyPosition(system, insertion: insertion, scenario: scenario, originalClip: clip, restore: restore)
