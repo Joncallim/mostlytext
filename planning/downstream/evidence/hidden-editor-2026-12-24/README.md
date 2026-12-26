@@ -123,3 +123,17 @@ Exercise the controlled interruption independently of the normal
 route, cancellation and clamping. Rerun the rendered app checks and
 the affected package suites in Debug and Release. This is separate
 from visible syntax-paint timing and final candidate testing.
+
+### Check after the final frame
+
+At `17ec21dd` the ordinary mounted selection passed, including both
+immediate Outline cases. Both controlled interruptions also reached
+the destination. But the first **unforced** diagnostic transition
+still failed. The trace showed the first check at 531 ms while
+SwiftUI was still animating, followed at 559 ms by a reset to 1,933.5
+and idle. The measured source remained 161. A nominal duration alone
+is insufficient. Keep one pending jump until the existing timer
+and either a completed animation or a measured return to its starting
+position. Retain no scroll proxy while waiting for that final event.
+Test both orders of those signals, cancellation, newer requests and
+a delivery that has no idle notification.
