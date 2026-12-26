@@ -390,3 +390,12 @@ Keep unrelated operations available. Hold the real destination before
 adoption, try both a file move and a move of its parent through a
 different spelling, and verify the resulting session and disk bytes.
 Keep a move that was prepared before the save as a separate control.
+
+The held write at `b037a408` exposed the missing owner for all four
+move orders. During the disk operation hold the reciprocal exclusion
+in the same document handoff owner. A later Save As into the moving
+entry should receive the existing retryable write failure before
+accepting a baseline. Release the reservation on every exit. Never
+wait on the main thread or follow a final symlink to decide that an
+independent entry moved. A newer session retry also reserves its
+destination even after the writer has finished.
