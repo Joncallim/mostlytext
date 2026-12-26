@@ -68,3 +68,15 @@ callback cannot accidentally repair a stale session during the test.
 Check fresh restoration and the actual files for both a missing name
 and reuse by another writer. No new filesystem scope or background
 polling is required.
+
+### If the file changes after recovery has succeeded
+
+The second review identified a difference between a failed attempt
+and successful preparation followed by a changed destination. Try
+one more rename, updating the file's timestamp and removing it.
+Confirm the saved session and exact disk content, including a return
+to the first destination. A stale clean result must not leave the
+next recovery write at the same version as the removal. A prepared
+dirty destination must not prevent a legitimate move back to the
+same name. Preserve the rollback and retirement checks for other
+writers. Do not clear unrelated recovery records to free the name.
