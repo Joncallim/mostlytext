@@ -229,9 +229,7 @@ extension MarkdownViewportSessionTests {
         let second = try #require(system.visibleUTF16Range)
         try #require(NSIntersectionRange(first, second).length == 0)
         session.invalidatePresentation()
-        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
-            await Task.yield()
-        }
+        try await waitForViewportWork(while: painter.hasPendingCoverageCheck)
         #expect(!painter.hasPendingCoverageCheck)
         #expect(painter.validationPassCount == 1)
         #expect(readback.ranges == [first])

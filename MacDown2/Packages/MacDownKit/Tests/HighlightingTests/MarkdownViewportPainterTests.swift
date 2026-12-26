@@ -213,9 +213,7 @@ struct MarkdownViewportPainterTests {
         scroll.documentView = system.textView
         scroll.layoutSubtreeIfNeeded()
         try #require(system.visibleUTF16Range != nil)
-        for _ in 0 ..< 100 where painter.validationPassCount == count {
-            await Task.yield()
-        }
+        try await waitForViewportWork(while: painter.validationPassCount == count)
         #expect(painter.validationPassCount > count)
         #expect(hasRedRenderingAttributes(system.textView, in: lastVisible))
 
@@ -225,9 +223,7 @@ struct MarkdownViewportPainterTests {
         painter.refreshAfterPublication(.parsed)
         #expect(painter.validationPassCount == restored + 1)
         try #require(painter.hasPendingCoverageCheck)
-        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
-            await Task.yield()
-        }
+        try await waitForViewportWork(while: painter.hasPendingCoverageCheck)
         #expect(!painter.hasPendingCoverageCheck)
         #expect(painter.validationPassCount == restored + 1)
     }
@@ -268,9 +264,7 @@ struct MarkdownViewportPainterTests {
         let settled = try #require(system.visibleUTF16Range)
         try #require(NSIntersectionRange(settled, heading) == heading)
         try #require(!hasRedRenderingAttributes(system.textView, in: heading))
-        for _ in 0 ..< 100 where painter.hasPendingCoverageCheck {
-            await Task.yield()
-        }
+        try await waitForViewportWork(while: painter.hasPendingCoverageCheck)
         #expect(!painter.hasPendingCoverageCheck)
         #expect(scroll.contentView.bounds == clip)
         #expect(painter.validationPassCount == 2)
@@ -343,5 +337,16 @@ private final class PainterSourceBox {
 
     init(_ text: String) {
         self.text = text
+    }
+}
+
+/// Yielding can immediately resume the test while the painter is still
+/// waiting to run. Suspend between observations of its actual state.
+/// Keep the final assertion at each call site, including on timeout.
+@MainActor
+func waitForViewportWork(while pending: @autoclosure () -> Bool) async throws {
+    let deadline = ContinuousClock.now + .seconds(1)
+    while pending(), ContinuousClock.now < deadline {
+        try await Task.sleep(for: .milliseconds(5))
     }
 }
