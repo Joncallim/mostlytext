@@ -146,6 +146,40 @@ extension EditorLineMoveHistoryTests {
         #expect(!manager.canUndo)
     }
 
+    @Test(arguments: [false, true])
+    func replacementBeforeOrDuringMoveDoesNotSelectForeignText(inFlight: Bool) throws {
+        let mounted = Self.mount("x\r\ny\nz")
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        try #require(mounted.window.makeFirstResponder(system.textView))
+        system.selectedRange = NSRange(location: 0, length: 3)
+        let replacement = "ABCDE!"
+        if inFlight {
+            system.preEditObserver = { [weak system] _, _, _ in
+                system?.preEditObserver = nil
+                mounted.document.text = replacement
+            }
+            defer { system.preEditObserver = nil }
+            #expect(!system.moveLinesDown())
+        } else {
+            mounted.document.text = replacement
+            #expect(!system.moveLinesDown())
+        }
+        let manager = system.undoManager
+        try #require(system.text == replacement && mounted.document.text == replacement)
+        #expect(!manager.canUndo && !manager.canRedo)
+        #expect(system.selectionSet.ranges.count == 1 && system.selectedRange.length == 0)
+        let selection = system.selectedRange
+        try #require(selection.location <= replacement.utf16.count)
+        let caret = NSRange(location: selection.location, length: 0)
+        let typed = (replacement as NSString).replacingCharacters(in: caret, with: "Q")
+        system.textView.insertText("Q", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(system.text == typed && mounted.document.text == typed)
+        manager.undo()
+        #expect(system.text == replacement && mounted.document.text == replacement)
+        #expect(!manager.canUndo)
+    }
+
     @Test func replayDoesNotOverrideAnAdjacentEditInTheSameGroup() throws {
         let mounted = Self.mount("aa\nbb\ncc")
         defer { EditorViewRealMountSupport.close(mounted) }
