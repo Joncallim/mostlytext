@@ -180,7 +180,8 @@ extension EditorLineMoveHistoryTests {
         #expect(!manager.canUndo)
     }
 
-    @Test func replayDoesNotOverrideAnAdjacentEditInTheSameGroup() throws {
+    @Test(arguments: [false, true])
+    func replayDoesNotOverrideAnAdjacentEditInTheSameGroup(continueTyping: Bool) throws {
         let mounted = Self.mount("aa\nbb\ncc")
         defer { EditorViewRealMountSupport.close(mounted) }
         let system = try #require(mounted.store.existingSystem(for: mounted.identity))
@@ -194,13 +195,37 @@ extension EditorLineMoveHistoryTests {
         system.selectedRange = NSRange(location: 8, length: 0)
         system.textView.insertText("Z", replacementRange: NSRange(location: NSNotFound, length: 0))
         manager.endUndoGrouping()
-        try #require(moved && system.text == "bb\naa\nccZ")
+        let suffix = "bb\naa\nccZ"
+        try #require(moved && system.text == suffix)
+        func type(_ letter: String) {
+            manager.beginUndoGrouping()
+            defer { manager.endUndoGrouping() }
+            system.textView.insertText(letter, replacementRange: NSRange(location: NSNotFound, length: 0))
+        }
+        if continueTyping {
+            type("W")
+        }
+        let expected = continueTyping ? suffix + "W" : suffix
+        try #require(system.text == expected)
         manager.undo()
+        let separate = manager.canUndo
+        if separate {
+            try #require(continueTyping && system.text == suffix)
+            manager.undo()
+        }
+        #expect(!manager.canUndo)
         #expect(system.text == "aa\nbb\ncc")
         #expect(system.selectedRange == NSRange(location: 0, length: 2))
         manager.redo()
-        #expect(system.text == "bb\naa\nccZ")
-        #expect(system.selectedRange.location >= 8 && NSMaxRange(system.selectedRange) == 9)
+        if separate {
+            manager.redo()
+        }
+        #expect(!manager.canRedo)
+        #expect(system.text == expected)
+        #expect(system.selectedRange == NSRange(location: expected.utf16.count, length: 0))
+        type("Q")
+        #expect(system.text == expected + "Q")
+        #expect(mounted.document.text == expected + "Q")
     }
 }
 
