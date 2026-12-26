@@ -139,7 +139,7 @@ extension DocumentEditorFindNavigationTests {
 
 extension DocumentEditorFindNavigationTests {
     @Test(arguments: ["\r\n", "\n"])
-    func aMovedSelectionReplacesOnlyItsNewLineAndUndoesTheNextKeystroke(first: String) async throws {
+    func aMovedSelectionReplacesOnlyItsNewLineAndUndoesTheNextKeystroke(first: String) throws {
         let second = first == "\n" ? "\r\n" : "\n"
         let original = "x" + first + "y" + second + "z"
         let moved = "y" + first + "x" + second + "z"
@@ -154,25 +154,22 @@ extension DocumentEditorFindNavigationTests {
         let view = system.textView
         try #require(window.makeFirstResponder(view))
         system.selectedRange = (original as NSString).range(of: "x" + first)
+        let manager = system.undoManager
+        let boundary = LineMoveUndoBoundary()
+        boundary.observe(manager)
+        defer { NotificationCenter.default.removeObserver(boundary) }
+        try #require(manager.groupsByEvent)
         try #require(system.moveLinesDown())
         #expect(system.text == moved)
-        try #require(system.selectedRange == (moved as NSString).range(of: "x" + second))
+        let movedRange = (moved as NSString).range(of: "x" + second)
+        try #require(system.selectedRange == movedRange)
         #expect(text == moved)
-        let manager = system.undoManager
-        // Direct text input has no second hardware event to wake a quiet
-        // AppKit loop. Leave ownership of the undo boundary to AppKit.
-        if NSApp.isRunning, manager.groupingLevel > 0,
-           let boundary = NSEvent.otherEvent(
-               with: .applicationDefined, location: .zero, modifierFlags: [],
-               timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-               context: nil, subtype: 0, data1: 0, data2: 0
-           ) {
-            NSApp.postEvent(boundary, atStart: false)
-        }
-        for _ in 0 ..< 100 where manager.groupingLevel > 0 {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        try #require(manager.groupingLevel == 0)
+        try boundary.requireClosed(manager)
+        try #require(store.existingSystem(for: "line") === system)
+        try #require(system.undoManager === manager)
+        try #require(window.firstResponder === view)
+        try #require(system.selectedRange == movedRange)
+        try #require(text == moved && system.text == moved)
         view.insertText("R", replacementRange: NSRange(location: NSNotFound, length: 0))
         #expect(system.text == "y" + first + "Rz")
         #expect(text == system.text)
@@ -182,5 +179,44 @@ extension DocumentEditorFindNavigationTests {
         #expect(system.text == original)
         #expect(text == original)
         #expect(system.lineIndex == EditorLineIndex(text: original as NSString))
+    }
+}
+
+/// A direct command can return while AppKit still owns the current
+/// event's Undo group. Give the default run loop its normal opportunity
+/// to finish that group before simulating the next input event.
+@MainActor
+private final class LineMoveUndoBoundary: NSObject {
+    private var opened = 0
+    private var closed = 0
+
+    func observe(_ manager: UndoManager) {
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(didOpen), name: .NSUndoManagerDidOpenUndoGroup, object: manager
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(didClose), name: .NSUndoManagerDidCloseUndoGroup, object: manager
+        )
+    }
+
+    @objc private func didOpen(_: Notification) {
+        opened += 1
+    }
+
+    @objc private func didClose(_: Notification) {
+        closed += 1
+    }
+
+    func requireClosed(_ manager: UndoManager) throws {
+        let deadline = ProcessInfo.processInfo.systemUptime + 1
+        var turns = 0
+        while manager.groupingLevel > 0 {
+            let remaining = deadline - ProcessInfo.processInfo.systemUptime
+            guard remaining > 0 else { break }
+            turns += 1
+            guard RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: min(remaining, 0.01)))
+            else { break }
+        }
+        try #require(manager.groupingLevel == 0, "Default loop turns \(turns), opened \(opened), closed \(closed)")
     }
 }
