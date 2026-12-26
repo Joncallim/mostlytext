@@ -247,3 +247,77 @@ extension SessionViewStateRoundTripTests {
         #expect(draft.cursorPosition == 5)
     }
 }
+
+extension SessionViewStateRoundTripTests {
+    @Test(arguments: [false, true])
+    func undoCanReturnToTheSavedDeletion(saveAs: Bool) async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("before.md")
+        let destination = saveAs ? directory.appendingPathComponent("after.md") : url
+        let original = "## aHeading\r\n"
+        try Data(original.utf8).write(to: url)
+        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let coordinator = makeCoordinator(sessions: MemorySessionStore(), recovery: recovery)
+        let tab = try WorkspaceTab(
+            document: FileDocument(fileURL: url, recoveryBuffer: recovery).load(),
+            cursorPosition: 4, selectionLength: 0, previewLayout: .editorOnly
+        )
+        let mounted = try present(tab, in: coordinator)
+        defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
+        let owner = mounted.fixture.controller
+        let editor = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))
+        try #require(mounted.window.makeFirstResponder(editor.textView))
+        let manager = editor.undoManager
+        try #require(manager.groupingLevel == 0)
+        manager.groupsByEvent = false
+        defer { manager.groupsByEvent = true }
+        editor.selectedRange = NSRange(location: 4, length: 0)
+        manager.beginUndoGrouping()
+        editor.textView.deleteBackward(nil)
+        manager.endUndoGrouping()
+        let deleted = try #require(owner.model.activeDocument)
+        let saved = "## Heading\r\n"
+        try #require(deleted.text == saved)
+        if saveAs {
+            await owner.model.saveAs(to: destination, expecting: deleted)
+        } else {
+            await owner.saveDocumentFromExplicitOrigin()
+        }
+        try #require(owner.model.activeDocument?.state == .clean)
+        try #require(try Data(contentsOf: destination) == Data(saved.utf8))
+        try checkInputAfterSave(editor, model: owner.model, original: original, saved: saved)
+        #expect(try Data(contentsOf: destination) == Data(saved.utf8))
+        #expect(try Data(contentsOf: url) == Data((saveAs ? original : saved).utf8))
+    }
+
+    private func checkInputAfterSave(
+        _ editor: EditorTextSystem, model: WorkspaceModel, original: String, saved: String
+    ) throws {
+        let manager = editor.undoManager
+        try #require(editor.selectedRange == NSRange(location: 3, length: 0))
+        manager.beginUndoGrouping()
+        editor.textView.insertText("c", replacementRange: NSRange(location: NSNotFound, length: 0))
+        manager.endUndoGrouping()
+        let typed = "## cHeading\r\n"
+        try #require(model.activeDocument?.text == typed)
+        manager.undo()
+        #expect(editor.text == saved)
+        #expect(model.activeDocument?.text == saved)
+        #expect(editor.selectedRange == NSRange(location: 3, length: 0))
+        try #require(manager.canUndo)
+        manager.undo()
+        #expect(editor.text == original)
+        #expect(model.activeDocument?.text == original)
+        #expect(!manager.canUndo)
+        manager.redo()
+        #expect(editor.text == saved)
+        #expect(model.activeDocument?.text == saved)
+        try #require(manager.canRedo)
+        manager.redo()
+        #expect(editor.text == typed)
+        #expect(model.activeDocument?.text == typed)
+        #expect(editor.selectedRange == NSRange(location: 4, length: 0))
+    }
+}
