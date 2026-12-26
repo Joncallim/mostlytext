@@ -360,6 +360,8 @@ extension EditorGutterViewTests {
             initialText: text, store: store, identity: "column", configuration: config
         )
         defer { EditorViewRealMountSupport.close(mounted) }
+        mounted.window.setContentSize(NSSize(width: 400, height: 300))
+        mounted.hostingView.layoutSubtreeIfNeeded()
         let scroll = try #require(system.textView.enclosingScrollView)
         let clip = scroll.contentView
         let deadline = ContinuousClock.now + .seconds(4)
@@ -371,6 +373,7 @@ extension EditorGutterViewTests {
         try #require(!system.isRestoringReadingPosition)
         let caret = try #require(system.insertionRect(selection, in: scroll))
         let left = clip.bounds.minX + clip.contentInsets.left
+        print("Reading column", owner, caret, clip.bounds, left, system.textView.frame)
         try #require(clip.bounds.minY <= caret.midY && caret.midY < clip.bounds.maxY)
         if owner == .session {
             #expect(left <= caret.minX && caret.minX < clip.bounds.maxX)
