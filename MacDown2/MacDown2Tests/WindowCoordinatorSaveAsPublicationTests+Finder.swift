@@ -303,3 +303,94 @@ extension WindowCoordinatorSaveAsPublicationTests {
         }
     }
 }
+
+extension WindowCoordinatorSaveAsPublicationTests {
+    @Test func losingThePreparedCleanDestinationKeepsTheOnlyCopy() async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let owner = try await fixture.openForFinderMove(clean: true)
+        let model = owner.model
+        let source = try #require(model.activeDocument)
+        let observer = owner.externalFileController
+        let destination = fixture.url("B")
+        try FileManager.default.moveItem(at: fixture.url("A"), to: destination)
+        let snapshot = try source.fileStore.readSnapshot(from: destination)
+        observer.onInitialMoveRecoveryPrepared = {
+            do {
+                try FileManager.default.removeItem(at: destination)
+            } catch {
+                Issue.record(error)
+            }
+        }
+        await observer.applyMove(snapshot, to: source, model: model)
+        observer.onInitialMoveRecoveryPrepared = nil
+        try #require(model.activeDocument?.id == source.id)
+        observer.handle(.missing(fixture.url("A")))
+        try await ExternalSourceFidelityTests().waitUntil("missing source protected as a draft") {
+            model.activeDocument?.state == .dirty
+        }
+        await observer.drainRecovery()
+        let current = try #require(model.activeDocument)
+        let draft = try await current.recoveryBuffer.load(for: current.id, epoch: current.recoveryEpoch)
+        #expect(draft == "disk")
+        #expect(current.text == "disk")
+        let first = await fixture.coordinator.saveSessionForTermination()
+        #expect(first.persisted)
+        let second = await fixture.coordinator.saveSessionForTermination()
+        #expect(second.persisted)
+        if second.persisted {
+            await fixture.expectFinderRestart(clean: true, at: "A")
+        }
+        #expect(!FileManager.default.fileExists(atPath: destination.path))
+        #expect(!FileManager.default.fileExists(atPath: fixture.url("A").path))
+    }
+
+    @Test(arguments: [false, true])
+    func thePreparedDirtyMoveDoesNotLockItsFirstDestination(moveAgain: Bool) async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let owner = try await fixture.openForFinderMove(clean: false)
+        let model = owner.model
+        let observer = owner.externalFileController
+        let source = try #require(model.activeDocument)
+        let first = fixture.url("B")
+        let next = fixture.url("C")
+        let manager = FileManager.default
+        try manager.moveItem(at: fixture.url("A"), to: first)
+        let snapshot = try source.fileStore.readSnapshot(from: first)
+        observer.onInitialMoveRecoveryPrepared = {
+            observer.onInitialMoveRecoveryPrepared = nil
+            do {
+                if moveAgain {
+                    try manager.moveItem(at: first, to: next)
+                } else {
+                    let date = Date(timeIntervalSince1970: 1_700_000_000)
+                    try manager.setAttributes([.modificationDate: date], ofItemAtPath: first.path)
+                }
+            } catch {
+                Issue.record(error)
+            }
+        }
+        await observer.applyMove(snapshot, to: source, model: model)
+        for target in moveAgain ? [next, first] : [first] {
+            let live = try #require(model.activeDocument)
+            await observer.bindTask?.value
+            await observer.monitor.cancel()
+            if target == first, moveAgain {
+                try manager.moveItem(at: next, to: first)
+            }
+            if live.fileURL != target {
+                let current = try source.fileStore.readSnapshot(from: target)
+                await observer.applyMove(current, to: live, model: model)
+            }
+            observer.retryRecoveryCleanup()
+            await observer.drainRecovery()
+            #expect(observer.recoveryRetryKind == nil)
+            #expect(model.activeDocument?.fileURL == target)
+            #expect(model.activeDocument?.text.isExactlyEqual(to: WindowSessionFixture.draft) == true)
+            #expect(try Data(contentsOf: target) == Data("disk".utf8))
+            #expect(await fixture.coordinator.saveSessionForTermination().persisted)
+        }
+        await fixture.expectFinderRestart(clean: false)
+    }
+}
