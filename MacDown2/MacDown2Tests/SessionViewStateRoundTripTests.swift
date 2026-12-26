@@ -36,7 +36,8 @@ struct SessionViewStateRoundTripTests {
     }
 
     func makeCoordinator(
-        sessions: MemorySessionStore, recovery: RecoveryBuffer, workspace: (any WorkspaceStateStoring)? = nil
+        sessions: MemorySessionStore, recovery: RecoveryBuffer, workspace: (any WorkspaceStateStoring)? = nil,
+        settings: AppSettingsModel? = nil
     ) -> WindowCoordinator {
         let preferences = FileTreePreferences.isolated()
         return WindowCoordinator(
@@ -47,7 +48,7 @@ struct SessionViewStateRoundTripTests {
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel(),
+            appSettings: settings ?? AppSettingsModel(),
             workspaceStateStore: workspace ?? sessions.workspaceState
         )
     }

@@ -85,3 +85,81 @@ extension SessionViewStateRoundTripTests {
         #expect(throws: LegacyPreferenceSnapshotError.tooLarge) { try publisher.snapshot() }
     }
 }
+
+extension SessionViewStateRoundTripTests {
+    @Test func restoredUnwrappedSplitShowsTheFirstEditedHeading() async throws {
+        let domain = "app.mostlytext.tests.unwrapped.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: domain))
+        defer { defaults.removePersistentDomain(forName: domain) }
+        let settings = AppSettingsModel(store: UserDefaultsAppSettingsStore(defaults: defaults))
+        settings.editor.wrapsLines = false
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = "## a" + LargeMarkdownPreviewAppTests.source().dropFirst(3)
+        let url = directory.appendingPathComponent("unwrapped.md")
+        try Data(source.utf8).write(to: url)
+        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let sessions = MemorySessionStore()
+        sessions.workspaceState.sidebarVisible = true
+        sessions.workspaceState.sidebarSectionExpanded = ["outline": true]
+        let coordinator = makeCoordinator(sessions: sessions, recovery: recovery, settings: settings)
+        let tab = try WorkspaceTab(
+            document: FileDocument(fileURL: url, recoveryBuffer: recovery).load(),
+            cursorPosition: 4, selectionLength: 0,
+            scrollOffset: 0.1, previewLayout: .split(fraction: 0.5)
+        )
+        let mounted = try present(tab, in: coordinator)
+        defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
+        let window = mounted.window
+        window.setFrame(NSRect(origin: window.frame.origin, size: NSSize(width: 780, height: 553)), display: true)
+        let editor = try #require(mounted.fixture.controller.editorStore.existingSystem(for: tab.id.uuidString))
+        try #require(window.makeFirstResponder(editor.textView))
+        try await checkFirstInsertion(4, mounted: mounted, editor: editor)
+        let view = editor.textView
+        view.insertText("b", replacementRange: NSRange(location: NSNotFound, length: 0))
+        try await checkFirstInsertion(5, mounted: mounted, editor: editor)
+        let expected = "## ab" + source.dropFirst(4)
+        #expect(editor.text.utf8.elementsEqual(expected.utf8))
+        #expect(mounted.fixture.controller.model.activeDocument?.text == expected)
+        #expect(try Data(contentsOf: url) == Data(source.utf8))
+    }
+
+    private func checkFirstInsertion(
+        _ position: Int, mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem
+    ) async throws {
+        let view = editor.textView
+        let window = mounted.window
+        let expected = NSRange(location: position, length: 0)
+        let clip = try #require(view.enclosingScrollView?.contentView)
+        let deadline = ContinuousClock.now + .seconds(12)
+        var ready: ContinuousClock.Instant?
+        while ContinuousClock.now < deadline {
+            mounted.content.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+            if let preview = LargeMarkdownPreviewAppTests.previewScrollIfPresent(in: mounted, editor: editor),
+               preview.documentView?.bounds.height ?? 0 > preview.contentView.bounds.height,
+               !editor.isRestoringReadingPosition {
+                let start = ready ?? .now
+                ready = start
+                if start.duration(to: .now) > .milliseconds(400) {
+                    break
+                }
+            } else {
+                ready = nil
+            }
+            try await Task.sleep(for: .milliseconds(40))
+        }
+        try #require(ready != nil)
+        #expect(view.isHorizontallyResizable)
+        #expect(editor.selectedRange == expected)
+        let bounds = clip.bounds
+        let visible = window.convertToScreen(clip.convert(bounds, to: nil))
+        let insertion = view.firstRect(forCharacterRange: expected, actualRange: nil)
+        print("Unwrapped insertion \(position) clip \(bounds) visible \(visible) caret \(insertion)")
+        #expect(insertion.height > 0)
+        #expect(visible.minY <= insertion.midY && insertion.midY < visible.maxY)
+        #expect(visible.minX <= insertion.minX && insertion.minX < visible.maxX)
+        #expect(editor.topVisibleUTF16Offset == 0)
+    }
+}
