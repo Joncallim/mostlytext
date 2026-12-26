@@ -377,3 +377,16 @@ unrelated moves. Keep the first failures, then run the affected
 workspace and mounted app suites in Debug and Release and re-review
 the boundaries. Neither these checks nor the previous signed alpha
 establish acceptance of the final installed candidate.
+
+### Before adopting the new file
+
+An independent recheck of `e402deee` found a second interval. Between
+the disk write and adoption, the old tab can still be untitled. A
+recovery retry can also refer to a destination the window has yet to
+adopt. The owner of that path is the existing Save As handoff or
+recovery record. Check these names at sidebar preparation and again
+immediately before disk work, using the same parent and entry rules.
+Keep unrelated operations available. Hold the real destination before
+adoption, try both a file move and a move of its parent through a
+different spelling, and verify the resulting session and disk bytes.
+Keep a move that was prepared before the save as a separate control.

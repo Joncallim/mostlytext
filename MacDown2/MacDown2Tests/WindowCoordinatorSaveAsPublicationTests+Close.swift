@@ -3,7 +3,7 @@ import FileCore
 import FileTree
 @testable import MacDown2
 import Testing
-import Workspace
+@testable import Workspace
 
 extension WindowCoordinatorSaveAsPublicationTests {
     @Test func refusedSaveAsSessionKeepsTheCloseSheetOwnerUntilRetry() async throws {
@@ -133,5 +133,49 @@ extension WindowCoordinatorSaveAsPublicationTests {
             }
         }
         #expect(try Data(contentsOf: destination) == Data(WindowSessionFixture.draft.utf8))
+    }
+}
+
+extension CommandStdinIntegrationTests {
+    @Test(arguments: [false, true], [false, true])
+    func movingAnUnadoptedSaveAsDestinationIsRefused(folder: Bool, preparedBeforeSave: Bool) async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        let coordinator = fixture.coordinator
+        let owner = try await draft(in: fixture)
+        let original = try #require(owner.model.activeDocument)
+        let manager = FileManager.default
+        let base = fixture.directory.appendingPathComponent("root")
+        let linked = fixture.directory.appendingPathComponent("linked")
+        let parent = base.appendingPathComponent("inner")
+        try manager.createDirectory(at: parent, withIntermediateDirectories: true)
+        try manager.createSymbolicLink(at: linked, withDestinationURL: base)
+        let destination = linked.appendingPathComponent("inner/B.md")
+        let source = folder ? parent : parent.appendingPathComponent("B.md")
+        try Data("old".utf8).write(to: destination)
+        let moved = fixture.directory.appendingPathComponent(folder ? "moved" : "moved.md", isDirectory: folder)
+        let prepared = preparedBeforeSave ? try SidebarMove(from: source, coordinator: coordinator) : nil
+        let gate = Gate()
+        defer { gate.release() }
+        owner.model.onSaveAsRecoveryFinalized = { await gate.pass() }
+        let save = Task { @MainActor in await owner.model.saveAs(to: destination, expecting: original) }
+        try await wait { gate.entered }
+        try #require(try Data(contentsOf: destination) == Data(original.text.utf8))
+        try #require(owner.model.activeDocument?.fileURL == nil)
+        try #require(coordinator.documentHandoffs.contains(destination))
+
+        await #expect(throws: FileTreeOperationError.staleOperation) {
+            let move = try prepared ?? SidebarMove(from: source, coordinator: coordinator)
+            try await move.perform {
+                try manager.moveItem(at: source, to: moved)
+                return FileTreeOperationResult(url: moved, isCurrent: true)
+            }
+        }
+        gate.release()
+        await save.value
+        #expect(owner.model.activeDocument?.fileURL == destination)
+        #expect(!manager.fileExists(atPath: moved.path))
+        #expect(!owner.model.hasPendingRecoveryCleanup)
+        #expect(try Data(contentsOf: destination) == Data(original.text.utf8))
     }
 }
