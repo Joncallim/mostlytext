@@ -13,7 +13,7 @@ extension WindowController {
         }
         guard let handoffs = coordinator?.documentHandoffs else { return }
         model.beginSaveAsDestination = { url in
-            handoffs.beginSave(url)
+            try handoffs.beginSave(url)
         }
     }
 }
@@ -49,6 +49,17 @@ final class DocumentHandoffs {
 
     private var readers: [UUID: URL] = [:]
     private var writers: [UUID: Writer] = [:]
+    private var movingEntries: [UUID: URL] = [:]
+
+    func isSaving(under source: URL) -> Bool {
+        writers.values.contains { SidebarMove.affects($0.destination, moving: source) }
+    }
+
+    func beginMove(from source: URL) -> @MainActor () -> Void {
+        let id = UUID()
+        movingEntries[id] = source
+        return { [self] in movingEntries[id] = nil }
+    }
 
     var hasWaitingReader: Bool {
         writers.values.contains { !$0.waiters.isEmpty }
@@ -60,7 +71,10 @@ final class DocumentHandoffs {
     }
 
     /// No suspension between the caller's ownership check and registration.
-    func beginSave(_ url: URL) -> @MainActor () -> Void {
+    func beginSave(_ url: URL) throws -> @MainActor () -> Void {
+        guard !movingEntries.values.contains(where: { SidebarMove.affects(url, moving: $0) }) else {
+            throw FileStoreError.writeFailed(underlying: POSIXError(.EBUSY))
+        }
         let id = UUID()
         writers[id] = Writer(destination: url)
         return { [self] in

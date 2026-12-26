@@ -179,3 +179,73 @@ extension CommandStdinIntegrationTests {
         #expect(try Data(contentsOf: destination) == Data(original.text.utf8))
     }
 }
+
+extension WindowCoordinatorSaveAsPublicationTests {
+    @Test func directoryMoveBlocksACrossingWriteAndReleasesAfterFailure() async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let model = try fixture.openDraft("A")
+        let parent = fixture.directory.appendingPathComponent("parent")
+        let linked = fixture.directory.appendingPathComponent("linked")
+        try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
+        try FileManager.default.createSymbolicLink(at: linked, withDestinationURL: parent)
+        let destination = linked.appendingPathComponent("B.md")
+        let move = try SidebarMove(from: parent, coordinator: fixture.coordinator)
+        let original = try #require(model.activeDocument)
+        fixture.sessions.acceptsWrites = true
+        await #expect(throws: FileTreeOperationError.staleOperation) {
+            try await move.perform {
+                await model.saveAs(to: destination, expecting: original)
+                #expect(!FileManager.default.fileExists(atPath: destination.path))
+                #expect(model.activeDocument?.fileURL == original.fileURL)
+                #expect(model.lastError != nil)
+                throw FileTreeOperationError.staleOperation
+            }
+        }
+        await model.saveAs(to: destination, expecting: original)
+        #expect(model.activeDocument?.fileURL == destination)
+        #expect(try Data(contentsOf: destination) == Data(WindowSessionFixture.draft.utf8))
+    }
+
+    @Test func interruptedAdoptionKeepsTheDestinationUntilRetry() async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let model = try fixture.openDraft("A")
+        let source = try #require(model.activeDocument)
+        let parent = fixture.directory.appendingPathComponent("folder")
+        let destination = parent.appendingPathComponent("B.md")
+        let recovery = fixture.directory.appendingPathComponent("Recovery")
+        let parked = fixture.directory.appendingPathComponent("parked")
+        let manager = FileManager.default
+        try manager.createDirectory(at: parent, withIntermediateDirectories: false)
+        try #require(await source.persistRecovery())
+        let draft = "typed during Save As\r\n"
+        model.onSaveAsRecoveryFinalized = { [weak model] in
+            model?.tabStore.updateActiveDocument { $0.updatingText(draft) }
+            do {
+                try manager.moveItem(at: recovery, to: parked)
+                try Data().write(to: recovery)
+            } catch {
+                Issue.record(error)
+            }
+        }
+        fixture.sessions.acceptsWrites = true
+        await model.saveAs(to: destination, expecting: source)
+        try manager.removeItem(at: recovery)
+        try manager.moveItem(at: parked, to: recovery)
+        try #require(model.activeDocument?.fileURL == source.fileURL)
+        try #require(!fixture.coordinator.documentHandoffs.contains(destination))
+        try #require(model.pendingSaveAsDestinations.contains(destination))
+        for url in [destination, parent] {
+            #expect(throws: FileTreeOperationError.staleOperation) {
+                _ = try SidebarMove(from: url, coordinator: fixture.coordinator)
+            }
+        }
+        await model.retryRecoveryCleanup()
+        #expect(!model.hasPendingRecoveryCleanup)
+        #expect(model.activeDocument?.fileURL == destination)
+        #expect(model.activeDocument?.text.isExactlyEqual(to: draft) == true)
+        #expect(try Data(contentsOf: destination) == Data(WindowSessionFixture.draft.utf8))
+        try await fixture.expectRestoredDraft(draft)
+    }
+}

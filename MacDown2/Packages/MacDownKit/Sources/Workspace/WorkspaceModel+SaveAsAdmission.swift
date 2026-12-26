@@ -52,7 +52,7 @@ public extension WorkspaceModel {
                 lastError = .destinationOpenInAnotherWindow(name: url.lastPathComponent)
                 return
             }
-            let release = beginSaveAsDestination?(url)
+            let release = try beginSaveAsDestination?(url)
             defer { release?() }
             let baseline = try await Task.detached(priority: .userInitiated) {
                 try destination.baseline(for: expected)

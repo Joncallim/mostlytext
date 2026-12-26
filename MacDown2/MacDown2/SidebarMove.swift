@@ -20,9 +20,10 @@ struct SidebarMove {
         self.coordinator = coordinator
         source = url.standardizedFileURL
         self.object = object
+        guard !Self.containsSave(in: coordinator, under: source) else { throw .staleOperation }
         var recipients = [Recipient]()
         for owner in coordinator.controllers where !owner.isClosed {
-            let binding = Binding(owner, source: source)
+            let binding = Binding(owner.model.activeDocument?.fileURL, source: source)
             guard binding == nil || Self.mayMove(owner) else { throw .staleOperation }
             recipients.append(Recipient(owner, binding: binding))
         }
@@ -38,8 +39,8 @@ struct SidebarMove {
         let file: URL
         let suffix: [String]
 
-        init?(_ owner: WindowController, source: URL) {
-            guard let url = owner.model.activeDocument?.fileURL?.standardizedFileURL else { return nil }
+        init?(_ document: URL?, source: URL) {
+            guard let url = document?.standardizedFileURL else { return nil }
             file = url
             if url.pathComponents.starts(with: source.pathComponents) {
                 suffix = Array(url.pathComponents.dropFirst(source.pathComponents.count))
@@ -82,6 +83,18 @@ struct SidebarMove {
         }
     }
 
+    static func affects(_ file: URL, moving source: URL) -> Bool {
+        Binding(file, source: source) != nil
+    }
+
+    /// The tab may still be untitled until its new recovery is durable.
+    /// An interrupted handoff keeps the same claim across Retry.
+    private static func containsSave(in coordinator: WindowCoordinator, under source: URL) -> Bool {
+        coordinator.documentHandoffs.isSaving(under: source) || coordinator.controllers.contains { owner in
+            owner.model.pendingSaveAsDestinations.contains { affects($0, moving: source) }
+        }
+    }
+
     private static func mayMove(_ owner: WindowController) -> Bool {
         let observer = owner.externalFileController
         return owner.model.canChangeFileIdentity && observer.sidebarMove == nil && observer
@@ -94,7 +107,8 @@ struct SidebarMove {
     /// or a monitor task here. Also resume on a thrown operation.
     @discardableResult
     func perform(_ operation: () async throws -> FileTreeOperationResult) async throws -> FileTreeOperationResult {
-        guard let coordinator else { throw FileTreeOperationError.staleOperation }
+        guard let coordinator, !Self.containsSave(in: coordinator, under: source)
+        else { throw FileTreeOperationError.staleOperation }
         var held: [ExternalFileController] = []
         defer { held.forEach { $0.endSidebarMove() } }
         for owner in coordinator.controllers where !owner.isClosed {
@@ -102,13 +116,15 @@ struct SidebarMove {
             guard let tab = owner.model.tabStore.activeTab,
                   let file = tab.document.fileURL?.standardizedFileURL else { continue }
             let captured = recipient?.binding?.file == file && recipient?.owns(tab) == true
-            guard captured || Binding(owner, source: source) != nil else { continue }
+            guard captured || Binding(owner.model.activeDocument?.fileURL, source: source) != nil else { continue }
             guard Self.mayMove(owner) else { throw FileTreeOperationError.staleOperation }
             guard captured else { continue }
             let observer = owner.externalFileController
             observer.sidebarMove = (observer.lifecycleGeneration, tab.document.recoveryEpoch)
             held.append(observer)
         }
+        let release = coordinator.documentHandoffs.beginMove(from: source)
+        defer { release() }
         let result = try await operation()
         await finish(at: result.url)
         return result

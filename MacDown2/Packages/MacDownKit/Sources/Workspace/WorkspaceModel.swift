@@ -137,7 +137,7 @@ public final class WorkspaceModel {
     public var isOpenInAnotherWindow: (@MainActor (URL) -> Bool)?
 
     /// The host holds this destination through the asynchronous Save As handoff.
-    public var beginSaveAsDestination: (@MainActor (URL) -> (@MainActor () -> Void))?
+    public var beginSaveAsDestination: (@MainActor (URL) throws -> (@MainActor () -> Void))?
 
     /// A retry may still adopt a written destination even if the original tab
     /// could not change identity during the first attempt.
