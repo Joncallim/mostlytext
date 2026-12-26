@@ -48,6 +48,7 @@ final class ExternalFileController {
     @ObservationIgnored var preparingMoveGeneration: UInt?
     @ObservationIgnored var sidebarMove: (binding: UInt, epoch: UUID)?
     var deferredMoveGeneration: UInt?
+    @ObservationIgnored var awaitingMoveReadGeneration: UInt?
     @ObservationIgnored var pendingMove: PendingMove?
     @ObservationIgnored var pendingClose: PendingClose?
     @ObservationIgnored var onInitialMoveRecoveryPrepared: (@MainActor () async -> Void)?
@@ -138,6 +139,7 @@ final class ExternalFileController {
         switch observation {
         case let .available(snapshot):
             guard snapshot.revision.url.standardizedFileURL == boundURL else { return false }
+            consumeDeferredMoveRead()
             if await recoverReturnedSourceIfNeeded(snapshot.revision.url, in: model) {
                 return false
             }
@@ -148,10 +150,12 @@ final class ExternalFileController {
             return true
         case let .missing(url):
             guard url.standardizedFileURL == boundURL else { return false }
+            consumeDeferredMoveRead()
             applyUnavailable(.missingOrMoved, to: document, model: model)
             return true
         case let .unavailable(url, issue):
             guard url.standardizedFileURL == boundURL else { return false }
+            consumeDeferredMoveRead()
             applyUnavailable(issue, to: document, model: model)
             return true
         }

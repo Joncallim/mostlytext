@@ -17,6 +17,7 @@ extension ExternalFileController {
             guard recoveryRetryAction.map(matchesPendingMoveRetry) != true else { return nil }
             pendingMove = nil
         }
+        consumeDeferredMoveRead()
         let url = snapshot.revision.url
         guard !destinationIsOpen(url) else {
             applyUnavailable(.moveCollidesWithOpenDocument, to: document, model: model)
@@ -61,9 +62,24 @@ extension ExternalFileController {
         deferredMoveGeneration = nil
         guard !disposed, generation == lifecycleGeneration, let url = boundURL,
               model.activeDocument?.fileURL?.standardizedFileURL == url else { return }
+        // Dispatch is not delivery. A successful Quit must still wait for
+        // the matching observation, including while the read is debounced.
+        awaitingMoveReadGeneration = generation
         Task { [monitor] in
             await monitor.requestRefresh(expectedURL: url, bindingToken: generation)
         }
+    }
+
+    func consumeDeferredMoveRead() {
+        if deferredMoveGeneration != nil {
+            deferredMoveGeneration = nil
+        }
+        awaitingMoveReadGeneration = nil
+    }
+
+    var awaitsObservedMoveRead: Bool {
+        !disposed && ownsActiveTab && (deferredMoveGeneration == lifecycleGeneration
+            || awaitingMoveReadGeneration == lifecycleGeneration)
     }
 
     /// Only a matching, recoverable failure may keep the move reserved between attempts.
@@ -138,6 +154,7 @@ extension ExternalFileController {
         guard preparingMoveGeneration != move.context.generation else { return }
         preparingMoveGeneration = move.context.generation
         defer { endMovePreparation(move.context.generation) }
+        guard await verifyMoveDestination(move, in: model) else { return }
         guard isCurrent(move.context, in: model) else {
             discardMoveRetry()
             await abandonStaleMoveRetry()
@@ -147,8 +164,31 @@ extension ExternalFileController {
         _ = await finishPreparedMove(move)
     }
 
+    /// Finder can move the same file twice while a recovery action is
+    /// suspended. Never rebind a tab to a different writer at the first name.
+    private func verifyMoveDestination(_ move: PendingMove, in model: WorkspaceModel) async -> Bool {
+        let expected = move.snapshot.revision
+        let store = move.source.fileStore
+        let actual = await Task.detached(priority: .userInitiated) {
+            try? store.readRevision(from: expected.url)
+        }.value
+        guard ownsPendingMove(move, in: model) else { return false }
+        guard actual == expected else {
+            discardMoveRetry()
+            // A dirty migration can already have retired the source draft.
+            // Rebase that lifetime before looking for its new destination.
+            if move.replacement.state == .dirty || move.replacement.state == .conflict {
+                await abandonStaleMoveRetry()
+            }
+            deferMoveObservation(move.context, in: model)
+            return false
+        }
+        return true
+    }
+
     private func finishPreparedMove(_ move: PendingMove) async -> OperationContext? {
-        guard let model, ownsPendingMove(move, in: model) else { return nil }
+        guard let model, ownsPendingMove(move, in: model),
+              await verifyMoveDestination(move, in: model) else { return nil }
         let collision = destinationIsOpen(move.snapshot.revision.url)
         guard !collision, isCurrent(move.context, in: model) else {
             await preserveCurrentDocumentAfterStaleInitialMove(in: model)

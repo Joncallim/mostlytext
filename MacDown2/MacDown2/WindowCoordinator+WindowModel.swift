@@ -59,6 +59,15 @@ extension WindowCoordinator {
             }) {
                 return .pendingRecoveryCleanup(owner)
             }
+            // If Save As still owns a cleanup retry, let it finish first.
+            if let owner = controllers.first(where: {
+                !$0.isClosed && $0.externalFileController.awaitsObservedMoveRead
+            }) {
+                if owner.model.hasPendingRecoveryCleanup {
+                    return .pendingRecoveryCleanup(owner)
+                }
+                return .sessionPublicationFailed
+            }
         }
         // A clean save can still fail cleanup without changing the captured
         // document. Quit needs a settled owner at commit. Keep the saving
