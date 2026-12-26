@@ -226,3 +226,49 @@ offset into the editor. Keep the same frame, scroll and interaction
 guards, the same timing and the one-correction limit. Exercise the
 first transition occurring on either side of the deadline. Check both
 normal gestures and interrupted navigation after the fix.
+
+### Results with the first physical offset
+
+At `763428e525c6808ba77f7f19759df1bc088f7582` the same four
+diagnostics with the content-change retry cancelled passed in
+32.419 s. Both interrupted requests returned to 1,933.5 points,
+received exactly one correction (417 and 412 ms from the request)
+and landed at 3,975 points (433 and 425 ms). There was no intervening
+fraction request. Selection, top source position and exact text
+matched after returning to Split. The ten original cases also passed
+in 54.552 s in a separate process. Both receipts are from the
+instrumented Debug host on macOS 26.6.2. The controlled cases call the
+phase handler. They do not simulate a physical trackpad in an installed
+app or establish the original cause of every spontaneous reset.
+
+The independent source and trace review agreed that the second
+failure was addressed. A deterministic package check exercises the
+first physical movement after the nominal animation window. The
+remaining checks cover timing on both sides of the deadline, idle
+and interrupted animations, supersession, cancellation, clamping,
+geometry ownership and direct gestures.
+
+| Check | Result | SHA-256 of the log |
+|---|---|---|
+| Tracking and return after reparse | 4/4 | `dde795efb3eeaca648768f4e804f7e9f711d3d57d55fba9e232e3d3b1548a6c4` |
+| Immediate navigation | 10/10 | `a18cb67daabce6cb1e3b0e6cdf72cae62923671121aa47ffb09b250719246719` |
+| Debug guest Preview selection | 295/295 | `b05236bbf1913d164080d4a6613f261115d52b6090fda6cd3a91f28ca2ac10e6` |
+| Debug Xcode catalog test | 1/1 | `1096d34b1441bb388d216ba8c83623a9773c22b260321dbc81339077fde5f1bc` |
+| Release guest Preview selection | 295/295 | `4c9ced86b82591b712cfdcd65492c399ac9d778e54eb10965eb3dc9d717587bc` |
+| Release Xcode catalog test | 1/1 | `609ea510962b6bf120e553fd538fac15dafa435f8e1e784c2e6d7796525243ea` |
+
+The earlier guest selection at `66998f50` passed 294 of 295. The
+remaining test, `onlyTheGeneratedOmissionUsesTheViewLanguage`,
+stopped at `xcrun` exit 72 because this guest has no Apple developer
+tools. Guest log SHA-256
+`1dbeb43903e91f501437cc235283ee1ca8ff622d671ffd0a168d5a693b5977fd`.
+The same test binary passed that one compiler-only case on the
+development Mac using a temporary home, log SHA-256
+`6f2b6ca2aee757fafe894d4506492782dcbc539b8523bf722e65fbc4ea9f4b4b`.
+For both new configurations the same split was applied up front.
+Only this headless catalog compilation and lookup ran outside the
+guest. It checks the English, French, Japanese and Polish messages
+and the original source bytes.
+
+See [unwrapped lines and delayed mounting](unwrapped.md) for the
+separate checks when the saved insertion is beyond the right edge.

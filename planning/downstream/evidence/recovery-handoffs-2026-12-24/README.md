@@ -460,3 +460,54 @@ operation. Read back any incorrectly accepted session in a new tab
 store. Check both a clean file and a folder-only association, plus a
 failed operation and a move starting during the last snapshot. The
 next Quit must be able to publish and reopen the settled path.
+
+### What happened on Quit
+
+At `7f254749` the four-test selection failed with nine assertions
+in two tests. In the first case the writer reported success, but a
+new tab store did not reopen the clean file that had just moved.
+In a second case the open file was outside the moved folder. It
+reopened without its folder bookmark. In the third ordering a move
+registered during the recovery wait still let Quit publish. The
+underlying files kept their original bytes. The saved name and
+folder association were the problem.
+
+At `979fcfa0` the coordinator checks its existing move registry at
+entry and again at the final commit. It returns the existing session
+publication failure, leaving the app open for a retry. Only termination
+needs to wait for a coordinator-wide move. The command makes no
+assumptions about which window uses a folder. The window publishing
+the new name and ordinary saves still work. An operation that throws
+releases the claim. The tests reopen the successful replacement
+session in a new tab store and compare the exact destination bytes,
+the restored name and the folder's physical identity.
+
+| Protected Debug run | Result | Log SHA-256 |
+|---|---|---|
+| First close and move cases at `7f254749` | 2/4 in 3.641 s | `30cfc5cc152709b7eef4b2c9d48f79bf4f4e60406883f8d31ec88c41521318e2` |
+| Including the save, retry and CLI controls at `979fcfa0` | 63/63 in 53.404 s | `565f41c961aad38576dc38aa22bd34e3c59891d5a60c0cd9a5272e3b45333e7b` |
+
+These checks exercise the real termination writer at a controlled
+point in a real file move. The test host stays alive to inspect the
+session. A manual Quit confirmation and a fresh launch of the signed
+candidate remain separate checks.
+
+The cases are `quitDuringRefreshCannotForgetTheMovedDocumentOrFolder`
+and `quitRechecksTheMoveAtCommitAndAllowsRetryAfterFailure`. They use
+a fresh tab store on the same in-memory session provider. The failing
+build has the assertions one line earlier than the committed listing.
+The independent review compared the names, expressions and order of
+events. It also checked that both guards cover the coordinator's
+registered moves and that errors release the claim. It found no
+remaining critical or high-severity defect in that scope.
+
+Both Debug builds share a launcher. Their different loaded code
+identifies what ran.
+
+| Build | Test archive SHA-256 | Loaded Debug library SHA-256 |
+|---|---|---|
+| Before | `fa624d50ef51fe1203e2eb2b672007ce7b7df30f5efd614f46f8f37db98b45ab` | `b7725ff2c68fc49e9f97365806fedfb60e4c93bc3d1cbbedaec8c086360a2ade` |
+| After | `4b4562d55647a068446f1b283a75dc4e3b7eac4d3b23264b2ad4a37581b8f60a` | `1ac454d70c4c9d2ff725368db90f409d5ad8a35f4f4c0a49ae654c5a79ca62f7` |
+
+See [Undo across Save](save-undo.md) and the [combined test
+record](verification.md) for the later keyboard and recovery checks.

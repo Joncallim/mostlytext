@@ -68,3 +68,106 @@ distant selection. The session owner must still match after measuring
 and constraining. A live scroll, edit, jump, marked text or a new
 mount takes priority. Do not queue another retry or use the scroll
 callback as a permanent caret tracker.
+
+## A frame narrower than its visible text
+
+On `5939306c` the exact-top control at offset 54 could not display
+the insertion, even after typing. In all three cases the original
+source, edited text, disk bytes and selected range were correct.
+`5d39b54c` resolved offset 34 using one TextKit selection segment
+and the width after subtracting the insets. It still failed at 54.
+A separate instrumented build (`fe02b16f`) measured that column at
+441.95 points in a 416-point document frame. AppKit was asked to move
+the clip to 254.45 and constrained it to 100. Changing only the text
+view resizing mask (`7dd551b5`) still failed. Neither those traces
+nor the resizing experiment ship.
+
+The correction makes room for the existing measured text up to the
+requested viewport. It never needs to measure every source line to
+find the widest one. On `6d1c8c49`, 24 tests passed across five
+suites in 25.218 seconds. For offset 54 the horizontal position was
+254.45 before and after typing, y stayed at zero, and the insertion
+moved from 335.5 to 343.54 inside the pane. See the [first failures
+and local hashes](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8087506931).
+
+## Who requested the position
+
+A separate review found that a saved insertion can compete with
+Preview. Scrolling a hidden editor's Preview to a short heading does
+not change the selection on a long line below it. Revealing that old
+column would hide the heading. A file reloaded while restoration is
+pending also has its own reading position.
+
+`534fa422` failed four assertions for these two cases and a distinct
+vertical precondition in the session control. That first control had
+no recorded frame. `f8bb9805` sets the window to 400 by 300 after
+installing the view and records the frames. On the unchanged product
+the session control passed and the same four other assertions failed.
+All three had a visible row with the insertion at x = 650.89.
+The first visible column in points was 469.89 for all three.
+
+Each request now has its own identity. Only an explicit session
+restore can carry an insertion to reveal. A reattachment can resume
+an unfinished request with a fresh identity. Neither Preview's
+source location nor a replacement document inherits that column.
+
+`1de9c8a4` passed 26 tests in six suites in 26.439 seconds. The
+session alone moved to 469.89. Preview and reload both exposed the
+beginning of the heading at zero. Their selections, undo state,
+editor and model text matched. Other cases include a saved reader
+480 points below a selection, scrolling sideways to 48 and back to
+zero, and switching editors with a restore pending.
+
+| Debug guest observation | Log SHA-256 |
+|---|---|
+| Unwrapped rows and navigation | `18a571f756d0c99755b342f42ea1401448bed00fa53a89dc1c9ec8316051482d` |
+| First competing positions | `4057967e1a39512d686d5a1fb51944b909a8f09e49a22a92c606e7ba2a917391` |
+| Fixed test size, unchanged product | `81661193f7298aa4f7bb5cad910a96961c292c58630e601a291eb32fb51e31cd` |
+| Explicit session only | `3780ba7e02afac548101065dd7a530341cecad039eaaf3d5372d371272343f97` |
+
+## Restoring a secondary tab before its settings arrive
+
+A second window can receive a saved position while the editor is
+detached and still has the default wrapping setting. This case
+came from a separate review. A positive offset by itself does not
+cover a first line exactly at the top.
+
+* On `3fd3b70d` the detached editor with a 0.1-point fallback left
+  the caret at x = 650.89, outside the right edge at 368. The app
+  run took 55.732 seconds. The separate, initially inactive window
+  at zero returned empty insertion rectangles at offsets 60 and
+  61. Eight assertions failed. The other three offsets passed.
+* `57337500` preserves the saved column until the editor has its
+  actual settings. At settlement it checks wrapping, document
+  revision, selection, composition, row visibility and whether
+  the same request still owns the editor. The wrapped control
+  added in `317ea4c7` stays at the beginning of the line. All
+  82 focused Debug tests passed.
+* In the combined Debug app on `73bc15ad`, all 374 methods
+  passed, including the four offsets and their edits. The
+  initially hidden window now displayed its insertion at x = 335.5.
+  Preview and external reload kept their own positions. Independent
+  review confirmed the delayed-mount fix.
+
+| Local receipt | SHA-256 |
+|---|---|
+| First detached failure | `1ae21490e64cf9d320e2f2f2066f0808bd6ea8b28bca398c1b3890b3a4649ec5` |
+| First app failure | `409166d06b71e2f8aa1b20725474bfc2459b758acf175c11f69ffac7b8a27003` |
+| Focused rerun | `112e16b38275420d62dde0be3a4468453556ac2740dd85febe134b395e5c9cb9` |
+| Combined Debug | `7add2e6bc0ea170263854b31c2c99755cdc4d3636b45561617f70d41b38fd499` |
+
+## Launch and keyboard
+
+With wrapping off in the ordinary Release app on `73bc15ad`, the
+1,048,576-byte file opened in Split at offset 3. The entire heading
+was visible with the ruler, Outline and Preview. Typing a, saving,
+quitting and reopening preserved offset 4 and the full heading
+`## aSection 00000`. The next b appeared before Section. Removing
+those two bytes from the 1,048,578-byte result gave the original
+SHA-256. Undo and Save returned to a. Deleting a and saving returned
+the original bytes. The top remained at zero.
+
+An accent check immediately afterwards found a distinct [Undo
+failure across Save](../recovery-handoffs-2026-12-24/save-undo.md).
+A fresh session with no earlier deletion passed that input sequence.
+Do not count the fresh session as proof of the combined case.
