@@ -170,9 +170,7 @@ struct ViewportHighlighterIntegrationTests {
         let snapshot = try MarkdownSectionParser.snapshot(source: source, registry: GrammarRegistry())
         let oracle = try MarkdownSectionCache(source: source, snapshot: snapshot)
         #expect(try session.visibleTokens() == oracle.tokens(in: visible))
-        for _ in 0 ..< 100 where painter.validationPassCount == beforeUnmarkValidation {
-            await Task.yield()
-        }
+        try await waitForViewportWork(while: painter.validationPassCount == beforeUnmarkValidation)
         #expect(painter.validationPassCount > beforeUnmarkValidation, "IME end must schedule a mounted validation")
         #expect(hasRenderedColour(system.textView))
         syntaxStore.evict(identity)
