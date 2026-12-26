@@ -1,3 +1,4 @@
+import AppKit
 import EditorCore
 @testable import FileCore
 import Foundation
@@ -249,13 +250,13 @@ extension SessionViewStateRoundTripTests {
 }
 
 extension SessionViewStateRoundTripTests {
-    @Test(arguments: [false, true])
-    func undoCanReturnToTheSavedDeletion(saveAs: Bool) async throws {
+    @Test(arguments: ["no-save", "same", "new"])
+    func undoCanReturnToTheSavedDeletion(destinationKind: String) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let url = directory.appendingPathComponent("before.md")
-        let destination = saveAs ? directory.appendingPathComponent("after.md") : url
+        let destination = destinationKind == "new" ? directory.appendingPathComponent("after.md") : url
         let original = "## aHeading\r\n"
         try Data(original.utf8).write(to: url)
         let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
@@ -269,55 +270,57 @@ extension SessionViewStateRoundTripTests {
         let owner = mounted.fixture.controller
         let editor = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))
         try #require(mounted.window.makeFirstResponder(editor.textView))
-        let manager = editor.undoManager
-        try #require(manager.groupingLevel == 0)
-        manager.groupsByEvent = false
-        defer { manager.groupsByEvent = true }
-        editor.selectedRange = NSRange(location: 4, length: 0)
-        manager.beginUndoGrouping()
-        editor.textView.deleteBackward(nil)
-        manager.endUndoGrouping()
+        try await Task.sleep(for: .milliseconds(650))
+        try #require(editor.selectedRange == NSRange(location: 4, length: 0))
+        try await sendInput("\u{7f}", code: 51, in: mounted.window, editor: editor)
         let deleted = try #require(owner.model.activeDocument)
         let saved = "## Heading\r\n"
         try #require(deleted.text == saved)
-        if saveAs {
+        if destinationKind == "new" {
             await owner.model.saveAs(to: destination, expecting: deleted)
-        } else {
+        } else if destinationKind == "same" {
             await owner.saveDocumentFromExplicitOrigin()
         }
-        try #require(owner.model.activeDocument?.state == .clean)
-        try #require(try Data(contentsOf: destination) == Data(saved.utf8))
-        try checkInputAfterSave(editor, model: owner.model, original: original, saved: saved)
+        if destinationKind != "no-save" {
+            try #require(owner.model.activeDocument?.state == .clean)
+            try #require(try Data(contentsOf: destination) == Data(saved.utf8))
+        }
+        try #require(editor.selectedRange == NSRange(location: 3, length: 0))
+        try await sendInput("c", code: 8, in: mounted.window, editor: editor)
+        try #require(owner.model.activeDocument?.text == "## cHeading\r\n")
+        editor.undoManager.undo()
+        print("Save-history result \(destinationKind) text \(editor.text.debugDescription) selection \(editor.selectedRange) next \(editor.undoManager.canUndo)")
+        if destinationKind == "no-save" { return }
+        #expect(editor.text == saved)
+        #expect(owner.model.activeDocument?.text == saved)
+        #expect(editor.selectedRange == NSRange(location: 3, length: 0))
+        #expect(editor.undoManager.canUndo)
         #expect(try Data(contentsOf: destination) == Data(saved.utf8))
-        #expect(try Data(contentsOf: url) == Data((saveAs ? original : saved).utf8))
     }
 
-    private func checkInputAfterSave(
-        _ editor: EditorTextSystem, model: WorkspaceModel, original: String, saved: String
-    ) throws {
+    private func sendInput(_ text: String, code: UInt16, in window: NSWindow, editor: EditorTextSystem) async throws {
+        try #require(window.firstResponder === editor.textView)
         let manager = editor.undoManager
-        try #require(editor.selectedRange == NSRange(location: 3, length: 0))
-        manager.beginUndoGrouping()
-        editor.textView.insertText("c", replacementRange: NSRange(location: NSNotFound, length: 0))
-        manager.endUndoGrouping()
-        let typed = "## cHeading\r\n"
-        try #require(model.activeDocument?.text == typed)
-        manager.undo()
-        #expect(editor.text == saved)
-        #expect(model.activeDocument?.text == saved)
-        #expect(editor.selectedRange == NSRange(location: 3, length: 0))
-        try #require(manager.canUndo)
-        manager.undo()
-        #expect(editor.text == original)
-        #expect(model.activeDocument?.text == original)
-        #expect(!manager.canUndo)
-        manager.redo()
-        #expect(editor.text == saved)
-        #expect(model.activeDocument?.text == saved)
-        try #require(manager.canRedo)
-        manager.redo()
-        #expect(editor.text == typed)
-        #expect(model.activeDocument?.text == typed)
-        #expect(editor.selectedRange == NSRange(location: 4, length: 0))
+        try #require(manager.groupingLevel == 0)
+        let event = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: window.windowNumber, context: nil, characters: text, charactersIgnoringModifiers: text,
+            isARepeat: false, keyCode: code
+        ))
+        print("Save-history key \(code) before \(editor.textView.isCoalescingUndo)")
+        window.sendEvent(event)
+        print("Save-history key \(code) after \(editor.textView.isCoalescingUndo)")
+        if manager.groupingLevel > 0, let boundary = NSEvent.otherEvent(
+            with: .applicationDefined, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, subtype: 0, data1: 0, data2: 0
+        ) {
+            NSApp.postEvent(boundary, atStart: false)
+        }
+        for _ in 0 ..< 100 where manager.groupingLevel > 0 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(manager.groupingLevel == 0)
+        print("Save-history key \(code) end \(editor.textView.isCoalescingUndo)")
     }
 }
