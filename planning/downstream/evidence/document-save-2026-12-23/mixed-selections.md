@@ -222,3 +222,58 @@ Testing.framework. That attempt ran no test. A disk-write diagnostic
 reported no action taken. Both were saved along with 110 individual
 input logs. The guest was shut down and deleted after the log hashes
 were checked.
+
+## Selection when undoing a line move
+
+Undoing a line move must select the same text the reader originally
+selected. Otherwise the next typed letter can replace the beginning of
+a neighboring line. Redo must recover the selection at its new location.
+This applies in both directions and with mixed line endings.
+
+### Two separate failures on 26 December
+
+In the [Xcode app run](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8086297636)
+at `4ce6e622`, both examples observed an automatic group open without
+seeing it close before the next input. They stopped before typing R.
+The same test in an isolated foreground app passed on the later editor
+branch. These observations do not establish why the hosts differed.
+
+In the [ordinary keyboard run](https://github.com/Joncallim/mostlytext/issues/17#issuecomment-8086471422)
+the move and R had distinct Undo steps. Both restored the exact bytes.
+After the second Undo the selection nevertheless included y. In
+`x\r\ny\nz` it spanned four UTF-16 units instead of three. In
+`x\ny\r\nz` it spanned three instead of two. Typing Q in the
+first example reduced the draft to `Q\nz`. Redo of the move in
+the second example put a bare caret at 3 instead of selecting
+`x\r\n` at 2. Keep both files as controls. Preserve the draft,
+disk and saved cursor observations separately.
+
+### Scope and proof
+
+The line command knows both selections. AppKit replays the larger
+text replacement involved in the swap. Keep that text history and
+record the before and after ranges on the same document's existing
+Undo manager. Apply only the selection that belongs to the completed
+replay. A replacement document must discard the old selection along
+with the old history. Do not retain an editor or copy a whole file.
+Keep no-op moves, the application's grouping behavior and unrelated
+commands unchanged.
+
+Exercise two independent aspects of the same gesture.
+
+* Use a real editor, writable binding and window under the package
+  runner. Keep the production automatic grouping, one-second limit,
+  observed opening and closure on that manager, synchronous move
+  capture, first responder, editor identity and selection checks.
+* Also use the mounted app editor. Give each simulated command its
+  own explicit group on the test's manager to make the range regression
+  reachable even in a nested host. Check the two Undos, both Redos,
+  the binding, the line index and replacement by the next letter.
+  This test cannot establish automatic closure. Use the package
+  check and the real keyboard control for that.
+
+Fail the regression before changing production behavior. Verify both
+line endings, more than one cycle, moves in both directions, multiple
+selections, document replacement and boundary no-ops. Check an
+ordinary app through the keyboard and inspect exact draft bytes
+before saving. Keep private signed acceptance separate.
