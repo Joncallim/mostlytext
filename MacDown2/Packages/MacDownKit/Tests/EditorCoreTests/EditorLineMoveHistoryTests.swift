@@ -95,15 +95,16 @@ extension EditorLineMoveHistoryTests {
         let system = try #require(mounted.store.existingSystem(for: mounted.identity))
         try #require(mounted.window.makeFirstResponder(system.textView))
         let before = EditorSelectionSet(ranges: [
-            NSRange(location: 5, length: 0), NSRange(location: 12, length: 2),
+            NSRange(location: 5, length: 0), (original as NSString).range(of: "dd"),
         ], primaryIndex: 1)
         system.selectionSet = before
         try #require(system.moveLinesUp())
         let moved = "bbb\naaa\r\nddd\nccc\reee"
         let after = EditorSelectionSet(ranges: [
-            NSRange(location: 1, length: 0), NSRange(location: 8, length: 2),
+            NSRange(location: 1, length: 0), (moved as NSString).range(of: "dd"),
         ], primaryIndex: 1)
-        try #require(system.selectionSet == after && system.text == moved)
+        try #require(system.selectionSet == after)
+        try #require(Array(system.text.utf8) == Array(moved.utf8))
         for _ in 0 ..< 2 {
             system.undoManager.undo()
             #expect(system.selectionSet == before)
