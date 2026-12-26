@@ -284,7 +284,8 @@ struct EditorGutterViewTests {
 }
 
 extension EditorGutterViewTests {
-    private func settleReading(_ system: EditorTextSystem, in mounted: EditorViewRealMountSupport.Mounted) async throws {
+    private func settleReading(_ system: EditorTextSystem,
+                               in mounted: EditorViewRealMountSupport.Mounted) async throws {
         let deadline = ContinuousClock.now + .seconds(4)
         while system.isRestoringReadingPosition, ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(20))
