@@ -250,19 +250,22 @@ extension SessionViewStateRoundTripTests {
 }
 
 extension SessionViewStateRoundTripTests {
-    @Test(arguments: ["no-save", "same", "new"])
-    func undoCanReturnToTheSavedDeletion(destinationKind: String) async throws {
+    @Test(arguments: [false, true], [false, true])
+    func undoCanReturnToTheSavedDeletion(saveAs: Bool, whileWriting: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let url = directory.appendingPathComponent("before.md")
-        let destination = destinationKind == "new" ? directory.appendingPathComponent("after.md") : url
+        let destination = saveAs ? directory.appendingPathComponent("after.md") : url
         let original = "## aHeading\r\n"
         try Data(original.utf8).write(to: url)
         let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
         let coordinator = makeCoordinator(sessions: MemorySessionStore(), recovery: recovery)
+        let gate = whileWriting ? IndexWalkGate() : nil
+        defer { gate?.release() }
+        let store = FileStore(beforePublication: { _ in gate?.blockUntilReleased() })
         let tab = try WorkspaceTab(
-            document: FileDocument(fileURL: url, recoveryBuffer: recovery).load(),
+            document: FileDocument(fileURL: url, fileStore: store, recoveryBuffer: recovery).load(),
             cursorPosition: 4, selectionLength: 0, previewLayout: .editorOnly
         )
         let mounted = try present(tab, in: coordinator)
@@ -270,32 +273,78 @@ extension SessionViewStateRoundTripTests {
         let owner = mounted.fixture.controller
         let editor = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))
         try #require(mounted.window.makeFirstResponder(editor.textView))
-        try await Task.sleep(for: .milliseconds(650))
+        await owner.externalFileController.bindTask?.value
+        await coordinator.awaitScheduledSessionSaveForTesting()
         try #require(editor.selectedRange == NSRange(location: 4, length: 0))
         try await sendInput("\u{7f}", code: 51, in: mounted.window, editor: editor)
         let deleted = try #require(owner.model.activeDocument)
-        let saved = "## Heading\r\n"
-        try #require(deleted.text == saved)
-        if destinationKind == "new" {
-            await owner.model.saveAs(to: destination, expecting: deleted)
-        } else if destinationKind == "same" {
-            await owner.saveDocumentFromExplicitOrigin()
+        try #require(deleted.text == "## Heading\r\n")
+        try await typeAcrossSave(
+            mounted, editor: editor, snapshot: deleted, newURL: saveAs ? destination : nil, gate: gate
+        )
+        try checkSaveHistory(editor, model: owner.model, original: original, saved: deleted.text)
+        #expect(try Data(contentsOf: destination) == Data(deleted.text.utf8))
+        #expect(try Data(contentsOf: url) == Data((saveAs ? original : deleted.text).utf8))
+    }
+
+    private func typeAcrossSave(
+        _ mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem,
+        snapshot: FileDocument, newURL: URL?, gate: IndexWalkGate?
+    ) async throws {
+        let owner = mounted.fixture.controller
+        let destination = try #require(newURL ?? snapshot.fileURL)
+        let saving = Task { @MainActor in
+            if let newURL {
+                await owner.model.saveAs(to: newURL, expecting: snapshot)
+            } else {
+                await owner.saveDocumentFromExplicitOrigin()
+            }
         }
-        if destinationKind != "no-save" {
+        if let gate {
+            do {
+                try #require(await gate.waitUntilBlocked())
+                try await sendInput("c", code: 8, in: mounted.window, editor: editor)
+            } catch {
+                gate.release()
+                await saving.value
+                throw error
+            }
+            gate.release()
+        }
+        await saving.value
+        try #require(owner.model.activeDocument?.fileURL == destination)
+        try #require(try Data(contentsOf: destination) == Data(snapshot.text.utf8))
+        if gate == nil {
             try #require(owner.model.activeDocument?.state == .clean)
-            try #require(try Data(contentsOf: destination) == Data(saved.utf8))
+            try await sendInput("c", code: 8, in: mounted.window, editor: editor)
         }
-        try #require(editor.selectedRange == NSRange(location: 3, length: 0))
-        try await sendInput("c", code: 8, in: mounted.window, editor: editor)
-        try #require(owner.model.activeDocument?.text == "## cHeading\r\n")
-        editor.undoManager.undo()
-        print("Save-history result \(destinationKind) text \(editor.text.debugDescription) selection \(editor.selectedRange) next \(editor.undoManager.canUndo)")
-        if destinationKind == "no-save" { return }
+        try #require(owner.model.activeDocument?.state == .dirty)
+    }
+
+    private func checkSaveHistory(
+        _ editor: EditorTextSystem, model: WorkspaceModel, original: String, saved: String
+    ) throws {
+        let manager = editor.undoManager
+        let typed = "## cHeading\r\n"
+        try #require(model.activeDocument?.text == typed)
+        try #require(editor.text == typed)
+        manager.undo()
         #expect(editor.text == saved)
-        #expect(owner.model.activeDocument?.text == saved)
+        #expect(model.activeDocument?.text == saved)
         #expect(editor.selectedRange == NSRange(location: 3, length: 0))
-        #expect(editor.undoManager.canUndo)
-        #expect(try Data(contentsOf: destination) == Data(saved.utf8))
+        try #require(manager.canUndo)
+        manager.undo()
+        #expect(editor.text == original)
+        #expect(model.activeDocument?.text == original)
+        #expect(!manager.canUndo)
+        manager.redo()
+        #expect(editor.text == saved)
+        #expect(model.activeDocument?.text == saved)
+        try #require(manager.canRedo)
+        manager.redo()
+        #expect(editor.text == typed)
+        #expect(model.activeDocument?.text == typed)
+        #expect(editor.selectedRange == NSRange(location: 4, length: 0))
     }
 
     private func sendInput(_ text: String, code: UInt16, in window: NSWindow, editor: EditorTextSystem) async throws {
@@ -307,9 +356,8 @@ extension SessionViewStateRoundTripTests {
             windowNumber: window.windowNumber, context: nil, characters: text, charactersIgnoringModifiers: text,
             isARepeat: false, keyCode: code
         ))
-        print("Save-history key \(code) before \(editor.textView.isCoalescingUndo)")
+        // A direct insert in a manually closed group missed the keyboard failure.
         window.sendEvent(event)
-        print("Save-history key \(code) after \(editor.textView.isCoalescingUndo)")
         if manager.groupingLevel > 0, let boundary = NSEvent.otherEvent(
             with: .applicationDefined, location: .zero, modifierFlags: [],
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
@@ -321,6 +369,5 @@ extension SessionViewStateRoundTripTests {
             try await Task.sleep(for: .milliseconds(10))
         }
         try #require(manager.groupingLevel == 0)
-        print("Save-history key \(code) end \(editor.textView.isCoalescingUndo)")
     }
 }
