@@ -35,7 +35,7 @@ public final class RecentFolderRoots {
         // Store access against the physical object, while retaining the lexical
         // URL as the user-facing label and tree root.
         let physical = standardized.resolvingSymlinksInPath().standardizedFileURL
-        guard let bookmark = try? physical.bookmarkData(options: .withSecurityScope) else { return }
+        guard let bookmark = try? FolderBookmark.capture(physical) else { return }
         var updated = zip(roots, bookmarks).filter { $0.0 != standardized && !PhysicalFileIdentity.matches(
             $0.0,
             standardized
@@ -52,12 +52,7 @@ public final class RecentFolderRoots {
         else { return nil }
         var stale = false
         let record = unpack(bookmarks[index], fallbackLexicalURL: roots[index])
-        guard let resolved = try? URL(
-            resolvingBookmarkData: record.bookmark,
-            options: [.withSecurityScope],
-            relativeTo: nil,
-            bookmarkDataIsStale: &stale
-        ) else {
+        guard let resolved = FolderBookmark.resolve(record.bookmark, stale: &stale) else {
             if preservesUnavailableBookmarks {
                 return nil
             }
@@ -80,7 +75,7 @@ public final class RecentFolderRoots {
         if roots[index] != reopenedRoot {
             roots[index] = reopenedRoot
         }
-        if stale, let refreshed = try? standardized.bookmarkData(options: .withSecurityScope) {
+        if stale, let refreshed = try? FolderBookmark.capture(standardized) {
             bookmarks[index] = stored(bookmark: refreshed, lexicalURL: roots[index])
             save()
         }
@@ -93,28 +88,55 @@ public final class RecentFolderRoots {
         storeBookmarks([])
     }
 
+    /// Capture the grants that exist before an asynchronous move. Recording
+    /// another folder at the vacated path must not transfer its permission.
+    public func prepareRemap(from old: URL) -> @MainActor (URL) -> Void {
+        let prefix = old.standardizedFileURL.pathComponents
+        var captured = [Data: FileTreeRootIdentity]()
+        for index in roots.indices {
+            let root = roots[index].standardizedFileURL
+            guard root.pathComponents.starts(with: prefix) else { continue }
+            captured[bookmarks[index]] = FileTreeRootIdentity(url: root)
+        }
+        return { [weak self] new in
+            self?.remap(from: old, to: new, including: captured)
+        }
+    }
+
     public func remap(from old: URL, to new: URL) {
+        remap(from: old, to: new, including: nil)
+    }
+
+    private func remap(from old: URL, to new: URL, including captured: [Data: FileTreeRootIdentity]?) {
         let oldComponents = old.standardizedFileURL.pathComponents
+        var updated = roots
         var changed = false
-        roots = roots.map { root in
-            let components = root.standardizedFileURL.pathComponents
-            guard components.starts(with: oldComponents) else { return root }
-            changed = true
+        for index in roots.indices {
+            let components = roots[index].standardizedFileURL.pathComponents
+            guard components.starts(with: oldComponents) else { continue }
             let suffix = components.dropFirst(oldComponents.count).joined(separator: "/")
-            return suffix.isEmpty
+            let target = suffix.isEmpty
                 ? new.standardizedFileURL
                 : new.appendingPathComponent(suffix, isDirectory: true).standardizedFileURL
-        }
-        if changed {
-            // A root move invalidates an old path bookmark. Keep it until the
-            // replacement succeeds, so a bookmark generation failure cannot
-            // discard the last valid access grant.
-            for index in roots.indices {
-                let physical = roots[index].resolvingSymlinksInPath().standardizedFileURL
-                if let refreshed = try? physical.bookmarkData(options: .withSecurityScope) {
-                    bookmarks[index] = stored(bookmark: refreshed, lexicalURL: roots[index])
+            if let captured {
+                let data = bookmarks[index]
+                guard let expected = captured[data], FileTreeRootIdentity(url: target) == expected else { continue }
+                // The bookmark already follows the original directory. Only
+                // adjust its display path. Never mint a grant from a name
+                // that another child could reclaim during the move.
+                let previous = unpack(data, fallbackLexicalURL: roots[index])
+                bookmarks[index] = stored(bookmark: previous.bookmark, lexicalURL: target)
+            } else {
+                let physical = target.resolvingSymlinksInPath().standardizedFileURL
+                if let refreshed = try? FolderBookmark.capture(physical) {
+                    bookmarks[index] = stored(bookmark: refreshed, lexicalURL: target)
                 }
             }
+            updated[index] = target
+            changed = true
+        }
+        if changed {
+            roots = updated
             save()
         }
     }
@@ -128,12 +150,7 @@ public final class RecentFolderRoots {
         for data in storedBookmarks() {
             let record = unpack(data, fallbackLexicalURL: nil)
             var stale = false
-            guard let url = try? URL(
-                resolvingBookmarkData: record.bookmark,
-                options: [.withSecurityScope],
-                relativeTo: nil,
-                bookmarkDataIsStale: &stale
-            ) else {
+            guard let url = FolderBookmark.resolve(record.bookmark, stale: &stale) else {
                 if preservesUnavailableBookmarks {
                     if let lexical = record.lexicalURL {
                         roots.append(lexical); bookmarks.append(data)
@@ -154,7 +171,7 @@ public final class RecentFolderRoots {
             seen.append(lexical)
             roots.append(lexical)
             let scope = FolderAccessScope(url: resolved)
-            if stale, let refreshed = try? resolved.bookmarkData(options: .withSecurityScope) {
+            if stale, let refreshed = try? FolderBookmark.capture(resolved) {
                 bookmarks.append(stored(bookmark: refreshed, lexicalURL: lexical))
                 changed = true
             } else {
@@ -167,17 +184,24 @@ public final class RecentFolderRoots {
         }
     }
 
+    /// The stored name is a display preference, not authority to replace a
+    /// missing bookmark. Preserve a usable alias only for the same folder.
+    public static func installationFolder(bookmark: Data?, alias: URL?) -> URL? {
+        guard let folder = FileTreeInstallationAdmission.resolvedPath(bookmark, alias: alias),
+              FileTreeRootIdentity(url: folder) != nil else { return nil }
+        return folder
+    }
+
     /// Refresh grants only for already-created descendants of the new owned
     /// installation. Outside or unresolved bookmarks remain byte-identical.
     public static func relocatedInstallationBookmarks(_ values: [Data],
                                                       map: (URL) throws -> URL?) throws -> [Data] {
         try values.map { data in
             let stored = try? JSONDecoder().decode(StoredRoot.self, from: data)
-            var stale = false
-            let old = stored?.lexicalURL ?? (try? URL(resolvingBookmarkData: data, options: [.withSecurityScope],
-                                                      relativeTo: nil, bookmarkDataIsStale: &stale))
-            guard let old, let new = try map(old) else { return data }
-            return try JSONEncoder().encode(StoredRoot(bookmark: new.bookmarkData(options: .withSecurityScope),
+            guard let old = installationFolder(bookmark: stored?.bookmark ?? data, alias: stored?.lexicalURL),
+                  let new = try map(old), FileTreeRootIdentity(url: new) != nil
+            else { return data }
+            return try JSONEncoder().encode(StoredRoot(bookmark: FolderBookmark.capture(new),
                                                        lexicalURL: new))
         }
     }
@@ -214,5 +238,12 @@ public final class RecentFolderRoots {
 
     func storeRecentRootBookmarks(_ bookmarks: [Data]) {
         store.recentRootBookmarks = bookmarks
+    }
+}
+
+extension RecentFolderRoots {
+    nonisolated static func admitsStructuredBookmark(_ data: Data) -> Bool {
+        let record = try? JSONDecoder().decode(StoredRoot.self, from: data)
+        return record?.lexicalURL.isFileURL == true
     }
 }

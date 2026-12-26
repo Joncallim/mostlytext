@@ -154,6 +154,29 @@ struct EditorOptionClickTests {
         #expect(try !EditorTextView.isPlainOptionClick(syntheticEvent(modifierFlags: .option, clickCount: 2)))
     }
 
+    @Test(arguments: [0, 3])
+    func plainPlacementRetiresFallbackEvenAtTheSameCaret(_ length: Int) throws {
+        let mounted = try mount(text: "zero cat")
+        defer { mounted.window.orderOut(nil) }
+        let target = NSRange(location: 0, length: 0)
+        let second = NSRange(location: 5, length: length)
+        let multiple = EditorSelectionSet(ranges: [target, second], primaryIndex: 0)
+        mounted.system.selectionSet = multiple
+        try #require(mounted.system.selectionSet == multiple)
+        try #require(mounted.textView.selectedRanges.map(\.rangeValue) == [target])
+        for modifier in [NSEvent.ModifierFlags.option, .command, .shift, .control] {
+            try mounted.textView.retireFallbackSelection(for: syntheticEvent(modifierFlags: modifier, clickCount: 1))
+            #expect(mounted.system.selectionSet == multiple)
+        }
+        try mounted.textView.retireFallbackSelection(for: syntheticEvent(modifierFlags: [], clickCount: 1))
+        #expect(mounted.system.selectionSet == EditorSelectionSet(single: target))
+        mounted.textView.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(mounted.system.text == "xzero cat")
+        try #require(mounted.system.undoManager.canUndo)
+        mounted.system.undoManager.undo()
+        #expect(mounted.system.text == "zero cat")
+    }
+
     // MARK: - Real `mouseDown(with:)` (a genuine, synthesized NSEvent)
 
     private struct Mounted {

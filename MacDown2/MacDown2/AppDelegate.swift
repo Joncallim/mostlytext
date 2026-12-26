@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private(set) var recentFileDocuments: RecentFileDocuments!
     private(set) var appSettings: AppSettingsModel!
     let updateChannel = UpdateChannelController()
+    let updateLaunchOrder = UpdateLaunchOrder()
     let textFilterMenu = TextFilterMenuCatalog()
     private var sessionStore: WorkspaceSessionStoring!
     private var recoveryBuffer: RecoveryBuffer!
@@ -91,25 +92,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
     private func constructApplicationModels() {
         let args = Self.launchArguments
-        if let sessionDir = uiTestSessionDirectory {
-            sessionStore = WorkspaceSessionStore(fileURL: sessionDir.appendingPathComponent("session.json"))
-            recoveryBuffer = RecoveryBuffer(recoveryDirectory: sessionDir.appendingPathComponent(
-                "recovery",
-                isDirectory: true
-            ))
-            workspaceStateStore = WorkspaceStateStore(defaults: defaults)
-        } else if let locations = startup.locations {
-            sessionStore = WorkspaceSessionStore(fileURL: locations.session)
-            recoveryBuffer = RecoveryBuffer(recoveryDirectory: locations.recovery)
-            guard let workspaceDefaults = UserDefaults(suiteName: ApplicationStorageLocations.workspaceDomain) else {
-                preconditionFailure("The compiled workspace domain must be available")
-            }
-            workspaceStateStore = WorkspaceStateStore(defaults: workspaceDefaults)
-        } else {
-            sessionStore = WorkspaceSessionStore()
-            recoveryBuffer = .shared
-            workspaceStateStore = WorkspaceStateStore()
-        }
+        let launchRecovery = startup.takeLaunchRecovery()
+        configureSessionStores(launchRecovery)
         themeController = ThemeController(preferenceStore: UserDefaultsThemePreferenceStore(defaults: defaults))
         themeCatalog = makeThemeCatalog(controller: themeController, args: args)
         grammarRegistry = GrammarRegistry()
@@ -129,6 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             sessionStore: sessionStore,
             panelProvider: NSFilePanelProvider(),
             recoveryBuffer: recoveryBuffer,
+            launchRecovery: launchRecovery,
             themeController: themeController,
             grammarRegistry: grammarRegistry,
             fileTreePreferences: fileTreePreferences,
@@ -173,7 +158,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         normalLaunchReady = true
         // Commands become available after migration, including while Welcome is open.
         defer { scheduleCommandServerStart() }
-        startUpdateChannelIfPermitted()
         themeCatalog.start()
         NSWindow.allowsAutomaticWindowTabbing = true
         applyThemeAppearanceOverride()
@@ -241,27 +225,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     /// already opened a document: launch then does not open an untitled
     /// document of its own (the saved session, if any, is still restored).
     private func proceedWithNormalLaunch(documentAlreadyOpened: Bool = false) {
-        if !launchURLs.isEmpty {
-            Task { @MainActor in
-                await coordinator.restoreUnsavedSessionTabs()
-                for url in launchURLs {
-                    await coordinator.openDocument(at: url)
-                }
-                if let launchFolderURL {
-                    coordinator.openFolder(launchFolderURL)
-                }
+        defer {
+            updateLaunchOrder.schedule(in: coordinator) { [weak self] in
+                self?.startUpdateChannelIfPermitted()
             }
+        }
+        if !launchURLs.isEmpty {
+            updateLaunchOrder.include(coordinator.openApplicationDocuments(launchURLs, folder: launchFolderURL))
         } else if let launchFolderURL {
-            Task { @MainActor in
+            updateLaunchOrder.include(Task { @MainActor in
                 await coordinator.restoreUnsavedSessionTabs()
                 await coordinator.ensureWindowExistsForReopen()
                 coordinator.openFolder(launchFolderURL)
-            }
+            })
         } else if appSettings.general.launchBehavior == .startWithNewDocument {
             if !documentAlreadyOpened {
                 coordinator.newDocument()
             }
-            Task { @MainActor in await coordinator.restoreUnsavedSessionTabs() }
+            updateLaunchOrder.include(Task { @MainActor in await coordinator.restoreUnsavedSessionTabs() })
         } else {
             // Scheduled synchronously so the tracked restore task exists before
             // any reopen event can be handled; the grace delay inside gives
@@ -309,12 +290,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         let fileURLs = Self.regularDocumentURLs(urls)
         guard !fileURLs.isEmpty else { return }
         hasPendingDocumentOpen = true
-        Task { @MainActor in
-            await coordinator.settleLaunchRestoration()
-            for url in fileURLs {
-                await coordinator.openDocument(at: url)
-            }
-        }
+        updateLaunchOrder.include(coordinator.openApplicationDocuments(fileURLs))
     }
 }
 
@@ -324,5 +300,31 @@ extension NSAppearance {
             return .dark
         }
         return .light
+    }
+}
+
+private extension AppDelegate {
+    func configureSessionStores(_ launchRecovery: SessionRecovery?) {
+        if let sessionDir = uiTestSessionDirectory {
+            sessionStore = WorkspaceSessionStore(fileURL: sessionDir.appendingPathComponent("session.json"))
+            recoveryBuffer = RecoveryBuffer(recoveryDirectory: sessionDir.appendingPathComponent(
+                "recovery",
+                isDirectory: true
+            ))
+            workspaceStateStore = WorkspaceStateStore(defaults: defaults, readingDefaults: defaults)
+        } else if let locations = startup.locations {
+            sessionStore = WorkspaceSessionStore(fileURL: locations.session)
+            guard let launchRecovery else { preconditionFailure("Startup must admit draft recovery") }
+            recoveryBuffer = launchRecovery.buffer
+            guard let store = WorkspaceStateStore(workspaceDomain: ApplicationStorageLocations.workspaceDomain) else {
+                preconditionFailure("The compiled workspace domain must be available")
+            }
+            workspaceStateStore = store
+        } else {
+            sessionStore = WorkspaceSessionStore()
+            recoveryBuffer = .shared
+            workspaceStateStore = WorkspaceStateStore(workspaceDomain: WorkspaceStateStore.defaultSuiteName)
+                ?? WorkspaceStateStore()
+        }
     }
 }

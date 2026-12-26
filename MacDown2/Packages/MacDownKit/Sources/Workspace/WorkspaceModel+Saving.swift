@@ -110,7 +110,7 @@ public extension WorkspaceModel {
         }
         do {
             let result = try await documentWriter.save(document, encodingOverride: encodingOverride)
-            result.document.fileURL.map { onDocumentWritten?($0) }
+            noteRewrite(from: result.expectedRevision, to: result.document.lastKnownRevision)
             await applySuccessfulSave(
                 result.document,
                 originatingFrom: document,
@@ -133,7 +133,7 @@ public extension WorkspaceModel {
                 )
             }
             guard shouldSurfaceSaveFailure(for: document, context: context, error: error) else { return .handled }
-            lastError = workspaceError(for: error)
+            lastError = saveFailure(error, for: document, request: .save(encoding: encodingOverride))
         }
         return .handled
     }
@@ -154,77 +154,12 @@ public extension WorkspaceModel {
         return .requiresDestination
     }
 
-    /// Saves the active document to a user-chosen location, prompted via
-    /// this model's own `panel` — which resolves against `NSApp.keyWindow`
-    /// at presentation time unless the caller bound it to a fixed window.
-    /// That is exactly right for the real Save As menu item/shortcut
-    /// (invoked *from* the key window), but not for a caller — like the
-    /// command palette — that captured a specific origin window earlier
-    /// and cannot guarantee it is still key by the time this `await`
-    /// resolves. Such a caller should use `saveAs(to:)` instead, having
-    /// already presented its own panel explicitly against that window.
-    func saveAs() async {
-        guard let document = tabStore.activeDocument else {
-            lastError = .noActiveDocument
-            return
-        }
-        guard let admission = reserveSaveAs(for: document) else { return }
-        defer { finishSaveAs(admission) }
-        guard let url = await panel.chooseSaveLocation(
-            defaultName: Self.defaultSaveAsName(for: document),
-            format: document.format
-        )
-        else { return }
-        await saveAs(to: url, expecting: document, admission: admission)
-    }
-
-    /// Saves `expected` — the document the caller began Save As *for*,
-    /// captured before it presented its panel — to an already-chosen
-    /// `url`. The caller owns the panel and its originating window; Workspace
-    /// receives only the chosen URL and the expected document.
-    /// `expected` is what makes that hand-off safe. A panel stays open for
-    /// as long as the user takes to answer it, and the active document can
-    /// be replaced (an external-change reload) or switched (another tab
-    /// activated) meanwhile — a sheet blocks neither. Saving "whatever is
-    /// active now" would write a *different* document's contents to the
-    /// filename the user chose for `expected`, and rebind that document to
-    /// it. Checking `isCurrent` against a re-read active document would
-    /// compare that document with itself and always succeed.
-    func saveAs(to url: URL, expecting expected: FileDocument, admission existing: SaveAsAdmission? = nil) async {
-        guard isCurrent(expected) else { return }
-        let ownsAdmission = existing == nil
-        guard let admission = existing ?? reserveSaveAs(for: expected) else { return }
-        defer {
-            if ownsAdmission {
-                finishSaveAs(admission)
-            }
-        }
-        guard ownsSaveAs(admission, for: expected) else { return }
-        guard let url = freeDestination(url) else { return }
-        // Captured at authorization: publication is conditional on it (#183 F22).
-        let baseline: DestinationBaseline?
-        do {
-            baseline = try await saveAsBaseline(of: expected, at: url)
-        } catch {
-            lastError = workspaceError(for: error)
-            return
-        }
-        guard documentLifetimeIsOpen(with: expected) else { return }
-        await publishSaveAs(expected, to: url, destinationBaseline: baseline, admission: admission)
-    }
-
-    /// Default filename for `saveAs()` and for callers presenting their own panel.
-    static func defaultSaveAsName(for document: FileDocument) -> String {
-        let stem = String(localized: "Untitled", bundle: .module)
-        return document.fileURL?.lastPathComponent ?? "\(stem).\(document.format.extensions.first ?? "md")"
-    }
-
     internal func saveInternalForClose() async {
         guard tabStore.activeDocument != nil else { return }
         await save()
     }
 
-    private func publishSaveAs(
+    internal func publishSaveAs(
         _ document: FileDocument,
         to url: URL,
         destinationBaseline: DestinationBaseline?,
@@ -241,11 +176,13 @@ public extension WorkspaceModel {
         }
         do {
             let saved = try await documentWriter.saveAs(document, to: url, destinationBaseline: destinationBaseline)
-            onDocumentWritten?(url)
+            if let prior = destinationBaseline?.priorRevision {
+                noteRewrite(from: prior, to: saved.lastKnownRevision)
+            }
             await applySaveAs(saved, from: document, context: context, progress: (operation, admission))
         } catch {
             guard shouldSurfaceSaveFailure(for: document, context: context, error: error) else { return }
-            lastError = workspaceError(for: error)
+            lastError = saveFailure(error, for: document, request: .saveAs)
         }
     }
 
@@ -268,7 +205,7 @@ public extension WorkspaceModel {
             context: context,
             progress: progress
         ) else { return }
-        if case .migrationPending = recoveryOutcome {
+        if recoveryOutcome == .migrationPending || document.id == finalReplacement.id {
             await onSaveAsDestinationSessionPublished?(document, finalReplacement)
             let acknowledged = await document.recoveryBuffer.acknowledgeMigration(
                 from: document.id,
@@ -284,7 +221,7 @@ public extension WorkspaceModel {
                     context: context,
                     phase: .retireSource
                 )
-                lastError = recoveryCleanupError(acknowledged, document: document)
+                lastError = recoveryCleanupError(acknowledged)
                 return
             }
         }
@@ -304,20 +241,29 @@ public extension WorkspaceModel {
         progress: (operation: LogicalSaveOperationID, admission: SaveAsAdmission)
     ) async -> FileDocument? {
         await onSaveAsRecoveryFinalized?()
-        guard let reconciled = saveAsReplacement(saved: saved, source: document, context: context) else { return nil }
-        guard await persistReconciledSaveAsRecoveryIfNeeded(reconciled, replacing: replacement) else {
-            enqueueSaveAsRetry(
-                .persist(for: reconciled),
-                source: document,
-                replacement: reconciled,
-                context: context,
-                phase: .publishDestination
-            )
-            return nil
+        var finalReplacement = replacement
+        // Edits can arrive during every recovery write, including the second.
+        // Only repeat recovery. Adopt the exact persisted revision without
+        // another suspension between the last comparison and the tab update.
+        while true {
+            guard ownsSaveAs(progress.admission, for: document),
+                  let live = saveAsReplacement(saved: saved, source: document, context: context) else { return nil }
+            if sameSaveAsSnapshot(live, finalReplacement) {
+                break
+            }
+            guard await persistDestinationDraft(live, from: document) else {
+                guard isLatestSave(context), documentLifetimeIsOpen(with: document) else { return nil }
+                enqueueSaveAsRetry(
+                    .persist(for: live), source: document, replacement: live,
+                    context: context, phase: .publishDestination
+                )
+                lastError = .recoveryCleanupRequired(nil)
+                return nil
+            }
+            finalReplacement = live
+            onSaveAsDraftPersisted?()
         }
-        guard let finalReplacement = saveAsReplacement(saved: saved, source: document, context: context),
-              sameSaveAsSnapshot(finalReplacement, reconciled),
-              let tabID = owningTabID(of: document) else { return nil }
+        guard let tabID = owningTabID(of: document) else { return nil }
         guard includeSaveAsLifetime(finalReplacement, in: progress.admission) else { return nil }
         includeSavingLifetime(finalReplacement, in: progress.operation)
         tabStore.updateDocument(inTab: tabID) { _ in finalReplacement }
@@ -329,7 +275,7 @@ public extension WorkspaceModel {
                 context: context,
                 phase: .publishDestination
             )
-            lastError = .recoveryCleanupRequired(finalReplacement.fileURL ?? URL(fileURLWithPath: finalReplacement.id))
+            lastError = .recoveryCleanupRequired(nil)
             return nil
         }
         return finalReplacement
@@ -369,7 +315,7 @@ public extension WorkspaceModel {
         tabStore.updateDocument(inTab: tabID) { _ in merged }
         guard await merged.persistRecovery() else {
             registerPendingRecovery(.persist(for: merged))
-            lastError = .recoveryCleanupRequired(merged.fileURL ?? URL(fileURLWithPath: merged.id))
+            lastError = .recoveryCleanupRequired(nil)
             return
         }
         if isLatestSave(context) {
@@ -387,7 +333,7 @@ public extension WorkspaceModel {
         if !cleanup.isAbsent {
             registerPendingRecovery(.remove(for: saved))
         }
-        publishCleanupResult(cleanup, document: saved, since: context.errorRevision)
+        publishCleanupResult(cleanup, since: context.errorRevision)
     }
 
     private func beginSave(for document: FileDocument) -> SaveContext {

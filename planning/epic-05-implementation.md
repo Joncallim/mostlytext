@@ -788,6 +788,136 @@ a subsequent coverage check. If measurement still fails, release the
 request. If reading the clip synchronously changes the editor, apply only
 the latest measurement for the same mount and revision.
 
+### Reach the last match in a wrapped document below a million UTF-16 units
+
+On 23 December a controlled file and highlighting check exposed a second
+height failure. Four of four long cases in the 440 × 230 editor missed the
+tail, even after the parser settled. On the rename path the text view
+stopped at 68,156.8 points. TextKit placed the requested fragment at
+76,749.5. Asking again left 43,498 through 43,676 visible instead of offset
+49,350. In the ordinary Release app, Find selected five characters on
+line 3,297 while the last full line on screen was 2,858. Scrolling down
+again also failed. The file was 49,418 bytes and 49,416 UTF-16 units.
+
+The paragraph meter and TextKit can disagree on wrapping and line metrics
+even when the meter is measuring individual paragraphs. Only the estimated
+document path currently checks the layout's height. Keep one frame owner.
+A mounted editor must have a usable scroll range through the actual source
+and the destination of an explicit reveal, including the selection-preserving
+path used by Preview. Respect the current text, layout and mount. Clear old
+geometry when content, width or typography changes. Preserve the separate
+active redraw and animated jump contracts above. Do not request a full
+document layout, move the selection during a source reveal, invent a new
+size threshold or add a timer.
+
+Exercise the original ordinary window, a mounted narrow editor, a shorter
+replacement, and width and font changes. Compare settled visible styles
+after holding a real language lookup during a rename, Replace All with
+undo and redo, composition and a syntax switch. Preserve the original
+bounded replay and its unknown historical trigger.
+
+The first correction made both tail checks pass. Two additional controls
+at `c6e29d1e` exposed problems. During frame expansion, a new request
+for offset zero was overwritten by the older jump to 76,692.5. Reserve
+the existing source request before touching the frame for every mounted
+nonempty source. Keep the costly distant paragraph relocation on the
+existing very large path. A later request cancels the old one even when
+the text revision did not change.
+
+After a font change, the old test compared a synchronous measurement
+before layout with a scheduled one after widening. Compare all three at
+the same point after layout and the scheduled frame update. Read the
+current layout as a temporary lower bound in a mounted measured document.
+Never add this extra height to the paragraph cache. Keep the independent
+first Find animation from the top, without any preceding tail lookup.
+
+### Correct explicit Find results after the destination moves
+
+The combined Release app at `1e64e243` could scroll farther. An animated
+Find still left line 3,297 selected while the visible source stopped near
+3,216. A later trip stopped just short of the match. The first 440 and 298
+point mounted jumps happened to work. Changing the font during a mounted
+jump gave a deterministic counterexample at `61399a07`. The destination
+moved below the clip from a height change during the animation. The clip
+ended at 76,916.5 and the first character ended at 82,330.4.
+
+A Find result needs the same post-animation placement check as a distant
+Go to Line. Use the same short-lived request, including the original range
+and text revision. Recheck the mount, selection and composition after
+layout. Use the start of a potentially multiline result to avoid a second
+unbounded range walk. Do not let a superseded placement or display update
+move a new selection. Retain the original completion and Preview ownership
+rules. Also cover the last line where TextKit returns no hit at the lower
+edge despite a resolved final fragment spanning that edge. Verify a bounded
+walk using live geometry. Never assume EOF for an unresolved interior point.
+
+The independent re-review found a second cancellation point between installing
+the animation request and setting the animator's origin. The mounted read
+hook at `8729e6f1` requested zero there. The old command returned without
+releasing its hold and the clip moved to 331,497.5. Keep one clip for setup.
+Check ownership after resolving it and the animator. A refused start must
+release exactly once, without putting work on the delayed completion path.
+
+### Keep the final empty line distinct when focus changes
+
+After finding the last heading on `554668c6`, lines 3,298 and 3,299
+overlapped. A private measurement of that fixture showed a 22.8 point
+row followed by a synthesized 14 point row starting at 14. Their
+baselines were just 6.2 points apart. Moving the insertion point to the
+end restored the ordinary 22.8 point stride. A short file worked at
+three scales. The existing mounted font change during the wrapped jump
+reproduced a 21.6 point stride followed by just 6.4 points.
+
+Use the adjacent native row to resolve an overlapping synthesized row
+only at the actual final empty line. Keep gutter, active line and
+scrollable extent consistent. Preserve ordinary and wrapped baselines,
+the native caret, the empty document, editing, selection and other
+owners. No full-document layout or attributed text edits during drawing.
+Check the final three labels against their real UTF-16 offsets and verify
+the original Find and return journey in an ordinary window.
+
+### Keep the final line reachable after the animation
+
+The first correction passed the mounted case at completion. In the
+ordinary window at `c1a3fa85` a later same-width resize still clipped
+line 3,299 with Find active. The diagnostic build recorded the document
+shrinking from 87,897 to 87,879.5 after the last completion. The baseline
+went from 440.9 to 458.4 inside a 453 point clip. Scrolling to the bottom
+again did not restore it. Moving the caret there did.
+
+Exercise a late frame reduction after the mounted completion, leaving the
+same text, width and visible final paragraph. Protect only that paragraph's
+live extent. Never use an old document height to veto a real reduction
+after text, font or width changes. No repeated navigation, forced distant
+layout or frame changes from inside a draw callback.
+
+### Keep the same edit through repeated AppKit notifications
+
+An edit in a large document can receive more than one selection
+notification or redraw request before the layout settles. The hosted
+Release run on the combined branch lost the insertion after both a
+paragraph shift and wrapping inside the paragraph. A mounted comparison
+on the same inputs reproduced both failures by setting the same AppKit
+selection again. A second request to repaint the same edit reproduced
+the same outcome independently. The hosted log records the final
+geometry only, so the precise order on that runner remains unknown.
+
+Keep an already measured insertion when AppKit reports exactly that
+single insertion again. Cancel it on movement, including leaving and
+returning, and on a real keyboard, mouse or scroll action even at the
+same coordinate. Selection notification handling must not query layout.
+Keep a pending plain redraw and its coloured result tied to the same
+storage, parser and presentation generation. A second invalidation for
+that generation must not lose the measured insertion. A theme change or
+a new generation must retire it, even if paint has not started.
+
+Continue to require actual visibility at the first redraw. A missing
+viewport cannot establish that the reader saw the line. Never revive
+an unmeasured edit at a later redraw. Check the visible paragraph, the
+actual wrapped segment, the exact selection and the model. Retain the
+original reflow test and its controls, including focus changes. Do not
+add a new layout pass or another correction loop.
+
 ### Reveal an insertion while the scrollbar changes the wrap width
 
 A separate hosted failure occurred before the edit or focus change.

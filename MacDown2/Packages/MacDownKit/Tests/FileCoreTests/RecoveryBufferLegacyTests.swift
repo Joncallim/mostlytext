@@ -173,6 +173,64 @@ import Testing
     )))
 }
 
+@Test func aSameFileSuccessorCannotHideTheLiveDraftIfItsFenceFails() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let initial = RecoveryBuffer(recoveryDirectory: directory)
+    let epoch = try await initial.mintRecoveryEpoch()
+    let id = "same-file"
+    try #require(try await initial.saveCurrentLifetime(content: "original", for: id, version: 0, epoch: epoch))
+    // The buffer first persists the validated high-water mark on load.
+    let failure = LegacyRemovalFailure(skip: 1)
+    let buffer = RecoveryBuffer(
+        recoveryDirectory: directory,
+        hooks: RecoveryBufferHooks(beforeMarkerWrite: { _ in try failure.failOnce() })
+    )
+    let source = FileDocument(text: "original", recoveryBuffer: buffer, documentID: id, recoveryEpoch: epoch)
+    let draft = try await source.updatingText("next e\u{301}\r\n").withFreshRecoveryLifetime(preparedBy: buffer)
+    await #expect(throws: Error.self) {
+        try await buffer.persistSuccessor(draft, replacing: source)
+    }
+    let afterFailure = RecoveryBuffer(recoveryDirectory: directory)
+    #expect(try await afterFailure.load(for: id, epoch: epoch) == "original")
+    #expect(try await afterFailure.load(for: id) == "original")
+    #expect(try await buffer.hasStagedSuccessor(draft, replacing: source))
+    // Canonically equal strings with different bytes must not authorize cleanup.
+    let otherBytes = draft.updatingText("next é\r\n")
+    #expect(try await !(buffer.hasStagedSuccessor(otherBytes, replacing: source)))
+    try #require(try await buffer.persistSuccessor(draft, replacing: source))
+    #expect(try await !(buffer.hasStagedSuccessor(draft, replacing: source)))
+    #expect(try await buffer.persistSuccessor(draft, replacing: source))
+    let newest = try await draft.updatingText("newest").withFreshRecoveryLifetime(preparedBy: buffer)
+    try #require(try await buffer.persistSuccessor(newest, replacing: draft))
+    #expect(try await !(buffer.persistSuccessor(draft, replacing: source)))
+    #expect(await !(source.updatingText("late").persistRecovery()))
+    let fresh = RecoveryBuffer(recoveryDirectory: directory)
+    let read = try await fresh.sessionDraft(for: id, epoch: epoch)
+    #expect(read.content == "newest")
+    #expect(read.epoch == newest.recoveryEpoch)
+    #expect(try await !(fresh.saveCurrentLifetime(content: "late", for: id, version: 100, epoch: epoch)))
+}
+
+@Test func aLegacySessionAdoptsItsManagedSuccessorWithoutAPriorWrite() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let buffer = RecoveryBuffer(recoveryDirectory: directory)
+    let legacy = FileDocument(text: "old", recoveryBuffer: buffer, documentID: "legacy")
+    // Adopting a restored lifetime for ordinary writes cannot make it
+    // a fresh successor of an unrelated session.
+    let other = try await RecoveryBuffer(recoveryDirectory: directory).mintRecoveryEpoch()
+    await buffer.adoptRecoveryEpoch(other)
+    let borrowed = legacy.withReplacementRecoveryLifetime(other)
+    #expect(try await !(buffer.persistSuccessor(borrowed, replacing: legacy)))
+    let next = try await legacy.updatingText("authored").withFreshRecoveryLifetime(preparedBy: buffer)
+    try #require(try await buffer.persistSuccessor(next, replacing: legacy))
+    let fresh = RecoveryBuffer(recoveryDirectory: directory)
+    let read = try await fresh.sessionDraft(for: legacy.id, epoch: legacy.recoveryEpoch)
+    #expect(read.content == "authored")
+    #expect(read.epoch == next.recoveryEpoch)
+}
+
 @Test func failedFenceLoadLeavesTheSameActorRetryable() async throws {
     let directory = FileManager.default.temporaryDirectory
         .appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -257,15 +315,47 @@ private func managedEpoch(generation: UInt64) -> UUID {
     ))
 }
 
-private final class LegacyRemovalFailure: @unchecked Sendable {
+final class LegacyRemovalFailure: @unchecked Sendable {
     private let lock = NSLock()
     private var remaining = 1
+
+    init(skip: Int = 0) {
+        remaining += skip
+    }
 
     func failOnce() throws {
         lock.lock()
         defer { lock.unlock() }
         guard remaining > 0 else { return }
         remaining -= 1
-        throw POSIXError(.EACCES)
+        if remaining == 0 {
+            throw POSIXError(.EACCES)
+        }
     }
+}
+
+@Test func installationBindsDirectAndUUIDRecordsUnderTheActualDirectorySpelling() async throws {
+    let manager = FileManager.default
+    let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    defer { try? manager.removeItem(at: root) }
+    let actual = root.appendingPathComponent("recovery", isDirectory: true)
+    let declared = root.appendingPathComponent("Recovery", isDirectory: true)
+    let backup = root.appendingPathComponent("preserved", isDirectory: true)
+    let writer = RecoveryBuffer(recoveryDirectory: actual)
+    try await writer.save(content: "plain", for: "first")
+    let epoch = try await writer.mintRecoveryEpoch()
+    try #require(try await writer.saveCurrentLifetime(content: "uuid", for: "second", version: 1, epoch: epoch))
+    try manager.copyItem(at: actual, to: backup)
+    let sensitive = try actual.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey])
+        .volumeSupportsCaseSensitiveNames
+    let folder = sensitive == true ? actual : declared
+    try #require(PhysicalFileIdentity.matches(actual, folder))
+    let reader = RecoveryBuffer(recoveryDirectory: folder)
+    #expect(try await reader.installationUsesDirectKey(for: "first"))
+    #expect(try await !reader.installationUsesDirectKey(for: "second"))
+    let selected = try await reader.installationEpochCopy(for: "second", preserved: backup)
+    #expect(selected?.text == "uuid")
+    #expect(selected?.moved == nil)
+    try Data("unrelated".utf8).write(to: folder.appendingPathComponent("alias.recovery.md"))
+    #expect(try await !reader.installationUsesDirectKey(for: "alias"))
 }

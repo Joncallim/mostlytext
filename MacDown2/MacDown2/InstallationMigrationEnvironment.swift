@@ -40,9 +40,7 @@ enum InstallationMigrationEnvironment {
                     destinationDirectory: support.appendingPathComponent("MostlyText", isDirectory: true)
                 )
             }.value
-        }, source: { try sourcePreferences() }, validate: { locations, preferences in
-            try InstallationContentAdmission.validate(locations, preferences: preferences)
-        }, relocate: { locations in
+        }, source: { try sourcePreferences() }, relocate: { locations in
             let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                       appropriateFor: nil, create: false)
             let old = support.appendingPathComponent("MacDown 2", isDirectory: true)

@@ -8,7 +8,21 @@ public extension EditorTextView {
     /// an `unmarkText` call.
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
         let wasComposing = hasMarkedText()
-        super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+        if !wasComposing {
+            selectionBeforeMark = owningSystem?.selectionSet.primaryRange ?? self.selectedRange()
+            owningSystem?.cancelPendingExternalViewport()
+        }
+        if !wasComposing, markedInsertion == nil,
+           self.selectedRange().length == 0, selectedRanges.count == 1,
+           replacementRange.location == NSNotFound || replacementRange == self.selectedRange(),
+           allowsUndo, undoManager?.isUndoRegistrationEnabled == true,
+           let length = textStorage?.length {
+            breakUndoCoalescing()
+            markedInsertion = MarkedInsertion(sourceLength: length)
+        }
+        withMarkedInsertion(replacing: replacementRange) {
+            super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+        }
         if wasComposing, !hasMarkedText() {
             owningSystem?.compositionDidEnd()
         }
@@ -16,7 +30,7 @@ public extension EditorTextView {
 
     override func unmarkText() {
         let wasComposing = hasMarkedText()
-        super.unmarkText()
+        withMarkedInsertion { super.unmarkText() }
         if wasComposing {
             owningSystem?.compositionDidEnd()
         }
@@ -31,5 +45,77 @@ public extension EditorTextView {
             replacementRange: NSRange(location: NSNotFound, length: 0)
         )
         unmarkText()
+    }
+}
+
+extension EditorTextView {
+    /// The first marked insertion already registers typing and erases Redo.
+    /// Collect AppKit's own operations privately until the insertion commits.
+    /// Selection replacement retains its ordinary AppKit deletion semantics.
+    @MainActor
+    final class MarkedInsertion {
+        let sourceLength: Int
+        let actions = UndoManager()
+        var replacedOutsideMark = false
+
+        init(sourceLength: Int) {
+            self.sourceLength = sourceLength
+            actions.groupsByEvent = false
+            actions.beginUndoGrouping()
+        }
+    }
+
+    func withMarkedInsertion(replacing range: NSRange? = nil, _ operation: () -> Void) {
+        guard let pending = markedInsertion, inputUndoManager == nil else {
+            operation()
+            return
+        }
+        if let range, range.location != NSNotFound, range.length > 0, range != markedRange() {
+            pending.replacedOutsideMark = true
+        }
+        inputUndoManager = pending.actions
+        operation()
+        inputUndoManager = nil
+        // A delegate can replace the entire document reentrantly from
+        // insertText. No action from the old storage can enter the new tab.
+        guard markedInsertion === pending else {
+            pending.actions.endUndoGrouping()
+            return
+        }
+        guard !hasMarkedText() else { return }
+        markedInsertion = nil
+        breakUndoCoalescing()
+        pending.actions.endUndoGrouping()
+        guard pending.actions.canUndo,
+              pending.replacedOutsideMark || textStorage?.length != pending.sourceLength else { return }
+        registerMarkedInsertion(pending.actions, redo: false)
+    }
+
+    func discardMarkedInsertion() {
+        markedStorageGeneration &+= 1
+        guard let pending = markedInsertion else { return }
+        markedInsertion = nil
+        breakUndoCoalescing()
+        // An in-flight input callback closes its own group on return.
+        if inputUndoManager == nil {
+            pending.actions.endUndoGrouping()
+        }
+    }
+
+    private func registerMarkedInsertion(_ actions: UndoManager, redo: Bool) {
+        undoManager?.registerUndo(withTarget: self) { view in
+            let storage = view.markedStorageGeneration
+            view.inputUndoManager = actions
+            if redo {
+                actions.redo()
+            } else {
+                actions.undo()
+            }
+            view.inputUndoManager = nil
+            // A replacement inside the callback cleared the tab's history.
+            // Do not register an inverse against the replacement.
+            guard storage == view.markedStorageGeneration else { return }
+            view.registerMarkedInsertion(actions, redo: !redo)
+        }
     }
 }

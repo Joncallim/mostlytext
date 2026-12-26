@@ -1,0 +1,120 @@
+import AppKit
+import EditorCore
+import FileCore
+import Foundation
+@testable import MacDown2
+import Testing
+import Workspace
+
+extension SessionViewStateRoundTripTests {
+    @Test("The rendered split follows the source anchor without visiting the estimated pixel")
+    func readingInMountedSplit() async throws {
+        try await withReadingWindow { mounted, editor, tab, sessions in
+            let coordinator = mounted.fixture.coordinator
+            let controller = mounted.fixture.controller
+            let offset = 80 * "## Section 0000\r\n\r\n".utf16.count
+            let digest = await WindowCoordinator.readingDigests([tab.id: tab.document.text])
+            let selection = editor.selectedRange
+            sessions.workspaceState.editorReadingPositions[tab.id] = try EditorReadingPosition(
+                recoveryEpoch: tab.document.recoveryEpoch, sourceSHA256: #require(digest[tab.id]),
+                selection: selection, scrollOffset: 1500, topUTF16: offset, fragmentOffset: 2
+            )
+            await coordinator.prepareEditorPositions(for: [tab])
+            editor.scrollOffset = 0
+            coordinator.applyReadingPosition(tab, to: editor, in: controller)
+            try #require(editor.isRestoringReadingPosition)
+            #expect(editor.scrollOffset != 1500)
+            try await HeadingNativeHarness.wait(in: mounted, stage: "session source settled") {
+                !editor.isRestoringReadingPosition
+            }
+            #expect(editor.topVisibleUTF16Offset == offset)
+            try await self.requireAlignedViewport(in: mounted, editor: editor, minimum: 79, previewSection: 80)
+            #expect(editor.topVisibleUTF16Offset == offset)
+            #expect(editor.selectedRange == selection)
+            #expect(editor.text.utf8.elementsEqual(tab.document.text.utf8))
+        }
+    }
+
+    @Test("Marked input arriving during publication cannot replace a committed cursor")
+    func readingDuringComposition() async throws {
+        try await withReadingWindow { mounted, editor, tab, sessions in
+            let coordinator = mounted.fixture.coordinator
+            let view = editor.textView
+            try #require(mounted.window.makeFirstResponder(view))
+            let end = tab.document.text.utf16.count
+            editor.selectedRange = NSRange(location: end, length: 0)
+            coordinator.afterSessionRecoveryPersisted = {
+                coordinator.afterSessionRecoveryPersisted = nil
+                view.setMarkedText("拼音", selectedRange: NSRange(location: 2, length: 0),
+                                   replacementRange: NSRange(location: NSNotFound, length: 0))
+            }
+            defer { view.unmarkText() }
+            let result = await coordinator.saveSessionResult()
+            try #require(view.hasMarkedText() && editor.selectedRange.location == end + 2)
+            try #require(result.persisted)
+            let record = try #require(sessions.session?.tabs.first)
+            #expect(record.cursorPosition == end)
+            #expect(record.selectionLength == 0)
+            #expect(sessions.workspaceState.editorReadingPositions[tab.id] == nil)
+
+            // A second publication can begin while the same IME still owns
+            // provisional text. The canonical record still names the old text.
+            try #require(view.hasMarkedText())
+            try #require(await coordinator.saveSessionResult().persisted)
+            #expect(sessions.session?.tabs.first?.cursorPosition == end)
+            #expect(sessions.session?.tabs.first?.selectionLength == 0)
+            #expect(sessions.workspaceState.editorReadingPositions[tab.id] == nil)
+        }
+    }
+
+    @Test("A failed write keeps the saved hint and a changed file rejects it")
+    func readingAfterFailedSave() async throws {
+        try await withReadingWindow { mounted, editor, tab, sessions in
+            let coordinator = mounted.fixture.coordinator
+            let original = tab.document.text
+            #expect(await coordinator.saveSessionResult().persisted)
+            let saved = try #require(sessions.workspaceState.editorReadingPositions[tab.id])
+            editor.scrollOffset = 500
+            sessions.refusesSaves = true
+            #expect(await !coordinator.saveSessionResult().persisted)
+            #expect(sessions.workspaceState.editorReadingPositions[tab.id] == saved)
+            var stale = tab
+            stale.scrollOffset = saved.scrollOffset
+            stale.cursorPosition = saved.selection.location
+            stale.selectionLength = saved.selection.length
+            await coordinator.prepareEditorPositions(for: [stale])
+            try #require(coordinator.restoredEditorPositions[tab.id] == saved)
+            stale.document = FileDocument(
+                fileURL: tab.document.fileURL, text: original.replacingOccurrences(of: "0001", with: "0002"),
+                recoveryBuffer: tab.document.recoveryBuffer,
+                documentID: tab.document.id, recoveryEpoch: tab.document.recoveryEpoch
+            )
+            await coordinator.prepareEditorPositions(for: [stale])
+            #expect(coordinator.restoredEditorPositions.isEmpty)
+        }
+    }
+
+    private func withReadingWindow(
+        _ check: @MainActor (HeadingNativeHarness.Mounted, EditorTextSystem, WorkspaceTab,
+                             MemorySessionStore) async throws -> Void
+    ) async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("sections.md")
+        let source = (0 ..< 120).map { String(format: "## Section %04d\r\n\r\n", $0) }.joined()
+        try Data(source.utf8).write(to: url)
+        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let sessions = MemorySessionStore()
+        let coordinator = makeCoordinator(sessions: sessions, recovery: recovery)
+        let tab = try WorkspaceTab(
+            document: FileDocument(fileURL: url, recoveryBuffer: recovery).load(),
+            cursorPosition: 0, selectionLength: 0, scrollOffset: 1500, previewLayout: .split(fraction: 0.5)
+        )
+        let mounted = try present(tab, in: coordinator)
+        defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
+        let editor = try #require(mounted.fixture.controller.editorStore.existingSystem(for: tab.id.uuidString))
+        try await requireAlignedViewport(in: mounted, editor: editor, minimum: 12)
+        try await check(mounted, editor, tab, sessions)
+    }
+}

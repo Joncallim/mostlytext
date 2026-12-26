@@ -20,6 +20,10 @@ public final class EditorGutterView: NSRulerView {
     public init(scrollView: NSScrollView, system: EditorTextSystem) {
         self.system = system
         super.init(scrollView: scrollView, orientation: .verticalRuler)
+        // A scroll can expose the enclosing window as the ruler's visible
+        // area. Clip the view itself so AppKit cannot move label pixels
+        // into the title or leave empty strips when the selection collapses.
+        clipsToBounds = true
         clientView = system.textView
         updateThickness()
         // epic-22-implementation.md §12: new UI ships with basic

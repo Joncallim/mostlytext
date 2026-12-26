@@ -145,6 +145,10 @@ public extension FileTreeModel {
                 throw .underlying(error.localizedDescription)
             }
         }
+        // A drag can outlive the source listing, including a rescan that
+        // discovers two names for the same normalized path.
+        let sourceParent = source.deletingLastPathComponent()
+        _ = try await contents(sourceParent)
         let entries = try await contents(destinationDirectory)
         if let error = FileTreeNaming.validate(
             source.lastPathComponent,
@@ -164,7 +168,6 @@ public extension FileTreeModel {
         }
         guard operationIsCurrent(context) else { return operationResult(moved, context: context) }
         itemWasRenamed(from: source, to: moved)
-        let sourceParent = source.deletingLastPathComponent()
         await reload(sourceParent, isRoot: sourceParent == context.root, expectedGeneration: context.generation)
         await reload(destinationDirectory, isRoot: destinationDirectory == context.root,
                      expectedGeneration: context.generation)
@@ -260,7 +263,13 @@ public extension FileTreeModel {
 
     func contents(_ url: URL) async throws(FileTreeOperationError) -> [DirectoryEntry] {
         do {
-            return try await Task.detached { try self.reader.contents(of: url) }.value
+            return try await Task.detached {
+                let entries = try self.reader.contents(of: url)
+                // Distinct display names can share a normalized lexical path.
+                // Neither row would be safe to offer for a file operation.
+                guard FileTreeDiff.index(entries) != nil else { throw FileTreeOperationError.ambiguousListing }
+                return entries
+            }.value
         } catch {
             throw operationError(error)
         }
@@ -275,7 +284,7 @@ public extension FileTreeModel {
     }
 
     func operationIsCurrent(_ context: FileTreeOperationContext) -> Bool {
-        !isDisposed && generation == context.generation && root == context.root
+        !isDisposed && generation == context.generation && listingEpoch == context.listingEpoch && root == context.root
     }
 
     private func operationResult(_ url: URL, context: FileTreeOperationContext) -> FileTreeOperationResult {

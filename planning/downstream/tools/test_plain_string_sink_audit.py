@@ -37,6 +37,22 @@ class PlainStringSinkAuditTests(unittest.TestCase):
                          [("plain", '"Uncatalogued failure"'),
                           ("localized", '"Catalogued failure"')])
 
+    def test_save_as_name_stays_in_scope_when_the_method_moves(self):
+        for file in ("WorkspaceModel+Saving", "WorkspaceModel+SaveAsAdmission"):
+            with self.subTest(file=file):
+                relative = f"MacDown2/Packages/MacDownKit/Sources/Workspace/{file}.swift"
+                repo = self.make_repo(relative, 'static func defaultSaveAsName() -> String {\n'
+                                     '    let stem = String(localized: "Untitled", bundle: .module)\n'
+                                     '    return stem\n}\n')
+                sites, _, _ = subject.scan(repo)
+                self.assertEqual([(site["kind"], site["route"]) for site in sites],
+                                 [("workspace_save_name", "localized")])
+                (repo / relative).write_text('static func defaultSaveAsName() -> String {\n'
+                                             '    let stem = "Untitled"\n    return stem\n}\n', encoding="utf-8")
+                sites, _, _ = subject.scan(repo)
+                self.assertEqual([(site["kind"], site["route"]) for site in sites],
+                                 [("workspace_save_name", "plain")])
+
     def test_multiline_appkit_message_uses_localized_route(self):
         repo = self.make_repo("MacDown2/MacDown2/Alert.swift",
                               'alert.informativeText = String(\n'

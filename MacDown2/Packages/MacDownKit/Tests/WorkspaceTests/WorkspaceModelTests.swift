@@ -12,10 +12,12 @@ import Testing
 @MainActor
 @Suite("WorkspaceModel")
 struct WorkspaceModelTests {
+    private let storage = WorkspaceTestStorage()
+
     // MARK: - Command enablement
 
     @Test func newDocumentCreatesUntitledTab() {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         model.newDocument()
 
         #expect(model.hasActiveDocument)
@@ -26,7 +28,7 @@ struct WorkspaceModelTests {
     }
 
     @Test func editingUntitledEnablesSave() {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("hello") }
 
@@ -34,13 +36,13 @@ struct WorkspaceModelTests {
     }
 
     @Test func cleanSavedDocumentCannotSave() {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         model.newDocument()
         #expect(model.canSave == false)
     }
 
     @Test func noDocumentDisablesSaveAndClose() {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         #expect(model.hasActiveDocument == false)
         #expect(model.canSave == false)
         #expect(model.canClose == false)
@@ -49,7 +51,7 @@ struct WorkspaceModelTests {
     // MARK: - New document
 
     @Test func newDocumentDoesNotPromptWhenDirty() {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("dirty") }
 
@@ -62,7 +64,7 @@ struct WorkspaceModelTests {
     // MARK: - Close document
 
     @Test func closeCleanTabRemovesIt() {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         model.newDocument()
         model.requestCloseDocument()
 
@@ -71,7 +73,7 @@ struct WorkspaceModelTests {
     }
 
     @Test func closeDirtyTabPrompts() {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("dirty") }
         model.requestCloseDocument()
@@ -81,7 +83,7 @@ struct WorkspaceModelTests {
     }
 
     @Test func closePromptCancelKeepsDocumentDirty() async {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("dirty") }
         model.requestCloseDocument()
@@ -93,7 +95,7 @@ struct WorkspaceModelTests {
     }
 
     @Test func closePromptDiscardRemovesDocument() async {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("dirty") }
         model.requestCloseDocument()
@@ -112,11 +114,12 @@ struct WorkspaceModelTests {
         let panel = FakeFilePanelProvider()
         panel.nextSaveURL = url
 
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("dirty") }
         model.requestCloseDocument()
 
+        #expect(model.activeDocument?.recoveryBuffer === storage.buffer)
         await model.resolveClose(.save)
 
         #expect(model.activeDocument == nil)
@@ -127,7 +130,7 @@ struct WorkspaceModelTests {
 
     @Test func closePromptSaveCancelledKeepsDocument() async {
         let panel = FakeFilePanelProvider()
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("dirty") }
         model.requestCloseDocument()
@@ -148,7 +151,7 @@ struct WorkspaceModelTests {
         let panel = FakeFilePanelProvider()
         panel.nextFolderURL = directory
 
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         await model.openFolder()
 
         #expect(model.folderURL == directory)
@@ -160,13 +163,13 @@ struct WorkspaceModelTests {
     @Test func modelReadsSidebarVisibilityFromStore() {
         let store = FakeStateStore()
         store.sidebarVisible = false
-        let model = WorkspaceModel(stateStore: store)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: store)
         #expect(model.sidebarVisible == false)
     }
 
     @Test func modelWritesSidebarVisibilityToStore() {
         let store = FakeStateStore()
-        let model = WorkspaceModel(stateStore: store)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: store)
         model.sidebarVisible = false
         #expect(store.sidebarVisible == false)
     }
@@ -174,14 +177,14 @@ struct WorkspaceModelTests {
     @Test func modelReadsSectionExpansionFromStore() {
         let store = FakeStateStore()
         store.sidebarSectionExpanded = ["folder": false, "outline": true]
-        let model = WorkspaceModel(stateStore: store)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: store)
         #expect(model.isSectionExpanded(.folder) == false)
         #expect(model.isSectionExpanded(.outline) == true)
     }
 
     @Test func modelWritesSectionExpansionToStore() {
         let store = FakeStateStore()
-        let model = WorkspaceModel(stateStore: store)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: store)
         model.setSectionExpanded(.folder, false)
         #expect(store.sidebarSectionExpanded["folder"] == false)
     }
@@ -192,14 +195,14 @@ struct WorkspaceModelTests {
         // deliberately: hydration must reconcile in the missing `.search`
         // case too, not just replay the stored order verbatim.
         store.sidebarSectionOrder = ["outline", "folder"]
-        let model = WorkspaceModel(stateStore: store)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: store)
         #expect(model.sectionOrder == [.outline, .folder, .search])
     }
 
     @Test func modelDefaultsSectionOrderWhenStoreIsEmpty() {
         let store = FakeStateStore()
         store.sidebarSectionOrder = []
-        let model = WorkspaceModel(stateStore: store)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: store)
         #expect(model.sectionOrder == SidebarSection.defaultOrder)
     }
 
@@ -268,7 +271,7 @@ struct WorkspaceModelTests {
     private func modelMoveSectionsUpdatesOrderAndStore(_ testCase: MoveSectionsCase) {
         let store = FakeStateStore()
         store.sidebarSectionOrder = testCase.initial
-        let model = WorkspaceModel(stateStore: store)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: store)
 
         model.moveSections(fromOffsets: testCase.offsets, toOffset: testCase.offset)
 
@@ -285,7 +288,7 @@ struct WorkspaceModelTests {
     @Test func modelCachesSectionExpansionIndependentlyOfStoreReads() {
         let store = FakeStateStore()
         store.sidebarSectionExpanded = ["folder": false, "outline": true]
-        let model = WorkspaceModel(stateStore: store)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: store)
 
         store.sidebarSectionExpanded = [:]
 

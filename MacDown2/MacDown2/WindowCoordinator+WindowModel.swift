@@ -19,19 +19,20 @@ extension WindowCoordinator {
             guard let self, let model else { return false }
             return await saveSessionResult(allowingSaveAsPublicationFor: model).persisted
         }
-        model.onDocumentWritten = { [weak self] url in self?.recentFileDocuments.noteWrite(of: url) }
+        model.onDocumentWritten = { [weak self] rewrite in self?.recentFileDocuments.noteWrite(rewrite) }
         return model
     }
 
     /// The one way a coordinator-owned document window controller is built
     /// around a freshly made `WorkspaceModel` (open, new, and restore paths).
-    func makeWindowController(model: WorkspaceModel) -> WindowController {
+    func makeWindowController(model: WorkspaceModel, restoringInBackground: Bool = false) -> WindowController {
         WindowController(
             model: model,
             coordinator: self,
             themeController: themeController,
             grammarRegistry: grammarRegistry,
-            fileTreePreferences: fileTreePreferences
+            fileTreePreferences: fileTreePreferences,
+            restoringInBackground: restoringInBackground
         )
     }
 }

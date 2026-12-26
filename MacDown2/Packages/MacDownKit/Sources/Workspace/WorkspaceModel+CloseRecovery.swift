@@ -33,7 +33,7 @@ extension WorkspaceModel {
         )
         if !cleanup.isAbsent {
             registerPendingRecovery(.retire(for: closingDocument))
-            lastError = recoveryCleanupWorkspaceError(cleanup, document: closingDocument)
+            lastError = recoveryCleanupError(cleanup)
         }
     }
 

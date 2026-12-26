@@ -64,10 +64,9 @@ extension TextualMarkdownPreview {
     /// genuine user scrolling already proved stable under, just with a
     /// proportional anchor instead of a fixed `.top`.
     ///
-    /// `animated` is true only for the outline sidebar's jump-to-heading
-    /// (see `ScrollSyncController.jump(toLine:)`); ordinary live scroll-sync
-    /// leaves it false so the preview snaps instantly and keeps pace with
-    /// the user's own scroll gesture rather than trailing an animation.
+    /// Explicit jumps (Outline, Go to Line) still need the same target and
+    /// landing verification with Reduce Motion. Suppress the transition
+    /// here, after choosing the destination. Live sync is always immediate.
     ///
     /// See `ScrollSyncController.previewScrollTarget(forFraction:viewportHeight:preciseBlock:)`
     /// for why the anchor it returns is 0 (`.top`-equivalent) except when the
@@ -90,7 +89,7 @@ extension TextualMarkdownPreview {
             return
         }
         let anchor = UnitPoint(x: 0, y: target.anchorY)
-        if animated {
+        if animated, !reduceMotion {
             withAnimation(.easeInOut(duration: ScrollSyncController.jumpAnimationDuration)) {
                 proxy.scrollTo(blockID, anchor: anchor)
             }

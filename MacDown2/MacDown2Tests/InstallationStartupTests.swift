@@ -1,3 +1,4 @@
+import AppKit
 import AppSettings
 import Darwin
 import FileCore
@@ -10,7 +11,7 @@ import Workspace
 @Suite("Required installation startup and managed references")
 @MainActor
 struct InstallationStartupTests {
-    @MainActor private final class Fixture {
+    @MainActor final class Fixture {
         let root: URL
         let app = "app.mostlytext.tests.startup.\(UUID().uuidString)"
         let workspace = "app.mostlytext.tests.workspace.\(UUID().uuidString)"
@@ -65,9 +66,6 @@ struct InstallationStartupTests {
                                                                                     workspaceDomain: workspace)
                                                },
                                                source: source,
-                                               validate: {
-                                                   try InstallationContentAdmission.validate($0, preferences: $1)
-                                               },
                                                relocate: {
                                                    try await InstallationManagedPaths.relocate(from: old, to: $0)
                                                },
@@ -125,85 +123,9 @@ struct InstallationStartupTests {
         #expect(imported["SUFeedURL"] as? String == "https://legacy.invalid/old.xml")
         #expect(UserDefaults.standard.persistentDomain(forName: fixture.app + ".Updates") == nil)
     }
+}
 
-    @Test func managedSnippetDraftRelocatesWithExactEpochAndOrdinaryRestore() async throws {
-        let fixture = try Fixture(); defer { fixture.cleanup() }
-        let draft = try await seedManagedDraft(fixture)
-        let originalBytes = try Data(contentsOf: fixture.old.appendingPathComponent("session.json"))
-        return try await verifyManagedDraft(
-            fixture,
-            snippet: draft.snippet,
-            draft: draft.text,
-            epoch: draft.epoch,
-            originalBytes: originalBytes
-        )
-    }
-
-    private struct ManagedDraft {
-        let snippet: URL
-        let text: String
-        let epoch: UUID
-    }
-
-    private func seedManagedDraft(_ fixture: Fixture) async throws -> ManagedDraft {
-        let snippet = fixture.old.appendingPathComponent("snippets.json")
-        try Data("{\"version\":1,\"snippets\":[]}".utf8).write(to: snippet)
-        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: snippet.path)
-        let recovery = RecoveryBuffer(recoveryDirectory: fixture.old.appendingPathComponent("Recovery"))
-        let epoch = try await recovery.mintRecoveryEpoch()
-        let draft = "{\"version\":1,\"snippets\":[]}\r\n\u{feff}日本語"
-        _ = try await recovery.saveCurrentLifetime(
-            content: draft,
-            for: snippet.absoluteString,
-            version: 1,
-            epoch: epoch
-        )
-        let session = WorkspaceSession(tabs: [
-            TabRecord(id: UUID(), fileURL: snippet,
-                      documentRecoveryEpoch: epoch, cursorPosition: 3,
-                      selectionLength: 2),
-        ])
-        let oldStore = WorkspaceSessionStore(fileURL: fixture.old.appendingPathComponent("session.json"))
-        #expect(oldStore.saveSessionVerified(session))
-        return ManagedDraft(snippet: snippet, text: draft, epoch: epoch)
-    }
-
-    private func verifyManagedDraft(_ fixture: Fixture, snippet _: URL, draft: String,
-                                    epoch: UUID, originalBytes: Data) async throws {
-        let source = try InstallationPreferences(
-            application: ["appSettings.editor": JSONEncoder().encode(EditorSettings(smartHome: false))],
-            workspace: ["sidebarVisible": false]
-        )
-        let controller = fixture.controller { source }
-        var ready = 0
-        controller.didBecomeReady = { ready += 1 }
-        #expect(ready == 0)
-        await controller.begin()
-        #expect(controller.phase == .ready && ready == 1)
-        let locations = try #require(controller.locations)
-        let migrated = try #require(WorkspaceSessionStore(fileURL: locations.session).loadSession())
-        #expect(migrated.tabs.first?.fileURL == locations.snippets.standardizedFileURL)
-        #expect(migrated.tabs.first?.documentRecoveryEpoch == epoch)
-        #expect(migrated.tabs.first?.cursorPosition == 3 && migrated.tabs.first?.selectionLength == 2)
-        let currentRecovery = RecoveryBuffer(recoveryDirectory: locations.recovery)
-        let text = try await currentRecovery.load(
-            for: locations.snippets.standardizedFileURL.absoluteString,
-            epoch: epoch
-        )
-        #expect(text?.utf8.elementsEqual(draft.utf8) == true)
-        #expect(try Data(contentsOf: fixture.old.appendingPathComponent("session.json")) == originalBytes)
-        #expect(try Data(contentsOf: locations.preservedDirectory.appendingPathComponent("session.json")) ==
-            originalBytes)
-        // No local app/GUI owner exists. The ordinary session model alone can restore this identity.
-        let tabs = TabStore(
-            sessionStore: WorkspaceSessionStore(fileURL: locations.session),
-            recoveryBuffer: currentRecovery
-        )
-        await tabs.restoreSessionIfNeeded()
-        #expect(tabs.tabs.first?.document.text.utf8.elementsEqual(draft.utf8) == true,
-                "restored count: \(tabs.tabs.count), text: \(String(reflecting: tabs.tabs.first?.document.text))")
-    }
-
+extension InstallationStartupTests {
     @Test func managedFolderBookmarkWithoutAnAliasRelocatesOnlyInsideOwnedState() async throws {
         let fixture = try Fixture(); defer { fixture.cleanup() }
         let folder = fixture.old.appendingPathComponent("Themes", isDirectory: true)
@@ -256,12 +178,66 @@ struct InstallationStartupTests {
         let source = try InstallationPreferences(application: ["development": true], workspace: nil)
         let controller = fixture.controller { source }
         var ready = 0; controller.didBecomeReady = { ready += 1 }
+        let windowController = LegacyImportWindowController(startup: controller)
+        let window = try #require(windowController.window)
+        defer { window.close() }
+        windowController.showWindow(nil)
         await controller.begin()
         #expect(controller.phase == .preservedReview && ready == 0)
+        window.contentView?.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        try await Task.sleep(for: .milliseconds(80))
+        #expect(window.contentView?.bounds.size == NSSize(width: 590, height: 540))
         #expect(controller.hasSeparateDevelopmentBackup)
+        let published = try #require(controller.locations)
+        #expect(controller.reviewDirectory == published.preservedDirectory)
+        #expect(controller.reviewDirectory?.deletingLastPathComponent().lastPathComponent == "installation-v1")
         await controller.continueWithCurrentInstallation()
         #expect(controller.phase == .ready && ready == 1)
         #expect(UserDefaults.standard.persistentDomain(forName: fixture.app)?["current"] as? Bool == true)
         #expect(UserDefaults.standard.persistentDomain(forName: fixture.app)?["development"] == nil)
+    }
+}
+
+extension InstallationStartupTests {
+    @Test func unreadableReferencedDraftBlocksLaunchUntilTheSamePayloadCanBeRead() async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let recovery = RecoveryBuffer(recoveryDirectory: fixture.old.appendingPathComponent("Recovery"))
+        let epoch = try await recovery.mintRecoveryEpoch()
+        let id = UUID().uuidString
+        let draft = "\u{feff}Résumé\r\n本文"
+        try #require(await recovery.saveCurrentLifetime(content: draft, for: id, version: 1, epoch: epoch))
+        let tab = TabRecord(id: UUID(), untitledDocumentID: id, documentRecoveryEpoch: epoch)
+        let file = fixture.old.appendingPathComponent("session.json")
+        try #require(WorkspaceSessionStore(fileURL: file).saveSessionVerified(WorkspaceSession(tabs: [tab])))
+        let payload = await recovery.recoveryLocation(for: id, epoch: epoch)
+        try Data([0xFF]).write(to: payload)
+        let controller = fixture.controller { try InstallationPreferences(application: nil, workspace: nil) }
+        var ready = 0
+        controller.didBecomeReady = { ready += 1 }
+        await controller.begin()
+        #expect(controller.phase == .blocked && controller.canQuitWithoutSession && ready == 0)
+        let current = fixture.final.appendingPathComponent("installation-v1/State")
+        let session = current.appendingPathComponent("session.json")
+        let record = try #require(WorkspaceSessionStore(fileURL: session).loadSession()?.tabs.first)
+        #expect(record.id == tab.id && record.documentRecoveryEpoch == epoch)
+        let published = current.appendingPathComponent("Recovery").appendingPathComponent(payload.lastPathComponent)
+        #expect(try Data(contentsOf: published) == Data([0xFF]))
+        try Data(draft.utf8).write(to: published)
+        await controller.begin()
+        #expect(controller.phase == .ready && ready == 1)
+        #expect(try Data(contentsOf: payload) == Data([0xFF]))
+        let receipt = try #require(controller.takeLaunchRecovery())
+        #expect(controller.takeLaunchRecovery() == nil)
+        // A second read could fail. Ordinary restore must use the admitted
+        // bytes and original lifetime without consulting a different store.
+        try Data([0xFF]).write(to: published)
+        let tabs = TabStore(sessionStore: WorkspaceSessionStore(fileURL: session), recoveryBuffer: receipt.buffer)
+        await tabs.restoreSessionIfNeeded(using: receipt)
+        let document = try #require(tabs.tabs.first?.document)
+        #expect(document.recoveryEpoch == epoch)
+        #expect(document.text.utf8.elementsEqual(draft.utf8))
+        #expect(document.state == .dirty)
     }
 }

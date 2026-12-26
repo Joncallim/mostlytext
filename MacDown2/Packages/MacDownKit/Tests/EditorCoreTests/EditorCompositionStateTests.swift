@@ -64,3 +64,169 @@ struct EditorCompositionStateTests {
         #expect(system.lineIndex == EditorLineIndex(text: system.text as NSString))
     }
 }
+
+extension EditorCompositionStateTests {
+    @Test func repeatedMarkedEditsStaySeparateFromTypingAndReplayInBothDirections() async throws {
+        let source = "👩🏻‍💻\r\n"
+        let model = CompositionReplacementModel(source)
+        let (system, window) = mountCompositionEditor(model)
+        defer { window.orderOut(nil) }
+        let view = system.textView
+        try #require(window.makeFirstResponder(view))
+        system.selectedRange = NSRange(location: source.utf16.count, length: 0)
+        func settle(_ suffix: String) async throws {
+            try await waitForUndoBoundary(in: system, window: window)
+            let expected = source + suffix
+            #expect(system.text.utf8.elementsEqual(expected.utf8))
+            #expect(model.text.utf8.elementsEqual(expected.utf8))
+            #expect(system.lineIndex == EditorLineIndex(text: expected as NSString))
+            #expect(!view.hasMarkedText())
+            #expect(view.undoManager === system.undoManager)
+            #expect(NSMaxRange(view.selectedRange()) <= expected.utf16.count)
+        }
+        view.insertText("X", replacementRange: unset)
+        try await settle("X")
+        view.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
+        view.insertText("日本", replacementRange: unset)
+        try await settle("X日本")
+        view.insertText("Y", replacementRange: unset)
+        try await settle("X日本Y")
+        for _ in 0 ..< 2 {
+            for suffix in ["X日本", "X", ""] {
+                try #require(system.undoManager.canUndo)
+                system.undoManager.undo()
+                try await settle(suffix)
+            }
+            #expect(!system.undoManager.canUndo)
+            for suffix in ["X", "X日本", "X日本Y"] {
+                try #require(system.undoManager.canRedo)
+                system.undoManager.redo()
+                try await settle(suffix)
+            }
+            #expect(!system.undoManager.canRedo)
+        }
+        system.selectedRange = NSRange(location: system.text.utf16.count, length: 0)
+        view.setMarkedText("β", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
+        view.unmarkText()
+        try await settle("X日本Yβ")
+        try #require(system.undoManager.canUndo)
+        system.undoManager.undo()
+        try await settle("X日本Y")
+        try #require(system.undoManager.canRedo)
+        system.undoManager.redo()
+        try await settle("X日本Yβ")
+    }
+
+    private func waitForUndoBoundary(in system: EditorTextSystem, window: NSWindow) async throws {
+        // Direct text input can leave a sleeping application with no next
+        // event to close its automatic undo group. Wake the outer event
+        // loop without closing a group on the editor's behalf.
+        if let application = NSApp, application.isRunning, system.undoManager.groupingLevel > 0,
+           let boundary = NSEvent.otherEvent(
+               with: .applicationDefined, location: .zero, modifierFlags: [],
+               timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+               context: nil, subtype: 0, data1: 0, data2: 0
+           ) {
+            application.postEvent(boundary, atStart: false)
+        }
+        for _ in 0 ..< 100 where system.undoManager.groupingLevel > 0 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(system.undoManager.groupingLevel == 0)
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func aPendingReloadPreemptsTheNextReplay(redo: Bool, marked: Bool) throws {
+        let source = "hello world"
+        let model = CompositionReplacementModel(source)
+        let (system, window) = mountCompositionEditor(model)
+        defer { window.orderOut(nil) }
+        let view = system.textView
+        try #require(window.makeFirstResponder(view))
+        system.selectedRange = NSRange(location: 5, length: 0)
+        if marked {
+            view.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0), replacementRange: unset)
+        }
+        view.insertText("你好", replacementRange: unset)
+        try #require(model.text == "hello你好 world")
+        if redo {
+            system.undoManager.undo()
+            try #require(model.text == source)
+            try #require(system.undoManager.canRedo)
+        }
+        // The reload is visible to the binding just before the editor's
+        // pending render. An inverse must never address the new storage.
+        model.text = "z"
+        if redo {
+            system.undoManager.redo()
+        } else {
+            system.undoManager.undo()
+        }
+        #expect(model.text == "z")
+        #expect(system.text == "z")
+        #expect(!system.undoManager.canRedo)
+        #expect(!system.undoManager.canUndo)
+        #expect(system.lineIndex == EditorLineIndex(text: "z"))
+        system.selectedRange = NSRange(location: 1, length: 0)
+        view.insertText("!", replacementRange: unset)
+        #expect(model.text == "z!")
+        system.undoManager.undo()
+        #expect(model.text == "z")
+        #expect(!system.undoManager.canUndo)
+    }
+
+    @Test func replacementFromInsideAnUndoActionRetiresItsOwnInverse() {
+        let (system, window) = mounted("old text")
+        defer { window.orderOut(nil) }
+        let history = system.undoManager
+        history.registerUndo(withTarget: system) { target in
+            target.setText("z")
+            target.undoManager.registerUndo(withTarget: target) { $0.setText("stale") }
+        }
+        history.undo()
+        #expect(system.text == "z")
+        #expect(!history.canUndo)
+        #expect(!history.canRedo)
+    }
+
+    @Test(arguments: ["untouched", "marked", "replayed"])
+    func discardingAViewWithPendingOrReplayedMarkedInputReleasesItsOwner(path: String) async throws {
+        weak var owner: EditorTextSystem?
+        weak var editor: NSTextView?
+        weak var host: NSWindow?
+        weak var manager: UndoManager?
+        autoreleasepool {
+            let store = EditorTextSystemStore()
+            let system = store.system(for: "tab", initialText: "sample", configuration: .default)
+            let window = support.mountInWindow(system)
+            window.isReleasedWhenClosed = false
+            window.makeFirstResponder(system.textView)
+            owner = system
+            manager = system.undoManager
+            host = window
+            editor = system.textView
+            system.selectedRange = NSRange(location: 6, length: 0)
+            if path != "untouched" {
+                let caret = NSRange(location: 1, length: 0)
+                system.textView.setMarkedText("か", selectedRange: caret, replacementRange: unset)
+            }
+            if path == "replayed" {
+                system.textView.unmarkText()
+                system.undoManager.undo()
+                system.undoManager.redo()
+            }
+            window.makeFirstResponder(nil)
+            window.contentView = nil
+            store.evict("tab")
+            window.close()
+        }
+        let started = ContinuousClock.now
+        while editor != nil, started.duration(to: .now) < .seconds(3) {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        print("Closed \(path) \(started.duration(to: .now)), host gone \(host == nil), manager gone \(manager == nil)")
+        #expect(owner == nil)
+        #expect(manager == nil)
+        #expect(editor == nil)
+    }
+}

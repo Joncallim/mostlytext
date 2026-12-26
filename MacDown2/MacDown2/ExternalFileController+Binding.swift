@@ -32,15 +32,14 @@ extension ExternalFileController {
     }
 
     func synchronize(with document: FileDocument?) {
-        guard !disposed else { return }
+        // A deferred panel can return after another tab became active.
+        // Preserve this tab's watcher and any inactive-draft retry.
+        guard !disposed, ownsActiveTab else { return }
 
-        // Save As can replace an unavailable source with a healthy destination
-        // before rebinding its watcher. The old source's warning must not
-        // follow the newly published document; a cancelled or failed Save As
-        // leaves backingState unavailable and keeps the warning visible.
-        if case .unavailable = notice, document?.backingState == .available {
-            notice = .none
-        }
+        // A successful Save As can publish a healthy destination before
+        // rebinding. Its first observation may be a no-op. Retire the old
+        // choice here, while a cancelled or failed save keeps it intact.
+        retireResolvedDecision(for: document)
 
         if let move = pendingMove,
            move.source.id != document?.id || move.source.recoveryEpoch != document?.recoveryEpoch {
@@ -66,6 +65,18 @@ extension ExternalFileController {
         }
 
         bind(fileURL: fileURL.standardizedFileURL, document: document, generation: generation)
+    }
+
+    /// A watcher can reconcile an identical disk version without replacing
+    /// editor text or rebinding. Only retire file decisions. A pending
+    /// recovery or monitoring failure has an independent lifecycle.
+    func retireResolvedDecision(for document: FileDocument?) {
+        guard let document, document.backingState == .available, document.state != .conflict else { return }
+        latestExternalSnapshot = nil
+        switch notice {
+        case .unavailable, .conflict: notice = .none
+        default: break
+        }
     }
 
     private func updateExistingBinding(with document: FileDocument?) -> Bool {

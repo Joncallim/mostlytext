@@ -71,3 +71,48 @@ struct CommandStateRefreshTests {
         )
     }
 }
+
+extension DocumentWindowSettingsTests {
+    /// A menu key equivalent can reach the command directly, without
+    /// an event in DocumentWindow or a query edit in NSTextField.
+    @Test(arguments: [false, true])
+    func findRefreshesFormattingBeforeTyping(escape: Bool) async throws {
+        let domain = "find-commands-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        defer {
+            coordinator.controllers.forEach { $0.close() }
+            coordinator.saveTask?.cancel()
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(domain).appendingPathComponent("a.md")
+        let bytes = Data("- item".utf8)
+        try bytes.write(to: url)
+        await coordinator.openDocument(at: url, useAmbientWindow: false)
+        let controller = try #require(coordinator.controllers.first)
+        let window = try #require(controller.window)
+        let id = try #require(controller.model.tabStore.activeTabID)
+        let editor = try #require(controller.editorStore.existingSystem(for: id.uuidString))
+        window.contentView?.layoutSubtreeIfNeeded()
+        try #require(window.makeFirstResponder(editor.textView))
+        try #require(coordinator.canPerformMarkdownEditingCommand)
+        let beforeFind = coordinator.commandStateRevision
+        coordinator.toggleFind()
+        let fieldEditor = try #require(window.firstResponder as? NSTextView)
+        try #require(fieldEditor.isFieldEditor && fieldEditor !== editor.textView)
+        #expect(!coordinator.canPerformMarkdownEditingCommand)
+        #expect(coordinator.commandStateRevision != beforeFind)
+        #expect(!coordinator.performMarkdownEditingCommand(.bold))
+
+        let beforeClose = coordinator.commandStateRevision
+        if escape {
+            fieldEditor.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
+        } else {
+            coordinator.toggleFind()
+        }
+        #expect(window.firstResponder === editor.textView)
+        #expect(coordinator.canPerformMarkdownEditingCommand)
+        #expect(coordinator.commandStateRevision != beforeClose)
+        #expect(Data(editor.text.utf8) == bytes)
+        #expect(try Data(contentsOf: url) == bytes)
+    }
+}

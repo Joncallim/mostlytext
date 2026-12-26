@@ -40,12 +40,12 @@ extension EditorTextView {
         let frame = fragment.layoutFragmentFrame
         let extra = system.trailingEmptyLine(in: fragment, startingAt: offset)
         if system.lineIndex.line(atUTF16Offset: offset) == activeLine {
-            fillBand(top: frame.minY + insetTop, height: extra?.typographicBounds.minY ?? frame.height,
+            fillBand(top: frame.minY + insetTop, height: extra?.bounds.minY ?? frame.height,
                      visible: visible)
         }
         if activeLine == system.lineIndex.lineCount, let extra {
-            fillBand(top: frame.minY + extra.typographicBounds.minY + insetTop,
-                     height: extra.typographicBounds.height, visible: visible)
+            fillBand(top: frame.minY + extra.bounds.minY + insetTop,
+                     height: extra.bounds.height, visible: visible)
         }
     }
 

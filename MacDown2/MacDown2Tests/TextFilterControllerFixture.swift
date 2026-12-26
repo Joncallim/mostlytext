@@ -16,18 +16,21 @@ extension TextFilterCoordinatorTests {
         text: String = "one two", mountWorkspace: Bool = true,
         workspaceStateStore: (any WorkspaceStateStoring)? = nil
     ) throws -> Fixture {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            // A prior window's debounced save must not become this fixture's launch session.
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
             appSettings: AppSettingsModel(),
-            workspaceStateStore: workspaceStateStore ?? WorkspaceStateStore()
+            workspaceStateStore: workspaceStateStore ?? TestWorkspaceStateStore()
         )
         let model = coordinator.makeWindowModel()
-        let document = FileDocument(text: text)
+        let document = FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer)
         model.tabStore.newTab(document: document)
         let tabID = try #require(model.tabStore.activeTab).id
         let content: NSViewController?

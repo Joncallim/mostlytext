@@ -7,6 +7,10 @@ import Workspace
 @MainActor
 final class DocumentWindow: NSWindow {
     weak var coordinator: WindowCoordinator?
+    /// Zero belongs to files and the launch session. A live untitled
+    /// window can keep input ahead of an older application open.
+    var newDocumentGeneration: UInt = 0
+    var newDocumentFocus: NewDocumentFocus?
     let usesComponentDocumentProxyFixture = ComponentTestHostPresentation.isCurrentComponentHost
     private var componentRepresentedURL: URL?
     private(set) var componentProxyAssignmentCount = 0
@@ -28,7 +32,59 @@ final class DocumentWindow: NSWindow {
         }
     }
 
+    /// AppKit resizes each inactive window as siblings join its tab group.
+    /// Keep the real window and all its document owners, but install its
+    /// SwiftUI controller only when a reader can see or interact with it.
+    private var restoredContent: NSViewController?
+
+    static func make(content: NSViewController, restoringInBackground: Bool) -> DocumentWindow {
+        guard restoringInBackground else { return DocumentWindow(contentViewController: content) }
+        let inactive = NSViewController()
+        inactive.view = NSView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+        let window = DocumentWindow(contentViewController: inactive)
+        window.restoredContent = content
+        return window
+    }
+
+    func discardRestoredContent() {
+        restoredContent = nil
+    }
+
+    func displayRestoredContent() {
+        guard let content = restoredContent else { return }
+        restoredContent = nil
+        let original = frame
+        contentViewController = content
+        if frame != original {
+            setFrame(original, display: false)
+        }
+    }
+
+    override func becomeKey() {
+        displayRestoredContent()
+        super.becomeKey()
+    }
+
+    override func becomeMain() {
+        displayRestoredContent()
+        super.becomeMain()
+    }
+
+    override func resignKey() {
+        newDocumentFocus = nil
+        super.resignKey()
+    }
+
     override func sendEvent(_ event: NSEvent) {
+        if newDocumentFocus != nil {
+            switch event.type {
+            case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+                newDocumentFocus = nil
+            case .keyDown:
+                guard routeNewDocumentKey(event) else { return }
+            default: break
+            }
+        }
         super.sendEvent(event)
         if Self.shouldRefreshCommandState(for: event) {
             coordinator?.commandStateDidChange()
@@ -84,5 +140,15 @@ final class DocumentWindow: NSWindow {
         default:
             return false
         }
+    }
+}
+
+extension WindowController {
+    /// A detached tab can become visible in an inactive app without
+    /// becoming key. Prepare that window too, unless it has closed.
+    func windowDidChangeOcclusionState(_ notification: Notification) {
+        guard !isClosed, let window = window as? DocumentWindow,
+              notification.object as AnyObject === window, window.occlusionState.contains(.visible) else { return }
+        window.displayRestoredContent()
     }
 }

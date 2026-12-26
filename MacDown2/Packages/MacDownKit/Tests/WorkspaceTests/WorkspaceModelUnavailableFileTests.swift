@@ -6,6 +6,8 @@ import Testing
 @MainActor
 @Suite("WorkspaceModel unavailable file save")
 struct WorkspaceModelUnavailableFileTests {
+    private let storage = WorkspaceTestStorage()
+
     @Test func unavailableDocumentUsesSaveAsInsteadOfRecreatingTheOldPath() async throws {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }
@@ -13,10 +15,10 @@ struct WorkspaceModelUnavailableFileTests {
         let newURL = directory.appendingPathComponent("recovered.md")
         let panel = FakeFilePanelProvider()
         panel.nextSaveURL = newURL
-        let document = FileDocument(fileURL: oldURL, text: "keep")
+        let document = FileDocument(fileURL: oldURL, text: "keep", recoveryBuffer: storage.buffer)
             .updatingText("keep")
             .markingBackingUnavailable(.missingOrMoved)
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let tabStore = storage.makeTabStore()
         tabStore.newTab(document: document)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore(), panel: panel)
 

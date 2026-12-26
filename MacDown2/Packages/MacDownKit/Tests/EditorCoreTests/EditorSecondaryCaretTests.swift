@@ -2,6 +2,7 @@ import AppKit
 @testable import EditorCore
 import Foundation
 import Testing
+import TextSearch
 
 /// EPIC-22 Slice 3b-i — the multi-caret rendering foundation §6.10
 /// designed: every caret beyond the primary one lives only in
@@ -22,10 +23,10 @@ struct EditorSecondaryCaretTests {
     }
 
     private func mount(
-        text: String,
+        text: String, configuration: EditorConfiguration = .default,
         frame: NSRect = NSRect(x: 0, y: 0, width: 200, height: 80)
     ) throws -> Mounted {
-        let system = EditorTextSystem(identity: UUID().uuidString, initialText: text, configuration: .default)
+        let system = EditorTextSystem(identity: UUID().uuidString, initialText: text, configuration: configuration)
         let textView = try #require(system.textView as? EditorTextView)
         let scrollView = NSScrollView(frame: frame)
         scrollView.documentView = textView
@@ -46,8 +47,9 @@ struct EditorSecondaryCaretTests {
     /// `NSImage(size:flipped:drawingHandler:)` is the correct technique here
     /// (a hand-built bitmap context does not auto-flip; `cacheDisplay`
     /// unreliably captures `draw(_:)`'s output for a layer-backed view).
-    private func render(_ textView: EditorTextView, dirtyRect: NSRect? = nil) throws -> NSBitmapImageRep {
-        let bounds = textView.bounds
+    private func render(_ textView: EditorTextView, dirtyRect: NSRect? = nil,
+                        canvas: NSRect? = nil) throws -> NSBitmapImageRep {
+        let bounds = canvas ?? textView.bounds
         let rectToDraw = dirtyRect ?? bounds
         let image = NSImage(size: bounds.size, flipped: true) { _ in
             textView.draw(rectToDraw)
@@ -65,6 +67,120 @@ struct EditorSecondaryCaretTests {
             for pixelY in 0 ..< bitmap.pixelsHigh {
                 guard let pixel = bitmap.colorAt(x: pixelX, y: pixelY)?.usingColorSpace(.deviceRGB) else { continue }
                 if pixel.redComponent - max(pixel.greenComponent, pixel.blueComponent) > 0.3 {
+                    count += 1
+                }
+            }
+        }
+        return count
+    }
+
+    @Test(arguments: [false, true])
+    func mixedSearchShowsEveryReplacementTarget(trailingCaret: Bool) async throws {
+        let text = "zero cat top"
+        let mounted = try mount(text: text)
+        defer { mounted.window.orderOut(nil) }
+        let system = mounted.system
+        let view = mounted.textView
+        let query = trailingCaret ? "(?=zero)|cat|(?=top)" : "(?=zero)|cat"
+        let model = EditorFindModel(query: query, options: SearchOptions(isRegex: true))
+        try #require(await model.updateMatches(in: text))
+        let targets = try #require(model.selectionSetForAllMatches)
+        let caret = NSRange(location: 0, length: 0)
+        let word = NSRange(location: 5, length: 3)
+        let trailing = NSRange(location: 9, length: 0)
+        let expected = trailingCaret ? [caret, word, trailing] : [caret, word]
+        try #require(targets.ranges == expected && targets.primaryRange == caret)
+        system.selectedRange = caret
+        let baseline = try render(view)
+        system.selectionSet = targets
+        system.scrollToVisible(utf16Range: caret)
+        system.setFindHighlights(matches: [], currentIndex: nil)
+        try #require(system.selectionSet == targets)
+        // The bitmap covers our drawing pass. A native selection can be
+        // composited separately, so verify that AppKit really fell back.
+        try #require(view.selectedRanges.map(\.rangeValue) == [caret])
+        let highlighted = try render(view)
+        let frame = view.convert(mounted.window.convertFromScreen(
+            view.firstRect(forCharacterRange: word, actualRange: nil)
+        ), from: nil)
+        try #require(frame.width > 0 && frame.height > 0)
+        #expect(changedPixels(baseline, highlighted, in: frame, bounds: view.bounds) > 10)
+        system.selectionSet = EditorSelectionSet(ranges: [caret, trailing], primaryIndex: 0)
+        let carets = try render(view)
+        #expect(changedPixels(baseline, carets, in: frame, bounds: view.bounds) == 0)
+        system.selectionSet = targets
+        view.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(system.text == (trailingCaret ? "xzero x xtop" : "xzero x top"))
+        try #require(system.undoManager.canUndo)
+        system.undoManager.undo()
+        #expect(system.text == text)
+    }
+
+    @Test(arguments: [false, true])
+    func fallbackWordAtTheVisibleEdge(longLine: Bool) throws {
+        var config = EditorConfiguration.default
+        config.wrapsLines = !longLine
+        let text = "zero cat " + (longLine ? String(repeating: "a", count: 65536)
+            : String(repeating: "\nnext", count: 24))
+        let mounted = try mount(text: text, configuration: config)
+        defer { mounted.window.orderOut(nil) }
+        let view = mounted.textView
+        let clip = try #require(view.enclosingScrollView?.contentView)
+        let canvas = NSRect(x: 0, y: 0, width: 200, height: 80)
+        view.frame.size.height = longLine ? 80 : 640
+        let caret = NSRange(location: 2, length: 0)
+        let word = NSRange(location: 5, length: 3)
+        mounted.system.selectedRange = caret
+        let frame = view.convert(mounted.window.convertFromScreen(
+            view.firstRect(forCharacterRange: word, actualRange: nil)
+        ), from: nil)
+        try #require(frame.width > 8 && frame.height > 6)
+        if !longLine {
+            clip.scroll(to: NSPoint(x: 0, y: frame.maxY - 5))
+            try #require(view.visibleRect.minY > frame.minY)
+        }
+        let dirty = frame.intersection(view.visibleRect)
+        try #require(dirty.height > 2)
+        let baseline = try render(view, dirtyRect: dirty, canvas: canvas)
+        mounted.system.selectionSet = EditorSelectionSet(ranges: [caret, word], primaryIndex: 0)
+        try #require(view.selectedRanges.map(\.rangeValue) == [caret])
+        let painted = try render(view, dirtyRect: dirty, canvas: canvas)
+        #expect(changedPixels(baseline, painted, in: dirty, bounds: canvas) > 10)
+    }
+
+    @Test(arguments: [8, 8192])
+    func oneRowOfMatchesOnlyNeedsThatRowsTextSegments(count: Int) throws {
+        let mounted = try mount(text: "zero " + String(repeating: "cat ", count: count))
+        defer { mounted.window.orderOut(nil) }
+        let view = mounted.textView
+        let words = (0 ..< count).map { NSRange(location: 5 + $0 * 4, length: 3) }
+        let targets = EditorSelectionSet(ranges: [NSRange(location: 0, length: 0)] + words, primaryIndex: 0)
+        func wordRect(_ word: NSRange) -> NSRect {
+            view.convert(mounted.window.convertFromScreen(
+                view.firstRect(forCharacterRange: word, actualRange: nil)
+            ), from: nil)
+        }
+        let first = wordRect(words[0])
+        let dirty = NSRect(x: 0, y: first.midY, width: 200, height: 1)
+        try #require(wordRect(words[7]).minY > dirty.maxY)
+        let expected = words.prefix(8).filter { wordRect($0).intersects(dirty) }
+        try #require(!expected.isEmpty)
+        var observed: [NSRange] = []
+        view.forEachMissingWord(targets, system: mounted.system, in: dirty) { observed.append($0) }
+        #expect(observed.count == expected.count)
+        #expect(Array(observed.prefix(8)) == expected)
+    }
+
+    private func changedPixels(_ before: NSBitmapImageRep, _ after: NSBitmapImageRep,
+                               in target: NSRect, bounds: NSRect) -> Int {
+        var count = 0
+        for pixelY in 0 ..< before.pixelsHigh {
+            for pixelX in 0 ..< before.pixelsWide {
+                let point = NSPoint(x: (CGFloat(pixelX) + 0.5) * bounds.width / CGFloat(before.pixelsWide),
+                                    y: (CGFloat(pixelY) + 0.5) * bounds.height / CGFloat(before.pixelsHigh))
+                guard target.contains(point) || target.contains(NSPoint(x: point.x, y: bounds.height - point.y))
+                else { continue }
+                if before.colorAt(x: pixelX, y: pixelY) != after.colorAt(x: pixelX, y: pixelY) {
                     count += 1
                 }
             }

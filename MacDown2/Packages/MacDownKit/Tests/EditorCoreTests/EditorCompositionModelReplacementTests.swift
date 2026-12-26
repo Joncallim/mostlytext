@@ -4,8 +4,12 @@ import Foundation
 import SwiftUI
 import Testing
 
-private final class CompositionReplacementModel: ObservableObject {
-    @Published var text = "hello world"
+final class CompositionReplacementModel: ObservableObject {
+    @Published var text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
 }
 
 private struct CompositionReplacementHost: View {
@@ -29,6 +33,28 @@ private struct CompositionReplacementHost: View {
     }
 }
 
+/// Mount through EditorView so the same observer as in the app publishes
+/// undo and redo even when AppKit omits the ordinary edit notification.
+@MainActor
+func mountCompositionEditor(_ model: CompositionReplacementModel) -> (EditorTextSystem, NSWindow) {
+    let configuration = EditorConfiguration.default
+    let store = EditorTextSystemStore()
+    let identity = UUID().uuidString
+    let hosting = NSHostingView(rootView: CompositionReplacementHost(
+        model: model, store: store, identity: identity, configuration: configuration
+    ))
+    let window = NSWindow(
+        contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled],
+        backing: .buffered, defer: false
+    )
+    window.animationBehavior = .none
+    window.contentView = hosting
+    window.makeKeyAndOrderFront(nil)
+    hosting.layoutSubtreeIfNeeded()
+    let system = store.system(for: identity, initialText: model.text, configuration: configuration)
+    return (system, window)
+}
+
 /// Final-head review (bcaea668) P1: while marked text is open `updateNSView` skips the model push, and the commit then
 /// published the view's STALE text over a model replacement (external reload, Use Disk Version, Replace in Folder),
 /// after which the next Save overwrote the external content with no conflict prompt.
@@ -36,23 +62,9 @@ private struct CompositionReplacementHost: View {
 struct EditorCompositionModelReplacementTests {
     /// Opens a composition ("ni"), optionally replaces the model text meanwhile, commits "你好", and returns the model.
     private func commitComposition(replacingModelWith replacement: String?) -> String {
-        let configuration = EditorConfiguration.default
-        let store = EditorTextSystemStore()
-        let identity = UUID().uuidString
-        let model = CompositionReplacementModel()
-        let hosting = NSHostingView(rootView: CompositionReplacementHost(
-            model: model, store: store, identity: identity, configuration: configuration
-        ))
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled],
-            backing: .buffered, defer: false
-        )
-        window.animationBehavior = .none
-        window.contentView = hosting
-        window.makeKeyAndOrderFront(nil)
-        hosting.layoutSubtreeIfNeeded()
+        let model = CompositionReplacementModel("hello world")
+        let (system, window) = mountCompositionEditor(model)
         defer { window.orderOut(nil) }
-        let system = store.system(for: identity, initialText: model.text, configuration: configuration)
         window.makeFirstResponder(system.textView)
         system.selectedRange = NSRange(location: 5, length: 0)
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
@@ -65,13 +77,26 @@ struct EditorCompositionModelReplacementTests {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
         system.textView.insertText("你好", replacementRange: unset)
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+        if let replacement {
+            #expect(system.text == replacement)
+            #expect(!system.undoManager.canUndo)
+            #expect(!system.undoManager.canRedo)
+            system.selectedRange = NSRange(location: replacement.utf16.count, length: 0)
+            system.textView.insertText("!", replacementRange: unset)
+            #expect(system.text == replacement + "!")
+            system.undoManager.undo()
+            #expect(system.text == replacement)
+            #expect(!system.undoManager.canUndo)
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+        }
         return model.text
     }
 
     @Test func aModelReplacementDuringACompositionIsNotRevertedByTheCommit() {
         let result = commitComposition(replacingModelWith: "EXTERNAL VERSION FROM DISK")
 
-        #expect(result.contains("EXTERNAL VERSION FROM DISK"), "model after commit: \(result)")
+        #expect(result == "EXTERNAL VERSION FROM DISK", "model after commit: \(result)")
+        #expect(commitComposition(replacingModelWith: "z") == "z")
     }
 
     /// Control: without a model replacement the commit is published as before.

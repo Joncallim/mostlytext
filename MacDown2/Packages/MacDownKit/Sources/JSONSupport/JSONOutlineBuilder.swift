@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// A source-neutral outline node (EPIC-11 §3.4).
@@ -9,6 +10,8 @@ import Foundation
 /// before outline construction, so a key path is unambiguous; repeated array
 /// elements remain distinct by index. Paths remain remappable across edits
 /// and formatting because they are derived from structure, not ordinals.
+/// Long paths compact to a reserved digest before any children extend them.
+/// Clients must treat IDs as opaque and use the tree to find ancestors.
 public struct ContentOutlineItem: Sendable, Equatable, Identifiable {
     public let id: String
     public let title: String
@@ -106,12 +109,13 @@ public enum JSONOutlineBuilder {
     }
 
     private static func build(_ node: JSONNode, path: String, title: String, depth: Int) -> ContentOutlineItem {
+        let boundedPath = compactIfNeeded(path)
         let children: [ContentOutlineItem] = switch node.value {
         case let .object(members):
             members.map { member in
                 build(
                     member.value,
-                    path: objectMemberPath(member.key, parent: path),
+                    path: objectMemberPath(member.key, parent: boundedPath),
                     title: memberTitle(member),
                     depth: depth + 1
                 )
@@ -120,7 +124,7 @@ public enum JSONOutlineBuilder {
             elements.enumerated().map { index, element in
                 build(
                     element,
-                    path: "\(path)[\(index)]",
+                    path: "\(boundedPath)[\(index)]",
                     title: elementTitle(element, index: index),
                     depth: depth + 1
                 )
@@ -129,12 +133,22 @@ public enum JSONOutlineBuilder {
             []
         }
         return ContentOutlineItem(
-            id: path,
+            id: boundedPath,
             title: title,
             lineRange: node.lineRange,
             sourceRange: node.sourceRange,
             children: children
         )
+    }
+
+    /// A long key above an array would otherwise be retained once per
+    /// element. Compact before recurring so each child copies at most 128
+    /// bytes from its parent. No ordinary path starts with "$#". The digest
+    /// sees the exact encoded segments, including distinct Unicode spellings.
+    private static func compactIfNeeded(_ path: String) -> String {
+        guard path.utf8.count > 128 else { return path }
+        let digest = SHA256.hash(data: Data(path.utf8))
+        return "$#" + Data(digest).base64EncodedString()
     }
 
     private static func objectMemberPath(_ key: String, parent: String) -> String {

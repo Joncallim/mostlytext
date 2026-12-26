@@ -11,6 +11,26 @@ TESTS = SCRIPTS.parents[1] / 'MacDown2/MacDown2Tests'
 COPY = 'aNoWriteNativeCopyCannotReuseAnEarlierImage'
 
 
+def initial_counts():
+    """Count methods, not arguments, in the workflow's first native selection."""
+    workflow = (SCRIPTS.parent / 'workflows/preview-grant-probe.yml').read_text()
+    selection, end, _ = workflow.partition('actual-initial.xcresult')
+    suites = re.findall(r'-only-testing:MacDown2Tests/(\w+)', selection)
+    release = 'SecuredPreviewReleaseProbeTests'
+    if not end or len(suites) != 18 or len(set(suites)) != len(suites) or release not in suites:
+        raise ValueError('Review the native Preview selection')
+    counts = {}
+    for suite in suites:
+        files = [*TESTS.glob(suite + '*.swift'),
+                 *(TESTS.parent / 'Packages/MacDownKit/Tests/PreviewTests').glob(suite + '*.swift')]
+        source = '\n'.join(p.read_text() for p in files)
+        names = re.findall(r'^\s*@Test(?:\([^\n]*\))?\s+(?:@MainActor\s+)?func\s+(\w+)\(', source, re.M)
+        if not names or len(names) != len(set(names)) or len(names) != len(re.findall(r'@Test\b', source)):
+            raise ValueError('Review the actual native methods in ' + suite)
+        counts[suite] = len(names)
+    return {'Debug': sum(counts.values()) - counts[release], 'Release': sum(counts.values())}
+
+
 def mounted_functions():
     files = list(TESTS.glob('SecuredMarkdownMountedTests*.swift'))
     source = '\n'.join(p.read_text() for p in files)
@@ -78,6 +98,20 @@ class SuiteContract(unittest.TestCase):
     def test_both_actual_native_controllers_cover_the_real_swift_suite(self):
         check_experiments(self.experiments, self.functions, self.viewport_count)
         check_result_policy(count_expression(self.results), self.functions, self.viewport_count)
+
+    def test_initial_results_require_every_selected_method(self):
+        code = compile(ast.Expression(count_expression(self.results)), '<native-count-policy>', 'eval')
+        pins = [n.value for n in self.results.body if isinstance(n, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == 'INITIAL_TESTS' for t in n.targets)]
+        self.assertEqual(len(pins), 1)
+        values = ast.literal_eval(pins[0])
+        expected = initial_counts()
+        self.assertEqual(values, expected)
+        for configuration, count in expected.items():
+            with self.subTest(configuration=configuration):
+                args = SimpleNamespace(configuration=configuration, pair='viewport')
+                context = {'INITIAL_TESTS': values, 'args': args, 'phase': 'initial'}
+                self.assertEqual(eval(code, {'__builtins__': {}}, context), count)
 
     def test_previous_three_function_experiments_are_refused(self):
         class PreviousCount(ast.NodeTransformer):

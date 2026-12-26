@@ -4,6 +4,7 @@ import Foundation
 public extension TabStore {
     private struct RenameChange {
         let index: Int
+        let tabID: UUID
         let document: FileDocument
         let replacement: FileDocument
     }
@@ -13,19 +14,9 @@ public extension TabStore {
         let rollbackEpoch: UUID
     }
 
-    private enum RecoveryRollbackOutcome {
-        case restored
-        case mixed
-    }
-
     private enum RecoveryMigrationAttempt {
         case completed([AppliedRecoveryMigration])
         case failed([AppliedRecoveryMigration])
-    }
-
-    private enum RenamePublishPlan {
-        case publish([RenameChange], [AppliedRecoveryMigration], requiresSessionPublication: Bool)
-        case failed
     }
 
     /// Returns the tab for a standardized file URL, if open.
@@ -38,14 +29,18 @@ public extension TabStore {
     /// Applies an in-app move/rename to an open document. External watcher
     /// events deliberately do not call this; that is E18 territory.
     @discardableResult
-    func documentWasRenamed(from old: URL, to new: URL) async -> Bool {
+    func documentWasRenamed(
+        from old: URL, to new: URL,
+        admitting: @MainActor (WorkspaceTab, URL) -> Bool = { _, _ in true }
+    ) async -> Bool {
         let oldRoot = old.standardizedFileURL
         let newRoot = new.standardizedFileURL
         var changes: [RenameChange] = []
         for (index, tab) in tabs.enumerated() {
             let document = tab.document
             guard let fileURL = document.fileURL?.standardizedFileURL,
-                  let remapped = remappedFileURL(fileURL, from: oldRoot, to: newRoot)
+                  let remapped = remappedFileURL(fileURL, from: oldRoot, to: newRoot),
+                  admitting(tab, remapped)
             else { continue }
             do {
                 let replacement = try await document.renamed(to: remapped, preparedBy: document.recoveryBuffer)
@@ -53,28 +48,34 @@ public extension TabStore {
                 // Epoch minting suspends. If the tab changed while it was
                 // suspended, retain the current identity rather than publish
                 // this stale replacement over the user's newer text.
-                guard isCurrentRenameSource(document, at: index) else { continue }
-                changes.append(RenameChange(index: index, document: document, replacement: replacement))
+                let change = RenameChange(index: index, tabID: tab.id, document: document, replacement: replacement)
+                guard mayPublish(change, admitting: admitting) else { continue }
+                changes.append(change)
             } catch {
                 return false
             }
         }
         switch await migrateDirtyRenameRecoveries(changes) {
         case let .failed(appliedMigrations):
-            _ = await rollbackRecoveryMigrations(appliedMigrations)
-            _ = await publishRenameSession()
+            await rollbackRecoveryMigrations(appliedMigrations, admitting: admitting)
             return false
         case let .completed(appliedMigrations):
-            switch await makeRenamePublishPlan(changes, migrations: appliedMigrations) {
-            case let .publish(currentChanges, currentMigrations, requiresSessionPublication):
-                return await publishRenamedTabs(
-                    currentChanges,
-                    acknowledging: currentMigrations,
-                    requiresSessionPublication: requiresSessionPublication
-                )
-            case .failed:
-                return false
-            }
+            return await publishRenamedTabs(changes, migrations: appliedMigrations, admitting: admitting)
+        }
+    }
+
+    private func mayPublish(
+        _ change: RenameChange,
+        admitting: @MainActor (WorkspaceTab, URL) -> Bool
+    ) -> Bool {
+        guard isCurrentRenameSource(change.document, at: change.index),
+              tabs[change.index].id == change.tabID,
+              let destination = change.replacement.fileURL,
+              admitting(tabs[change.index], destination)
+        else { return false }
+        return !tabs.contains { tab in
+            guard tab.id != change.tabID, let url = tab.document.fileURL else { return false }
+            return PhysicalFileIdentity.matches(url, destination)
         }
     }
 
@@ -122,11 +123,12 @@ public extension TabStore {
     /// source is never replaced by its prepared URL/text snapshot. If its
     /// migration already retired the source lifetime, preserve the current
     /// text under a fresh lifetime before keeping that current identity.
-    private func makeRenamePublishPlan(
+    private func publishRenamedTabs(
         _ changes: [RenameChange],
-        migrations: [AppliedRecoveryMigration]
-    ) async -> RenamePublishPlan {
-        let migratedIndexes = Set(migrations.map(\.change.index))
+        migrations: [AppliedRecoveryMigration],
+        admitting: @MainActor (WorkspaceTab, URL) -> Bool
+    ) async -> Bool {
+        let rollbackEpochs = Dictionary(uniqueKeysWithValues: migrations.map { ($0.change.index, $0.rollbackEpoch) })
         var reconciledIndexes: Set<Int> = []
 
         // Preserving one stale tab suspends while it mints and persists a new
@@ -134,45 +136,44 @@ public extension TabStore {
         // pass: another tab can change during that await and must not receive
         // its earlier rename snapshot at final publication.
         while true {
-            let staleIndexes = Set(changes.compactMap { change in
-                !reconciledIndexes.contains(change.index)
-                    && !isCurrentRenameSource(change.document, at: change.index)
-                    ? change.index
-                    : nil
-            })
-            guard !staleIndexes.isEmpty else {
+            let stale = changes.filter {
+                !reconciledIndexes.contains($0.index) && !mayPublish($0, admitting: admitting)
+            }
+            guard let change = stale.first else {
                 let currentChanges = changes.filter { !reconciledIndexes.contains($0.index) }
                 // The final session contains either a visible rename
                 // replacement or a freshly persisted reconciled identity for
                 // every source. Only after that one consistent publication
                 // may every completed migration be acknowledged.
-                return .publish(
-                    currentChanges,
-                    migrations,
-                    requiresSessionPublication: !reconciledIndexes.isEmpty
-                )
+                guard !currentChanges.isEmpty || !reconciledIndexes.isEmpty else { return true }
+                for accepted in currentChanges {
+                    tabs[accepted.index].document = accepted.replacement
+                }
+                guard await publishRenameSession() else { return false }
+                return await acknowledgeRecoveryMigrations(migrations, published: Set(currentChanges.map(\.tabID)))
             }
 
-            for index in staleIndexes {
-                reconciledIndexes.insert(index)
-                guard migratedIndexes.contains(index) else { continue }
-                guard await preserveCurrentRenameSource(at: index) else {
-                    return .failed
-                }
-            }
+            reconciledIndexes.insert(change.index)
+            guard let epoch = rollbackEpochs[change.index] else { continue }
+            guard await preserveCurrentRenameSource(change, epoch: epoch) else { return false }
         }
     }
 
-    private func preserveCurrentRenameSource(at index: Int) async -> Bool {
-        while true {
-            guard tabs.indices.contains(index) else { return false }
+    private func preserveCurrentRenameSource(_ change: RenameChange, epoch: UUID) async -> Bool {
+        while let index = tabs.firstIndex(where: { $0.id == change.tabID }) {
             let current = tabs[index].document
+            guard current.id == change.document.id, current.recoveryEpoch == change.document.recoveryEpoch else {
+                return false
+            }
             do {
-                let replacement = try await current.withFreshRecoveryLifetime(preparedBy: current.recoveryBuffer)
+                let replacement = current.withReplacementRecoveryLifetime(epoch)
                 await onRenamePreservationPrepared?(current)
-                guard isCurrentRenameSource(current, at: index) else { continue }
-                guard await replacement.persistRecovery() else { return false }
-                guard isCurrentRenameSource(current, at: index) else { continue }
+                guard isCurrentRenameSource(current, at: index), tabs[index].id == change.tabID else { continue }
+                guard await replacement.persistRecovery(),
+                      try await replacement.recoveryBuffer.redirectPreservedDraft(
+                          from: change.document, via: change.replacement, to: replacement
+                      ) else { return false }
+                guard isCurrentRenameSource(current, at: index), tabs[index].id == change.tabID else { continue }
                 tabs[index].document = replacement
                 return true
             } catch {
@@ -182,35 +183,32 @@ public extension TabStore {
         return false
     }
 
-    private func publishRenamedTabs(
-        _ changes: [RenameChange],
-        acknowledging migrations: [AppliedRecoveryMigration],
-        requiresSessionPublication: Bool
-    ) async -> Bool {
-        guard !changes.isEmpty || requiresSessionPublication else { return true }
-        for change in changes {
-            tabs[change.index].document = change.replacement
-        }
-        guard await publishRenameSession() else { return false }
-        return await acknowledgeRecoveryMigrations(migrations)
-    }
-
     private func publishRenameSession() async -> Bool {
         if let renameSessionPublisher {
             return await renameSessionPublisher()
         }
-        return await saveSession()
+        return await saveSession(verifyingPublication: true)
     }
 
-    private func acknowledgeRecoveryMigrations(_ migrations: [AppliedRecoveryMigration]) async -> Bool {
+    private func acknowledgeRecoveryMigrations(
+        _ migrations: [AppliedRecoveryMigration], published: Set<UUID>
+    ) async -> Bool {
         for applied in migrations {
+            let moved = published.contains(applied.change.tabID)
             let acknowledged = await applied.change.document.recoveryBuffer.acknowledgeMigration(
                 from: applied.change.document.id,
                 sourceEpoch: applied.change.document.recoveryEpoch,
-                to: applied.change.replacement.id,
-                destinationEpoch: applied.change.replacement.recoveryEpoch
+                to: moved ? applied.change.replacement.id : applied.change.document.id,
+                destinationEpoch: moved ? applied.change.replacement.recoveryEpoch : applied.rollbackEpoch
             )
             guard acknowledged.isAbsent else { return false }
+            if !moved {
+                // The saved session now points at the preserved original.
+                // Remove only our own abandoned copy, never a new owner's.
+                let unused = applied.change.replacement
+                let cleanup = await unused.recoveryBuffer.retireWithOutcome(for: unused.id, epoch: unused.recoveryEpoch)
+                guard cleanup.isAbsent else { return false }
+            }
         }
         return true
     }
@@ -218,12 +216,19 @@ public extension TabStore {
     /// Finishes redirects left by a prior process after the destination
     /// identity is present in the restored session. A failed acknowledgement
     /// remains in the durable ledger for the next activation.
-    func acknowledgePendingRecoveryMigrations() async {
+    func acknowledgePendingRecoveryMigrations(published: WorkspaceSession) async {
         guard let migrations = try? await recoveryBuffer.pendingMigrations() else { return }
         for migration in migrations where tabs.contains(where: {
             $0.document.id == migration.destinationDocumentID
                 && $0.document.recoveryEpoch.uuidString.lowercased() == migration.destinationEpoch
         }) {
+            // A temporary launch store can have followed a same-file
+            // redirect while the canonical session still names its source.
+            guard published.tabs.contains(where: {
+                ($0.fileURL?.standardizedFileURL.absoluteString ?? $0.untitledDocumentID) ==
+                    migration.destinationDocumentID && $0.documentRecoveryEpoch?.uuidString.lowercased() ==
+                    migration.destinationEpoch
+            }) else { continue }
             guard let sourceEpoch = UUID(uuidString: migration.sourceEpoch),
                   let destinationEpoch = UUID(uuidString: migration.destinationEpoch)
             else { continue }
@@ -236,12 +241,15 @@ public extension TabStore {
         }
     }
 
-    /// A batch only publishes the renamed documents once every dirty recovery
-    /// migration has completed. If a later migration fails, migrate completed
-    /// recovery records back under their original document IDs with fresh
-    /// lifetimes; the visible tabs keep their original URLs and IDs.
-    private func rollbackRecoveryMigrations(_ migrations: [AppliedRecoveryMigration]) async -> RecoveryRollbackOutcome {
-        var hasForwardRecovery = false
+    /// A failed batch can leave some forward drafts intact. Keep the
+    /// original session's path to every draft until a verified replacement
+    /// session identifies the surviving lifetime for each tab.
+    private func rollbackRecoveryMigrations(
+        _ migrations: [AppliedRecoveryMigration],
+        admitting: @MainActor (WorkspaceTab, URL) -> Bool
+    ) async {
+        var resolved: [AppliedRecoveryMigration] = []
+        var forward: Set<UUID> = []
         for applied in migrations.reversed() {
             let change = applied.change
             let rollback = await change.document.recoveryBuffer.migrateWithOutcome(
@@ -252,45 +260,42 @@ public extension TabStore {
                 sourceEpoch: change.replacement.recoveryEpoch,
                 destinationEpoch: applied.rollbackEpoch
             )
-            guard rollback.isComplete else {
-                // This tab's reverse migration could not retire its forward
-                // identity. Refresh and retain only this tab's forward
-                // recovery. Continue reversing the others: their successful
-                // old identities must not be overwritten by batch-wide
-                // forward publication.
-                guard await refreshForwardRecovery(afterFailedRollback: change) else {
-                    tabs[change.index].document = change.replacement
-                    return .mixed
-                }
-                hasForwardRecovery = true
-                continue
+            if !rollback.isComplete, mayPublish(change, admitting: admitting),
+               await stillHoldsDraft(change.replacement), mayPublish(change, admitting: admitting) {
+                // Replacing the verified forward lifetime here would break
+                // the previous session's only redirect if publication fails.
+                tabs[change.index].document = change.replacement
+                forward.insert(change.tabID)
+            } else {
+                // This also covers an error after deletion. The last saved
+                // session can still follow the redirect to the reverse epoch.
+                guard await preserveCurrentRenameSource(change, epoch: applied.rollbackEpoch) else { continue }
             }
-            tabs[change.index].document = change.document.withReplacementRecoveryLifetime(applied.rollbackEpoch)
+            resolved.append(applied)
         }
-        return hasForwardRecovery ? .mixed : .restored
+        // A rejected reverse move can leave its speculative epoch in
+        // ownership. No session ever used it. The verified forward draft
+        // remains reachable even if publication fails below.
+        for applied in resolved where forward.contains(applied.change.tabID) {
+            let original = applied.change.document
+            _ = await original.recoveryBuffer.retireWithOutcome(for: original.id, epoch: applied.rollbackEpoch)
+        }
+        guard await publishRenameSession(),
+              await acknowledgeRecoveryMigrations(resolved, published: forward) else { return }
+        for applied in resolved where !forward.contains(applied.change.tabID) {
+            let change = applied.change
+            _ = await change.document.recoveryBuffer.acknowledgeMigration(
+                from: change.replacement.id, sourceEpoch: change.replacement.recoveryEpoch,
+                to: change.document.id, destinationEpoch: applied.rollbackEpoch
+            )
+        }
     }
 
-    private func refreshForwardRecovery(afterFailedRollback change: RenameChange) async -> Bool {
-        let refreshed: FileDocument
-        do {
-            refreshed = try await change.replacement.withFreshRecoveryLifetime(
-                preparedBy: change.replacement.recoveryBuffer
-            )
-        } catch {
-            return false
-        }
-        do {
-            guard try await refreshed.recoveryBuffer.saveCurrentLifetime(
-                content: refreshed.text,
-                for: refreshed.id,
-                version: refreshed.mutationGeneration,
-                epoch: refreshed.recoveryEpoch
-            ) else { return false }
-        } catch {
-            return false
-        }
-        tabs[change.index].document = refreshed
-        return true
+    private func stillHoldsDraft(_ document: FileDocument) async -> Bool {
+        await (try? document.recoveryBuffer.hasRecordedSnapshot(
+            content: document.text, for: document.id, version: document.mutationGeneration,
+            epoch: document.recoveryEpoch
+        )) == true
     }
 
     /// Applies a deletion policy to an open document after the filesystem

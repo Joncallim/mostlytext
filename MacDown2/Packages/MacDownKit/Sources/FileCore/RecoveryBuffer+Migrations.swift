@@ -23,3 +23,78 @@ public extension RecoveryBuffer {
         }
     }
 }
+
+extension RecoveryBuffer {
+    struct RecoveredDraft: Equatable {
+        let source: RecoveryLifetime
+        let owner: RecoveryLifetime
+        let digest: String
+    }
+
+    enum EpochOrigin: Equatable {
+        case minted, restored
+        case recovered(RecoveredDraft)
+    }
+
+    /// A saved session can still name an old path after a failed rename.
+    /// Neither a delayed launch nor a second restore may displace a newer
+    /// owner. Keep the original path readable until the ledger commit.
+    func saveRecoveredDraft(
+        _ content: String, version: UInt, epoch: String,
+        reservation: RecoveredDraft
+    ) throws -> Bool {
+        let source = reservation.source
+        let owner = reservation.owner
+        let id = source.documentID
+        let current = fenceLedger.currentByDocument[documentDigest(id)]
+        guard current == nil || current == source.epoch,
+              canApply(version, kind: .persist, for: id, epoch: epoch),
+              let survivor = try readableLifetime(for: source),
+              survivor.documentID.utf8.elementsEqual(owner.documentID.utf8), survivor.epoch == owner.epoch,
+              try digest(Self.readExactUTF8(at: recoveryURL(for: owner.documentID, epoch: owner.epoch))) == reservation
+              .digest
+        else { return false }
+        // The rename may have left this ID without a current owner. Reserve
+        // the generation durably before creating its file. If publication
+        // then fails, a restart rejects the orphan even in the legacy scan.
+        // This actor still holds the epoch live and can retry the handoff.
+        guard let generation = RecoveryLifetimeEpoch.generation(for: epoch) else { return false }
+        if fenceLedger.globalHighestGeneration < generation {
+            var reservation = fenceLedger
+            reservation.globalHighestGeneration = generation
+            try publishFenceLedger(reservation)
+        }
+        let url = recoveryURL(for: id, epoch: epoch)
+        try DurableFileWriter.write(Data(content.utf8), to: url)
+        guard try Self.readExactUTF8(at: url).isExactlyEqual(to: content),
+              try authorizeLifetime(id, epoch: epoch, maySupersede: true, preceding: source)
+        else { return false }
+        liveEpochs[epoch] = .minted
+        record(version, kind: .persist, for: id, epoch: epoch)
+        activateLifetime(id, epoch: epoch)
+        return true
+    }
+
+    /// The original tab was preserved after a rename had already retired
+    /// its old epoch. Replace only this move's redirect, never one installed
+    /// by another operation. A failed session write still finds the edit.
+    package func redirectPreservedDraft(
+        from source: FileDocument, via attempted: FileDocument, to preserved: FileDocument
+    ) throws -> Bool {
+        let id = source.id
+        let previous = RecoveryLifetime(documentID: id, epoch: source.recoveryEpoch.uuidString.lowercased())
+        let owner = RecoveryLifetime(documentID: id, epoch: preserved.recoveryEpoch.uuidString.lowercased())
+        guard source.recoveryBuffer === self, attempted.recoveryBuffer === self, preserved.recoveryBuffer === self,
+              id.utf8.elementsEqual(preserved.id.utf8), previous != owner,
+              try hasRecordedSnapshot(content: preserved.text, for: id, version: preserved.mutationGeneration,
+                                      epoch: preserved.recoveryEpoch),
+              fenceLedger.currentByDocument[documentDigest(id)] == owner.epoch,
+              let link = fenceLedger.migrations[previous.fenceKey] else { return false }
+        if link.destinationDocumentID.utf8.elementsEqual(id.utf8), link.destinationEpoch == owner.epoch {
+            return true
+        }
+        guard link.destinationDocumentID.utf8.elementsEqual(attempted.id.utf8),
+              link.destinationEpoch == attempted.recoveryEpoch.uuidString.lowercased() else { return false }
+        return stageMigration(from: previous, to: owner).isAbsent
+    }
+}

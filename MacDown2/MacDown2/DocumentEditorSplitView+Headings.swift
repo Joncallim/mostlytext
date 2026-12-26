@@ -1,11 +1,43 @@
+import EditorCore
 import ExportService
+import FileCore
 import Foundation
 import MarkdownEngine
 import Preview
 
 extension DocumentEditorSplitView {
-    var headingTaskID: PreviewSourceStamp? {
-        coordinator?.previewLiveSource(in: model, identity: identity)?.stamp
+    /// An explicit Outline click selects its source even in Preview Only.
+    /// Retain the selection for a later remount without revealing a hidden
+    /// view, moving focus or authorizing any edits on a detached system.
+    func rememberOutlineSelection(_ range: NSRange, matching source: String) {
+        guard let editor = editorStore.existingSystem(for: identity),
+              editor.isDetachedFromEditorView, editor.textView.window == nil,
+              !editor.textView.hasMarkedText(), !editor.isPerformingEditingAssist,
+              !editor.isPerformingProgrammaticTextUpdate,
+              source.isExactlyEqual(to: editor.text) else { return }
+        editor.selectionSet = EditorSelectionSet(single: range)
+    }
+
+    struct PreviewAnalysisTrigger: Equatable {
+        let source: PreviewSourceStamp
+        let settlement: UInt
+    }
+
+    /// A parse can finish while marked text prevents binding its source.
+    /// Ending the composition may leave the parse revision unchanged.
+    var previewAnalysisTrigger: PreviewAnalysisTrigger? {
+        guard let live = coordinator?.previewLiveSource(in: model, identity: identity),
+              let editor = editorStore.existingSystem(for: identity) else { return nil }
+        return .init(source: live.stamp, settlement: editor.composition.settlement)
+    }
+
+    /// A language change may request a new presentation while the editor
+    /// temporarily disagrees with the prepared source. Do not identify
+    /// that fallback by the ID of the preparation it could not consume.
+    var canPresentPreparedSource: Bool {
+        guard let editor = editorStore.existingSystem(for: identity) else { return false }
+        _ = editor.composition.settlement
+        return !editor.textView.hasMarkedText()
     }
 
     var currentHeadingDisplay: HeadingPreviewSession.Display? {
@@ -24,6 +56,7 @@ extension DocumentEditorSplitView {
     }
 
     var headingContributionState: PreviewContributionAdapter.HeadingState {
+        guard canPresentPreparedSource else { return .preparing }
         let live = coordinator?.previewLiveSource(in: model, identity: identity)
         if let preparation = headingSession.currentPreparation(live: live) {
             return .prepared(preparation)
@@ -38,6 +71,9 @@ extension DocumentEditorSplitView {
         guard let coordinator, let live = coordinator.previewLiveSource(in: model, identity: identity),
               let document = parseSession.document else {
             headingSession.invalidate()
+            return
+        }
+        if headingSession.currentPreparation(live: live) != nil {
             return
         }
         let candidate = PreviewSourceBinding(stamp: live.stamp, source: live.publishedText)

@@ -60,8 +60,10 @@ final class FolderSearchGate: @unchecked Sendable {
 @MainActor
 enum FolderSearchTestSupport {
     static func makeCoordinator() -> WindowCoordinator {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         return WindowCoordinator(
+            // A prior window's debounced save must not become this fixture's launch session.
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
             recoveryBuffer: RecoveryBuffer(recoveryDirectory: FileManager.default.temporaryDirectory
                 .appendingPathComponent(UUID().uuidString)),
             themeController: ThemeController(),
@@ -69,7 +71,8 @@ enum FolderSearchTestSupport {
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
     }
 

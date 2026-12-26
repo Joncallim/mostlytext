@@ -104,6 +104,8 @@ public final class WorkspaceModel {
     /// Test seam for a local edit arriving while dirty Save As recovery is
     /// finalizing. Production leaves this unset.
     var onSaveAsRecoveryFinalized: (@MainActor () async -> Void)?
+    /// Interpose an edit after the reconciled destination draft is persisted.
+    var onSaveAsDraftPersisted: (@MainActor () -> Void)?
     /// Former lifetimes whose post-Save As retirement needs an explicit retry
     /// after a destination session was already published. This is a set, not
     /// a single slot: a later Save As must not overwrite older cleanup work.
@@ -133,8 +135,17 @@ public final class WorkspaceModel {
     /// Asks the host whether another window already has `url` open; Save As refuses such a name.
     public var isOpenInAnotherWindow: (@MainActor (URL) -> Bool)?
 
-    /// Called after a save or Save As published `url` on disk.
-    public var onDocumentWritten: (@MainActor (URL) -> Void)?
+    /// The host holds this destination through the asynchronous Save As handoff.
+    public var beginSaveAsDestination: (@MainActor (URL) -> (@MainActor () -> Void))?
+
+    /// A retry may still adopt a written destination even if the original tab
+    /// could not change identity during the first attempt.
+    public var pendingSaveAsDestinations: [URL] {
+        pendingSaveAsRecoveryContinuations.values.compactMap(\.replacement.fileURL)
+    }
+
+    /// Carries the actual predecessor and successor of an existing file.
+    public var onDocumentWritten: (@MainActor (FileRewrite) -> Void)?
     /// Test seam: runs after a recovery-retry step finished persisting a replacement, before it revalidates and
     /// publishes it (#183 F01 — the awaited persistence is a suspension point at which the user can edit).
     var afterRecoveryRetryPersistence: (@MainActor () async -> Void)?
@@ -281,33 +292,6 @@ public final class WorkspaceModel {
         lastError = nil
     }
 
-    /// Production new-document path. It observes the durable recovery ledger
-    /// before publishing the untitled lifetime, unlike the synchronous
-    /// compatibility helper retained for pure state tests and previews.
-    ///
-    /// `encoding` seeds the new document's `FileEncodingMetadata` — the App
-    /// target passes the Formats pane's preference here; every other caller
-    /// (tests, the synchronous `newDocument()`) keeps today's UTF-8 default.
-    @discardableResult
-    public func newManagedDocument(
-        encoding: FileEncodingMetadata = .utf8Default,
-        shouldPublish: @escaping @MainActor () -> Bool = { true }
-    ) async -> Bool {
-        isCreatingDocument = true
-        defer { isCreatingDocument = false }
-        do {
-            let document = try await FileDocument.create(encoding: encoding, recoveryBuffer: tabStore.recoveryBuffer)
-            await onManagedDocumentLifetimePrepared?()
-            guard !Task.isCancelled, shouldPublish() else { return false }
-            tabStore.newTab(document: document)
-            lastError = nil
-            return true
-        } catch {
-            lastError = .recoveryCleanupRequired(URL(fileURLWithPath: "Recovery"))
-            return false
-        }
-    }
-
     /// Opens an existing file chosen by the user into a new tab, or activates
     /// the existing tab if the file is already open.
     public func openFile() async {
@@ -335,9 +319,10 @@ public final class WorkspaceModel {
     /// Begins closing the active tab.
     public func requestCloseDocument() {
         guard pendingRecoveryCleanupActions.isEmpty else {
-            lastError = .recoveryCleanupRequired(
-                activeDocument?.fileURL ?? URL(fileURLWithPath: "Recovery")
-            )
+            if case .recoveryCleanupRequired = lastError {
+                return
+            }
+            lastError = .recoveryCleanupRequired(nil)
             return
         }
         tabStore.requestCloseActiveTab()
@@ -352,7 +337,10 @@ public final class WorkspaceModel {
         }
         let closingDocument = tabStore.activeDocument
         guard pendingRecoveryCleanupActions.isEmpty else {
-            lastError = .recoveryCleanupRequired(closingDocument?.fileURL ?? URL(fileURLWithPath: "Recovery"))
+            if case .recoveryCleanupRequired = lastError {
+                return
+            }
+            lastError = .recoveryCleanupRequired(nil)
             return
         }
         if resolution == .discard, let closingDocument {
@@ -363,7 +351,7 @@ public final class WorkspaceModel {
             guard cleanup.isAbsent else {
                 registerPendingRecovery(.retire(for: closingDocument))
                 await preserveOpenDocumentAfterFailedCloseRetirement(closingDocument)
-                lastError = recoveryCleanupWorkspaceError(cleanup, document: closingDocument)
+                lastError = recoveryCleanupError(cleanup)
                 return
             }
         }
@@ -377,20 +365,6 @@ public final class WorkspaceModel {
         }
         if let closingDocument {
             await retireRecoveryIfClosed(closingDocument, tabID: closingTabID)
-        }
-    }
-
-    func recoveryCleanupWorkspaceError(
-        _ outcome: RecoveryCleanupResult,
-        document: FileDocument
-    ) -> WorkspaceError {
-        guard case let .failed(error) = outcome else {
-            return .recoveryCleanupRequired(document.fileURL ?? URL(fileURLWithPath: document.id))
-        }
-        switch error {
-        case let .markerWriteFailed(url, _), let .removalFailed(url, _), let .writeFailed(url, _),
-             let .verificationFailed(url):
-            return .recoveryCleanupRequired(url)
         }
     }
 }

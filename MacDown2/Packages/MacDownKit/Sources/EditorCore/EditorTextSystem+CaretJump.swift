@@ -1,4 +1,5 @@
 import AppKit
+import QuartzCore
 
 /// The animation's original y coordinate can be wrong once TextKit lays out
 /// the destination. Keep the source position valid for this explicit jump
@@ -48,8 +49,10 @@ extension EditorTextSystem {
     /// Reserve this reveal before the first viewport read. Resolving
     /// visible fragments can itself call back into the editor.
     func beginSourceReveal(at offset: Int) -> EditorSourceReveal? {
-        guard let length = textView.textStorage?.length, length > ContentHeightMeter.estimationThreshold,
-              offset < length, let scrollView,
+        // Reapplying the frame can synchronously start a newer navigation
+        // even when the meter measured the document paragraph by paragraph.
+        guard let length = textView.textStorage?.length, length > 0,
+              offset <= length, let scrollView,
               !isDetachedFromEditorView, textView.window != nil, !textView.hasMarkedText()
         else { return nil }
         let reveal = EditorSourceReveal(scroll: scrollView, revision: editRevision)
@@ -62,7 +65,8 @@ extension EditorTextSystem {
     func locateDistantParagraph(at offset: Int, for reveal: EditorSourceReveal) -> Bool {
         // NSScrollView.documentView itself reads the clip view. Check
         // the mount only after installing the cancellable request.
-        guard ownsReveal(reveal) else { return false }
+        guard ownsReveal(reveal), let length = textView.textStorage?.length,
+              length > ContentHeightMeter.estimationThreshold, offset < length else { return false }
         if let visible = visibleUTF16Range, NSLocationInRange(offset, visible) {
             return false
         }
@@ -93,6 +97,20 @@ extension EditorTextSystem {
         observer.onScrollChange?(top)
     }
 
+    /// A changing scrollbar can replace the wrap estimate while AppKit
+    /// scrolls. Measure the selected insertion and allow at most one more
+    /// native scroll on this turn. Never follow subsequent typing or layout.
+    func settleImmediateInsertion(_ target: NSRange, during reveal: EditorSourceReveal?) {
+        guard target.length == 0, let reveal else { return }
+        func isCurrent() -> Bool {
+            ownsReveal(reveal) && selectedRange == target
+        }
+        guard isCurrent(), let caret = insertionRect(target, in: reveal.scroll), isCurrent() else { return }
+        let visible = reveal.scroll.contentView.bounds
+        guard EditorCaretJump.correction(for: caret, in: visible) != nil, isCurrent() else { return }
+        textView.scrollRangeToVisible(target)
+    }
+
     func ensureLayout(for range: NSRange) {
         let documentStart = contentStorage.documentRange.location
         guard let start = contentStorage.location(documentStart, offsetBy: range.location),
@@ -119,35 +137,82 @@ extension EditorTextSystem {
         textView.frame.size.height = needed
     }
 
-    /// A changing scrollbar can replace the wrap estimate while AppKit
-    /// scrolls. Measure the selected insertion and allow at most one more
-    /// native scroll on this turn. Never follow subsequent typing or layout.
-    func settleImmediateInsertion(_ target: NSRange, during reveal: EditorSourceReveal?) {
-        guard target.length == 0, let reveal else { return }
-        func isCurrent() -> Bool {
-            ownsReveal(reveal) && selectedRange == target
+    /// At document end there is no following fragment to enumerate. Use
+    /// the insertion segment instead, so the jump still owns its correction
+    /// when the last paragraph finishes wrapping at a new width.
+    func animationTarget(for range: NSRange, in scroll: NSScrollView) -> CGFloat? {
+        if range.location > 0, range.location == textView.textStorage?.length {
+            return insertionRect(range, in: scroll)?.minY
         }
-        guard isCurrent(), let caret = insertionRect(target, in: reveal.scroll), isCurrent() else { return }
-        let visible = reveal.scroll.contentView.bounds
-        guard EditorCaretJump.correction(for: caret, in: visible) != nil, isCurrent() else { return }
-        textView.scrollRangeToVisible(target)
+        return layoutFragmentFrame(atUTF16Location: range.location)?.minY
     }
 
-    /// Runs within the explicit animation's existing Preview echo hold.
+    /// Return a target only after the clip accepts this animation. The caller
+    /// retains responsibility for synchronous completion on cancellation.
+    func startAnimation(
+        to targetY: CGFloat, in scrollView: NSScrollView, jump: EditorCaretJump?,
+        reduceMotion: Bool = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+        current: () -> Bool
+    ) -> NSPoint? {
+        let clip = scrollView.contentView
+        clip.wantsLayer = true
+        let maxY = max(0, textView.frame.height - clip.bounds.height)
+        let target = NSPoint(x: clip.bounds.origin.x, y: min(max(0, targetY), maxY))
+        var started = false
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = reduceMotion ? 0 : Self.jumpAnimationDuration
+            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            let animator = reduceMotion ? nil : clip.animator()
+            // Resolving the clip can synchronously switch to a different request.
+            guard scrollView.contentView === clip, current(),
+                  jump.map({ selectedRange == $0.range && pendingCaretJump === $0 }) ?? true else { return }
+            started = true
+            if let animator {
+                animator.setBoundsOrigin(target)
+            } else {
+                // Keep the jump's ownership and settling checks even when
+                // macOS asks for an immediate change of position.
+                clip.scroll(to: target)
+            }
+            scrollView.reflectScrolledClipView(clip)
+        }
+        guard started else {
+            if let jump, pendingCaretJump === jump {
+                pendingCaretJump = nil
+            }
+            return nil
+        }
+        return target
+    }
+
+    /// Check the start of the original selection, even for a multiline hit.
     /// No selection change, text edit or ordinary frame sync starts this work.
     func settleCaretJump(_ jump: EditorCaretJump, in scroll: NSScrollView, final: Bool) -> Bool {
-        guard pendingCaretJump === jump, scrollView === scroll, scroll.documentView === textView,
-              !isDetachedFromEditorView, textView.window != nil,
-              editRevision == jump.revision, selectedRange == jump.range, !textView.hasMarkedText(),
-              let caret = insertionRect(jump.range, in: scroll), pendingCaretJump === jump
-        else { return false }
+        func isCurrent() -> Bool {
+            scroll.documentView === textView && scrollView === scroll && textView.window != nil &&
+                !isDetachedFromEditorView && editRevision == jump.revision && selectedRange == jump.range &&
+                !textView.hasMarkedText() && pendingCaretJump === jump
+        }
+
+        guard isCurrent(), let caret = insertionRect(jump.range, in: scroll), isCurrent() else { return false }
         let clip = scroll.contentView
         if let origin = EditorCaretJump.correction(for: caret, in: clip.bounds) {
             let bounds = CGRect(origin: origin, size: clip.bounds.size)
-            clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+            let constrained = clip.constrainBoundsRect(bounds)
+            guard isCurrent() else { return false }
+            clip.scroll(to: constrained.origin)
+            guard isCurrent() else { return false }
             scroll.reflectScrolledClipView(clip)
         }
-        if final, pendingCaretJump === jump {
+        // Reflow can finish after the previous frame sync. Leave room
+        // for the final empty row without scrolling past the match.
+        if isCurrent(), let tail = visibleTrailingHeight {
+            let required = tail + textView.textContainerInset.height * 2
+            if required.isFinite, required > textView.frame.height, isCurrent() {
+                textView.frame.size.height = required
+            }
+        }
+        if final, isCurrent() {
             // Reflow may have changed the visible paragraphs at the same scroll offset.
             invalidateCurrentLinePresentation()
             caretJumpSettledObserver?()

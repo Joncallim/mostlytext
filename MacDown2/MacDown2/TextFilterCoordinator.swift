@@ -39,15 +39,15 @@ struct TextFilterCoordinator {
     /// JSON-specific formatting commands.
     var canRunTextFilters: Bool {
         _ = coordinator.commandStateRevision
-        return keyEditingTarget != nil
+        return editingTarget(in: NSApp.keyWindow) != nil
     }
 
-    /// Runs `command` against the key window's active editor — the entry
-    /// point used by the Commands menu, where "key window" is exactly the
-    /// window the user is looking at.
-    func run(_ command: TextFilterCommand) async {
-        guard let target = keyEditingTarget else { return }
-        await run(command, against: target)
+    /// Capture the document and selection in the menu action itself. The user
+    /// can move focus again before a newly scheduled task gets to run.
+    @discardableResult
+    func runFromMenu(_ command: TextFilterCommand, in window: NSWindow?) -> Task<Void, Never>? {
+        guard let target = editingTarget(in: window) else { return nil }
+        return Task { await run(command, against: target) }
     }
 
     /// Runs `command` against an explicit `target` rather than resolving
@@ -82,26 +82,23 @@ struct TextFilterCoordinator {
         // completes, so this matches every other command's synchronous
         // feel rather than leaving the window dark for however long the
         // filter takes to run.
-        target.controller.window?.makeKeyAndOrderFront(nil)
+        guard isCurrent(target, checkingSelection: true) else { return }
+        target.window.makeKeyAndOrderFront(nil)
+        guard isCurrent(target, checkingSelection: true) else { return }
 
-        let selection = target.textSystem.textView.selectedRange()
+        let selection = target.selection
         let liveText = target.textSystem.textView.string as NSString
-        let scope: ReplacementScope = selection.length == 0 ? .wholeDocument : .selection(selection)
-        let input = scope.isWholeDocument ? (liveText as String) : liveText.substring(with: selection)
-
-        let baseline = TextFilterBaseline(
-            tabID: target.tabID,
-            documentGeneration: target.documentGeneration,
-            editorContentRevision: target.textSystem.contentRevision,
-            scope: scope
-        )
+        guard selection.location >= 0, selection.length >= 0, selection.location <= liveText.length,
+              selection.length <= liveText.length - selection.location else { return }
+        let input = selection.length == 0 ? (liveText as String) : liveText.substring(with: selection)
         let controller = target.controller
         let documentURL = target.documentURL
 
         let task = Task { @MainActor in
+            guard isCurrent(target, checkingSelection: true) else { return }
             do {
                 let output = try await TextFilterRunner().run(command, input: input, documentURL: documentURL)
-                applyIfStillCurrent(output, baseline: baseline, controller: controller, commandName: command.name)
+                applyIfStillCurrent(output, to: target, commandName: command.name)
             } catch TextFilterError.cancelled {
                 // The user withdrew the action (e.g. closed the window mid-run);
                 // there is nothing to report (§9).
@@ -118,7 +115,7 @@ struct TextFilterCoordinator {
                 // when the origin is gone would turn a window-owned
                 // operation into an app-wide interruption
                 // (second-adversarial-pass finding #7).
-                guard !Task.isCancelled, let window = controller.window else { return }
+                guard isCurrent(target, checkingSelection: false), let window = controller.window else { return }
                 await alertPresenter(error, command.name, window)
             }
         }
@@ -129,48 +126,26 @@ struct TextFilterCoordinator {
 
     // MARK: - Applying a successful result
 
-    /// Rejects the result unless `controller`'s tab `baseline.tabID` still
-    /// exists, its document generation and its editor's content revision
-    /// exactly match the command-time baseline. Any mismatch means an
-    /// incompatible change happened while the command ran (or the tab/
-    /// window is gone) — the live text is left untouched rather than
-    /// having a stale range/snapshot spliced or overwritten into it
-    /// (post-review finding #1).
-    private func applyIfStillCurrent(
-        _ output: String,
-        baseline: TextFilterBaseline,
-        controller: WindowController,
-        commandName: String
-    ) {
-        guard !Task.isCancelled,
-              let tab = controller.model.tabStore.tabs.first(where: { $0.id == baseline.tabID }),
-              let textSystem = controller.editorStore.existingSystem(for: baseline.tabID.uuidString),
-              tab.document.mutationGeneration == baseline.documentGeneration,
-              textSystem.contentRevision == baseline.editorContentRevision,
-              // Marked (IME) text never posts `textDidChange`, so the revision above cannot see a composition that
-              // started while the filter ran; applying at the old offsets would splice into / commit it.
-              textSystem.canApplyCommandEdit
-        else {
-            return
-        }
+    /// The input selection is frozen at invocation. Once sent, keep the
+    /// original replacement range even if the user moves the caret.
+    private func applyIfStillCurrent(_ output: String, to target: TextFilterEditingTarget, commandName: String) {
+        guard isCurrent(target, checkingSelection: false) else { return }
+        let range = target.selection.length > 0
+            ? target.selection
+            : NSRange(location: 0, length: target.textSystem.textView.string.utf16.count)
+        target.textSystem.applyExternalReplacement(output, in: range, undoActionName: commandName)
+    }
 
-        let liveLength = (textSystem.textView.string as NSString).length
-        let targetRange: NSRange = if case let .selection(range) = baseline.scope {
-            range
-        } else {
-            NSRange(location: 0, length: liveLength)
-        }
-        textSystem.applyExternalReplacement(output, in: targetRange, undoActionName: commandName)
+    private func isCurrent(_ target: TextFilterEditingTarget, checkingSelection: Bool) -> Bool {
+        guard !Task.isCancelled, let live = editingTarget(for: target.controller) else { return false }
+        return live.window === target.window && live.tabID == target.tabID && live.textSystem === target.textSystem
+            && live.documentGeneration == target.documentGeneration && live.epoch == target.epoch
+            && live.documentURL == target.documentURL && live.editorRevision == target.editorRevision
+            && (!checkingSelection || live.selection == target.selection)
     }
 
     // MARK: - Failure presentation
 
-    /// Presents the failure sheeted on the originating document's own
-    /// window — never whatever window happens to be key when the alert is
-    /// about to show (post-review finding #5/#7) — and never as a global
-    /// `runModal()` fallback: a live `window` is a precondition the one
-    /// caller above already checked, not something this method falls back
-    /// around (finding #7).
     private static func presentAlert(_ error: Error, commandName: String, on window: NSWindow) async {
         let alert = NSAlert()
         alert.alertStyle = .warning
@@ -190,64 +165,41 @@ struct TextFilterCoordinator {
     /// a real `WindowController`/`EditorTextSystem` (finding #12).
     struct TextFilterEditingTarget {
         let controller: WindowController
+        let window: NSWindow
         let tabID: UUID
         let textSystem: EditorTextSystem
         let documentURL: URL?
         let documentGeneration: UInt
+        let epoch: UUID
+        let editorRevision: UInt64
+        let selection: NSRange
     }
 
-    /// Whether a run targets the current selection or the whole document —
-    /// folded together with the selection range itself so the baseline and
-    /// the later replacement carry one value instead of two correlated ones.
-    private enum ReplacementScope {
-        case selection(NSRange)
-        case wholeDocument
-
-        var isWholeDocument: Bool {
-            if case .wholeDocument = self {
-                true
-            } else {
-                false
-            }
-        }
+    private func editingTarget(in window: NSWindow?) -> TextFilterEditingTarget? {
+        guard let window, let controller = coordinator.controllers.first(where: { $0.window === window })
+        else { return nil }
+        return editingTarget(for: controller)
     }
 
-    private struct TextFilterBaseline {
-        let tabID: UUID
-        let documentGeneration: UInt
-        let editorContentRevision: UInt64
-        let scope: ReplacementScope
-    }
-
-    private var keyEditingTarget: TextFilterEditingTarget? {
-        guard let controller = coordinator.controllers.first(where: { $0.window == NSApp.keyWindow }) else {
-            return nil
-        }
-        return Self.editingTarget(for: controller)
-    }
-
-    /// Builds an editing target for `controller`'s active tab, if it has a
-    /// live editor — independent of `NSApp.keyWindow`, so the command
-    /// palette can resolve the window it was opened from rather than
-    /// whatever window is key once its async command completes
-    /// (post-review finding #7).
     func editingTarget(for controller: WindowController) -> TextFilterEditingTarget? {
-        Self.editingTarget(for: controller)
-    }
-
-    private static func editingTarget(for controller: WindowController) -> TextFilterEditingTarget? {
-        guard let activeTab = controller.model.tabStore.activeTab,
+        guard !controller.isClosed, controller.coordinator === coordinator,
+              coordinator.controllers.contains(where: { $0 === controller }),
+              let window = controller.window, let activeTab = controller.model.tabStore.activeTab,
               let textSystem = controller.editorStore.existingSystem(for: activeTab.id.uuidString),
-              !textSystem.isDetachedFromEditorView
-        else {
-            return nil
-        }
+              // The filter protocol accepts one input and replacement range.
+              // AppKit can report just the primary caret for a column selection.
+              textSystem.canApplyCommandEdit, !textSystem.selectionSet.isMultiple
+        else { return nil }
         return TextFilterEditingTarget(
             controller: controller,
+            window: window,
             tabID: activeTab.id,
             textSystem: textSystem,
             documentURL: activeTab.document.fileURL,
-            documentGeneration: activeTab.document.mutationGeneration
+            documentGeneration: activeTab.document.mutationGeneration,
+            epoch: activeTab.document.recoveryEpoch,
+            editorRevision: textSystem.contentRevision,
+            selection: textSystem.textView.selectedRange()
         )
     }
 }

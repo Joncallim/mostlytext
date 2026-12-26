@@ -60,7 +60,8 @@ final class QuickOpenPanel: NSPanel, NSWindowDelegate {
                 guard self?.isVisible == true,
                       let coordinator, let originController, let origin,
                       model.selectedResult == result,
-                      await actionGate.admit(result, from: origin),
+                      let selected = WorkspaceFileSelection(quickOpen: result.path, root: origin.lexicalRoot),
+                      await actionGate.admit(result, from: origin), selected.isCurrent,
                       self?.isVisible == true,
                       model.selectedResult == result,
                       let originWindow = originController.window
@@ -68,21 +69,9 @@ final class QuickOpenPanel: NSPanel, NSWindowDelegate {
                 // Use the root that produced this row, after checking the
                 // current request still owns it. The document-open path
                 // rechecks through its own asynchronous load/rebuild steps.
-                let url = origin.lexicalRoot.appendingPathComponent(result.path.relativePath)
                 Task {
-                    guard actionGate.isCurrent(origin) else { return }
-                    // `relativeTo: originController.window`, not
-                    // `NSApp.keyWindow` — this panel itself is the key
-                    // window while it is on screen, exactly the mistake
-                    // `CommandPalettePanel`'s own origin-capture idiom
-                    // exists to avoid (post-review finding #7 there).
-                    await coordinator.openDocument(
-                        at: url,
-                        folderRoot: origin.lexicalRoot,
-                        folderAccessURL: origin.accessRoot,
-                        relativeTo: originWindow,
-                        shouldContinue: { actionGate.isCurrent(origin) },
-                        useAmbientWindow: false
+                    await coordinator.openQuickOpenItem(
+                        selected, origin: origin, controller: originController, window: originWindow, gate: actionGate
                     )
                 }
                 return true
@@ -107,6 +96,10 @@ final class QuickOpenPanel: NSPanel, NSWindowDelegate {
         super.sendEvent(event)
     }
 
+    func indexDidRefresh() {
+        submission?.indexDidRefresh()
+    }
+
     func windowWillClose(_: Notification) {
         submission?.panelWillClose()
         coordinator?.quickOpenDidClose(self)
@@ -114,5 +107,26 @@ final class QuickOpenPanel: NSPanel, NSWindowDelegate {
 
     private static func currentOrigin(for controller: WindowController?) -> QuickOpenOrigin? {
         controller?.currentQuickOpenOrigin
+    }
+}
+
+extension WindowCoordinator {
+    /// Quick Open is key while its result is accepted. Keep its originating
+    /// window, directory and selected row through document admission.
+    func openQuickOpenItem(
+        _ selected: WorkspaceFileSelection, origin: QuickOpenOrigin, controller: WindowController,
+        window: NSWindow, gate: QuickOpenActionGate
+    ) async {
+        guard gate.isCurrent(origin), selected.isCurrent else { return }
+        let url = selected.url
+        await openDocument(
+            at: url, folderRoot: origin.lexicalRoot, folderAccessURL: origin.accessRoot,
+            folderSelectionURL: url, relativeTo: window,
+            shouldContinue: { [self] in
+                gate.isCurrent(origin) && selected.isCurrent && controller.window === window
+                    && controllers.contains { $0 === controller }
+            },
+            useAmbientWindow: false, admitting: { selected.admits($0) }
+        )
     }
 }

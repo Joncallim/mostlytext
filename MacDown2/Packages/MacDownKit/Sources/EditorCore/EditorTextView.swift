@@ -1,4 +1,5 @@
 import AppKit
+import TextSearch
 
 /// `NSTextView` subclass that draws TextKit-2-safe invisible characters
 /// (spaces, tabs, line endings) directly within the text content area
@@ -19,20 +20,44 @@ public final class EditorTextView: NSTextView {
     /// `TextKitStack`), never the reverse.
     weak var owningSystem: EditorTextSystem?
 
-    /// TextKit also sets the frame directly, bypassing our height meter.
-    /// Limit only a shrink at the same width. Never grow the document here.
+    /// TextKit sometimes changes its extra row back to the system font
+    /// after an animation. Do not clip the visible row before the clip
+    /// view sees the resize. Never grow the frame or look up distant text.
     override public func setFrameSize(_ newSize: NSSize) {
         var size = newSize
-        if let floor = owningSystem?.redrawScrollerFloor, floor > 0, newSize.height < floor,
-           newSize.width == frame.width, newSize.height < frame.height {
-            size.height = min(frame.height, floor)
+        let current = frame.size
+        if size.width == current.width, size.height < current.height, !checkingLastRow,
+           let system = owningSystem, !system.isDetachedFromEditorView, window != nil {
+            let revision = system.contentRevision
+            checkingLastRow = true
+            let minimum = system.visibleEmptyRowExtent
+            checkingLastRow = false
+            // The lookup may have delivered a more recent resize.
+            guard frame.size == current, system.contentRevision == revision else { return }
+            if let minimum {
+                size.height = max(size.height, min(current.height, minimum))
+            }
+        }
+        // The last-row lookup can itself resize the view. This floor needs
+        // no layout and protects those nested calls as well as the outer one.
+        if size.width == current.width, size.height < current.height,
+           let floor = owningSystem?.redrawScrollerFloor, floor > 0, floor > size.height {
+            size.height = min(current.height, floor)
         }
         super.setFrameSize(size)
     }
 
-    /// The owning tab's own undo manager rather than the window's shared one.
+    private var checkingLastRow = false
+
+    var selectionBeforeMark: NSRange?
+    var markedInsertion: MarkedInsertion?
+    var inputUndoManager: UndoManager?
+    var markedStorageGeneration: UInt64 = 0
+
+    /// AppKit registers provisional marked text synchronously. Outside
+    /// those calls and their replay, Undo always belongs to this tab.
     override public var undoManager: UndoManager? {
-        owningSystem?.undoManager ?? super.undoManager
+        inputUndoManager ?? owningSystem?.undoManager ?? super.undoManager
     }
 
     /// Edit ▸ Undo / Redo. `NSWindow` is the only stock responder that implements `undo:`/`redo:`,
@@ -129,21 +154,14 @@ public final class EditorTextView: NSTextView {
         drawCurrentLineBackground(in: rect)
     }
 
-    /// Current-document Find match ranges to highlight (EPIC-22 §6.14, Slice
-    /// 5a), set via `EditorTextSystem.setFindHighlights(ranges:currentIndex:)`.
-    /// Empty when the Find bar is closed or has no query. Not `private`:
-    /// read by `EditorTextViewFindHighlightTests` to verify forwarding
-    /// without needing to assert on actual pixel output.
-    private(set) var findHighlightRanges: [NSRange] = []
+    /// Retain the immutable search result. Navigating normally changes only
+    /// the index. The drawing pass looks up visible ranges in this same array.
+    private(set) var findMatches: [SearchMatch] = []
     private(set) var currentFindMatchIndex: Int?
 
-    /// Updates the highlighted match ranges/current index, redrawing only
-    /// when something actually changed — this is called on every keystroke
-    /// typed into the Find bar's query field via
-    /// `EditorFindModel.updateMatches(in:)`.
-    func setFindHighlights(ranges: [NSRange], currentIndex: Int?) {
-        guard ranges != findHighlightRanges || currentIndex != currentFindMatchIndex else { return }
-        findHighlightRanges = ranges
+    func setFindHighlights(matches: [SearchMatch], currentIndex: Int?) {
+        guard currentIndex != currentFindMatchIndex || matches != findMatches else { return }
+        findMatches = matches
         currentFindMatchIndex = currentIndex
         needsDisplay = true
     }
@@ -153,13 +171,13 @@ public final class EditorTextView: NSTextView {
         // Find highlights are translucent and drawn AFTER the view's own drawing: drawn
         // before `super.draw(_:)` — as they once were — the background fill painted over
         // them, so no match was ever visible.
-        if !findHighlightRanges.isEmpty, let textLayoutManager {
+        if !findMatches.isEmpty, let textLayoutManager {
             drawFindHighlights(in: dirtyRect, layoutManager: textLayoutManager)
         }
         if showsInvisibles, let textLayoutManager {
             drawInvisibles(in: dirtyRect, layoutManager: textLayoutManager)
         }
-        drawSecondaryCarets()
+        drawSecondaryCarets(in: dirtyRect)
     }
 
     /// Multi-selection typing (§6.9, §7.2): when more than one selection is
@@ -181,7 +199,9 @@ public final class EditorTextView: NSTextView {
            owningSystem.applyMultiCursorInsert(text) {
             return
         }
-        super.insertText(string, replacementRange: replacementRange)
+        withMarkedInsertion(replacing: replacementRange) {
+            super.insertText(string, replacementRange: replacementRange)
+        }
     }
 
     /// Multi-selection delete (§6.9, §7.2): selected text is deleted as a
@@ -276,6 +296,7 @@ public final class EditorTextView: NSTextView {
                 return
             }
         }
+        retireFallbackSelection(for: event)
         super.mouseDown(with: event)
     }
 

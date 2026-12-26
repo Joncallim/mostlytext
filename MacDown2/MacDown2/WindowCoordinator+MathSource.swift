@@ -19,7 +19,8 @@ extension WindowCoordinator {
             mutationGeneration: document.mutationGeneration, parseIdentity: parse.identity,
             parsedRevision: parsed.revision, sourceSHA256: sourceSHA256
         ), modelText: document.text, editorText: editor.textView.string, publishedText: published,
-        isKeyWindow: Self.previewWindowOwnsKey(controller.window))
+        isKeyWindow: Self.previewWindowOwnsKey(controller.window),
+        hasMarkedText: editor.textView.hasMarkedText())
     }
 
     func mathLiveSource(in model: WorkspaceModel, identity: String) -> MathPreviewLiveSource? {

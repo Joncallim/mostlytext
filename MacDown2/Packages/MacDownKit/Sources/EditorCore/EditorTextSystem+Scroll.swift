@@ -1,5 +1,4 @@
 import AppKit
-import QuartzCore
 
 // MARK: - Selection / scroll (session restore seam)
 
@@ -9,7 +8,7 @@ public extension EditorTextSystem {
         get { textView.selectedRange() }
         set {
             cancelPendingExternalViewport()
-            textView.setSelectedRange(newValue)
+            selectSingleRange(newValue)
         }
     }
 
@@ -67,8 +66,8 @@ public extension EditorTextSystem {
         } else {
             // The lower edge may be in the blank area below the final text
             // fragment. Walk only a bounded number of nearby fragments and
-            // use EOF only when the actual final fragment ends above that
-            // edge. An unresolved mid-document layout remains unavailable.
+            // accept a final fragment touching that edge, including an
+            // empty final row. Never infer EOF from an unresolved point.
             var finalEnd: Int?
             var count = 0
             layoutManager.enumerateTextLayoutFragments(
@@ -81,13 +80,13 @@ public extension EditorTextSystem {
                 guard count <= 512, candidate >= start,
                       candidate - start <= 65536,
                       candidate <= length,
-                      fragment.layoutFragmentFrame.maxY <= bottom.y
+                      fragment.layoutFragmentFrame.minY <= bottom.y
                 else { return false }
                 if candidate == length {
                     finalEnd = candidate
                     return false
                 }
-                return true
+                return fragment.layoutFragmentFrame.maxY <= bottom.y
             }
             guard let finalEnd else { return nil }
             end = finalEnd
@@ -132,7 +131,7 @@ public extension EditorTextSystem {
     }
 
     /// Select and reveal a clamped range. Resolve layout before scrolling
-    /// or flashing the native find indicator. Animated outline jumps use a
+    /// or flashing the native find indicator. Animated Find and outline jumps use a
     /// separate correction while Preview suppresses scroll feedback. With
     /// no scroll view or fragment, fall back to an immediate reveal.
     func revealSelection(
@@ -142,7 +141,7 @@ public extension EditorTextSystem {
         cancelPendingExternalViewport()
         let revision = editRevision
         let clamped = clampedToLiveText(range)
-        let reveal = animated ? nil : beginSourceReveal(at: clamped.location)
+        let reveal = beginSourceReveal(at: clamped.location)
         var awaitingAnimation = false
         defer {
             finishSourceReveal(reveal)
@@ -155,19 +154,22 @@ public extension EditorTextSystem {
         }
         syncFrameHeightToContent()
         guard isCurrent() else { return }
-        textView.setSelectedRange(clamped)
+        selectSingleRange(clamped)
         guard isCurrent() else { return }
         ensureLayout(for: clamped)
         guard isCurrent() else { return }
         retainNavigationFrame(to: clamped.location)
         guard isCurrent() else { return }
 
-        if animated, let scrollView, let targetFrame = layoutFragmentFrame(atUTF16Location: clamped.location) {
-            if clamped.length == 0, lineIndex.utf16Length > ContentHeightMeter.estimationThreshold {
-                pendingCaretJump = EditorCaretJump(range: clamped, revision: editRevision)
+        if animated, let scrollView, let targetY = animationTarget(for: clamped, in: scrollView) {
+            guard isCurrent() else { return }
+            // Both a caret and a nonempty Find result can move while wrapping settles.
+            if reveal != nil {
+                pendingCaretJump = EditorCaretJump(range: clamped, revision: revision)
             }
-            awaitingAnimation = true
-            animateScroll(toY: targetFrame.minY, in: scrollView, completion: completion)
+            awaitingAnimation = animateScroll(
+                toY: targetY, in: scrollView, current: isCurrent, completion: completion
+            )
         } else if isCurrent() {
             textView.scrollRangeToVisible(clamped)
             settleImmediateInsertion(clamped, during: reveal)
@@ -195,7 +197,7 @@ public extension EditorTextSystem {
     /// controller's echo-suppression window during a jump is sized against
     /// it, so a mismatch here would let a mid-animation frame slip through
     /// and be misread as a fresh, genuine scroll.
-    private static let jumpAnimationDuration: TimeInterval = 0.2
+    internal static let jumpAnimationDuration: TimeInterval = 0.2
 
     /// Forces one layout fragment for the requested location. A distant
     /// fragment's absolute position can change as its neighbors are laid out.
@@ -215,19 +217,13 @@ public extension EditorTextSystem {
     /// Animates the scroll view's clip view to `targetY`, clamped to the
     /// document's actual scrollable range.
     private func animateScroll(
-        toY targetY: CGFloat, in scrollView: NSScrollView, completion: (@MainActor @Sendable () -> Void)?
-    ) {
+        toY targetY: CGFloat, in scrollView: NSScrollView, current: () -> Bool,
+        completion: (@MainActor @Sendable () -> Void)?
+    ) -> Bool {
         let jump = pendingCaretJump
-        scrollView.contentView.wantsLayer = true
-        let maxY = max(0, textView.frame.height - scrollView.contentView.bounds.height)
-        let target = NSPoint(x: scrollView.contentView.bounds.origin.x, y: min(max(0, targetY), maxY))
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = Self.jumpAnimationDuration
-            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            scrollView.contentView.animator().setBoundsOrigin(target)
-            scrollView.reflectScrolledClipView(scrollView.contentView)
-        }
-        guard completion != nil || jump != nil else { return }
+        guard let target = startAnimation(to: targetY, in: scrollView, jump: jump, current: current)
+        else { return false }
+        guard completion != nil || jump != nil else { return true }
         // Late frames on busy machines can outlast the nominal duration.
         // Wait for the target or a stationary clip before releasing the hold.
         Task { @MainActor [weak self, weak scrollView] in
@@ -258,32 +254,25 @@ public extension EditorTextSystem {
             }
             completion?()
         }
-    }
-
-    /// Applies any pending scroll offset once the text view is inside a scroll
-    /// view. Called by ``EditorView`` after mounting the text view.
-    internal func applyPendingScrollOffset() {
-        guard let scrollView, let offset = pendingScrollOffset else { return }
-        var origin = scrollView.contentView.bounds.origin
-        origin.y = offset
-        scrollView.contentView.scroll(to: origin)
-        scrollView.reflectScrolledClipView(scrollView.contentView)
-        pendingScrollOffset = nil
+        return true
     }
 
     /// New input supersedes both late jump corrections and disk reload passes.
     /// Keep unrelated session offsets and frame-height synchronization intact.
     internal func cancelPendingExternalViewport() {
+        (scrollView as? EditorAttachmentScrollView)?.cancelResizeCorrection()
         redrawAnchor = nil
         pendingCaretJump = nil
         sourceReveal = nil
-        guard pendingExternalViewport != nil else { return }
+        guard pendingExternalViewport != nil || isRestoringReadingPosition else { return }
+        readingRequest = nil
         pendingExternalViewport = nil
         pendingExternalViewportRevision = nil
         pendingScrollOffset = nil
     }
 
     internal func cancelExternalViewportForChangedSelection() {
+        (scrollView as? EditorAttachmentScrollView)?.selectionDidChange(in: textView)
         cancelRedrawForChangedSelection()
         if let jump = pendingCaretJump, selectedRange != jump.range {
             pendingCaretJump = nil
@@ -295,40 +284,55 @@ public extension EditorTextSystem {
         cancelPendingExternalViewport()
     }
 
-    /// Restore by source location once replacement layout is available.
-    /// A raw offset alone can be clamped as the frame changes. Returns
-    /// whether a final post-selection pass is needed.
+    /// Restore by source location after layout, or bound the saved clip offset.
+    /// Returns whether a final post-selection pass is needed.
     @discardableResult
     internal func applyPendingExternalViewport() -> Bool {
         guard let snapshot = pendingExternalViewport else { return false }
         guard pendingExternalViewportRevision == editRevision else {
+            readingRequest = nil
             pendingExternalViewport = nil
             pendingExternalViewportRevision = nil
-            // The raw offset belongs to the same superseded disk reload;
-            // falling back to it would still move the reader after an edit.
+            // A superseded reload also loses its raw fallback.
             pendingScrollOffset = nil
             return false
         }
         guard let scrollView else { return false }
 
-        guard let location = snapshot.topVisibleUTF16Offset,
-              let frame = layoutFragmentFrame(atUTF16Location: location)
-        else {
+        let request = readingRequest
+        let measured = snapshot.topVisibleUTF16Offset.flatMap { layoutFragmentFrame(atUTF16Location: $0) }
+        let clip = scrollView.contentView
+        let bounds = clip.bounds
+        let inset = textView.textContainerInset.height
+        let maxY = max(0, textView.frame.height - bounds.height)
+        // Both fragment and clip reads can deliver newer input.
+        guard scrollView.contentView === clip, self.scrollView === scrollView,
+              pendingExternalViewportRevision == editRevision, pendingExternalViewport == snapshot,
+              request == readingRequest else { return false }
+        guard let frame = measured else {
+            // NSClipView.scroll(to:) can leave a shorter document off screen.
+            pendingScrollOffset = pendingScrollOffset.map { min($0, maxY) }
             pendingExternalViewport = nil
             pendingExternalViewportRevision = nil
             return false
         }
 
         pendingScrollOffset = nil
-        let maxY = max(0, textView.frame.height - scrollView.contentView.bounds.height)
-        var origin = scrollView.contentView.bounds.origin
+        var origin = bounds.origin
         // The lookup point is already converted from the clip view, while
         // the fragment frame itself begins inside NSTextView's vertical inset.
         // Add that inset only when converting the frame back to a clip origin.
-        let fragmentOffset = snapshot.topVisibleFragmentOffset ?? 0
-        origin.y = min(max(0, frame.minY + textView.textContainerInset.height + fragmentOffset), maxY)
-        scrollView.contentView.scroll(to: origin)
-        scrollView.reflectScrolledClipView(scrollView.contentView)
+        var fragmentOffset = snapshot.topVisibleFragmentOffset ?? 0
+        if request != nil, fragmentOffset >= frame.height || fragmentOffset < -inset {
+            // A shorter wrap must not push the reader into another paragraph.
+            fragmentOffset = 0
+        }
+        origin.y = min(max(0, frame.minY + inset + fragmentOffset), maxY)
+        clip.scroll(to: origin)
+        guard self.scrollView === scrollView, clip.enclosingScrollView === scrollView,
+              pendingExternalViewportRevision == editRevision, pendingExternalViewport == snapshot,
+              request == readingRequest else { return false }
+        scrollView.reflectScrolledClipView(clip)
 
         return true
     }
@@ -346,13 +350,10 @@ public extension EditorTextSystem {
     /// this fire *during* `NSTextView`'s own handling, before it has finished
     /// updating its layout; measuring then reads a half-updated state.
     ///
-    /// This deliberately does **not** scroll. An earlier version called
-    /// `scrollRangeToVisible(selection)` here, which meant every selection
-    /// change — including ones the user never initiated — yanked the viewport
-    /// back to the caret, so scrolling away from the caret and releasing
-    /// snapped straight back to it. `NSTextView` already scrolls to follow the
-    /// caret on its own; all it ever needed from us was a frame tall enough
-    /// to have somewhere to scroll to.
+    /// Apply only an outstanding viewport request. Never reveal the
+    /// selection just because the frame changed. That used to pull the
+    /// reader back to the caret whenever a scroll ended. NSTextView
+    /// already follows the caret during normal typing.
     func scheduleFrameHeightSync() {
         frameSyncTask?.cancel()
         frameSyncTask = Task { @MainActor [weak self] in
@@ -363,7 +364,10 @@ public extension EditorTextSystem {
             }
             guard !Task.isCancelled, let self else { return }
             syncFrameHeightToContent()
+            let request = readingRequest
+            guard canSettleReadingPosition() else { return }
             let needsExternalViewportSettle = applyPendingExternalViewport()
+            guard !Task.isCancelled, request == readingRequest else { return }
             let externalViewportRevision = pendingExternalViewportRevision
             applyPendingScrollOffset()
 
@@ -371,19 +375,25 @@ public extension EditorTextSystem {
             // deferred visibility adjustment. Restore one more time after
             // that run-loop turn, but only if this is still the same disk
             // replacement; a later edit/reload must never inherit it.
-            guard needsExternalViewportSettle else { return }
+            guard needsExternalViewportSettle else {
+                finishReadingPosition(request)
+                return
+            }
             do {
                 try await Task.sleep(for: .milliseconds(50))
             } catch {
                 return
             }
             guard !Task.isCancelled,
-                  externalViewportRevision == editRevision
-            else { return }
+                  externalViewportRevision == editRevision,
+                  request == readingRequest else { return }
             syncFrameHeightToContent()
+            guard !Task.isCancelled, request == readingRequest, canSettleReadingPosition() else { return }
             _ = applyPendingExternalViewport()
+            guard !Task.isCancelled, request == readingRequest else { return }
             pendingExternalViewport = nil
             pendingExternalViewportRevision = nil
+            finishReadingPosition(request)
         }
     }
 }

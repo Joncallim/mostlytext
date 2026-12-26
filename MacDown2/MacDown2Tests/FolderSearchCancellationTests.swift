@@ -33,17 +33,18 @@ struct FolderSearchCancellationTests {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".md")
         try "needle".write(to: url, atomically: true, encoding: .utf8)
         defer { try? FileManager.default.removeItem(at: url) }
-        var checks = 0
+        var rejectedAfterFileLoad = false
         var reachedFileLoad = false
         coordinator.afterFolderSearchFileLoad = { reachedFileLoad = true }
 
         await coordinator.openDocument(at: url, shouldContinue: {
-            checks += 1
-            return checks <= 2
+            guard reachedFileLoad else { return true }
+            rejectedAfterFileLoad = true
+            return false
         })
 
         #expect(reachedFileLoad)
-        #expect(checks == 3)
+        #expect(rejectedAfterFileLoad)
         #expect(coordinator.controllers.isEmpty)
     }
 
@@ -56,15 +57,16 @@ struct FolderSearchCancellationTests {
         defer { try? FileManager.default.removeItem(at: root) }
         var reachedRootRebuild = false
         coordinator.afterFolderSearchRootRebuild = { reachedRootRebuild = true }
-        var checks = 0
+        var rejectedAfterRootRebuild = false
 
         await coordinator.openDocument(at: url, folderRoot: root, folderAccessURL: root, shouldContinue: {
-            checks += 1
-            return checks <= 3
+            guard reachedRootRebuild else { return true }
+            rejectedAfterRootRebuild = true
+            return false
         })
 
         #expect(reachedRootRebuild)
-        #expect(checks == 4)
+        #expect(rejectedAfterRootRebuild)
         #expect(coordinator.controllers.isEmpty)
     }
 
@@ -266,5 +268,110 @@ struct FolderSearchCancellationTests {
 
         #expect(!coordinator.controllers.contains { $0 === controller })
         #expect(controller.isClosed)
+    }
+}
+
+extension FolderSearchCancellationTests {
+    @Test(arguments: [false, true])
+    func aNewFolderChoiceInTheDestinationCancelsThePendingMatch(queued: Bool) async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let url = root.appendingPathComponent("result.md")
+        let text = "cat one cat"
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        defer {
+            coordinator.controllers.forEach { $0.close() }
+            try? FileManager.default.removeItem(at: root)
+        }
+
+        await coordinator.openDocument(at: url)
+        let controller = try #require(coordinator.controllers.first)
+        let tab = try #require(controller.model.tabStore.activeTab)
+        let identity = tab.id.uuidString
+        let system = try #require(controller.editorStore.existingSystem(for: identity))
+        controller.window?.animationBehavior = .none
+        controller.window?.makeKeyAndOrderFront(nil)
+        #expect(system.textView.window === controller.window)
+
+        let selected = system.selectionSet
+        let other = root.appendingPathComponent("other", isDirectory: true)
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        await supersedeSearch(in: coordinator, controller: controller, root: root, other: other, queued: queued)
+        #expect(controller.fileTreeModel.root == other.standardizedFileURL)
+        #expect(controller.model.folderURL == other.standardizedFileURL)
+        #expect(system.selectionSet == selected)
+        #expect(coordinator.pendingFolderSearchReveals[tab.id] == nil)
+        coordinator.folderSearchEditorLayoutChanged(tabID: identity)
+        #expect(system.selectionSet == selected)
+        #expect(coordinator.pendingFolderSearchReveals[tab.id] == nil)
+    }
+
+    private func supersedeSearch(
+        in coordinator: WindowCoordinator, controller: WindowController, root: URL, other: URL, queued: Bool
+    ) async {
+        let gate = FolderSearchGate()
+        var blocker: Task<Void, Never>?
+        let subscribed = AsyncStream<Void>.makeStream()
+        defer {
+            gate.release()
+            controller.beforeRootRebuild = nil
+            coordinator.documentOpens.onEnqueue = nil
+            subscribed.continuation.finish()
+        }
+        if queued {
+            let url = root.appendingPathComponent("result.md")
+            blocker = Task {
+                await coordinator.documentOpens.run(key: WindowCoordinator.openSerializationKey(for: url)) {
+                    await gate.wait()
+                }
+            }
+            #expect(await FolderSearchGate.waitForEntry(gate.entered))
+            coordinator.documentOpens.onEnqueue = { subscribed.continuation.yield(()) }
+        } else {
+            controller.beforeRootRebuild = { await gate.wait() }
+        }
+        let opening = Task {
+            await coordinator.openFolderSearchResult(
+                relativePath: "result.md", root: root, folderAccessURL: root,
+                range: NSRange(location: 4, length: 3)
+            )
+        }
+        #expect(await FolderSearchGate.waitForEntry(queued ? subscribed.stream : gate.entered))
+        controller.beforeRootRebuild = nil
+        controller.model.setFolderRoot(other)
+        await controller.setFileTreeRoot(other)
+        gate.release()
+        await blocker?.value
+        await opening.value
+    }
+
+    @Test func aNewDestinationRootInvalidatesAnAlreadyQueuedLayoutReveal() async throws {
+        let coordinator = FolderSearchTestSupport.makeCoordinator()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let url = root.appendingPathComponent("file.md")
+        try "one two".write(to: url, atomically: true, encoding: .utf8)
+        defer {
+            coordinator.controllers.forEach { $0.close() }
+            try? FileManager.default.removeItem(at: root)
+        }
+        await coordinator.openDocument(at: url)
+        let controller = try #require(coordinator.controllers.first)
+        let tab = try #require(controller.model.tabStore.activeTab)
+        let system = try #require(controller.editorStore.existingSystem(for: tab.id.uuidString))
+        let selected = system.selectionSet
+        let target = try #require(FolderRevealTarget(controller: controller, tabID: tab.id))
+        controller.model.setFolderRoot(root)
+        await controller.setFileTreeRoot(root)
+        coordinator.pendingFolderSearchReveals[tab.id] = PendingFolderSearchReveal(
+            generation: coordinator.folderSearchRequestGate.begin(),
+            navigationRevision: coordinator.folderSearchNavigationRevision,
+            range: NSRange(location: 4, length: 3),
+            controllerID: ObjectIdentifier(controller), target: target
+        )
+        coordinator.folderSearchEditorLayoutChanged(tabID: tab.id.uuidString)
+        #expect(coordinator.pendingFolderSearchReveals[tab.id] == nil)
+        #expect(system.selectionSet == selected)
     }
 }

@@ -1,3 +1,4 @@
+import FileCore
 import Observation
 import SwiftUI
 import TextSearch
@@ -23,8 +24,17 @@ final class QuickOpenSubmission {
         self.onDismiss = onDismiss
     }
 
+    func indexDidRefresh() {
+        model.refresh()
+    }
+
     func panelWillClose() {
         model.close()
+    }
+
+    func submit(_ row: QuickOpenModel.PresentedResult) {
+        guard !isOpening, model.select(row) else { return }
+        submit()
     }
 
     func submit() {
@@ -53,6 +63,7 @@ struct QuickOpenView: View {
     @Bindable var submission: QuickOpenSubmission
     let onDismiss: () -> Void
 
+    @Environment(\.locale) private var locale
     @FocusState private var searchFieldFocused: Bool
 
     var body: some View {
@@ -64,15 +75,9 @@ struct QuickOpenView: View {
                 .focused($searchFieldFocused)
                 .accessibilityLabel("Quick Open search")
                 .accessibilityIdentifier("quickOpenSearchField")
-                .disabled(submission.isOpening)
-                .onKeyPress(.downArrow) {
-                    model.moveSelection(by: 1)
-                    return .handled
-                }
-                .onKeyPress(.upArrow) {
-                    model.moveSelection(by: -1)
-                    return .handled
-                }
+                // Keep the field editor and marked text alive while admission
+                // suspends. An intervening edit revokes the submitted token.
+                .modifier(PickerArrowKeys.files(model, locale))
                 .onKeyPress(.return) {
                     submission.submit()
                     return .handled
@@ -84,7 +89,7 @@ struct QuickOpenView: View {
 
             Divider()
 
-            if model.results.isEmpty {
+            if model.rows.isEmpty {
                 Text(
                     model.isSearching ? "Searching…"
                         : model.isIndexUnavailable ? "Folder Unavailable" : "No Matching Files"
@@ -94,26 +99,29 @@ struct QuickOpenView: View {
                 .accessibilityIdentifier("quickOpenEmptyState")
             } else {
                 ScrollViewReader { proxy in
-                    List(Array(model.results.enumerated()), id: \.element) { index, path in
-                        QuickOpenRowView(path: path, isSelected: index == model.selectedIndex)
-                            .id(path)
+                    List(model.rows, id: \.path) { row in
+                        QuickOpenRowView(path: row.path, isSelected: row == model.selectedResult)
+                            .id(row.path)
                             .contentShape(Rectangle())
                             .onTapGesture {
-                                model.moveSelection(by: index - model.selectedIndex)
-                                submission.submit()
+                                searchFieldFocused = true
+                                submission.submit(row)
                             }
                     }
-                    .disabled(submission.isOpening)
+                    .disabled(submission.isOpening || model.isSearching)
                     .listStyle(.plain)
                     .frame(maxHeight: 280)
                     .onChange(of: model.selectedIndex) { _, newValue in
-                        guard let path = model.results[safe: newValue] else { return }
-                        proxy.scrollTo(path)
+                        guard let newValue, let row = model.rows[safe: newValue] else { return }
+                        proxy.scrollTo(row.path)
                     }
                 }
             }
         }
+        // A short empty state can shrink the hosting panel permanently.
+        // Keep its intended height while results leave and return.
         .frame(width: 480)
+        .frame(minHeight: 360, alignment: .top)
         .background(.regularMaterial)
         .onAppear {
             model.refresh()
@@ -122,7 +130,8 @@ struct QuickOpenView: View {
     }
 }
 
-private struct QuickOpenRowView: View {
+struct QuickOpenRowView: View {
+    @Environment(\.locale) private var locale
     let path: IndexedPath
     let isSelected: Bool
 
@@ -143,7 +152,15 @@ private struct QuickOpenRowView: View {
         .clipShape(RoundedRectangle(cornerRadius: 4))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("quickOpenRow.\(path.relativePath)")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("\(path.basename), \(path.relativePath)")
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityLabel(Self.accessibilityLabel(for: path, locale: locale))
+    }
+
+    static func accessibilityLabel(for path: IndexedPath, locale: Locale) -> String {
+        if path.relativePath.utf8.elementsEqual(path.basename.utf8) {
+            return path.basename
+        }
+        let bundle = ViewLocalizationBundle.resolve(locale: locale, in: .main)
+        return String(localized: "\(path.basename), \(path.relativePath)", bundle: bundle, locale: locale)
     }
 }

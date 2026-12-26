@@ -6,6 +6,8 @@ import Testing
 @MainActor
 @Suite("WorkspaceModel Save As operations")
 struct WorkspaceModelFileSaveAsTests {
+    private let storage = WorkspaceTestStorage()
+
     @Test func saveAsRebindsALaterEditAndDefersOldPathSaves() async throws {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }
@@ -14,12 +16,12 @@ struct WorkspaceModelFileSaveAsTests {
         _ = try FileStore().write("baseline", to: source)
         let barrier = SavePublicationBarrier()
         let delayedStore = FileStore(afterBaselineVerification: { _ in barrier.arriveAndWait() })
-        let document = try FileDocument(fileURL: source, fileStore: delayedStore)
+        let document = try FileDocument(fileURL: source, fileStore: delayedStore, recoveryBuffer: storage.buffer)
             .load()
             .edited(text: "published")
         let panel = FakeFilePanelProvider()
         panel.nextSaveURL = destination
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let tabStore = storage.makeTabStore()
         tabStore.newTab(document: document)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore(), panel: panel)
         await document.saveRecovery()

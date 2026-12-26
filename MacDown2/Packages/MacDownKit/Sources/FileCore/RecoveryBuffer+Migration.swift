@@ -12,6 +12,9 @@ extension RecoveryBuffer {
             let destination = recoveryURL(for: id, epoch: epoch)
             let accepted = destinationAlreadyContains(content, at: destination, for: id, version: version, epoch: epoch)
             if !accepted {
+                if let epoch, case .recovered = liveEpochs[epoch] {
+                    return .rejected
+                }
                 guard canMigrate(to: id, epoch: epoch),
                       canApply(version, kind: .persist, for: id, epoch: epoch),
                       try authorizeLifetime(id, epoch: epoch, maySupersede: true)
@@ -94,5 +97,137 @@ extension RecoveryBuffer {
             return error
         }
         return .verificationFailed(recoveryDirectory)
+    }
+}
+
+package extension RecoveryBuffer {
+    /// Save As can replace the file at its original URL. Keep the old session
+    /// usable until its successor has been verified. Unlike a rename, the
+    /// document ID is unchanged and the two drafts have distinct epoch files.
+    func persistSuccessor(
+        _ document: FileDocument, replacing source: FileDocument, staged: FileDocument? = nil
+    ) throws -> Bool {
+        try loadFenceLedgerIfNeeded()
+        let id = document.id
+        let from = source.recoveryEpoch.uuidString.lowercased()
+        let nextEpoch = document.recoveryEpoch.uuidString.lowercased()
+        let previous = RecoveryLifetime(documentID: id, epoch: from)
+        guard document.recoveryBuffer === self, source.recoveryBuffer === self,
+              source.id.utf8.elementsEqual(id.utf8), from != nextEpoch, liveEpochs[nextEpoch] == .minted,
+              let generation = RecoveryLifetimeEpoch.generation(for: nextEpoch),
+              generation > (RecoveryLifetimeEpoch.generation(for: from) ?? 0)
+        else { return false }
+        let current = fenceLedger.currentByDocument[documentDigest(id)]
+        let version = document.mutationGeneration
+        let clean = document.state == .clean
+        let url = recoveryURL(for: id, epoch: nextEpoch)
+        if current == nextEpoch {
+            let recorded = RecoveryMigrationRecord(destinationDocumentID: id, destinationEpoch: nextEpoch)
+            guard fenceLedger.migrations[previous.fenceKey] == recorded else { return false }
+            if clean {
+                guard try clearSupersededDraft(document, staged: nil) else { return false }
+                record(version, kind: .remove, for: id, epoch: nextEpoch)
+                return true
+            }
+            return try hasRecordedSnapshot(content: document.text, for: id, version: version,
+                                           epoch: document.recoveryEpoch) ||
+                saveCurrentLifetime(content: document.text, for: id, version: version, epoch: document.recoveryEpoch)
+        }
+        let kind: RecoveryMutation.Kind = clean ? .remove : .persist
+        guard current == nil || current == from,
+              fenceLedger.migrations[previous.fenceKey] == nil,
+              canRemoveSource(id, version: version, epoch: from),
+              canApply(version, kind: kind, for: id, epoch: nextEpoch)
+        else { return false }
+
+        // The old session must also find the first edit *after* a clean
+        // handoff, even when publishing the new session fails.
+        if clean {
+            guard try clearSupersededDraft(document, staged: staged) else { return false }
+        } else {
+            try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
+            try DurableFileWriter.write(Data(document.text.utf8), to: url)
+            guard try Self.readExactUTF8(at: url).isExactlyEqual(to: document.text) else { return false }
+        }
+        guard try authorizeLifetime(id, epoch: nextEpoch, maySupersede: true, preceding: previous) else { return false }
+        record(version, kind: kind, for: id, epoch: nextEpoch)
+        activateLifetime(id, epoch: nextEpoch)
+        return true
+    }
+
+    /// An interrupted ownership write can leave the new draft in its
+    /// private file. A retry may remember those exact bytes as the next
+    /// cleanup target, but must never treat this as a published handoff.
+    func hasStagedSuccessor(_ document: FileDocument, replacing source: FileDocument) throws -> Bool {
+        try loadFenceLedgerIfNeeded()
+        let id = document.id
+        let previous = source.recoveryEpoch.uuidString.lowercased()
+        let epoch = document.recoveryEpoch.uuidString.lowercased()
+        let current = fenceLedger.currentByDocument[documentDigest(id)]
+        guard source.recoveryBuffer === self, document.recoveryBuffer === self,
+              source.id.utf8.elementsEqual(id.utf8), previous != epoch, document.state != .clean,
+              liveEpochs[epoch] == .minted, current == nil || current == previous,
+              latestMutations[RecoveryLifetime(documentID: id, epoch: epoch)] == nil,
+              canApply(document.mutationGeneration, kind: .persist, for: id, epoch: epoch)
+        else { return false }
+        let url = recoveryURL(for: id, epoch: epoch)
+        return try Self.readExactUTF8(at: url).isExactlyEqual(to: document.text)
+    }
+
+    /// The writer's bytes won again after an intervening edit. A clean
+    /// successor must fence out the discarded version too. If the ledger
+    /// write failed, only an exact staged snapshot can authorize removal.
+    private func clearSupersededDraft(_ document: FileDocument, staged: FileDocument?) throws -> Bool {
+        let id = document.id
+        let version = document.mutationGeneration
+        let epoch = document.recoveryEpoch.uuidString.lowercased()
+        let url = recoveryURL(for: id, epoch: epoch)
+        guard canRemoveSource(id, version: version, epoch: epoch) else { return false }
+        if try Self.recoveryItemExists(url) {
+            if let previous = latestMutations[RecoveryLifetime(documentID: id, epoch: epoch)] {
+                guard previous.kind == .persist, version > previous.version else { return false }
+            } else {
+                guard let staged, staged.recoveryBuffer === self, staged.recoveryEpoch == document.recoveryEpoch,
+                      staged.id.utf8.elementsEqual(id.utf8), staged.mutationGeneration < version,
+                      staged.state != .clean, try Self.readExactUTF8(at: url).isExactlyEqual(to: staged.text)
+                else { return false }
+            }
+            guard removeRecoveryFile(at: url).isAbsent, try !Self.recoveryItemExists(url) else { return false }
+        }
+        return true
+    }
+
+    /// Read the complete session before writing any new ownership. A rollback
+    /// may have returned to this document via a different ID. If the draft
+    /// still belongs to that other ID, reserve a fresh source lifetime only.
+    func sessionDraft(for id: String, epoch: UUID?) throws -> (content: String?, epoch: UUID?) {
+        let content = try load(for: id, epoch: epoch)
+        guard let start = epochIdentifier(epoch) else { return (content, epoch) }
+        let current = fenceLedger.currentByDocument[documentDigest(id)]
+        var cursor = RecoveryLifetime(documentID: id, epoch: start)
+        if let content, fenceLedger.migrations[cursor.fenceKey] != nil,
+           let owner = try readableLifetime(for: cursor) {
+            if owner.documentID.utf8.elementsEqual(id.utf8) {
+                if owner.epoch == current, let resolved = UUID(uuidString: owner.epoch) {
+                    return (content, resolved)
+                }
+            } else if current == nil || current == start {
+                let fresh = try mintRecoveryEpoch()
+                liveEpochs[fresh.uuidString.lowercased()] = .recovered(
+                    RecoveredDraft(source: cursor, owner: owner, digest: digest(content))
+                )
+                return (content, fresh)
+            }
+        }
+        guard let current else { return (content, epoch) }
+        var visited = Set<RecoveryLifetime>()
+        while cursor.epoch != current, isRetired(cursor),
+              let record = fenceLedger.migrations[cursor.fenceKey],
+              record.destinationDocumentID.utf8.elementsEqual(id.utf8) {
+            guard visited.insert(cursor).inserted else { throw CocoaError(.fileReadCorruptFile) }
+            cursor = RecoveryLifetime(documentID: id, epoch: record.destinationEpoch)
+        }
+        guard cursor.epoch == current, let resolved = UUID(uuidString: current) else { return (content, epoch) }
+        return (content, resolved)
     }
 }

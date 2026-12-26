@@ -72,4 +72,73 @@ struct RecoveryBufferInterleavedLifetimesTests {
 
         #expect(try await buffer.saveCurrentLifetime(content: "r", for: "doc-a", version: 1, epoch: restored))
     }
+
+    private func restartedBuffer(_ directory: URL, failingAfterWrite: Bool) async throws -> RecoveryBuffer {
+        let failure = LegacyRemovalFailure()
+        let hooks = RecoveryBufferHooks(beforeMarkerWrite: { _ in
+            guard failingAfterWrite else { return }
+            let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+            if files.filter({ $0.hasSuffix(".recovery.md") }).count == 2 {
+                try failure.failOnce()
+            }
+        })
+        let buffer = RecoveryBuffer(recoveryDirectory: directory, hooks: hooks)
+        // Complete the ordinary launch-time high-water repair first.
+        _ = try await buffer.pendingMigrations()
+        return buffer
+    }
+
+    @Test(arguments: ["save", "other owner", "new destination edit", "ledger failure"])
+    func rescuedDraftNeverClaimsAnotherDocumentsCopy(_ scenario: String) async throws {
+        let (buffer, directory) = makeBuffer()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = try await buffer.mintRecoveryEpoch()
+        let dest = try await buffer.mintRecoveryEpoch()
+        let original = "draft e\u{301}\r\n"
+        try #require(try await buffer.saveCurrentLifetime(content: original, for: "A", version: 1, epoch: source))
+        try #require(await buffer.migrateWithOutcome(
+            from: "A", to: "B", content: original, version: 2,
+            sourceEpoch: source, destinationEpoch: dest
+        ).isComplete)
+        let restarted = try await restartedBuffer(directory, failingAfterWrite: scenario == "ledger failure")
+        let ledger = await restarted.recoveryFenceURL
+        let before = try Data(contentsOf: ledger)
+        let epoch = try #require(try await restarted.sessionDraft(for: "A", epoch: source).epoch)
+        #expect(epoch != source && epoch != dest)
+        #expect(try Data(contentsOf: ledger) == before)
+        #expect(try await restarted.load(for: "A", epoch: epoch) == nil)
+        #expect(try await !restarted.saveCurrentLifetime(content: "wrong", for: "B", version: 3, epoch: epoch))
+
+        let other = try await restarted.mintRecoveryEpoch()
+        if scenario == "other owner" {
+            try #require(try await restarted.saveCurrentLifetime(content: "own", for: "A", version: 1, epoch: other))
+        } else if scenario == "new destination edit" {
+            let wrote = try await restarted.saveCurrentLifetime(content: "new", for: "B", version: 3, epoch: dest)
+            try #require(wrote)
+        }
+        if scenario == "ledger failure" {
+            await #expect(throws: Error.self) {
+                try await restarted.saveCurrentLifetime(content: "rescued", for: "A", version: 3, epoch: epoch)
+            }
+            #expect(try await restarted.load(for: "A", epoch: epoch) == nil)
+        } else {
+            let saved = try await restarted.saveCurrentLifetime(content: "rescued", for: "A", version: 3, epoch: epoch)
+            #expect(saved == (scenario == "save"))
+        }
+        let next = RecoveryBuffer(recoveryDirectory: directory)
+        let expected = scenario == "new destination edit" ? "new" : original
+        #expect(try await next.load(for: "B", epoch: dest)?.isExactlyEqual(to: expected) == true)
+        #expect(try await next.load(for: "A", epoch: source) == (scenario == "save" ? "rescued" : expected))
+        if scenario == "ledger failure" {
+            #expect(try await next.load(for: "A", epoch: epoch) == nil)
+            #expect(try await next.load(for: "A") == nil)
+            #expect(try await restarted.saveCurrentLifetime(content: "retry", for: "A", version: 4, epoch: epoch))
+            let afterRetry = RecoveryBuffer(recoveryDirectory: directory)
+            #expect(try await afterRetry.load(for: "A", epoch: source) == "retry")
+            #expect(try await afterRetry.load(for: "B", epoch: dest)?.isExactlyEqual(to: original) == true)
+        }
+        if scenario == "other owner" {
+            #expect(try await next.load(for: "A", epoch: other) == "own")
+        }
+    }
 }
