@@ -298,9 +298,10 @@ extension EditorSourceRevealTests {
     func withWindow(
         line: String = String(repeating: "plain words ", count: 15) + "\n",
         controlsBounds: Bool = false,
+        repetitions: Int = 5800,
         _ test: @MainActor (EditorTextSystem, SourceRevealScrollView, NSRange) async throws -> Void
     ) async throws {
-        let source = String(repeating: line, count: 5800)
+        let source = String(repeating: line, count: repetitions)
             + "\n## Destination\n"
         let system = EditorTextSystem(identity: UUID().uuidString, initialText: source, configuration: .default)
         let scroll = SourceRevealScrollView(frame: NSRect(x: 0, y: 0, width: 800, height: 320))

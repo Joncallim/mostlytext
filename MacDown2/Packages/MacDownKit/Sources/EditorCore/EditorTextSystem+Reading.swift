@@ -162,8 +162,13 @@ public extension EditorTextSystem {
         let clip = scroll.contentView
         let bounds = clip.bounds
         let insets = clip.contentInsets
-        func ownsRequest() -> Bool {
+        func matchesInsets(_ current: NSEdgeInsets) -> Bool {
+            insets.left == current.left && insets.right == current.right &&
+                insets.top == current.top && insets.bottom == current.bottom
+        }
+        func ownsRequest(_ expected: NSRect? = nil) -> Bool {
             scroll.documentView === textView && scroll.contentView === clip &&
+                matchesInsets(clip.contentInsets) && (expected == nil || clip.bounds == expected) &&
                 textView.window === window && scrollView === scroll && !isDetachedFromEditorView &&
                 textView.isHorizontallyResizable && !textView.hasMarkedText() && selectedRange == selection &&
                 editRevision == revision && readingRequest == request
@@ -176,7 +181,7 @@ public extension EditorTextSystem {
         let left = max(0, insets.left)
         let width = bounds.width - left - max(0, insets.right)
         guard width > 0, caret.minX < bounds.minX + left || caret.minX >= bounds.minX + left + width,
-              clip.bounds == bounds, ownsRequest() else { return }
+              ownsRequest(bounds) else { return }
         var target = bounds
         target.origin.x = max(-left, caret.minX - left - width / 2)
         // The initial document frame can be narrower than the first
@@ -184,15 +189,34 @@ public extension EditorTextSystem {
         // existing layout only and at most half a pane beyond the caret.
         let measured = layoutManager.usageBoundsForTextContainer.maxX + textView.textContainerInset.width * 2
         let needed = min(target.maxX, ceil(max(caret.minX + 1, measured)))
-        if needed.isFinite, needed > textView.frame.width, ownsRequest() {
+        let frame = textView.frame
+        var settled = bounds
+        if needed.isFinite, needed > frame.width {
+            guard ownsRequest(bounds) else { return }
             textView.frame.size.width = needed
+            settled = clip.bounds
+            guard textView.frame.height == frame.height, textView.frame.width > frame.width,
+                  preservesReadingRow(from: bounds, to: settled, height: frame.height,
+                                      scale: window.backingScaleFactor) else { return }
         }
-        guard clip.bounds == bounds, ownsRequest() else { return }
+        guard ownsRequest(settled) else { return }
         let constrained = clip.constrainBoundsRect(target)
-        guard clip.bounds == bounds, ownsRequest() else { return }
+        guard ownsRequest(settled) else { return }
         clip.scroll(to: NSPoint(x: constrained.minX, y: bounds.minY))
         if ownsRequest() {
             scroll.reflectScrolledClipView(clip)
         }
+    }
+
+    /// When widening a flipped document, AppKit can round-trip a fractional
+    /// origin through the opposite edge, sometimes shifting it back one pixel.
+    /// Accept only those two results during our resize. Outside that setter,
+    /// even a subpixel scroll invalidates the measured position.
+    private func preservesReadingRow(from original: NSRect, to resized: NSRect,
+                                     height: CGFloat, scale: CGFloat) -> Bool {
+        guard original.size == resized.size, original.minX == resized.minX else { return false }
+        let edge = height - original.minY
+        let shift = (height - resized.minY) - edge
+        return shift == 0 || (edge * scale != (edge * scale).rounded() && shift * scale == 1)
     }
 }

@@ -171,3 +171,98 @@ An accent check immediately afterwards found a distinct [Undo
 failure across Save](../recovery-handoffs-2026-12-24/save-undo.md).
 A fresh session with no earlier deletion passed that input sequence.
 Do not count the fresh session as proof of the combined case.
+
+## A column still hidden after widening the editor
+
+The [first hosted Debug run](https://github.com/Joncallim/mostlytext/actions/runs/51957229265/job/160642199640)
+on `f3a994218b113af2ee6be491dc67c979277b0ccc` lost the insertion
+on an unwrapped row in a previously inactive document. The reader
+could reach the correct row without seeing where typing would start.
+The session should reveal that insertion once while respecting any
+newer navigation. Keep this repair inside the session's existing
+horizontal adjustment. Preview, external reload and a reader on a
+different page keep their current behavior.
+
+The [first failure](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8097166169)
+was the background case of
+`EditorGutterViewTests.onlyTheRestoredSessionCanRevealAnOldColumn`.
+The visible area ended at x = 351 and the caret was at 650.890625.
+The document had already widened to 826.390625, the expected origin
+plus the clip width. The saved vertical offset was 0.1 and the final
+origin was 0.10000000000002274. The hosted log records the result
+but does not identify which geometry check stopped the scroll.
+
+The [full package group](https://github.com/Joncallim/mostlytext/actions/runs/51957229148/job/160642199815)
+and the separate editor group each reported one failure, across
+4,381 and 1,370 tests respectively. Their five reported geometry
+lines match byte for byte. The [first editor artifact](https://github.com/Joncallim/mostlytext/actions/runs/51957229265/artifacts/17920722566)
+has SHA-256
+`272c9583696031a12d780ff9b14c02a47e503cb9968eb57b2b5ea7da04f0bd25`.
+
+### How to distinguish rounding from a new scroll
+
+Measure the clip before and after expanding the text view and after
+constraining the target. Use the original session fixture with both
+scrollbar styles. Compare any change to the result of converting
+the saved y coordinate to the opposite edge and back. Reproduce the
+missing insertion with a mounted test before changing the editor.
+
+A safe adjustment must retain the current y and keep the current
+window, document, clip, request, selection, revision, wrapping and
+input ownership. A changed horizontal position, a resized viewport,
+or a real vertical move must supersede the old measurement. Test a
+competing scroll even when it leaves the origin unchanged. Keep
+the existing bounded layout and single settlement. No later scroll
+or polling is needed.
+
+### What happened during the resize
+
+With macOS 26.6.2 (25G83) and overlay scrollbars, the unchanged
+fixture passed. Selecting permanent scrollbars on the same mounted
+window reproduced the hosted background failure in Debug and Release.
+The saved selection and text were correct. The horizontal origin
+remained at −32, leaving the insertion point outside the window.
+
+A traced copy isolated the failing comparison. At a window size of
+400 by 300, the clip measured 383 by 283. The editor grew from 400
+to 826.390625 points wide. The clip's vertical origin changed from
+0.1 to 0.10000000000002274 **inside the width assignment**. Its
+size, horizontal origin, insets, document height and session stayed
+the same. The exact bounds check then rejected the horizontal move
+before constraining the destination. The matching overlay clip had
+a height of 300, so its vertical origin had already been limited to
+zero.
+
+Tiny numeric errors explain only part of the failure. On a 2× display,
+a saved y of 0.25 became −0.25 during the same operation. Converting
+each position to its distance from the opposite edge of the document
+gave two observed outcomes across 54 measurements. The distance was
+unchanged or increased by one physical pixel at a fractional position.
+Changing the frame through the size setter alone still missed 19 of
+the 30 offset cases.
+
+The editor now checks that the document actually widened while its
+height, clip size, insets and horizontal origin stayed fixed. Only
+during that assignment can the two measured vertical outcomes pass.
+The horizontal move uses the previously bounded vertical position.
+This keeps a negative intermediate offset out of the stored session.
+The next bounds measurement must match exactly.
+
+### Which action takes priority
+
+The last check used to read the bounds before asking which view owned
+the document. A 0.125-point scroll during that lookup could be replaced
+by a jump to x = 657.697265625. A separate check during review showed
+that a native selection change inside the final bounds read could still
+jump to the abandoned column. Both failed before their respective
+repairs. The editor now reads the scroll view and geometry first and
+checks the live selection, composition, document revision and session
+afterwards. An explicit navigation to the same position also cancels
+the old request.
+
+A real scroll notification cancels the restore even if it coincides
+with the one-pixel shift. The test calls the production handler during
+the frame change. It does not exercise a physical mouse. An unannounced
+programmatic clip change with exactly the resize signature inside that
+setter would be indistinguishable from the observed frame adjustment.
+There is no delayed retry or change to the saved document format.

@@ -335,33 +335,32 @@ extension EditorGutterViewTests {
 
 extension EditorGutterViewTests {
     enum ReadingSource: CaseIterable {
-        case session, background, wrapped, preview, reload
+        case session, background, quarter, wrapped, preview, reload
     }
 
-    @Test(arguments: ReadingSource.allCases)
-    func onlyTheRestoredSessionCanRevealAnOldColumn(_ owner: ReadingSource) async throws {
+    @Test(arguments: ReadingSource.allCases, [NSScroller.Style.legacy, .overlay])
+    func onlyTheRestoredSessionCanRevealAnOldColumn(_ owner: ReadingSource, style: NSScroller.Style) async throws {
         let prefix = "## Start\n"
         let source = prefix + String(repeating: "abcdefghij", count: 14) + "\nMore\n"
         let selection = NSRange(location: prefix.utf16.count + 80, length: 0)
         let store = EditorTextSystemStore()
         var config = EditorConfiguration.default
         config.wrapsLines = owner == .wrapped
-        let waiting = owner == .background || owner == .wrapped
+        let background = owner == .background || owner == .quarter
+        let waiting = background || owner == .wrapped
         let system = store.system(
             for: "column", initialText: source, configuration: waiting ? .default : config
         )
         system.setAwaitingEditorView(waiting)
         system.selectedRange = selection
-        let initial = EditorViewportSnapshot(selectedRange: selection, scrollOffset: owner == .background ? 0.1 : 0)
+        let offset: CGFloat = owner == .quarter ? 0.25 : (owner == .background ? 0.1 : 0)
+        let initial = EditorViewportSnapshot(selectedRange: selection, scrollOffset: offset)
         system.restoreReadingPosition(initial)
         try #require(system.isRestoringReadingPosition)
         var text = source
-        switch owner {
-        case .session, .background, .wrapped:
-            break
-        case .preview:
+        if owner == .preview {
             system.rememberPreviewPosition(line: 1, utf16Offset: 0, sourceLength: source.utf16.count)
-        case .reload:
+        } else if owner == .reload {
             text += "Reloaded\n"
             system.replaceTextFromExternal(text, preserving: initial, clearUndo: true)
         }
@@ -369,16 +368,19 @@ extension EditorGutterViewTests {
             initialText: text, store: store, identity: "column", configuration: config
         )
         defer { EditorViewRealMountSupport.close(mounted) }
+        let scroll = try #require(system.textView.enclosingScrollView)
+        // A persistent scrollbar leaves space to restore a fractional y
+        // even when the same document fits with overlay scrollbars.
+        scroll.scrollerStyle = style
         mounted.window.setContentSize(NSSize(width: 400, height: 300))
         mounted.hostingView.layoutSubtreeIfNeeded()
-        let scroll = try #require(system.textView.enclosingScrollView)
         let clip = scroll.contentView
         try await settleReading(system, in: mounted)
         let caret = try #require(system.insertionRect(selection, in: scroll))
         let left = clip.bounds.minX + clip.contentInsets.left
-        print("Reading column", owner, caret, clip.bounds, left, system.textView.frame)
         try #require(clip.bounds.minY <= caret.midY && caret.midY < clip.bounds.maxY)
-        if owner == .session || owner == .background {
+        if owner == .session || background {
+            #expect(abs(clip.bounds.minY - (style == .legacy ? offset : 0)) < 0.001)
             #expect(left <= caret.minX && caret.minX < clip.bounds.maxX)
         } else if owner == .wrapped {
             #expect(!system.textView.isHorizontallyResizable && clip.bounds.minX <= 0)
