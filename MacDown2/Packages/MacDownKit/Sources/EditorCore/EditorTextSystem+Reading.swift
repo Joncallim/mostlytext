@@ -1,5 +1,17 @@
 import AppKit
 
+/// Only the original session can supply a column. Preview navigation and
+/// a replacement from disk carry the reader's vertical location alone.
+/// A remount gets a fresh identity even for an identical selection.
+struct EditorReadingRequest: Equatable {
+    private let id = UUID()
+    let column: NSRange?
+
+    init(column: NSRange? = nil) {
+        self.column = column
+    }
+}
+
 public extension EditorTextSystem {
     /// An IME can place a provisional caret beyond the end of the model.
     /// The session stores the primary selection from before that input.
@@ -43,21 +55,23 @@ public extension EditorTextSystem {
     /// The caller has validated the document lifetime and source. A
     /// fragment may only start at a real line boundary in this revision.
     func restoreReadingPosition(_ snapshot: EditorViewportSnapshot) {
-        resumeReadingPosition(snapshot)
+        guard snapshot.scrollOffset > 0 || (snapshot.topVisibleUTF16Offset == nil &&
+            snapshot.topVisibleFragmentOffset == nil) else { return }
+        resumeReadingPosition(snapshot, restoreColumn: true)
     }
 
     /// A pane can disappear before its first measured frame. An accepted
     /// source paragraph is still usable with a zero pixel fallback.
-    internal func resumeReadingPosition(_ snapshot: EditorViewportSnapshot) {
+    internal func resumeReadingPosition(_ snapshot: EditorViewportSnapshot, restoreColumn: Bool) {
         guard !textView.hasMarkedText(), snapshot.selectedRange == selectedRange,
               snapshot.scrollOffset >= 0, snapshot.scrollOffset.isFinite else { return }
         let pixelsOnly = snapshot.topVisibleUTF16Offset == nil && snapshot.topVisibleFragmentOffset == nil
         // An unwrapped caret can be outside the pane even at the very top.
-        let column = textView.isHorizontallyResizable && snapshot.selectedRange.length == 0 &&
+        let column = restoreColumn && textView.isHorizontallyResizable && snapshot.selectedRange.length == 0 &&
             snapshot.selectedRange.location > 0
         guard pixelsOnly ? (snapshot.scrollOffset > 0 || column) : hasReadingAnchor(snapshot) else { return }
         cancelPendingExternalViewport()
-        readingRequest = UUID()
+        readingRequest = EditorReadingRequest(column: column ? snapshot.selectedRange : nil)
         pendingExternalViewport = snapshot
         pendingExternalViewportRevision = editRevision
         pendingScrollOffset = snapshot.scrollOffset
@@ -77,7 +91,8 @@ public extension EditorTextSystem {
             guard pendingExternalViewportRevision == editRevision,
                   clampedToLiveText(pendingExternalViewport.selectedRange) == selectedRange else { return false }
         }
-        restoreReadingPosition(EditorViewportSnapshot(selectedRange: selectedRange, scrollOffset: offset))
+        let fallback = EditorViewportSnapshot(selectedRange: selectedRange, scrollOffset: offset)
+        resumeReadingPosition(fallback, restoreColumn: false)
         return isRestoringReadingPosition
     }
 
@@ -124,9 +139,9 @@ public extension EditorTextSystem {
         scheduleFrameHeightSync()
     }
 
-    internal func finishReadingPosition(_ request: UUID?, selection: NSRange?) {
+    internal func finishReadingPosition(_ request: EditorReadingRequest?) {
         guard let request, readingRequest == request else { return }
-        if let selection {
+        if let selection = request.column {
             revealSavedColumn(selection, request: request)
         }
         guard readingRequest == request else { return }
@@ -137,7 +152,7 @@ public extension EditorTextSystem {
     /// A saved selection may be on a different page from the reader.
     /// Only a visible insertion row can justify moving sideways. The
     /// line numbers cover part of the clip, even when the clip starts at zero.
-    private func revealSavedColumn(_ selection: NSRange, request: UUID) {
+    private func revealSavedColumn(_ selection: NSRange, request: EditorReadingRequest) {
         guard selection.length == 0, selection.location > 0,
               textView.isHorizontallyResizable, let scroll = scrollView,
               let window = textView.window else { return }

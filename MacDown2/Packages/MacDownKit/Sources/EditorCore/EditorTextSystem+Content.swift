@@ -62,7 +62,7 @@ public extension EditorTextSystem {
         // The accepted Preview line owns the next mount, even when the
         // hidden editor has never scrolled. Wait for the attached text
         // container's width before measuring the top of its paragraph.
-        readingRequest = UUID()
+        readingRequest = EditorReadingRequest()
         pendingScrollOffset = fallback
         pendingExternalViewport = EditorViewportSnapshot(
             selectedRange: selectedRange, scrollOffset: fallback,
@@ -143,7 +143,7 @@ public extension EditorTextSystem {
                 topVisibleUTF16Offset: anchored ? snapshot.topVisibleUTF16Offset : nil,
                 topVisibleFragmentOffset: anchored ? snapshot.topVisibleFragmentOffset : nil
             )
-            readingRequest = UUID()
+            readingRequest = EditorReadingRequest()
         } else if let offset = snapshot.topVisibleUTF16Offset, offset < 0 || offset > lineIndex.utf16Length {
             // The reader's paragraph was removed. Drop its location, but
             // keep the raw fallback owned by this reload so new input or

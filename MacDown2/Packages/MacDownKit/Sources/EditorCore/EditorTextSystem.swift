@@ -111,7 +111,7 @@ public final class EditorTextSystem {
     /// Set by `scrollOffset`'s setter before the scroll view exists yet
     /// (session restore); applied by `applyPendingScrollOffset()` once it does.
     var pendingScrollOffset: CGFloat?
-    var readingRequest: UUID? {
+    var readingRequest: EditorReadingRequest? {
         didSet { waitingForReadingBounds = false }
     }
 

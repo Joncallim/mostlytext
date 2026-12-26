@@ -366,7 +366,6 @@ public extension EditorTextSystem {
             syncFrameHeightToContent()
             let request = readingRequest
             guard canSettleReadingPosition() else { return }
-            let savedSelection = pendingReadingPosition?.selectedRange
             let needsExternalViewportSettle = applyPendingExternalViewport()
             guard !Task.isCancelled, request == readingRequest else { return }
             let externalViewportRevision = pendingExternalViewportRevision
@@ -377,7 +376,7 @@ public extension EditorTextSystem {
             // that run-loop turn, but only if this is still the same disk
             // replacement; a later edit/reload must never inherit it.
             guard needsExternalViewportSettle else {
-                finishReadingPosition(request, selection: savedSelection)
+                finishReadingPosition(request)
                 return
             }
             do {
@@ -394,7 +393,7 @@ public extension EditorTextSystem {
             guard !Task.isCancelled, request == readingRequest else { return }
             pendingExternalViewport = nil
             pendingExternalViewportRevision = nil
-            finishReadingPosition(request, selection: savedSelection)
+            finishReadingPosition(request)
         }
     }
 }
