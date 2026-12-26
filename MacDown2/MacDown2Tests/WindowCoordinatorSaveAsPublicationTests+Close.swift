@@ -11,12 +11,13 @@ extension WindowCoordinatorSaveAsPublicationTests {
         defer { fixture.finish() }
         let model = try fixture.openDraft("A", panel: FakeFilePanelProvider())
         let owner = try #require(fixture.coordinator.controllers.first)
+        let tabID = try #require(model.tabStore.activeTabID)
         let destination = fixture.url("B")
         try await model.saveAs(to: destination, expecting: #require(model.activeDocument))
         try #require(model.activeDocument?.state == .clean)
         try #require(model.awaitsPublicationOfLiveDestination)
 
-        await owner.closeIfSaved()
+        await owner.closeIfSaved(in: tabID)
 
         #expect(!model.canClose)
         #expect(!owner.isClosed)
@@ -28,7 +29,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
         try #require(!model.hasPendingRecoveryCleanup)
         #expect(fixture.sessions.loadSession()?.tabs.first?.fileURL == destination)
         #expect(model.canClose)
-        await owner.closeIfSaved()
+        await owner.closeIfSaved(in: tabID)
         #expect(fixture.coordinator.controllers.isEmpty)
     }
 
@@ -38,6 +39,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
         let model = try fixture.openDraft("A", panel: FakeFilePanelProvider())
         let owner = try #require(fixture.coordinator.controllers.first)
         let window = try #require(owner.window)
+        let tabID = try #require(model.tabStore.activeTabID)
         let destination = fixture.url("B")
         let document = try #require(model.activeDocument)
         let admission = try #require(model.reserveSaveAs(for: document))
@@ -55,7 +57,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
             #expect(!owner.model.hasPendingRecoveryCleanup)
             #expect(!owner.model.canClose)
             #expect(!owner.windowShouldClose(window))
-            await owner.closeIfSaved()
+            await owner.closeIfSaved(in: tabID)
             #expect(!owner.isClosed)
         }
         defer { coordinator.afterSessionRecoveryPersisted = nil }
@@ -85,6 +87,9 @@ extension WindowCoordinatorSaveAsPublicationTests {
         let source = folder ? other.deletingLastPathComponent() : other
         let sibling = other.deletingLastPathComponent().appendingPathComponent("sibling.md")
         try manager.linkItem(at: saved, to: sibling)
+        let finalLink = directory.appendingPathComponent("link.md")
+        try manager.createSymbolicLink(at: finalLink, withDestinationURL: saved)
+        _ = try SidebarMove(from: finalLink, coordinator: fixture.coordinator)
         _ = try SidebarMove(from: sibling, coordinator: fixture.coordinator)
         _ = try SidebarMove(from: fixture.url("A"), coordinator: fixture.coordinator)
 
@@ -96,5 +101,37 @@ extension WindowCoordinatorSaveAsPublicationTests {
         await model.retryRecoveryCleanup()
         try #require(!model.hasPendingRecoveryCleanup)
         #expect(fixture.sessions.loadSession()?.tabs.first?.fileURL == saved)
+        let move = try SidebarMove(from: source, coordinator: fixture.coordinator)
+        let destination = fixture.directory.appendingPathComponent(folder ? "moved" : "moved.md", isDirectory: folder)
+        try await move.perform {
+            try manager.moveItem(at: source, to: destination)
+            return FileTreeOperationResult(url: destination, isCurrent: true)
+        }
+        let moved = folder ? destination.appendingPathComponent("B.md") : destination
+        #expect(model.activeDocument?.fileURL == moved)
+        #expect(try Data(contentsOf: moved) == Data(WindowSessionFixture.draft.utf8))
+        #expect(fixture.sessions.loadSession()?.tabs.first?.fileURL == moved)
+    }
+
+    @Test func sidebarRechecksANewlyAdoptedDestinationBeforeTouchingDisk() async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let directory = fixture.directory.appendingPathComponent("physical")
+        let linked = fixture.directory.appendingPathComponent("linked")
+        let manager = FileManager.default
+        try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+        try manager.createSymbolicLink(at: linked, withDestinationURL: directory)
+        let move = try SidebarMove(from: directory, coordinator: fixture.coordinator)
+        let model = try fixture.openDraft("A")
+        let destination = linked.appendingPathComponent("B.md")
+        try await model.saveAs(to: destination, expecting: #require(model.activeDocument))
+        try #require(model.hasPendingRecoveryCleanup)
+        await #expect(throws: FileTreeOperationError.staleOperation) {
+            try await move.perform {
+                Issue.record("Unpublished destination reached disk mutation")
+                return FileTreeOperationResult(url: destination, isCurrent: false)
+            }
+        }
+        #expect(try Data(contentsOf: destination) == Data(WindowSessionFixture.draft.utf8))
     }
 }

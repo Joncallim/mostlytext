@@ -20,18 +20,66 @@ struct SidebarMove {
         self.coordinator = coordinator
         source = url.standardizedFileURL
         self.object = object
-        let recipients = coordinator.controllers.filter { !$0.isClosed }
-        for owner in recipients where Self.affectedTab(of: owner, by: source) != nil {
-            guard Self.mayMove(owner) else { throw .staleOperation }
+        var recipients = [Recipient]()
+        for owner in coordinator.controllers where !owner.isClosed {
+            let binding = Binding(owner, source: source)
+            guard binding == nil || Self.mayMove(owner) else { throw .staleOperation }
+            recipients.append(Recipient(owner, binding: binding))
         }
-        windows = recipients.map(Recipient.init)
+        windows = recipients
         updateRecents = coordinator.recentFolderRoots.prepareRemap(from: url)
     }
 
-    private static func affectedTab(of owner: WindowController, by source: URL) -> WorkspaceTab? {
-        guard let tab = owner.model.tabStore.activeTab, let url = tab.document.fileURL,
-              url.standardizedFileURL.pathComponents.starts(with: source.pathComponents) else { return nil }
-        return tab
+    /// Remember the document's own spelling and the suffix below the
+    /// moved entry before that entry disappears. Never follow the final
+    /// link or treat a second hard link as a move of the first name.
+    @MainActor
+    private struct Binding {
+        let file: URL
+        let suffix: [String]
+
+        init?(_ owner: WindowController, source: URL) {
+            guard let url = owner.model.activeDocument?.fileURL?.standardizedFileURL else { return nil }
+            file = url
+            if url.pathComponents.starts(with: source.pathComponents) {
+                suffix = Array(url.pathComponents.dropFirst(source.pathComponents.count))
+                return
+            }
+            let parent = source.deletingLastPathComponent()
+            let name = source.lastPathComponent
+            // The registered file can be under an alias of the selected
+            // sidebar root, or the root can itself be the alias.
+            var entry = url.deletingLastPathComponent().resolvingSymlinksInPath()
+                .appendingPathComponent(url.lastPathComponent, isDirectory: false)
+            var tail = [String]()
+            while !entry.lastPathComponent.isEmpty, entry.path != "/" {
+                let container = entry.deletingLastPathComponent()
+                if entry.lastPathComponent.caseInsensitiveCompare(name) == .orderedSame,
+                   let directory = FileTreeRootIdentity(url: container),
+                   directory == FileTreeRootIdentity(url: parent),
+                   let object = SidebarMove.identity(at: entry), object == SidebarMove.identity(at: source),
+                   Self.sameName(entry.lastPathComponent, name, in: parent) {
+                    suffix = tail.reversed()
+                    return
+                }
+                tail.append(entry.lastPathComponent)
+                entry = container
+            }
+            return nil
+        }
+
+        private static func sameName(_ other: String, _ name: String, in parent: URL) -> Bool {
+            if other == name {
+                return true
+            }
+            let volume = try? parent.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey])
+            return volume?.volumeSupportsCaseSensitiveNames == false
+        }
+
+        func target(at destination: URL) -> URL {
+            guard !suffix.isEmpty else { return destination }
+            return destination.appendingPathComponent(suffix.joined(separator: "/"), isDirectory: false)
+        }
     }
 
     private static func mayMove(_ owner: WindowController) -> Bool {
@@ -49,10 +97,14 @@ struct SidebarMove {
         guard let coordinator else { throw FileTreeOperationError.staleOperation }
         var held: [ExternalFileController] = []
         defer { held.forEach { $0.endSidebarMove() } }
-        for window in windows {
-            guard let owner = window.live(in: coordinator), let tab = Self.affectedTab(of: owner, by: source),
-                  window.owns(tab) else { continue }
+        for owner in coordinator.controllers where !owner.isClosed {
+            let recipient = windows.first { $0.controller === owner }
+            guard let tab = owner.model.tabStore.activeTab,
+                  let file = tab.document.fileURL?.standardizedFileURL else { continue }
+            let captured = recipient?.binding?.file == file && recipient?.owns(tab) == true
+            guard captured || Binding(owner, source: source) != nil else { continue }
             guard Self.mayMove(owner) else { throw FileTreeOperationError.staleOperation }
+            guard captured else { continue }
             let observer = owner.externalFileController
             observer.sidebarMove = (observer.lifecycleGeneration, tab.document.recoveryEpoch)
             held.append(observer)
@@ -68,13 +120,17 @@ struct SidebarMove {
         var accepted = [Recipient]()
         for window in windows {
             guard let owner = window.live(in: coordinator) else { continue }
-            if let tab = owner.model.tabStore.activeTab, window.owns(tab),
-               let file = tab.document.fileURL,
-               file.standardizedFileURL.pathComponents.starts(with: source.pathComponents) {
-                guard await owner.model.finishPriorPublication(for: tab.document),
-                      window.live(in: coordinator) != nil else { continue }
+            guard let binding = window.binding else {
+                accepted.append(window)
+                continue
             }
-            let saved = await owner.model.tabStore.documentWasRenamed(from: source, to: destination) { tab, moved in
+            guard let tab = owner.model.tabStore.activeTab, window.owns(tab),
+                  binding.file == tab.document.fileURL?.standardizedFileURL,
+                  await owner.model.finishPriorPublication(for: tab.document),
+                  window.live(in: coordinator) != nil else { continue }
+            let saved = await owner.model.tabStore.documentWasRenamed(
+                from: binding.file, to: binding.target(at: destination)
+            ) { tab, moved in
                 guard window.live(in: coordinator) != nil, window.owns(tab), owner.model.canChangeFileIdentity,
                       Self.identity(at: destination) == object,
                       coordinator.controllerForDocument(url: moved, excluding: owner) == nil
@@ -119,7 +175,7 @@ struct SidebarMove {
 
     @MainActor
     private struct Recipient {
-        private weak var controller: WindowController?
+        private(set) weak var controller: WindowController?
         private let folderRevision: UInt
         private let request: UInt
         private let tree: FileTreeOperationContext
@@ -128,7 +184,10 @@ struct SidebarMove {
         private let selectionRevision: UInt
         private let lifetimes: [UUID: UUID]
 
-        init(_ owner: WindowController) {
+        let binding: Binding?
+
+        init(_ owner: WindowController, binding: Binding?) {
+            self.binding = binding
             controller = owner
             folderRevision = owner.model.folderAssociationRevision
             request = owner.workspaceRootRequestGeneration

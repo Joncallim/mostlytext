@@ -19,25 +19,18 @@ extension NSAlert: DirtyCloseAlertFields {
 extension WindowController {
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         guard let coordinator, coordinator.controllers.contains(where: { $0 === self }) else { return true }
-        // Workspace recovery cleanup owns an exact lifetime retry. Do not let
-        // AppKit discard the window while that action is still the only safe
-        // route to retire or remove its prior recovery state.
-        guard !model.hasPendingRecoveryCleanup, !externalFileController.isComposing else { return false }
+        guard canBeginClose else { return false }
         // A second ⌘W (or the red button) while a sheet is up would stack another close sheet behind it.
         guard sender.attachedSheet == nil else { return false }
         guard let document = model.activeDocument else {
             coordinator.removeController(self)
             return true
         }
+        let tabID = model.tabStore.activeTabID
         if document.state == .clean {
             Task { @MainActor [weak self] in
-                guard let self,
-                      await (externalFileController.retireRecovery(
-                          for: document,
-                          resumeCloseOnSuccess: true
-                      )).isAbsent
-                else { return }
-                await closeAfterRetire(of: document)
+                guard let self, model.activeDocument?.recoveryEpoch == document.recoveryEpoch else { return }
+                await closeIfSaved(in: tabID)
             }
             return false
         }
@@ -48,6 +41,10 @@ extension WindowController {
         }
         presentDirtyCloseSheet(for: sender, context: presentedContext)
         return false
+    }
+
+    private var canBeginClose: Bool {
+        !isClosed && !model.saveRequiresWindow && !externalFileController.isComposing
     }
 
     /// The backing file can disappear while the sheet is open. Describe the
@@ -73,11 +70,12 @@ extension WindowController {
     }
 
     private func presentDirtyCloseSheet(for sender: NSWindow, context: CloseSheetContext) {
+        let tabID = model.tabStore.activeTabID
         let fileName = context.fileURL?.lastPathComponent ?? String(localized: "Untitled")
         let alert = Self.makeDirtyCloseAlert(fileName: fileName)
         alert.beginSheetModal(for: sender) { [weak self] response in
             Task { @MainActor [weak self] in
-                guard let self, coordinator != nil else { return }
+                guard let self, coordinator != nil, canBeginClose, model.tabStore.activeTabID == tabID else { return }
                 switch Self.dirtyCloseDisposition(response, current: model.activeDocument, context: context) {
                 case .reevaluate:
                     _ = windowShouldClose(sender)
@@ -92,7 +90,7 @@ extension WindowController {
                     if model.activeDocument?.state != .clean {
                         await saveDocumentFromExplicitOrigin()
                     }
-                    await closeIfSaved()
+                    await closeIfSaved(in: tabID)
                 case let .discard(current):
                     guard await (externalFileController.retireRecovery(
                         for: current,
@@ -108,6 +106,7 @@ extension WindowController {
 
     private func presentConflictCloseSheet(for window: NSWindow) {
         guard let document = model.activeDocument else { return }
+        let tabID = model.tabStore.activeTabID
         let context = CloseSheetContext(document)
         let alert = NSAlert()
         alert.messageText = String(localized: "External File Change")
@@ -120,7 +119,7 @@ extension WindowController {
         alert.addButton(withTitle: String(localized: "Cancel"))
         alert.beginSheetModal(for: window) { [weak self] response in
             Task { @MainActor [weak self] in
-                guard let self, coordinator != nil,
+                guard let self, coordinator != nil, canBeginClose, model.tabStore.activeTabID == tabID,
                       let current = model.activeDocument,
                       current.state == .conflict
                 else { return }
@@ -131,6 +130,7 @@ extension WindowController {
                 switch response {
                 case .alertFirstButtonReturn:
                     await externalFileController.resolveConflict(.keepMine)
+                    guard canBeginClose, model.tabStore.activeTabID == tabID else { return }
                     // Same explicit-origin fix as the dirty-close alert
                     // above (#57): this button's save should never resolve
                     // against whatever happens to be `NSApp.keyWindow`.
@@ -141,13 +141,17 @@ extension WindowController {
                     window.makeKeyAndOrderFront(nil)
                     return
                 }
-                await closeIfSaved()
+                await closeIfSaved(in: tabID)
             }
         }
     }
 
-    func closeIfSaved() async {
-        guard let saved = model.activeDocument, saved.state == .clean,
+    /// Save As can replace the document while keeping its tab. Recheck
+    /// the owner after the sheet's save or conflict resolution returns.
+    func closeIfSaved(in tabID: UUID?) async {
+        guard canBeginClose, coordinator?.controllers.contains(where: { $0 === self }) == true,
+              let tabID, model.tabStore.activeTabID == tabID,
+              let saved = model.activeDocument, saved.state == .clean,
               await (externalFileController.retireRecovery(
                   for: saved,
                   resumeCloseOnSuccess: true
@@ -166,9 +170,8 @@ extension WindowController {
     /// crash and fail the session autosave for every window: it is moved to a fresh persisted lifetime first.
     func closeAfterRetire(of document: FileDocument) async {
         guard let coordinator else { return }
-        // A newly marked range is local input even before it reaches the document.
-        // Retiring recovery already succeeded, so keep the editor on a fresh lifetime.
-        if externalFileController.isComposing {
+        // Work that began during retirement still needs a writable lifetime.
+        if model.saveRequiresWindow || externalFileController.isComposing {
             await model.renewRecoveryLifetime(retiredFrom: document)
             return
         }

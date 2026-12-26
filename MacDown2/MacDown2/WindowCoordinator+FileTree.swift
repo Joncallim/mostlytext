@@ -194,6 +194,7 @@ extension WindowCoordinator {
 
     func documentFileWasDeleted(at url: URL) {
         for controller in controllers {
+            guard !controller.model.saveRequiresWindow else { continue }
             switch controller.model.tabStore.documentFileWasDeleted(at: url) {
             case .closedCleanTab:
                 removeController(controller)
@@ -248,7 +249,7 @@ extension WindowCoordinator {
         tabID: UUID, presented: CloseSheetContext
     ) -> FileDocument? {
         guard controllers.contains(where: { $0 === controller }),
-              !controller.isClosed, controller.window === window,
+              !controller.isClosed, controller.window === window, !controller.model.saveRequiresWindow,
               let active = controller.model.tabStore.activeTab,
               active.id == tabID,
               active.document.recoveryEpoch == presented.recoveryEpoch,

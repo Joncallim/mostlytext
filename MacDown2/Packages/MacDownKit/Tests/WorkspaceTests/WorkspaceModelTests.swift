@@ -128,6 +128,34 @@ struct WorkspaceModelTests {
         #expect(text == "dirty")
     }
 
+    @Test func closePromptSaveRetainsTheDestinationUntilSessionRetry() async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let url = directory.appendingPathComponent("draft.md")
+        let panel = FakeFilePanelProvider()
+        panel.nextSaveURL = url
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
+        model.newDocument()
+        let text = "draft e\u{301}\r\n"
+        model.tabStore.updateActiveDocument { $0.updatingText(text) }
+        model.setSaveAsSessionPublisher { false }
+        model.requestCloseDocument()
+        await model.resolveClose(.save)
+
+        #expect(try Data(contentsOf: url) == Data(text.utf8))
+        #expect(model.activeDocument?.fileURL == url)
+        #expect(model.hasPendingRecoveryCleanup)
+        #expect(!model.canClose)
+        model.requestCloseDocument()
+        try #require(model.activeDocument != nil)
+        model.setSaveAsSessionPublisher { true }
+        await model.retryRecoveryCleanup()
+        #expect(!model.hasPendingRecoveryCleanup)
+        #expect(model.canClose)
+        model.requestCloseDocument()
+        #expect(model.tabStore.tabs.isEmpty)
+    }
+
     @Test func closePromptSaveCancelledKeepsDocument() async {
         let panel = FakeFilePanelProvider()
         let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)

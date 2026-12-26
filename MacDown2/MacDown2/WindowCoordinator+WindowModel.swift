@@ -40,8 +40,17 @@ extension WindowCoordinator {
 }
 
 extension WindowCoordinator {
-    func publicationFailure(for model: WorkspaceModel?, original: WorkspaceTab?) -> SessionSaveResult? {
+    func publicationFailure(
+        for model: WorkspaceModel?, original: WorkspaceTab?, committing: Bool = false
+    ) -> SessionSaveResult? {
         guard includesDestination(of: model, original: original) else { return .sessionPublicationFailed }
+        // A clean save can still fail cleanup without changing the captured
+        // document. Quit needs a settled owner at commit. Keep the saving
+        // model free to publish its own destination during this interval.
+        if committing, terminationSaveInProgress, model == nil,
+           let saving = controllers.first(where: { $0.model.saveRequiresWindow }) {
+            return .pendingRecoveryCleanup(saving)
+        }
         return pendingCleanup(excluding: model, includingPeers: true).map(SessionSaveResult.pendingRecoveryCleanup)
     }
 

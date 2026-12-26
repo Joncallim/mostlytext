@@ -249,9 +249,16 @@ public final class WorkspaceModel {
         return activeSaveOperations.values.contains { $0.contains(lifetime) }
     }
 
-    /// `true` if the active tab exists and is not pinned.
+    /// The destination can already be clean while the save is still
+    /// securing its session or removing recovery. Keep the owner for
+    /// the entire operation, including a picker and any recovery retry.
+    public var saveRequiresWindow: Bool {
+        hasPendingRecoveryCleanup || isReplayingRecovery
+            || !activeSaveOperations.isEmpty || !saveAsAdmissions.isEmpty
+    }
+
     public var canClose: Bool {
-        tabStore.canCloseActiveTab
+        tabStore.canCloseActiveTab && !saveRequiresWindow
     }
 
     /// Not `private`: read/written by `WorkspaceModel+SidebarLayout.swift`.
@@ -326,6 +333,7 @@ public final class WorkspaceModel {
             lastError = .recoveryCleanupRequired(nil)
             return
         }
+        guard !saveRequiresWindow else { return }
         tabStore.requestCloseActiveTab()
     }
 
@@ -344,6 +352,7 @@ public final class WorkspaceModel {
             lastError = .recoveryCleanupRequired(nil)
             return
         }
+        guard resolution == .cancel || !saveRequiresWindow else { return }
         if resolution == .discard, let closingDocument {
             let cleanup = await closingDocument.recoveryBuffer.retireWithOutcome(
                 for: closingDocument.id,
@@ -362,7 +371,8 @@ public final class WorkspaceModel {
         let closingTabID = tabStore.activeTabID
         await tabStore.resolveClose(resolution) { [weak self] in
             await self?.saveInternalForClose()
-            return self?.tabStore.tabs.first { $0.id == closingTabID }?.document.state == .clean
+            guard let self, !saveRequiresWindow else { return false }
+            return tabStore.tabs.first { $0.id == closingTabID }?.document.state == .clean
         }
         if let closingDocument {
             await retireRecoveryIfClosed(closingDocument, tabID: closingTabID)

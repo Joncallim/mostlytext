@@ -186,9 +186,7 @@ extension WindowCoordinator {
                 }
                 return .sessionPublicationFailed
             }
-            // A clean save can finish its removal attempt while recovery
-            // is suspended, without changing the captured document.
-            if let failure = publicationFailure(for: publishingModel, original: owner) {
+            if let failure = publicationFailure(for: publishingModel, original: owner, committing: true) {
                 return failure
             }
             let session = WorkspaceSession(tabs: reading.records + pending, activeTabID: activeID)
@@ -347,7 +345,7 @@ extension WindowCoordinator {
                 if response == .alertFirstButtonReturn {
                     let retryTarget = target ?? terminationRecoveryController
                     await retryTarget?.model.retryRecoveryCleanup()
-                    switch await saveSessionResult() {
+                    switch await saveSessionForTermination() {
                     case .saved:
                         terminationRecoveryState = .none
                         NSApp.terminate(nil)
