@@ -282,6 +282,7 @@ private func expectRestoredMoveRetrySession(
 
 actor FailFirstMoveMigrationExecutor: RecoveryActionExecuting {
     private var shouldFailMigration: Bool
+    private var shouldFailPersist = false
     private var afterPersist: (@MainActor @Sendable () async -> Void)?
     private var shouldFailRemoval: Bool
     private let afterSuccess: @MainActor @Sendable () -> Void
@@ -304,7 +305,15 @@ actor FailFirstMoveMigrationExecutor: RecoveryActionExecuting {
         afterPersist = action
     }
 
+    func failNextPersist() {
+        shouldFailPersist = true
+    }
+
     func persist(_ document: FileDocument) async -> Bool {
+        if shouldFailPersist {
+            shouldFailPersist = false
+            return false
+        }
         let result = await document.persistRecovery()
         let action = afterPersist
         afterPersist = nil

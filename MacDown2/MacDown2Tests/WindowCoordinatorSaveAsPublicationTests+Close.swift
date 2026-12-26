@@ -252,3 +252,129 @@ extension WindowCoordinatorSaveAsPublicationTests {
         try await fixture.expectRestoredDraft(draft)
     }
 }
+
+extension WindowCoordinatorSaveAsPublicationTests {
+    @Test(arguments: [false, true])
+    func quitCannotConfirmAPathWhileFinderAdoptionIsPending(duringQuit: Bool) async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let coordinator = fixture.coordinator
+        let owner = try await fixture.openForFinderMove(clean: true)
+        let observer = owner.externalFileController
+        let source = try #require(owner.model.activeDocument)
+        let destination = fixture.url("B")
+        try FileManager.default.moveItem(at: fixture.url("A"), to: destination)
+        let snapshot = try source.fileStore.readSnapshot(from: destination)
+        let prepared = AsyncStream<Void>.makeStream()
+        let release = AsyncStream<Void>.makeStream()
+        var move: Task<Void, Never>?
+        let start: @MainActor () async -> Void = {
+            observer.onInitialMoveRecoveryPrepared = {
+                prepared.continuation.finish()
+                for await _ in release.stream {}
+            }
+            move = Task { @MainActor in
+                defer { prepared.continuation.finish() }
+                await observer.applyMove(snapshot, to: source, model: owner.model)
+            }
+            for await _ in prepared.stream {}
+        }
+        if duringQuit {
+            coordinator.afterSessionRecoveryPersisted = {
+                coordinator.afterSessionRecoveryPersisted = nil
+                await start()
+            }
+        } else {
+            await start()
+        }
+        let writes = fixture.sessions.attemptedURLs.count
+        let result = await coordinator.saveSessionForTermination()
+        #expect(observer.pendingMove != nil)
+        #expect(!result.persisted)
+        #expect(fixture.sessions.attemptedURLs.count == writes)
+        if result.persisted {
+            await fixture.expectFinderRestart(clean: true)
+        }
+        observer.onInitialMoveRecoveryPrepared = nil
+        release.continuation.finish()
+        await move?.value
+        try #require(owner.model.activeDocument?.fileURL == destination)
+        try #require(fixture.sessions.loadSession()?.tabs.first?.fileURL == destination)
+        try #require(await coordinator.saveSessionForTermination().persisted)
+        await fixture.expectFinderRestart(clean: true)
+        #expect(try Data(contentsOf: destination) == Data("disk".utf8))
+    }
+
+    @Test(arguments: [false, true])
+    func quitKeepsTheExactFinderRecoveryRetry(clean: Bool) async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let executor = FailFirstMoveMigrationExecutor(failRemoval: clean)
+        let owner = try await fixture.openForFinderMove(clean: clean, executor: executor)
+        let observer = owner.externalFileController
+        let source = try #require(owner.model.activeDocument)
+        let destination = fixture.url("B")
+        try FileManager.default.moveItem(at: fixture.url("A"), to: destination)
+        let snapshot = try source.fileStore.readSnapshot(from: destination)
+        await observer.applyMove(snapshot, to: source, model: owner.model)
+        try #require(observer.recoveryRetryKind == (clean ? .remove : .migrate))
+        try #require(observer.preparingMoveGeneration == nil)
+        let writes = fixture.sessions.attemptedURLs.count
+        let result = await fixture.coordinator.saveSessionForTermination()
+        if case let .pendingRecoveryCleanup(target) = result {
+            #expect(target === owner)
+        } else {
+            Issue.record("Quit must keep the Finder move's recovery owner")
+        }
+        #expect(!result.persisted)
+        #expect(fixture.sessions.attemptedURLs.count == writes)
+        if result.persisted {
+            await fixture.expectFinderRestart(clean: clean)
+        }
+        observer.retryRecoveryCleanup()
+        await observer.drainRecovery()
+        #expect(observer.recoveryRetryKind == nil)
+        #expect(observer.pendingMove == nil)
+        try #require(owner.model.activeDocument?.fileURL == destination)
+        try #require(await fixture.coordinator.saveSessionForTermination().persisted)
+        await fixture.expectFinderRestart(clean: clean)
+        #expect(try Data(contentsOf: destination) == Data("disk".utf8))
+    }
+
+    @Test func quitRetryCannotAcceptADifferentFinderMove() async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let executor = FailFirstMoveMigrationExecutor(failRemoval: true)
+        let owner = try await fixture.openForFinderMove(clean: true, executor: executor)
+        let observer = owner.externalFileController
+        let coordinator = fixture.coordinator
+        var previous: (@MainActor () async -> Void)?
+        for name in ["B", "C"] {
+            let source = try #require(owner.model.activeDocument)
+            let url = try #require(source.fileURL)
+            await observer.bindTask?.value
+            await observer.monitor.cancel()
+            await executor.failNextRemoval()
+            let destination = fixture.url(name)
+            try FileManager.default.moveItem(at: url, to: destination)
+            let snapshot = try source.fileStore.readSnapshot(from: destination)
+            await observer.applyMove(snapshot, to: source, model: owner.model)
+            guard case let .pendingRecoveryCleanup(target) = await coordinator.saveSessionForTermination() else {
+                Issue.record("Quit lost the retry while the move was pending")
+                return
+            }
+            try #require(target === owner)
+            let retry = coordinator.terminationRecoveryRetry(for: target)
+            await previous?()
+            try #require(owner.model.activeDocument?.fileURL == url)
+            try #require(observer.recoveryRetryKind == .remove)
+            await retry()
+            try #require(observer.recoveryRetryKind == nil)
+            try #require(owner.model.activeDocument?.fileURL == destination)
+            try #require(await coordinator.saveSessionForTermination().persisted)
+            #expect(fixture.sessions.loadSession()?.tabs.first?.fileURL == destination)
+            #expect(try Data(contentsOf: destination) == Data("disk".utf8))
+            previous = retry
+        }
+    }
+}
