@@ -88,7 +88,7 @@ Log SHA-256
 
 ## Immediate Outline navigation after a width change
 
-The first protected Debug run of the `970a7608` integration passed
+The first protected Debug run of the editor branch at `69b4af64` passed
 350 of 351 tests. In `readingAfterHiddenOutlineJump` with no previous
 Preview jump, Split began at section 39. Preview Only started toward
 section 80, briefly showed section 52, then returned to the old offset
@@ -137,3 +137,92 @@ and either a completed animation or a measured return to its starting
 position. Retain no scroll proxy while waiting for that final event.
 Test both orders of those signals, cancellation, newer requests and
 a delivery that has no idle notification.
+
+### Comparing the first failure and the correction
+
+The layout test ran on arm64 macOS 26.6.2 (25G83) in an isolated
+guest. The [diagnostic extension](Outline-interruption.swift.txt)
+can be appended to `SessionViewStateRoundTripTests+ReadingHandoff.swift`
+in a private test copy. It uses the same 120 CRLF headings and the
+same rendered checks as `readingAfterHiddenOutlineJump`. The extra
+trace captured monotonic time, frame, phase, offset, source line and
+requested block. Its prints are absent from the ordinary selection.
+Case numbers are zero-based. Four cases leave the transition alone,
+four resize the window and two put the clip back at the previous
+position after motion begins. The two forced cases test recovery
+from an observed effect. They cannot identify the event that
+interrupted a natural animation.
+
+At `66998f50` all ten reached section 80 in both layouts. The first
+diagnostic **failed** during initial setup. It observed section zero
+before the first restore to section 39. The first line 79 request
+followed the width change by 11.48 seconds, beyond the existing
+10-second check. This happened before the Outline click. Another
+request for section 80 also occurred 182 ms after that first click,
+so that case cannot prove the delayed correction by itself.
+
+A separate run of the identical host with the builds idle passed
+all ten cases in 54.220 s. The forced returns arrived 103 and 94 ms
+after the request. Each received exactly one correction, with no
+intervening request. The viewport settled at 3,975 points in 435 and
+404 ms respectively. This does not explain the first mount delay.
+No timeout was increased. These are application tests with diagnostic
+instrumentation, not a claim about release latency.
+
+| Source | Observation | Raw log SHA-256 |
+|---|---|---|
+| `69b4af64` | Original Debug group, 350/351 | `60a242c76e1a47628773451d9cd0da70df1cb11d2f7a2053cc3c5368c7cc7648` |
+| `513eeab2` | Traced session group, 40/41. Held Quit failed separately | `c086e34a44be49d8d0e87d20d7c116611aebbfc4b1e7247770c083d711ed3419` |
+| `e402deee` | First diagnostic, ambiguous scroll view in all 10 cases | `8b81cb755aa05f18a076d1eb77d165e3d441ec80cd5b8c999eaff02326b7bb2e` |
+| `b037a408` | Both forced jumps missed | `22e6bc007056fb1e98ee89fc3e5128828778f9dd5512a8a70aa44cece83d4f9a` |
+| `17ec21dd` | One unforced jump missed | `7ea439dcd2b149b38414406446dec00bbcb71d334bc48ab6d6601d2cb0f2dfe5` |
+| `66998f50` | Initial restore check failed | `503868670f0d8ea89ccd8157d3c2aecec082d6761b5ffc5634335e011cca519c` |
+| `66998f50` | Same executable, 10/10 in isolation | `1fdf21ae5c623711aef83385e8fb69889de49a6ac298575b24139c2343322988` |
+
+### Retaining the true starting position
+
+Independent review of `66998f50` raised one more question. Publishing
+a fresh parse invalidates the old frame's measurements. SwiftUI can
+keep the physical page still and send no offset update. The next
+jump could therefore start at a different position from the one stored
+in the new frame.
+
+A separate four-case control republished the identical document.
+It required the same parser, a newer revision, the identical source
+digest and the same visible section. All four reached the destination
+in 27.297 s, including two forced returns. But every jump started with
+a recorded offset of zero and a physical offset of 1,933.5. Another
+ordinary request arrived in all four, so this control cannot establish
+recovery by the landing check. Raw SHA-256
+`f334201c4a91d5e04110da25b1a84e292f3d96779c8cfc35720986aa8d9e43a6`.
+
+Repeating the four cases after confirming the new pane had settled
+also passed (32.018 s, SHA-256
+`be375639aa8f6b495b4d5c45a5553ac9a5cce7233653a31340c7e4976f7381de`).
+All four still received a second request. The previous frame's
+content-change retry remains armed until geometry changes. A direct
+interaction cancels that retry. To separate the owners, exercise the
+same unchanged clip after invoking the production phase handler with
+tracking then idle just before the animated request. This is a controlled
+ordering. It does not show how often a trackpad produces that sequence.
+
+Both controlled interruptions then failed at `66998f50`. The [stationary
+reparse fixture](Stationary-reparse.swift.txt) also includes the
+unchanged and resize controls. For this diagnostic only, the private
+copy called `previewPhaseDidChange(.tracking, using: proxy)` then
+`previewPhaseDidChange(.idle, using: proxy)` immediately before
+`scroll(to:)` in `scrollEager` for an animated request at line 161.
+With the earlier reanchor cancelled, the clip started at 1,933.5,
+reached 2,316.5 or 2,311, and returned to 1,933.5 without reporting
+idle. Neither run reached section 80 in Preview Only. Both controls
+passed. SHA-256
+`23224160707390320522c7010548f20dfc16160a4aa9487a3962f0a9dbac8eaf`.
+
+Use the old offset of the first observed motion for the landing check.
+It describes where the clip actually moved from, even after a parse
+with no layout change. Keep it local to that jump. Do not reuse an old
+block measurement, restore authority over a new frame or write any
+offset into the editor. Keep the same frame, scroll and interaction
+guards, the same timing and the one-correction limit. Exercise the
+first transition occurring on either side of the deadline. Check both
+normal gestures and interrupted navigation after the fix.

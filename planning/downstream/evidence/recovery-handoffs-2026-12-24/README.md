@@ -399,3 +399,43 @@ accepting a baseline. Release the reservation on every exit. Never
 wait on the main thread or follow a final symlink to decide that an
 independent entry moved. A newer session retry also reserves its
 destination even after the writer has finished.
+
+### What the saved files and the next session showed
+
+On 26 December 2026 we stopped the real operation at each handoff.
+These tests use disposable files in an isolated macOS guest. The app
+selection runs the production methods with the private native test
+host. The Close case calls the same continuation used after the user
+chooses Save. It does not automate a click on the sheet.
+
+* At `513eeab2`, four of six tests failed with 16 assertions. A refused
+  session write and a second Close during publication both lost the
+  window needed to retry. Quit reported success before a held cleanup
+  failed. A linked parent also let a move bypass the pending destination
+  check in each of the four file/folder and path spelling combinations.
+  The failures demonstrate loss of the recovery owner or a stale name.
+  They do not establish that the editor destroyed the original text.
+* At `819edeb7`, the same cases and surrounding close, recovery and
+  move controls passed. The independent file and session review of
+  `e402deee` then asked about the gap **before** adoption. At
+  `b037a408`, the existing controls passed but the new test failed
+  in all four orders. A sidebar move relocated the new file while
+  the untitled window could still adopt its old destination.
+* At `c4f50630` the destination and move claims exclude each other.
+  The checks cover both orderings, a failed move followed by a write,
+  a prepared move, a pending recovery retry, reopening and exact bytes.
+  The second independent review found all four concerns addressed
+  and requested an explicit check of the stored file and recovery
+  epoch. `9a4b0119` added it to each pre-adoption case. These were
+  source and log reviews. The reviewers did not operate the guest.
+
+| Revision | Private run | Result | Log SHA-256 |
+|---|---|---|---|
+| `513eeab2` | Debug app | 2/6, 16 issues | `8276467adcb5c77579a32f1f533c86cd653b2f7345ebbe3e471b37dbc8c61993` |
+| `819edeb7` | Debug app | 47/47 | `14a0579861d53fca8a58d242f294ecb616c1307eef87da20bb313d2347334cf4` |
+| `e402deee` | Debug workspace | 40/40 | `acee74c9194c36530ef463cd7be714b3f39e31701c9c5e8d8ebc349892733f48` |
+| `b037a408` | Debug app | 2/3, 12 issues | `10a7efc1471081cb7b7fdfedcf9ecb86eaac50e90fa018b4868c5743fb292489` |
+| `c4f50630` | Debug app | 61/61 | `3daa49977c87ee7bb6bbc2f94809fb9905d2f63cf6ad75bbdb76a38847cb33eb` |
+| `17ec21dd` | Debug app including Outline | 62/62 | `1c2ace7cbf5ecb4fa4339322b3415a88f4acea7106cb5024d1979340bc397bf4` |
+| `17ec21dd` | Debug Workspace | 344/344 | `2b68b3961abe5ef48587fadde1b91738aae07b76114739b0ef944b6ba125c386` |
+| `17ec21dd` | Release app | 61/61 | `31658b9da0c8e8d50f4aeb83ef9040f7670ba4db4893c7e72020f60bae4a509a` |
