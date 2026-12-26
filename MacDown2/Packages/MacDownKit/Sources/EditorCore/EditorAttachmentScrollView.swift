@@ -14,6 +14,18 @@ final class EditorAttachmentScrollView: NSScrollView {
     private var reader: ClampedReader?
     private var resizeGeneration: UInt64 = 0
 
+    func alignInitialText(wrapsLines: Bool) {
+        // The ruler can overlay the clip. At x = 0 an unwrapped
+        // document then starts underneath the line numbers. Establish
+        // the leading edge once, before restoring the vertical position
+        // or observing user scrolls.
+        let clip = contentView
+        if !wrapsLines, clip.bounds.minX == 0, clip.contentInsets.left > 0 {
+            clip.scroll(to: NSPoint(x: -clip.contentInsets.left, y: clip.bounds.minY))
+            reflectScrolledClipView(clip)
+        }
+    }
+
     func cancelResizeCorrection() {
         resizeGeneration &+= 1
         reader = nil

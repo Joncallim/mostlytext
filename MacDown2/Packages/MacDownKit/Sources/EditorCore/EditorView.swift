@@ -93,6 +93,7 @@ public struct EditorView: NSViewRepresentable {
             size: CGSize(width: width, height: height)
         )
         system.textView.autoresizingMask = [.width]
+        scrollView.alignInitialText(wrapsLines: configuration.wrapsLines)
         system.restoreViewportOnMount()
 
         system.textView.delegate = context.coordinator
