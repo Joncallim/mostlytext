@@ -38,8 +38,10 @@ struct LaunchRestoreSettlingTests {
 
     func makeCoordinatorWithADirtySession() async throws -> (WindowCoordinator, URL) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        let file = root.appendingPathComponent("doc.md")
+        // Atomic session replacements must not signal the document's directory watcher.
+        let documents = root.appendingPathComponent("Documents", isDirectory: true)
+        try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
+        let file = documents.appendingPathComponent("doc.md")
         try "on disk".write(to: file, atomically: true, encoding: .utf8)
         let buffer = RecoveryBuffer(recoveryDirectory: root.appendingPathComponent("Recovery"))
         let sessionStore = WorkspaceSessionStore(fileURL: root.appendingPathComponent("session.json"))
@@ -142,7 +144,9 @@ extension LaunchRestoreSettlingTests {
         #expect(current.state == .dirty)
         #expect(current.text == "unsaved")
         #expect(coordinator.controllers.count == 1)
+        try await prepareRestoredDraftSave(coordinator, original: tab)
         #expect(await coordinator.saveSession())
+        try await checkRestoredDraft(coordinator, original: tab, sessionURL: sessionURL, pinned: true)
     }
 }
 
