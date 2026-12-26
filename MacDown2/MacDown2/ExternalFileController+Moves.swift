@@ -113,7 +113,7 @@ extension ExternalFileController {
         let generation = lifecycleGeneration
         preparingMoveGeneration = generation
         defer { endMovePreparation(generation) }
-        await preserveCurrentDocumentAfterStaleInitialMove(in: model)
+        await preserveCurrentDocumentAfterStaleInitialMove(in: model, reversing: move)
         if isBindingCurrent(generation: generation, url: url.standardizedFileURL) {
             await monitor.requestRefresh(expectedURL: url, bindingToken: generation)
         }
@@ -157,7 +157,7 @@ extension ExternalFileController {
         guard await verifyMoveDestination(move, in: model) else { return }
         guard isCurrent(move.context, in: model) else {
             discardMoveRetry()
-            await abandonStaleMoveRetry()
+            await abandonStaleMoveRetry(move)
             return
         }
         guard await prepareMoveRecovery(from: move.source, to: move.replacement) else { return }
@@ -178,7 +178,13 @@ extension ExternalFileController {
             // A dirty migration can already have retired the source draft.
             // Rebase that lifetime before looking for its new destination.
             if move.replacement.state == .dirty || move.replacement.state == .conflict {
-                await abandonStaleMoveRetry()
+                await abandonStaleMoveRetry(move)
+            } else {
+                // A clean preparation removed recovery at the proposed
+                // version. The next missing-file draft must outrank it.
+                model.tabStore.updateActiveDocument {
+                    $0.advancingRecoveryVersion(after: move.replacement.mutationGeneration)
+                }
             }
             deferMoveObservation(move.context, in: model)
             return false
@@ -191,7 +197,7 @@ extension ExternalFileController {
               await verifyMoveDestination(move, in: model) else { return nil }
         let collision = destinationIsOpen(move.snapshot.revision.url)
         guard !collision, isCurrent(move.context, in: model) else {
-            await preserveCurrentDocumentAfterStaleInitialMove(in: model)
+            await preserveCurrentDocumentAfterStaleInitialMove(in: model, reversing: move)
             if collision, lifecycleGeneration == move.context.generation,
                let current = model.activeDocument, current.id == move.source.id {
                 applyUnavailable(.moveCollidesWithOpenDocument, to: current, model: model)
@@ -237,6 +243,37 @@ extension ExternalFileController {
         }
         coordinator?.scheduleSaveSession()
         return accepted
+    }
+
+    /// The old session can still name A after its draft was moved to B.
+    /// Roll that exact copy back to the newly protected A. A crash before
+    /// publication follows A → B → A′. Never touch another opening of B.
+    func rollBackPreparedMove(_ move: PendingMove, to preserved: FileDocument, in model: WorkspaceModel) async {
+        let source = move.source
+        let unused = move.replacement
+        let buffer = source.recoveryBuffer
+        let context = OperationContext(document: preserved, generation: move.context.generation)
+        guard preserved.id == source.id, preserved.recoveryEpoch != source.recoveryEpoch,
+              preserved.state != .clean, !disposed, ownsActiveTab,
+              let links = try? await buffer.pendingMigrations(),
+              links.contains(where: {
+                  $0.sourceDocumentID == source.id && $0.sourceEpoch == source.recoveryEpoch.uuidString.lowercased()
+                      && $0.destinationDocumentID == unused.id
+                      && $0.destinationEpoch == unused.recoveryEpoch.uuidString.lowercased()
+              }),
+              isCurrent(context, in: model),
+              await recoveryExecutor.migrate(
+                  buffer, oldID: unused.id, sourceEpoch: unused.recoveryEpoch, document: preserved
+              ).isComplete,
+              isCurrent(context, in: model), await model.tabStore.publishRenameSession(),
+              isCurrent(context, in: model) else { return }
+        guard await buffer.acknowledgeMigration(
+            from: source.id, sourceEpoch: source.recoveryEpoch, to: unused.id, destinationEpoch: unused.recoveryEpoch
+        ).isAbsent else { return }
+        await buffer.acknowledgeMigration(
+            from: unused.id, sourceEpoch: unused.recoveryEpoch, to: preserved.id,
+            destinationEpoch: preserved.recoveryEpoch
+        )
     }
 
     func matchesPendingMoveRetry(_ action: RecoveryAction) -> Bool {

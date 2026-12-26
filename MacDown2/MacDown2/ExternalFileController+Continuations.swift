@@ -154,7 +154,9 @@ extension ExternalFileController {
         return live
     }
 
-    private func renewRecoveryAfterRetirement(_ document: FileDocument, model: WorkspaceModel) async {
+    private func renewRecoveryAfterRetirement(
+        _ document: FileDocument, model: WorkspaceModel, reversing move: PendingMove? = nil
+    ) async {
         let generation = lifecycleGeneration
         do {
             let epoch = try await document.recoveryBuffer.mintRecoveryEpoch()
@@ -184,6 +186,9 @@ extension ExternalFileController {
                 notice = .recoveryCleanup(location)
                 return
             }
+            if let move {
+                await rollBackPreparedMove(move, to: replacement, in: model)
+            }
             coordinator?.scheduleSaveSession()
         } catch {
             let location = await document.recoveryBuffer.recoveryLocation(
@@ -199,9 +204,11 @@ extension ExternalFileController {
     /// source snapshot. The old lifetime is then retired, so preserve the
     /// currently visible text under a new managed lifetime instead of leaving
     /// the active document attached to the retired source epoch.
-    func preserveCurrentDocumentAfterStaleInitialMove(in model: WorkspaceModel) async {
+    func preserveCurrentDocumentAfterStaleInitialMove(
+        in model: WorkspaceModel, reversing move: PendingMove? = nil
+    ) async {
         pendingMove = nil
         guard let current = model.activeDocument else { return }
-        await renewRecoveryAfterRetirement(current, model: model)
+        await renewRecoveryAfterRetirement(current, model: model, reversing: move)
     }
 }

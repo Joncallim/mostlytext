@@ -158,7 +158,7 @@ extension ExternalFileController {
 
     /// A failed move may already have published its durable redirect or
     /// retired its source. Never retry a new draft on a fenced lifetime.
-    func abandonStaleMoveRetry() async {
+    func abandonStaleMoveRetry(_ move: PendingMove) async {
         guard let model, let current = model.activeDocument else { return }
         let replacement = current.markingBackingUnavailable(.missingOrMoved)
         model.tabStore.updateActiveDocument { _ in replacement }
@@ -178,7 +178,7 @@ extension ExternalFileController {
         }
         guard isCurrentRecoveryAction(id: replacement.id, epoch: replacement.recoveryEpoch, generation: generation)
         else { return }
-        await preserveCurrentDocumentAfterStaleInitialMove(in: model)
+        await preserveCurrentDocumentAfterStaleInitialMove(in: model, reversing: move)
     }
 
     private func performRecovery(_ action: RecoveryAction) async {
